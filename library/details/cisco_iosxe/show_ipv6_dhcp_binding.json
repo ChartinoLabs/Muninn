@@ -1,0 +1,264 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 dhcp binding",
+  "schema": {
+    "name": "ShowIpv6DhcpBindingResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfBindings",
+            "fields": {
+              "clients": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Client IPv6 address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "DHCPv6 client unique identifier.",
+                    "value": {
+                      "name": "Binding",
+                      "fields": {
+                        "username": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "interface": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "identity_associations": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Identity association type, such as PD or NA.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Identity association ID as printed.",
+                              "value": {
+                                "name": "IdentityAssociation",
+                                "fields": {
+                                  "t1": {
+                                    "type": {
+                                      "type": "union",
+                                      "options": [
+                                        "int",
+                                        "str"
+                                      ]
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "t2": {
+                                    "type": {
+                                      "type": "union",
+                                      "options": [
+                                        "int",
+                                        "str"
+                                      ]
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "prefixes": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                                      "value": {
+                                        "name": "Lease",
+                                        "fields": {
+                                          "preferred_lifetime": {
+                                            "type": {
+                                              "type": "union",
+                                              "options": [
+                                                "int",
+                                                "str"
+                                              ]
+                                            },
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "valid_lifetime": {
+                                            "type": {
+                                              "type": "union",
+                                              "options": [
+                                                "int",
+                                                "str"
+                                              ]
+                                            },
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "expires_at": {
+                                            "type": "str",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "expires_in_seconds": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "addresses": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Assigned IPv6 address.",
+                                      "value": {
+                                        "type": "ref",
+                                        "name": "Lease"
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two clients with separate address and prefix bindings",
+      "input": "Client: FE80::A8BB:1FF:FE03:11 \n  DUID: 00030001AABB01030011\n  Username : unassigned\n  VRF : default\n  IA NA: IA ID 0x00150001, T1 43200, T2 69120\n    Address: 2001:103::FDAF:5C5C:AB4D:180\n            preferred lifetime 86400, valid lifetime 172800\n            expires at Apr 06 2022 01:59 AM (172672 seconds)\nClient: FE80::A8BB:CCFF:FE80:88FF \n  DUID: 00030001AABBCC008800\n  Username : unassigned\n  VRF : default\n  Interface : Ethernet0/0\n  IA PD: IA ID 0x00100001, T1 302400, T2 483840\n    Prefix: 2001:4::/48\n            preferred lifetime 604800, valid lifetime 2592000\n            expires at May 04 2022 02:00 AM (2591938 seconds)",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "clients": {
+              "FE80::A8BB:1FF:FE03:11": {
+                "00030001AABB01030011": {
+                  "identity_associations": {
+                    "NA": {
+                      "0x00150001": {
+                        "t1": 43200,
+                        "t2": 69120,
+                        "addresses": {
+                          "2001:103::FDAF:5C5C:AB4D:180": {
+                            "preferred_lifetime": 86400,
+                            "valid_lifetime": 172800,
+                            "expires_at": "Apr 06 2022 01:59 AM",
+                            "expires_in_seconds": 172672
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "FE80::A8BB:CCFF:FE80:88FF": {
+                "00030001AABBCC008800": {
+                  "interface": "Ethernet0/0",
+                  "identity_associations": {
+                    "PD": {
+                      "0x00100001": {
+                        "t1": 302400,
+                        "t2": 483840,
+                        "prefixes": {
+                          "2001:4::/48": {
+                            "preferred_lifetime": 604800,
+                            "valid_lifetime": 2592000,
+                            "expires_at": "May 04 2022 02:00 AM",
+                            "expires_in_seconds": 2591938
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Relayed client with a delegated prefix and three addresses including an infinite lease",
+      "input": "Client: FE80::8715:A9FF:FEBE:B6FA\n\tDUID: 00030001A85E45C5D933\n\tUsername : unassigned\n\tVRF : OPER_VRF\n\tInterface : relayed\n\tIA PD: IA ID 0x00000001, T1 302400, T2 483840\n        Prefix: 2001:DB8::/48\n                preferred lifetime 604800, valid lifetime 2592000\n                expires at Oct 11 2023 03:26 AM (2506862 seconds)\n\tIA NA: IA ID 0x00000000, T1 43200, T2 69120\n        Address: 2001::514B:882E:78AF:9593\n                preferred lifetime 86400, valid lifetime 172800\n                expires at Sep 13 2023 03:26 AM (87662 seconds)\n        Address: 2002::24A4:79EA:58FB:6A6D\n                preferred lifetime 86400, valid lifetime 172800\n                expires at Sep 13 2023 03:26 AM (87662 seconds)\n        Address: 2003::B987:FD2C:CB89:9583\n                preferred lifetime INFINITY, , valid lifetime INFINITY,",
+      "expected": {
+        "vrfs": {
+          "OPER_VRF": {
+            "clients": {
+              "FE80::8715:A9FF:FEBE:B6FA": {
+                "00030001A85E45C5D933": {
+                  "interface": "relayed",
+                  "identity_associations": {
+                    "PD": {
+                      "0x00000001": {
+                        "t1": 302400,
+                        "t2": 483840,
+                        "prefixes": {
+                          "2001:DB8::/48": {
+                            "preferred_lifetime": 604800,
+                            "valid_lifetime": 2592000,
+                            "expires_at": "Oct 11 2023 03:26 AM",
+                            "expires_in_seconds": 2506862
+                          }
+                        }
+                      }
+                    },
+                    "NA": {
+                      "0x00000000": {
+                        "t1": 43200,
+                        "t2": 69120,
+                        "addresses": {
+                          "2001::514B:882E:78AF:9593": {
+                            "preferred_lifetime": 86400,
+                            "valid_lifetime": 172800,
+                            "expires_at": "Sep 13 2023 03:26 AM",
+                            "expires_in_seconds": 87662
+                          },
+                          "2002::24A4:79EA:58FB:6A6D": {
+                            "preferred_lifetime": 86400,
+                            "valid_lifetime": 172800,
+                            "expires_at": "Sep 13 2023 03:26 AM",
+                            "expires_in_seconds": 87662
+                          },
+                          "2003::B987:FD2C:CB89:9583": {
+                            "preferred_lifetime": "INFINITY",
+                            "valid_lifetime": "INFINITY"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

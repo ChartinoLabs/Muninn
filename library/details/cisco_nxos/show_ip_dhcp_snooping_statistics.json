@@ -1,0 +1,220 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip dhcp snooping statistics",
+  "schema": {
+    "name": "ShowIpDhcpSnoopingStatisticsResult",
+    "fields": {
+      "message_types": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DHCP message type.",
+          "value": {
+            "name": "MessageCounts",
+            "fields": {
+              "rx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "drops": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "type": "ref",
+          "name": "MessageCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "dhcp_l2_forwarding": {
+        "type": {
+          "name": "PacketCounts",
+          "fields": {
+            "total_packets_received": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_packets_forwarded": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_packets_dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "non_dhcp": {
+        "type": {
+          "type": "ref",
+          "name": "PacketCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "drop": {
+        "type": {
+          "name": "DropCounts",
+          "fields": {
+            "received_on_untrusted_port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unknown_failure": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "source_mac_validation_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "binding_entry_validation_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "invalid_dhcp_message_type": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "interface_error": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tx_over_trusted_port_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "trust_port_not_configured": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "vlan_validation_failure": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "insertion_of_option_82_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packet_malformed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP message totals and forwarding and drop counters",
+      "input": "----------------------------------------------------------------------\nMessage Type             Rx              Tx           Drops\n----------------------------------------------------------------------\nDiscover             242217          242217               0\nOffer                     8               8               0\nRequest                1311            1311               0\nAck                     816             816               0\nRelease                   0               0               0\nDecline                   0               0               0\nInform                    0               0               0\nNack                      0               0               0\n----------------------------------------------------------------------\nTotal                244352          244352               0\n----------------------------------------------------------------------\nDHCP L2 Forwarding:\nTotal Packets Forwarded                          :         0\nTotal Packets Received                           :         0\nTotal Packets Dropped                            :         0\nNon DHCP:\nTotal Packets Received                           :         0\nTotal Packets Forwarded                          :         0\nTotal Packets Dropped                            :         0\nDROP:\nReceived on untrusted port                       :         0\nUnknown Failure                                  :         0\nSource mac validation failed                     :         0\nBinding entry validation Failed                  :         0\nInvalid DHCP message type                        :         0\nInterface error                                  :         0\nTx over trusted port failed                      :         0\nTrust port not configured                        :         0\nVlan validation failure                          :         0\nInsertion of option 82 failed                    :         0\nPacket Malformed                                 :         0 ",
+      "expected": {
+        "message_types": {
+          "Discover": {
+            "rx": 242217,
+            "tx": 242217,
+            "drops": 0
+          },
+          "Offer": {
+            "rx": 8,
+            "tx": 8,
+            "drops": 0
+          },
+          "Request": {
+            "rx": 1311,
+            "tx": 1311,
+            "drops": 0
+          },
+          "Ack": {
+            "rx": 816,
+            "tx": 816,
+            "drops": 0
+          },
+          "Release": {
+            "rx": 0,
+            "tx": 0,
+            "drops": 0
+          },
+          "Decline": {
+            "rx": 0,
+            "tx": 0,
+            "drops": 0
+          },
+          "Inform": {
+            "rx": 0,
+            "tx": 0,
+            "drops": 0
+          },
+          "Nack": {
+            "rx": 0,
+            "tx": 0,
+            "drops": 0
+          }
+        },
+        "total": {
+          "rx": 244352,
+          "tx": 244352,
+          "drops": 0
+        },
+        "dhcp_l2_forwarding": {
+          "total_packets_forwarded": 0,
+          "total_packets_received": 0,
+          "total_packets_dropped": 0
+        },
+        "non_dhcp": {
+          "total_packets_received": 0,
+          "total_packets_forwarded": 0,
+          "total_packets_dropped": 0
+        },
+        "drop": {
+          "received_on_untrusted_port": 0,
+          "unknown_failure": 0,
+          "source_mac_validation_failed": 0,
+          "binding_entry_validation_failed": 0,
+          "invalid_dhcp_message_type": 0,
+          "interface_error": 0,
+          "tx_over_trusted_port_failed": 0,
+          "trust_port_not_configured": 0,
+          "vlan_validation_failure": 0,
+          "insertion_of_option_82_failed": 0,
+          "packet_malformed": 0
+        }
+      }
+    }
+  ]
+}

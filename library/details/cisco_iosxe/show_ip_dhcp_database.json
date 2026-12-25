@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp database",
+  "schema": {
+    "name": "ShowIpDhcpDatabaseResult",
+    "fields": {
+      "agents": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DHCP database URL.",
+          "value": {
+            "name": "DatabaseAgent",
+            "fields": {
+              "read": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "written": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "delay_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "timeout_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "failures": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "successes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FTP database agent with a successful read and no writes",
+      "input": "Router# show ip dhcp database\nURL       :    ftp://user:password@172.16.4.253/router-dhcp\nRead      :    Dec 01 1997 12:01 AM\nWritten   :    Never\nStatus    :    Last read succeeded. Bindings have been loaded in RAM.\nDelay     :    300 seconds\nTimeout   :    300 seconds\nFailures  :    0\nSuccesses :    1",
+      "expected": {
+        "agents": {
+          "ftp://user:password@172.16.4.253/router-dhcp": {
+            "read": "Dec 01 1997 12:01 AM",
+            "written": "Never",
+            "status": "Last read succeeded. Bindings have been loaded in RAM.",
+            "delay_seconds": 300,
+            "timeout_seconds": 300,
+            "failures": 0,
+            "successes": 1
+          }
+        }
+      }
+    }
+  ]
+}

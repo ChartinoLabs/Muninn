@@ -1,0 +1,203 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show pce ipv4 topology summary",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "topology_nodes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "prefixes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "prefix_sids": {
+        "type": {
+          "name": "PrefixSids",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "regular": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "strict": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "links": {
+        "type": {
+          "name": "Links",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "epe": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "adjacency_sids": {
+        "type": {
+          "name": "AdjacencySids",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "epe": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unprotected": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "protected": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "private_information": {
+        "type": {
+          "name": "PrivateInformation",
+          "fields": {
+            "lookup_nodes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "consistent": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "update_stats": {
+              "type": {
+                "name": "UpdateStats",
+                "fields": {
+                  "nodes_added": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "nodes_deleted": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "links_added": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "links_deleted": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "prefix_added": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "prefix_deleted": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Topology database counts without a breakdown",
+      "input": "\nRP/0/RSP0/CPU0:router# show pce ipv4 topology summary\n\nPCE's topology database summary:\n--------------------------------\n\nTopology nodes:                4\nPrefixes:                      4\nPrefix SIDs:                 4\nLinks:                        12\nAdjacency SIDs:             24\n",
+      "expected": {
+        "topology_nodes": 4,
+        "prefixes": 4,
+        "prefix_sids": {
+          "total": 4
+        },
+        "links": {
+          "total": 12
+        },
+        "adjacency_sids": {
+          "total": 24
+        }
+      }
+    },
+    {
+      "name": "Empty topology with SID breakdowns and private update statistics",
+      "input": "\nPCE's topology database summary:\n--------------------------------\n\nTopology nodes:                0\nPrefixes:                      0\nPrefix SIDs:\n  Total:                       0\n  Regular:                     0\n  Strict:                      0\nLinks:\n  Total:                       0\n  EPE:                         0\nAdjacency SIDs:\n  Total:                       0\n  Unprotected:                 0\n  Protected:                   0\n  EPE:                         0\n\nPrivate Information:\nLookup Nodes                   0\nConsistent                   yes\nUpdate Stats (from IGP and/or BGP):\n  Noded added:                 0\n  Noded deleted:               0\n  Links added:                 0\n  Links deleted:               0\n  Prefix added:                0\n  Prefix deleted:              0\n",
+      "expected": {
+        "topology_nodes": 0,
+        "prefixes": 0,
+        "prefix_sids": {
+          "total": 0,
+          "regular": 0,
+          "strict": 0
+        },
+        "links": {
+          "total": 0,
+          "epe": 0
+        },
+        "adjacency_sids": {
+          "total": 0,
+          "unprotected": 0,
+          "protected": 0,
+          "epe": 0
+        },
+        "private_information": {
+          "lookup_nodes": 0,
+          "consistent": "yes",
+          "update_stats": {
+            "nodes_added": 0,
+            "nodes_deleted": 0,
+            "links_added": 0,
+            "links_deleted": 0,
+            "prefix_added": 0,
+            "prefix_deleted": 0
+          }
+        }
+      }
+    }
+  ]
+}

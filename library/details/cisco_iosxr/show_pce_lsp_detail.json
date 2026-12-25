@@ -1,0 +1,389 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show pce lsp detail",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Path computation client's IP address.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Tunnel name.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "LSP index in brackets under the tunnel name.",
+        "value": {
+          "name": "Lsp",
+          "fields": {
+            "source": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "destination": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "tunnel_id": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lsp_id": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "admin_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "operational_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "setup_type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "binding_sid": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            },
+            "plsp_id": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "flags": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "PCEP flag name.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "reported_path": {
+              "type": {
+                "name": "Path",
+                "fields": {
+                  "metric_type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "accumulated_metric": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sids": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "SID index along the path.",
+                      "value": {
+                        "name": "Segment",
+                        "fields": {
+                          "sid_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "label": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "local_address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "remote_address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "computed_path": {
+              "type": {
+                "type": "ref",
+                "name": "Path"
+              },
+              "required": false,
+              "description": null
+            },
+            "event_history": {
+              "type": {
+                "type": "list",
+                "items": {
+                  "name": "Event",
+                  "fields": {
+                    "timestamp": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "event": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "symbolic_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "lsp_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "plsp_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "source": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "destination": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "flags": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "PCEP flag name.",
+                        "value": "int"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "signaled_bandwidth": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "actual_bandwidth": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "peer": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LSP with reported, computed, and empty recorded paths",
+      "input": "RP/0/RSP0/CPU0:router# show pce lsp detail\n\nPCE's tunnel database:\n----------------------\nPCC 192.168.0.1:\n\nTunnel Name: rtrA_t1\nLSPs:\nLSP[0]:\nsource 192.168.0.1, destination 192.168.0.4, tunnel ID 1, LSP ID 2\nState: Admin up, Operation up\nSetup type: Segment Routing\nBinding SID: 24013\nPCEP information:\n    plsp-id 2, flags: D:1 S:0 R:0 A:1 O:1\nReported path:\n    Metric type: TE, Accumulated Metric 42\n    SID[0]: Adj, Label 24000, Address: local 10.10.10.1 remote 10.10.10.2\n    SID[1]: Adj, Label 24000, Address: local 10.19.14.2 remote 10.19.14.4\nComputed path:\n    Metric type: TE, Accumulated Metric 42\n    SID[0]: Adj, Label 24000, Address: local 10.10.10.1 remote 10.10.10.2\n    SID[1]: Adj, Label 24000, Address: local 10.19.14.2 remote 10.19.14.4\nRecorded path:\n    None\n",
+      "expected": {
+        "192.168.0.1": {
+          "rtrA_t1": {
+            "0": {
+              "admin_state": "up",
+              "binding_sid": 24013,
+              "computed_path": {
+                "accumulated_metric": 42,
+                "metric_type": "TE",
+                "sids": {
+                  "0": {
+                    "label": 24000,
+                    "local_address": "10.10.10.1",
+                    "remote_address": "10.10.10.2",
+                    "sid_type": "Adj"
+                  },
+                  "1": {
+                    "label": 24000,
+                    "local_address": "10.19.14.2",
+                    "remote_address": "10.19.14.4",
+                    "sid_type": "Adj"
+                  }
+                }
+              },
+              "destination": "192.168.0.4",
+              "flags": {
+                "A": 1,
+                "D": 1,
+                "O": 1,
+                "R": 0,
+                "S": 0
+              },
+              "lsp_id": 2,
+              "operational_state": "up",
+              "plsp_id": 2,
+              "reported_path": {
+                "accumulated_metric": 42,
+                "metric_type": "TE",
+                "sids": {
+                  "0": {
+                    "label": 24000,
+                    "local_address": "10.10.10.1",
+                    "remote_address": "10.10.10.2",
+                    "sid_type": "Adj"
+                  },
+                  "1": {
+                    "label": 24000,
+                    "local_address": "10.19.14.2",
+                    "remote_address": "10.19.14.4",
+                    "sid_type": "Adj"
+                  }
+                }
+              },
+              "setup_type": "Segment Routing",
+              "source": "192.168.0.1",
+              "tunnel_id": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "LSP with event history",
+      "input": "RP/0/RSP0/CPU0:router# show pce lsp detail\n\nPCE's tunnel database:\n----------------------\nPCC 192.168.0.1:\n\nTunnel Name: rtrA_t1\nLSPs:\nLSP[0]:\nsource 192.168.0.1, destination 192.168.0.4, tunnel ID 1, LSP ID 2\nState: Admin up, Operation up\nSetup type: Segment Routing\nBinding SID: 24013\nPCEP information:\n    plsp-id 2, flags: D:1 S:0 R:0 A:1 O:1\nReported path:\n    Metric type: TE, Accumulated Metric 42\n    SID[0]: Adj, Label 24000, Address: local 10.10.10.1 remote 10.10.10.2\n    SID[1]: Adj, Label 24000, Address: local 10.19.14.2 remote 10.19.14.4\nComputed path:\n    Metric type: TE, Accumulated Metric 42\n    SID[0]: Adj, Label 24000, Address: local 10.10.10.1 remote 10.10.10.2\n    SID[1]: Adj, Label 24000, Address: local 10.19.14.2 remote 10.19.14.4\nRecorded path:\n    None\nEvent history (latest first):\nTime                      Event\nJune 13 2016 13:28:29     Report\n\t\t\tSymbolic-name: rtrA_t1, LSP-ID: 2,\n\t\t\tSource: 192.168.0.1 Destination: 192.168.0.4,\n\t\t\tD:1, R:0, A:1 O:1, Sig.BW: 0, Act.BW: 0\nJune 13 2016 13:28:28     Report\n\t\t\tSymbolic-name: rtrA_t1, LSP-ID: 2,\n\t\t\tSource: 192.168.0.1 Destination: 192.168.0.4,\n\t\t\tD:1, R:0, A:1 O:1, Sig.BW: 0, Act.BW: 0\nJune 13 2016 13:28:28     Create\n\t\t\tSymbolic-name: rtrA_t1, PLSP-ID: 2,\n\t\t\tPeer: 192.168.0.1\n",
+      "expected": {
+        "192.168.0.1": {
+          "rtrA_t1": {
+            "0": {
+              "admin_state": "up",
+              "binding_sid": 24013,
+              "computed_path": {
+                "accumulated_metric": 42,
+                "metric_type": "TE",
+                "sids": {
+                  "0": {
+                    "label": 24000,
+                    "local_address": "10.10.10.1",
+                    "remote_address": "10.10.10.2",
+                    "sid_type": "Adj"
+                  },
+                  "1": {
+                    "label": 24000,
+                    "local_address": "10.19.14.2",
+                    "remote_address": "10.19.14.4",
+                    "sid_type": "Adj"
+                  }
+                }
+              },
+              "destination": "192.168.0.4",
+              "event_history": [
+                {
+                  "actual_bandwidth": 0,
+                  "destination": "192.168.0.4",
+                  "event": "Report",
+                  "flags": {
+                    "A": 1,
+                    "D": 1,
+                    "O": 1,
+                    "R": 0
+                  },
+                  "lsp_id": 2,
+                  "signaled_bandwidth": 0,
+                  "source": "192.168.0.1",
+                  "symbolic_name": "rtrA_t1",
+                  "timestamp": "June 13 2016 13:28:29"
+                },
+                {
+                  "actual_bandwidth": 0,
+                  "destination": "192.168.0.4",
+                  "event": "Report",
+                  "flags": {
+                    "A": 1,
+                    "D": 1,
+                    "O": 1,
+                    "R": 0
+                  },
+                  "lsp_id": 2,
+                  "signaled_bandwidth": 0,
+                  "source": "192.168.0.1",
+                  "symbolic_name": "rtrA_t1",
+                  "timestamp": "June 13 2016 13:28:28"
+                },
+                {
+                  "event": "Create",
+                  "peer": "192.168.0.1",
+                  "plsp_id": 2,
+                  "symbolic_name": "rtrA_t1",
+                  "timestamp": "June 13 2016 13:28:28"
+                }
+              ],
+              "flags": {
+                "A": 1,
+                "D": 1,
+                "O": 1,
+                "R": 0,
+                "S": 0
+              },
+              "lsp_id": 2,
+              "operational_state": "up",
+              "plsp_id": 2,
+              "reported_path": {
+                "accumulated_metric": 42,
+                "metric_type": "TE",
+                "sids": {
+                  "0": {
+                    "label": 24000,
+                    "local_address": "10.10.10.1",
+                    "remote_address": "10.10.10.2",
+                    "sid_type": "Adj"
+                  },
+                  "1": {
+                    "label": 24000,
+                    "local_address": "10.19.14.2",
+                    "remote_address": "10.19.14.4",
+                    "sid_type": "Adj"
+                  }
+                }
+              },
+              "setup_type": "Segment Routing",
+              "source": "192.168.0.1",
+              "tunnel_id": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

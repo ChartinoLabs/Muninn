@@ -1,0 +1,107 @@
+{
+  "os": "cisco_nxos",
+  "command": "show dot1x all statistics",
+  "schema": {
+    "name": "ShowDot1xAllStatisticsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Dot1xCounters",
+            "fields": {
+              "rx_start": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_logoff": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_resp": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_resp_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_invalid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_len_err": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_req": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_req_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_rx_src_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Authenticator counters and last receive address",
+      "input": "\n        Dot1x Authenticator Port Statistics for Ethernet1/1\n        --------------------------------------------\n        RxStart = 0     RxLogoff = 0    RxResp = 0      RxRespID = 0\n        RxInvalid = 0   RxLenErr = 0    RxTotal = 0\n\n        TxReq = 0       TxReqID = 0     TxTotal = 3\n\n        RxVersion = 0   LastRxSrcMAC = 00:00:00:ff:00:00\n    ",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/1": {
+            "rx_start": 0,
+            "rx_logoff": 0,
+            "rx_resp": 0,
+            "rx_resp_id": 0,
+            "rx_invalid": 0,
+            "rx_len_err": 0,
+            "rx_total": 0,
+            "tx_req": 0,
+            "tx_req_id": 0,
+            "tx_total": 3,
+            "rx_version": 0,
+            "last_rx_src_mac": "00:00:00:ff:00:00"
+          }
+        }
+      }
+    }
+  ]
+}

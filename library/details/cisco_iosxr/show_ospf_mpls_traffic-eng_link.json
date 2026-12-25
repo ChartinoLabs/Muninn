@@ -1,0 +1,323 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ospf mpls traffic-eng link",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "Area",
+                    "fields": {
+                      "initialized": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "link_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "area_instance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "links": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Traffic engineering link ID.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Local interface IP address.",
+                            "value": {
+                              "name": "Link",
+                              "fields": {
+                                "maximum_bandwidth_bytes_per_second": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "maximum_reservable_global_bytes_per_second": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "maximum_reservable_sub_bytes_per_second": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "priority_count": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "global_pool_unreserved_bytes_per_second": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Bandwidth priority number.",
+                                    "value": "int"
+                                  },
+                                  "required": true,
+                                  "description": null
+                                },
+                                "sub_pool_unreserved_bytes_per_second": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Bandwidth priority number.",
+                                    "value": "int"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "fragment": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "link_instance": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "network_type": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "neighbor_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "admin_metric_te": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "out_interface_id": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "affinity_bit": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "extended_admin_group": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "eag": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Extended administrative group index.",
+                                    "value": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Broadcast links and an uninitialized area",
+      "input": "\nRP/0/0/CPU0:R3_ospf_xr#show ospf mpls traffic-eng link\nThu Nov  2 21:15:42.880 UTC\n\n\tOSPF Router with ID (10.36.3.3) (Process ID 1)\n\nArea 0 has 2 MPLS TE links. Area instance is 2.\nLink is associated with fragment 1. Link instance is 2\n  Link connected to Broadcast network\n  Link ID : 10.3.4.4\n  Interface Address : 10.3.4.3\n  Admin Metric : TE: 1\n  (all bandwidths in bytes/sec)\n  Maximum bandwidth : 125000000\n  Maximum global pool reservable bandwidth : 93750000\n  Number of Priority : 8\n  Global pool unreserved BW\n  Priority 0 :             93750000  Priority 1 :             93750000\n  Priority 2 :             93750000  Priority 3 :             93750000\n  Priority 4 :             93750000  Priority 5 :             93750000\n  Priority 6 :             93750000  Priority 7 :             93750000\n  Out Interface ID : 4\n  Affinity Bit : 0\n  Extended Admin Group : 8\n   EAG[0]: 0\n   EAG[1]: 0\n   EAG[2]: 0\n   EAG[3]: 0\n   EAG[4]: 0\n   EAG[5]: 0\n   EAG[6]: 0\n   EAG[7]: 0\n\nLink is associated with fragment 2. Link instance is 2\n  Link connected to Broadcast network\n  Link ID : 10.2.3.3\n  Interface Address : 10.2.3.3\n  Admin Metric : TE: 1\n  (all bandwidths in bytes/sec)\n  Maximum bandwidth : 125000000\n  Maximum global pool reservable bandwidth : 93750000\n  Number of Priority : 8\n  Global pool unreserved BW\n  Priority 0 :             93750000  Priority 1 :             93750000\n  Priority 2 :             93750000  Priority 3 :             93750000\n  Priority 4 :             93750000  Priority 5 :             93750000\n  Priority 6 :             93750000  Priority 7 :             93750000\n  Out Interface ID : 6\n  Affinity Bit : 0\n  Extended Admin Group : 8\n   EAG[0]: 0\n   EAG[1]: 0\n   EAG[2]: 0\n   EAG[3]: 0\n   EAG[4]: 0\n   EAG[5]: 0\n   EAG[6]: 0\n   EAG[7]: 0\n\nArea 1 MPLS TE not initialized\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "router_id": "10.36.3.3",
+            "areas": {
+              "0": {
+                "link_count": 2,
+                "area_instance": 2,
+                "links": {
+                  "10.3.4.4": {
+                    "10.3.4.3": {
+                      "maximum_bandwidth_bytes_per_second": 125000000,
+                      "maximum_reservable_global_bytes_per_second": 93750000,
+                      "priority_count": 8,
+                      "global_pool_unreserved_bytes_per_second": {
+                        "0": 93750000,
+                        "1": 93750000,
+                        "2": 93750000,
+                        "3": 93750000,
+                        "4": 93750000,
+                        "5": 93750000,
+                        "6": 93750000,
+                        "7": 93750000
+                      },
+                      "fragment": 1,
+                      "link_instance": 2,
+                      "network_type": "Broadcast",
+                      "admin_metric_te": 1,
+                      "out_interface_id": 4,
+                      "affinity_bit": "0",
+                      "extended_admin_group": 8,
+                      "eag": {
+                        "0": "0",
+                        "1": "0",
+                        "2": "0",
+                        "3": "0",
+                        "4": "0",
+                        "5": "0",
+                        "6": "0",
+                        "7": "0"
+                      }
+                    }
+                  },
+                  "10.2.3.3": {
+                    "10.2.3.3": {
+                      "maximum_bandwidth_bytes_per_second": 125000000,
+                      "maximum_reservable_global_bytes_per_second": 93750000,
+                      "priority_count": 8,
+                      "global_pool_unreserved_bytes_per_second": {
+                        "0": 93750000,
+                        "1": 93750000,
+                        "2": 93750000,
+                        "3": 93750000,
+                        "4": 93750000,
+                        "5": 93750000,
+                        "6": 93750000,
+                        "7": 93750000
+                      },
+                      "fragment": 2,
+                      "link_instance": 2,
+                      "network_type": "Broadcast",
+                      "admin_metric_te": 1,
+                      "out_interface_id": 6,
+                      "affinity_bit": "0",
+                      "extended_admin_group": 8,
+                      "eag": {
+                        "0": "0",
+                        "1": "0",
+                        "2": "0",
+                        "3": "0",
+                        "4": "0",
+                        "5": "0",
+                        "6": "0",
+                        "7": "0"
+                      }
+                    }
+                  }
+                }
+              },
+              "1": {
+                "initialized": false
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Point-to-point link with global and sub pool bandwidth",
+      "input": "\n\t  OSPF Router with ID (10.154.219.96) (Process ID 64577)\n\nArea 0 has 9 MPLS TE links. Area instance is 13.\nLink is associated with fragment 1. Link instance is 13\nLink connected to Point-to-Point network\nLink ID : 10.154.219.75\nInterface Address : 172.16.1.216\nNeighbor Address : 172.16.1.217\nAdmin Metric : TE: 65535\n(all bandwidths in bytes/sec)\nMaximum bandwidth : 1250000000\nMaximum global pool reservable bandwidth : 2985974784\nMaximum sub pool reservable bandwidth    : 1492987392\nNumber of Priority : 8\nGlobal pool unreserved BW\nPriority 0 :           2985974784  Priority 1 :           2985974784\nPriority 2 :           2985974784  Priority 3 :           2985974784\nPriority 4 :           2985974784  Priority 5 :           2985974784\nPriority 6 :           2985974784  Priority 7 :           2985974784\nSub pool unreserved BW\nPriority 0 :           1492987392  Priority 1 :           1492987392\nPriority 2 :           1492987392  Priority 3 :           1492987392\nPriority 4 :           1492987392  Priority 5 :           1492987392\nPriority 6 :           1492987392  Priority 7 :           1492987392\nOut Interface ID : 40\nAffinity Bit : 0x100000\nExtended Admin Group : 8\n EAG[0]: 0x100000\n EAG[1]: 0\n EAG[2]: 0\n EAG[3]: 0\n EAG[4]: 0\n EAG[5]: 0\n EAG[6]: 0\n EAG[7]: 0\n\n",
+      "expected": {
+        "processes": {
+          "64577": {
+            "router_id": "10.154.219.96",
+            "areas": {
+              "0": {
+                "link_count": 9,
+                "area_instance": 13,
+                "links": {
+                  "10.154.219.75": {
+                    "172.16.1.216": {
+                      "maximum_bandwidth_bytes_per_second": 1250000000,
+                      "maximum_reservable_global_bytes_per_second": 2985974784,
+                      "priority_count": 8,
+                      "global_pool_unreserved_bytes_per_second": {
+                        "0": 2985974784,
+                        "1": 2985974784,
+                        "2": 2985974784,
+                        "3": 2985974784,
+                        "4": 2985974784,
+                        "5": 2985974784,
+                        "6": 2985974784,
+                        "7": 2985974784
+                      },
+                      "maximum_reservable_sub_bytes_per_second": 1492987392,
+                      "sub_pool_unreserved_bytes_per_second": {
+                        "0": 1492987392,
+                        "1": 1492987392,
+                        "2": 1492987392,
+                        "3": 1492987392,
+                        "4": 1492987392,
+                        "5": 1492987392,
+                        "6": 1492987392,
+                        "7": 1492987392
+                      },
+                      "fragment": 1,
+                      "link_instance": 13,
+                      "network_type": "Point-to-Point",
+                      "admin_metric_te": 65535,
+                      "out_interface_id": 40,
+                      "affinity_bit": "0x100000",
+                      "extended_admin_group": 8,
+                      "eag": {
+                        "0": "0x100000",
+                        "1": "0",
+                        "2": "0",
+                        "3": "0",
+                        "4": "0",
+                        "5": "0",
+                        "6": "0",
+                        "7": "0"
+                      },
+                      "neighbor_address": "172.16.1.217"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

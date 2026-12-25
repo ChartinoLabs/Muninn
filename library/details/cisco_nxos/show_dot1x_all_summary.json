@@ -1,0 +1,79 @@
+{
+  "os": "cisco_nxos",
+  "command": "show dot1x all summary",
+  "schema": {
+    "name": "ShowDot1xAllSummaryResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Dot1xInterface",
+            "fields": {
+              "pae": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "clients": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Supplicant MAC address.",
+                  "value": {
+                    "name": "ClientStatus",
+                    "fields": {
+                      "pae": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated headings with and without a client",
+      "input": "\n               Interface     PAE              Client          Status\n    ------------------------------------------------------------------\n             Ethernet1/1    AUTH                none      AUTHORIZED\n\n               Interface     PAE              Client          Status\n    ------------------------------------------------------------------\n      Ethernet102/1/6    AUTH   0E:BE:EF:FF:3F:3F      AUTHORIZED\n    ",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/1": {
+            "pae": "AUTH",
+            "status": "AUTHORIZED"
+          },
+          "Ethernet102/1/6": {
+            "clients": {
+              "0E:BE:EF:FF:3F:3F": {
+                "pae": "AUTH",
+                "status": "AUTHORIZED"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "os": "cisco_nxos",
+  "command": "show cts interface brief",
+  "schema": {
+    "name": "ShowCtsInterfaceBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "CtsStatus",
+            "fields": {
+              "cts_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifc_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sgt": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sgt_assignment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "propagate_sgt": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Manual mode with an untrusted SGT assignment",
+      "input": "CTS Information for Interfaces:\n--------- -------- ---------- ------------------ -------------\nInterface CTS Mode IFC State    SGT Assignment   Propagate SGT \n--------- -------- ---------- ------------------ -------------\nEth4/1    MANUAL   OPEN           0, Not Trusted Disabled \n",
+      "expected": {
+        "interfaces": {
+          "Ethernet4/1": {
+            "cts_mode": "MANUAL",
+            "ifc_state": "OPEN",
+            "sgt": 0,
+            "sgt_assignment": "Not Trusted",
+            "propagate_sgt": "Disabled"
+          }
+        }
+      }
+    }
+  ]
+}

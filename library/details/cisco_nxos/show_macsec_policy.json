@@ -1,0 +1,197 @@
+{
+  "os": "cisco_nxos",
+  "command": "show macsec policy",
+  "schema": {
+    "name": "ShowMacsecPolicyResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MACsec policy name.",
+          "value": {
+            "name": "MacsecPolicy",
+            "fields": {
+              "cipher": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "window": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "offset": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "security": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sak_rekey_time": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "icv_indicator": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "include_sci": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ppk_crypto_qkd_profile_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "enforce_peer_cipher_suites": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Enforced cipher suites and numeric rekey time",
+      "input": "MACSec Policy                    Cipher           Pri  Window       Offset   Security       SAK Rekey time ICV Indicator Include-SCI\n-------------------------------- ---------------- ---- ------------ -------- -------------- -------------- ------------- -------------\nMP1                              Enforce-Peer     32   100000       30       must-secure    70             TRUE           FALSE\nTest-MP1                         Enforce-Peer     16   148809600    0        should-secure  pn-rollover    FALSE          TRUE\nTest-MP2                         Enforce-Peer     16   148809600    0        should-secure  pn-rollover    FALSE          TRUE\nsystem-default-macsec-policy     GCM-AES-XPN-256  16   148809600    0        should-secure  pn-rollover    FALSE          TRUE\n\nMACSec Policy                    Cipher-Suite Enforce-Peer\n-------------------------------- -----------------------------------------------------\nMP1                              GCM-AES-128\nTest-MP1                         GCM-AES-256 GCM-AES-XPN-256 GCM-AES-XPN-128 GCM-AES-128\nTest-MP2                         GCM-AES-256\n",
+      "expected": {
+        "policies": {
+          "MP1": {
+            "cipher": "Enforce-Peer",
+            "priority": 32,
+            "window": 100000,
+            "offset": 30,
+            "security": "must-secure",
+            "sak_rekey_time": 70,
+            "icv_indicator": "TRUE",
+            "include_sci": "FALSE",
+            "enforce_peer_cipher_suites": [
+              "GCM-AES-128"
+            ]
+          },
+          "Test-MP1": {
+            "cipher": "Enforce-Peer",
+            "priority": 16,
+            "window": 148809600,
+            "offset": 0,
+            "security": "should-secure",
+            "sak_rekey_time": "pn-rollover",
+            "icv_indicator": "FALSE",
+            "include_sci": "TRUE",
+            "enforce_peer_cipher_suites": [
+              "GCM-AES-256",
+              "GCM-AES-XPN-256",
+              "GCM-AES-XPN-128",
+              "GCM-AES-128"
+            ]
+          },
+          "Test-MP2": {
+            "cipher": "Enforce-Peer",
+            "priority": 16,
+            "window": 148809600,
+            "offset": 0,
+            "security": "should-secure",
+            "sak_rekey_time": "pn-rollover",
+            "icv_indicator": "FALSE",
+            "include_sci": "TRUE",
+            "enforce_peer_cipher_suites": [
+              "GCM-AES-256"
+            ]
+          },
+          "system-default-macsec-policy": {
+            "cipher": "GCM-AES-XPN-256",
+            "priority": 16,
+            "window": 148809600,
+            "offset": 0,
+            "security": "should-secure",
+            "sak_rekey_time": "pn-rollover",
+            "icv_indicator": "FALSE",
+            "include_sci": "TRUE"
+          }
+        }
+      }
+    },
+    {
+      "name": "Policies with QKD profiles and an enforced cipher",
+      "input": "show macsec policy\nMACSec Policy                    Cipher           Pri  Window       Offset   Security       SAK Rekey time ICV Indicator Include-SCI\n-------------------------------- ---------------- ---- ------------ -------- -------------- -------------- ------------- -------------\nMP1                              GCM-AES-XPN-256  10   148809600    0        must-secure    pn-rollover    FALSE          TRUE\nMP2                              GCM-AES-XPN-256  10   148809600    0        must-secure    pn-rollover    FALSE          TRUE\nTest                             Enforce-Peer     16   148809600    0        should-secure  pn-rollover    FALSE          TRUE\nsystem-default-macsec-policy     GCM-AES-XPN-256  16   148809600    0        should-secure  pn-rollover    FALSE          TRUE\n\nMACSec Policy                    PPK Crypto-QKD-Profile Name\n-------------------------------- --------------------------------\nMP1                              PPK1\nMP2                              PPK1\n\nMACSec Policy                    Cipher-Suite Enforce-Peer\n-------------------------------- -----------------------------------------------------\nTest                             GCM-AES-256\nhema-archer-sj12#",
+      "expected": {
+        "policies": {
+          "MP1": {
+            "cipher": "GCM-AES-XPN-256",
+            "priority": 10,
+            "window": 148809600,
+            "offset": 0,
+            "security": "must-secure",
+            "sak_rekey_time": "pn-rollover",
+            "icv_indicator": "FALSE",
+            "include_sci": "TRUE",
+            "ppk_crypto_qkd_profile_name": "PPK1"
+          },
+          "MP2": {
+            "cipher": "GCM-AES-XPN-256",
+            "priority": 10,
+            "window": 148809600,
+            "offset": 0,
+            "security": "must-secure",
+            "sak_rekey_time": "pn-rollover",
+            "icv_indicator": "FALSE",
+            "include_sci": "TRUE",
+            "ppk_crypto_qkd_profile_name": "PPK1"
+          },
+          "Test": {
+            "cipher": "Enforce-Peer",
+            "priority": 16,
+            "window": 148809600,
+            "offset": 0,
+            "security": "should-secure",
+            "sak_rekey_time": "pn-rollover",
+            "icv_indicator": "FALSE",
+            "include_sci": "TRUE",
+            "enforce_peer_cipher_suites": [
+              "GCM-AES-256"
+            ]
+          },
+          "system-default-macsec-policy": {
+            "cipher": "GCM-AES-XPN-256",
+            "priority": 16,
+            "window": 148809600,
+            "offset": 0,
+            "security": "should-secure",
+            "sak_rekey_time": "pn-rollover",
+            "icv_indicator": "FALSE",
+            "include_sci": "TRUE"
+          }
+        }
+      }
+    }
+  ]
+}

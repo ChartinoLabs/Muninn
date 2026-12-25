@@ -1,0 +1,261 @@
+{
+  "os": "cisco_nxos",
+  "command": "show macsec mka session details",
+  "schema": {
+    "name": "ShowMacsecMkaSessionDetailsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MkaDetails",
+            "fields": {
+              "session_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_tx_sci": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_tx_ssci": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mka_port_identifier": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cak_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ca_authentication_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "member_identifier": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "message_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mka_policy_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "key_server_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "key_server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "include_icv": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sak_cipher_suite": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_sak_cipher_suite": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "replay_window_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "confidentiality_offset": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_confidentiality_offset": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "latest_sak_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "latest_sak_an": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "latest_sak_ki": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "latest_sak_kn": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_sak_key_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ca_peer_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "eapol_dest_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ether_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Peer member identifier.",
+                  "value": {
+                    "name": "MkaPeer",
+                    "fields": {
+                      "rx_sci": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "peer_cak": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "latest_rx_mkpdu": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Initializing and secured sessions with different operational ciphers",
+      "input": "# show macsec  mka session  interface  Eth1/97/1 details \nDetailed Status for MKA Session\n-----------------------------------\n\nInterface Name          : Ethernet1/97/1\n    Session Status                      : INITIALIZING - Searching for Peer (Waiting to receive first Peer MKPDU)\n    Local Tx-SCI                        : c4f7.d530.1484/0001\n    Local Tx-SSCI                       : 0\n    MKA Port Identifier                 : 0\n    CAK Name (CKN)                      : 10000000\n    CA Authentication Mode              : PRIMARY-PSK\n    Member Identifier (MI)              : B3034A0893A7762D5CC0439C\n    Message Number (MN)                 : 7515\n    MKA Policy Name                     : Test-MP1\n    Key Server Priority                 : 16\n    Key Server                          : Yes\n    Include ICV                         : No\n    SAK Cipher Suite                    : GCM-AES-256\n    SAK Cipher Suite (Operational)      : No Cipher\n    Replay Window Size                  : 148809600\n    Confidentiality Offset              : CONF-OFFSET-0\n    Confidentiality Offset (Operational): CONF-OFFSET-0\n    Latest SAK Status                   : No RX-Tx\n    Latest SAK AN                       : 0\n    Latest SAK KI                       : 00000000000000000000000000000000\n    Latest SAK KN                       : 0\n    Last SAK key time                   : Not Applicable\n    CA Peer Count                       : 1\n    Eapol dest mac                      : 0180.c200.0003\n    Ether-type                          : 0x888e\nPeer Status:\n    Peer MI                             : 001100000001000100000001\n    RxSCI                               : 0011.0000.0001/0001\n    Peer CAK                            : Match\n    Latest Rx MKPDU                     : 15:47:12 PST Mon May 08 2023\n\nInterface Name          : Ethernet1/97/2\n    Session Status                      : SECURED - Secured MKA Session with MACsec\n    Local Tx-SCI                        : c4f7.d530.1485/0001\n    Local Tx-SSCI                       : 1\n    MKA Port Identifier                 : 1\n    CAK Name (CKN)                      : 10100000\n    CA Authentication Mode              : PRIMARY-PSK\n    Member Identifier (MI)              : 783DEDF82AF6A5D3CBA13CB6\n    Message Number (MN)                 : 7516\n    MKA Policy Name                     : Test-MP2\n    Key Server Priority                 : 16\n    Key Server                          : Yes\n    Include ICV                         : No\n    SAK Cipher Suite                    : GCM-AES-256\n    SAK Cipher Suite (Operational)      : GCM-AES-256\n    Replay Window Size                  : 148809600\n    Confidentiality Offset              : CONF-OFFSET-0\n    Confidentiality Offset (Operational): CONF-OFFSET-0\n    Latest SAK Status                   : Rx & TX\n    Latest SAK AN                       : 0\n    Latest SAK KI                       : 783DEDF82AF6A5D3CBA13CB600000001\n    Latest SAK KN                       : 1\n    Last SAK key time                   : 11:36:51 PST Mon May 08 2023\n    CA Peer Count                       : 1\n    Eapol dest mac                      : 0180.c200.0003\n    Ether-type                          : 0x888e\nPeer Status:\n    Peer MI                             : 002700000001000100000001\n    RxSCI                               : 0027.0000.0001/0001\n    Peer CAK                            : Match\n    Latest Rx MKPDU                     : 15:47:11 PST Mon May 08 2023\n\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/97/1": {
+            "session_status": "INITIALIZING",
+            "session_description": "Searching for Peer (Waiting to receive first Peer MKPDU)",
+            "local_tx_sci": "c4f7.d530.1484/0001",
+            "local_tx_ssci": 0,
+            "mka_port_identifier": 0,
+            "cak_name": "10000000",
+            "ca_authentication_mode": "PRIMARY-PSK",
+            "member_identifier": "B3034A0893A7762D5CC0439C",
+            "message_number": 7515,
+            "mka_policy_name": "Test-MP1",
+            "key_server_priority": 16,
+            "key_server": "Yes",
+            "include_icv": "No",
+            "sak_cipher_suite": "GCM-AES-256",
+            "operational_sak_cipher_suite": "No Cipher",
+            "replay_window_size": 148809600,
+            "confidentiality_offset": "CONF-OFFSET-0",
+            "operational_confidentiality_offset": "CONF-OFFSET-0",
+            "latest_sak_status": "No RX-Tx",
+            "latest_sak_an": 0,
+            "latest_sak_ki": "00000000000000000000000000000000",
+            "latest_sak_kn": 0,
+            "ca_peer_count": 1,
+            "eapol_dest_mac": "0180.c200.0003",
+            "ether_type": "0x888e",
+            "peers": {
+              "001100000001000100000001": {
+                "rx_sci": "0011.0000.0001/0001",
+                "peer_cak": "Match",
+                "latest_rx_mkpdu": "15:47:12 PST Mon May 08 2023"
+              }
+            }
+          },
+          "Ethernet1/97/2": {
+            "session_status": "SECURED",
+            "session_description": "Secured MKA Session with MACsec",
+            "local_tx_sci": "c4f7.d530.1485/0001",
+            "local_tx_ssci": 1,
+            "mka_port_identifier": 1,
+            "cak_name": "10100000",
+            "ca_authentication_mode": "PRIMARY-PSK",
+            "member_identifier": "783DEDF82AF6A5D3CBA13CB6",
+            "message_number": 7516,
+            "mka_policy_name": "Test-MP2",
+            "key_server_priority": 16,
+            "key_server": "Yes",
+            "include_icv": "No",
+            "sak_cipher_suite": "GCM-AES-256",
+            "operational_sak_cipher_suite": "GCM-AES-256",
+            "replay_window_size": 148809600,
+            "confidentiality_offset": "CONF-OFFSET-0",
+            "operational_confidentiality_offset": "CONF-OFFSET-0",
+            "latest_sak_status": "Rx & TX",
+            "latest_sak_an": 0,
+            "latest_sak_ki": "783DEDF82AF6A5D3CBA13CB600000001",
+            "latest_sak_kn": 1,
+            "last_sak_key_time": "11:36:51 PST Mon May 08 2023",
+            "ca_peer_count": 1,
+            "eapol_dest_mac": "0180.c200.0003",
+            "ether_type": "0x888e",
+            "peers": {
+              "002700000001000100000001": {
+                "rx_sci": "0027.0000.0001/0001",
+                "peer_cak": "Match",
+                "latest_rx_mkpdu": "15:47:11 PST Mon May 08 2023"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

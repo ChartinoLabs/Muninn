@@ -1,0 +1,67 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp conflict",
+  "schema": {
+    "name": "ShowIpDhcpConflictResult",
+    "fields": {
+      "conflicts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 address in conflict.",
+          "value": {
+            "name": "Conflict",
+            "fields": {
+              "detection_method": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "detection_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 address in conflict.",
+            "value": {
+              "type": "ref",
+              "name": "Conflict"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP conflict detected by ping in a named VRF",
+      "input": "IP address        Detection method   Detection time          VRF\n192.168.1.1       Ping               Feb 07 2025 03:26      Mgmt-vrf    ",
+      "expected": {
+        "vrfs": {
+          "Mgmt-vrf": {
+            "192.168.1.1": {
+              "detection_method": "Ping",
+              "detection_time": "Feb 07 2025 03:26"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

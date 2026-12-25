@@ -1,0 +1,143 @@
+{
+  "os": "cisco_nxos",
+  "command": "show cts interface all",
+  "schema": {
+    "name": "ShowCtsInterfaceAllResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "CtsInterface",
+            "fields": {
+              "cts": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifc_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "authentication_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_identity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_is": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dot1x_role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_reauthentication": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "authorization_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_sgt": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peer_sgt_assignment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sap_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "configured_pairwise_ciphers": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "replay_protection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "replay_protection_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "selected_cipher": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "propagate_sgt": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Manual CTS with and without peer identity",
+      "input": "CTS Information for Interface Ethernet1/2:\n    CTS is enabled, mode:   CTS_MODE_MANUAL\n    IFC state:              Unknown\n    Authentication Status:  CTS_AUTHC_INIT\n      Peer Identity:        MyDevice2\n      Peer is:              Unknown in manual mode\n      802.1X role:          CTS_ROLE_UNKNOWN\n      Last Re-Authentication: \n    Authorization Status:   CTS_AUTHZ_INIT\n      PEER SGT:             0\n      Peer SGT assignment:  Not Trusted\n    SAP Status:             CTS_SAP_INIT\n      Configured pairwise ciphers: \n      Replay protection: \n      Replay protection mode: \n      Selected cipher: \n    Propagate SGT: Enabled\n\nCTS Information for Interface Ethernet1/3:\n    CTS is enabled, mode:   CTS_MODE_MANUAL\n    IFC state:              Unknown\n    Authentication Status:  CTS_AUTHC_INIT\n      Peer Identity:        \n      Peer is:              Unknown in manual mode\n      802.1X role:          CTS_ROLE_UNKNOWN\n      Last Re-Authentication: \n    Authorization Status:   CTS_AUTHZ_SKIPPED_CONFIG\n      PEER SGT:             2\n      Peer SGT assignment:  Not Trusted\n    SAP Status:             CTS_SAP_INIT\n      Configured pairwise ciphers: \n      Replay protection: \n      Replay protection mode: \n      Selected cipher: \n    Propagate SGT: Enabled\n\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/2": {
+            "cts": "enabled",
+            "mode": "CTS_MODE_MANUAL",
+            "authentication_status": "CTS_AUTHC_INIT",
+            "peer_identity": "MyDevice2",
+            "peer_is": "Unknown in manual mode",
+            "dot1x_role": "CTS_ROLE_UNKNOWN",
+            "authorization_status": "CTS_AUTHZ_INIT",
+            "peer_sgt": 0,
+            "peer_sgt_assignment": "Not Trusted",
+            "sap_status": "CTS_SAP_INIT",
+            "propagate_sgt": "Enabled"
+          },
+          "Ethernet1/3": {
+            "cts": "enabled",
+            "mode": "CTS_MODE_MANUAL",
+            "authentication_status": "CTS_AUTHC_INIT",
+            "peer_is": "Unknown in manual mode",
+            "dot1x_role": "CTS_ROLE_UNKNOWN",
+            "authorization_status": "CTS_AUTHZ_SKIPPED_CONFIG",
+            "peer_sgt": 2,
+            "peer_sgt_assignment": "Not Trusted",
+            "sap_status": "CTS_SAP_INIT",
+            "propagate_sgt": "Enabled"
+          }
+        }
+      }
+    }
+  ]
+}

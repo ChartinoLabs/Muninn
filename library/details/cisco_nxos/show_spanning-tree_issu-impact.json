@@ -1,0 +1,157 @@
+{
+  "os": "cisco_nxos",
+  "command": "show spanning-tree issu-impact",
+  "schema": {
+    "name": "ShowSpanningTreeIssuImpactResult",
+    "fields": {
+      "criteria": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "ISSU criterion number.",
+          "value": {
+            "name": "Criterion",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "finding": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "non_edge_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VLAN ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Spanning-tree instance number.",
+              "value": {
+                "name": "PortState",
+                "fields": {
+                  "role": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "status": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "tree_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "decision": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three passing checks and the reported ISSU decision",
+      "input": "For ISSU to Proceed, Check the Following Criteria :\n1. No Topology change must be active in any STP instance\n2. Bridge assurance(BA) should not be active on any port (except MCT)\n3. There should not be any Non Edge Designated Forwarding port (except MCT)\n4. ISSU criteria must be met on the VPC Peer Switch as well\n\nFollowing are the statistics on this switch\n\n\nNo Active Topology change Found!\nCriteria 1 PASSED!!\n\nNo Ports with BA Enabled Found!\nCriteria 2 PASSED!!\n\nNO Non Edge Designated Forwarding ports Found!\nCriteria 3 PASSED!!\n\nISSU Cannot Proceed! Change the above Config\n",
+      "expected": {
+        "criteria": {
+          "1": {
+            "description": "No Topology change must be active in any STP instance",
+            "status": "PASSED",
+            "finding": "No Active Topology change Found!"
+          },
+          "2": {
+            "description": "Bridge assurance(BA) should not be active on any port (except MCT)",
+            "status": "PASSED",
+            "finding": "No Ports with BA Enabled Found!"
+          },
+          "3": {
+            "description": "There should not be any Non Edge Designated Forwarding port (except MCT)",
+            "status": "PASSED",
+            "finding": "NO Non Edge Designated Forwarding ports Found!"
+          },
+          "4": {
+            "description": "ISSU criteria must be met on the VPC Peer Switch as well"
+          }
+        },
+        "decision": "ISSU Cannot Proceed! Change the above Config"
+      }
+    },
+    {
+      "name": "Non-edge ports and a failed ISSU check",
+      "input": "For ISSU to Proceed, Check the Following Criteria :\n1. No Topology change must be active in any STP instance\n2. Bridge assurance(BA) should not be active on any port (except MCT)\n3. There should not be any Non Edge Designated Forwarding port (except MCT)\n4. ISSU criteria must be met on the VPC Peer Switch as well\n\nFollowing are the statistics on this switch\n\n\nNo Active Topology change Found!\nCriteria 1 PASSED !!\n\nNo Ports with BA Enabled Found!\nCriteria 2 PASSED!!\n\nList of all the Non-Edge Ports\n\nPort             VLAN Role Sts Tree Type Instance\n---------------- ---- ---- --- --------- ---------\nEthernet1/21        1 Desg FWD  MST           0\nEthernet1/20        1 Desg FWD  MST           0\n\nCriteria 3 FAILED !!\nISSU Cannot Proceed! Change the above Config\n",
+      "expected": {
+        "criteria": {
+          "1": {
+            "description": "No Topology change must be active in any STP instance",
+            "status": "PASSED",
+            "finding": "No Active Topology change Found!"
+          },
+          "2": {
+            "description": "Bridge assurance(BA) should not be active on any port (except MCT)",
+            "status": "PASSED",
+            "finding": "No Ports with BA Enabled Found!"
+          },
+          "3": {
+            "description": "There should not be any Non Edge Designated Forwarding port (except MCT)",
+            "status": "FAILED"
+          },
+          "4": {
+            "description": "ISSU criteria must be met on the VPC Peer Switch as well"
+          }
+        },
+        "non_edge_ports": {
+          "Ethernet1/21": {
+            "1": {
+              "0": {
+                "role": "Desg",
+                "status": "FWD",
+                "tree_type": "MST"
+              }
+            }
+          },
+          "Ethernet1/20": {
+            "1": {
+              "0": {
+                "role": "Desg",
+                "status": "FWD",
+                "tree_type": "MST"
+              }
+            }
+          }
+        },
+        "decision": "ISSU Cannot Proceed! Change the above Config"
+      }
+    }
+  ]
+}

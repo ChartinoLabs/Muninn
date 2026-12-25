@@ -1,0 +1,77 @@
+{
+  "os": "cisco_nxos",
+  "command": "show macsec mka summary",
+  "schema": {
+    "name": "ShowMacsecMkaSummaryResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MkaSummary",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_cipher": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "key_server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "macsec_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "keychain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fallback_keychain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Initializing and secured ports with keychains",
+      "input": "show macsec mka summary\nInterface          Status   Cipher (Operational)   Key-Server   MACSEC-policy                    Keychain                         Fallback-keychain\n------------------ -------- ---------------------- ------------ -------------------------------- -------------------------------- --------------------------------\nEthernet1/97/1     Init     No Cipher              Yes          Test-MP1                         Test-KC1                         no keychain\nEthernet1/97/2     Secured  GCM-AES-256            Yes          Test-MP2                         Test-KC2                         no keychain\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/97/1": {
+            "status": "Init",
+            "operational_cipher": "No Cipher",
+            "key_server": "Yes",
+            "macsec_policy": "Test-MP1",
+            "keychain": "Test-KC1"
+          },
+          "Ethernet1/97/2": {
+            "status": "Secured",
+            "operational_cipher": "GCM-AES-256",
+            "key_server": "Yes",
+            "macsec_policy": "Test-MP2",
+            "keychain": "Test-KC2"
+          }
+        }
+      }
+    }
+  ]
+}

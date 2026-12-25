@@ -1,0 +1,422 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show isis spf-log detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS level number, such as `1` or `2`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Address family, such as `IPv4 Unicast`.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Date from the log heading, including the day of the week.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Time of day including milliseconds.",
+                  "value": {
+                    "name": "Event",
+                    "fields": {
+                      "calculation_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "time_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "total_nodes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "trigger_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "triggers": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "first_trigger_lsp": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "delay_since_first_trigger_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "delay_since_last_calculation_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "new_lsp_arrivals": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sr_uloop": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_wait_interval_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "interrupted": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rib_batches": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rib_batches_by_priority": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Prefix priority or All Priorities.",
+                          "value": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "spt_calculation": {
+                        "type": {
+                          "name": "Timing",
+                          "fields": {
+                            "real_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "cpu_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "prefix_updates": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Timing"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "route_update": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Timing"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "full_calculation": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Timing"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "results": {
+                        "type": {
+                          "name": "Results",
+                          "fields": {
+                            "nodes": {
+                              "type": {
+                                "name": "Counts",
+                                "fields": {
+                                  "reach": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "unreach": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "total": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "prefix_items": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Prefix priority or All Priorities.",
+                                "value": {
+                                  "type": "ref",
+                                  "name": "Counts"
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "prefix_routes": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Prefix priority or All Priorities.",
+                                "value": {
+                                  "type": "ref",
+                                  "name": "Counts"
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SPF calculation with priority results and an LSP trigger",
+      "input": "\n# show isis spf-log detail\n\n      ISIS isp Level 1 IPv4 Unicast Route Calculation Log\n\t\t   Time  Total Trig\n  Timestamp   Type (ms)  Nodes Count First Trigger LSP   Triggers\n    Mon Aug 16 2004\n  19:25:35.140  FSPF  1    1     1             12a5.00-00 NEWLSP0\n    Delay:              51ms (since first trigger)\n    SPT Calculation\n      CPU Time:         0ms\n      Real Time:        0ms\n    Prefix Updates\n      CPU Time:         1ms\n      Real Time:        1ms\n    New LSP Arrivals:    0\n    Next Wait Interval: 200ms\n\t\t\t\tResults\n\t\t\t  Reach Unreach Total\n     Nodes:                   1       0     1\n     Prefixes (Items)\n       Critical Priority:     0       0     0\n       High Priority:         0       0     0\n       Medium Priority        0       0     0\n       Low Priority           0       0     0\n\n       All Priorities         0       0     0\n     Prefixes (Routes)\n       Critical Priority:     0       -     0\n       High Priority:         0       -     0\n       Medium Priority        0        -    0\n       Low Priority:          0        -    0\n\n       All Priorities         0        -    0\n",
+      "expected": {
+        "instances": {
+          "isp": {
+            "1": {
+              "IPv4 Unicast": {
+                "Mon Aug 16 2004": {
+                  "19:25:35.140": {
+                    "calculation_type": "FSPF",
+                    "time_ms": 1,
+                    "total_nodes": 1,
+                    "trigger_count": 1,
+                    "triggers": [
+                      "NEWLSP0"
+                    ],
+                    "delay_since_first_trigger_ms": 51,
+                    "new_lsp_arrivals": 0,
+                    "next_wait_interval_ms": 200,
+                    "first_trigger_lsp": "12a5.00-00",
+                    "spt_calculation": {
+                      "cpu_ms": 0,
+                      "real_ms": 0
+                    },
+                    "prefix_updates": {
+                      "cpu_ms": 1,
+                      "real_ms": 1
+                    },
+                    "results": {
+                      "nodes": {
+                        "reach": 1,
+                        "total": 1,
+                        "unreach": 0
+                      },
+                      "prefix_items": {
+                        "Critical Priority": {
+                          "reach": 0,
+                          "total": 0,
+                          "unreach": 0
+                        },
+                        "High Priority": {
+                          "reach": 0,
+                          "total": 0,
+                          "unreach": 0
+                        },
+                        "Medium Priority": {
+                          "reach": 0,
+                          "total": 0,
+                          "unreach": 0
+                        },
+                        "Low Priority": {
+                          "reach": 0,
+                          "total": 0,
+                          "unreach": 0
+                        },
+                        "All Priorities": {
+                          "reach": 0,
+                          "total": 0,
+                          "unreach": 0
+                        }
+                      },
+                      "prefix_routes": {
+                        "Critical Priority": {
+                          "reach": 0,
+                          "total": 0
+                        },
+                        "High Priority": {
+                          "reach": 0,
+                          "total": 0
+                        },
+                        "Medium Priority": {
+                          "reach": 0,
+                          "total": 0
+                        },
+                        "Low Priority": {
+                          "reach": 0,
+                          "total": 0
+                        },
+                        "All Priorities": {
+                          "reach": 0,
+                          "total": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SPF and repair calculations with elapsed and CPU timings",
+      "input": "\nshow isis spf-log detail\n\nMon Oct 21 10:41:33.540 EDT\n\nIS-IS Genie Level 2 IPv4 Unicast Route Calculation Log\n\t\t    Time Total Trig.\nTimestamp    Type   (ms) Nodes Count First Trigger LSP    Triggers\n------------ ----- ----- ----- ----- -------------------- -----------------------\n--- Sun Oct 20 2019 ---\n15:53:18.505 PPFRR     5    71     1                      PERPREFIXFRR\nDelay:                 0ms (since first trigger)\nNew LSP Arrivals:      0\nSR uloop:              No\nNext Wait Interval:    0ms\nInterrupted:           No\nRIB Batches:           0\nTimings (ms):          +--Total--+\n\t\t\tReal   CPU\n    SPT Calculation:         5     5\n    Route Update:            0     0\n\t\t\t----- -----\n    Full Calculation:        5     5\n16:08:18.055  FSPF     0    71     1                      PERIODIC\nDelay:                 50ms (since first trigger)\n\t\t\t899545ms (since end of last calculation)\nNew LSP Arrivals:      0\nSR uloop:              No\nNext Wait Interval:    150ms\nRIB Batches:           0 (0 critical, 0 high, 0 medium, 0 low)\nTimings (ms):          +--Total--+\n\t\t\tReal   CPU\n    SPT Calculation:         0     0\n    Route Update:            0     0\n\t\t\t----- -----\n    Full Calculation:        0     0\n16:08:18.555 PPFRR     5    71     1                      PERPREFIXFRR\nDelay:                 0ms (since first trigger)\n\t\t\t500ms (since end of last calculation)\nNew LSP Arrivals:      0\nSR uloop:              No\nNext Wait Interval:    0ms\nInterrupted:           No\nRIB Batches:           0\nTimings (ms):          +--Total--+\n\t\t\tReal   CPU\n    SPT Calculation:         5     5\n    Route Update:            0     0\n\t\t\t----- -----\n    Full Calculation:        5     5\n",
+      "expected": {
+        "instances": {
+          "Genie": {
+            "2": {
+              "IPv4 Unicast": {
+                "Sun Oct 20 2019": {
+                  "15:53:18.505": {
+                    "calculation_type": "PPFRR",
+                    "time_ms": 5,
+                    "total_nodes": 71,
+                    "trigger_count": 1,
+                    "triggers": [
+                      "PERPREFIXFRR"
+                    ],
+                    "delay_since_first_trigger_ms": 0,
+                    "new_lsp_arrivals": 0,
+                    "next_wait_interval_ms": 0,
+                    "sr_uloop": "No",
+                    "interrupted": "No",
+                    "rib_batches": 0,
+                    "spt_calculation": {
+                      "real_ms": 5,
+                      "cpu_ms": 5
+                    },
+                    "route_update": {
+                      "real_ms": 0,
+                      "cpu_ms": 0
+                    },
+                    "full_calculation": {
+                      "real_ms": 5,
+                      "cpu_ms": 5
+                    }
+                  },
+                  "16:08:18.055": {
+                    "calculation_type": "FSPF",
+                    "time_ms": 0,
+                    "total_nodes": 71,
+                    "trigger_count": 1,
+                    "triggers": [
+                      "PERIODIC"
+                    ],
+                    "delay_since_first_trigger_ms": 50,
+                    "new_lsp_arrivals": 0,
+                    "next_wait_interval_ms": 150,
+                    "delay_since_last_calculation_ms": 899545,
+                    "sr_uloop": "No",
+                    "rib_batches": 0,
+                    "rib_batches_by_priority": {
+                      "critical": 0,
+                      "high": 0,
+                      "medium": 0,
+                      "low": 0
+                    },
+                    "spt_calculation": {
+                      "real_ms": 0,
+                      "cpu_ms": 0
+                    },
+                    "route_update": {
+                      "real_ms": 0,
+                      "cpu_ms": 0
+                    },
+                    "full_calculation": {
+                      "real_ms": 0,
+                      "cpu_ms": 0
+                    }
+                  },
+                  "16:08:18.555": {
+                    "calculation_type": "PPFRR",
+                    "time_ms": 5,
+                    "total_nodes": 71,
+                    "trigger_count": 1,
+                    "triggers": [
+                      "PERPREFIXFRR"
+                    ],
+                    "delay_since_first_trigger_ms": 0,
+                    "new_lsp_arrivals": 0,
+                    "next_wait_interval_ms": 0,
+                    "delay_since_last_calculation_ms": 500,
+                    "sr_uloop": "No",
+                    "interrupted": "No",
+                    "rib_batches": 0,
+                    "spt_calculation": {
+                      "real_ms": 5,
+                      "cpu_ms": 5
+                    },
+                    "route_update": {
+                      "real_ms": 0,
+                      "cpu_ms": 0
+                    },
+                    "full_calculation": {
+                      "real_ms": 5,
+                      "cpu_ms": 5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

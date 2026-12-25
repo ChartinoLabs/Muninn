@@ -1,0 +1,57 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp excluded-addresses pool <pool>",
+  "schema": {
+    "name": "ShowIpDhcpExcludedAddressesResult",
+    "fields": {
+      "ranges": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Start IP of an excluded range.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "End IP of an excluded range.",
+            "value": {
+              "name": "ExcludedRange",
+              "fields": {
+                "number_of_ips": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Start IP of an excluded range.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "End IP of an excluded range.",
+              "value": {
+                "type": "ref",
+                "name": "ExcludedRange"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

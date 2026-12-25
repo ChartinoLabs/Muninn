@@ -1,0 +1,206 @@
+{
+  "os": "cisco_nxos",
+  "command": "show spanning-tree summary",
+  "schema": {
+    "name": "ShowSpanningTreeSummaryResult",
+    "fields": {
+      "mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "standard": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "root_bridge_for": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "defaults": {
+        "type": {
+          "name": "StpDefaults",
+          "fields": {
+            "port_type_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "portfast_edge_bpdu_guard_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "portfast_edge_bpdu_filter_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "bridge_assurance": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "loopguard_default": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "pvst_simulation": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "vpc_peer_switch": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "stp_lite": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "pathcost_method": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Spanning-tree instance including its VLAN or MST prefix.",
+          "value": {
+            "name": "PortCounts",
+            "fields": {
+              "blocking": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "listening": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "learning": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "forwarding": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stp_active": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "summary": {
+        "type": {
+          "name": "StpSummary",
+          "fields": {
+            "blocking": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "listening": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "learning": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "forwarding": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "stp_active": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_instances": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "instance_type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MST defaults and port totals",
+      "input": "\nP1# show spanning-tree summary \n\nSwitch is in mst mode (IEEE Standard)\nRoot bridge for: MST0000\nPort Type Default                        is disable\nEdge Port [PortFast] BPDU Guard Default  is disabled\nEdge Port [PortFast] BPDU Filter Default is disabled\nBridge Assurance                         is enabled\nLoopguard Default                        is disabled\nPathcost method used                     is long\nPVST Simulation                          is enabled\nvPC peer-switch                          is enabled (non-operational)\nSTP-Lite                                 is enabled\n\nName                   Blocking Listening Learning Forwarding STP Active\n---------------------- -------- --------- -------- ---------- ----------\nMST0000                      1         0        0          0          1\n---------------------- -------- --------- -------- ---------- ----------\n1 mst                        1         0        0          0          1\n",
+      "expected": {
+        "mode": "mst",
+        "standard": "IEEE Standard",
+        "root_bridge_for": [
+          "MST0000"
+        ],
+        "defaults": {
+          "port_type_default": "disable",
+          "portfast_edge_bpdu_guard_default": "disabled",
+          "portfast_edge_bpdu_filter_default": "disabled",
+          "bridge_assurance": "enabled",
+          "loopguard_default": "disabled",
+          "pvst_simulation": "enabled",
+          "vpc_peer_switch": "enabled (non-operational)",
+          "stp_lite": "enabled"
+        },
+        "pathcost_method": "long",
+        "summary": {
+          "total_instances": 1,
+          "instance_type": "mst",
+          "blocking": 1,
+          "listening": 0,
+          "learning": 0,
+          "forwarding": 0,
+          "stp_active": 1
+        },
+        "instances": {
+          "MST0000": {
+            "blocking": 1,
+            "listening": 0,
+            "learning": 0,
+            "forwarding": 0,
+            "stp_active": 1
+          }
+        }
+      }
+    }
+  ]
+}

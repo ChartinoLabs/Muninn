@@ -1,0 +1,266 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ospfv3 vrf all-inclusive database prefix",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF process name or number.",
+            "value": {
+              "name": "Database",
+              "fields": {
+                "router_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "areas": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "OSPF area ID, as a number or dotted decimal.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF link state ID.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Advertising router's OSPF router ID.",
+                        "value": {
+                          "name": "Lsa",
+                          "fields": {
+                            "age": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ls_type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "sequence_number": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "checksum": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "length": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "routing_bit": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "options": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "reference_ls_type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "reference_ls_id": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "reference_advertising_router": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "prefix_count": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "prefixes": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "IPv6 prefix address without the length.",
+                                "value": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IPv6 prefix length in bits.",
+                                  "value": {
+                                    "name": "PrefixEntry",
+                                    "fields": {
+                                      "metric": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "priority": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "options": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Intra-area prefix advertisements with referenced router LSAs",
+      "input": "show ospfv3 vrf all-inclusive database prefix\nWed May 19 10:56:22.128 JST\n\n            OSPFv3 Router with ID (99.99.99.99) (Process ID mpls1 VRF default)\n\n            Intra Area Prefix Link States (Area 0)\n\n  Routing Bit Set on this LSA\n  LS age: 1784\n  LS Type: Intra-Area-Prefix-LSA\n  Link State ID: 0\n  Advertising Router: 95.95.95.95\n  LS Seq Number: 8000081f\n  Checksum: 0x2ce8\n  Length: 76\n  Referenced LSA Type: 2001\n  Referenced Link State ID: 0\n  Referenced Advertising Router: 95.95.95.95\n  Number of Prefixes: 3\n  Prefix Address: 2001:200:10::\n  Prefix Length: 64, Options: None, Metric: 10, Priority: Low\n  Prefix Address: 2001:100:20::\n  Prefix Length: 64, Options: None, Metric: 1, Priority: Low\n  Prefix Address: 95::95\n  Prefix Length: 128, Options: LA , Metric: 0, Priority: Medium\n\n  Routing Bit Set on this LSA\n  LS age: 501\n  LS Type: Intra-Area-Prefix-LSA\n  Link State ID: 0\n  Advertising Router: 96.96.96.96\n  LS Seq Number: 80000822\n  Checksum: 0xd641\n  Length: 76\n  Referenced LSA Type: 2001\n  Referenced Link State ID: 0\n  Referenced Advertising Router: 96.96.96.96\n  Number of Prefixes: 3\n  Prefix Address: 2001:100:10::\n  Prefix Length: 64, Options: None, Metric: 1, Priority: Low\n  Prefix Address: 2001:200:10::\n  Prefix Length: 64, Options: None, Metric: 10, Priority: Low\n  Prefix Address: 96::96\n  Prefix Length: 128, Options: LA , Metric: 0, Priority: Medium\n\n  Routing Bit Set on this LSA\n  LS age: 1000\n  LS Type: Intra-Area-Prefix-LSA\n  Link State ID: 0\n  Advertising Router: 99.99.99.99\n  LS Seq Number: 80000059\n  Checksum: 0x2e86\n  Length: 76\n  Referenced LSA Type: 2001\n  Referenced Link State ID: 0\n  Referenced Advertising Router: 99.99.99.99\n  Number of Prefixes: 3\n  Prefix Address: 2001:100:10::\n  Prefix Length: 64, Options: None, Metric: 1, Priority: Low\n  Prefix Address: 2001:100:20::\n  Prefix Length: 64, Options: None, Metric: 1, Priority: Low\n  Prefix Address: 2001:1100::1001\n  Prefix Length: 128, Options: LA , Metric: 0, Priority: Medium\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "mpls1": {
+              "router_id": "99.99.99.99",
+              "areas": {
+                "0": {
+                  "0": {
+                    "95.95.95.95": {
+                      "age": 1784,
+                      "ls_type": "Intra-Area-Prefix-LSA",
+                      "sequence_number": "8000081f",
+                      "checksum": "0x2ce8",
+                      "length": 76,
+                      "routing_bit": true,
+                      "reference_ls_type": "2001",
+                      "reference_ls_id": "0",
+                      "reference_advertising_router": "95.95.95.95",
+                      "prefix_count": 3,
+                      "prefixes": {
+                        "2001:200:10::": {
+                          "64": {
+                            "metric": 10,
+                            "priority": "Low"
+                          }
+                        },
+                        "2001:100:20::": {
+                          "64": {
+                            "metric": 1,
+                            "priority": "Low"
+                          }
+                        },
+                        "95::95": {
+                          "128": {
+                            "metric": 0,
+                            "priority": "Medium",
+                            "options": "LA"
+                          }
+                        }
+                      }
+                    },
+                    "96.96.96.96": {
+                      "age": 501,
+                      "ls_type": "Intra-Area-Prefix-LSA",
+                      "sequence_number": "80000822",
+                      "checksum": "0xd641",
+                      "length": 76,
+                      "routing_bit": true,
+                      "reference_ls_type": "2001",
+                      "reference_ls_id": "0",
+                      "reference_advertising_router": "96.96.96.96",
+                      "prefix_count": 3,
+                      "prefixes": {
+                        "2001:100:10::": {
+                          "64": {
+                            "metric": 1,
+                            "priority": "Low"
+                          }
+                        },
+                        "2001:200:10::": {
+                          "64": {
+                            "metric": 10,
+                            "priority": "Low"
+                          }
+                        },
+                        "96::96": {
+                          "128": {
+                            "metric": 0,
+                            "priority": "Medium",
+                            "options": "LA"
+                          }
+                        }
+                      }
+                    },
+                    "99.99.99.99": {
+                      "age": 1000,
+                      "ls_type": "Intra-Area-Prefix-LSA",
+                      "sequence_number": "80000059",
+                      "checksum": "0x2e86",
+                      "length": 76,
+                      "routing_bit": true,
+                      "reference_ls_type": "2001",
+                      "reference_ls_id": "0",
+                      "reference_advertising_router": "99.99.99.99",
+                      "prefix_count": 3,
+                      "prefixes": {
+                        "2001:100:10::": {
+                          "64": {
+                            "metric": 1,
+                            "priority": "Low"
+                          }
+                        },
+                        "2001:100:20::": {
+                          "64": {
+                            "metric": 1,
+                            "priority": "Low"
+                          }
+                        },
+                        "2001:1100::1001": {
+                          "128": {
+                            "metric": 0,
+                            "priority": "Medium",
+                            "options": "LA"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

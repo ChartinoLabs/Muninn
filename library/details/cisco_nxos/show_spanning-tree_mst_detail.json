@@ -1,0 +1,524 @@
+{
+  "os": "cisco_nxos",
+  "command": "show spanning-tree mst detail",
+  "schema": {
+    "name": "ShowSpanningTreeMstDetailResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Spanning-tree instance including its VLAN or MST prefix.",
+          "value": {
+            "name": "MstInstance",
+            "fields": {
+              "mapped_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "bridge_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bridge_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "base_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sysid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "root": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "regional_root": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational": {
+                "type": {
+                  "name": "OperationalTimes",
+                  "fields": {
+                    "hello_time": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "forward_delay": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "max_age": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_hold_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "configured": {
+                "type": {
+                  "name": "ConfiguredTimes",
+                  "fields": {
+                    "hello_time": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "forward_delay": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "max_age": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "max_hops": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "MstPort",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "extra_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cost": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "designated_root": {
+                        "type": {
+                          "name": "DesignatedRoot",
+                          "fields": {
+                            "address": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "priority": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "cost": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "designated_regional_root": {
+                        "type": {
+                          "type": "ref",
+                          "name": "DesignatedRoot"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "designated_bridge": {
+                        "type": {
+                          "name": "DesignatedBridge",
+                          "fields": {
+                            "address": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "priority": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "port_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "timers": {
+                        "type": {
+                          "name": "PortTimers",
+                          "fields": {
+                            "message_expires_in_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "forward_delay": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "forward_transitions": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "bpdus": {
+                        "type": {
+                          "name": "BpduCounts",
+                          "fields": {
+                            "sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "received": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "mrecords": {
+                        "type": {
+                          "type": "ref",
+                          "name": "BpduCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped inconsistency reason on a port channel",
+      "input": "\nP1# show spanning-tree mst detail  \n\n##### MST0    vlans mapped:   1-399,501-4094\nBridge        address 0023.04ff.ad03  priority      32768 (32768 sysid 0)\nRoot          this switch for the CIST\nRegional Root this switch\nOperational   hello time 10, forward delay 30, max age 40, txholdcount 6 \nConfigured    hello time 10, forward delay 30, max age 40, max hops    255\n\n\nPo30 of MST0 is broken (Bridge Assurance Inconsistent, VPC Peer-link Inconsisten\nt)\nPort info             port id       128.4125  priority    128  cost   500      \nDesignated root       address 0023.04ff.ad03  priority  32768  cost   0        \nDesign. regional root address 0023.04ff.ad03  priority  32768  cost   0        \nDesignated bridge     address 4055.39ff.fee7  priority  61440  port id 128.4125\nTimers: message expires in 0 sec, forward delay 0, forward transitions 0\nBpdus sent 113, received 0\n",
+      "expected": {
+        "instances": {
+          "MST0": {
+            "mapped_vlans": [
+              "1-399",
+              "501-4094"
+            ],
+            "bridge_address": "0023.04ff.ad03",
+            "bridge_priority": 32768,
+            "base_priority": 32768,
+            "sysid": 0,
+            "root": "this switch for the CIST",
+            "regional_root": "this switch",
+            "operational": {
+              "hello_time": 10,
+              "forward_delay": 30,
+              "max_age": 40,
+              "tx_hold_count": 6
+            },
+            "configured": {
+              "hello_time": 10,
+              "forward_delay": 30,
+              "max_age": 40,
+              "max_hops": 255
+            },
+            "ports": {
+              "Port-channel30": {
+                "status": "broken",
+                "extra_status": "Bridge Assurance Inconsistent, VPC Peer-link Inconsistent",
+                "port_id": "128.4125",
+                "priority": 128,
+                "cost": 500,
+                "designated_root": {
+                  "address": "0023.04ff.ad03",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_regional_root": {
+                  "address": "0023.04ff.ad03",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_bridge": {
+                  "address": "4055.39ff.fee7",
+                  "priority": 61440,
+                  "port_id": "128.4125"
+                },
+                "timers": {
+                  "message_expires_in_seconds": 0,
+                  "forward_delay": 0,
+                  "forward_transitions": 0
+                },
+                "bpdus": {
+                  "sent": 113,
+                  "received": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "CIST and MST instance with MRecord counters",
+      "input": "VANSH-SWITCH9# show spanning-tree mst detail\n\n##### MST0    vlans mapped:   1-9,11-19,21-29,31-39,41-4094 \nBridge        address 5000.0009.0007  priority      32768 (32768 sysid 0)\nRoot          this switch for the CIST\nRegional Root this switch\nOperational   hello time 2 , forward delay 15, max age 20, txholdcount 6\nConfigured    hello time 2 , forward delay 15, max age 20, max hops    20\n\n\nPo1 of MST0 is designated forwarding\nPort info             port id       128.4096  priority    128  cost   20000\nDesignated root       address 5000.0009.0007  priority  32768  cost   0\nDesign. regional root address 5000.0009.0007  priority  32768  cost   0\nDesignated bridge     address 5000.0009.0007  priority  32768  port id 128.4096\nTimers: message expires in 0 sec, forward delay 0, forward transitions 1\nBpdus sent 412658, received 2\n\nEth1/1 of MST0 is designated forwarding\nPort info             port id       128.1     priority    128  cost   20000\nDesignated root       address 5000.0009.0007  priority  32768  cost   0\nDesign. regional root address 5000.0009.0007  priority  32768  cost   0\nDesignated bridge     address 5000.0009.0007  priority  32768  port id 128.1\nTimers: message expires in 0 sec, forward delay 0, forward transitions 1\nBpdus sent 412965, received 4\n\nEth1/3 of MST0 is designated forwarding\nPort info             port id       128.3     priority    128  cost   20000\nDesignated root       address 5000.0009.0007  priority  32768  cost   0\nDesign. regional root address 5000.0009.0007  priority  32768  cost   0\nDesignated bridge     address 5000.0009.0007  priority  32768  port id 128.3\nTimers: message expires in 0 sec, forward delay 0, forward transitions 1\nBpdus sent 412967, received 0\n\n\n##### MST1    vlans mapped:   10,20,30,40\nBridge        address 5000.0009.0007  priority      32769 (32768 sysid 1)\nRoot          this switch for MST1\n\n\nPo1 of MST1 is designated forwarding\nPort info             port id       128.4096  priority    128  cost   20000\nDesignated root       address 5000.0009.0007  priority  32769  cost   0\nDesignated bridge     address 5000.0009.0007  priority  32769  port id 128.4096\nTimers: message expires in 0 sec, forward delay 0, forward transitions 1\nBpdus (MRecords) sent 412658, received 2\n\nEth1/1 of MST1 is designated forwarding\nPort info             port id       128.1     priority    128  cost   20000\nDesignated root       address 5000.0009.0007  priority  32769  cost   0\nDesignated bridge     address 5000.0009.0007  priority  32769  port id 128.1\nTimers: message expires in 0 sec, forward delay 0, forward transitions 1\nBpdus (MRecords) sent 412965, received 4\n\n",
+      "expected": {
+        "instances": {
+          "MST0": {
+            "mapped_vlans": [
+              "1-9",
+              "11-19",
+              "21-29",
+              "31-39",
+              "41-4094"
+            ],
+            "bridge_address": "5000.0009.0007",
+            "bridge_priority": 32768,
+            "base_priority": 32768,
+            "sysid": 0,
+            "root": "this switch for the CIST",
+            "regional_root": "this switch",
+            "operational": {
+              "hello_time": 2,
+              "forward_delay": 15,
+              "max_age": 20,
+              "tx_hold_count": 6
+            },
+            "configured": {
+              "hello_time": 2,
+              "forward_delay": 15,
+              "max_age": 20,
+              "max_hops": 20
+            },
+            "ports": {
+              "Port-channel1": {
+                "status": "designated forwarding",
+                "port_id": "128.4096",
+                "priority": 128,
+                "cost": 20000,
+                "designated_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_regional_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_bridge": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "port_id": "128.4096"
+                },
+                "timers": {
+                  "message_expires_in_seconds": 0,
+                  "forward_delay": 0,
+                  "forward_transitions": 1
+                },
+                "bpdus": {
+                  "sent": 412658,
+                  "received": 2
+                }
+              },
+              "Ethernet1/1": {
+                "status": "designated forwarding",
+                "port_id": "128.1",
+                "priority": 128,
+                "cost": 20000,
+                "designated_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_regional_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_bridge": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "port_id": "128.1"
+                },
+                "timers": {
+                  "message_expires_in_seconds": 0,
+                  "forward_delay": 0,
+                  "forward_transitions": 1
+                },
+                "bpdus": {
+                  "sent": 412965,
+                  "received": 4
+                }
+              },
+              "Ethernet1/3": {
+                "status": "designated forwarding",
+                "port_id": "128.3",
+                "priority": 128,
+                "cost": 20000,
+                "designated_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_regional_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "cost": 0
+                },
+                "designated_bridge": {
+                  "address": "5000.0009.0007",
+                  "priority": 32768,
+                  "port_id": "128.3"
+                },
+                "timers": {
+                  "message_expires_in_seconds": 0,
+                  "forward_delay": 0,
+                  "forward_transitions": 1
+                },
+                "bpdus": {
+                  "sent": 412967,
+                  "received": 0
+                }
+              }
+            }
+          },
+          "MST1": {
+            "mapped_vlans": [
+              "10",
+              "20",
+              "30",
+              "40"
+            ],
+            "bridge_address": "5000.0009.0007",
+            "bridge_priority": 32769,
+            "base_priority": 32768,
+            "sysid": 1,
+            "root": "this switch for MST1",
+            "ports": {
+              "Port-channel1": {
+                "status": "designated forwarding",
+                "port_id": "128.4096",
+                "priority": 128,
+                "cost": 20000,
+                "designated_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32769,
+                  "cost": 0
+                },
+                "designated_bridge": {
+                  "address": "5000.0009.0007",
+                  "priority": 32769,
+                  "port_id": "128.4096"
+                },
+                "timers": {
+                  "message_expires_in_seconds": 0,
+                  "forward_delay": 0,
+                  "forward_transitions": 1
+                },
+                "mrecords": {
+                  "sent": 412658,
+                  "received": 2
+                }
+              },
+              "Ethernet1/1": {
+                "status": "designated forwarding",
+                "port_id": "128.1",
+                "priority": 128,
+                "cost": 20000,
+                "designated_root": {
+                  "address": "5000.0009.0007",
+                  "priority": 32769,
+                  "cost": 0
+                },
+                "designated_bridge": {
+                  "address": "5000.0009.0007",
+                  "priority": 32769,
+                  "port_id": "128.1"
+                },
+                "timers": {
+                  "message_expires_in_seconds": 0,
+                  "forward_delay": 0,
+                  "forward_transitions": 1
+                },
+                "mrecords": {
+                  "sent": 412965,
+                  "received": 4
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

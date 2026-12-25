@@ -1,0 +1,85 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp excluded-addresses all",
+  "schema": {
+    "name": "ShowIpDhcpExcludedAddressesResult",
+    "fields": {
+      "ranges": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Start IP of an excluded range.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "End IP of an excluded range.",
+            "value": {
+              "name": "ExcludedRange",
+              "fields": {
+                "number_of_ips": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Start IP of an excluded range.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "End IP of an excluded range.",
+              "value": {
+                "type": "ref",
+                "name": "ExcludedRange"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Excluded ranges with both blank and named VRF columns",
+      "input": "Exclude Address list :\nStart IP        End IP          Number of IP's  VRF             \n================================================================\n20.0.0.10       20.0.0.15       6               \n20.0.0.1        20.0.0.1        1               my-dhcp-test-vrf\n20.0.0.10       20.0.0.15       6               my-dhcp-test-vrf",
+      "expected": {
+        "ranges": {
+          "20.0.0.10": {
+            "20.0.0.15": {
+              "number_of_ips": 6
+            }
+          }
+        },
+        "vrfs": {
+          "my-dhcp-test-vrf": {
+            "20.0.0.1": {
+              "20.0.0.1": {
+                "number_of_ips": 1
+              }
+            },
+            "20.0.0.10": {
+              "20.0.0.15": {
+                "number_of_ips": 6
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show pce ipv4 peer detail",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "PCE peer's IPv4 address.",
+    "value": {
+      "name": "Peer",
+      "fields": {
+        "state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "capabilities": {
+          "type": {
+            "type": "list",
+            "items": "str"
+          },
+          "required": false,
+          "description": null
+        },
+        "pcep_uptime": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "md5": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "local_session_id": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "remote_session_id": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "sending_ka_every_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "minimum_acceptable_ka_interval_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "peer_timeout_seconds": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "maximum_sid_depth": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "statistics": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "PCEP message type.",
+            "value": {
+              "name": "Statistics",
+              "fields": {
+                "rx": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "last_pc_error": {
+          "type": {
+            "name": "LastError",
+            "fields": {
+              "received": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sent": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Established stateful peer with message statistics",
+      "input": "\nRP/0/RSP0/CPU0:router# show pce ipv4 peer detail\nPCE's peer database:\n--------------------\nPeer address: 192.168.0.1\nState: Up\nCapabilities: Stateful, Segment-Routing, Update\nPCEP has been up for: 00:01:50\nPCEP session ID: local 0, remote 0\nSending KA every 30 seconds\nMinimum acceptable KA interval: 20 seconds\nPeer timeout after 120 seconds\nStatistics:\nKeepalive messages: rx     4 tx     4\nRequest messages:   rx     3 tx     0\nReply messages:     rx     0 tx     3\nError messages:     rx     0 tx     0\nOpen messages:      rx     1 tx     1\nReport messages:    rx     4 tx     0\nUpdate messages:    rx     0 tx     2\nInitiate messages:  rx     0 tx     0\n",
+      "expected": {
+        "192.168.0.1": {
+          "state": "Up",
+          "capabilities": [
+            "Stateful",
+            "Segment-Routing",
+            "Update"
+          ],
+          "pcep_uptime": "00:01:50",
+          "local_session_id": 0,
+          "remote_session_id": 0,
+          "sending_ka_every_seconds": 30,
+          "minimum_acceptable_ka_interval_seconds": 20,
+          "peer_timeout_seconds": 120,
+          "statistics": {
+            "Keepalive": {
+              "rx": 4,
+              "tx": 4
+            },
+            "Request": {
+              "rx": 3,
+              "tx": 0
+            },
+            "Reply": {
+              "rx": 0,
+              "tx": 3
+            },
+            "Error": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Open": {
+              "rx": 1,
+              "tx": 1
+            },
+            "Report": {
+              "rx": 4,
+              "tx": 0
+            },
+            "Update": {
+              "rx": 0,
+              "tx": 2
+            },
+            "Initiate": {
+              "rx": 0,
+              "tx": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Established peer with MD5 and maximum SID depth",
+      "input": "PCE's peer database:\n--------------------\nPeer address: 50.1.1.5\n  State: Up\n  Capabilities: Stateful, Segment-Routing, Update, Instantiation\n  PCEP has been up for: 00:41:45\n  MD5: Enabled\n  PCEP session ID: local 0, remote 0\n  Sending KA every 20 seconds\n  Minimum acceptable KA interval: 15 seconds\n  Peer timeout after 120 seconds\n  Maximum SID Depth: 10\n  Statistics:\n    Keepalive messages: rx 83 tx 125\n    Request messages:   rx     0 tx     0\n    Reply messages:     rx     0 tx     0\n    Error messages:     rx     0 tx     0\n    Open messages:      rx     1 tx     1\n    Report messages:    rx     8 tx     0\n    Update messages:    rx     0 tx     1\n    Initiate messages:  rx     0 tx     0\n  Last PCError:\n    Received: None\n    Sent: None\n",
+      "expected": {
+        "50.1.1.5": {
+          "state": "Up",
+          "capabilities": [
+            "Stateful",
+            "Segment-Routing",
+            "Update",
+            "Instantiation"
+          ],
+          "pcep_uptime": "00:41:45",
+          "md5": "Enabled",
+          "local_session_id": 0,
+          "remote_session_id": 0,
+          "sending_ka_every_seconds": 20,
+          "minimum_acceptable_ka_interval_seconds": 15,
+          "peer_timeout_seconds": 120,
+          "maximum_sid_depth": 10,
+          "statistics": {
+            "Keepalive": {
+              "rx": 83,
+              "tx": 125
+            },
+            "Request": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Reply": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Error": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Open": {
+              "rx": 1,
+              "tx": 1
+            },
+            "Report": {
+              "rx": 8,
+              "tx": 0
+            },
+            "Update": {
+              "rx": 0,
+              "tx": 1
+            },
+            "Initiate": {
+              "rx": 0,
+              "tx": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Idle stateless peer with no uptime or peer timeout",
+      "input": "PCE's peer database: \n--------------------\nPeer address: 192.168.0.3\n  State: Idle\n  Capabilities: Stateless\n  PCEP session ID: local 0, remote 0\n  Minimum acceptable KA interval: 20 seconds\n  Maximum SID Depth: 0\n  Statistics:\n    Keepalive messages: rx 0 tx 0\n    Request messages:   rx     0 tx     0\n    Reply messages:     rx     0 tx     0\n    Error messages:     rx     0 tx     0\n    Open messages:      rx     0 tx     0\n    Report messages:    rx     0 tx     0\n    Update messages:    rx     0 tx     0\n    Initiate messages:  rx     0 tx     0\n  Last PCError:\n    Received: None\n    Sent: None\n",
+      "expected": {
+        "192.168.0.3": {
+          "state": "Idle",
+          "capabilities": [
+            "Stateless"
+          ],
+          "local_session_id": 0,
+          "remote_session_id": 0,
+          "minimum_acceptable_ka_interval_seconds": 20,
+          "maximum_sid_depth": 0,
+          "statistics": {
+            "Keepalive": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Request": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Reply": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Error": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Open": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Report": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Update": {
+              "rx": 0,
+              "tx": 0
+            },
+            "Initiate": {
+              "rx": 0,
+              "tx": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

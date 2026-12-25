@@ -1,0 +1,98 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 dhcp pool",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "DHCPv6 pool name.",
+    "value": {
+      "name": "Pool",
+      "fields": {
+        "address_allocation_prefixes": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "name": "AllocationPrefix",
+              "fields": {
+                "valid_lifetime": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "str",
+                      "int"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "preferred_lifetime": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "str",
+                      "int"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "in_use": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "conflicts": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "domain_names": {
+          "type": {
+            "type": "list",
+            "items": "str"
+          },
+          "required": false,
+          "description": null
+        },
+        "active_clients": {
+          "type": "int",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Idle and active DHCPv6 pools with prefix usage and domain name",
+      "input": "DHCPv6 pool: pool20\n  Active clients: 0\nDHCPv6 pool: pool1\n  Address allocation prefix: 2510:1::/64 valid 300 preferred 300 (1 in use, 0 conflicts)\n  Domain name: cisco.com\n  Active clients: 1",
+      "expected": {
+        "pool20": {
+          "active_clients": 0
+        },
+        "pool1": {
+          "address_allocation_prefixes": {
+            "2510:1::/64": {
+              "in_use": 1,
+              "conflicts": 0,
+              "valid_lifetime": 300,
+              "preferred_lifetime": 300
+            }
+          },
+          "domain_names": [
+            "cisco.com"
+          ],
+          "active_clients": 1
+        }
+      }
+    }
+  ]
+}

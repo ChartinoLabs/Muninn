@@ -1,0 +1,35 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp import",
+  "schema": {
+    "name": "ShowIpDhcpImportResult",
+    "fields": {
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DHCP address pool name.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Imported DHCP class for an address pool",
+      "input": "Address Pool Name: test1\nClass Name: TEST-CPE-1",
+      "expected": {
+        "pools": {
+          "test1": [
+            "TEST-CPE-1"
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 dhcp statistics",
+  "schema": {
+    "name": "ShowIpv6DhcpStatisticsResult",
+    "fields": {
+      "counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DHCPv6 summary counter in lowercase with underscores.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "messages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Message direction in lowercase.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DHCPv6 message type.",
+            "value": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "send_failures": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Reason a DHCPv6 message could not be sent.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCPv6 message totals without a breakdown",
+      "input": "Messages received                16\nMessages sent                    13\nMessages discarded               3\nMessages could not be sent       0\n",
+      "expected": {
+        "counters": {
+          "messages_received": 16,
+          "messages_sent": 13,
+          "messages_discarded": 3,
+          "messages_could_not_be_sent": 0
+        }
+      }
+    },
+    {
+      "name": "Received and sent counts by DHCPv6 message type",
+      "input": "Messages received                16\nMessages sent                    13\nMessages discarded               3\nMessages could not be sent       0\n\nMessages                         Received\nSOLICIT                          8\nREQUEST                          5\nRELEASE                          3\n\nMessages                         Sent\nADVERTISE                        5\nREPLY                            8\n\n",
+      "expected": {
+        "counters": {
+          "messages_received": 16,
+          "messages_sent": 13,
+          "messages_discarded": 3,
+          "messages_could_not_be_sent": 0
+        },
+        "messages": {
+          "received": {
+            "SOLICIT": 8,
+            "REQUEST": 5,
+            "RELEASE": 3
+          },
+          "sent": {
+            "ADVERTISE": 5,
+            "REPLY": 8
+          }
+        }
+      }
+    },
+    {
+      "name": "Sent messages and send failure counts by reason",
+      "input": "Messages received                0\nMessages sent                    48\nMessages discarded               0\nMessages could not be sent       6\n\nMessages                         Sent\nSOLICIT                          48\n\nSend message failed due to:\nReason                                                   Count\nIPv6 protocol on outgoing interface not ready            6\n",
+      "expected": {
+        "counters": {
+          "messages_received": 0,
+          "messages_sent": 48,
+          "messages_discarded": 0,
+          "messages_could_not_be_sent": 6
+        },
+        "messages": {
+          "sent": {
+            "SOLICIT": 48
+          }
+        },
+        "send_failures": {
+          "IPv6 protocol on outgoing interface not ready": 6
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp snooping database detail",
+  "schema": {
+    "name": "ShowIpDhcpSnoopingDatabaseDetailResult",
+    "fields": {
+      "write_delay_timer_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "abort_timer_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "agent_running": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "delay_timer_expiry": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "abort_timer_expiry": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_failed_reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_attempts": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "startup_failures": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "successful_transfers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "failed_transfers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "successful_reads": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "failed_reads": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "successful_writes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "failed_writes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "media_failures": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "agent_url": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_succeeded_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_failed_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "first_successful_access": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_ignored_bindings": {
+        "type": {
+          "name": "IgnoredBindings",
+          "fields": {
+            "binding_collisions": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "expired_leases": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "invalid_interfaces": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unsupported_vlans": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "parse_failures": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "last_ignored_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_ignored_bindings": {
+        "type": {
+          "type": "ref",
+          "name": "IgnoredBindings"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Database agent with failed writes and ignored binding counters",
+      "input": "Agent URL : tftp://10.1.1.1/directory/file\nWrite delay Timer : 300 seconds\nAbort Timer : 300 seconds\nAgent Running : No\nDelay Timer Expiry : 7 (00:00:07)\nAbort Timer Expiry : Not Running\nLast Succeded Time : None\nLast Failed Time : 17:14:25 UTC Sat Jul 7 2001\nLast Failed Reason : Unable to access URL.\nTotal Attempts       :       21   Startup Failures :        0\nSuccessful Transfers :        0   Failed Transfers :       21\nSuccessful Reads     :        0   Failed Reads     :        0\nSuccessful Writes    :        0   Failed Writes    :       21\nMedia Failures       :        0\nFirst successful access: Read\nLast ignored bindings counters :\nBinding Collisions    :        0   Expired leases    :        0\nInvalid interfaces    :        0   Unsupported vlans :        0\nParse failures        :        0\nLast Ignored Time : None\nTotal ignored bindings counters:\nBinding Collisions    :        0   Expired leases    :        0\nInvalid interfaces    :        0   Unsupported vlans :        0\nParse failures        :        0",
+      "expected": {
+        "agent_url": "tftp://10.1.1.1/directory/file",
+        "write_delay_timer_seconds": 300,
+        "abort_timer_seconds": 300,
+        "agent_running": "No",
+        "delay_timer_expiry": "7 (00:00:07)",
+        "abort_timer_expiry": "Not Running",
+        "last_failed_time": "17:14:25 UTC Sat Jul 7 2001",
+        "last_failed_reason": "Unable to access URL.",
+        "total_attempts": 21,
+        "startup_failures": 0,
+        "successful_transfers": 0,
+        "failed_transfers": 21,
+        "successful_reads": 0,
+        "failed_reads": 0,
+        "successful_writes": 0,
+        "failed_writes": 21,
+        "media_failures": 0,
+        "first_successful_access": "Read",
+        "last_ignored_bindings": {
+          "binding_collisions": 0,
+          "expired_leases": 0,
+          "invalid_interfaces": 0,
+          "unsupported_vlans": 0,
+          "parse_failures": 0
+        },
+        "total_ignored_bindings": {
+          "binding_collisions": 0,
+          "expired_leases": 0,
+          "invalid_interfaces": 0,
+          "unsupported_vlans": 0,
+          "parse_failures": 0
+        }
+      }
+    }
+  ]
+}

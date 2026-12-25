@@ -1,0 +1,105 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 dhcp relay binding",
+  "schema": {
+    "name": "ShowIpv6DhcpRelayBindingResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfBindings",
+            "fields": {
+              "prefixes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "RelayBinding",
+                    "fields": {
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "duid": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "iaid": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "lifetime": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "str",
+                            "int"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "expiration": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "summary": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Relay binding summary label in lowercase with underscores.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Relay binding and summary in the default VRF",
+      "input": "Relay Bindings associated with default vrf:\nPrefix: 2001:DB8:1201::/48 (TwentyFiveGigE1/0/1)\n  DUID: 00030001ECCE131F6700\n  IAID: 8388609\n  lifetime: 1800\n  expiration: 19:51:56 UTC Mar 21 2023\nSummary:\n  Total number of Relay bindings = 1\n  Total number of IAPD bindings = 1\n  Total number of IANA bindings = 0\n  Total number of Relay bindings added by Bulk lease = 0\n\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "prefixes": {
+              "2001:DB8:1201::/48": {
+                "interface": "TwentyFiveGigE1/0/1",
+                "duid": "00030001ECCE131F6700",
+                "iaid": "8388609",
+                "lifetime": 1800,
+                "expiration": "19:51:56 UTC Mar 21 2023"
+              }
+            }
+          }
+        },
+        "summary": {
+          "relay_bindings": 1,
+          "iapd_bindings": 1,
+          "iana_bindings": 0,
+          "relay_bindings_added_by_bulk_lease": 0
+        }
+      }
+    }
+  ]
+}

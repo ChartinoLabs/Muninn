@@ -1,0 +1,90 @@
+{
+  "os": "cisco_nxos",
+  "command": "show macsec mka session",
+  "schema": {
+    "name": "ShowMacsecMkaSessionResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MkaSession",
+            "fields": {
+              "local_tx_sci": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "key_server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auth_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "secured_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pending_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Initializing and secured sessions with totals",
+      "input": "show macsec mka session\nInterface          Local-TxSCI                      # Peers            Status             Key-Server         Auth Mode\n------------------ -------------------------------- ------------------ ------------------ ------------------ ------------------\nEthernet1/97/1     c4f7.d530.1484/0001              0                  Init               Yes                PRIMARY-PSK\nEthernet1/97/2     c4f7.d530.1485/0001              1                  Secured            Yes                PRIMARY-PSK\n------------------ -------------------------------- ------------------ ------------------ ------------------ ------------------\nTotal Number of Sessions : 2\n        Secured Sessions : 1\n        Pending Sessions : 1\n\n\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/97/1": {
+            "local_tx_sci": "c4f7.d530.1484/0001",
+            "peers": 0,
+            "status": "Init",
+            "key_server": "Yes",
+            "auth_mode": "PRIMARY-PSK"
+          },
+          "Ethernet1/97/2": {
+            "local_tx_sci": "c4f7.d530.1485/0001",
+            "peers": 1,
+            "status": "Secured",
+            "key_server": "Yes",
+            "auth_mode": "PRIMARY-PSK"
+          }
+        },
+        "total_sessions": 2,
+        "secured_sessions": 1,
+        "pending_sessions": 1
+      }
+    }
+  ]
+}

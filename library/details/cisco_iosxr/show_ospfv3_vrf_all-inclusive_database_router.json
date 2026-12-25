@@ -1,0 +1,238 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ospfv3 vrf all-inclusive database router",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF process name or number.",
+            "value": {
+              "name": "Database",
+              "fields": {
+                "router_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "areas": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "OSPF area ID, as a number or dotted decimal.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF link state ID.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Advertising router's OSPF router ID.",
+                        "value": {
+                          "name": "Lsa",
+                          "fields": {
+                            "age": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ls_type": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "sequence_number": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "checksum": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "length": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "routing_bit": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "options": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "as_boundary_router": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "link_count": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "links": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "OSPFv3 interface ID.",
+                                "value": {
+                                  "name": "Link",
+                                  "fields": {
+                                    "connection": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "metric": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "neighbor_interface_id": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "neighbor_router_id": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "designated_router": {
+                                      "type": "bool",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Transit and point-to-point router advertisements in the default VRF",
+      "input": "Thu May 20 08:35:38.941 JST\n\n            OSPFv3 Router with ID (25.97.1.1) (Process ID mpls1 VRF default)\n\n            Router Link States (Area 0)\n\n  LS age: 31\n  Options: (V6-Bit E-Bit R-Bit DC-Bit)\n  LS Type: Router Links\n  Link State ID: 0\n  Advertising Router: 25.97.1.1\n  LS Seq Number: 80000013\n  Checksum: 0x440\n  Length: 56\n  AS Boundary Router\n  Number of Links: 2\n\n    Link connected to: a Transit Network\n    Link Metric: 1\n    Local Interface ID: 6\n      Neighbor (DR) Interface ID: 6\n      Neighbor (DR) Router ID: 96.96.96.96\n\n    Link connected to: another Router (point-to-point)\n    Link Metric: 1\n    Local Interface ID: 7\n      Neighbor Interface ID: 6\n      Neighbor Router ID: 95.95.95.95\n\n\n  Routing Bit Set on this LSA\n  LS age: 789\n  Options: (V6-Bit E-Bit R-Bit DC-Bit)\n  LS Type: Router Links\n  Link State ID: 0\n  Advertising Router: 95.95.95.95\n  LS Seq Number: 80000003\n  Checksum: 0x6fda\n  Length: 56\n  AS Boundary Router\n  Number of Links: 2\n\n    Link connected to: another Router (point-to-point)\n    Link Metric: 10\n    Local Interface ID: 7\n      Neighbor Interface ID: 7\n      Neighbor Router ID: 96.96.96.96\n\n    Link connected to: another Router (point-to-point)\n    Link Metric: 1\n    Local Interface ID: 6\n      Neighbor Interface ID: 7\n      Neighbor Router ID: 25.97.1.1\n\n\n  Routing Bit Set on this LSA\n  LS age: 32\n  Options: (V6-Bit E-Bit R-Bit DC-Bit)\n  LS Type: Router Links\n  Link State ID: 0\n  Advertising Router: 96.96.96.96\n  LS Seq Number: 80000010\n  Checksum: 0xc572\n  Length: 56\n  AS Boundary Router\n  Number of Links: 2\n\n    Link connected to: a Transit Network\n    Link Metric: 1\n    Local Interface ID: 6\n      Neighbor (DR) Interface ID: 6\n      Neighbor (DR) Router ID: 96.96.96.96\n\n    Link connected to: another Router (point-to-point)\n    Link Metric: 10\n    Local Interface ID: 7\n      Neighbor Interface ID: 7\n      Neighbor Router ID: 95.95.95.95",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "mpls1": {
+              "router_id": "25.97.1.1",
+              "areas": {
+                "0": {
+                  "0": {
+                    "25.97.1.1": {
+                      "age": 31,
+                      "ls_type": "Router Links",
+                      "sequence_number": "80000013",
+                      "checksum": "0x440",
+                      "length": 56,
+                      "options": "V6-Bit E-Bit R-Bit DC-Bit",
+                      "link_count": 2,
+                      "links": {
+                        "6": {
+                          "connection": "a Transit Network",
+                          "metric": 1,
+                          "neighbor_interface_id": 6,
+                          "neighbor_router_id": "96.96.96.96",
+                          "designated_router": true
+                        },
+                        "7": {
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 6,
+                          "neighbor_router_id": "95.95.95.95"
+                        }
+                      },
+                      "as_boundary_router": true
+                    },
+                    "95.95.95.95": {
+                      "age": 789,
+                      "ls_type": "Router Links",
+                      "sequence_number": "80000003",
+                      "checksum": "0x6fda",
+                      "length": 56,
+                      "routing_bit": true,
+                      "options": "V6-Bit E-Bit R-Bit DC-Bit",
+                      "link_count": 2,
+                      "links": {
+                        "7": {
+                          "connection": "another Router (point-to-point)",
+                          "metric": 10,
+                          "neighbor_interface_id": 7,
+                          "neighbor_router_id": "96.96.96.96"
+                        },
+                        "6": {
+                          "connection": "another Router (point-to-point)",
+                          "metric": 1,
+                          "neighbor_interface_id": 7,
+                          "neighbor_router_id": "25.97.1.1"
+                        }
+                      },
+                      "as_boundary_router": true
+                    },
+                    "96.96.96.96": {
+                      "age": 32,
+                      "ls_type": "Router Links",
+                      "sequence_number": "80000010",
+                      "checksum": "0xc572",
+                      "length": 56,
+                      "routing_bit": true,
+                      "options": "V6-Bit E-Bit R-Bit DC-Bit",
+                      "link_count": 2,
+                      "links": {
+                        "6": {
+                          "connection": "a Transit Network",
+                          "metric": 1,
+                          "neighbor_interface_id": 6,
+                          "neighbor_router_id": "96.96.96.96",
+                          "designated_router": true
+                        },
+                        "7": {
+                          "connection": "another Router (point-to-point)",
+                          "metric": 10,
+                          "neighbor_interface_id": 7,
+                          "neighbor_router_id": "95.95.95.95"
+                        }
+                      },
+                      "as_boundary_router": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

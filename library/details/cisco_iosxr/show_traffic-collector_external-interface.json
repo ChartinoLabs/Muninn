@@ -1,0 +1,44 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show traffic-collector external-interface",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two enabled external interfaces",
+      "input": "RP/0/RSP0/CPU0:router# show traffic-collector external-interface \n Interface             Status          \n --------------------  ----------------\n Te0/1/0/3             Enabled \n Te0/1/0/4             Enabled\n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet0/1/0/3": {
+            "status": "Enabled"
+          },
+          "TenGigabitEthernet0/1/0/4": {
+            "status": "Enabled"
+          }
+        }
+      }
+    }
+  ]
+}

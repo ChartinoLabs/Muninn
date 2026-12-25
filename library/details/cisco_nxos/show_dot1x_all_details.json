@@ -1,0 +1,263 @@
+{
+  "os": "cisco_nxos",
+  "command": "show dot1x all details",
+  "schema": {
+    "name": "ShowDot1xAllDetailsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Dot1xPort",
+            "fields": {
+              "sysauthcontrol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pae": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_control": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "host_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reauthentication": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "quiet_period": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "server_timeout": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "supp_timeout": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reauth_period": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reauth_period_source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reauth_max": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_req": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_period": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rate_limit_period": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mac_auth_bypass": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "clients": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Supplicant MAC address.",
+                  "value": {
+                    "name": "Dot1xClient",
+                    "fields": {
+                      "eap_method": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auth_sm_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auth_bend_sm_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "authentication_method": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "authenticated_by": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "reauth_period": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "reauth_action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "time_to_next_reauth": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Empty and populated authenticator lists",
+      "input": "\n                   Sysauthcontrol Enabled   \n           Dot1x Protocol Version 2         \n\n        Dot1x Info for Ethernet1/1\n        -----------------------------------\n                              PAE = AUTHENTICATOR\n                      PortControl = FORCE_AUTH\n                         HostMode = SINGLE HOST\n                 ReAuthentication = Disabled\n                      QuietPeriod = 60\n                    ServerTimeout = 30\n                      SuppTimeout = 30\n                     ReAuthPeriod = 3600 (Locally configured)\n                        ReAuthMax = 2\n                           MaxReq = 2\n                         TxPeriod = 30\n                  RateLimitPeriod = 0\n                  Mac-Auth-Bypass = Disabled\n\n        Dot1x Authenticator Client List Empty\n\n                      Port Status = AUTHORIZED\n\n                   Sysauthcontrol Enabled   \n           Dot1x Protocol Version 2 \n\n        Dot1x Info for Ethernet1/2\n        -----------------------------------\n                              PAE = AUTHENTICATOR\n                      PortControl = AUTO\n                         HostMode = SINGLE HOST\n                 ReAuthentication = Enabled\n                      QuietPeriod = 60\n                    ServerTimeout = 30\n                      SuppTimeout = 30\n                     ReAuthPeriod = 60 (From Authentication Server)\n                        ReAuthMax = 2\n                           MaxReq = 3\n                         TxPeriod = 30\n                  RateLimitPeriod = 0\n                  Mac-Auth-Bypass = Disabled\n\n        Dot1x Authenticator Client List\n        -------------------------------\n                       Supplicant = 54:BE:EF:FF:E5:E5\n                Auth SM State = AUTHENTICATED\n                Auth BEND SM State = IDLE\n                      Port Status = AUTHORIZED\n            Authentication Method = EAP\n                 Authenticated By = Remote Server\n                     ReAuthPeriod = 60\n                     ReAuthAction = Reauthenticate\n                 TimeToNextReauth = 17\n    ",
+      "expected": {
+        "interfaces": {
+          "Ethernet1/1": {
+            "sysauthcontrol": "Enabled",
+            "protocol_version": 2,
+            "pae": "AUTHENTICATOR",
+            "port_control": "FORCE_AUTH",
+            "host_mode": "SINGLE HOST",
+            "reauthentication": "Disabled",
+            "quiet_period": 60,
+            "server_timeout": 30,
+            "supp_timeout": 30,
+            "reauth_period_source": "Locally configured",
+            "reauth_period": 3600,
+            "reauth_max": 2,
+            "max_req": 2,
+            "tx_period": 30,
+            "rate_limit_period": 0,
+            "mac_auth_bypass": "Disabled",
+            "clients": {},
+            "port_status": "AUTHORIZED"
+          },
+          "Ethernet1/2": {
+            "sysauthcontrol": "Enabled",
+            "protocol_version": 2,
+            "pae": "AUTHENTICATOR",
+            "port_control": "AUTO",
+            "host_mode": "SINGLE HOST",
+            "reauthentication": "Enabled",
+            "quiet_period": 60,
+            "server_timeout": 30,
+            "supp_timeout": 30,
+            "reauth_period_source": "From Authentication Server",
+            "reauth_period": 60,
+            "reauth_max": 2,
+            "max_req": 3,
+            "tx_period": 30,
+            "rate_limit_period": 0,
+            "mac_auth_bypass": "Disabled",
+            "clients": {
+              "54:BE:EF:FF:E5:E5": {
+                "auth_sm_state": "AUTHENTICATED",
+                "auth_bend_sm_state": "IDLE",
+                "port_status": "AUTHORIZED",
+                "authentication_method": "EAP",
+                "authenticated_by": "Remote Server",
+                "reauth_period": 60,
+                "reauth_action": "Reauthenticate",
+                "time_to_next_reauth": 17
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Supplicant session and EAP method without global settings",
+      "input": "        Dot1x Info for GigabitEthernet1/6\n        -----------------------------------\n        PAE                       = AUTHENTICATOR\n        QuietPeriod               = 3\n        ServerTimeout             = 0\n        SuppTimeout               = 15\n        ReAuthMax                 = 2\n        MaxReq                    = 1\n        TxPeriod                  = 1\n        \n        Dot1x Authenticator Client List\n        -------------------------------\n        EAP Method                = (13)\n        Supplicant                = 6451.06ff.565e\n        Session ID                = 0A90740B0000A7FD44A5F6A8\n            Auth SM State         = AUTHENTICATED\n            Auth BEND SM State    = IDLE\n        ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/6": {
+            "pae": "AUTHENTICATOR",
+            "quiet_period": 3,
+            "server_timeout": 0,
+            "supp_timeout": 15,
+            "reauth_max": 2,
+            "max_req": 1,
+            "tx_period": 1,
+            "clients": {
+              "6451.06ff.565e": {
+                "eap_method": 13,
+                "session_id": "0A90740B0000A7FD44A5F6A8",
+                "auth_sm_state": "AUTHENTICATED",
+                "auth_bend_sm_state": "IDLE"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,1937 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ospfv3 topology detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPFv3 instance name.",
+            "value": {
+              "name": "Instance",
+              "fields": {
+                "router_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "areas": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "OSPF area ID, as a number or dotted decimal.",
+                    "value": {
+                      "name": "Area",
+                      "fields": {
+                        "node_count": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "nodes": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Topology node's router ID.",
+                            "value": {
+                              "name": "Node",
+                              "fields": {
+                                "root": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "roles": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "oper_flags": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "contributing_lsas": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "link_count": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "links": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Neighbor's OSPF router ID.",
+                                    "value": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "OSPFv3 interface ID.",
+                                      "value": {
+                                        "name": "Link",
+                                        "fields": {
+                                          "remote_id": {
+                                            "type": "int",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "link_type": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "metric": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "remote_link": {
+                                            "type": {
+                                              "name": "RemoteLink",
+                                              "fields": {
+                                                "neighbor": {
+                                                  "type": "str",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "local_id": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "remote_id": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "link_type": {
+                                                  "type": "str",
+                                                  "required": true,
+                                                  "description": null
+                                                }
+                                              }
+                                            },
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "oper_flags": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "contributing_lsas": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        },
+                        "pseudonodes": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Topology node's router ID.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "OSPFv3 interface ID.",
+                              "value": {
+                                "type": "ref",
+                                "name": "Node"
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Point-to-point links with parallel links and a root without links",
+      "input": "show ospfv3 topology detail\nThu Aug 14 06:35:24.612 UTC\n\n        Process ospfv3-1\n\n  Instance : default\n   Router ID : 192.168.0.3\n\n    Area : 0 (3 nodes)\n      Node : 192.168.0.3 (root) (2 link(s))  ABR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.4 Local-id 64 Remote-id 35 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 35 Remote-id 64 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 65 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 65 Remote-id 63 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.4  (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 35 Remote-id 64 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.4 Local-id 64 Remote-id 35 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 66 Remote-id 63 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.4 Local-id 63 Remote-id 66 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.5  (2 link(s))  ABR, ASBR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 65 Remote-id 63 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 65 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.4 Local-id 63 Remote-id 66 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 66 Remote-id 63 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n\n    Area : 1 (5 nodes)\n      Node : 192.168.0.1  (5 link(s))   ASBR\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 35 Remote-id 35 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 35 Remote-id 35 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 66 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 66 Remote-id 66 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 65 Remote-id 35 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 35 Remote-id 65 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 64 Remote-id 35 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 35 Remote-id 64 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 63 Remote-id 35 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 35 Remote-id 63 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.2  (5 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.1 Local-id 35 Remote-id 35 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 35 Remote-id 35 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.1 Local-id 66 Remote-id 66 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 66 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 64 Remote-id 65 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 65 Remote-id 64 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 65 Remote-id 66 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 65 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 66 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 63 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.3 (root) (5 link(s))  ABR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.1 Local-id 35 Remote-id 65 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 65 Remote-id 35 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 65 Remote-id 64 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 64 Remote-id 65 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 65 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 65 Remote-id 66 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 62 Remote-id 64 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 64 Remote-id 62 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 61 Remote-id 66 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 66 Remote-id 61 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.5  (6 link(s))  ABR, ASBR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.1 Local-id 35 Remote-id 64 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 64 Remote-id 35 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 63 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 66 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 64 Remote-id 62 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 62 Remote-id 64 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 60 Remote-id 63 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 60 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 61 Remote-id 64 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 64 Remote-id 61 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 62 Remote-id 65 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 65 Remote-id 62 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.6  (5 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.1 Local-id 35 Remote-id 63 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 63 Remote-id 35 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 66 Remote-id 61 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 61 Remote-id 66 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 60 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 60 Remote-id 63 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 64 Remote-id 61 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 61 Remote-id 64 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 65 Remote-id 62 P2P\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 62 Remote-id 65 P2P\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n\n    Area : 2 (1 nodes)\n      Node : 192.168.0.3 (root) ABR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n",
+      "expected": {
+        "processes": {
+          "ospfv3-1": {
+            "default": {
+              "router_id": "192.168.0.3",
+              "areas": {
+                "0": {
+                  "node_count": 3,
+                  "nodes": {
+                    "192.168.0.3": {
+                      "root": true,
+                      "roles": [
+                        "ABR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 2,
+                      "links": {
+                        "192.168.0.4": {
+                          "64": {
+                            "remote_id": 35,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 35,
+                              "remote_id": 64,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "63": {
+                            "remote_id": 65,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 65,
+                              "remote_id": 63,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.4": {
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 2,
+                      "links": {
+                        "192.168.0.3": {
+                          "35": {
+                            "remote_id": 64,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.4",
+                              "local_id": 64,
+                              "remote_id": 35,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "66": {
+                            "remote_id": 63,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.4",
+                              "local_id": 63,
+                              "remote_id": 66,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.5": {
+                      "roles": [
+                        "ABR",
+                        "ASBR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 2,
+                      "links": {
+                        "192.168.0.3": {
+                          "65": {
+                            "remote_id": 63,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 63,
+                              "remote_id": 65,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.4": {
+                          "63": {
+                            "remote_id": 66,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 66,
+                              "remote_id": 63,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "1": {
+                  "node_count": 5,
+                  "nodes": {
+                    "192.168.0.1": {
+                      "roles": [
+                        "ASBR"
+                      ],
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.2": {
+                          "35": {
+                            "remote_id": 35,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 35,
+                              "remote_id": 35,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 66,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 66,
+                              "remote_id": 66,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.3": {
+                          "65": {
+                            "remote_id": 35,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 35,
+                              "remote_id": 65,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "64": {
+                            "remote_id": 35,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 35,
+                              "remote_id": 64,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.6": {
+                          "63": {
+                            "remote_id": 35,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 35,
+                              "remote_id": 63,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.2": {
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.1": {
+                          "35": {
+                            "remote_id": 35,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 35,
+                              "remote_id": 35,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 66,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 66,
+                              "remote_id": 66,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.3": {
+                          "64": {
+                            "remote_id": 65,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 65,
+                              "remote_id": 64,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "65": {
+                            "remote_id": 66,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 66,
+                              "remote_id": 65,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "63": {
+                            "remote_id": 66,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 66,
+                              "remote_id": 63,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.3": {
+                      "root": true,
+                      "roles": [
+                        "ABR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.1": {
+                          "35": {
+                            "remote_id": 65,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 65,
+                              "remote_id": 35,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.2": {
+                          "65": {
+                            "remote_id": 64,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 64,
+                              "remote_id": 65,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 65,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 65,
+                              "remote_id": 66,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "62": {
+                            "remote_id": 64,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 64,
+                              "remote_id": 62,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.6": {
+                          "61": {
+                            "remote_id": 66,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 66,
+                              "remote_id": 61,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.5": {
+                      "roles": [
+                        "ABR",
+                        "ASBR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 6,
+                      "links": {
+                        "192.168.0.1": {
+                          "35": {
+                            "remote_id": 64,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 64,
+                              "remote_id": 35,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.2": {
+                          "66": {
+                            "remote_id": 63,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 63,
+                              "remote_id": 66,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.3": {
+                          "64": {
+                            "remote_id": 62,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 62,
+                              "remote_id": 64,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.6": {
+                          "60": {
+                            "remote_id": 63,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 63,
+                              "remote_id": 60,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "61": {
+                            "remote_id": 64,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 64,
+                              "remote_id": 61,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "62": {
+                            "remote_id": 65,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 65,
+                              "remote_id": 62,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.6": {
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.1": {
+                          "35": {
+                            "remote_id": 63,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 63,
+                              "remote_id": 35,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.3": {
+                          "66": {
+                            "remote_id": 61,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 61,
+                              "remote_id": 66,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "63": {
+                            "remote_id": 60,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 60,
+                              "remote_id": 63,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "64": {
+                            "remote_id": 61,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 61,
+                              "remote_id": 64,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "65": {
+                            "remote_id": 62,
+                            "link_type": "P2P",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 62,
+                              "remote_id": 65,
+                              "link_type": "P2P"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "2": {
+                  "node_count": 1,
+                  "nodes": {
+                    "192.168.0.3": {
+                      "root": true,
+                      "roles": [
+                        "ABR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Transit links through network pseudonodes",
+      "input": "show ospfv3 topology detail\nTue Oct 28 04:39:21.702 UTC\n\n        Process ospfv3-1\n\n  Instance : default\n   Router ID : 192.168.0.3\n\n    Area : 0 (6 nodes)\n      Node : 192.168.0.3 (root) (2 link(s))  ABR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.4 Local-id 65 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 64 Remote-id 65 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 65 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.4  (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.4 Local-id 35 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.4 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 66 Remote-id 63 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.4 Local-id 63 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.4 interface-id 35 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.3 Local-id 35 Remote-id 65 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.4 Local-id 65 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.4 Local-id 35 Remote-id 35 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.4 Local-id 35 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.5  (2 link(s))  ABR, ASBR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 63 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 65 Remote-id 65 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 65 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.5 interface-id 63 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.4 Local-id 63 Remote-id 66 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 66 Remote-id 63 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 63 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 63 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.5 interface-id 65 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.3 Local-id 65 Remote-id 64 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 64 Remote-id 65 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 65 Remote-id 65 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 65 Remote-id 65 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n\n    Area : 1 (18 nodes)\n      Node : 192.168.0.1  (5 link(s))   ASBR\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 35 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 65 Remote-id 36 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 36 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 64 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 63 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.1 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.2  (5 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 35 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 64 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 65 Remote-id 67 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 67 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.2 interface-id 35 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.1 Local-id 35 Remote-id 35 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.2 Local-id 35 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.2 Local-id 35 Remote-id 35 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.2 Local-id 35 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.2 interface-id 66 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.1 Local-id 66 Remote-id 66 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 66 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.2 Local-id 66 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.3 (root) (5 link(s))  ABR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 36 Remote-id 36 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 36 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 66 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.3 Local-id 67 Remote-id 67 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 67 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 64 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 64 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 62 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.3 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.3 interface-id 36 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.1 Local-id 36 Remote-id 65 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.3 Local-id 65 Remote-id 36 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.3 Local-id 36 Remote-id 36 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.3 Local-id 36 Remote-id 36 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.3 interface-id 66 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 64 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.3 Local-id 64 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.3 Local-id 66 Remote-id 66 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.3 Local-id 66 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.3 interface-id 67 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.2 Local-id 67 Remote-id 65 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.3 Local-id 65 Remote-id 67 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.3 Local-id 67 Remote-id 67 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.3 Local-id 67 Remote-id 67 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.5  (6 link(s))  ABR, ASBR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 35 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 64 Remote-id 64 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 64 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.5 Local-id 66 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 60 Remote-id 63 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 61 Remote-id 64 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 64 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 62 Remote-id 65 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.5 Local-id 65 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.5 interface-id 35 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.1 Local-id 35 Remote-id 64 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 64 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 35 Remote-id 35 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 35 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.5 interface-id 64 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.3 Local-id 64 Remote-id 63 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 64 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 64 Remote-id 64 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 64 Remote-id 64 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.5 interface-id 66 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.2 Local-id 66 Remote-id 63 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 63 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 66 Remote-id 66 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.5 Local-id 66 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.6  (5 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 35 Remote-id 35 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 35 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 63 Remote-id 63 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 63 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 64 Remote-id 64 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 64 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 65 Remote-id 65 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 65 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n        Link: Nbr 192.168.0.6 Local-id 66 Remote-id 66 Transit\n         Metric        : 10\n         Remote link   : Nbr 192.168.0.6 Local-id 66 Remote-id 0 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Router\n\n      Node : 192.168.0.6 interface-id 35 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.1 Local-id 35 Remote-id 63 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 63 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.6 Local-id 35 Remote-id 35 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 35 Remote-id 35 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.6 interface-id 63 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 63 Remote-id 60 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 60 Remote-id 63 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.6 Local-id 63 Remote-id 63 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 63 Remote-id 63 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.6 interface-id 64 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 64 Remote-id 61 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 61 Remote-id 64 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.6 Local-id 64 Remote-id 64 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 64 Remote-id 64 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.6 interface-id 65 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.5 Local-id 65 Remote-id 62 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 62 Remote-id 65 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.6 Local-id 65 Remote-id 65 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 65 Remote-id 65 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n      Node : 192.168.0.6 interface-id 66 (pseudo) (2 link(s))\n       Oper Flags : 0x4000\n       Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.3 Local-id 66 Remote-id 62 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 62 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n        Link: Nbr 192.168.0.6 Local-id 66 Remote-id 66 Transit\n         Metric        : 0\n         Remote link   : Nbr 192.168.0.6 Local-id 66 Remote-id 66 Transit\n         Oper Flags    : 0x00\n         Contributing LSAs : Network\n\n\n    Area : 2 (1 nodes)\n      Node : 192.168.0.3 (root) ABR\n       Oper Flags : 0x4080\n       Contributing LSAs : Router\n",
+      "expected": {
+        "processes": {
+          "ospfv3-1": {
+            "default": {
+              "router_id": "192.168.0.3",
+              "areas": {
+                "0": {
+                  "node_count": 6,
+                  "nodes": {
+                    "192.168.0.3": {
+                      "root": true,
+                      "roles": [
+                        "ABR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 2,
+                      "links": {
+                        "192.168.0.4": {
+                          "65": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "64": {
+                            "remote_id": 65,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 65,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.4": {
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 2,
+                      "links": {
+                        "192.168.0.4": {
+                          "35": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.4",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "66": {
+                            "remote_id": 63,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.4",
+                              "local_id": 63,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.5": {
+                      "roles": [
+                        "ABR",
+                        "ASBR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 2,
+                      "links": {
+                        "192.168.0.5": {
+                          "63": {
+                            "remote_id": 63,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 63,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "65": {
+                            "remote_id": 65,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 65,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "pseudonodes": {
+                    "192.168.0.4": {
+                      "35": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.3": {
+                            "35": {
+                              "remote_id": 65,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.4",
+                                "local_id": 65,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.4": {
+                            "35": {
+                              "remote_id": 35,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.4",
+                                "local_id": 35,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.5": {
+                      "63": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.4": {
+                            "63": {
+                              "remote_id": 66,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 66,
+                                "remote_id": 63,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.5": {
+                            "63": {
+                              "remote_id": 63,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 63,
+                                "remote_id": 63,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "65": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.3": {
+                            "65": {
+                              "remote_id": 64,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 64,
+                                "remote_id": 65,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.5": {
+                            "65": {
+                              "remote_id": 65,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 65,
+                                "remote_id": 65,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "1": {
+                  "node_count": 18,
+                  "nodes": {
+                    "192.168.0.1": {
+                      "roles": [
+                        "ASBR"
+                      ],
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.2": {
+                          "35": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.3": {
+                          "65": {
+                            "remote_id": 36,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 36,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "64": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.6": {
+                          "63": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.1",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.2": {
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.2": {
+                          "35": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.3": {
+                          "64": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "65": {
+                            "remote_id": 67,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 67,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "63": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.2",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.3": {
+                      "root": true,
+                      "roles": [
+                        "ABR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.3": {
+                          "36": {
+                            "remote_id": 36,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 36,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "67": {
+                            "remote_id": 67,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 67,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.5": {
+                          "63": {
+                            "remote_id": 64,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 64,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.6": {
+                          "62": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.3",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.5": {
+                      "roles": [
+                        "ABR",
+                        "ASBR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router",
+                      "link_count": 6,
+                      "links": {
+                        "192.168.0.5": {
+                          "35": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "64": {
+                            "remote_id": 64,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 64,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        },
+                        "192.168.0.6": {
+                          "60": {
+                            "remote_id": 63,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 63,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "61": {
+                            "remote_id": 64,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 64,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "62": {
+                            "remote_id": 65,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.5",
+                              "local_id": 65,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.6": {
+                      "oper_flags": "0x4000",
+                      "contributing_lsas": "Router",
+                      "link_count": 5,
+                      "links": {
+                        "192.168.0.6": {
+                          "35": {
+                            "remote_id": 35,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 35,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "63": {
+                            "remote_id": 63,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 63,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "64": {
+                            "remote_id": 64,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 64,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "65": {
+                            "remote_id": 65,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 65,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          },
+                          "66": {
+                            "remote_id": 66,
+                            "link_type": "Transit",
+                            "metric": 10,
+                            "remote_link": {
+                              "neighbor": "192.168.0.6",
+                              "local_id": 66,
+                              "remote_id": 0,
+                              "link_type": "Transit"
+                            },
+                            "oper_flags": "0x00",
+                            "contributing_lsas": "Router"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "pseudonodes": {
+                    "192.168.0.2": {
+                      "35": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.1": {
+                            "35": {
+                              "remote_id": 35,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.2",
+                                "local_id": 35,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.2": {
+                            "35": {
+                              "remote_id": 35,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.2",
+                                "local_id": 35,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "66": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.1": {
+                            "66": {
+                              "remote_id": 66,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.2",
+                                "local_id": 66,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.2": {
+                            "66": {
+                              "remote_id": 66,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.2",
+                                "local_id": 66,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.3": {
+                      "36": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.1": {
+                            "36": {
+                              "remote_id": 65,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.3",
+                                "local_id": 65,
+                                "remote_id": 36,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.3": {
+                            "36": {
+                              "remote_id": 36,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.3",
+                                "local_id": 36,
+                                "remote_id": 36,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "66": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.2": {
+                            "66": {
+                              "remote_id": 64,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.3",
+                                "local_id": 64,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.3": {
+                            "66": {
+                              "remote_id": 66,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.3",
+                                "local_id": 66,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "67": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.2": {
+                            "67": {
+                              "remote_id": 65,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.3",
+                                "local_id": 65,
+                                "remote_id": 67,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.3": {
+                            "67": {
+                              "remote_id": 67,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.3",
+                                "local_id": 67,
+                                "remote_id": 67,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.5": {
+                      "35": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.1": {
+                            "35": {
+                              "remote_id": 64,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 64,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.5": {
+                            "35": {
+                              "remote_id": 35,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 35,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "64": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.3": {
+                            "64": {
+                              "remote_id": 63,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 63,
+                                "remote_id": 64,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.5": {
+                            "64": {
+                              "remote_id": 64,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 64,
+                                "remote_id": 64,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "66": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.2": {
+                            "66": {
+                              "remote_id": 63,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 63,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.5": {
+                            "66": {
+                              "remote_id": 66,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.5",
+                                "local_id": 66,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "192.168.0.6": {
+                      "35": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.1": {
+                            "35": {
+                              "remote_id": 63,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 63,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.6": {
+                            "35": {
+                              "remote_id": 35,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 35,
+                                "remote_id": 35,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "63": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.5": {
+                            "63": {
+                              "remote_id": 60,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 60,
+                                "remote_id": 63,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.6": {
+                            "63": {
+                              "remote_id": 63,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 63,
+                                "remote_id": 63,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "64": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.5": {
+                            "64": {
+                              "remote_id": 61,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 61,
+                                "remote_id": 64,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.6": {
+                            "64": {
+                              "remote_id": 64,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 64,
+                                "remote_id": 64,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "65": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.5": {
+                            "65": {
+                              "remote_id": 62,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 62,
+                                "remote_id": 65,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.6": {
+                            "65": {
+                              "remote_id": 65,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 65,
+                                "remote_id": 65,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      },
+                      "66": {
+                        "oper_flags": "0x4000",
+                        "contributing_lsas": "Network",
+                        "link_count": 2,
+                        "links": {
+                          "192.168.0.3": {
+                            "66": {
+                              "remote_id": 62,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 62,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          },
+                          "192.168.0.6": {
+                            "66": {
+                              "remote_id": 66,
+                              "link_type": "Transit",
+                              "metric": 0,
+                              "remote_link": {
+                                "neighbor": "192.168.0.6",
+                                "local_id": 66,
+                                "remote_id": 66,
+                                "link_type": "Transit"
+                              },
+                              "oper_flags": "0x00",
+                              "contributing_lsas": "Network"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "2": {
+                  "node_count": 1,
+                  "nodes": {
+                    "192.168.0.3": {
+                      "root": true,
+                      "roles": [
+                        "ABR"
+                      ],
+                      "oper_flags": "0x4080",
+                      "contributing_lsas": "Router"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
