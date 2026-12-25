@@ -1,0 +1,150 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ks",
+  "schema": {
+    "name": "ShowCryptoGdoiKsResult",
+    "fields": {
+      "total_group_members_registered": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "KeyServerGroup",
+            "fields": {
+              "re_auth_on_new_crl": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_identity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_members": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rekey_acknowledgement_cfg": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipsec_sa_direction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_d3p_window": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "split_resiliency_factor": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ckm_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "acl_configured": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "redundancy": {
+                "type": {
+                  "name": "Redundancy",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_address": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_priority": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_ks_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_ks_role": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_ks_version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "local_coop_version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Key server group with a configured ACL",
+      "input": "Total group members registered to this box: 2\n\nKey Server Information For Group getvpn1:\n    Group Name               : getvpn1\n    Re-auth on new CRL       : Disabled\n    Group Identity           : 1223\n    Group Type               : GDOI (ISAKMP)\n    Group Members            : 2\n    Rekey Acknowledgement Cfg: Cisco\n    IPSec SA Direction       : Both\n    IP D3P Window            : Disabled\n    Split Resiliency Factor  : 0\n    CKM status               : Disabled\n    ACL Configured:\n        access-list acl1\n",
+      "expected": {
+        "groups": {
+          "getvpn1": {
+            "re_auth_on_new_crl": "Disabled",
+            "group_identity": "1223",
+            "group_type": "GDOI (ISAKMP)",
+            "group_members": 2,
+            "rekey_acknowledgement_cfg": "Cisco",
+            "ipsec_sa_direction": "Both",
+            "ip_d3p_window": "Disabled",
+            "split_resiliency_factor": 0,
+            "ckm_status": "Disabled",
+            "acl_configured": [
+              "acl1"
+            ]
+          }
+        },
+        "total_group_members_registered": 2
+      }
+    }
+  ]
+}

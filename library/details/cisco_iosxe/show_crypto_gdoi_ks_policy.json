@@ -1,0 +1,287 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ks policy",
+  "schema": {
+    "name": "ShowCryptoGdoiKsPolicyResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "PolicyGroup",
+            "fields": {
+              "group_handle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "servers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key server IP address.",
+                  "value": {
+                    "name": "ServerPolicy",
+                    "fields": {
+                      "server_handle": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "number_of_teks": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "seq_num": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "kek_policy": {
+                        "type": {
+                          "name": "KekPolicy",
+                          "fields": {
+                            "orig_life_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "remaining_life_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "time_to_rekey_seconds": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "str"
+                                ]
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "transport_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "spi": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "management_alg": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "encrypt_alg": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "crypto_iv_length": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "key_size": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sig_hash_algorithm": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "sig_key_length": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sig_size": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sig_key_name": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "acknowledgement": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "tek_policies": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Hexadecimal security parameter index.",
+                          "value": {
+                            "name": "TekPolicy",
+                            "fields": {
+                              "orig_life_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "remaining_life_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "time_to_rekey_seconds": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "encaps": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "access_list": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "transform": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "alg_key_size": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "sig_key_size": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "tek_life_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "elapsed_time_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "override_life_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "antireplay_window_size": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Key server policy with two TEKs and one unavailable rekey timer",
+      "input": "Key Server Policy:\nFor group getvpn1 (handle: 0x40000002) server 1.1.1.1 (handle: 0x40000002):\n\n  # of teks : 2  Seq num : 0\n  KEK POLICY (transport type : Unicast)\n    spi : 0xEEB0E9A2BBD4C71AF1034F6B24EB8022\n    management alg     : disabled      encrypt alg           : AES\n    crypto iv length   : 16            key size              : 32\n    orig life(sec)     : 1200          remaining life(sec)   : 787\n    time to rekey (sec): 552\n    sig hash algorithm : enabled       sig key length        : 550\n    sig size           : 512\n    sig key name       : REKEYRSA\n    acknowledgement    : Cisco\n\n  TEK POLICY (encaps : ENCAPS_TUNNEL)\n    spi                : 0xEE021924\n    access-list        : acl1\n    transform          : esp-256-aes esp-sha256-hmac\n    alg key size       : 32            sig key size          : 32\n    orig life(sec)     : 600           remaining life(sec)   : 188\n    tek life(sec)      : 600           elapsed time(sec)     : 412\n    override life(sec) : 0             antireplay window size: 64\n    time to rekey (sec): 62\n\n\n  TEK POLICY (encaps : ENCAPS_TUNNEL)\n    spi                : 0x3A14695B\n    access-list        : acl1\n    transform          : esp-256-aes esp-sha256-hmac\n    alg key size       : 32            sig key size          : 32\n    orig life(sec)     : 600           remaining life(sec)   : 0\n    tek life(sec)      : 600           elapsed time(sec)     : 887\n    override life(sec) : 0             antireplay window size: 64\n    time to rekey (sec): n/a",
+      "expected": {
+        "groups": {
+          "getvpn1": {
+            "group_handle": "0x40000002",
+            "servers": {
+              "1.1.1.1": {
+                "number_of_teks": 2,
+                "seq_num": 0,
+                "server_handle": "0x40000002",
+                "kek_policy": {
+                  "spi": "0xEEB0E9A2BBD4C71AF1034F6B24EB8022",
+                  "management_alg": "disabled",
+                  "encrypt_alg": "AES",
+                  "crypto_iv_length": 16,
+                  "key_size": 32,
+                  "orig_life_seconds": 1200,
+                  "remaining_life_seconds": 787,
+                  "time_to_rekey_seconds": 552,
+                  "sig_hash_algorithm": "enabled",
+                  "sig_key_length": 550,
+                  "sig_size": 512,
+                  "sig_key_name": "REKEYRSA",
+                  "acknowledgement": "Cisco",
+                  "transport_type": "Unicast"
+                },
+                "tek_policies": {
+                  "0xEE021924": {
+                    "access_list": "acl1",
+                    "transform": "esp-256-aes esp-sha256-hmac",
+                    "alg_key_size": 32,
+                    "sig_key_size": 32,
+                    "orig_life_seconds": 600,
+                    "remaining_life_seconds": 188,
+                    "tek_life_seconds": 600,
+                    "elapsed_time_seconds": 412,
+                    "override_life_seconds": 0,
+                    "antireplay_window_size": 64,
+                    "time_to_rekey_seconds": 62,
+                    "encaps": "ENCAPS_TUNNEL"
+                  },
+                  "0x3A14695B": {
+                    "access_list": "acl1",
+                    "transform": "esp-256-aes esp-sha256-hmac",
+                    "alg_key_size": 32,
+                    "sig_key_size": 32,
+                    "orig_life_seconds": 600,
+                    "remaining_life_seconds": 0,
+                    "tek_life_seconds": 600,
+                    "elapsed_time_seconds": 887,
+                    "override_life_seconds": 0,
+                    "antireplay_window_size": 64,
+                    "encaps": "ENCAPS_TUNNEL"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

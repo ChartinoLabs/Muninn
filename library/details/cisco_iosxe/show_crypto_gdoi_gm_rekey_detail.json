@@ -1,0 +1,122 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi gm rekey detail",
+  "schema": {
+    "name": "ShowCryptoGdoiGmRekeyDetailResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "RekeyGroup",
+            "fields": {
+              "transport_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rekeys_received_cumulative": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rekeys_received_after_registration": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rekey_acks_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rekey_sas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Rekey SA slot, such as New or Current.",
+                  "value": {
+                    "name": "RekeySa",
+                    "fields": {
+                      "dst": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "src": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "conn_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "my_cookie": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "his_cookie": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two groups with new rekey associations and empty current and previous slots",
+      "input": "GM1#show crypto gdoi gm rekey detail\nGroup bw6000 (Unicast)\n    Number of Rekeys received (cumulative)       : 0\n    Number of Rekeys received after registration : 0\n    Number of Rekey Acks sent                    : 0\n\nRekey (KEK) SA information :\n          dst             src             conn-id  my-cookie  his-cookie\nNew     : 44.44.44.1      15.15.15.1       44334   C5AC6039   A440633E\nCurrent : ---             ---               ---    ---        ---\nPrevious: ---             ---               ---    ---        ---\n\n\nGroup bw600-IPV6 (Unicast)\n    Number of Rekeys received (cumulative)       : 0\n    Number of Rekeys received after registration : 0\n    Number of Rekey Acks sent                    : 0\n\nRekey (KEK) SA information :\n          dst             src             conn-id  my-cookie  his-cookie\nNew     : 41.41.41.1      15.15.15.1       44327   14C40DC1   88AD3ACA\nCurrent : ---             ---               ---    ---        ---\nPrevious: ---             ---               ---    ---        ---\n",
+      "expected": {
+        "groups": {
+          "bw6000": {
+            "rekeys_received_cumulative": 0,
+            "rekeys_received_after_registration": 0,
+            "rekey_acks_sent": 0,
+            "transport_type": "Unicast",
+            "rekey_sas": {
+              "New": {
+                "dst": "44.44.44.1",
+                "src": "15.15.15.1",
+                "conn_id": "44334",
+                "my_cookie": "C5AC6039",
+                "his_cookie": "A440633E"
+              }
+            }
+          },
+          "bw600-IPV6": {
+            "rekeys_received_cumulative": 0,
+            "rekeys_received_after_registration": 0,
+            "rekey_acks_sent": 0,
+            "transport_type": "Unicast",
+            "rekey_sas": {
+              "New": {
+                "dst": "41.41.41.1",
+                "src": "15.15.15.1",
+                "conn_id": "44327",
+                "my_cookie": "14C40DC1",
+                "his_cookie": "88AD3ACA"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

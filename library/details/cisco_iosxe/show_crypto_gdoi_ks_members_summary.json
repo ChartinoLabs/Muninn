@@ -1,0 +1,264 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ks members summary",
+  "schema": {
+    "name": "ShowCryptoGdoiKsMembersSummaryResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "GroupSummary",
+            "fields": {
+              "group_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_members": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "key_servers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key server IP address.",
+                  "value": {
+                    "name": "ServerSummary",
+                    "fields": {
+                      "gmdb_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "group_members": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "members": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Group member ID.",
+                          "value": {
+                            "name": "MemberSummary",
+                            "fields": {
+                              "version": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "rekey_sent": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "rekey_ack_missed": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and redundant key servers with registered members",
+      "input": "Group Member Information : \n\nGroup Name: bw6000, ID: 6000, Group Members: 2\nKey Server ID: 15.15.15.1, GMDB state: LOCAL, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  44.44.44.1   1.0.25         0               0\n\nKey Server ID: 16.16.16.1, GMDB state: REDUNDANT, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  54.54.54.1   1.0.25         0               0\n\n\nGroup Name: bw600-IPV6, ID: 6600, Group Members: 2\nKey Server ID: 15.15.15.1, GMDB state: LOCAL, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  41.41.41.1   1.0.25         0               0\n\nKey Server ID: 16.16.16.1, GMDB state: REDUNDANT, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  51.51.51.1   1.0.25         0               0\n\n\nGroup Name: bw6000_eft, ID: 1122, Group Members: 2\nKey Server ID: 15.15.15.1, GMDB state: LOCAL, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  45.45.45.1   1.0.25         0               0\n\nKey Server ID: 16.16.16.1, GMDB state: REDUNDANT, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  55.55.55.1   1.0.25         0               0\n\n\nGroup Name: bw600-IPV6_eft, ID: 2233, Group Members: 2\nKey Server ID: 15.15.15.1, GMDB state: LOCAL, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  43.43.43.1   1.0.25         0               0\n\nKey Server ID: 16.16.16.1, GMDB state: REDUNDANT, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  53.53.53.1   1.0.25         0               0\n\n\nGroup Name: bw-suiteB, ID: 2001, Group Members: 2\nKey Server ID: 15.15.15.1, GMDB state: LOCAL, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  46.46.46.1   1.0.25         0               0\n\nKey Server ID: 16.16.16.1, GMDB state: REDUNDANT, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  56.56.56.1   1.0.25         0               0\n\n\nGroup Name: bw-suiteB-v6, ID: 2002, Group Members: 2\nKey Server ID: 15.15.15.1, GMDB state: LOCAL, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  42.42.42.1   1.0.25         0               0\n\nKey Server ID: 16.16.16.1, GMDB state: REDUNDANT, Group Members: 1\n  Member ID     Version      Rekey sent     Rekey Ack missed\n  52.52.52.1   1.0.25         0               0",
+      "expected": {
+        "groups": {
+          "bw6000": {
+            "key_servers": {
+              "15.15.15.1": {
+                "gmdb_state": "LOCAL",
+                "group_members": 1,
+                "members": {
+                  "44.44.44.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "gmdb_state": "REDUNDANT",
+                "group_members": 1,
+                "members": {
+                  "54.54.54.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              }
+            },
+            "group_id": "6000",
+            "group_members": 2
+          },
+          "bw600-IPV6": {
+            "key_servers": {
+              "15.15.15.1": {
+                "gmdb_state": "LOCAL",
+                "group_members": 1,
+                "members": {
+                  "41.41.41.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "gmdb_state": "REDUNDANT",
+                "group_members": 1,
+                "members": {
+                  "51.51.51.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              }
+            },
+            "group_id": "6600",
+            "group_members": 2
+          },
+          "bw6000_eft": {
+            "key_servers": {
+              "15.15.15.1": {
+                "gmdb_state": "LOCAL",
+                "group_members": 1,
+                "members": {
+                  "45.45.45.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "gmdb_state": "REDUNDANT",
+                "group_members": 1,
+                "members": {
+                  "55.55.55.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              }
+            },
+            "group_id": "1122",
+            "group_members": 2
+          },
+          "bw600-IPV6_eft": {
+            "key_servers": {
+              "15.15.15.1": {
+                "gmdb_state": "LOCAL",
+                "group_members": 1,
+                "members": {
+                  "43.43.43.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "gmdb_state": "REDUNDANT",
+                "group_members": 1,
+                "members": {
+                  "53.53.53.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              }
+            },
+            "group_id": "2233",
+            "group_members": 2
+          },
+          "bw-suiteB": {
+            "key_servers": {
+              "15.15.15.1": {
+                "gmdb_state": "LOCAL",
+                "group_members": 1,
+                "members": {
+                  "46.46.46.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "gmdb_state": "REDUNDANT",
+                "group_members": 1,
+                "members": {
+                  "56.56.56.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              }
+            },
+            "group_id": "2001",
+            "group_members": 2
+          },
+          "bw-suiteB-v6": {
+            "key_servers": {
+              "15.15.15.1": {
+                "gmdb_state": "LOCAL",
+                "group_members": 1,
+                "members": {
+                  "42.42.42.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "gmdb_state": "REDUNDANT",
+                "group_members": 1,
+                "members": {
+                  "52.52.52.1": {
+                    "version": "1.0.25",
+                    "rekey_sent": 0,
+                    "rekey_ack_missed": 0
+                  }
+                }
+              }
+            },
+            "group_id": "2002",
+            "group_members": 2
+          }
+        }
+      }
+    }
+  ]
+}

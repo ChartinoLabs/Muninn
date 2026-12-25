@@ -1,0 +1,112 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ks acl",
+  "schema": {
+    "name": "ShowCryptoGdoiKsAclResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "ConfiguredAcls",
+            "fields": {
+              "configured_acls": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Configured access list name.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured IPv4 and IPv6 ACLs across six groups",
+      "input": "KS1#show crypto gdoi ks acl\nshow crypto gdoi ks acl\nGroup Name: bw6000\n Configured ACL:\n   access-list bw600-crypto-policy  deny udp any port = 16384 any\n   access-list bw600-crypto-policy  deny tcp any any port = 179\n   access-list bw600-crypto-policy  deny tcp any port = 179 any\n   access-list bw600-crypto-policy  permit ip 190.0.0.0 0.255.255.255 115.0.0.0 0.255.255.255\n   access-list bw600-crypto-policy  permit ip 115.0.0.0 0.255.255.255 190.0.0.0 0.255.255.255\n\nGroup Name: bw600-IPV6\n Configured ACL:\n   access-list bw600-v6-crypto-policy  deny udp any any eq 20001\n   access-list bw600-v6-crypto-policy  deny udp any any eq 20002\n   access-list bw600-v6-crypto-policy  deny udp any any eq 20003\n   access-list bw600-v6-crypto-policy  permit ipv6 1900::/16 1150::/16\n   access-list bw600-v6-crypto-policy  permit ipv6 1150::/16 1900::/16\n\nGroup Name: bw6000_eft\n Configured ACL:\n   access-list bw600-crypto-policy_eft  deny udp any port = 16384 any\n   access-list bw600-crypto-policy_eft  deny tcp any any port = 179\n   access-list bw600-crypto-policy_eft  deny tcp any port = 179 any\n   access-list bw600-crypto-policy_eft  permit ip 21.0.0.0 0.255.255.255 31.0.0.0 0.255.255.255\n   access-list bw600-crypto-policy_eft  permit ip 31.0.0.0 0.255.255.255 21.0.0.0 0.255.255.255\n\nGroup Name: bw600-IPV6_eft\n Configured ACL:\n   access-list bw600-v6-crypto-policy_eft  deny udp any any eq 20001\n   access-list bw600-v6-crypto-policy_eft  deny udp any any eq 20002\n   access-list bw600-v6-crypto-policy_eft  deny udp any any eq 20003\n   access-list bw600-v6-crypto-policy_eft  permit ipv6 2100::/16 3100::/16\n   access-list bw600-v6-crypto-policy_eft  permit ipv6 3100::/16 2100::/16\n\nGroup Name: bw-suiteB\n Configured ACL:\n   access-list bw600-crypto-policy  deny udp any port = 16384 any\n   access-list bw600-crypto-policy  deny tcp any any port = 179\n   access-list bw600-crypto-policy  deny tcp any port = 179 any\n   access-list bw600-crypto-policy  permit ip 190.0.0.0 0.255.255.255 115.0.0.0 0.255.255.255\n   access-list bw600-crypto-policy  permit ip 115.0.0.0 0.255.255.255 190.0.0.0 0.255.255.255\n\nGroup Name: bw-suiteB-v6\n Configured ACL:\n   access-list bw600-v6-crypto-policy  deny udp any any eq 20001\n   access-list bw600-v6-crypto-policy  deny udp any any eq 20002\n   access-list bw600-v6-crypto-policy  deny udp any any eq 20003\n   access-list bw600-v6-crypto-policy  permit ipv6 1900::/16 1150::/16\n   access-list bw600-v6-crypto-policy  permit ipv6 1150::/16 1900::/16",
+      "expected": {
+        "groups": {
+          "bw6000": {
+            "configured_acls": {
+              "bw600-crypto-policy": [
+                "deny udp any port = 16384 any",
+                "deny tcp any any port = 179",
+                "deny tcp any port = 179 any",
+                "permit ip 190.0.0.0 0.255.255.255 115.0.0.0 0.255.255.255",
+                "permit ip 115.0.0.0 0.255.255.255 190.0.0.0 0.255.255.255"
+              ]
+            }
+          },
+          "bw600-IPV6": {
+            "configured_acls": {
+              "bw600-v6-crypto-policy": [
+                "deny udp any any eq 20001",
+                "deny udp any any eq 20002",
+                "deny udp any any eq 20003",
+                "permit ipv6 1900::/16 1150::/16",
+                "permit ipv6 1150::/16 1900::/16"
+              ]
+            }
+          },
+          "bw6000_eft": {
+            "configured_acls": {
+              "bw600-crypto-policy_eft": [
+                "deny udp any port = 16384 any",
+                "deny tcp any any port = 179",
+                "deny tcp any port = 179 any",
+                "permit ip 21.0.0.0 0.255.255.255 31.0.0.0 0.255.255.255",
+                "permit ip 31.0.0.0 0.255.255.255 21.0.0.0 0.255.255.255"
+              ]
+            }
+          },
+          "bw600-IPV6_eft": {
+            "configured_acls": {
+              "bw600-v6-crypto-policy_eft": [
+                "deny udp any any eq 20001",
+                "deny udp any any eq 20002",
+                "deny udp any any eq 20003",
+                "permit ipv6 2100::/16 3100::/16",
+                "permit ipv6 3100::/16 2100::/16"
+              ]
+            }
+          },
+          "bw-suiteB": {
+            "configured_acls": {
+              "bw600-crypto-policy": [
+                "deny udp any port = 16384 any",
+                "deny tcp any any port = 179",
+                "deny tcp any port = 179 any",
+                "permit ip 190.0.0.0 0.255.255.255 115.0.0.0 0.255.255.255",
+                "permit ip 115.0.0.0 0.255.255.255 190.0.0.0 0.255.255.255"
+              ]
+            }
+          },
+          "bw-suiteB-v6": {
+            "configured_acls": {
+              "bw600-v6-crypto-policy": [
+                "deny udp any any eq 20001",
+                "deny udp any any eq 20002",
+                "deny udp any any eq 20003",
+                "permit ipv6 1900::/16 1150::/16",
+                "permit ipv6 1150::/16 1900::/16"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

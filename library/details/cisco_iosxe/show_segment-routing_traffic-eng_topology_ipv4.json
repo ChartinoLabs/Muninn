@@ -1,0 +1,629 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing traffic-eng topology ipv4",
+  "schema": {
+    "name": "ShowSegmentRoutingTrafficEngTopologyIpv4Result",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Printed topology node number.",
+          "value": {
+            "name": "Node",
+            "fields": {
+              "te_router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "area_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "asn": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefix_sids": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "PrefixSid",
+                    "fields": {
+                      "label": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "domain_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "links": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Link index within the node.",
+                  "value": {
+                    "name": "Link",
+                    "fields": {
+                      "local_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_node": {
+                        "type": {
+                          "name": "Router",
+                          "fields": {
+                            "te_router_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "protocol": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "router_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "area_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "domain_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "asn": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_node": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Router"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": {
+                          "name": "Metrics",
+                          "fields": {
+                            "igp": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "te": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "delay": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "bandwidth": {
+                        "type": {
+                          "name": "Bandwidth",
+                          "fields": {
+                            "total": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "reservable": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "admin_groups": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "adjacency_sids": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Adjacency SID label.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple prefix flags and protected and unprotected adjacency SIDs",
+      "input": "\nshow segment-routing traffic-eng topology ipv4\nNode 1:\n    TE router ID: 10.19.198.239\n    OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n    Prefix SID:\n        Prefix 10.19.198.239, label 16073 (regular), domain ID 0, flags: N , E\n    Link[0]: local address 10.19.198.26, remote address 10.19.198.25\n        Local node:\n        OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.189.5.252\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 1000, TE 1000, Delay 1000\n        Bandwidth: Total 125000000, Reservable 0\n        Admin-groups: 0x00000000\n        Adj SID: 18 (unprotected)  36 (protected)\n    Link[1]: local address 10.19.198.30, remote address 10.19.198.29\n        Local node:\n        OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.189.5.253\n        OSPF router ID: 10.189.5.253 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 1000, TE 1000, Delay 1000\n        Bandwidth: Total 125000000, Reservable 0\n        Admin-groups: 0x00000000\n        Adj SID: 37 (unprotected)  38 (protected)\n\nNode 2:\n    TE router ID: 10.189.5.252\n    OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n    Prefix SID:\n        Prefix 10.189.5.252, label 16071 (regular), domain ID 0, flags: N\n    Link[0]: local address 10.19.198.25, remote address 10.19.198.26\n        Local node:\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.19.198.239\n        OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 1000, TE 1000, Delay 1000\n        Bandwidth: Total 125000000, Reservable 125000000\n        Admin-groups: 0x00000000\n        Adj SID: 24 (protected)\n    Link[1]: local address 10.169.14.122, remote address 10.169.14.121\n        Local node:\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.169.14.240\n        OSPF router ID: 10.169.14.240 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 100, TE 100, Delay 100\n        Bandwidth: Total 125000000, Reservable 125000000\n        Admin-groups: 0x00000000\n        Adj SID: 16 (protected)\n    Link[2]: local address 10.189.5.93, remote address 10.189.5.94\n        Local node:\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.189.5.253\n        OSPF router ID: 10.189.5.253 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 5, TE 5, Delay 5\n        Bandwidth: Total 125000000, Reservable 125000000\n        Admin-groups: 0x00000000\n        Adj SID: 19 (protected)\n    ",
+      "expected": {
+        "nodes": {
+          "1": {
+            "protocol": "OSPF",
+            "router_id": "10.19.198.239",
+            "area_id": "8",
+            "domain_id": "0",
+            "asn": "65109",
+            "te_router_id": "10.19.198.239",
+            "prefix_sids": {
+              "10.19.198.239": {
+                "label": 16073,
+                "type": "regular",
+                "domain_id": "0",
+                "flags": [
+                  "N",
+                  "E"
+                ]
+              }
+            },
+            "links": {
+              "0": {
+                "local_address": "10.19.198.26",
+                "remote_address": "10.19.198.25",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.19.198.239",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.189.5.252"
+                },
+                "metric": {
+                  "igp": 1000,
+                  "te": 1000,
+                  "delay": 1000
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 0
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "18": "unprotected",
+                  "36": "protected"
+                }
+              },
+              "1": {
+                "local_address": "10.19.198.30",
+                "remote_address": "10.19.198.29",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.19.198.239",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.253",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.189.5.253"
+                },
+                "metric": {
+                  "igp": 1000,
+                  "te": 1000,
+                  "delay": 1000
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 0
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "37": "unprotected",
+                  "38": "protected"
+                }
+              }
+            }
+          },
+          "2": {
+            "protocol": "OSPF",
+            "router_id": "10.189.5.252",
+            "area_id": "8",
+            "domain_id": "0",
+            "asn": "65109",
+            "te_router_id": "10.189.5.252",
+            "prefix_sids": {
+              "10.189.5.252": {
+                "label": 16071,
+                "type": "regular",
+                "domain_id": "0",
+                "flags": [
+                  "N"
+                ]
+              }
+            },
+            "links": {
+              "0": {
+                "local_address": "10.19.198.25",
+                "remote_address": "10.19.198.26",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.19.198.239",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.19.198.239"
+                },
+                "metric": {
+                  "igp": 1000,
+                  "te": 1000,
+                  "delay": 1000
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 125000000
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "24": "protected"
+                }
+              },
+              "1": {
+                "local_address": "10.169.14.122",
+                "remote_address": "10.169.14.121",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.169.14.240",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.169.14.240"
+                },
+                "metric": {
+                  "igp": 100,
+                  "te": 100,
+                  "delay": 100
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 125000000
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "16": "protected"
+                }
+              },
+              "2": {
+                "local_address": "10.189.5.93",
+                "remote_address": "10.189.5.94",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.253",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.189.5.253"
+                },
+                "metric": {
+                  "igp": 5,
+                  "te": 5,
+                  "delay": 5
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 125000000
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "19": "protected"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Node without a prefix SID and link without an adjacency SID",
+      "input": "\nshow segment-routing traffic-eng topology ipv4\nNode 1:\n    TE router ID: 10.19.198.239\n    OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n    Link[0]: local address 10.19.198.26, remote address 10.19.198.25\n        Local node:\n        OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.189.5.252\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 1000, TE 1000, Delay 1000\n        Bandwidth: Total 125000000, Reservable 0\n        Admin-groups: 0x00000000\n        Adj SID: 18 (unprotected)  36 (protected)\n    Link[1]: local address 10.19.198.30, remote address 10.19.198.29\n        Local node:\n        OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.189.5.253\n        OSPF router ID: 10.189.5.253 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 1000, TE 1000, Delay 1000\n        Bandwidth: Total 125000000, Reservable 0\n        Admin-groups: 0x00000000\n        Adj SID: 37 (unprotected)  38 (protected)\n\nNode 2:\n    TE router ID: 10.189.5.252\n    OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n    Prefix SID:\n        Prefix 10.189.5.252, label 16071 (regular), domain ID 0, flags: N\n    Link[0]: local address 10.19.198.25, remote address 10.19.198.26\n        Local node:\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.19.198.239\n        OSPF router ID: 10.19.198.239 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 1000, TE 1000, Delay 1000\n        Bandwidth: Total 125000000, Reservable 125000000\n        Admin-groups: 0x00000000\n    Link[1]: local address 10.169.14.122, remote address 10.169.14.121\n        Local node:\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.169.14.240\n        OSPF router ID: 10.169.14.240 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 100, TE 100, Delay 100\n        Bandwidth: Total 125000000, Reservable 125000000\n        Admin-groups: 0x00000000\n        Adj SID: 16 (protected)\n    Link[2]: local address 10.189.5.93, remote address 10.189.5.94\n        Local node:\n        OSPF router ID: 10.189.5.252 area ID: 8 domain ID: 0 ASN: 65109\n        Remote node:\n        TE router ID: 10.189.5.253\n        OSPF router ID: 10.189.5.253 area ID: 8 domain ID: 0 ASN: 65109\n        Metric: IGP 5, TE 5, Delay 5\n        Bandwidth: Total 125000000, Reservable 125000000\n        Admin-groups: 0x00000000\n        Adj SID: 19 (protected)\n        ",
+      "expected": {
+        "nodes": {
+          "1": {
+            "protocol": "OSPF",
+            "router_id": "10.19.198.239",
+            "area_id": "8",
+            "domain_id": "0",
+            "asn": "65109",
+            "te_router_id": "10.19.198.239",
+            "links": {
+              "0": {
+                "local_address": "10.19.198.26",
+                "remote_address": "10.19.198.25",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.19.198.239",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.189.5.252"
+                },
+                "metric": {
+                  "igp": 1000,
+                  "te": 1000,
+                  "delay": 1000
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 0
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "18": "unprotected",
+                  "36": "protected"
+                }
+              },
+              "1": {
+                "local_address": "10.19.198.30",
+                "remote_address": "10.19.198.29",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.19.198.239",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.253",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.189.5.253"
+                },
+                "metric": {
+                  "igp": 1000,
+                  "te": 1000,
+                  "delay": 1000
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 0
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "37": "unprotected",
+                  "38": "protected"
+                }
+              }
+            }
+          },
+          "2": {
+            "protocol": "OSPF",
+            "router_id": "10.189.5.252",
+            "area_id": "8",
+            "domain_id": "0",
+            "asn": "65109",
+            "te_router_id": "10.189.5.252",
+            "prefix_sids": {
+              "10.189.5.252": {
+                "label": 16071,
+                "type": "regular",
+                "domain_id": "0",
+                "flags": [
+                  "N"
+                ]
+              }
+            },
+            "links": {
+              "0": {
+                "local_address": "10.19.198.25",
+                "remote_address": "10.19.198.26",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.19.198.239",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.19.198.239"
+                },
+                "metric": {
+                  "igp": 1000,
+                  "te": 1000,
+                  "delay": 1000
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 125000000
+                },
+                "admin_groups": "0x00000000"
+              },
+              "1": {
+                "local_address": "10.169.14.122",
+                "remote_address": "10.169.14.121",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.169.14.240",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.169.14.240"
+                },
+                "metric": {
+                  "igp": 100,
+                  "te": 100,
+                  "delay": 100
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 125000000
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "16": "protected"
+                }
+              },
+              "2": {
+                "local_address": "10.189.5.93",
+                "remote_address": "10.189.5.94",
+                "local_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.252",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109"
+                },
+                "remote_node": {
+                  "protocol": "OSPF",
+                  "router_id": "10.189.5.253",
+                  "area_id": "8",
+                  "domain_id": "0",
+                  "asn": "65109",
+                  "te_router_id": "10.189.5.253"
+                },
+                "metric": {
+                  "igp": 5,
+                  "te": 5,
+                  "delay": 5
+                },
+                "bandwidth": {
+                  "total": 125000000,
+                  "reservable": 125000000
+                },
+                "admin_groups": "0x00000000",
+                "adjacency_sids": {
+                  "19": "protected"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

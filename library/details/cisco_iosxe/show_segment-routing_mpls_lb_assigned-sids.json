@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing mpls lb assigned-sids",
+  "schema": {
+    "name": "ShowSegmentRoutingMplsLbAssignedSidsResult",
+    "fields": {
+      "sids": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Adjacency segment ID.",
+          "value": {
+            "name": "Adjacency",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "topology_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "lan": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pro": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbor": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "In-range adjacency with neighbor and interface",
+      "input": "\nshow segment-routing mpls lb assigned-sids\nAdjacency SID Database\n  C=> In conflict\n  S=> Shared\n  R=> In range\nSID    STATE PROTOCOL TOPOID   LAN PRO NEIGHBOR INTERFACE\n 12345  R     ISIS     2        N   N   192.168.0.1 Ethernet1\n    ",
+      "expected": {
+        "sids": {
+          "12345": {
+            "state": "R",
+            "protocol": "ISIS",
+            "topology_id": 2,
+            "lan": "N",
+            "pro": "N",
+            "neighbor": "192.168.0.1",
+            "interface": "Ethernet1"
+          }
+        }
+      }
+    },
+    {
+      "name": "Shared SID with only a state code",
+      "input": "\nshow segment-routing mpls lb assigned-sids\nAdjacency SID Database\n  C=> In conflict\n  S=> Shared\n  R=> In range\nSID    STATE PROTOCOL TOPOID   LAN PRO NEIGHBOR INTERFACE\n 12345   S\n    ",
+      "expected": {
+        "sids": {
+          "12345": {
+            "state": "S"
+          }
+        }
+      }
+    }
+  ]
+}

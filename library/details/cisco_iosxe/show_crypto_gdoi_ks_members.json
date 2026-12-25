@@ -1,0 +1,492 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ks members",
+  "schema": {
+    "name": "ShowCryptoGdoiKsMembersResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "MemberGroup",
+            "fields": {
+              "rekeys_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "retransmits_during_last_rekey": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_rekey_duration_ms": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "key_servers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key server IP address.",
+                  "value": {
+                    "name": "KeyServer",
+                    "fields": {
+                      "members": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Group member ID.",
+                          "value": {
+                            "name": "Member",
+                            "fields": {
+                              "gm_version": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "group_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "group_type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "gm_state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "rekeys_sent": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "rekeys_retries": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "rekey_acks_rcvd": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "rekey_acks_missed": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "sent_seq_num": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "int"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "rcvd_seq_num": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "int"
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Group members with rekey statistics and sequence histories",
+      "input": "sh cry gdoi ks members\n\nNumber of rekeys sent for group bw6000 : 0\nNumber of retransmits during the last rekey for group bw6000 : 0\nDuration of the last rekey for group bw6000 : 10000 msec\n\nGroup Member ID    : 44.44.44.1  GM Version: 1.0.25\n Group ID          : 6000\n Group Name        : bw6000\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 15.15.15.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nGroup Member ID    : 54.54.54.1  GM Version: 1.0.25\n Group ID          : 6000\n Group Name        : bw6000\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 16.16.16.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nNumber of rekeys sent for group bw600-IPV6 : 0\nNumber of retransmits during the last rekey for group bw600-IPV6 : 0\nDuration of the last rekey for group bw600-IPV6 : 10001 msec\n\nGroup Member ID    : 41.41.41.1  GM Version: 1.0.25\n Group ID          : 6600\n Group Name        : bw600-IPV6\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 15.15.15.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nGroup Member ID    : 51.51.51.1  GM Version: 1.0.25\n Group ID          : 6600\n Group Name        : bw600-IPV6\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 16.16.16.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nNumber of rekeys sent for group bw6000_eft : 0\nNumber of retransmits during the last rekey for group bw6000_eft : 0\nDuration of the last rekey for group bw6000_eft : 10001 msec\n\nGroup Member ID    : 45.45.45.1  GM Version: 1.0.25\n Group ID          : 1122\n Group Name        : bw6000_eft\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 15.15.15.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nGroup Member ID    : 55.55.55.1  GM Version: 1.0.25\n Group ID          : 1122\n Group Name        : bw6000_eft\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 16.16.16.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nNumber of rekeys sent for group bw600-IPV6_eft : 0\nNumber of retransmits during the last rekey for group bw600-IPV6_eft : 0\nDuration of the last rekey for group bw600-IPV6_eft : 10001 msec\n\nGroup Member ID    : 43.43.43.1  GM Version: 1.0.25\n Group ID          : 2233\n Group Name        : bw600-IPV6_eft\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 15.15.15.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nGroup Member ID    : 53.53.53.1  GM Version: 1.0.25\n Group ID          : 2233\n Group Name        : bw600-IPV6_eft\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 16.16.16.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nNumber of rekeys sent for group bw-suiteB : 0\nNumber of retransmits during the last rekey for group bw-suiteB : 0\nDuration of the last rekey for group bw-suiteB : 1 msec\n\nGroup Member ID    : 46.46.46.1  GM Version: 1.0.25\n Group ID          : 2001\n Group Name        : bw-suiteB\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 15.15.15.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nGroup Member ID    : 56.56.56.1  GM Version: 1.0.25\n Group ID          : 2001\n Group Name        : bw-suiteB\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 16.16.16.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nNumber of rekeys sent for group bw-suiteB-v6 : 0\nNumber of retransmits during the last rekey for group bw-suiteB-v6 : 0\nDuration of the last rekey for group bw-suiteB-v6 : 1 msec\n\nGroup Member ID    : 42.42.42.1  GM Version: 1.0.25\n Group ID          : 2002\n Group Name        : bw-suiteB-v6\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 15.15.15.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n\n\nGroup Member ID    : 52.52.52.1  GM Version: 1.0.25\n Group ID          : 2002\n Group Name        : bw-suiteB-v6\n Group Type        : GDOI (ISAKMP)\n GM State          : Registered\n Key Server ID     : 16.16.16.1\n Rekeys sent       : 0\n Rekeys retries    : 0\n Rekey Acks Rcvd   : 0\n Rekey Acks missed : 0\n\n Sent seq num : 0     0     0     0     \n Rcvd seq num : 0     0     0     0     \n",
+      "expected": {
+        "groups": {
+          "bw6000": {
+            "retransmits_during_last_rekey": 0,
+            "last_rekey_duration_ms": 10000,
+            "key_servers": {
+              "15.15.15.1": {
+                "members": {
+                  "44.44.44.1": {
+                    "group_id": "6000",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "members": {
+                  "54.54.54.1": {
+                    "group_id": "6000",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              }
+            },
+            "rekeys_sent": 0
+          },
+          "bw600-IPV6": {
+            "retransmits_during_last_rekey": 0,
+            "last_rekey_duration_ms": 10001,
+            "key_servers": {
+              "15.15.15.1": {
+                "members": {
+                  "41.41.41.1": {
+                    "group_id": "6600",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "members": {
+                  "51.51.51.1": {
+                    "group_id": "6600",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              }
+            },
+            "rekeys_sent": 0
+          },
+          "bw6000_eft": {
+            "retransmits_during_last_rekey": 0,
+            "last_rekey_duration_ms": 10001,
+            "key_servers": {
+              "15.15.15.1": {
+                "members": {
+                  "45.45.45.1": {
+                    "group_id": "1122",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "members": {
+                  "55.55.55.1": {
+                    "group_id": "1122",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              }
+            },
+            "rekeys_sent": 0
+          },
+          "bw600-IPV6_eft": {
+            "retransmits_during_last_rekey": 0,
+            "last_rekey_duration_ms": 10001,
+            "key_servers": {
+              "15.15.15.1": {
+                "members": {
+                  "43.43.43.1": {
+                    "group_id": "2233",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "members": {
+                  "53.53.53.1": {
+                    "group_id": "2233",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              }
+            },
+            "rekeys_sent": 0
+          },
+          "bw-suiteB": {
+            "retransmits_during_last_rekey": 0,
+            "last_rekey_duration_ms": 1,
+            "key_servers": {
+              "15.15.15.1": {
+                "members": {
+                  "46.46.46.1": {
+                    "group_id": "2001",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "members": {
+                  "56.56.56.1": {
+                    "group_id": "2001",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              }
+            },
+            "rekeys_sent": 0
+          },
+          "bw-suiteB-v6": {
+            "retransmits_during_last_rekey": 0,
+            "last_rekey_duration_ms": 1,
+            "key_servers": {
+              "15.15.15.1": {
+                "members": {
+                  "42.42.42.1": {
+                    "group_id": "2002",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              },
+              "16.16.16.1": {
+                "members": {
+                  "52.52.52.1": {
+                    "group_id": "2002",
+                    "group_type": "GDOI (ISAKMP)",
+                    "gm_state": "Registered",
+                    "rekeys_sent": 0,
+                    "rekeys_retries": 0,
+                    "rekey_acks_rcvd": 0,
+                    "rekey_acks_missed": 0,
+                    "gm_version": "1.0.25",
+                    "sent_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ],
+                    "rcvd_seq_num": [
+                      0,
+                      0,
+                      0,
+                      0
+                    ]
+                  }
+                }
+              }
+            },
+            "rekeys_sent": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,431 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing traffic-eng policy all",
+  "schema": {
+    "name": "ShowSegmentRoutingTrafficEngPolicyResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Segment routing policy name.",
+          "value": {
+            "name": "Policy",
+            "fields": {
+              "color": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "endpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "owners": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "admin_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "since": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "candidate_paths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Candidate path preference.",
+                  "value": {
+                    "type": "list",
+                    "items": {
+                      "name": "Candidate",
+                      "fields": {
+                        "owner": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "affinity": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Affinity constraint, such as include-all.",
+                            "value": {
+                              "type": "list",
+                              "items": "str"
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "dynamic": {
+                          "type": {
+                            "name": "Path",
+                            "fields": {
+                              "state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "computation": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "weight": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "metric_types": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "accumulated_metric": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "segments": {
+                                "type": {
+                                  "type": "list",
+                                  "items": {
+                                    "name": "Segment",
+                                    "fields": {
+                                      "label": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "type": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "address": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "remote_address": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "explicit": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Segment list name.",
+                            "value": {
+                              "type": "ref",
+                              "name": "Path"
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "attributes": {
+                "type": {
+                  "name": "Attributes",
+                  "fields": {
+                    "binding_sid": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "allocation_mode": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "autoroute": {
+                      "type": {
+                        "name": "Autoroute",
+                        "fields": {
+                          "include": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "mode": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "value": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic and explicit paths with PCE and bare labels",
+      "input": "\nshow segment-routing traffic-eng policy all\nName: test1 (Color: 100 End-point: 10.169.196.241)\nStatus:\n    Admin: up, Operational: up for 09:38:18 (since 08-28 20:56:55.275)\nCandidate-paths:\n    Preference 400:\n    Dynamic (pce) (inactive)\n        Weight: 0, Metric Type: TE\n    Preference 300:\n    Dynamic (active)\n        Weight: 0, Metric Type: IGP\n        Metric Type: IGP, Path Accumulated Metric: 2200\n        16063 [Prefix-SID, 10.169.196.241]\n        16072 [Prefix-SID, 10.189.5.253 - 10.189.6.253]\n    Preference 200:\n    Explicit: segment-list test1 (inactive)\n        Weight: 0, Metric Type: TE\n        16072 [Prefix-SID, 10.189.5.253 - 10.189.6.253]\n        16052 [Prefix-SID, 10.169.14.241]\n        16062 [Prefix-SID, 10.34.2.251]\n        16063 [Prefix-SID, 10.169.196.241]\n    Preference 100:\n    Dynamic (inactive)\n        Weight: 0, Metric Type: IGP\n        Metric Type: IGP, Path Accumulated Metric: 2200\n        16063\nAttributes:\n    Binding SID: 15000\n    Allocation mode: explicit\n    State: Programmed\n    ",
+      "expected": {
+        "policies": {
+          "test1": {
+            "color": 100,
+            "endpoint": "10.169.196.241",
+            "admin_state": "up",
+            "operational_state": "up",
+            "duration": "09:38:18",
+            "since": "08-28 20:56:55.275",
+            "candidate_paths": {
+              "400": [
+                {
+                  "dynamic": {
+                    "state": "inactive",
+                    "computation": "pce",
+                    "weight": 0,
+                    "metric_types": [
+                      "TE"
+                    ]
+                  }
+                }
+              ],
+              "300": [
+                {
+                  "dynamic": {
+                    "state": "active",
+                    "weight": 0,
+                    "metric_types": [
+                      "IGP",
+                      "IGP"
+                    ],
+                    "accumulated_metric": 2200,
+                    "segments": [
+                      {
+                        "label": 16063,
+                        "type": "Prefix-SID",
+                        "address": "10.169.196.241"
+                      },
+                      {
+                        "label": 16072,
+                        "type": "Prefix-SID",
+                        "address": "10.189.5.253",
+                        "remote_address": "10.189.6.253"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "200": [
+                {
+                  "explicit": {
+                    "test1": {
+                      "state": "inactive",
+                      "weight": 0,
+                      "metric_types": [
+                        "TE"
+                      ],
+                      "segments": [
+                        {
+                          "label": 16072,
+                          "type": "Prefix-SID",
+                          "address": "10.189.5.253",
+                          "remote_address": "10.189.6.253"
+                        },
+                        {
+                          "label": 16052,
+                          "type": "Prefix-SID",
+                          "address": "10.169.14.241"
+                        },
+                        {
+                          "label": 16062,
+                          "type": "Prefix-SID",
+                          "address": "10.34.2.251"
+                        },
+                        {
+                          "label": 16063,
+                          "type": "Prefix-SID",
+                          "address": "10.169.196.241"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "100": [
+                {
+                  "dynamic": {
+                    "state": "inactive",
+                    "weight": 0,
+                    "metric_types": [
+                      "IGP",
+                      "IGP"
+                    ],
+                    "accumulated_metric": 2200,
+                    "segments": [
+                      {
+                        "label": 16063
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "attributes": {
+              "binding_sid": 15000,
+              "allocation_mode": "explicit",
+              "state": "Programmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two down policies including one without an endpoint",
+      "input": "\nshow segment-routing traffic-eng policy all\nName: test_genie_1 (Color: 0 End-point: )\nStatus:\n    Admin: down, Operational: down for 00:00:01 (since 05-18 03:50:08.958)\nCandidate-paths:\nAttributes:\nName: test_genie_2 (Color: 100 End-point: 10.19.198.239)\nStatus:\n    Admin: down, Operational: down for 00:00:00 (since 05-18 03:50:09.080)\nCandidate-paths:\n    Preference 100:\n    Dynamic (inactive)\n        Weight: 0, Metric Type: TE\nAttributes:\n    Binding SID: 257\n    Allocation mode: dynamic\n    State: Programmed\n    ",
+      "expected": {
+        "policies": {
+          "test_genie_1": {
+            "color": 0,
+            "admin_state": "down",
+            "operational_state": "down",
+            "duration": "00:00:01",
+            "since": "05-18 03:50:08.958",
+            "candidate_paths": {}
+          },
+          "test_genie_2": {
+            "color": 100,
+            "endpoint": "10.19.198.239",
+            "admin_state": "down",
+            "operational_state": "down",
+            "duration": "00:00:00",
+            "since": "05-18 03:50:09.080",
+            "candidate_paths": {
+              "100": [
+                {
+                  "dynamic": {
+                    "state": "inactive",
+                    "weight": 0,
+                    "metric_types": [
+                      "TE"
+                    ]
+                  }
+                }
+              ]
+            },
+            "attributes": {
+              "binding_sid": 257,
+              "allocation_mode": "dynamic",
+              "state": "Programmed"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Candidate with multiple include-all affinities",
+      "input": "\nshow segment-routing traffic-eng policy all\nName: test1 (Color: 100 End-point: 10.169.196.241)\nStatus:\n    Admin: up, Operational: up for 09:38:18 (since 08-28 20:56:55.275)\nCandidate-paths:\n    Preference 100:\n        Constraints:\n            Affinity:\n                include-all:\n                    green\n                    blue\n        Dynamic (inactive)\n            Weight: 0, Metric Type: IGP\n            Metric Type: IGP, Path Accumulated Metric: 2200\n            16063 [Prefix-SID, 10.169.196.241]\nAttributes:\n    Binding SID: 15000\n    Allocation mode: explicit\n    State: Programmed\n        ",
+      "expected": {
+        "policies": {
+          "test1": {
+            "color": 100,
+            "endpoint": "10.169.196.241",
+            "admin_state": "up",
+            "operational_state": "up",
+            "duration": "09:38:18",
+            "since": "08-28 20:56:55.275",
+            "candidate_paths": {
+              "100": [
+                {
+                  "affinity": {
+                    "include-all": [
+                      "green",
+                      "blue"
+                    ]
+                  },
+                  "dynamic": {
+                    "state": "inactive",
+                    "weight": 0,
+                    "metric_types": [
+                      "IGP",
+                      "IGP"
+                    ],
+                    "accumulated_metric": 2200,
+                    "segments": [
+                      {
+                        "label": 16063,
+                        "type": "Prefix-SID",
+                        "address": "10.169.196.241"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "attributes": {
+              "binding_sid": 15000,
+              "allocation_mode": "explicit",
+              "state": "Programmed"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

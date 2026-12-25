@@ -1,0 +1,246 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi gm",
+  "schema": {
+    "name": "ShowCryptoGdoiGmResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "MemberInformation",
+            "fields": {
+              "ipsec_sa_direction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "acl_received_from_ks": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Group member ID.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "local_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "fvrf": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ivrf": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "version": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "registration_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "registered_with": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "re_registers_in_seconds": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "succeeded_registration": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "attempted_registration": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_rekey_from": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_rekey_seq_num": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "unicast_rekey_received": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rekey_acks_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rekey_received": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "pfs_rekey_received": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dp_error_monitoring": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipsec_init_reg_executed": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipsec_init_reg_postponed": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "active_tek_number": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_track": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "fail_close_revert": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "allowable_rekey_cipher": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "allowable_rekey_hash": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "allowable_transformtag": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Group member ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Member"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Registered group member with rekey and registration statistics",
+      "input": "Group Member Information For Group getvpn1:\n    IPSec SA Direction       : Both\n    ACL Received From KS     : gdoi_group_getvpn1_temp_acl\n\n    Group member             : 3.3.1.1         vrf: None\n       Local addr/port       : 3.3.1.1/848\n       Remote addr/port      : 1.1.1.1/848\n       fvrf/ivrf             : None/None\n       Version               : 1.0.26\n       Registration status   : Registered\n       Registered with       : 1.1.1.1\n       Re-registers in       : 518 sec\n       Succeeded registration: 1\n       Attempted registration: 1\n       Last rekey from       : 1.1.1.1\n       Last rekey seq num    : 1\n       Unicast rekey received: 26\n       Rekey ACKs sent       : 26\n       Rekey Rcvd(hh:mm:ss)  : 00:00:19\n       PFS Rekey received    : 0\n       DP Error Monitoring   : OFF\n       IPSEC init reg executed    : 0\n       IPSEC init reg postponed   : 0\n       Active TEK Number     : 2\n       SA Track (OID/status) : disabled\n       Fail-Close Revert : Disabled",
+      "expected": {
+        "groups": {
+          "getvpn1": {
+            "ipsec_sa_direction": "Both",
+            "acl_received_from_ks": "gdoi_group_getvpn1_temp_acl",
+            "members": {
+              "3.3.1.1": {
+                "local_address": "3.3.1.1",
+                "local_port": 848,
+                "remote_address": "1.1.1.1",
+                "remote_port": 848,
+                "version": "1.0.26",
+                "registration_status": "Registered",
+                "registered_with": "1.1.1.1",
+                "re_registers_in_seconds": 518,
+                "succeeded_registration": 1,
+                "attempted_registration": 1,
+                "last_rekey_from": "1.1.1.1",
+                "last_rekey_seq_num": 1,
+                "unicast_rekey_received": 26,
+                "rekey_acks_sent": 26,
+                "rekey_received": "00:00:19",
+                "pfs_rekey_received": 0,
+                "dp_error_monitoring": "OFF",
+                "ipsec_init_reg_executed": 0,
+                "ipsec_init_reg_postponed": 0,
+                "active_tek_number": 2,
+                "sa_track": "disabled",
+                "fail_close_revert": "Disabled"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
