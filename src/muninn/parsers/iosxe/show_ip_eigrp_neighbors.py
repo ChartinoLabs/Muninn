@@ -1,16 +1,17 @@
 """Parser for 'show ip eigrp neighbors' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._eigrp import AsNumber, neighbor_lines
 from muninn.patterns import (
     INTERFACE_ARGUMENT,
     IPV4_ADDRESS,
 )
 from muninn.registry import register
-from muninn.schema import LocalInterface, NeighborAddress
+from muninn.schema import LocalInterface, NeighborAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -32,10 +33,26 @@ class EigrpNeighborEntry(TypedDict):
     sequence_number: int
 
 
+class NeighborTable(TypedDict):
+    """Neighbors under one autonomous system heading."""
+
+    neighbors: dict[LocalInterface, dict[NeighborAddress, EigrpNeighborEntry]]
+
+
+class VrfEntry(TypedDict):
+    """Autonomous systems in one VRF."""
+
+    autonomous_systems: dict[AsNumber, NeighborTable]
+
+
 class ShowIpEigrpNeighborsResult(TypedDict):
     """Schema for 'show ip eigrp neighbors' parsed output."""
 
-    neighbors: dict[LocalInterface, dict[NeighborAddress, EigrpNeighborEntry]]
+    autonomous_systems: NotRequired[dict[AsNumber, NeighborTable]]
+    vrfs: NotRequired[dict[VrfName, VrfEntry]]
+    neighbors: NotRequired[
+        dict[LocalInterface, dict[NeighborAddress, EigrpNeighborEntry]]
+    ]
 
 
 @register(OS.CISCO_IOS, r"show ip eigrp vrf (?P<vrf>[^\s*]+) neighbors")
@@ -78,37 +95,25 @@ class ShowIpEigrpNeighborsParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowIpEigrpNeighborsResult:
-        """Parse 'show ip eigrp neighbors' output.
+        """Parse neighbors by printed VRF and AS, then interface and address."""
+        result: dict = {}
+        found = False
 
-        Args:
-            output: Raw CLI output from 'show ip eigrp neighbors' command.
-
-        Returns:
-            Parsed neighbor data keyed by interface then neighbor address.
-
-        Raises:
-            ValueError: If no neighbors found in output.
-        """
-        neighbors: dict[str, dict[str, EigrpNeighborEntry]] = {}
-
-        for line in output.splitlines():
-            line = line.strip()
-            if not line:
-                continue
-
+        for table, line in neighbor_lines(output, result):
             match = cls._ROW_PATTERN.match(line)
             if not match:
-                continue
+                raise ValueError(f"Invalid EIGRP neighbor row: {line}")
 
             interface = canonical_interface_name(
                 match.group("interface"), os=OS.CISCO_IOSXE
             )
             address = match.group("address")
 
-            if interface not in neighbors:
-                neighbors[interface] = {}
-
-            neighbors[interface][address] = EigrpNeighborEntry(
+            peers = table.setdefault("neighbors", {}).setdefault(interface, {})
+            if address in peers:
+                raise ValueError(f"Duplicate EIGRP neighbor: {line}")
+            found = True
+            peers[address] = EigrpNeighborEntry(
                 handle=int(match.group("handle")),
                 hold_time=int(match.group("hold")),
                 uptime=match.group("uptime"),
@@ -118,8 +123,8 @@ class ShowIpEigrpNeighborsParser(
                 sequence_number=int(match.group("seq_num")),
             )
 
-        if not neighbors:
+        if not found:
             msg = "No EIGRP neighbors found in output"
             raise ValueError(msg)
 
-        return ShowIpEigrpNeighborsResult(neighbors=neighbors)
+        return cast(ShowIpEigrpNeighborsResult, result)

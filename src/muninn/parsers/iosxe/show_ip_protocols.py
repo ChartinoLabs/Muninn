@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
+from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import AreaId, InterfaceName, NeighborAddress, Prefix, SchemaDoc
 from muninn.tags import ParserTag
@@ -46,6 +46,22 @@ class IncomingMetricOffset(TypedDict):
 
     offset: int
     access_list: str
+
+
+class InterfaceFilter(TypedDict):
+    """Update filter and its source on one interface."""
+
+    filter_list: NotRequired[str]
+    source: NotRequired[str]
+    default_set: NotRequired[bool]
+    default: NotRequired[str]
+
+
+class UpdateFilterList(TypedDict):
+    """Global and per-interface update filters in one direction."""
+
+    all_interfaces: NotRequired[str]
+    interfaces: NotRequired[dict[InterfaceName, InterfaceFilter]]
 
 
 class NeighborEntry(TypedDict):
@@ -100,6 +116,8 @@ class ProtocolEntry(TypedDict):
     protocol: str
     instance: NotRequired[str]
     output_delay_milliseconds: NotRequired[int]
+    outgoing_update_filter_list: NotRequired[UpdateFilterList]
+    incoming_update_filter_list: NotRequired[UpdateFilterList]
     incoming_metric_offset: NotRequired[IncomingMetricOffset]
     sending_updates_every_seconds: NotRequired[int]
     next_update_due_seconds: NotRequired[int]
@@ -141,6 +159,13 @@ _PROTOCOL_RE = re.compile(r'^Routing Protocol is "(?P<name>[^"]+)"$')
 
 _OUTPUT_DELAY_RE = re.compile(
     r"^Output delay (?P<delay>\d+) milliseconds between packets$"
+)
+_FILTER_HEADER = re.compile(
+    r"(Incoming|Outgoing) update filter list for all interfaces is (.+)"
+)
+_FILTER_ROW = re.compile(
+    rf"({INTERFACE_NAME})\s+filtered by (not set|[^,\s]+)"
+    r"(?: \(([^)]+)\))?(?:, default is (.+))?"
 )
 _METRIC_OFFSET_RE = re.compile(
     r"^Incoming routes will have (?P<offset>\d+) added to metric if on list "
@@ -304,6 +329,7 @@ class _State:
         self.proto: dict | None = None
         self.section: str | None = None
         self.area: str | None = None
+        self.filters: set[str] = set()
         self.columns: list[tuple[int, str]] = []
 
 
@@ -386,7 +412,43 @@ def _item_passive(state: _State, proto: dict, raw: str) -> None:
     proto.setdefault("passive_interfaces", []).append(_canon(raw.strip()))
 
 
+_UNSET_FILTERS = {"-", "--", "n/a", "none", "unknown", "not set"}
+
+
+def _start_filter(state: _State, proto: dict, match: re.Match[str]) -> None:
+    direction, name = match.groups()
+    state.section = f"{direction.lower()}_update_filter_list"
+    if state.section in state.filters:
+        raise ValueError(f"Duplicate update filter list: {match[0]}")
+    state.filters.add(state.section)
+    if name.lower() not in _UNSET_FILTERS:
+        proto[state.section] = {"all_interfaces": name}
+
+
+def _item_filter(state: _State, proto: dict, raw: str) -> None:
+    match = _FILTER_ROW.fullmatch(raw.strip())
+    if not match:
+        raise ValueError(f"Invalid interface filter: {raw}")
+    interface, name, source, default = match.groups()
+    interfaces = proto.setdefault(state.section, {}).setdefault("interfaces", {})
+    key = _canon(interface)
+    if key in interfaces:
+        raise ValueError(f"Duplicate interface filter: {raw}")
+    entry = InterfaceFilter()
+    if name.lower() not in _UNSET_FILTERS:
+        entry["filter_list"] = name
+    if source and source.lower() not in _UNSET_FILTERS:
+        entry["source"] = source
+    if default and default.lower() not in _UNSET_FILTERS - {"not set"}:
+        entry["default_set"] = default.lower() != "not set"
+        if entry["default_set"]:
+            entry["default"] = default
+    interfaces[key] = entry
+
+
 _ITEM_HANDLERS: dict[str, Callable[[_State, dict, str], None]] = {
+    "incoming_update_filter_list": _item_filter,
+    "outgoing_update_filter_list": _item_filter,
     "neighbors": _item_neighbor,
     "rip_interfaces": _item_rip_interface,
     "routing_information_sources": _item_source,
@@ -411,6 +473,9 @@ def _parse_key_line(state: _State, line: str) -> None:
     proto = cast(dict, state.proto)
     state.section = _LIST_SECTIONS.get(line)
     if state.section:
+        return
+    if m := _FILTER_HEADER.fullmatch(line):
+        _start_filter(state, proto, m)
         return
     if m := _EXPLICIT_AREA_RE.match(line):
         state.section, state.area = "explicit", m.group("area")

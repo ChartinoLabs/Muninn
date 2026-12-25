@@ -30,8 +30,8 @@ class EigrpDetailNeighborEntryModel(MuninnModel):
     topology_advert_to_peer: str | None = None
 
 
-class ShowIpEigrpNeighborsDetailModel(MuninnModel):
-    """Schema for 'show ip eigrp neighbors detail' parsed output."""
+class NeighborTableModel(MuninnModel):
+    """Neighbors under one autonomous system heading."""
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
@@ -40,6 +40,38 @@ class ShowIpEigrpNeighborsDetailModel(MuninnModel):
             EigrpDetailNeighborEntryModel,
         ],
     ]
+
+
+class VrfEntryModel(MuninnModel):
+    """Autonomous systems in one VRF."""
+
+    autonomous_systems: dict[
+        Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+        NeighborTableModel,
+    ]
+
+
+class ShowIpEigrpNeighborsDetailModel(MuninnModel):
+    """Schema for 'show ip eigrp neighbors detail' parsed output."""
+
+    autonomous_systems: (
+        dict[
+            Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+            NeighborTableModel,
+        ]
+        | None
+    ) = None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryModel] | None = None
+    neighbors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                EigrpDetailNeighborEntryModel,
+            ],
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

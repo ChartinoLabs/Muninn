@@ -8,6 +8,27 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class InterfaceFilterWithNulls(TypedDict):
+    """Update filter and its source on one interface."""
+
+    filter_list: str | None
+    source: str | None
+    default_set: bool | None
+    default: str | None
+
+
+class UpdateFilterListWithNulls(TypedDict):
+    """Global and per-interface update filters in one direction."""
+
+    all_interfaces: str | None
+    interfaces: (
+        dict[
+            Annotated[str, SchemaDoc(text="Interface name.")], InterfaceFilterWithNulls
+        ]
+        | None
+    )
+
+
 class IncomingMetricOffsetWithNulls(TypedDict):
     """Schema for 'Incoming routes will have N added to metric if on list L'."""
 
@@ -76,6 +97,8 @@ class ProtocolEntryWithNulls(TypedDict):
     protocol: str
     instance: str | None
     output_delay_milliseconds: int | None
+    outgoing_update_filter_list: UpdateFilterListWithNulls | None
+    incoming_update_filter_list: UpdateFilterListWithNulls | None
     incoming_metric_offset: IncomingMetricOffsetWithNulls | None
     sending_updates_every_seconds: int | None
     next_update_due_seconds: int | None

@@ -18,6 +18,9 @@ class MappingModel(MuninnModel):
     type: str
     flags: list[str] | None = None
     nbma_address: str
+    preference: int | None = None
+    requester: str | None = None
+    request_id: int | None = None
     no_socket: bool | None = None
 
 

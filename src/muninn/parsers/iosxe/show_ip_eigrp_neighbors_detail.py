@@ -1,13 +1,14 @@
 """Parser for 'show ip eigrp neighbors detail' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._eigrp import AsNumber, neighbor_lines
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import LocalInterface, NeighborAddress
+from muninn.schema import LocalInterface, NeighborAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -35,18 +36,27 @@ class EigrpDetailNeighborEntry(TypedDict):
     topology_advert_to_peer: NotRequired[str]
 
 
-class ShowIpEigrpNeighborsDetailResult(TypedDict):
-    """Schema for 'show ip eigrp neighbors detail' parsed output."""
+class NeighborTable(TypedDict):
+    """Neighbors under one autonomous system heading."""
 
     neighbors: dict[LocalInterface, dict[NeighborAddress, EigrpDetailNeighborEntry]]
 
 
-# --- Compiled regex patterns ---
+class VrfEntry(TypedDict):
+    """Autonomous systems in one VRF."""
 
-_AS_HEADER_RE = re.compile(
-    r"EIGRP-IPv4\s+(?:VR\(\S+\)\s+Address-Family\s+)?Neighbors\s+for\s+"
-    r"(?:AS|process)\s*\(\s*(?P<as_num>\d+)\s*\)"
-)
+    autonomous_systems: dict[AsNumber, NeighborTable]
+
+
+class ShowIpEigrpNeighborsDetailResult(TypedDict):
+    """Schema for 'show ip eigrp neighbors detail' parsed output."""
+
+    autonomous_systems: NotRequired[dict[AsNumber, NeighborTable]]
+    vrfs: NotRequired[dict[VrfName, VrfEntry]]
+    neighbors: NotRequired[
+        dict[LocalInterface, dict[NeighborAddress, EigrpDetailNeighborEntry]]
+    ]
+
 
 _ROW_RE = re.compile(
     r"^(?P<handle>\d+)\s+"
@@ -74,15 +84,6 @@ _TOPOLOGY_ADVERT_RE = re.compile(
 )
 
 
-def _is_header_or_noise(line: str) -> bool:
-    """Check if a line is a header, separator, or other non-data line."""
-    if not line:
-        return True
-    if line.startswith("H ") or line.startswith("EIGRP-"):
-        return True
-    return "(sec)" in line and "Cnt" in line
-
-
 def _apply_detail_fields(entry: EigrpDetailNeighborEntry, line: str) -> None:
     """Try to extract detail fields from a line into the entry."""
     m = _VERSION_RE.search(line)
@@ -102,6 +103,12 @@ def _apply_detail_fields(entry: EigrpDetailNeighborEntry, line: str) -> None:
     m = _TOPOLOGY_ADVERT_RE.search(line)
     if m:
         entry["topology_advert_to_peer"] = m.group("topo_advert")
+        return
+
+    if not re.fullmatch(
+        r"Max Nbrs: \d+, Current Nbrs: \d+|Time since Restart \S+", line
+    ):
+        raise ValueError(f"Invalid EIGRP neighbor detail: {line}")
 
 
 @register(OS.CISCO_IOS, r"show ip eigrp vrf (?P<vrf>[^\s*]+) neighbors detail")
@@ -132,46 +139,40 @@ class ShowIpEigrpNeighborsDetailParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowIpEigrpNeighborsDetailResult:
-        """Parse 'show ip eigrp neighbors detail' output.
-
-        Args:
-            output: Raw CLI output from 'show ip eigrp neighbors detail'.
-
-        Returns:
-            Parsed neighbor data keyed by interface then neighbor address.
-
-        Raises:
-            ValueError: If no neighbors found in output.
-        """
-        neighbors: dict[str, dict[str, EigrpDetailNeighborEntry]] = {}
+        """Parse neighbors by printed VRF and AS, then interface and address."""
+        result: dict = {}
+        found = False
         current_entry: EigrpDetailNeighborEntry | None = None
+        previous = None
 
-        for line in output.splitlines():
-            stripped = line.strip()
-
-            if _is_header_or_noise(stripped):
-                continue
-
-            match = _ROW_RE.match(stripped)
+        for table, line in neighbor_lines(output, result):
+            if previous is not table:
+                current_entry = None
+                previous = table
+            match = _ROW_RE.match(line)
             if match:
                 current_entry = _build_entry(match)
                 interface = canonical_interface_name(
                     match.group("interface"), os=OS.CISCO_IOSXE
                 )
                 address = match.group("address")
-                if interface not in neighbors:
-                    neighbors[interface] = {}
-                neighbors[interface][address] = current_entry
+                peers = table.setdefault("neighbors", {}).setdefault(interface, {})
+                if address in peers:
+                    raise ValueError(f"Duplicate EIGRP neighbor: {line}")
+                found = True
+                peers[address] = current_entry
                 continue
 
             if current_entry is not None:
-                _apply_detail_fields(current_entry, stripped)
+                _apply_detail_fields(current_entry, line)
+            else:
+                raise ValueError(f"Invalid EIGRP neighbor row: {line}")
 
-        if not neighbors:
+        if not found:
             msg = "No EIGRP neighbors found in output"
             raise ValueError(msg)
 
-        return ShowIpEigrpNeighborsDetailResult(neighbors=neighbors)
+        return cast(ShowIpEigrpNeighborsDetailResult, result)
 
 
 def _build_entry(match: re.Match[str]) -> EigrpDetailNeighborEntry:

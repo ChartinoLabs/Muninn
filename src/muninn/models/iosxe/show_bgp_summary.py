@@ -14,7 +14,7 @@ class NeighborEntryModel(MuninnModel):
     """Schema for a single BGP neighbor in the summary table."""
 
     version: int
-    remote_as: int
+    remote_as: str
     msg_rcvd: int
     msg_sent: int
     table_version: int
@@ -29,7 +29,7 @@ class ShowBgpSummaryModel(MuninnModel):
     """Schema for 'show bgp summary' parsed output."""
 
     router_id: str
-    local_as: int
+    local_as: str
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Neighbor's IP address.")], NeighborEntryModel
     ]

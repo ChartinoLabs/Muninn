@@ -10,6 +10,25 @@ from muninn.parsers.iosxe.show_ip_protocols import ShowIpProtocolsParser
 from muninn.schema import SchemaDoc
 
 
+class InterfaceFilterModel(MuninnModel):
+    """Update filter and its source on one interface."""
+
+    filter_list: str | None = None
+    source: str | None = None
+    default_set: bool | None = None
+    default: str | None = None
+
+
+class UpdateFilterListModel(MuninnModel):
+    """Global and per-interface update filters in one direction."""
+
+    all_interfaces: str | None = None
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], InterfaceFilterModel]
+        | None
+    ) = None
+
+
 class IncomingMetricOffsetModel(MuninnModel):
     """Schema for 'Incoming routes will have N added to metric if on list L'."""
 
@@ -78,6 +97,8 @@ class ProtocolEntryModel(MuninnModel):
     protocol: str
     instance: str | None = None
     output_delay_milliseconds: int | None = None
+    outgoing_update_filter_list: UpdateFilterListModel | None = None
+    incoming_update_filter_list: UpdateFilterListModel | None = None
     incoming_metric_offset: IncomingMetricOffsetModel | None = None
     sending_updates_every_seconds: int | None = None
     next_update_due_seconds: int | None = None

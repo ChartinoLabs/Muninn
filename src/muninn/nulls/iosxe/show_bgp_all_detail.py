@@ -40,7 +40,7 @@ class PathEntryWithNulls(TypedDict):
     received_only: bool | None
     via: str | None
     inaccessible: bool | None
-    aggregator_as: int | None
+    aggregator_as: str | None
     aggregator_id: str | None
     atomic_aggregate: bool | None
     imported_from_rd: str | None

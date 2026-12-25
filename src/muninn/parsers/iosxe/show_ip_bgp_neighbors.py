@@ -61,8 +61,8 @@ class AddressFamilyInfo(TypedDict):
 class NeighborSession(TypedDict):
     """Schema for a BGP neighbor without its VRF."""
 
-    remote_as: int
-    local_as: NotRequired[int]
+    remote_as: str
+    local_as: NotRequired[str]
     link_type: str
     description: NotRequired[str]
     peer_group: NotRequired[str]
@@ -106,8 +106,8 @@ _NEIGHBOR_START_RE = re.compile(r"^BGP neighbor is (?P<neighbor>[^\s,]+)")
 _NEIGHBOR_HEADER_RE = re.compile(
     r"^BGP neighbor is (?P<neighbor>\S+),\s+"
     r"(?:vrf (?P<vrf>\S+),\s+)?"
-    r"remote AS (?P<remote_as>\d+),\s+"
-    r"(?:local AS (?P<local_as>\d+)[^,]*,\s+)?"
+    r"remote AS (?P<remote_as>\d+(?:\.\d+)?),\s+"
+    r"(?:local AS (?P<local_as>\d+(?:\.\d+)?)(?:\s+[^,]+)?,\s+)?"
     r"(?P<link_type>\S+) link"
 )
 
@@ -452,7 +452,7 @@ def _try_parse_connection_line(line: str, entry: NeighborEntry) -> bool:
 def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
     """Build an initial NeighborEntry from a parsed header match."""
     entry: NeighborEntry = {
-        "remote_as": int(header_m.group("remote_as")),
+        "remote_as": header_m.group("remote_as"),
         "link_type": header_m.group("link_type"),
     }
     vrf = header_m.group("vrf")
@@ -460,7 +460,7 @@ def _build_initial_entry(header_m: re.Match[str]) -> NeighborEntry:
         entry["vrf"] = vrf
     local_as = header_m.group("local_as")
     if local_as:
-        entry["local_as"] = int(local_as)
+        entry["local_as"] = local_as
     return entry
 
 
