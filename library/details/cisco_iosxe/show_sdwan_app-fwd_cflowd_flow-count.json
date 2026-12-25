@@ -1,0 +1,41 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan app-fwd cflowd flow-count",
+  "schema": {
+    "name": "ShowSdwanAppFwdCflowdFlowCountResult",
+    "fields": {
+      "vpns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN identifier, including * for all VPNs.",
+          "value": {
+            "name": "FlowCount",
+            "fields": {
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Aggregate flow count for the wildcard VPN",
+      "input": "pm9005#show sdwan app-fwd cflowd flow-count\nVPN  COUNT\n------------\n*    3",
+      "expected": {
+        "vpns": {
+          "*": {
+            "count": 3
+          }
+        }
+      }
+    }
+  ]
+}

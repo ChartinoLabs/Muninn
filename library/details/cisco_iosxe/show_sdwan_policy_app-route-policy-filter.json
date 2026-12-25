@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan policy app-route-policy-filter",
+  "schema": {
+    "name": "ShowSdwanPolicyAppRoutePolicyFilterResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Policy name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VPN list name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Policy counter name.",
+              "value": {
+                "name": "PolicyCounter",
+                "fields": {
+                  "packets": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "bytes": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Application route policy counters for a VPN list",
+      "input": "NAME            NAME  COUNTER NAME                      PACKETS       BYTES\n----------------------------------------------------------------------------------------\n VPN_AAR_Policy  VPN1  default_action_count              0             0\n                       AAR_APP_Email_963617983           0             0\n                       AAR_APP_others_963617983          0             0\n                       AAR_APP_Facebook_963617983        0             0\n                       AAR_APP_Bit_Exchange_963617983    0             0",
+      "expected": {
+        "policies": {
+          "VPN_AAR_Policy": {
+            "VPN1": {
+              "default_action_count": {
+                "packets": 0,
+                "bytes": 0
+              },
+              "AAR_APP_Email_963617983": {
+                "packets": 0,
+                "bytes": 0
+              },
+              "AAR_APP_others_963617983": {
+                "packets": 0,
+                "bytes": 0
+              },
+              "AAR_APP_Facebook_963617983": {
+                "packets": 0,
+                "bytes": 0
+              },
+              "AAR_APP_Bit_Exchange_963617983": {
+                "packets": 0,
+                "bytes": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

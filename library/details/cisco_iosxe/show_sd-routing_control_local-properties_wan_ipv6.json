@@ -1,0 +1,114 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sd-routing control local-properties wan ipv6",
+  "schema": {
+    "name": "ShowSdRoutingControlLocalPropertiesWanResult",
+    "fields": {
+      "wan_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "WanInterface",
+            "fields": {
+              "public_ipv4": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "public_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "private_ipv4": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "private_ipv6": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "private_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "number_of_vmanages": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "control": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stun": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "low_bandwidth_link": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_connection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "spi_remaining_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nat_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vmanage_connection": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "region_ids": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Private IPv6 address and transport ports",
+      "input": "show sd-routing control local-properties wan ipv6\n                               PUBLIC  PRIVATE                                  PRIVATE\nINTERFACE                      PORT    IPv6                                     PORT     STATE   \n-----------------------------------------------------------------------------------------------\nTenGigabitEthernet0/0/4        65100   ::                                       65100    up      \n",
+      "expected": {
+        "wan_interfaces": {
+          "TenGigabitEthernet0/0/4": {
+            "public_port": 65100,
+            "private_ipv6": "::",
+            "private_port": 65100,
+            "state": "up"
+          }
+        }
+      }
+    }
+  ]
+}

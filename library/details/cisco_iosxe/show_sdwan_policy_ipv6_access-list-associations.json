@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan policy ipv6 access-list-associations",
+  "schema": {
+    "name": "ShowSdwanPolicyAccessListAssociationsResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access list name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Inbound and outbound IPv6 ACL on two interfaces",
+      "input": "                                            INTERFACE\nNAME          INTERFACE NAME                DIRECTION\n-------------------------------------------------------\nacl-v6-apple  TenGigabitEthernet0/0/0.1002  in\n              TenGigabitEthernet0/0/0.1002  out\n              TenGigabitEthernet0/0/2.1002  in\n              TenGigabitEthernet0/0/2.1002  out",
+      "expected": {
+        "access_lists": {
+          "acl-v6-apple": {
+            "TenGigabitEthernet0/0/0.1002": [
+              "in",
+              "out"
+            ],
+            "TenGigabitEthernet0/0/2.1002": [
+              "in",
+              "out"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

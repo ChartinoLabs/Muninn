@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan policy ipv6 access-list-counters",
+  "schema": {
+    "name": "ShowSdwanPolicyAccessListCountersResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access list name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Policy counter name.",
+            "value": {
+              "name": "PolicyCounter",
+              "fields": {
+                "packets": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "bytes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 traffic and default action counters",
+      "input": "NAME          COUNTER NAME          PACKETS     BYTES\n---------------------------------------------------------------\nacl-v6-apple  vpn1002-v6-traffic    3999853226  3260866067656\n              default_action_count  248080      22356152",
+      "expected": {
+        "access_lists": {
+          "acl-v6-apple": {
+            "vpn1002-v6-traffic": {
+              "packets": 3999853226,
+              "bytes": 3260866067656
+            },
+            "default_action_count": {
+              "packets": 248080,
+              "bytes": 22356152
+            }
+          }
+        }
+      }
+    }
+  ]
+}

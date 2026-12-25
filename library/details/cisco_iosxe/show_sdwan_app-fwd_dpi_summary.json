@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan app-fwd dpi summary",
+  "schema": {
+    "name": "ShowSdwanAppFwdDpiSummaryResult",
+    "fields": {
+      "monitors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Flow monitor name.",
+          "value": {
+            "name": "Monitor",
+            "fields": {
+              "cache_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "current_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "high_watermark": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flows_added": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flows_aged": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_flows_timed_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "inactive_flows_timed_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Flow cache and timeout counters",
+      "input": "pm9005#show sdwan app-fwd dpi summary\n                                                              ACTIVE  INACTIVE\n                                                              FLOWS   FLOWS\n                    CACHE   CURRENT  HIGH       FLOWS  FLOWS  TIMED   TIMED\nNAME                SIZE    ENTRIES  WATERMARK  ADDED  AGED   OUT     OUT\n--------------------------------------------------------------------------------\nsdwan_flow_monitor  512000  0        7          1590   1591   1355    236\n\n",
+      "expected": {
+        "monitors": {
+          "sdwan_flow_monitor": {
+            "cache_size": 512000,
+            "current_entries": 0,
+            "high_watermark": 7,
+            "flows_added": 1590,
+            "flows_aged": 1591,
+            "active_flows_timed_out": 1355,
+            "inactive_flows_timed_out": 236
+          }
+        }
+      }
+    }
+  ]
+}

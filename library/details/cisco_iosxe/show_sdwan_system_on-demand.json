@@ -1,0 +1,64 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan system on-demand",
+  "schema": {
+    "name": "ShowSdwanSystemOnDemandResult",
+    "fields": {
+      "systems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "System IP address.",
+          "value": {
+            "name": "System",
+            "fields": {
+              "site_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "on_demand": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "idle_timeout_cfg_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "idle_timeout_expiry_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured idle timeout in minutes",
+      "input": "show sdwan system on-demand\nSITE-ID    SYSTEM-IP     ON-DEMAND       STATUS     IDLE-TIMEOUT-CFG(min)\n-------------------------------------------------------------------------\n25       25.0.0.25          yes          active              6           \n",
+      "expected": {
+        "systems": {
+          "25.0.0.25": {
+            "site_id": 25,
+            "on_demand": "yes",
+            "status": "active",
+            "idle_timeout_cfg_minutes": 6
+          }
+        }
+      }
+    }
+  ]
+}

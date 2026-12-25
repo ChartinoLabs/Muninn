@@ -1,0 +1,49 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan policy access-list-associations",
+  "schema": {
+    "name": "ShowSdwanPolicyAccessListAssociationsResult",
+    "fields": {
+      "access_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access list name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two IPv4 ACLs with both directions",
+      "input": "                                            INTERFACE\nNAME          INTERFACE NAME                DIRECTION\n-------------------------------------------------------\nacl-v4        TenGigabitEthernet0/0/2.1002  in\n              TenGigabitEthernet0/0/2.1002  out\nacl-v4-apple  TenGigabitEthernet0/0/0.1002  in\n              TenGigabitEthernet0/0/0.1002  out",
+      "expected": {
+        "access_lists": {
+          "acl-v4": {
+            "TenGigabitEthernet0/0/2.1002": [
+              "in",
+              "out"
+            ]
+          },
+          "acl-v4-apple": {
+            "TenGigabitEthernet0/0/0.1002": [
+              "in",
+              "out"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

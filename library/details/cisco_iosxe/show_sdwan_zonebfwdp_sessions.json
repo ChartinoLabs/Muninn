@@ -1,0 +1,420 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan zonebfwdp sessions",
+  "schema": {
+    "name": "ShowSdwanZonebfwdpSessionsResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Firewall session ID.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "source_ip": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "dest_ip": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "source_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dest_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "source_vrf": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "dest_vrf": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "source_vpn_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dest_vpn_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "zp_name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "classmap_name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "nat_flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "internal_flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "total_initiator_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_responder_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "application_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HTTPS sessions with a blank application column",
+      "input": "show sdwan zonebfwdp sessions\n                                                                                     SRC  DST                                                                                 TOTAL      TOTAL                   \nSESSION                                       SRC    DST                   SRC  DST  VPN  VPN                                                                NAT    INTERNAL  INITIATOR  RESPONDER  APPLICATION  \nID        STATE   SRC IP     DST IP           PORT   PORT  PROTOCOL        VRF  VRF  ID   ID   ZP NAME                           CLASSMAP NAME               FLAGS  FLAGS     BYTES      BYTES      TYPE         \n-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n18005146  open    10.76.0.7  10.120.149.64    58328  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         2722       1391                    \n18005251  open    10.76.0.7  10.234.42.195   49933  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         3509       982                     \n18005140  open    10.76.0.7  192.168.186.67   58322  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         8850       2403                    \n18005250  open    10.76.0.7  172.16.51.34    49932  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         3105       7913                    \n18005137  open    10.76.0.7  172.16.51.66    58319  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         2845       1637                    \n18005153  open    10.76.0.7  10.120.149.64    58335  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         2789       1345                    \n18005142  open    10.76.0.7  10.49.6.70       58324  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         4614       476                     \n18004919  open    10.76.0.7  172.16.234.34    52671  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         24460      18659                   \n18005262  open    10.76.0.7  172.16.121.140   49944  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         34953      6463480                 \n18005143  open    10.76.0.7  172.16.76.130  58325  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         2885       1082                    \n18004645  open    10.76.0.7  192.168.21.131   54733  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         49832      67236                   \n18005202  open    10.76.0.7  172.16.186.50    49873  443   PROTO_L7_HTTPS  2    2    1    0    ZP_lanZone_wanZone_I_-1639760094  Isn4451ZbfPolicy-seq-1-cm_  -      0         3684       67394                   \n",
+      "expected": {
+        "sessions": {
+          "18005146": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "10.120.149.64",
+            "source_port": 58328,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2722,
+            "total_responder_bytes": 1391
+          },
+          "18005251": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "10.234.42.195",
+            "source_port": 49933,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 3509,
+            "total_responder_bytes": 982
+          },
+          "18005140": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "192.168.186.67",
+            "source_port": 58322,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 8850,
+            "total_responder_bytes": 2403
+          },
+          "18005250": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "172.16.51.34",
+            "source_port": 49932,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 3105,
+            "total_responder_bytes": 7913
+          },
+          "18005137": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "172.16.51.66",
+            "source_port": 58319,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2845,
+            "total_responder_bytes": 1637
+          },
+          "18005153": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "10.120.149.64",
+            "source_port": 58335,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2789,
+            "total_responder_bytes": 1345
+          },
+          "18005142": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "10.49.6.70",
+            "source_port": 58324,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 4614,
+            "total_responder_bytes": 476
+          },
+          "18004919": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "172.16.234.34",
+            "source_port": 52671,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 24460,
+            "total_responder_bytes": 18659
+          },
+          "18005262": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "172.16.121.140",
+            "source_port": 49944,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 34953,
+            "total_responder_bytes": 6463480
+          },
+          "18005143": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "172.16.76.130",
+            "source_port": 58325,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2885,
+            "total_responder_bytes": 1082
+          },
+          "18004645": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "192.168.21.131",
+            "source_port": 54733,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 49832,
+            "total_responder_bytes": 67236
+          },
+          "18005202": {
+            "state": "open",
+            "source_ip": "10.76.0.7",
+            "dest_ip": "172.16.186.50",
+            "source_port": 49873,
+            "dest_port": 443,
+            "protocol": "PROTO_L7_HTTPS",
+            "source_vrf": "2",
+            "dest_vrf": "2",
+            "source_vpn_id": 1,
+            "dest_vpn_id": 0,
+            "zp_name": "ZP_lanZone_wanZone_I_-1639760094",
+            "classmap_name": "Isn4451ZbfPolicy-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 3684,
+            "total_responder_bytes": 67394
+          }
+        }
+      }
+    },
+    {
+      "name": "UDP sessions with application types and a trailing capture delimiter",
+      "input": "sd-shark#show sdwan zonebfwdp sessions\nSRC DST TOTAL TOTAL\nSESSION SRC DST SRC DST VPN VPN NAT INTERNAL INITIATOR RESPONDER\nID STATE SRC IP DST IP PORT PORT PROTOCOL VRF VRF ID ID ZP NAME CLASSMAP NAME FLAGS FLAGS BYTES BYTES APPLICATION TYPE\n------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n48380 open 10.225.32.228 10.196.32.228 1024 1024 PROTO_L4_UDP 3 3 20 20 ZP_LAN_ZONE_vpn20_LAN__968352866 ZBFW-seq-1-cm_ - 0 2429226758 2429224221 /unknown\n48089 open 10.225.31.116 10.196.31.116 1024 1024 PROTO_L4_UDP 3 3 20 20 ZP_LAN_ZONE_vpn20_LAN__968352866 ZBFW-seq-1-cm_ - 0 2431679243 2431677173 /statistical-p2p\n49645 open 10.225.37.186 10.196.37.186 1024 1024 PROTO_L4_UDP 3 3 20 20 ZP_LAN_ZONE_vpn20_LAN__968352866 ZBFW-seq-1-cm_ - 0 2430723994 2430722132 /unknown\n46845 open 10.225.26.42 10.196.26.42 1024 1024 PROTO_L4_UDP 3 3 20 20 ZP_LAN_ZONE_vpn20_LAN__968352866 ZBFW-seq-1-cm_ - 0 2430311067 2430308180 /unknown\n44583 open 10.225.18.63 10.196.18.63 1024 1024 PROTO_L4_UDP 3 3 20 20 ZP_LAN_ZONE_vpn20_LAN__968352866 ZBFW-seq-1-cm_ - 0 2435061651 2435062756 /statistical-p2p\n'''",
+      "expected": {
+        "sessions": {
+          "48380": {
+            "state": "open",
+            "source_ip": "10.225.32.228",
+            "dest_ip": "10.196.32.228",
+            "source_port": 1024,
+            "dest_port": 1024,
+            "protocol": "PROTO_L4_UDP",
+            "source_vrf": "3",
+            "dest_vrf": "3",
+            "source_vpn_id": 20,
+            "dest_vpn_id": 20,
+            "zp_name": "ZP_LAN_ZONE_vpn20_LAN__968352866",
+            "classmap_name": "ZBFW-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2429226758,
+            "total_responder_bytes": 2429224221,
+            "application_type": "/unknown"
+          },
+          "48089": {
+            "state": "open",
+            "source_ip": "10.225.31.116",
+            "dest_ip": "10.196.31.116",
+            "source_port": 1024,
+            "dest_port": 1024,
+            "protocol": "PROTO_L4_UDP",
+            "source_vrf": "3",
+            "dest_vrf": "3",
+            "source_vpn_id": 20,
+            "dest_vpn_id": 20,
+            "zp_name": "ZP_LAN_ZONE_vpn20_LAN__968352866",
+            "classmap_name": "ZBFW-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2431679243,
+            "total_responder_bytes": 2431677173,
+            "application_type": "/statistical-p2p"
+          },
+          "49645": {
+            "state": "open",
+            "source_ip": "10.225.37.186",
+            "dest_ip": "10.196.37.186",
+            "source_port": 1024,
+            "dest_port": 1024,
+            "protocol": "PROTO_L4_UDP",
+            "source_vrf": "3",
+            "dest_vrf": "3",
+            "source_vpn_id": 20,
+            "dest_vpn_id": 20,
+            "zp_name": "ZP_LAN_ZONE_vpn20_LAN__968352866",
+            "classmap_name": "ZBFW-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2430723994,
+            "total_responder_bytes": 2430722132,
+            "application_type": "/unknown"
+          },
+          "46845": {
+            "state": "open",
+            "source_ip": "10.225.26.42",
+            "dest_ip": "10.196.26.42",
+            "source_port": 1024,
+            "dest_port": 1024,
+            "protocol": "PROTO_L4_UDP",
+            "source_vrf": "3",
+            "dest_vrf": "3",
+            "source_vpn_id": 20,
+            "dest_vpn_id": 20,
+            "zp_name": "ZP_LAN_ZONE_vpn20_LAN__968352866",
+            "classmap_name": "ZBFW-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2430311067,
+            "total_responder_bytes": 2430308180,
+            "application_type": "/unknown"
+          },
+          "44583": {
+            "state": "open",
+            "source_ip": "10.225.18.63",
+            "dest_ip": "10.196.18.63",
+            "source_port": 1024,
+            "dest_port": 1024,
+            "protocol": "PROTO_L4_UDP",
+            "source_vrf": "3",
+            "dest_vrf": "3",
+            "source_vpn_id": 20,
+            "dest_vpn_id": 20,
+            "zp_name": "ZP_LAN_ZONE_vpn20_LAN__968352866",
+            "classmap_name": "ZBFW-seq-1-cm_",
+            "internal_flags": "0",
+            "total_initiator_bytes": 2435061651,
+            "total_responder_bytes": 2435062756,
+            "application_type": "/statistical-p2p"
+          }
+        }
+      }
+    }
+  ]
+}

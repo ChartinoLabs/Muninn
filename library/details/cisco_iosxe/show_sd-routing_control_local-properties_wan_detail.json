@@ -1,0 +1,125 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sd-routing control local-properties wan detail",
+  "schema": {
+    "name": "ShowSdRoutingControlLocalPropertiesWanResult",
+    "fields": {
+      "wan_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "WanInterface",
+            "fields": {
+              "public_ipv4": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "public_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "private_ipv4": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "private_ipv6": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "private_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "number_of_vmanages": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "control": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stun": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "low_bandwidth_link": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_connection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "spi_remaining_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nat_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vmanage_connection": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "region_ids": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "WAN control and NAT details for a TenGigabitEthernet interface",
+      "input": "show sd-routing control local-properties wan detail\n NAT Type: E -- indicates End-point independent mapping\n           A -- indicates Address-port dependent mapping\n           N -- indicates Not learned\n           Note: Requires minimum two vbonds to learn the NAT type\n\nInterface TenGigabitEthernet0/0/4\n  Public  IPv4       : 134.45.1.1\n  Public  Port       : 65100\n  Private IPv4       : 134.45.1.1\n  Private IPv6       : ::\n  Private Port       : 65100\n  State              : up\n  Number of vManages : 1\n  Control            : yes\n  STUN               : no\n  Low Bandwidth Link : no\n  Last Connection    : 0:19:25:27\n  SPI Remaining Time : 0:00:00:00\n  NAT Type           : N\n  vManage Connection : 5\n  Region IDs         : 0\n  ",
+      "expected": {
+        "wan_interfaces": {
+          "TenGigabitEthernet0/0/4": {
+            "public_ipv4": "134.45.1.1",
+            "public_port": 65100,
+            "private_ipv4": "134.45.1.1",
+            "private_ipv6": "::",
+            "private_port": 65100,
+            "state": "up",
+            "number_of_vmanages": 1,
+            "control": "yes",
+            "stun": "no",
+            "low_bandwidth_link": "no",
+            "last_connection": "0:19:25:27",
+            "spi_remaining_time": "0:00:00:00",
+            "nat_type": "N",
+            "vmanage_connection": 5,
+            "region_ids": "0"
+          }
+        }
+      }
+    }
+  ]
+}

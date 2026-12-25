@@ -1,0 +1,447 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan omp multicast-routes",
+  "schema": {
+    "name": "ShowSdwanOmpMulticastRoutesResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Tenant ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "VPN ID.",
+              "value": {
+                "name": "MulticastRoutes",
+                "fields": {
+                  "routes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Multicast route type.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Multicast group address.",
+                        "value": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Source IP address.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Source originator IP address.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Multicast route destination address.",
+                              "value": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Neighbor's IP address.",
+                                "value": {
+                                  "name": "MulticastPath",
+                                  "fields": {
+                                    "status": {
+                                      "type": {
+                                        "type": "list",
+                                        "items": "str"
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "rp": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Shared trees, source trees, and source active routes",
+      "input": "Generating output, this might take time, please wait ...\nCode:\nC   -> chosen\nI   -> installed\nRed -> redistributed\nRej -> rejected\nL   -> looped\nR   -> resolved\nS   -> stale\nExt -> extranet\nStg -> staged\nIA  -> On-demand inactive\nInv -> invalid\nBR-R -> Border-Router reoriginated\nTGW-R -> Transport-Gateway reoriginated\nR-TGW-R -> Reoriginated Transport-Gateway reoriginated\n\nADDRESS                        SOURCE                                           FROM                            \nFAMILY   TENANT    TYPE   VPN  ORIGINATOR  DESTINATION  GROUP      SOURCE       PEER      RP           STATUS   \n----------------------------------------------------------------------------------------------------------------\nipv4     0         (*,G)  2    5.0.0.2     5.0.0.6      225.0.0.1  100.100.2.1  1.0.0.17  100.100.2.1  C,R      \n                                                                                1.0.0.18  100.100.2.1  C,R      \n                                                                                1.0.0.19  100.100.2.1  C,R      \n                                                                                1.0.0.20  100.100.2.1  C,I,R    \n         0         (*,G)  2    6.0.0.4     5.0.0.6      225.0.0.1  100.100.2.1  1.0.0.17  100.100.2.1  C,R      \n                                                                                1.0.0.18  100.100.2.1  C,R      \n                                                                                1.0.0.19  100.100.2.1  C,R      \n                                                                                1.0.0.20  100.100.2.1  C,I,R    \n         0         (S,G)  2    5.0.0.2     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         (S,G)  2    5.0.0.3     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         (S,G)  2    6.0.0.2     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         (S,G)  2    6.0.0.3     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         (S,G)  2    6.0.0.4     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         (S,G)  2    6.0.0.5     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         (S,G)  2    7.0.0.1     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         (S,G)  2    7.0.0.4     5.0.0.6      225.0.0.1  100.0.2.2    1.0.0.17  -            C,R      \n                                                                                1.0.0.18  -            C,R      \n                                                                                1.0.0.19  -            C,R      \n                                                                                1.0.0.20  -            C,I,R    \n         0         S-A    2    5.0.0.6     0.0.0.0      225.0.0.1  100.0.2.2    0.0.0.0   100.200.2.1  C,Red,R  \n         0         S-A    2    5.0.0.6     0.0.0.0      225.0.0.3  100.0.2.2    0.0.0.0   100.100.2.1  C,Red,R  \n",
+      "expected": {
+        "address_families": {
+          "ipv4": {
+            "0": {
+              "2": {
+                "routes": {
+                  "(*,G)": {
+                    "225.0.0.1": {
+                      "100.100.2.1": {
+                        "5.0.0.2": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            }
+                          }
+                        },
+                        "6.0.0.4": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "(S,G)": {
+                    "225.0.0.1": {
+                      "100.0.2.2": {
+                        "5.0.0.2": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        },
+                        "5.0.0.3": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        },
+                        "6.0.0.2": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        },
+                        "6.0.0.3": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        },
+                        "6.0.0.4": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        },
+                        "6.0.0.5": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        },
+                        "7.0.0.1": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        },
+                        "7.0.0.4": {
+                          "5.0.0.6": {
+                            "1.0.0.17": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.18": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.19": {
+                              "status": [
+                                "C",
+                                "R"
+                              ]
+                            },
+                            "1.0.0.20": {
+                              "status": [
+                                "C",
+                                "I",
+                                "R"
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "S-A": {
+                    "225.0.0.1": {
+                      "100.0.2.2": {
+                        "5.0.0.6": {
+                          "0.0.0.0": {
+                            "0.0.0.0": {
+                              "status": [
+                                "C",
+                                "Red",
+                                "R"
+                              ],
+                              "rp": "100.200.2.1"
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "225.0.0.3": {
+                      "100.0.2.2": {
+                        "5.0.0.6": {
+                          "0.0.0.0": {
+                            "0.0.0.0": {
+                              "status": [
+                                "C",
+                                "Red",
+                                "R"
+                              ],
+                              "rp": "100.100.2.1"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan policy data-policy-filter",
+  "schema": {
+    "name": "ShowSdwanPolicyDataPolicyFilterResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Policy name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VPN list name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Policy counter name.",
+              "value": {
+                "name": "PolicyCounter",
+                "fields": {
+                  "packets": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "bytes": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service and tunnel data policies across VPN lists",
+      "input": "data-policy-filter DP_HUB_LOCAL_FROM_TUNNEL\n data-policy-vpnlist VPN1\n  data-policy-counter default_action_count\n   packets 0\n   bytes   0\n  data-policy-counter FROM_TUNNEL_SAME_VPN_SC\n   packets 46960\n   bytes   53256268\n data-policy-vpnlist VPN2\n  data-policy-counter default_action_count\n   packets 0\n   bytes   0\n  data-policy-counter FROM_TUNNEL_DIFF_VPN_SC\n   packets 0\n   bytes   0\ndata-policy-filter DP_HUB_LOCAL_FROM_SERVICE\n data-policy-vpnlist VPN1\n  data-policy-counter default_action_count\n   packets 430\n   bytes   30020\n  data-policy-counter FROM_SVC_TO_BR2_SAME_VPN_SC\n   packets 1782\n   bytes   124740\n data-policy-vpnlist VPN2\n  data-policy-counter default_action_count\n   packets 0\n   bytes   0\n  data-policy-counter FROM_SVC_TO_BR2_DIFF_VPN_SC\n   packets 0\n   bytes   0\n",
+      "expected": {
+        "policies": {
+          "DP_HUB_LOCAL_FROM_TUNNEL": {
+            "VPN1": {
+              "default_action_count": {
+                "packets": 0,
+                "bytes": 0
+              },
+              "FROM_TUNNEL_SAME_VPN_SC": {
+                "packets": 46960,
+                "bytes": 53256268
+              }
+            },
+            "VPN2": {
+              "default_action_count": {
+                "packets": 0,
+                "bytes": 0
+              },
+              "FROM_TUNNEL_DIFF_VPN_SC": {
+                "packets": 0,
+                "bytes": 0
+              }
+            }
+          },
+          "DP_HUB_LOCAL_FROM_SERVICE": {
+            "VPN1": {
+              "default_action_count": {
+                "packets": 430,
+                "bytes": 30020
+              },
+              "FROM_SVC_TO_BR2_SAME_VPN_SC": {
+                "packets": 1782,
+                "bytes": 124740
+              }
+            },
+            "VPN2": {
+              "default_action_count": {
+                "packets": 0,
+                "bytes": 0
+              },
+              "FROM_SVC_TO_BR2_DIFF_VPN_SC": {
+                "packets": 0,
+                "bytes": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
