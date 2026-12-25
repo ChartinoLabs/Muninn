@@ -1,0 +1,179 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls forwarding-table detail",
+  "schema": {
+    "name": "ShowMplsForwardingTableDetailResult",
+    "fields": {
+      "labels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local MPLS label.",
+          "value": {
+            "name": "ForwardingEntry",
+            "fields": {
+              "paths": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "ForwardingPath",
+                    "fields": {
+                      "outgoing_label": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "prefix_or_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "bytes_switched": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "encaps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mru": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "label_stack": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "via": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rewrite": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "output_feature_configured": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "load_sharing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "slots": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "broadcast": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local MPLS label.",
+            "value": {
+              "type": "ref",
+              "name": "ForwardingEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated table heading and aggregate forwarding",
+      "input": "show mpls forwarding-table detail \nLocal      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop\nLabel      Label      or Tunnel Id     Switched      interface\n16         16         10.0.0.1 1 [19]  0             Et1/0      10.0.1.30\n        MAC/Encaps=14/18, MRU=1500, Label Stack{16}\n        AABBCC032800AABBCC0325018847 00010000\n        No output feature configured\n    Broadcast\n\nLocal      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop\nLabel      Label      or Tunnel Id     Switched      interface\n17         No Label   10.0.0.1 1 [19]  342           aggregate\n    MAC/Encaps=0/0, MRU=0, Label Stack{}, via Ls0\n    ",
+      "expected": {
+        "labels": {
+          "16": {
+            "paths": [
+              {
+                "prefix_or_id": "10.0.0.1 1 [19]",
+                "outgoing_label": "16",
+                "bytes_switched": 0,
+                "outgoing_interface": "Ethernet1/0",
+                "next_hop": "10.0.1.30",
+                "mac": 14,
+                "encaps": 18,
+                "mru": 1500,
+                "label_stack": [
+                  16
+                ],
+                "rewrite": "AABBCC032800AABBCC0325018847 00010000",
+                "output_feature_configured": false,
+                "broadcast": true
+              }
+            ]
+          },
+          "17": {
+            "paths": [
+              {
+                "prefix_or_id": "10.0.0.1 1 [19]",
+                "outgoing_label": "No Label",
+                "bytes_switched": 342,
+                "outgoing_interface": "aggregate",
+                "mac": 0,
+                "encaps": 0,
+                "mru": 0,
+                "label_stack": [],
+                "via": "Ls0"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

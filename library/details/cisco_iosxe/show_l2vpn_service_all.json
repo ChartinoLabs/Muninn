@@ -1,0 +1,574 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn service all",
+  "schema": {
+    "name": "ShowL2vpnServiceAllResult",
+    "fields": {
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2VPN service name.",
+          "value": {
+            "name": "Service",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "group": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "encapsulation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "xc_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VPLS services with VFI and MPLS members",
+      "input": "# golden_output_output.txt\n#\n# Copyright (c) 2021 by Cisco Systems, Inc.\n# All rights reserved.\n\nRouter#show l2vpn service all\nLoad for five secs: 2%/0%; one minute: 7%; five minutes: 9%\nTime source is NTP, 20:31:05.928 EST Fri Nov 11 2016\n\nLegend: St=State    XC St=State in the L2VPN Service      Prio=Priority\n        UP=Up       DN=Down            AD=Admin Down      IA=Inactive\n        SB=Standby  HS=Hot Standby     RV=Recovering      NH=No Hardware\n        m=manually selected\n\n  Interface          Group       Encapsulation                   Prio  St  XC St\n  ---------          -----       -------------                   ----  --  -----\nVPLS name: VPLS-2051, State: UP\n  Description: none\n  pw100001                       VPLS-2051(VFI)                  0     UP  UP\n  pw100214           core_pw     1:2051(MPLS)                    0     UP  UP\nVPLS name: VPLS-2052, State: UP\n  Description: none\n  pw100002                       VPLS-2052(VFI)                  0     UP  UP\n  pw100215           core_pw     1:2052(MPLS)                    0     UP  UP\nVPLS name: VPLS-2053, State: UP\n  Description: none\n  pw100003                       VPLS-2053(VFI)                  0     UP  UP\n  pw100216           core_pw     1:2053(MPLS)                    0     UP  UP\nVPLS name: VPLS-2054, State: UP\n  Description: none\n  pw100004                       VPLS-2054(VFI)                  0     UP  UP\n  pw100217           core_pw     1:2054(MPLS)                    0     UP  UP\nVPLS name: VPLS-2055, State: UP\n  Description: none\n  pw100005                       VPLS-2055(VFI)                  0     UP  UP\n  pw100218           core_pw     1:2055(MPLS)                    0     UP  UP\nVPLS name: VPLS-2056, State: UP\n  Description: none\n  pw100006                       VPLS-2056(VFI)                  0     UP  UP\n  pw100219           core_pw     1:2056(MPLS)                    0     UP  UP\nVPLS name: VPLS-2057, State: UP\n  Description: none\n  pw100007                       VPLS-2057(VFI)                  0     UP  UP\n  pw100220           core_pw     1:2057(MPLS)                    0     UP  UP\nVPLS name: VPLS-2058, State: UP\n  Description: none\n  pw100008                       VPLS-2058(VFI)                  0     UP  UP\n  pw100221           core_pw     1:2058(MPLS)                    0     UP  UP\nVPLS name: VPLS-2059, State: UP\n  Description: none\n  pw100009                       VPLS-2059(VFI)                  0     UP  UP\n  pw100222           core_pw     1:2059(MPLS)                    0     UP  UP\nVPLS name: VPLS-2060, State: UP\n  Description: none\n  pw100010                       VPLS-2060(VFI)                  0     UP  UP\n  pw100223           core_pw     1:2060(MPLS)                    0     UP  UP\nVPLS name: VPLS-2061, State: UP\n  Description: none\n  pw100011                       VPLS-2061(VFI)                  0     UP  UP\n  pw100224           core_pw     1:2061(MPLS)                    0     UP  UP\nVPLS name: VPLS-2062, State: UP\n  Description: none\n  pw100012                       VPLS-2062(VFI)                  0     UP  UP\n  pw100225           core_pw     1:2062(MPLS)                    0     UP  UP\nVPLS name: VPLS-2063, State: UP\n  Description: none\n  pw100013                       VPLS-2063(VFI)                  0     UP  UP\n  pw100226           core_pw     1:2063(MPLS)                    0     UP  UP\nVPLS name: VPLS-2064, State: UP\n  Description: none\n  pw100014                       VPLS-2064(VFI)                  0     UP  UP\n  pw100202           core_pw     1:2064(MPLS)                    0     UP  UP\nVPLS name: VPLS-2065, State: UP\n  Description: none\n  pw100015                       VPLS-2065(VFI)                  0     UP  UP\n  pw100203           core_pw     1:2065(MPLS)                    0     UP  UP\nVPLS name: VPLS-2066, State: UP\n  Description: none\n  pw100016                       VPLS-2066(VFI)                  0     UP  UP\n  pw100204           core_pw     1:2066(MPLS)                    0     UP  UP\nVPLS name: VPLS-2067, State: UP\n  Description: none\n  pw100017                       VPLS-2067(VFI)                  0     UP  UP\n  pw100205           core_pw     1:2067(MPLS)                    0     UP  UP\nVPLS name: VPLS-2068, State: UP\n  Description: none\n  pw100018                       VPLS-2068(VFI)                  0     UP  UP\n  pw100206           core_pw     1:2068(MPLS)                    0     UP  UP\nVPLS name: VPLS-2069, State: UP\n  Description: none\n  pw100019                       VPLS-2069(VFI)                  0     UP  UP\n  pw100207           core_pw     1:2069(MPLS)                    0     UP  UP\nVPLS name: VPLS-2070, State: UP\n  Description: none\n  pw100020                       VPLS-2070(VFI)                  0     UP  UP\n  pw100208           core_pw     1:2070(MPLS)                    0     UP  UP\nVPLS name: VPLS-2071, State: UP\n  Description: none\n  pw100021                       VPLS-2071(VFI)                  0     UP  UP\n  pw100209           core_pw     1:2071(MPLS)                    0     UP  UP\n\n",
+      "expected": {
+        "services": {
+          "VPLS-2051": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100001": {
+                "encapsulation": "VPLS-2051(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100214": {
+                "encapsulation": "1:2051(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2052": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100002": {
+                "encapsulation": "VPLS-2052(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100215": {
+                "encapsulation": "1:2052(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2053": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100003": {
+                "encapsulation": "VPLS-2053(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100216": {
+                "encapsulation": "1:2053(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2054": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100004": {
+                "encapsulation": "VPLS-2054(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100217": {
+                "encapsulation": "1:2054(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2055": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100005": {
+                "encapsulation": "VPLS-2055(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100218": {
+                "encapsulation": "1:2055(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2056": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100006": {
+                "encapsulation": "VPLS-2056(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100219": {
+                "encapsulation": "1:2056(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2057": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100007": {
+                "encapsulation": "VPLS-2057(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100220": {
+                "encapsulation": "1:2057(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2058": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100008": {
+                "encapsulation": "VPLS-2058(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100221": {
+                "encapsulation": "1:2058(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2059": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100009": {
+                "encapsulation": "VPLS-2059(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100222": {
+                "encapsulation": "1:2059(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2060": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100010": {
+                "encapsulation": "VPLS-2060(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100223": {
+                "encapsulation": "1:2060(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2061": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100011": {
+                "encapsulation": "VPLS-2061(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100224": {
+                "encapsulation": "1:2061(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2062": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100012": {
+                "encapsulation": "VPLS-2062(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100225": {
+                "encapsulation": "1:2062(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2063": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100013": {
+                "encapsulation": "VPLS-2063(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100226": {
+                "encapsulation": "1:2063(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2064": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100014": {
+                "encapsulation": "VPLS-2064(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100202": {
+                "encapsulation": "1:2064(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2065": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100015": {
+                "encapsulation": "VPLS-2065(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100203": {
+                "encapsulation": "1:2065(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2066": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100016": {
+                "encapsulation": "VPLS-2066(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100204": {
+                "encapsulation": "1:2066(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2067": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100017": {
+                "encapsulation": "VPLS-2067(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100205": {
+                "encapsulation": "1:2067(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2068": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100018": {
+                "encapsulation": "VPLS-2068(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100206": {
+                "encapsulation": "1:2068(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2069": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100019": {
+                "encapsulation": "VPLS-2069(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100207": {
+                "encapsulation": "1:2069(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2070": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100020": {
+                "encapsulation": "VPLS-2070(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100208": {
+                "encapsulation": "1:2070(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "VPLS-2071": {
+            "type": "VPLS",
+            "state": "UP",
+            "interfaces": {
+              "pw100021": {
+                "encapsulation": "VPLS-2071(VFI)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100209": {
+                "encapsulation": "1:2071(MPLS)",
+                "group": "core_pw",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local VPWS connections with descriptions",
+      "input": "# golden_output_2_output.txt\n#\n# Copyright (c) 2021 by Cisco Systems, Inc.\n# All rights reserved.\n\niosxe_router#show l2vpn service all\nLegend: St=State    XC St=State in the L2VPN Service      Prio=Priority\n        UP=Up       DN=Down            AD=Admin Down      IA=Inactive\n        SB=Standby  HS=Hot Standby     RV=Recovering      NH=No Hardware\n        m=manually selected\n\n  Interface          Group       Encapsulation                   Prio  St  XC St\n  ---------          -----       -------------                   ----  --  -----\nVPWS name: test_conn, State: UP\n  Description: TEST_LOCAL_CONN_DESCRIPTION\n  Gi0/1/0            left        Gi0/1/0:7(Ethernet)             0     UP  UP\n  Gi0/1/3            right       Gi0/1/3:10(Ethernet)            0     UP  UP\nVPWS name: test_conn2, State: DN\n  Description: TEST_LOCAL_CONN_DESC_2\n  Gi0/1/1            left        Gi0/1/1:8(Ethernet)             0     DN  DN\n  Gi0/1/2            right       Gi0/1/2:9(Ethernet)             0     DN  DN\n\n",
+      "expected": {
+        "services": {
+          "test_conn": {
+            "type": "VPWS",
+            "state": "UP",
+            "description": "TEST_LOCAL_CONN_DESCRIPTION",
+            "interfaces": {
+              "GigabitEthernet0/1/0": {
+                "encapsulation": "GigabitEthernet0/1/0:7(Ethernet)",
+                "group": "left",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "GigabitEthernet0/1/3": {
+                "encapsulation": "GigabitEthernet0/1/3:10(Ethernet)",
+                "group": "right",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              }
+            }
+          },
+          "test_conn2": {
+            "type": "VPWS",
+            "state": "DN",
+            "description": "TEST_LOCAL_CONN_DESC_2",
+            "interfaces": {
+              "GigabitEthernet0/1/1": {
+                "encapsulation": "GigabitEthernet0/1/1:8(Ethernet)",
+                "group": "left",
+                "priority": 0,
+                "state": "DN",
+                "xc_state": "DN"
+              },
+              "GigabitEthernet0/1/2": {
+                "encapsulation": "GigabitEthernet0/1/2:9(Ethernet)",
+                "group": "right",
+                "priority": 0,
+                "state": "DN",
+                "xc_state": "DN"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Standby pseudowire and incomplete service",
+      "input": "Legend: St=State    XC St=State in the L2VPN Service      Prio=Priority\n\n        UP=Up       DN=Down            AD=Admin Down      IA=Inactive\n        SB=Standby  HS=Hot Standby     RV=Recovering      NH=No Hardware\n        m=manually selected\n\n  Interface          Group       Encapsulation                   Prio  St  XC St\n  ---------          -----       -------------                   ----  --  -----\nVPWS name: TEST, State: UP\n  Te0/3/0                        Te0/3/0:5516(Eth VLAN)          0     UP  UP\n  pw100039           CA          10.67.120.222:670055516(MPLS)   1     UP  UP\n  pw100040           CA          10.68.120.222:670055516(MPLS)   2     SB  IA\nVPWS name: Test_incomplete, State: Incomplete",
+      "expected": {
+        "services": {
+          "TEST": {
+            "type": "VPWS",
+            "state": "UP",
+            "interfaces": {
+              "TenGigabitEthernet0/3/0": {
+                "encapsulation": "TenGigabitEthernet0/3/0:5516(Eth VLAN)",
+                "priority": 0,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100039": {
+                "encapsulation": "10.67.120.222:670055516(MPLS)",
+                "group": "CA",
+                "priority": 1,
+                "state": "UP",
+                "xc_state": "UP"
+              },
+              "pw100040": {
+                "encapsulation": "10.68.120.222:670055516(MPLS)",
+                "group": "CA",
+                "priority": 2,
+                "state": "SB",
+                "xc_state": "IA"
+              }
+            }
+          },
+          "Test_incomplete": {
+            "type": "VPWS",
+            "state": "Incomplete"
+          }
+        }
+      }
+    }
+  ]
+}

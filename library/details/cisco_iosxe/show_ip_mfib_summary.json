@@ -1,0 +1,120 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mfib summary",
+  "schema": {
+    "name": "ShowIpMfibSummaryResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Summary",
+            "fields": {
+              "prefixes": {
+                "type": {
+                  "name": "Counts",
+                  "fields": {
+                    "total": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "non_forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deleted": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ioitems": {
+                "type": {
+                  "type": "ref",
+                  "name": "Counts"
+                },
+                "required": false,
+                "description": null
+              },
+              "source_group": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "star_group": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "star_group_mask": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "table_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "instance": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "database_epoch": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 forwarding prefix counts and database epoch",
+      "input": "Default\n 8 prefixes (8/0/0 fwd/non-fwd/deleted)\n 22 ioitems (22/0/0 fwd/non-fwd/deleted)\n Forwarding prefixes: [0 (S,G), 5 (*,G), 3 (*,G/m)]\n Table id 0x0, instance 0x7FBB9847BDB8\n Database: epoch 2",
+      "expected": {
+        "vrfs": {
+          "Default": {
+            "prefixes": {
+              "total": 8,
+              "forwarding": 8,
+              "non_forwarding": 0,
+              "deleted": 0
+            },
+            "ioitems": {
+              "total": 22,
+              "forwarding": 22,
+              "non_forwarding": 0,
+              "deleted": 0
+            },
+            "source_group": 0,
+            "star_group": 5,
+            "star_group_mask": 3,
+            "table_id": "0x0",
+            "instance": "0x7FBB9847BDB8",
+            "database_epoch": 2
+          }
+        }
+      }
+    }
+  ]
+}

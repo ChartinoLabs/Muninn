@@ -1,0 +1,162 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bfd neighbor",
+  "schema": {
+    "name": "ShowBfdNeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "BfdNeighborEntry",
+              "fields": {
+                "our_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "marker": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "local_discriminator": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "remote_discriminator": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "rh_rs": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "holddown": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "holddown_multiplier": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "vrf": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "session_type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BFD neighbors on physical and logical interfaces with leading markers",
+      "input": "show bfd neighbor\n\nOurAddr         NeighAddr       LD/RD                 RH/RS           Holdown(mult)     State       Int               Vrf                       Type\n21.1.1.1        21.1.1.2        1090519041/1090519041 Up              1271181547(3)     Up          Eth1/17/1         default                   SH\n*22.1.1.1        22.1.1.2        1090519042/1090519042 Up              1271183236(3)     Up          Eth1/17/2.5       default                   SH\n*23.1.1.1        23.1.1.2        1090519043/1090519043 Up              1271184925(3)     Up          Po5               default                   SH\n*26.1.1.1        26.1.1.2        1090519044/1090519044 Up              1271192007(3)     Up          Po6.5             default                   SH\n*27.1.1.1        27.1.1.2        1090519045/1090519045 Up              1271212648(3)     Up          Vlan5             default                   SH",
+      "expected": {
+        "neighbors": {
+          "21.1.1.2": {
+            "Ethernet1/17/1": {
+              "our_address": "21.1.1.1",
+              "local_discriminator": 1090519041,
+              "remote_discriminator": 1090519041,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "session_type": "SH",
+              "holddown": 1271181547
+            }
+          },
+          "22.1.1.2": {
+            "Ethernet1/17/2.5": {
+              "our_address": "22.1.1.1",
+              "local_discriminator": 1090519042,
+              "remote_discriminator": 1090519042,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "session_type": "SH",
+              "marker": "*",
+              "holddown": 1271183236
+            }
+          },
+          "23.1.1.2": {
+            "Port-channel5": {
+              "our_address": "23.1.1.1",
+              "local_discriminator": 1090519043,
+              "remote_discriminator": 1090519043,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "session_type": "SH",
+              "marker": "*",
+              "holddown": 1271184925
+            }
+          },
+          "26.1.1.2": {
+            "Port-channel6.5": {
+              "our_address": "26.1.1.1",
+              "local_discriminator": 1090519044,
+              "remote_discriminator": 1090519044,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "session_type": "SH",
+              "marker": "*",
+              "holddown": 1271192007
+            }
+          },
+          "27.1.1.2": {
+            "Vlan5": {
+              "our_address": "27.1.1.1",
+              "local_discriminator": 1090519045,
+              "remote_discriminator": 1090519045,
+              "rh_rs": "Up",
+              "holddown_multiplier": 3,
+              "state": "Up",
+              "vrf": "default",
+              "session_type": "SH",
+              "marker": "*",
+              "holddown": 1271212648
+            }
+          }
+        }
+      }
+    }
+  ]
+}

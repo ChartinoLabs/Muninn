@@ -1,0 +1,102 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show pagp counters",
+  "schema": {
+    "name": "ShowPagpCountersResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EtherChannel group number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "PagpCounters",
+              "fields": {
+                "information_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "information_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "flush_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "flush_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "pagp_error_packets": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Information and flush counters in two groups",
+      "input": "\niosvl2-1#show pagp counters\n      Information         Flush        PAgP\nPort      Sent    Recv     Sent    Recv    Err Pkts\n---------------------------------------------------\nChannel group: 1\nGi0/1     60      52       0       0       0\nGi0/2     59      52       0       0       0\n\n          Information         Flush        PAgP\nPort      Sent    Recv     Sent    Recv    Err Pkts\n---------------------------------------------------\nChannel group: 2\nGi0/3     21      11       0       0       0\nGi1/0     19      11       0       0       0\nGi1/1     19      10       0       0       0\n    ",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "GigabitEthernet0/1": {
+              "information_sent": 60,
+              "information_received": 52,
+              "flush_sent": 0,
+              "flush_received": 0,
+              "pagp_error_packets": 0
+            },
+            "GigabitEthernet0/2": {
+              "information_sent": 59,
+              "information_received": 52,
+              "flush_sent": 0,
+              "flush_received": 0,
+              "pagp_error_packets": 0
+            }
+          },
+          "2": {
+            "GigabitEthernet0/3": {
+              "information_sent": 21,
+              "information_received": 11,
+              "flush_sent": 0,
+              "flush_received": 0,
+              "pagp_error_packets": 0
+            },
+            "GigabitEthernet1/0": {
+              "information_sent": 19,
+              "information_received": 11,
+              "flush_sent": 0,
+              "flush_received": 0,
+              "pagp_error_packets": 0
+            },
+            "GigabitEthernet1/1": {
+              "information_sent": 19,
+              "information_received": 10,
+              "flush_sent": 0,
+              "flush_received": 0,
+              "pagp_error_packets": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

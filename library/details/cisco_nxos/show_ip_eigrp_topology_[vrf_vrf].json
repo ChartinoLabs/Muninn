@@ -1,0 +1,107 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip eigrp topology [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpEigrpTopologyResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP autonomous system number.",
+          "value": {
+            "name": "EigrpProcess",
+            "fields": {
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "EigrpTopology",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "EigrpRoute",
+                            "fields": {
+                              "state": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "successors": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "feasible_distance": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "paths": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Next hop or source printed after via.",
+                                  "value": {
+                                    "name": "EigrpPath",
+                                    "fields": {
+                                      "interface": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "distance": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "reported_distance": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

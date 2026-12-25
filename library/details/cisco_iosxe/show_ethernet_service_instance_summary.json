@@ -1,0 +1,247 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ethernet service instance summary",
+  "schema": {
+    "name": "ShowEthernetServiceInstanceSummaryResult",
+    "fields": {
+      "system_summary": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service type or all for the printed total.",
+          "value": {
+            "name": "Counts",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "up": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "admin_down": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "down": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "error_disabled": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "unknown": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "deleted": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bridge_domain_admin_down": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Service type or all for the printed total.",
+            "value": {
+              "type": "ref",
+              "name": "Counts"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "System and interface counts by service type",
+      "input": "Router#show ethernet service instance summary\nLoad for five secs: 2%/0%; one minute: 5%; five minutes: 4%\nTime source is NTP, 16:31:09.005 EST Tue Nov 8 2016\n\nSystem summary\n            Total       Up  AdminDo     Down  ErrorDi  Unknown  Deleted  BdAdmDo  \nbdomain       201      201        0        0        0        0        0        0  \nxconnect        0        0        0        0        0        0        0        0  \nlocal sw        0        0        0        0        0        0        0        0  \nother         201      201        0        0        0        0        0        0  \nall           402      402        0        0        0        0        0        0  \nAssociated interface: GigabitEthernet0/0/3\n            Total       Up  AdminDo     Down  ErrorDi  Unknown  Deleted  BdAdmDo  \nbdomain         0        0        0        0        0        0        0        0  \nxconnect        0        0        0        0        0        0        0        0  \nlocal sw        0        0        0        0        0        0        0        0  \nother         201      201        0        0        0        0        0        0  \nall           201      201        0        0        0        0        0        0  \nAssociated interface: Port-channel1\n            Total       Up  AdminDo     Down  ErrorDi  Unknown  Deleted  BdAdmDo  \nbdomain       201      201        0        0        0        0        0        0  \nxconnect        0        0        0        0        0        0        0        0  \nlocal sw        0        0        0        0        0        0        0        0  \nother           0        0        0        0        0        0        0        0  \nall           201      201        0        0        0        0        0        0  \n    ",
+      "expected": {
+        "system_summary": {
+          "bdomain": {
+            "total": 201,
+            "up": 201,
+            "admin_down": 0,
+            "down": 0,
+            "error_disabled": 0,
+            "unknown": 0,
+            "deleted": 0,
+            "bridge_domain_admin_down": 0
+          },
+          "xconnect": {
+            "total": 0,
+            "up": 0,
+            "admin_down": 0,
+            "down": 0,
+            "error_disabled": 0,
+            "unknown": 0,
+            "deleted": 0,
+            "bridge_domain_admin_down": 0
+          },
+          "local sw": {
+            "total": 0,
+            "up": 0,
+            "admin_down": 0,
+            "down": 0,
+            "error_disabled": 0,
+            "unknown": 0,
+            "deleted": 0,
+            "bridge_domain_admin_down": 0
+          },
+          "other": {
+            "total": 201,
+            "up": 201,
+            "admin_down": 0,
+            "down": 0,
+            "error_disabled": 0,
+            "unknown": 0,
+            "deleted": 0,
+            "bridge_domain_admin_down": 0
+          },
+          "all": {
+            "total": 402,
+            "up": 402,
+            "admin_down": 0,
+            "down": 0,
+            "error_disabled": 0,
+            "unknown": 0,
+            "deleted": 0,
+            "bridge_domain_admin_down": 0
+          }
+        },
+        "interfaces": {
+          "GigabitEthernet0/0/3": {
+            "bdomain": {
+              "total": 0,
+              "up": 0,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "xconnect": {
+              "total": 0,
+              "up": 0,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "local sw": {
+              "total": 0,
+              "up": 0,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "other": {
+              "total": 201,
+              "up": 201,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "all": {
+              "total": 201,
+              "up": 201,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            }
+          },
+          "Port-channel1": {
+            "bdomain": {
+              "total": 201,
+              "up": 201,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "xconnect": {
+              "total": 0,
+              "up": 0,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "local sw": {
+              "total": 0,
+              "up": 0,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "other": {
+              "total": 0,
+              "up": 0,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            },
+            "all": {
+              "total": 201,
+              "up": 201,
+              "admin_down": 0,
+              "down": 0,
+              "error_disabled": 0,
+              "unknown": 0,
+              "deleted": 0,
+              "bridge_domain_admin_down": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

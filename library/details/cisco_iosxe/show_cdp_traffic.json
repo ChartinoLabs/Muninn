@@ -1,0 +1,93 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cdp traffic",
+  "schema": {
+    "name": "ShowCdpTrafficResult",
+    "fields": {
+      "total_packets_output": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_packets_input": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "header_syntax": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "checksum_error": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "encapsulation_failed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "no_memory": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "invalid_packet": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "advertisements": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CDP advertisement version number.",
+          "value": {
+            "name": "Advertisements",
+            "fields": {
+              "output": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "input": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CDP traffic and advertisements by version",
+      "input": "CDP counters :\n\tTotal packets output: 297183, Input: 2546\n\tHdr syntax: 0, Chksum error: 0, Encaps failed: 10\n\tNo memory: 0, Invalid packet: 7, \n\tCDP version 1 advertisements output: 0, Input: 0\n\tCDP version 2 advertisements output: 297183, Input: 2546",
+      "expected": {
+        "total_packets_output": 297183,
+        "total_packets_input": 2546,
+        "header_syntax": 0,
+        "checksum_error": 0,
+        "encapsulation_failed": 10,
+        "no_memory": 0,
+        "invalid_packet": 7,
+        "advertisements": {
+          "1": {
+            "output": 0,
+            "input": 0
+          },
+          "2": {
+            "output": 297183,
+            "input": 2546
+          }
+        }
+      }
+    }
+  ]
+}

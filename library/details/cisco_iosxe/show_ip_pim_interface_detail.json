@@ -1,0 +1,329 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip pim interface detail",
+  "schema": {
+    "name": "ShowIpPimInterfaceDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "line_protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "internet_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "internet_protocol_processing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "multicast_switching": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "multicast_packets_in": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "multicast_packets_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ttl_threshold": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pim": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "designated_router": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "designated_router_local": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "neighbor_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "neighbor_filter": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hello_query_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_packets_in": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_packets_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "join_prune_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state_refresh_processing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state_refresh_origination": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nbma_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "atm_multipoint_signalling": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_border": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbors_rpf_proxy_capable": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bfd": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "non_dr_join": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "multicast_tagswitching": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sparse and dense interfaces with a neighbor filter and a local DR",
+      "input": "\nR1_xe#show ip pim interface detail\nGigabitEthernet1 is up, line protocol is up\n  Internet address is 10.1.2.1/24\n  Multicast switching: fast\n  Multicast packets in/out: 5/0\n  Multicast TTL threshold: 0\n  PIM: enabled\n    PIM version: 2, mode: sparse\n    PIM DR: 10.1.2.2\n    PIM neighbor count: 1\n    PIM neighbor filter: 7\n    PIM Hello/Query interval: 30 seconds\n    PIM Hello packets in/out: 8/10\n    PIM J/P interval: 60 seconds\n    PIM State-Refresh processing: enabled\n    PIM State-Refresh origination: disabled\n    PIM NBMA mode: disabled\n    PIM ATM multipoint signalling: disabled\n    PIM domain border: disabled\n    PIM neighbors rpf proxy capable: TRUE\n    PIM BFD: disabled\n    PIM Non-DR-Join: FALSE\n  Multicast Tagswitching: disabled\nGigabitEthernet2 is up, line protocol is up\n  Internet address is 10.1.3.1/24\n  Multicast switching: fast\n  Multicast packets in/out: 5/0\n  Multicast TTL threshold: 0\n  PIM: enabled\n    PIM version: 2, mode: dense\n    PIM DR: 10.1.3.3\n    PIM neighbor count: 1\n    PIM Hello/Query interval: 30 seconds\n    PIM Hello packets in/out: 7/10\n    PIM J/P interval: 60 seconds\n    PIM State-Refresh processing: enabled\n    PIM State-Refresh origination: disabled\n    PIM NBMA mode: disabled\n    PIM ATM multipoint signalling: disabled\n    PIM domain border: disabled\n    PIM neighbors rpf proxy capable: TRUE\n    PIM BFD: disabled\n    PIM Non-DR-Join: FALSE\n  Multicast Tagswitching: disabled\nLoopback0 is up, line protocol is up\n  Internet address is 10.4.1.1/32\n  Multicast switching: fast\n  Multicast packets in/out: 0/0\n  Multicast TTL threshold: 0\n  PIM: enabled\n    PIM version: 2, mode: sparse\n    PIM DR: 10.4.1.1 (this system)\n    PIM neighbor count: 0\n    PIM Hello/Query interval: 30 seconds\n    PIM Hello packets in/out: 8/8\n    PIM J/P interval: 60 seconds\n    PIM State-Refresh processing: enabled\n    PIM State-Refresh origination: disabled\n    PIM NBMA mode: disabled\n    PIM ATM multipoint signalling: disabled\n    PIM domain border: disabled\n    PIM neighbors rpf proxy capable: FALSE\n    PIM BFD: disabled\n    PIM Non-DR-Join: FALSE\n  Multicast Tagswitching: disabled\n     ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "10.1.2.1/24",
+            "multicast_switching": "fast",
+            "multicast_packets_in": 5,
+            "multicast_packets_out": 0,
+            "ttl_threshold": 0,
+            "pim": "enabled",
+            "version": 2,
+            "mode": "sparse",
+            "designated_router": "10.1.2.2",
+            "neighbor_count": 1,
+            "neighbor_filter": "7",
+            "hello_query_interval_seconds": 30,
+            "hello_packets_in": 8,
+            "hello_packets_out": 10,
+            "join_prune_interval_seconds": 60,
+            "state_refresh_processing": "enabled",
+            "state_refresh_origination": "disabled",
+            "nbma_mode": "disabled",
+            "atm_multipoint_signalling": "disabled",
+            "domain_border": "disabled",
+            "neighbors_rpf_proxy_capable": "TRUE",
+            "bfd": "disabled",
+            "non_dr_join": "FALSE",
+            "multicast_tagswitching": "disabled"
+          },
+          "GigabitEthernet2": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "10.1.3.1/24",
+            "multicast_switching": "fast",
+            "multicast_packets_in": 5,
+            "multicast_packets_out": 0,
+            "ttl_threshold": 0,
+            "pim": "enabled",
+            "version": 2,
+            "mode": "dense",
+            "designated_router": "10.1.3.3",
+            "neighbor_count": 1,
+            "hello_query_interval_seconds": 30,
+            "hello_packets_in": 7,
+            "hello_packets_out": 10,
+            "join_prune_interval_seconds": 60,
+            "state_refresh_processing": "enabled",
+            "state_refresh_origination": "disabled",
+            "nbma_mode": "disabled",
+            "atm_multipoint_signalling": "disabled",
+            "domain_border": "disabled",
+            "neighbors_rpf_proxy_capable": "TRUE",
+            "bfd": "disabled",
+            "non_dr_join": "FALSE",
+            "multicast_tagswitching": "disabled"
+          },
+          "Loopback0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "10.4.1.1/32",
+            "multicast_switching": "fast",
+            "multicast_packets_in": 0,
+            "multicast_packets_out": 0,
+            "ttl_threshold": 0,
+            "pim": "enabled",
+            "version": 2,
+            "mode": "sparse",
+            "designated_router_local": true,
+            "designated_router": "10.4.1.1",
+            "neighbor_count": 0,
+            "hello_query_interval_seconds": 30,
+            "hello_packets_in": 8,
+            "hello_packets_out": 8,
+            "join_prune_interval_seconds": 60,
+            "state_refresh_processing": "enabled",
+            "state_refresh_origination": "disabled",
+            "nbma_mode": "disabled",
+            "atm_multipoint_signalling": "disabled",
+            "domain_border": "disabled",
+            "neighbors_rpf_proxy_capable": "FALSE",
+            "bfd": "disabled",
+            "non_dr_join": "FALSE",
+            "multicast_tagswitching": "disabled"
+          }
+        }
+      }
+    },
+    {
+      "name": "Interfaces with disabled IP processing and down links",
+      "input": "\nshow ip pim interface detail\nLoopback0 is up, line protocol is up\n  Internet address is 10.4.4.14/32\n  Multicast switching: fast\n  Multicast packets in/out: 0/0\n  Multicast TTL threshold: 0\n  PIM: enabled\n    PIM version: 2, mode: sparse\n    PIM DR: 10.4.4.14 (this system)\n    PIM neighbor count: 0\n    PIM Hello/Query interval: 30 seconds\n    PIM Hello packets in/out: 45876/45876\n    PIM J/P interval: 60 seconds\n    PIM State-Refresh processing: enabled\n    PIM State-Refresh origination: disabled\n    PIM NBMA mode: disabled\n    PIM ATM multipoint signalling: disabled\n    PIM domain border: disabled\n    PIM neighbors rpf proxy capable: FALSE\n    PIM BFD: disabled\n    PIM Non-DR-Join: FALSE\n  Multicast Tagswitching: disabled\nLoopback8 is up, line protocol is up\n  Internet protocol processing: disabled\nGigabitEthernet15 is down, line protocol is down\n  Internet protocol processing: disabled\nGigabitEthernet16 is down, line protocol is down\n  Multicast switching: fast\n  Multicast packets in/out: 0/0\n  Multicast TTL threshold: 0\n  PIM: enabled\n    PIM version: 2, mode: sparse\n    PIM DR: 0.0.0.0 (this system)\n    PIM neighbor count: 0\n    PIM Hello/Query interval: 30 seconds\n    PIM Hello packets in/out: 0/0\n    PIM J/P interval: 60 seconds\n    PIM State-Refresh processing: enabled\n    PIM State-Refresh origination: disabled\n    PIM NBMA mode: disabled\n    PIM ATM multipoint signalling: disabled\n    PIM domain border: disabled\n    PIM neighbors rpf proxy capable: FALSE\n    PIM BFD: disabled\n    PIM Non-DR-Join: FALSE\n  Multicast Tagswitching: disabled\nC9606-OD#\n    ",
+      "expected": {
+        "interfaces": {
+          "Loopback0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "10.4.4.14/32",
+            "multicast_switching": "fast",
+            "multicast_packets_in": 0,
+            "multicast_packets_out": 0,
+            "ttl_threshold": 0,
+            "pim": "enabled",
+            "version": 2,
+            "mode": "sparse",
+            "designated_router_local": true,
+            "designated_router": "10.4.4.14",
+            "neighbor_count": 0,
+            "hello_query_interval_seconds": 30,
+            "hello_packets_in": 45876,
+            "hello_packets_out": 45876,
+            "join_prune_interval_seconds": 60,
+            "state_refresh_processing": "enabled",
+            "state_refresh_origination": "disabled",
+            "nbma_mode": "disabled",
+            "atm_multipoint_signalling": "disabled",
+            "domain_border": "disabled",
+            "neighbors_rpf_proxy_capable": "FALSE",
+            "bfd": "disabled",
+            "non_dr_join": "FALSE",
+            "multicast_tagswitching": "disabled"
+          },
+          "Loopback8": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_protocol_processing": "disabled"
+          },
+          "GigabitEthernet15": {
+            "status": "down",
+            "line_protocol": "down",
+            "internet_protocol_processing": "disabled"
+          },
+          "GigabitEthernet16": {
+            "status": "down",
+            "line_protocol": "down",
+            "multicast_switching": "fast",
+            "multicast_packets_in": 0,
+            "multicast_packets_out": 0,
+            "ttl_threshold": 0,
+            "pim": "enabled",
+            "version": 2,
+            "mode": "sparse",
+            "designated_router_local": true,
+            "designated_router": "0.0.0.0",
+            "neighbor_count": 0,
+            "hello_query_interval_seconds": 30,
+            "hello_packets_in": 0,
+            "hello_packets_out": 0,
+            "join_prune_interval_seconds": 60,
+            "state_refresh_processing": "enabled",
+            "state_refresh_origination": "disabled",
+            "nbma_mode": "disabled",
+            "atm_multipoint_signalling": "disabled",
+            "domain_border": "disabled",
+            "neighbors_rpf_proxy_capable": "FALSE",
+            "bfd": "disabled",
+            "non_dr_join": "FALSE",
+            "multicast_tagswitching": "disabled"
+          }
+        }
+      }
+    }
+  ]
+}

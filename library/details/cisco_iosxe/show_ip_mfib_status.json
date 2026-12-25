@@ -1,0 +1,95 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mfib status",
+  "schema": {
+    "name": "ShowIpMfibStatusResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Status",
+            "fields": {
+              "configuration_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "initialization_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "total_signalling_packets_queued": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "process_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "process_status_code": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_tables": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mrib_tables": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "io_tables": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Running IPv4 MFIB process and table counts",
+      "input": "IPv4 Multicast Forwarding (MFIB) status:\n\nConfiguration Status: enabled\nOperational Status: running\nInitialization State: Running\nTotal signalling packets queued: 0\nProcess Status: may enable - 3 - pid 737\nTables 1/1/0 (active/mrib/io)",
+      "expected": {
+        "address_families": {
+          "IPv4": {
+            "configuration_status": "enabled",
+            "operational_status": "running",
+            "initialization_state": "Running",
+            "total_signalling_packets_queued": 0,
+            "process_status": "may enable",
+            "process_status_code": 3,
+            "pid": 737,
+            "active_tables": 1,
+            "mrib_tables": 1,
+            "io_tables": 0
+          }
+        }
+      }
+    }
+  ]
+}

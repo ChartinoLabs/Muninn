@@ -1,0 +1,132 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip pim interface df",
+  "schema": {
+    "name": "ShowIpPimInterfaceDfResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Rendezvous point address.",
+            "value": {
+              "name": "Election",
+              "fields": {
+                "df_winner": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "local_df": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "metric": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "uptime": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple RP elections on each interface",
+      "input": "\nInterface          RP               DF Winner        Metric          Uptime\nEthernet3/3        10.10.0.2        10.4.0.2         0               00:03:49\n                   10.10.0.3        10.4.0.3         0               00:01:49\n                   10.10.0.5        10.4.0.4         409600          00:01:49\nEthernet3/4        10.10.0.2        10.5.0.2         0               00:03:49\n                   10.10.0.3        10.5.0.2         409600          00:02:32\n                   10.10.0.5        10.5.0.2         435200          00:02:16\nLoopback0          10.10.0.2        10.10.0.2        0               00:03:49\n                   10.10.0.3        10.10.0.2        409600          00:02:32\n                   10.10.0.5        10.10.0.2        435200          00:02:16   \n    ",
+      "expected": {
+        "interfaces": {
+          "Ethernet3/3": {
+            "10.10.0.2": {
+              "df_winner": "10.4.0.2",
+              "metric": 0,
+              "uptime": "00:03:49"
+            },
+            "10.10.0.3": {
+              "df_winner": "10.4.0.3",
+              "metric": 0,
+              "uptime": "00:01:49"
+            },
+            "10.10.0.5": {
+              "df_winner": "10.4.0.4",
+              "metric": 409600,
+              "uptime": "00:01:49"
+            }
+          },
+          "Ethernet3/4": {
+            "10.10.0.2": {
+              "df_winner": "10.5.0.2",
+              "metric": 0,
+              "uptime": "00:03:49"
+            },
+            "10.10.0.3": {
+              "df_winner": "10.5.0.2",
+              "metric": 409600,
+              "uptime": "00:02:32"
+            },
+            "10.10.0.5": {
+              "df_winner": "10.5.0.2",
+              "metric": 435200,
+              "uptime": "00:02:16"
+            }
+          },
+          "Loopback0": {
+            "10.10.0.2": {
+              "df_winner": "10.10.0.2",
+              "metric": 0,
+              "uptime": "00:03:49"
+            },
+            "10.10.0.3": {
+              "df_winner": "10.10.0.2",
+              "metric": 409600,
+              "uptime": "00:02:32"
+            },
+            "10.10.0.5": {
+              "df_winner": "10.10.0.2",
+              "metric": 435200,
+              "uptime": "00:02:16"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local designated forwarder marker",
+      "input": "\n* implies this system is the DF\nInterface                RP               DF Winner        Metric     Uptime\nTunnel9                  10.186.0.1       0.0.0.0          20         00:00:00\nEthernet0/1              10.186.0.1      *10.4.0.4         20         00:00:39   \n    ",
+      "expected": {
+        "interfaces": {
+          "Tunnel9": {
+            "10.186.0.1": {
+              "df_winner": "0.0.0.0",
+              "metric": 20,
+              "uptime": "00:00:00"
+            }
+          },
+          "Ethernet0/1": {
+            "10.186.0.1": {
+              "df_winner": "10.4.0.4",
+              "local_df": true,
+              "metric": 20,
+              "uptime": "00:00:39"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

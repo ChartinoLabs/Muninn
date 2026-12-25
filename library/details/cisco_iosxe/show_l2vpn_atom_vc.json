@@ -1,0 +1,72 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn atom vc",
+  "schema": {
+    "name": "ShowL2vpnAtomVcResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "VirtualCircuit",
+            "fields": {
+              "peer_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vc_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "service_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "service_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two pseudowires with the same VC ID",
+      "input": "                                       Service\nInterface Peer ID         VC ID      Type   Name                     Status\n--------- --------------- ---------- ------ ------------------------ ----------\npw100002  172.16.255.1    11         vfi    VFI11                    STANDBY   \npw100003  172.16.255.2    11         vfi    VFI11                    UP",
+      "expected": {
+        "interfaces": {
+          "pw100002": {
+            "peer_id": "172.16.255.1",
+            "vc_id": 11,
+            "service_type": "vfi",
+            "service_name": "VFI11",
+            "status": "STANDBY"
+          },
+          "pw100003": {
+            "peer_id": "172.16.255.2",
+            "vc_id": 11,
+            "service_type": "vfi",
+            "service_name": "VFI11",
+            "status": "UP"
+          }
+        }
+      }
+    }
+  ]
+}

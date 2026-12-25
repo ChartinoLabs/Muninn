@@ -1,0 +1,135 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls forwarding-table labels <label> detail",
+  "schema": {
+    "name": "ShowMplsForwardingTableDetailResult",
+    "fields": {
+      "labels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local MPLS label.",
+          "value": {
+            "name": "ForwardingEntry",
+            "fields": {
+              "paths": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "ForwardingPath",
+                    "fields": {
+                      "outgoing_label": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "prefix_or_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "bytes_switched": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "encaps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mru": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "label_stack": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "via": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rewrite": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "output_feature_configured": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "load_sharing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "slots": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "broadcast": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local MPLS label.",
+            "value": {
+              "type": "ref",
+              "name": "ForwardingEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

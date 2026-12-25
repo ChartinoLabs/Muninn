@@ -1,0 +1,258 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking events",
+  "schema": {
+    "name": "ShowDeviceTrackingEventsResult",
+    "fields": {
+      "events": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Event",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ssid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fsm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "event": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "from_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "to_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "action": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "origin": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address_family": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "State transitions and binding events with repeated timestamps",
+      "input": "[Fri Jun 18 22:14:40.000] SSID 0 FSM Feature Table running for event ACTIVE_REGISTER in state CREATING\n[Fri Jun 18 22:14:40.000] SSID 0 Transition from CREATING to READY upon event ACTIVE_REGISTER\n[Fri Jun 18 22:14:40.000] SSID 1 FSM Feature Table running for event ACTIVE_REGISTER in state CREATING\n[Fri Jun 18 22:14:40.000] SSID 1 Transition from CREATING to READY upon event ACTIVE_REGISTER\n[Fri Jun 25 19:52:11.000] SSID 2 FSM Feature Table running for event ACTIVE_REGISTER in state CREATING\n[Fri Jun 25 19:52:11.000] SSID 2 Transition from CREATING to READY upon event ACTIVE_REGISTER\n[Wed Jun 30 17:03:14.000] SSID 1 Created Entry origin Static MAC 000a.000a.000a IPV4 1.1.1.1\n[Wed Jun 30 17:03:14.000] SSID 1 FSM Binding table running for event LLA_RCV in state CREATING\n[Wed Jun 30 17:03:14.000] SSID 0 FSM sisf_mac_fsm running for event MAC_ACTIVITY in state MAC-STALE\n[Wed Jun 30 17:03:14.000] SSID 0 Transition from MAC-STALE to MAC-REACHABLE upon event MAC_ACTIVITY\n[Wed Jun 30 17:03:14.000] SSID 1 Transition from CREATING to REACHABLE upon event LLA_RCV\n[Wed Jun 30 17:03:14.000] SSID 1 Entry State changed origin Static MAC 000a.000a.000a IPV4 1.1.1.1\n[Wed Jun 30 17:08:14.000] SSID 1000000 FSM sisf_mac_fsm running for event MAC_T1  in state MAC-REACHABLE\n[Wed Jun 30 17:08:14.000] SSID 1000000 Transition from MAC-REACHABLE to MAC-VERIFY upon event MAC_T1 \n[Wed Jun 30 17:08:14.000] SSID 1000000 FSM sisf_mac_fsm running for event MAC_R2 in state MAC-VERIFY\n[Wed Jun 30 17:08:14.000] SSID 1000000 Transition from MAC-VERIFY to MAC-STALE upon event MAC_R2\n[Wed Jun 30 17:08:24.000] SSID 1 FSM Binding table running for event T2_REACHABLE_TIMER in state REACHABLE\n[Wed Jun 30 17:08:24.000] SSID 1 FSM Binding table running for event INACTIVE in state REACHABLE\n[Wed Jun 30 17:08:24.000] SSID 1 Transition from REACHABLE to STALE upon event INACTIVE\n[Wed Jun 30 17:08:24.000] SSID 1 Entry State changed origin Static MAC 000a.000a.000a IPV4 1.1.1.1\n[Thu Jul 01 19:08:15.000] SSID 1000000 FSM sisf_mac_fsm running for event MAC_T3 in state MAC-STALE\n[Thu Jul 01 19:08:15.000] SSID 1000000 FSM sisf_mac_fsm running for event MAC_R2 in state MAC-STALE\n[Thu Jul 01 19:08:16.000] SSID 1000000 FSM sisf_mac_fsm running for event MAC_T5 in state MAC-STALE\n",
+      "expected": {
+        "events": [
+          {
+            "timestamp": "Fri Jun 18 22:14:40.000",
+            "ssid": 0,
+            "fsm": "Feature Table",
+            "event": "ACTIVE_REGISTER",
+            "state": "CREATING"
+          },
+          {
+            "timestamp": "Fri Jun 18 22:14:40.000",
+            "ssid": 0,
+            "from_state": "CREATING",
+            "to_state": "READY",
+            "event": "ACTIVE_REGISTER"
+          },
+          {
+            "timestamp": "Fri Jun 18 22:14:40.000",
+            "ssid": 1,
+            "fsm": "Feature Table",
+            "event": "ACTIVE_REGISTER",
+            "state": "CREATING"
+          },
+          {
+            "timestamp": "Fri Jun 18 22:14:40.000",
+            "ssid": 1,
+            "from_state": "CREATING",
+            "to_state": "READY",
+            "event": "ACTIVE_REGISTER"
+          },
+          {
+            "timestamp": "Fri Jun 25 19:52:11.000",
+            "ssid": 2,
+            "fsm": "Feature Table",
+            "event": "ACTIVE_REGISTER",
+            "state": "CREATING"
+          },
+          {
+            "timestamp": "Fri Jun 25 19:52:11.000",
+            "ssid": 2,
+            "from_state": "CREATING",
+            "to_state": "READY",
+            "event": "ACTIVE_REGISTER"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:03:14.000",
+            "ssid": 1,
+            "action": "Created Entry",
+            "origin": "Static",
+            "mac_address": "000a.000a.000a",
+            "address_family": "IPV4",
+            "address": "1.1.1.1"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:03:14.000",
+            "ssid": 1,
+            "fsm": "Binding table",
+            "event": "LLA_RCV",
+            "state": "CREATING"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:03:14.000",
+            "ssid": 0,
+            "fsm": "sisf_mac_fsm",
+            "event": "MAC_ACTIVITY",
+            "state": "MAC-STALE"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:03:14.000",
+            "ssid": 0,
+            "from_state": "MAC-STALE",
+            "to_state": "MAC-REACHABLE",
+            "event": "MAC_ACTIVITY"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:03:14.000",
+            "ssid": 1,
+            "from_state": "CREATING",
+            "to_state": "REACHABLE",
+            "event": "LLA_RCV"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:03:14.000",
+            "ssid": 1,
+            "action": "Entry State changed",
+            "origin": "Static",
+            "mac_address": "000a.000a.000a",
+            "address_family": "IPV4",
+            "address": "1.1.1.1"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:14.000",
+            "ssid": 1000000,
+            "fsm": "sisf_mac_fsm",
+            "event": "MAC_T1",
+            "state": "MAC-REACHABLE"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:14.000",
+            "ssid": 1000000,
+            "from_state": "MAC-REACHABLE",
+            "to_state": "MAC-VERIFY",
+            "event": "MAC_T1"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:14.000",
+            "ssid": 1000000,
+            "fsm": "sisf_mac_fsm",
+            "event": "MAC_R2",
+            "state": "MAC-VERIFY"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:14.000",
+            "ssid": 1000000,
+            "from_state": "MAC-VERIFY",
+            "to_state": "MAC-STALE",
+            "event": "MAC_R2"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:24.000",
+            "ssid": 1,
+            "fsm": "Binding table",
+            "event": "T2_REACHABLE_TIMER",
+            "state": "REACHABLE"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:24.000",
+            "ssid": 1,
+            "fsm": "Binding table",
+            "event": "INACTIVE",
+            "state": "REACHABLE"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:24.000",
+            "ssid": 1,
+            "from_state": "REACHABLE",
+            "to_state": "STALE",
+            "event": "INACTIVE"
+          },
+          {
+            "timestamp": "Wed Jun 30 17:08:24.000",
+            "ssid": 1,
+            "action": "Entry State changed",
+            "origin": "Static",
+            "mac_address": "000a.000a.000a",
+            "address_family": "IPV4",
+            "address": "1.1.1.1"
+          },
+          {
+            "timestamp": "Thu Jul 01 19:08:15.000",
+            "ssid": 1000000,
+            "fsm": "sisf_mac_fsm",
+            "event": "MAC_T3",
+            "state": "MAC-STALE"
+          },
+          {
+            "timestamp": "Thu Jul 01 19:08:15.000",
+            "ssid": 1000000,
+            "fsm": "sisf_mac_fsm",
+            "event": "MAC_R2",
+            "state": "MAC-STALE"
+          },
+          {
+            "timestamp": "Thu Jul 01 19:08:16.000",
+            "ssid": 1000000,
+            "fsm": "sisf_mac_fsm",
+            "event": "MAC_T5",
+            "state": "MAC-STALE"
+          }
+        ]
+      }
+    }
+  ]
+}

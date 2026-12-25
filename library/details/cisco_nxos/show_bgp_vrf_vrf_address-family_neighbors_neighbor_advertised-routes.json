@@ -1,0 +1,194 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bgp vrf <vrf> <address-family> neighbors <neighbor> advertised-routes",
+  "schema": {
+    "name": "ShowBgpNeighborsRoutesResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "PeerEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "AddressFamilyEntry",
+                    "fields": {
+                      "table_version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "router_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4, IPv6, EVPN, or Link-State prefix.",
+                          "value": {
+                            "name": "RouteEntry",
+                            "fields": {
+                              "paths": {
+                                "type": {
+                                  "type": "list",
+                                  "items": {
+                                    "name": "PathEntry",
+                                    "fields": {
+                                      "status_codes": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "path_type": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "next_hop": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "metric": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "locprf": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "weight": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "as_path": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "origin": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "route_distinguishers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "BGP route distinguisher.",
+                          "value": {
+                            "name": "RouteDistinguisherEntry",
+                            "fields": {
+                              "rd_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "l2vni": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "routes": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IPv4, IPv6, EVPN, or Link-State prefix.",
+                                  "value": {
+                                    "type": "ref",
+                                    "name": "RouteEntry"
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "missing_neighbors": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "PeerTables",
+            "fields": {
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PeerEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "missing_neighbors": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

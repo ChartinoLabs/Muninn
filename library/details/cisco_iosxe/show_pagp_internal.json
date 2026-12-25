@@ -1,0 +1,175 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show pagp internal",
+  "schema": {
+    "name": "ShowPagpInternalResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EtherChannel group number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "PagpInternal",
+              "fields": {
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "timers": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hello_interval_seconds": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "partner_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "learning_method": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "group_ifindex": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active timers and spaced flags in two groups",
+      "input": "\niosvl2-1#show pagp internal\nFlags:  S - Device is sending Slow hello.  C - Device is in Consistent state.\n        A - Device is in Auto mode.        d - PAgP is down\nTimers: H - Hello timer is running.        Q - Quit timer is running.\n        S - Switching timer is running.    I - Interface timer is running.\n\nChannel group 1\n                                Hello    Partner  PAgP     Learning  Group\nPort      Flags State   Timers  Interval Count   Priority   Method  Ifindex\nGi0/1     SC    U6/S7   H       30s      1        128        Any      8\nGi0/2     SC    U6/S7   H       30s      1        128        Any      8\n\nChannel group 2\n                                Hello    Partner  PAgP     Learning  Group\nPort      Flags State   Timers  Interval Count   Priority   Method  Ifindex\nGi0/3     SC    U6/S7   H       30s      1        128        Any      11\nGi1/0     S C    U6/S7   H       30s      1        128        Any      11\nGi1/1     S C    U6/S7   H       30s      1        128        Any      11\n        ",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "GigabitEthernet0/1": {
+              "flags": "SC",
+              "state": "U6/S7",
+              "timers": "H",
+              "hello_interval_seconds": 30,
+              "partner_count": 1,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 8
+            },
+            "GigabitEthernet0/2": {
+              "flags": "SC",
+              "state": "U6/S7",
+              "timers": "H",
+              "hello_interval_seconds": 30,
+              "partner_count": 1,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 8
+            }
+          },
+          "2": {
+            "GigabitEthernet0/3": {
+              "flags": "SC",
+              "state": "U6/S7",
+              "timers": "H",
+              "hello_interval_seconds": 30,
+              "partner_count": 1,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 11
+            },
+            "GigabitEthernet1/0": {
+              "flags": "S C",
+              "state": "U6/S7",
+              "timers": "H",
+              "hello_interval_seconds": 30,
+              "partner_count": 1,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 11
+            },
+            "GigabitEthernet1/1": {
+              "flags": "S C",
+              "state": "U6/S7",
+              "timers": "H",
+              "hello_interval_seconds": 30,
+              "partner_count": 1,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 11
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Down ports with blank timers",
+      "input": "\n+++ R1: executing command 'show pagp internal' +++\nshow pagp internal\nFlags:  S - Device is sending Slow hello.  C - Device is in Consistent state.\n        A - Device is in Auto mode.        d - PAgP is down\nTimers: H - Hello timer is running.        Q - Quit timer is running.\n        S - Switching timer is running.    I - Interface timer is running.\n\nChannel group 14\n                                  Hello    Partner  PAgP       Learning  Group\nPort        Flags State   Timers  Interval Count    Priority   Method    Ifindex\nGi1/0/7     d     U1/S1           1s       0        128        Any       0\nGi1/0/8     d     U1/S1           1s       0        128        Any       0\nGi1/0/9     d     U1/S1           1s       0        128        Any       0\nR1#\n    ",
+      "expected": {
+        "channel_groups": {
+          "14": {
+            "GigabitEthernet1/0/7": {
+              "flags": "d",
+              "state": "U1/S1",
+              "hello_interval_seconds": 1,
+              "partner_count": 0,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 0
+            },
+            "GigabitEthernet1/0/8": {
+              "flags": "d",
+              "state": "U1/S1",
+              "hello_interval_seconds": 1,
+              "partner_count": 0,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 0
+            },
+            "GigabitEthernet1/0/9": {
+              "flags": "d",
+              "state": "U1/S1",
+              "hello_interval_seconds": 1,
+              "partner_count": 0,
+              "priority": 128,
+              "learning_method": "Any",
+              "group_ifindex": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

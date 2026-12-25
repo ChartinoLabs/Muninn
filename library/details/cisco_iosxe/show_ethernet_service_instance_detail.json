@@ -1,0 +1,309 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ethernet service instance detail",
+  "schema": {
+    "name": "ShowEthernetServiceInstanceDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet service instance ID.",
+            "value": {
+              "name": "Instance",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "initiators": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "control_policy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "associated_evc": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "l2protocol": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ce_vlans": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "encapsulation": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "rewrite": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface_dot1q_tunnel_ethertype": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "l2_acl_inbound": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "l2_acl_permit_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "l2_acl_deny_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "efp_statistics": {
+                  "type": {
+                    "name": "Statistics",
+                    "fields": {
+                      "packets_in": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes_in": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets_out": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes_out": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "microblocks": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "EFP microblock type.",
+                    "value": {
+                      "name": "Microblock",
+                      "fields": {
+                        "bridge_domain": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "l2_multicast_gid": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "enable": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "format_type": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "circuit_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "remote_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "storm_control_cir": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Storm control traffic type.",
+                            "value": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "microblocks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EFP microblock type.",
+          "value": {
+            "type": "ref",
+            "name": "Microblock"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static and administratively down service instances",
+      "input": "Router#show ethernet service instance detail\nLoad for five secs: 4%/0%; one minute: 5%; five minutes: 4%\nTime source is NTP, 16:31:09.701 EST Tue Nov 8 2016\n\nService Instance ID: 2051\nService Instance Type: Static\nDescription: xxx\nAssociated Interface: GigabitEthernet0/0/3\nAssociated EVC: \nL2protocol drop\nCE-Vlans:                                                                        \nEncapsulation: dot1q 2051 vlan protocol type 0x8100\nRewrite: egress tag translate 1-to-1 dot1q 2051 vlan-type 0x8100\nInterface Dot1q Tunnel Ethertype: 0x8100\nState: Up\nEFP Statistics:\n   Pkts In   Bytes In   Pkts Out  Bytes Out\n         0          0          0          0\n\nService Instance ID: 2052\nService Instance Type: Static\nDescription: xxx\nAssociated Interface: GigabitEthernet0/0/3\nAssociated EVC: \nL2protocol drop\nCE-Vlans:                                                                        \nEncapsulation: dot1q 2052 vlan protocol type 0x8100\nRewrite: egress tag translate 1-to-1 dot1q 2052 vlan-type 0x8100\nInterface Dot1q Tunnel Ethertype: 0x8100\nState: Up\nEFP Statistics:\n   Pkts In   Bytes In   Pkts Out  Bytes Out\n         0          0          0          0\n\nService Instance ID: 2053\nService Instance Type: Static\nDescription: xxx\nAssociated Interface: GigabitEthernet0/0/3\nAssociated EVC: \nL2protocol drop\nCE-Vlans:                                                                        \nEncapsulation: dot1q 2053 vlan protocol type 0x8100\nRewrite: egress tag translate 1-to-1 dot1q 2053 vlan-type 0x8100\nInterface Dot1q Tunnel Ethertype: 0x8100\nState: Up\nEFP Statistics:\n   Pkts In   Bytes In   Pkts Out  Bytes Out\n         0          0          0          0\n\nService Instance ID: 2054\nService Instance Type: Static\nDescription: xxx\nAssociated Interface: GigabitEthernet0/0/3\nAssociated EVC: \nL2protocol drop\nCE-Vlans:                                                                        \nEncapsulation: dot1q 2054 vlan protocol type 0x8100\nRewrite: egress tag translate 1-to-1 dot1q 2054 vlan-type 0x8100\nInterface Dot1q Tunnel Ethertype: 0x8100\nState: Up\nEFP Statistics:\n   Pkts In   Bytes In   Pkts Out  Bytes Out\n         0          0          0          0\n\nService Instance ID: 2055\nService Instance Type: Static\nDescription: xxx\nAssociated Interface: GigabitEthernet0/0/3\nAssociated EVC: \nL2protocol drop\nCE-Vlans:                                                                        \nEncapsulation: dot1q 2055 vlan protocol type 0x8100\nRewrite: egress tag translate 1-to-1 dot1q 2055 vlan-type 0x8100\nInterface Dot1q Tunnel Ethertype: 0x8100\nState: Up\nEFP Statistics:\n   Pkts In   Bytes In   Pkts Out  Bytes Out\n         0          0          0          0\n\nService Instance ID: 400\nAssociated Interface: GigabitEthernet0/0/2\nAssociated EVC: 50\nCE-Vlans: 30\nState: AdminDown\nEFP Statistics:\n   Pkts In   Bytes In   Pkts Out  Bytes Out\n         0          0          0          0\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/3": {
+            "2051": {
+              "type": "Static",
+              "description": "xxx",
+              "l2protocol": "drop",
+              "encapsulation": "dot1q 2051 vlan protocol type 0x8100",
+              "rewrite": "egress tag translate 1-to-1 dot1q 2051 vlan-type 0x8100",
+              "interface_dot1q_tunnel_ethertype": "0x8100",
+              "state": "Up",
+              "efp_statistics": {
+                "packets_in": 0,
+                "bytes_in": 0,
+                "packets_out": 0,
+                "bytes_out": 0
+              }
+            },
+            "2052": {
+              "type": "Static",
+              "description": "xxx",
+              "l2protocol": "drop",
+              "encapsulation": "dot1q 2052 vlan protocol type 0x8100",
+              "rewrite": "egress tag translate 1-to-1 dot1q 2052 vlan-type 0x8100",
+              "interface_dot1q_tunnel_ethertype": "0x8100",
+              "state": "Up",
+              "efp_statistics": {
+                "packets_in": 0,
+                "bytes_in": 0,
+                "packets_out": 0,
+                "bytes_out": 0
+              }
+            },
+            "2053": {
+              "type": "Static",
+              "description": "xxx",
+              "l2protocol": "drop",
+              "encapsulation": "dot1q 2053 vlan protocol type 0x8100",
+              "rewrite": "egress tag translate 1-to-1 dot1q 2053 vlan-type 0x8100",
+              "interface_dot1q_tunnel_ethertype": "0x8100",
+              "state": "Up",
+              "efp_statistics": {
+                "packets_in": 0,
+                "bytes_in": 0,
+                "packets_out": 0,
+                "bytes_out": 0
+              }
+            },
+            "2054": {
+              "type": "Static",
+              "description": "xxx",
+              "l2protocol": "drop",
+              "encapsulation": "dot1q 2054 vlan protocol type 0x8100",
+              "rewrite": "egress tag translate 1-to-1 dot1q 2054 vlan-type 0x8100",
+              "interface_dot1q_tunnel_ethertype": "0x8100",
+              "state": "Up",
+              "efp_statistics": {
+                "packets_in": 0,
+                "bytes_in": 0,
+                "packets_out": 0,
+                "bytes_out": 0
+              }
+            },
+            "2055": {
+              "type": "Static",
+              "description": "xxx",
+              "l2protocol": "drop",
+              "encapsulation": "dot1q 2055 vlan protocol type 0x8100",
+              "rewrite": "egress tag translate 1-to-1 dot1q 2055 vlan-type 0x8100",
+              "interface_dot1q_tunnel_ethertype": "0x8100",
+              "state": "Up",
+              "efp_statistics": {
+                "packets_in": 0,
+                "bytes_in": 0,
+                "packets_out": 0,
+                "bytes_out": 0
+              }
+            }
+          },
+          "GigabitEthernet0/0/2": {
+            "400": {
+              "associated_evc": "50",
+              "ce_vlans": "30",
+              "state": "AdminDown",
+              "efp_statistics": {
+                "packets_in": 0,
+                "bytes_in": 0,
+                "packets_out": 0,
+                "bytes_out": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Standalone storm control microblock",
+      "input": "\nMicroblock type: Storm-Control\n   storm-control unicast cir 8005\n   storm-control broadcast cir 8005\n   storm-control multicast cir 8005\n    ",
+      "expected": {
+        "microblocks": {
+          "Storm-Control": {
+            "storm_control_cir": {
+              "unicast": 8005,
+              "broadcast": 8005,
+              "multicast": 8005
+            }
+          }
+        }
+      }
+    }
+  ]
+}

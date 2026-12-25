@@ -1,0 +1,116 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip community-list",
+  "schema": {
+    "name": "ShowIpCommunityListResult",
+    "fields": {
+      "community_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Community list name.",
+          "value": {
+            "name": "CommunityList",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "entries": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Entry sequence number.",
+                  "value": {
+                    "name": "CommunityEntry",
+                    "fields": {
+                      "action": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "expression": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "communities": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Expanded expression and standard named communities",
+      "input": "Expanded Community List ROUTES_CL1\n    1 permit \"11111:10000\"\nStandard Community List ROUTES_CL2\n    1 permit 11111:10000\n    2 permit 22222:10000\n    3 permit 33333:10000\n    4 permit 44444:10000 55555:10005 no-export\n    5 deny internet\n",
+      "expected": {
+        "community_lists": {
+          "ROUTES_CL1": {
+            "type": "Expanded",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "expression": "11111:10000"
+              }
+            }
+          },
+          "ROUTES_CL2": {
+            "type": "Standard",
+            "entries": {
+              "1": {
+                "action": "permit",
+                "communities": [
+                  "11111:10000"
+                ]
+              },
+              "2": {
+                "action": "permit",
+                "communities": [
+                  "22222:10000"
+                ]
+              },
+              "3": {
+                "action": "permit",
+                "communities": [
+                  "33333:10000"
+                ]
+              },
+              "4": {
+                "action": "permit",
+                "communities": [
+                  "44444:10000",
+                  "55555:10005",
+                  "no-export"
+                ]
+              },
+              "5": {
+                "action": "deny",
+                "communities": [
+                  "internet"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

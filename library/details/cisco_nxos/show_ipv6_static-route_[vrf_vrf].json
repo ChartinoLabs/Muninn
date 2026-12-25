@@ -1,0 +1,92 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 static-route [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpv6StaticRouteResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "StaticVrf",
+            "fields": {
+              "vrf_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "StaticRoute",
+                    "fields": {
+                      "next_hops": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Configured IPv6 next hop or interface.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Route preference.",
+                            "value": {
+                              "name": "StaticPath",
+                              "fields": {
+                                "next_hop_vrf": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "reslv_tid": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "real_next_hop": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "interface": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "real_next_hop_status": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bfd_enabled": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,215 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lacp neighbor detail",
+  "schema": {
+    "name": "ShowLacpNeighborDetailResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EtherChannel group number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "LacpPartner",
+              "fields": {
+                "system_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_number": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "age_seconds": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "oper_key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_state_flags": {
+                  "type": {
+                    "name": "PortStateFlags",
+                    "fields": {
+                      "activity": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "timeout": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "aggregation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "synchronization": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "collecting": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "distributing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "defaulted": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "expired": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Partner flags decoded for two local ports",
+      "input": "\nRouter#show lacp neighbor detail\nLoad for five secs: 5%/1%; one minute: 6%; five minutes: 7%\nTime source is NTP, 20:56:57.454 EST Fri Nov 11 2016\n\nFlags:  S - Device is requesting Slow LACPDUs \n        F - Device is requesting Fast LACPDUs\n        A - Device is in Active mode       P - Device is in Passive mode     \n\nChannel group 1 neighbors\n\nPartner's information:\n\n          Partner               Partner                     Partner\nPort           System ID             Port Number     Age         Flags\nGi0/0/1         00127,6487.88ff.68ef  0x2              18s        FA\n\n          LACP Partner         Partner         Partner\n          Port Priority        Oper Key        Port State\n          100                  0x1             0x3F\n\n          Port State Flags Decode:\n          Activity:   Timeout:   Aggregation:   Synchronization:\n          Active      Short      Yes            Yes\n\n          Collecting:   Distributing:   Defaulted:   Expired:\n          Yes           Yes             No           No \n          Partner               Partner                     Partner\nPort           System ID             Port Number     Age         Flags\nGi0/0/7         00127,6487.88ff.68ef  0x1               0s        FA\n\n          LACP Partner         Partner         Partner\n          Port Priority        Oper Key        Port State\n          200                  0x1             0xF \n\n          Port State Flags Decode:\n          Activity:   Timeout:   Aggregation:   Synchronization:\n          Active      Short      Yes            Yes\n\n          Collecting:   Distributing:   Defaulted:   Expired:\n          No            No              No           No \n        ",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "GigabitEthernet0/0/1": {
+              "system_id": "00127,6487.88ff.68ef",
+              "port_number": "0x2",
+              "age_seconds": 18,
+              "flags": "FA",
+              "priority": 100,
+              "oper_key": "0x1",
+              "port_state": "0x3F",
+              "port_state_flags": {
+                "activity": "Active",
+                "timeout": "Short",
+                "aggregation": "Yes",
+                "synchronization": "Yes",
+                "collecting": "Yes",
+                "distributing": "Yes",
+                "defaulted": "No",
+                "expired": "No"
+              }
+            },
+            "GigabitEthernet0/0/7": {
+              "system_id": "00127,6487.88ff.68ef",
+              "port_number": "0x1",
+              "age_seconds": 0,
+              "flags": "FA",
+              "priority": 200,
+              "oper_key": "0x1",
+              "port_state": "0xF",
+              "port_state_flags": {
+                "activity": "Active",
+                "timeout": "Short",
+                "aggregation": "Yes",
+                "synchronization": "Yes",
+                "collecting": "No",
+                "distributing": "No",
+                "defaulted": "No",
+                "expired": "No"
+              }
+            }
+          }
+        },
+        "load": {
+          "five_seconds_percent": 5,
+          "five_seconds_interrupt_percent": 1,
+          "one_minute_percent": 6,
+          "five_minutes_percent": 7
+        },
+        "time_source": "NTP",
+        "time": "20:56:57.454 EST Fri Nov 11 2016"
+      }
+    }
+  ]
+}

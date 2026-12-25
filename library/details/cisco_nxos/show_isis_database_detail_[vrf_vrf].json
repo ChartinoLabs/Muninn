@@ -1,0 +1,221 @@
+{
+  "os": "cisco_nxos",
+  "command": "show isis database detail [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIsisDatabaseDetailResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "IsisProcess",
+            "fields": {
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "Database",
+                    "fields": {
+                      "levels": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IS-IS level.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Link state PDU identifier.",
+                            "value": {
+                              "name": "Lsp",
+                              "fields": {
+                                "sequence_number": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "checksum": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "lifetime": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "a_p_o_t": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "marker": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "instance": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "area_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "nlpids": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "hostname": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "hostname_length": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "router_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "ip_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "ipv6_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "topologies": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "IS-IS topology ID.",
+                                    "value": {
+                                      "name": "Topology",
+                                      "fields": {
+                                        "att": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "ol": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "extended_is": {
+                                          "type": {
+                                            "type": "dict",
+                                            "key": "str",
+                                            "key_description": "IS-IS system and pseudonode identifier.",
+                                            "value": "int"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "ipv6_prefixes": {
+                                          "type": {
+                                            "type": "dict",
+                                            "key": "str",
+                                            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                                            "value": {
+                                              "name": "Reachability",
+                                              "fields": {
+                                                "metric": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "flags": {
+                                                  "type": "str",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "unknown_sub_tlvs": {
+                                                  "type": {
+                                                    "type": "dict",
+                                                    "key": "str",
+                                                    "key_description": "Unknown sub-TLV type.",
+                                                    "value": "int"
+                                                  },
+                                                  "required": false,
+                                                  "description": null
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "extended_is": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "IS-IS system and pseudonode identifier.",
+                                    "value": "int"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "extended_ip": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                                    "value": {
+                                      "type": "ref",
+                                      "name": "Reachability"
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "digest_offset": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

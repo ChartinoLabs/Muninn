@@ -1,0 +1,116 @@
+{
+  "os": "cisco_nxos",
+  "command": "show bgp <address-family> labels vrf <vrf>",
+  "schema": {
+    "name": "ShowBgpLabelsResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "AddressFamilyEntry",
+                    "fields": {
+                      "table_version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "router_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "RouteEntry",
+                            "fields": {
+                              "paths": {
+                                "type": {
+                                  "type": "list",
+                                  "items": {
+                                    "name": "LabelPath",
+                                    "fields": {
+                                      "status_codes": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "path_type": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "next_hop": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "in_label": {
+                                        "type": {
+                                          "type": "union",
+                                          "options": [
+                                            "int",
+                                            "str"
+                                          ]
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "out_label": {
+                                        "type": {
+                                          "type": "union",
+                                          "options": [
+                                            "int",
+                                            "str"
+                                          ]
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "vrf": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

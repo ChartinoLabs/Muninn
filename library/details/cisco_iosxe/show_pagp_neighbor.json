@@ -1,0 +1,100 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show pagp neighbor",
+  "schema": {
+    "name": "ShowPagpNeighborResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EtherChannel group number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "PagpNeighbor",
+              "fields": {
+                "name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "device_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "age_seconds": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "group_capability": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three local ports connected to one partner",
+      "input": "\niosvl2-1#show pagp neighbor\nFlags:  S - Device is sending Slow hello.  C - Device is in Consistent state.\n        A - Device is in Auto mode.        P - Device learns on physical port.\n\nChannel group 14 neighbors\n         Partner              Partner          Partner         Partner Group\nPort      Name                 Device ID        Port       Age  Flags   Cap.\nGi1/0/7   R4                   ecbd.1dff.5f89\tGi1/0/7     22s SC\tE0001\nGi1/0/8   R4                   ecbd.1dff.5f89\tGi1/0/8     16s SC\tE0001\nGi1/0/9   R4                   ecbd.1dff.5f89\tGi1/0/9     18s SC\tE0001\n    ",
+      "expected": {
+        "channel_groups": {
+          "14": {
+            "GigabitEthernet1/0/7": {
+              "name": "R4",
+              "device_id": "ecbd.1dff.5f89",
+              "port": "GigabitEthernet1/0/7",
+              "age_seconds": 22,
+              "flags": "SC",
+              "group_capability": "E0001"
+            },
+            "GigabitEthernet1/0/8": {
+              "name": "R4",
+              "device_id": "ecbd.1dff.5f89",
+              "port": "GigabitEthernet1/0/8",
+              "age_seconds": 16,
+              "flags": "SC",
+              "group_capability": "E0001"
+            },
+            "GigabitEthernet1/0/9": {
+              "name": "R4",
+              "device_id": "ecbd.1dff.5f89",
+              "port": "GigabitEthernet1/0/9",
+              "age_seconds": 18,
+              "flags": "SC",
+              "group_capability": "E0001"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

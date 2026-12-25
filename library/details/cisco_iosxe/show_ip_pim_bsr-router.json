@@ -1,0 +1,142 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip pim bsr-router",
+  "schema": {
+    "name": "ShowIpPimBsrRouterResult",
+    "fields": {
+      "protocol": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "bsr_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "bsr_priority": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "hash_mask_length": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "expires": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "next_bootstrap_message": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "candidate_bsr": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "candidate_bsr_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "candidate_bsr_priority": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "candidate_bsr_hash_mask_length": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "candidate_rps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Candidate RP address.",
+          "value": {
+            "name": "CandidateRp",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "holdtime_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "advertisement_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "next_advertisement": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Candidate BSR and bootstrap expiry",
+      "input": "\nR1_xe#show ip pim bsr-router\nPIMv2 Bootstrap information\n  BSR address: 10.64.4.4 (?)\n  Uptime:      00:01:23, BSR Priority: 0, Hash mask length: 0\n  Expires:     00:01:46\nThis system is a candidate BSR\n  Candidate BSR address: 10.4.1.1, priority: 0, hash mask length: 0\n\n        ",
+      "expected": {
+        "protocol": "PIMv2",
+        "bsr_address": "10.64.4.4",
+        "uptime": "00:01:23",
+        "bsr_priority": 0,
+        "hash_mask_length": 0,
+        "expires": "00:01:46",
+        "candidate_bsr": true,
+        "candidate_bsr_address": "10.4.1.1",
+        "candidate_bsr_priority": 0,
+        "candidate_bsr_hash_mask_length": 0
+      }
+    },
+    {
+      "name": "Next bootstrap message and candidate RP timers",
+      "input": "\nR2_iosv#show ip pim bsr-router\nPIMv2 Bootstrap information\n  BSR address: 10.64.4.4 (?)\n  Uptime:      3d07h, BSR Priority: 0, Hash mask length: 0\n  Next bootstrap message in 00:00:06\n  Candidate RP: 10.16.2.2(Loopback0)\n    Holdtime 150 seconds\n    Advertisement interval 60 seconds\n    Next advertisement in 00:00:26\n    Candidate RP priority : 10\n    ",
+      "expected": {
+        "protocol": "PIMv2",
+        "bsr_address": "10.64.4.4",
+        "uptime": "3d07h",
+        "bsr_priority": 0,
+        "hash_mask_length": 0,
+        "next_bootstrap_message": "00:00:06",
+        "candidate_rps": {
+          "10.16.2.2": {
+            "interface": "Loopback0",
+            "holdtime_seconds": 150,
+            "advertisement_interval_seconds": 60,
+            "next_advertisement": "00:00:26",
+            "priority": 10
+          }
+        }
+      }
+    }
+  ]
+}

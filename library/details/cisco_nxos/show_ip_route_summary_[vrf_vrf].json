@@ -1,0 +1,64 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip route summary [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpRouteSummaryResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "RouteSummary",
+            "fields": {
+              "total_routes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "total_paths": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "best_paths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol name including any process suffix.",
+                  "value": "int"
+                },
+                "required": true,
+                "description": null
+              },
+              "backup_paths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol name including any process suffix.",
+                  "value": "int"
+                },
+                "required": true,
+                "description": null
+              },
+              "routes_per_mask_length": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Prefix length including the slash.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

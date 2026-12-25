@@ -1,0 +1,177 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking counters interface <interface>",
+  "schema": {
+    "name": "ShowDeviceTrackingCountersResult",
+    "fields": {
+      "vlan": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "received": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol or probe type.",
+          "value": {
+            "name": "ProtocolCounts",
+            "fields": {
+              "messages": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol message name.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "received_broadcast_multicast": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol or probe type.",
+          "value": {
+            "type": "ref",
+            "name": "ProtocolCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "bridged": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol or probe type.",
+          "value": {
+            "type": "ref",
+            "name": "ProtocolCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "broadcast_multicast_converted_to_unicast": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol or probe type.",
+          "value": {
+            "type": "ref",
+            "name": "ProtocolCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "probe": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol or probe type.",
+          "value": {
+            "type": "ref",
+            "name": "ProtocolCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "limited_broadcast_to_local": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol or probe type.",
+          "value": {
+            "type": "ref",
+            "name": "ProtocolCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "dropped": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Feature dropping the message.",
+          "value": {
+            "name": "FeatureDrops",
+            "fields": {
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol or probe type.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Protocol message name.",
+                    "value": {
+                      "name": "MessageDrops",
+                      "fields": {
+                        "total_dropped": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "reasons": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Reason for the drop.",
+                            "value": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "total_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "faults": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fault name.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,679 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mfib count",
+  "schema": {
+    "name": "ShowIpMfibCountResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "routes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "star_group": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "star_group_mask": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Multicast group address or prefix.",
+                  "value": {
+                    "name": "Group",
+                    "fields": {
+                      "rp_tree": {
+                        "type": {
+                          "name": "Forwarding",
+                          "fields": {
+                            "software": {
+                              "type": {
+                                "name": "ForwardingCounts",
+                                "fields": {
+                                  "packets": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "packets_per_second": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "average_packet_size": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "kilobits_per_second": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "total": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "rpf_failed": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "other_drops": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "hardware": {
+                              "type": {
+                                "type": "ref",
+                                "name": "ForwardingCounts"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "sources": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Source IP address.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Forwarding"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "source_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packet_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RP trees and per-source forwarding counts with totals",
+      "input": "Forwarding Counts: Pkt Count/Pkts per second/Avg Pkt Size/Kilobits per second\nOther counts:      Total/RPF failed/Other drops(OIF-null, rate-limit etc)\nDefault\n 30 routes, 17 (*,G)s, 3 (*,G/m)s\nGroup: 224.0.0.0/4\n  RP-tree,\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\nGroup: 224.0.1.40\n  RP-tree,\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\nGroup: 225.1.0.1\n  RP-tree,\n   SW Forwarding: 5/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 14.14.14.1,\n   SW Forwarding: 9/0/494/0, Other: 0/0/0\n   HW Forwarding:   9998/199/512/799, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 10012\nGroup: 225.1.0.2\n  RP-tree,\n   SW Forwarding: 4/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 14.14.14.1,\n   SW Forwarding: 10/0/494/0, Other: 0/0/0\n   HW Forwarding:   11232/200/512/800, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 11246\nGroup: 225.1.0.3\n  RP-tree,\n   SW Forwarding: 4/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 14.14.14.1,\n   SW Forwarding: 10/0/494/0, Other: 0/0/0\n   HW Forwarding:   11232/200/512/800, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 11246\nGroup: 225.1.0.4\n  RP-tree,\n   SW Forwarding: 4/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 14.14.14.1,\n   SW Forwarding: 9/0/494/0, Other: 0/0/0\n   HW Forwarding:   9997/199/512/799, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 10010\nGroup: 225.1.0.5\n  RP-tree,\n   SW Forwarding: 6/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 14.14.14.1,\n   SW Forwarding: 8/0/494/0, Other: 0/0/0\n   HW Forwarding:   11232/200/512/800, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 11246\nGroup: 226.1.0.1\n  RP-tree,\n   SW Forwarding: 5/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 11.11.11.2,\n   SW Forwarding: 3/0/494/0, Other: 0/0/0\n   HW Forwarding:   11233/200/512/800, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 11241\nGroup: 226.1.0.2\n  RP-tree,\n   SW Forwarding: 5/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 11.11.11.2,\n   SW Forwarding: 4/0/494/0, Other: 0/0/0\n   HW Forwarding:   11233/200/512/800, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 11242\nGroup: 226.1.0.3\n  RP-tree,\n   SW Forwarding: 3/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 11.11.11.2,\n   SW Forwarding: 10/0/494/0, Other: 0/0/0\n   HW Forwarding:   11230/200/512/800, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 11243\nGroup: 226.1.0.4\n  RP-tree,\n   SW Forwarding: 8/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 11.11.11.2,\n   SW Forwarding: 3/0/494/0, Other: 0/0/0\n   HW Forwarding:   11230/200/512/800, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 11241\nGroup: 226.1.0.5\n  RP-tree,\n   SW Forwarding: 8/0/494/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n  Source: 11.11.11.2,\n   SW Forwarding: 4/0/494/0, Other: 0/0/0\n   HW Forwarding:   7999/199/512/799, Other: 0/0/0\n  Totals - Source count: 1, Packet count: 8011\nGroup: 232.0.0.0/8\n  RP-tree,\n   SW Forwarding: 0/0/0/0, Other: 0/0/0\n   HW Forwarding:   0/0/0/0, Other: 0/0/0\n",
+      "expected": {
+        "vrfs": {
+          "Default": {
+            "routes": 30,
+            "star_group": 17,
+            "star_group_mask": 3,
+            "groups": {
+              "224.0.0.0/4": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                }
+              },
+              "224.0.1.40": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                }
+              },
+              "225.1.0.1": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 5,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "14.14.14.1": {
+                    "software": {
+                      "packets": 9,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 9998,
+                      "packets_per_second": 199,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 799,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 10012
+              },
+              "225.1.0.2": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 4,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "14.14.14.1": {
+                    "software": {
+                      "packets": 10,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 11232,
+                      "packets_per_second": 200,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 800,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 11246
+              },
+              "225.1.0.3": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 4,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "14.14.14.1": {
+                    "software": {
+                      "packets": 10,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 11232,
+                      "packets_per_second": 200,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 800,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 11246
+              },
+              "225.1.0.4": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 4,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "14.14.14.1": {
+                    "software": {
+                      "packets": 9,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 9997,
+                      "packets_per_second": 199,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 799,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 10010
+              },
+              "225.1.0.5": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 6,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "14.14.14.1": {
+                    "software": {
+                      "packets": 8,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 11232,
+                      "packets_per_second": 200,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 800,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 11246
+              },
+              "226.1.0.1": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 5,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "11.11.11.2": {
+                    "software": {
+                      "packets": 3,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 11233,
+                      "packets_per_second": 200,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 800,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 11241
+              },
+              "226.1.0.2": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 5,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "11.11.11.2": {
+                    "software": {
+                      "packets": 4,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 11233,
+                      "packets_per_second": 200,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 800,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 11242
+              },
+              "226.1.0.3": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 3,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "11.11.11.2": {
+                    "software": {
+                      "packets": 10,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 11230,
+                      "packets_per_second": 200,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 800,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 11243
+              },
+              "226.1.0.4": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 8,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "11.11.11.2": {
+                    "software": {
+                      "packets": 3,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 11230,
+                      "packets_per_second": 200,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 800,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 11241
+              },
+              "226.1.0.5": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 8,
+                    "packets_per_second": 0,
+                    "average_packet_size": 494,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                },
+                "sources": {
+                  "11.11.11.2": {
+                    "software": {
+                      "packets": 4,
+                      "packets_per_second": 0,
+                      "average_packet_size": 494,
+                      "kilobits_per_second": 0,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    },
+                    "hardware": {
+                      "packets": 7999,
+                      "packets_per_second": 199,
+                      "average_packet_size": 512,
+                      "kilobits_per_second": 799,
+                      "total": 0,
+                      "rpf_failed": 0,
+                      "other_drops": 0
+                    }
+                  }
+                },
+                "source_count": 1,
+                "packet_count": 8011
+              },
+              "232.0.0.0/8": {
+                "rp_tree": {
+                  "software": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  },
+                  "hardware": {
+                    "packets": 0,
+                    "packets_per_second": 0,
+                    "average_packet_size": 0,
+                    "kilobits_per_second": 0,
+                    "total": 0,
+                    "rpf_failed": 0,
+                    "other_drops": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

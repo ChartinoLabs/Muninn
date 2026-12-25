@@ -1,0 +1,60 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show etherchannel protocol",
+  "schema": {
+    "name": "ShowEtherchannelProtocolResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EtherChannel group number.",
+          "value": {
+            "name": "GroupProtocol",
+            "fields": {
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single LACP group",
+      "input": "Channel-group listing:\n----------------------\n\nGroup: 1\n----------\nProtocol:  LACP",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "protocol": "LACP"
+          }
+        }
+      }
+    },
+    {
+      "name": "Static mode and LACP in separate groups",
+      "input": "Channel-group listing:\n----------------------\n\nGroup: 1\n----------\nProtocol:   -  (Mode ON)\n\nGroup: 40\n----------\nProtocol:   -  LACP",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "mode": "ON"
+          },
+          "40": {
+            "protocol": "LACP"
+          }
+        }
+      }
+    }
+  ]
+}

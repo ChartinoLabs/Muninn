@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip multicast",
+  "schema": {
+    "name": "ShowIpMulticastResult",
+    "fields": {
+      "multicast_routing": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "multicast_multipath": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "multipath_algorithm": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "route_limit": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "fallback_group_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "filter_autorp_boundaries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mofrr": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multicast settings without a multipath algorithm",
+      "input": "Multicast Routing: enabled\nMulticast Multipath: disabled\nMulticast Route limit: No limit\nMulticast Fallback group mode: Sparse\nNumber of multicast boundaries configured with filter-autorp option: 0\nMoFRR: Disabled\n\n    ",
+      "expected": {
+        "multicast_routing": "enabled",
+        "multicast_multipath": "disabled",
+        "route_limit": "No limit",
+        "fallback_group_mode": "Sparse",
+        "filter_autorp_boundaries": 0,
+        "mofrr": "Disabled"
+      }
+    },
+    {
+      "name": "Multipath algorithm and service reflect heading",
+      "input": "Multicast Routing: enabled\nMulticast Multipath: enabled (algorithm: next-hop-based)\nMulticast Route limit: No limit\nMulticast Fallback group mode: Dense\nNumber of multicast boundaries configured with filter-autorp option: 0\nMoFRR: Disabled\nMulticast Service-Reflect Capabilities:",
+      "expected": {
+        "multicast_routing": "enabled",
+        "multicast_multipath": "enabled",
+        "multipath_algorithm": "next-hop-based",
+        "route_limit": "No limit",
+        "fallback_group_mode": "Dense",
+        "filter_autorp_boundaries": 0,
+        "mofrr": "Disabled"
+      }
+    }
+  ]
+}

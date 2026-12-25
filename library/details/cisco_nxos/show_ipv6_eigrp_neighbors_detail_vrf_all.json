@@ -1,0 +1,212 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 eigrp neighbors detail vrf all",
+  "schema": {
+    "name": "ShowIpEigrpNeighborsDetailResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP autonomous system number.",
+          "value": {
+            "name": "EigrpProcess",
+            "fields": {
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "EigrpVrf",
+                    "fields": {
+                      "neighbors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Neighbor's IP address.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Local interface the neighbor is seen on.",
+                            "value": {
+                              "name": "EigrpNeighbor",
+                              "fields": {
+                                "peer_handle": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "hold_time_seconds": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "int",
+                                      "str"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "srtt_ms": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "int",
+                                      "str"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "rto": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "int",
+                                      "str"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "queue_count": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "sequence_number": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "version": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "retransmissions": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "retries": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bfd_state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "prefixes": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 link-local peers without prefix counts",
+      "input": "\n# show ipv6 eigrp neighbors detail vrf all\nIPv6-EIGRP neighbors for process 100 VRF default\nH   Address                                 Interface       Hold  Uptime  SRTT   RTO  Q  Seq\n\t\t\t\t\t\t\t    (sec)         (ms)       Cnt Num\n0   fe80::f816:3eff:fecf:5a5b               Eth1/1.90       12   01:41:31  10   60    0   30\n   Version 3.3/2.0, Retrans: 1, Retries: 0, BFD state: N/A\n1   fe80::f816:3eff:fe62:65af               Eth1/2.90       12   01:41:30  4    50    0   22\n   Version 23.0/2.0, Retrans: 0, Retries: 0, BFD state: N/A\nIPv6-EIGRP neighbors for process 100 VRF VRF1\nH   Address                                 Interface       Hold  Uptime  SRTT   RTO  Q  Seq\n\t\t\t\t\t\t\t    (sec)         (ms)       Cnt Num\n0   fe80::f816:3eff:fecf:5a5b               Eth1/1.390      11   01:45:50  10   60    0   10\n   Version 3.3/2.0, Retrans: 2, Retries: 0, BFD state: N/A\n1   fe80::f816:3eff:fe62:65af               Eth1/2.390      14   01:45:01  4    50    0   8\n   Version 23.0/2.0, Retrans: 1, Retries: 0, BFD state: N/A\n",
+      "expected": {
+        "processes": {
+          "100": {
+            "vrfs": {
+              "default": {
+                "neighbors": {
+                  "fe80::f816:3eff:fecf:5a5b": {
+                    "Ethernet1/1.90": {
+                      "peer_handle": 0,
+                      "queue_count": 0,
+                      "sequence_number": 30,
+                      "hold_time_seconds": 12,
+                      "uptime": "01:41:31",
+                      "srtt_ms": 10,
+                      "rto": 60,
+                      "version": "3.3/2.0",
+                      "retransmissions": 1,
+                      "retries": 0
+                    }
+                  },
+                  "fe80::f816:3eff:fe62:65af": {
+                    "Ethernet1/2.90": {
+                      "peer_handle": 1,
+                      "queue_count": 0,
+                      "sequence_number": 22,
+                      "hold_time_seconds": 12,
+                      "uptime": "01:41:30",
+                      "srtt_ms": 4,
+                      "rto": 50,
+                      "version": "23.0/2.0",
+                      "retransmissions": 0,
+                      "retries": 0
+                    }
+                  }
+                }
+              },
+              "VRF1": {
+                "neighbors": {
+                  "fe80::f816:3eff:fecf:5a5b": {
+                    "Ethernet1/1.390": {
+                      "peer_handle": 0,
+                      "queue_count": 0,
+                      "sequence_number": 10,
+                      "hold_time_seconds": 11,
+                      "uptime": "01:45:50",
+                      "srtt_ms": 10,
+                      "rto": 60,
+                      "version": "3.3/2.0",
+                      "retransmissions": 2,
+                      "retries": 0
+                    }
+                  },
+                  "fe80::f816:3eff:fe62:65af": {
+                    "Ethernet1/2.390": {
+                      "peer_handle": 1,
+                      "queue_count": 0,
+                      "sequence_number": 8,
+                      "hold_time_seconds": 14,
+                      "uptime": "01:45:01",
+                      "srtt_ms": 4,
+                      "rto": 50,
+                      "version": "23.0/2.0",
+                      "retransmissions": 1,
+                      "retries": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

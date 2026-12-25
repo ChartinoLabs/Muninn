@@ -1,0 +1,102 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking policies",
+  "schema": {
+    "name": "ShowDeviceTrackingPoliciesResult",
+    "fields": {
+      "targets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Target interface or VLAN label.",
+          "value": {
+            "name": "Target",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "policies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Applied policy name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Feature name.",
+                    "value": {
+                      "name": "Application",
+                      "fields": {
+                        "target_range": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Port and VLAN policies for several features",
+      "input": "Target               Type  Policy               Feature         Target range\nTwe1/0/42            PORT  test                 Device-tracking  vlan all\nTwe1/0/42            PORT  test1                Source guard     vlan all\nTwe1/0/42            PORT  asdf                 RA guard         vlan all\nvlan 39              VLAN  test1                Device-tracking  vlan all\nvlan 102             VLAN  DT-PROGRAMMATIC      Device-tracking  vlan all\n",
+      "expected": {
+        "targets": {
+          "TwentyFiveGigE1/0/42": {
+            "type": "PORT",
+            "policies": {
+              "test": {
+                "Device-tracking": {
+                  "target_range": "vlan all"
+                }
+              },
+              "test1": {
+                "Source guard": {
+                  "target_range": "vlan all"
+                }
+              },
+              "asdf": {
+                "RA guard": {
+                  "target_range": "vlan all"
+                }
+              }
+            }
+          },
+          "vlan 39": {
+            "type": "VLAN",
+            "policies": {
+              "test1": {
+                "Device-tracking": {
+                  "target_range": "vlan all"
+                }
+              }
+            }
+          },
+          "vlan 102": {
+            "type": "VLAN",
+            "policies": {
+              "DT-PROGRAMMATIC": {
+                "Device-tracking": {
+                  "target_range": "vlan all"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

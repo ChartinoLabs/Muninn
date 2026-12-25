@@ -1,0 +1,51 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking features",
+  "schema": {
+    "name": "ShowDeviceTrackingFeaturesResult",
+    "fields": {
+      "features": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Feature name.",
+          "value": {
+            "name": "Feature",
+            "fields": {
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Priorities and states for two guard features",
+      "input": "Feature name   priority state\nDHCP Guard        200   READY\nRA guard          192   READY",
+      "expected": {
+        "features": {
+          "DHCP Guard": {
+            "priority": 200,
+            "state": "READY"
+          },
+          "RA guard": {
+            "priority": 192,
+            "state": "READY"
+          }
+        }
+      }
+    }
+  ]
+}

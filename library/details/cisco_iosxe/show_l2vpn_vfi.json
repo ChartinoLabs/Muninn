@@ -1,0 +1,346 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn vfi",
+  "schema": {
+    "name": "ShowL2vpnVfiResult",
+    "fields": {
+      "vfis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual forwarding instance name.",
+          "value": {
+            "name": "Vfi",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "signaling": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vpn_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ve_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ve_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "route_distinguisher": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "route_targets": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "bridge_domain": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pseudo_port_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Pseudowire",
+                    "fields": {
+                      "peer_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "vc_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ve_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_label": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_label": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "split_horizon": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Virtual circuit ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Pseudowire"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple BGP VFIs with repeated route targets",
+      "input": "Router#sh l2vpn vfi\nLoad for five secs: 20%/0%; one minute: 5%; five minutes: 5%\nTime source is NTP, 11:33:13.680 EST Wed Nov 9 2016\n\nLegend: RT=Route-target, S=Split-horizon, Y=Yes, N=No\n\nVFI name: VPLS-2051, state: up, type: multipoint, signaling: BGP\n  VPN ID: 2051, VE-ID: 2, VE-SIZE: 10\n  RD: 65109:2051, RT: 65109:2051, 65109:2051,\n  Bridge-Domain 2051 attachment circuits:\n  Pseudo-port interface: pseudowire100001\n  Interface          Peer Address    VE-ID  Local Label  Remote Label    S\n  pseudowire100202   10.120.202.64   1      16           327810          Y\n\nVFI name: VPLS-2052, state: up, type: multipoint, signaling: BGP\n  VPN ID: 2052, VE-ID: 2, VE-SIZE: 10\n  RD: 65109:2052, RT: 65109:2052, 65109:2052,\n  Bridge-Domain 2052 attachment circuits:\n  Pseudo-port interface: pseudowire100002\n  Interface          Peer Address    VE-ID  Local Label  Remote Label    S\n  pseudowire100203   10.120.202.64   1      26           327818          Y\n\nVFI name: VPLS-2053, state: up, type: multipoint, signaling: BGP\n  VPN ID: 2053, VE-ID: 2, VE-SIZE: 10\n  RD: 65109:2053, RT: 65109:2053, 65109:2053,\n  Bridge-Domain 2053 attachment circuits:\n  Pseudo-port interface: pseudowire100003\n  Interface          Peer Address    VE-ID  Local Label  Remote Label    S\n  pseudowire100204   10.120.202.64   1      36           327826          Y\n\nVFI name: VPLS-2054, state: up, type: multipoint, signaling: BGP\n  VPN ID: 2054, VE-ID: 2, VE-SIZE: 10\n  RD: 65109:2054, RT: 65109:2054, 65109:2054,\n  Bridge-Domain 2054 attachment circuits:\n  Pseudo-port interface: pseudowire100004\n  Interface          Peer Address    VE-ID  Local Label  Remote Label    S\n  pseudowire100205   10.120.202.64   1      46           327834          Y\n\nVFI name: VPLS-2055, state: up, type: multipoint, signaling: BGP\n  VPN ID: 2055, VE-ID: 2, VE-SIZE: 10\n  RD: 65109:2055, RT: 65109:2055, 65109:2055,\n  Bridge-Domain 2055 attachment circuits:\n  Pseudo-port interface: pseudowire100005\n  Interface          Peer Address    VE-ID  Local Label  Remote Label    S\n  pseudowire100206   10.120.202.64   1      56           327842          Y\n    ",
+      "expected": {
+        "vfis": {
+          "VPLS-2051": {
+            "state": "up",
+            "type": "multipoint",
+            "signaling": "BGP",
+            "vpn_id": 2051,
+            "ve_id": 2,
+            "ve_size": 10,
+            "route_distinguisher": "65109:2051",
+            "route_targets": [
+              "65109:2051",
+              "65109:2051"
+            ],
+            "bridge_domain": 2051,
+            "pseudo_port_interface": "pseudowire100001",
+            "interfaces": {
+              "pseudowire100202": {
+                "peer_address": "10.120.202.64",
+                "ve_id": 1,
+                "local_label": 16,
+                "remote_label": 327810,
+                "split_horizon": true
+              }
+            }
+          },
+          "VPLS-2052": {
+            "state": "up",
+            "type": "multipoint",
+            "signaling": "BGP",
+            "vpn_id": 2052,
+            "ve_id": 2,
+            "ve_size": 10,
+            "route_distinguisher": "65109:2052",
+            "route_targets": [
+              "65109:2052",
+              "65109:2052"
+            ],
+            "bridge_domain": 2052,
+            "pseudo_port_interface": "pseudowire100002",
+            "interfaces": {
+              "pseudowire100203": {
+                "peer_address": "10.120.202.64",
+                "ve_id": 1,
+                "local_label": 26,
+                "remote_label": 327818,
+                "split_horizon": true
+              }
+            }
+          },
+          "VPLS-2053": {
+            "state": "up",
+            "type": "multipoint",
+            "signaling": "BGP",
+            "vpn_id": 2053,
+            "ve_id": 2,
+            "ve_size": 10,
+            "route_distinguisher": "65109:2053",
+            "route_targets": [
+              "65109:2053",
+              "65109:2053"
+            ],
+            "bridge_domain": 2053,
+            "pseudo_port_interface": "pseudowire100003",
+            "interfaces": {
+              "pseudowire100204": {
+                "peer_address": "10.120.202.64",
+                "ve_id": 1,
+                "local_label": 36,
+                "remote_label": 327826,
+                "split_horizon": true
+              }
+            }
+          },
+          "VPLS-2054": {
+            "state": "up",
+            "type": "multipoint",
+            "signaling": "BGP",
+            "vpn_id": 2054,
+            "ve_id": 2,
+            "ve_size": 10,
+            "route_distinguisher": "65109:2054",
+            "route_targets": [
+              "65109:2054",
+              "65109:2054"
+            ],
+            "bridge_domain": 2054,
+            "pseudo_port_interface": "pseudowire100004",
+            "interfaces": {
+              "pseudowire100205": {
+                "peer_address": "10.120.202.64",
+                "ve_id": 1,
+                "local_label": 46,
+                "remote_label": 327834,
+                "split_horizon": true
+              }
+            }
+          },
+          "VPLS-2055": {
+            "state": "up",
+            "type": "multipoint",
+            "signaling": "BGP",
+            "vpn_id": 2055,
+            "ve_id": 2,
+            "ve_size": 10,
+            "route_distinguisher": "65109:2055",
+            "route_targets": [
+              "65109:2055",
+              "65109:2055"
+            ],
+            "bridge_domain": 2055,
+            "pseudo_port_interface": "pseudowire100005",
+            "interfaces": {
+              "pseudowire100206": {
+                "peer_address": "10.120.202.64",
+                "ve_id": 1,
+                "local_label": 56,
+                "remote_label": 327842,
+                "split_horizon": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "LDP pseudowires with VC IDs",
+      "input": "R1_csr1kv#show l2vpn vfi\nLegend: RT=Route-target, S=Split-horizon, Y=Yes, N=No\n\nVFI name: vfi-sample, state: up, type: multipoint, signaling: LDP\n  VPN ID: 2000\n  Bridge-Domain 30 attachment circuits:\n  Pseudo-port interface: pseudowire100004\n  Interface          Peer Address     VC ID        S\n  pseudowire3        10.64.4.4        14           Y\n  pseudowire2        10.36.3.3        13           Y\n  pseudowire1        10.16.2.2        12           Y\n    ",
+      "expected": {
+        "vfis": {
+          "vfi-sample": {
+            "state": "up",
+            "type": "multipoint",
+            "signaling": "LDP",
+            "vpn_id": 2000,
+            "bridge_domain": 30,
+            "pseudo_port_interface": "pseudowire100004",
+            "interfaces": {
+              "pseudowire3": {
+                "peer_address": "10.64.4.4",
+                "vc_id": 14,
+                "split_horizon": true
+              },
+              "pseudowire2": {
+                "peer_address": "10.36.3.3",
+                "vc_id": 13,
+                "split_horizon": true
+              },
+              "pseudowire1": {
+                "peer_address": "10.16.2.2",
+                "vc_id": 12,
+                "split_horizon": true
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "BGP neighbors with VE IDs and labels",
+      "input": "R1_csr1kv#show l2vpn vfi\nLegend: RT=Route-target, S=Split-horizon, Y=Yes, N=No\n\nVFI name: vfi-sample, state: up, type: multipoint, signaling: BGP\n  VPN ID: 2000, VE-ID: 1, VE-SIZE: 15 \n  RD: 100:2000, RT: 100:2000, 100:100, \n  Bridge-Domain 30 attachment circuits:\n  Neighbors connected via pseudowires:\n  Interface          Peer Address    VE-ID  Local Label  Remote Label    S\n  pseudowire100007   10.64.4.4       4      30           24015           Y\n  pseudowire100006   10.36.3.3       3      29           20              Y\n  pseudowire100005   10.16.2.2       2      28           24              Y\n    ",
+      "expected": {
+        "vfis": {
+          "vfi-sample": {
+            "state": "up",
+            "type": "multipoint",
+            "signaling": "BGP",
+            "vpn_id": 2000,
+            "ve_id": 1,
+            "ve_size": 15,
+            "route_distinguisher": "100:2000",
+            "route_targets": [
+              "100:2000",
+              "100:100"
+            ],
+            "bridge_domain": 30,
+            "interfaces": {
+              "pseudowire100007": {
+                "peer_address": "10.64.4.4",
+                "ve_id": 4,
+                "local_label": 30,
+                "remote_label": 24015,
+                "split_horizon": true
+              },
+              "pseudowire100006": {
+                "peer_address": "10.36.3.3",
+                "ve_id": 3,
+                "local_label": 29,
+                "remote_label": 20,
+                "split_horizon": true
+              },
+              "pseudowire100005": {
+                "peer_address": "10.16.2.2",
+                "ve_id": 2,
+                "local_label": 28,
+                "remote_label": 24,
+                "split_horizon": true
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

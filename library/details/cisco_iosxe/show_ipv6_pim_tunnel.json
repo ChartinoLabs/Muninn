@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 pim tunnel",
+  "schema": {
+    "name": "ShowIpPimTunnelResult",
+    "fields": {
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Rendezvous point address or embedded RP label.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Tunnel type, such as PIM Encap or PIM Decap.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source address, or the tunnel interface when the source is absent.",
+              "value": {
+                "name": "Tunnel",
+                "fields": {
+                  "interface": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "interface_marker": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "local_rp": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_event": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_event_time": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Embedded and address-based IPv6 rendezvous points",
+      "input": "Tunnel3* \n  Type  : PIM Encap\n  RP    : Embedded RP Tunnel\n  Source: 2001:1:1::2\nTunnel11* \n  Type  : PIM Encap\n  RP    : 2001:1:1::20\n  Source: 2001:192:168:2::2\nTunnel12* \n  Type  : PIM Encap\n  RP    : 2001:1:1::21\n  Source: 2001:192:168:2::2\n",
+      "expected": {
+        "tunnels": {
+          "Embedded RP Tunnel": {
+            "PIM Encap": {
+              "2001:1:1::2": {
+                "interface": "Tunnel3",
+                "interface_marker": "*"
+              }
+            }
+          },
+          "2001:1:1::20": {
+            "PIM Encap": {
+              "2001:192:168:2::2": {
+                "interface": "Tunnel11",
+                "interface_marker": "*"
+              }
+            }
+          },
+          "2001:1:1::21": {
+            "PIM Encap": {
+              "2001:192:168:2::2": {
+                "interface": "Tunnel12",
+                "interface_marker": "*"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip igmp membership",
+  "schema": {
+    "name": "ShowIpIgmpMembershipResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast group address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Multicast source address or `*` for any source.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "Membership",
+                "fields": {
+                  "reporter": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "expires": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "flags": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wildcard memberships with aggregate and local flags",
+      "input": "Flags: A  - aggregate, T - tracked\n       L  - Local, S - static, V - virtual, R - Reported through v3\n       I - v3lite, U - Urd, M - SSM (S,G) channel\n       1,2,3 - The version of IGMP, the group is in\nChannel/Group-Flags:\n       / - Filtering entry (Exclude mode (S,G), Include mode (G))\nReporter:\n       <mac-or-ip-address> - last reporter if group is not explicitly tracked\n       <n>/<m>      - <n> reporter in include mode, <m> reporter in exclude\n\n Channel/Group                  Reporter        Uptime   Exp.  Flags  Interface\n *,225.1.1.1                    4.1.1.2         00:02:06 02:34 2A     Tw1/0/36\n *,225.1.1.2                    4.1.1.2         00:02:06 02:34 2A     Tw1/0/36\n *,224.0.1.40                   4.1.1.1         00:03:34 02:33 2LA    Tw1/0/36",
+      "expected": {
+        "groups": {
+          "225.1.1.1": {
+            "*": {
+              "TwoGigabitEthernet1/0/36": {
+                "reporter": "4.1.1.2",
+                "uptime": "00:02:06",
+                "expires": "02:34",
+                "flags": "2A"
+              }
+            }
+          },
+          "225.1.1.2": {
+            "*": {
+              "TwoGigabitEthernet1/0/36": {
+                "reporter": "4.1.1.2",
+                "uptime": "00:02:06",
+                "expires": "02:34",
+                "flags": "2A"
+              }
+            }
+          },
+          "224.0.1.40": {
+            "*": {
+              "TwoGigabitEthernet1/0/36": {
+                "reporter": "4.1.1.1",
+                "uptime": "00:03:34",
+                "expires": "02:33",
+                "flags": "2LA"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

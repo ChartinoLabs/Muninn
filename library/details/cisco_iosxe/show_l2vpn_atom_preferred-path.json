@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn atom preferred-path",
+  "schema": {
+    "name": "ShowL2vpnAtomPreferredPathResult",
+    "fields": {
+      "virtual_circuits": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual circuit ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "PreferredPath",
+              "fields": {
+                "tunnel_interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "total_bandwidth": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "available_bandwidth": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "reserved_bandwidth": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tunnels with and without bandwidth counters",
+      "input": "Tunnel interface    Bandwidth Tot/Avail/Resv         Peer ID         VC ID\n------------------- -------------------------------- --------------- ----------\nTunnel1             500/100/400                      1.1.1.1         1\nTunnel65536                                          20.20.20.20     2\n",
+      "expected": {
+        "virtual_circuits": {
+          "1": {
+            "1.1.1.1": {
+              "tunnel_interface": "Tunnel1",
+              "total_bandwidth": 500,
+              "available_bandwidth": 100,
+              "reserved_bandwidth": 400
+            }
+          },
+          "2": {
+            "20.20.20.20": {
+              "tunnel_interface": "Tunnel65536"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

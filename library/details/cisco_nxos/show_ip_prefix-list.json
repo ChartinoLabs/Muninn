@@ -1,0 +1,119 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip prefix-list",
+  "schema": {
+    "name": "ShowIpPrefixListResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Prefix list name.",
+            "value": {
+              "name": "PrefixList",
+              "fields": {
+                "entry_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "entries": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Entry sequence number.",
+                    "value": {
+                      "name": "PrefixEntry",
+                      "fields": {
+                        "action": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "prefix": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "ge": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "le": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "eq": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Prefix rules with minimum, maximum, and exact lengths",
+      "input": "\nip prefix-list test: 6 entries\n seq 5 deny 10.205.0.0/8 \n seq 10 permit 10.205.0.0/8 le 16 \n seq 15 permit 10.21.0.0/8 le 16 \n seq 20 permit 10.94.0.0/8 ge 24 \n seq 25 permit 10.169.0.0/8 ge 16 le 24 \n seq 30 permit 192.0.2.0/24 eq 25\n",
+      "expected": {
+        "address_families": {
+          "ip": {
+            "test": {
+              "entries": {
+                "5": {
+                  "action": "deny",
+                  "prefix": "10.205.0.0/8"
+                },
+                "10": {
+                  "action": "permit",
+                  "prefix": "10.205.0.0/8",
+                  "le": 16
+                },
+                "15": {
+                  "action": "permit",
+                  "prefix": "10.21.0.0/8",
+                  "le": 16
+                },
+                "20": {
+                  "action": "permit",
+                  "prefix": "10.94.0.0/8",
+                  "ge": 24
+                },
+                "25": {
+                  "action": "permit",
+                  "prefix": "10.169.0.0/8",
+                  "ge": 16,
+                  "le": 24
+                },
+                "30": {
+                  "action": "permit",
+                  "prefix": "192.0.2.0/24",
+                  "eq": 25
+                }
+              },
+              "entry_count": 6
+            }
+          }
+        }
+      }
+    }
+  ]
+}

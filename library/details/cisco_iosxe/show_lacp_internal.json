@@ -1,0 +1,122 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lacp internal",
+  "schema": {
+    "name": "ShowLacpInternalResult",
+    "fields": {
+      "channel_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EtherChannel group number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "LacpLocal",
+              "fields": {
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "admin_key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "oper_key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_number": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local port state and keys in two groups",
+      "input": "\ncsr1000v-2#show lacp internal\nFlags:  S - Device is requesting Slow LACPDUs\n        F - Device is requesting Fast LACPDUs\n        A - Device is in Active mode       P - Device is in Passive mode\n\nChannel group 1\n                            LACP port     Admin     Oper    Port        Port\nPort      Flags   State     Priority      Key       Key     Number      State\nGi2       SA      bndl      32768         0x1       0x1     0x1         0x3D\nGi3       SA      bndl      32768         0x1       0x1     0x1         0x3D\n\nChannel group 2\n                            LACP port     Admin     Oper    Port        Port\nPort      Flags   State     Priority      Key       Key     Number      State\nGi4       SA      bndl      32768         0x2       0x2     0x1         0x3D\nGi5       SA      bndl      32768         0x2       0x2     0x1         0x3D\nGi6       SA      bndl      32768         0x2       0x2     0x1         0x3D\n    ",
+      "expected": {
+        "channel_groups": {
+          "1": {
+            "GigabitEthernet2": {
+              "flags": "SA",
+              "state": "bndl",
+              "priority": 32768,
+              "admin_key": "0x1",
+              "oper_key": "0x1",
+              "port_number": "0x1",
+              "port_state": "0x3D"
+            },
+            "GigabitEthernet3": {
+              "flags": "SA",
+              "state": "bndl",
+              "priority": 32768,
+              "admin_key": "0x1",
+              "oper_key": "0x1",
+              "port_number": "0x1",
+              "port_state": "0x3D"
+            }
+          },
+          "2": {
+            "GigabitEthernet4": {
+              "flags": "SA",
+              "state": "bndl",
+              "priority": 32768,
+              "admin_key": "0x2",
+              "oper_key": "0x2",
+              "port_number": "0x1",
+              "port_state": "0x3D"
+            },
+            "GigabitEthernet5": {
+              "flags": "SA",
+              "state": "bndl",
+              "priority": 32768,
+              "admin_key": "0x2",
+              "oper_key": "0x2",
+              "port_number": "0x1",
+              "port_state": "0x3D"
+            },
+            "GigabitEthernet6": {
+              "flags": "SA",
+              "state": "bndl",
+              "priority": 32768,
+              "admin_key": "0x2",
+              "oper_key": "0x2",
+              "port_number": "0x1",
+              "port_state": "0x3D"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

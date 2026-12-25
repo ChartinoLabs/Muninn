@@ -1,0 +1,86 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip arp detail [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpArpDetailResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "ArpTable",
+            "fields": {
+              "total_entries": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 address in the ARP table.",
+                    "value": {
+                      "name": "ArpDetailEntry",
+                      "fields": {
+                        "physical_interface": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "age": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "mac_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "flags": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "unassigned": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 address in the ARP table.",
+                  "value": {
+                    "type": "ref",
+                    "name": "ArpDetailEntry"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,257 @@
+{
+  "os": "cisco_nxos",
+  "command": "show forwarding adjacency",
+  "schema": {
+    "name": "ShowForwardingAdjacencyResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 next hop.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": "str"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "ForwardingTable",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 next hop.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Interface name.",
+                      "value": "str"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Empty AS and neighbor columns",
+      "input": "IPv4 adjacency information\n\nnext-hop         rewrite info    interface    Origin AS  Peer AS  Neighbor\n-------------- --------------- ------------- ---------- --------- --------------\n10.111.1.3      cc16.7c1f.9852 Vlan10\n10.111.1.4      cc16.7c1f.6900 Vlan10\n10.111.1.5      84b8.025a.f786 Vlan10\n10.111.1.6      a89d.2121.bc7b Vlan10\n10.5.111.213    0050.528c.5b4c Vlan182\n10.5.111.221    002a.6312.6ac1 Vlan182\n10.111.254.6    002a.6312.6ac1 Vlan254\n10.6.140.234    000e.b6b2.ff01 Ethernet1/16\n10.6.140.238    54a2.72da.b651 Ethernet1/16",
+      "expected": {
+        "address_families": {
+          "IPv4": {
+            "10.111.1.3": {
+              "Vlan10": "cc16.7c1f.9852"
+            },
+            "10.111.1.4": {
+              "Vlan10": "cc16.7c1f.6900"
+            },
+            "10.111.1.5": {
+              "Vlan10": "84b8.025a.f786"
+            },
+            "10.111.1.6": {
+              "Vlan10": "a89d.2121.bc7b"
+            },
+            "10.5.111.213": {
+              "Vlan182": "0050.528c.5b4c"
+            },
+            "10.5.111.221": {
+              "Vlan182": "002a.6312.6ac1"
+            },
+            "10.111.254.6": {
+              "Vlan254": "002a.6312.6ac1"
+            },
+            "10.6.140.234": {
+              "Ethernet1/16": "000e.b6b2.ff01"
+            },
+            "10.6.140.238": {
+              "Ethernet1/16": "54a2.72da.b651"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Three-column forwarding adjacency table",
+      "input": "IPv4 adjacency information\n\nnext-hop         rewrite info    interface\n-------------- --------------- -------------\n10.111.1.3      cc16.7c1f.9852 Vlan10\n10.111.1.4      cc16.7c1f.6900 Vlan10\n10.111.1.5      84b8.025a.f786 Vlan10\n10.111.1.6      a89d.2121.bc7b Vlan10\n10.5.111.213    0050.528c.5b4c Vlan182\n10.5.111.221    002a.6312.6ac1 Vlan182\n10.111.254.6    002a.6312.6ac1 Vlan254\n10.6.140.234    000e.b6b2.ff01 Ethernet1/16\n10.6.140.238    54a2.72da.b651 Ethernet1/16",
+      "expected": {
+        "address_families": {
+          "IPv4": {
+            "10.111.1.3": {
+              "Vlan10": "cc16.7c1f.9852"
+            },
+            "10.111.1.4": {
+              "Vlan10": "cc16.7c1f.6900"
+            },
+            "10.111.1.5": {
+              "Vlan10": "84b8.025a.f786"
+            },
+            "10.111.1.6": {
+              "Vlan10": "a89d.2121.bc7b"
+            },
+            "10.5.111.213": {
+              "Vlan182": "0050.528c.5b4c"
+            },
+            "10.5.111.221": {
+              "Vlan182": "002a.6312.6ac1"
+            },
+            "10.111.254.6": {
+              "Vlan254": "002a.6312.6ac1"
+            },
+            "10.6.140.234": {
+              "Ethernet1/16": "000e.b6b2.ff01"
+            },
+            "10.6.140.238": {
+              "Ethernet1/16": "54a2.72da.b651"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Repeated next hops on separate slots and empty slot headings",
+      "input": "\nslot  1\n=======\n\n\nIPv4 adjacency information\n\nnext-hop         rewrite info    interface    Origin AS  Peer AS  Neighbor  \n-------------- --------------- ------------- ---------- --------- --------------\n172.17.1.2      001c.b0c9.6b80 Ethernet1/1\n100.120.0.2     00de.fb5a.2c47 Ethernet1/2    \n100.64.1.6      00a3.8eb7.6f29 Ethernet1/4    \n100.100.59.10   286f.7feb.1947 Ethernet1/7    \n100.111.0.2     00de.fb5a.2c46 Ethernet1/11   \n100.100.59.2    286f.7feb.1940 Ethernet1/14   \n100.89.1.6      b4de.3141.af12 Ethernet1/15   \n100.99.1.2      84b2.61d4.357f Ethernet1/22   \n100.99.1.10     2cab.eb4f.2f46 Ethernet1/23   \n100.100.59.14   00d7.8f7f.edcb Ethernet2/7    \n100.100.59.6    00d7.8f7f.edc4 Ethernet2/14   \n100.89.1.2      b4de.3141.af10 Ethernet2/15   \n100.126.255.2   00a3.d186.4141 Ethernet2/16   \n100.99.1.6      84b2.61d4.357f Ethernet2/22   \n100.99.1.14     2cab.eb4f.2f48 Ethernet2/23   \n100.127.253.1   00de.fb5a.2c45 Ethernet2/24   \n\nslot  2\n=======\n\n\nIPv4 adjacency information\n\nnext-hop         rewrite info    interface    Origin AS  Peer AS  Neighbor  \n-------------- --------------- ------------- ---------- --------- --------------\n172.17.1.2      001c.b0c9.6b80 Ethernet1/1    \n100.120.0.2     00de.fb5a.2c47 Ethernet1/2    \n100.64.1.6      00a3.8eb7.6f29 Ethernet1/4    \n100.100.59.10   286f.7feb.1947 Ethernet1/7    \n100.111.0.2     00de.fb5a.2c46 Ethernet1/11   \n100.100.59.2    286f.7feb.1940 Ethernet1/14   \n100.89.1.6      b4de.3141.af12 Ethernet1/15   \n100.99.1.2      84b2.61d4.357f Ethernet1/22   \n100.99.1.10     2cab.eb4f.2f46 Ethernet1/23   \n100.100.59.14   00d7.8f7f.edcb Ethernet2/7    \n100.100.59.6    00d7.8f7f.edc4 Ethernet2/14   \n100.89.1.2      b4de.3141.af10 Ethernet2/15   \n100.126.255.2   00a3.d186.4141 Ethernet2/16   \n100.99.1.6      84b2.61d4.357f Ethernet2/22   \n100.99.1.14     2cab.eb4f.2f48 Ethernet2/23   \n100.127.253.1   00de.fb5a.2c45 Ethernet2/24   \n\nslot  5\n=======\n\n\nslot  6\n=======\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "address_families": {
+              "IPv4": {
+                "172.17.1.2": {
+                  "Ethernet1/1": "001c.b0c9.6b80"
+                },
+                "100.120.0.2": {
+                  "Ethernet1/2": "00de.fb5a.2c47"
+                },
+                "100.64.1.6": {
+                  "Ethernet1/4": "00a3.8eb7.6f29"
+                },
+                "100.100.59.10": {
+                  "Ethernet1/7": "286f.7feb.1947"
+                },
+                "100.111.0.2": {
+                  "Ethernet1/11": "00de.fb5a.2c46"
+                },
+                "100.100.59.2": {
+                  "Ethernet1/14": "286f.7feb.1940"
+                },
+                "100.89.1.6": {
+                  "Ethernet1/15": "b4de.3141.af12"
+                },
+                "100.99.1.2": {
+                  "Ethernet1/22": "84b2.61d4.357f"
+                },
+                "100.99.1.10": {
+                  "Ethernet1/23": "2cab.eb4f.2f46"
+                },
+                "100.100.59.14": {
+                  "Ethernet2/7": "00d7.8f7f.edcb"
+                },
+                "100.100.59.6": {
+                  "Ethernet2/14": "00d7.8f7f.edc4"
+                },
+                "100.89.1.2": {
+                  "Ethernet2/15": "b4de.3141.af10"
+                },
+                "100.126.255.2": {
+                  "Ethernet2/16": "00a3.d186.4141"
+                },
+                "100.99.1.6": {
+                  "Ethernet2/22": "84b2.61d4.357f"
+                },
+                "100.99.1.14": {
+                  "Ethernet2/23": "2cab.eb4f.2f48"
+                },
+                "100.127.253.1": {
+                  "Ethernet2/24": "00de.fb5a.2c45"
+                }
+              }
+            }
+          },
+          "2": {
+            "address_families": {
+              "IPv4": {
+                "172.17.1.2": {
+                  "Ethernet1/1": "001c.b0c9.6b80"
+                },
+                "100.120.0.2": {
+                  "Ethernet1/2": "00de.fb5a.2c47"
+                },
+                "100.64.1.6": {
+                  "Ethernet1/4": "00a3.8eb7.6f29"
+                },
+                "100.100.59.10": {
+                  "Ethernet1/7": "286f.7feb.1947"
+                },
+                "100.111.0.2": {
+                  "Ethernet1/11": "00de.fb5a.2c46"
+                },
+                "100.100.59.2": {
+                  "Ethernet1/14": "286f.7feb.1940"
+                },
+                "100.89.1.6": {
+                  "Ethernet1/15": "b4de.3141.af12"
+                },
+                "100.99.1.2": {
+                  "Ethernet1/22": "84b2.61d4.357f"
+                },
+                "100.99.1.10": {
+                  "Ethernet1/23": "2cab.eb4f.2f46"
+                },
+                "100.100.59.14": {
+                  "Ethernet2/7": "00d7.8f7f.edcb"
+                },
+                "100.100.59.6": {
+                  "Ethernet2/14": "00d7.8f7f.edc4"
+                },
+                "100.89.1.2": {
+                  "Ethernet2/15": "b4de.3141.af10"
+                },
+                "100.126.255.2": {
+                  "Ethernet2/16": "00a3.d186.4141"
+                },
+                "100.99.1.6": {
+                  "Ethernet2/22": "84b2.61d4.357f"
+                },
+                "100.99.1.14": {
+                  "Ethernet2/23": "2cab.eb4f.2f48"
+                },
+                "100.127.253.1": {
+                  "Ethernet2/24": "00de.fb5a.2c45"
+                }
+              }
+            }
+          },
+          "5": {},
+          "6": {}
+        }
+      }
+    }
+  ]
+}
