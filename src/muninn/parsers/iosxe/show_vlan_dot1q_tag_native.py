@@ -1,0 +1,68 @@
+"""Parse IOS-XE 'show vlan dot1q tag native' output."""
+
+import re
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+
+from muninn.os import OS
+from muninn.parser import BaseParser
+from muninn.parsers.iosxe._switching import interface_key, reported, table_rows
+from muninn.patterns import INTERFACE_NAME
+from muninn.registry import register
+from muninn.schema import InterfaceName
+from muninn.tags import ParserTag
+
+if TYPE_CHECKING:
+    from muninn.nulls.iosxe.show_vlan_dot1q_tag_native import (
+        ShowVlanDot1qTagNativeResultWithNulls,
+    )
+
+
+_HEADINGS = (
+    "Per Port Native Vlan Tagging State",
+    "Port Operational Native VLAN",
+    "Mode Tagging State",
+)
+_ROW = re.compile(rf"({INTERFACE_NAME})(?:\s+(\S+))?(?:\s+(\S+))?")
+
+
+class NativeVlanTagging(TypedDict):
+    """Operational mode and native VLAN tagging state of one port."""
+
+    operational_mode: NotRequired[str]
+    tagging_state: NotRequired[str]
+
+
+class ShowVlanDot1qTagNativeResult(TypedDict):
+    """Parsed 'show vlan dot1q tag native' output."""
+
+    interfaces: dict[InterfaceName, NativeVlanTagging]
+
+
+@register(OS.CISCO_IOSXE, "show vlan dot1q tag native")
+class ShowVlanDot1qTagNativeParser(
+    BaseParser[ShowVlanDot1qTagNativeResult, "ShowVlanDot1qTagNativeResultWithNulls"]
+):
+    """Parse 'show vlan dot1q tag native' on IOS-XE."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset(
+        {ParserTag.SWITCHING, ParserTag.VLAN}
+    )
+
+    @classmethod
+    def parse(cls, output: str) -> ShowVlanDot1qTagNativeResult:
+        """Read per-port native VLAN tagging states."""
+        interfaces: dict[str, NativeVlanTagging] = {}
+        for match in table_rows(output, _HEADINGS, _ROW):
+            name = interface_key(match, interfaces)
+            entry = NativeVlanTagging()
+            _, mode, state = match.groups("")
+            if not state and match.start(2) >= 32:
+                mode, state = "", mode
+            if reported(mode):
+                entry["operational_mode"] = mode
+            if reported(state):
+                entry["tagging_state"] = state
+            interfaces[name] = entry
+        if not interfaces:
+            raise ValueError("No native VLAN tagging states found")
+        return {"interfaces": interfaces}
