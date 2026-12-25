@@ -1,0 +1,160 @@
+{
+    "prefixes": {
+        "10.55.50.1/32": {
+            "epoch": 0,
+            "reference_count": 6,
+            "sharing": "per-destination",
+            "sources": [
+                "RIB"
+            ],
+            "flags": [
+                "rlbls"
+            ],
+            "rib": "B",
+            "feature_space": {
+                "iprm": "0x00018000",
+                "broker": "linked",
+                "distribution_priority": "3rd",
+                "lfd_prefix": "10.55.50.1/32",
+                "local_label_count": 0,
+                "contains_path_extension_list": true
+            },
+            "ifnums": {},
+            "path_lists": {
+                "7F4F8A142848": {
+                    "locks": 3,
+                    "sharing": "per-destination",
+                    "flags_hex": "0x249",
+                    "flags": [
+                        "shble",
+                        "rif",
+                        "hwcn",
+                        "bgp"
+                    ],
+                    "address_families": {
+                        "IPv4": {
+                            "7F4F89512770": {
+                                "share": "1/1",
+                                "type": "recursive",
+                                "flags": [
+                                    "must-be-lbld"
+                                ],
+                                "mpls_short_path_extensions": {
+                                    "moi_flags": "0x0",
+                                    "flags": [
+                                        "rib"
+                                    ],
+                                    "label": "262"
+                                },
+                                "recursive": {
+                                    "via": "15010",
+                                    "table": "Binding-Sid Label:Default",
+                                    "label": "262",
+                                    "fib": "7F4F89318CD0",
+                                    "terminal_fibs": 1,
+                                    "bslbl": "Default:15010",
+                                    "path_list_id": "7F4F8A1428E8"
+                                }
+                            }
+                        }
+                    }
+                },
+                "7F4F8A1428E8": {
+                    "locks": 3,
+                    "sharing": "per-destination",
+                    "flags_hex": "0x249",
+                    "flags": [
+                        "shble",
+                        "rif",
+                        "hwcn",
+                        "bgp"
+                    ],
+                    "address_families": {
+                        "Binding-Sid Label": {
+                            "7F4F89512430": {
+                                "share": "1/1",
+                                "type": "attached prefix",
+                                "mpls_short_path_extensions": {
+                                    "moi_flags": "0x0",
+                                    "flags": [
+                                        "rib",
+                                        "lblmrg",
+                                        "srlbl"
+                                    ],
+                                    "label": "implicit-null"
+                                },
+                                "action": "attached",
+                                "interface": "Tunnel65537",
+                                "adjacency": {
+                                    "protocol": "TAG",
+                                    "type": "midchain",
+                                    "interface": "Tunnel65537",
+                                    "pointer": "7F4F881C0718"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "output_chain": {
+                "steps": [
+                    {
+                        "label": "262"
+                    },
+                    {
+                        "label": "implicit-null"
+                    },
+                    {
+                        "adjacency": {
+                            "protocol": "TAG",
+                            "type": "midchain",
+                            "interface": "Tunnel65537",
+                            "pointer": "7F4F881C0718"
+                        }
+                    },
+                    {
+                        "label": "[16073|16073]"
+                    },
+                    {
+                        "label": "[90|90]"
+                    },
+                    {
+                        "label": "[95|95]"
+                    },
+                    {
+                        "label": "[90|90]"
+                    }
+                ],
+                "frr": "Primary",
+                "frr_pointer": "0x80007F4F894B79F0",
+                "branches": {
+                    "primary": [
+                        {
+                            "adjacency": {
+                                "protocol": "TAG",
+                                "type": "adj",
+                                "interface": "GigabitEthernet0/1/6",
+                                "address": "10.169.196.213",
+                                "pointer": "7F4F881C1898"
+                            }
+                        }
+                    ],
+                    "repair": [
+                        {
+                            "label": "16061"
+                        },
+                        {
+                            "adjacency": {
+                                "protocol": "TAG",
+                                "type": "adj",
+                                "interface": "GigabitEthernet0/1/7",
+                                "address": "10.169.196.217",
+                                "pointer": "7F4F881C1CF8"
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
