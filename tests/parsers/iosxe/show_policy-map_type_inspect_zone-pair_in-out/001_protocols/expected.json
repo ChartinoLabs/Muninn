@@ -1,0 +1,55 @@
+{
+    "zone_pairs": {
+        "in-out": {
+            "service_policy": "pmap",
+            "classes": {
+                "cmap": {
+                    "match_type": "match-any",
+                    "match": [
+                        "access-group name OGACL"
+                    ],
+                    "action": "Inspect",
+                    "packet_inspection": {
+                        "tcp": {
+                            "process_switch": 0,
+                            "fast_switch": 70
+                        },
+                        "udp": {
+                            "process_switch": 0,
+                            "fast_switch": 55
+                        },
+                        "icmp": {
+                            "process_switch": 0,
+                            "fast_switch": 100
+                        }
+                    },
+                    "session_creations": 30,
+                    "current_session_counts": {
+                        "established": 20,
+                        "half_open": 10,
+                        "terminating": 0
+                    },
+                    "maxever_session_counts": {
+                        "established": 20,
+                        "half_open": 15,
+                        "terminating": 0
+                    },
+                    "last_session_created": "00:00:14",
+                    "last_statistic_reset": "00:00:08",
+                    "last_session_creation_rate": 30,
+                    "last_half_open_session_total": 0
+                },
+                "class-default": {
+                    "match_type": "match-any",
+                    "match": [
+                        "any"
+                    ],
+                    "action": "Drop",
+                    "default_action": true,
+                    "packets": 0,
+                    "bytes": 0
+                }
+            }
+        }
+    }
+}
