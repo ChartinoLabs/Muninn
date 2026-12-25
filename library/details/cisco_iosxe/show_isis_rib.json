@@ -1,0 +1,959 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis rib",
+  "schema": {
+    "name": "ShowIsisRibResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS topology ID (TID).",
+                  "value": {
+                    "name": "Topology",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "topoid": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "majornet": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "Route",
+                            "fields": {
+                              "prefix_attr": {
+                                "type": {
+                                  "name": "PrefixAttributes",
+                                  "fields": {
+                                    "x_flag": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "r_flag": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "n_flag": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "source_router_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "prefix_sid_index": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "prefix_sid_status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "strict_spf_sid_index": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "strict_spf_sid_status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "strict_spf_flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "paths": {
+                                "type": {
+                                  "type": "list",
+                                  "items": {
+                                    "name": "Path",
+                                    "fields": {
+                                      "srgb": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "range": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "prefix_sid": {
+                                        "type": {
+                                          "name": "Sid",
+                                          "fields": {
+                                            "index": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "r_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "n_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "p_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "e_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "v_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "l_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "prefix_sid_from": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "strict_spf_sid": {
+                                        "type": {
+                                          "type": "ref",
+                                          "name": "Sid"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "label": {
+                                        "type": {
+                                          "type": "union",
+                                          "options": [
+                                            "int",
+                                            "str"
+                                          ]
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "strict_spf_label": {
+                                        "type": {
+                                          "type": "union",
+                                          "options": [
+                                            "int",
+                                            "str"
+                                          ]
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "strict_spf_via": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "distance": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "type": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "metric": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "next_hop": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "interface": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "lsp_id": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "from_address": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "tag": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "lsp": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "prefix_attr": {
+                                        "type": {
+                                          "type": "ref",
+                                          "name": "PrefixAttributes"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "source_router_id": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "flags": {
+                                        "type": {
+                                          "type": "list",
+                                          "items": "str"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "path_type": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "repair_path": {
+                                        "type": {
+                                          "name": "RepairPath",
+                                          "fields": {
+                                            "srgb": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "range": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "prefix_sid": {
+                                              "type": {
+                                                "type": "ref",
+                                                "name": "Sid"
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "prefix_sid_from": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "strict_spf_sid": {
+                                              "type": {
+                                                "type": "ref",
+                                                "name": "Sid"
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "label": {
+                                              "type": {
+                                                "type": "union",
+                                                "options": [
+                                                  "int",
+                                                  "str"
+                                                ]
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "strict_spf_label": {
+                                              "type": {
+                                                "type": "union",
+                                                "options": [
+                                                  "int",
+                                                  "str"
+                                                ]
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "strict_spf_via": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "address": {
+                                              "type": "str",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "interface": {
+                                              "type": "str",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "metric": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "attributes": {
+                                              "type": {
+                                                "type": "list",
+                                                "items": "str"
+                                              },
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "marker": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "lsp": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "next_hop": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "next_hop_interface": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "protection": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "repair_source": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "repair_source_lsp": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "p_nodes": {
+                                              "type": {
+                                                "type": "dict",
+                                                "key": "str",
+                                                "key_description": "IS-IS system ID or hostname.",
+                                                "value": {
+                                                  "name": "LabelNode",
+                                                  "fields": {
+                                                    "address": {
+                                                      "type": "str",
+                                                      "required": true,
+                                                      "description": null
+                                                    },
+                                                    "label": {
+                                                      "type": "int",
+                                                      "required": true,
+                                                      "description": null
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "flex_algorithms": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IS-IS algorithm identifier.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                            "value": {
+                              "type": "ref",
+                              "name": "Route"
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Named process with a local repair path",
+      "input": "show isis rib\n\n\nIPv4 local RIB for IS-IS process ipfrr\n\nIPV4 unicast topology base (TID 0, TOPOID 0x0) =================\nRepair path attributes:\n    DS - Downstream, LC - Linecard-Disjoint, NP - Node-Protecting\n    PP - Primary-Path, SR - SRLG-Disjoint\n\n\n40.0.0.2/32\n  [115/L1/20] via 100.5.0.2(TenGigabitEthernet0/0/8), from 40.0.0.2, tag 0\n              (installed)\n     repair path: 100.6.0.2(TenGigabitEthernet0/0/9) metric:25 (DS)\n       local LFA\n       repair source: R2\n\n100.5.0.0/16\n  [115/L1/20] via 100.5.0.2(TenGigabitEthernet0/0/8), from 40.0.0.2, tag 0\n\n100.6.0.0/16\n  [115/L1/20] via 100.5.0.2(TenGigabitEthernet0/0/8), from 40.0.0.2, tag 0\n",
+      "expected": {
+        "processes": {
+          "ipfrr": {
+            "topologies": {
+              "0": {
+                "name": "base",
+                "topoid": "0x0",
+                "routes": {
+                  "40.0.0.2/32": {
+                    "paths": [
+                      {
+                        "distance": 115,
+                        "type": "L1",
+                        "metric": 20,
+                        "next_hop": "100.5.0.2",
+                        "interface": "TenGigabitEthernet0/0/8",
+                        "from_address": "40.0.0.2",
+                        "tag": 0,
+                        "flags": [
+                          "installed"
+                        ],
+                        "repair_path": {
+                          "address": "100.6.0.2",
+                          "interface": "TenGigabitEthernet0/0/9",
+                          "metric": 25,
+                          "attributes": [
+                            "DS"
+                          ],
+                          "protection": "local LFA",
+                          "repair_source": "R2"
+                        }
+                      }
+                    ]
+                  },
+                  "100.5.0.0/16": {
+                    "paths": [
+                      {
+                        "distance": 115,
+                        "type": "L1",
+                        "metric": 20,
+                        "next_hop": "100.5.0.2",
+                        "interface": "TenGigabitEthernet0/0/8",
+                        "from_address": "40.0.0.2",
+                        "tag": 0
+                      }
+                    ]
+                  },
+                  "100.6.0.0/16": {
+                    "paths": [
+                      {
+                        "distance": 115,
+                        "type": "L1",
+                        "metric": 20,
+                        "next_hop": "100.5.0.2",
+                        "interface": "TenGigabitEthernet0/0/8",
+                        "from_address": "40.0.0.2",
+                        "tag": 0
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Micro-loop avoidance and TI-LFA repair labels",
+      "input": "R1-asr1k-43#show isis rib\n\n\nIPv4 local RIB for IS-IS process 1\n\nIPV4 unicast topology base (TID 0, TOPOID 0x0) =================\n\n4.4.4.4/32  prefix attr X:0 R:0 N:1  source router id: 4.4.4.4  SID index 4 - Bound\n  [115/L1/70] via 6.6.6.6(MPLS-SR-Tunnel6) R3.00-00, from 4.4.4.4, tag 0\n     LSP 3/4/0(52), prefix attr: X:0 R:0 N:1\n     Source router id: 4.4.4.4\n      Prefix-SID index: 4, R:0 N:1 P:0 E:0 V:0 L:0\n     label: 16004\n     type: Micro-Loop Avoidance Explicit-Path\n             - - - - - -\n  [115/L1/70] via 20.20.10.2(Ethernet1/2) R3.00-00, from 4.4.4.4, tag 0\n     LSP 3/4/52(52), prefix attr: X:0 R:0 N:1\n     Source router id: 4.4.4.4\n      Prefix-SID index: 4, R:0 N:1 P:0 E:0 V:0 L:0\n     label: 16004\n     repair path: 5.5.5.5 (MPLS-SR-Tunnel4) metric: 65 (DS,SR)\n       next-hop: 10.10.20.2 (Ethernet1/1)\n       TI-LFA link-protecting\n       SRGB: 16000, range: 8000 prefix-SID index: 3, R:0 N:1 P:0 E:0 V:0 L:0\n       label: 16003\n       P node: R4[4.4.4.4], label: 16004\n       P node: R5[5.5.5.5], label: 16005\n       repair source: R3, LSP 3",
+      "expected": {
+        "processes": {
+          "1": {
+            "topologies": {
+              "0": {
+                "name": "base",
+                "topoid": "0x0",
+                "routes": {
+                  "4.4.4.4/32": {
+                    "paths": [
+                      {
+                        "distance": 115,
+                        "type": "L1",
+                        "metric": 70,
+                        "next_hop": "6.6.6.6",
+                        "interface": "MPLS-SR-Tunnel6",
+                        "from_address": "4.4.4.4",
+                        "tag": 0,
+                        "lsp_id": "R3.00-00",
+                        "lsp": "3/4/0(52)",
+                        "prefix_attr": {
+                          "x_flag": 0,
+                          "r_flag": 0,
+                          "n_flag": 1
+                        },
+                        "source_router_id": "4.4.4.4",
+                        "prefix_sid": {
+                          "index": 4,
+                          "r_flag": 0,
+                          "n_flag": 1,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "label": 16004,
+                        "path_type": "Micro-Loop Avoidance Explicit-Path"
+                      },
+                      {
+                        "distance": 115,
+                        "type": "L1",
+                        "metric": 70,
+                        "next_hop": "20.20.10.2",
+                        "interface": "Ethernet1/2",
+                        "from_address": "4.4.4.4",
+                        "tag": 0,
+                        "lsp_id": "R3.00-00",
+                        "lsp": "3/4/52(52)",
+                        "prefix_attr": {
+                          "x_flag": 0,
+                          "r_flag": 0,
+                          "n_flag": 1
+                        },
+                        "source_router_id": "4.4.4.4",
+                        "prefix_sid": {
+                          "index": 4,
+                          "r_flag": 0,
+                          "n_flag": 1,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "label": 16004,
+                        "repair_path": {
+                          "address": "5.5.5.5",
+                          "interface": "MPLS-SR-Tunnel4",
+                          "metric": 65,
+                          "attributes": [
+                            "DS",
+                            "SR"
+                          ],
+                          "next_hop": "10.10.20.2",
+                          "next_hop_interface": "Ethernet1/1",
+                          "protection": "TI-LFA link-protecting",
+                          "srgb": 16000,
+                          "range": 8000,
+                          "prefix_sid": {
+                            "index": 3,
+                            "r_flag": 0,
+                            "n_flag": 1,
+                            "p_flag": 0,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "label": 16003,
+                          "p_nodes": {
+                            "R4": {
+                              "address": "4.4.4.4",
+                              "label": 16004
+                            },
+                            "R5": {
+                              "address": "5.5.5.5",
+                              "label": 16005
+                            }
+                          },
+                          "repair_source": "R3",
+                          "repair_source_lsp": 3
+                        }
+                      }
+                    ],
+                    "prefix_attr": {
+                      "x_flag": 0,
+                      "r_flag": 0,
+                      "n_flag": 1
+                    },
+                    "source_router_id": "4.4.4.4",
+                    "prefix_sid_status": "Bound",
+                    "prefix_sid_index": 4
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Installed tunnel alternatives and local LFA with LSP",
+      "input": "R1-asr1k-43#show isis rib\n\n\nIPv4 local RIB for IS-IS process 1\n\nIPV4 unicast topology base (TID 0, TOPOID 0x0) =================\n\n6.6.6.6/32  prefix attr X:0 R:0 N:1  source router id: 6.6.6.6  prefix SID index 61 - Bound (SR_POLICY)\n  [115/L2/50] via 6.6.6.6(Tunnel65536), from 6.6.6.6, tag 0, LSP[115/115/220]\n     prefix attr: X:0 R:0 N:1\n     source router id: 6.6.6.6\n       SRGB: 100000, range: 30001 prefix-SID index: 61, R:0 N:1 P:0 E:0 V:0 L:0\n     label: implicit-null\n              (SR_POLICY)(installed)\n             - - - - - -\n  [115/L2/50] via 199.1.1.2(Tunnel4001), from 6.6.6.6, tag 0, LSP[2/115/220]\n       SRGB: 100000, range: 30001 prefix-SID index: 61, R:0 N:1 P:0 E:0 V:0 L:0\n     label: 100061\n              (ALT)(installed)\n  [115/L2/50] via 199.1.2.2(Tunnel4002), from 6.6.6.6, tag 0, LSP[2/115/220]\n       SRGB: 100000, range: 30001 prefix-SID index: 61, R:0 N:1 P:0 E:0 V:0 L:0\n     label: 100061\n              (ALT)(installed)\n  [115/L2/50] via 12.12.12.2(GigabitEthernet0/3/1), from 6.6.6.6, tag 0, LSP[3/115/220]\n       SRGB: 100000, range: 30001 prefix-SID index: 61, R:0 N:1 P:0 E:0 V:0 L:0\n     label: 100061,\n              (ALT)(installed)\n     repair path: 199.1.2.2(Tunnel4002) metric:50 (PP,LC,DS,NP,SR) LSP[115]\n       local LFA\n       label: 100061\n       repair source: asr1k-24",
+      "expected": {
+        "processes": {
+          "1": {
+            "topologies": {
+              "0": {
+                "name": "base",
+                "topoid": "0x0",
+                "routes": {
+                  "6.6.6.6/32": {
+                    "paths": [
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 50,
+                        "next_hop": "6.6.6.6",
+                        "interface": "Tunnel65536",
+                        "from_address": "6.6.6.6",
+                        "tag": 0,
+                        "lsp": "115/115/220",
+                        "prefix_attr": {
+                          "x_flag": 0,
+                          "r_flag": 0,
+                          "n_flag": 1
+                        },
+                        "source_router_id": "6.6.6.6",
+                        "srgb": 100000,
+                        "range": 30001,
+                        "prefix_sid": {
+                          "index": 61,
+                          "r_flag": 0,
+                          "n_flag": 1,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "label": "implicit-null",
+                        "flags": [
+                          "SR_POLICY",
+                          "installed"
+                        ]
+                      },
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 50,
+                        "next_hop": "199.1.1.2",
+                        "interface": "Tunnel4001",
+                        "from_address": "6.6.6.6",
+                        "tag": 0,
+                        "lsp": "2/115/220",
+                        "srgb": 100000,
+                        "range": 30001,
+                        "prefix_sid": {
+                          "index": 61,
+                          "r_flag": 0,
+                          "n_flag": 1,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "label": 100061,
+                        "flags": [
+                          "ALT",
+                          "installed"
+                        ]
+                      },
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 50,
+                        "next_hop": "199.1.2.2",
+                        "interface": "Tunnel4002",
+                        "from_address": "6.6.6.6",
+                        "tag": 0,
+                        "lsp": "2/115/220",
+                        "srgb": 100000,
+                        "range": 30001,
+                        "prefix_sid": {
+                          "index": 61,
+                          "r_flag": 0,
+                          "n_flag": 1,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "label": 100061,
+                        "flags": [
+                          "ALT",
+                          "installed"
+                        ]
+                      },
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 50,
+                        "next_hop": "12.12.12.2",
+                        "interface": "GigabitEthernet0/3/1",
+                        "from_address": "6.6.6.6",
+                        "tag": 0,
+                        "lsp": "3/115/220",
+                        "srgb": 100000,
+                        "range": 30001,
+                        "prefix_sid": {
+                          "index": 61,
+                          "r_flag": 0,
+                          "n_flag": 1,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "label": 100061,
+                        "flags": [
+                          "ALT",
+                          "installed"
+                        ],
+                        "repair_path": {
+                          "address": "199.1.2.2",
+                          "interface": "Tunnel4002",
+                          "metric": 50,
+                          "attributes": [
+                            "PP",
+                            "LC",
+                            "DS",
+                            "NP",
+                            "SR"
+                          ],
+                          "lsp": 115,
+                          "protection": "local LFA",
+                          "label": 100061,
+                          "repair_source": "asr1k-24"
+                        }
+                      }
+                    ],
+                    "prefix_attr": {
+                      "x_flag": 0,
+                      "r_flag": 0,
+                      "n_flag": 1
+                    },
+                    "source_router_id": "6.6.6.6",
+                    "prefix_sid_status": "Bound",
+                    "prefix_sid_index": 61,
+                    "flags": [
+                      "SR_POLICY"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SRAPP SID and paths with no prefix SID",
+      "input": "IPv4 local RIB for IS-IS process 1\n\nIPV4 unicast topology base (TID 0, TOPOID 0x0) =================\n\n6.6.6.6/32 \n  [115/L2/40] via 12.1.1.2(Ethernet0/1), from 6.6.6.6, tag 0 \n       SRGB: 16000, range: 8000 prefix-SID index: None\n              (installed)\n  [115/L2/40] via 13.1.1.2(Ethernet0/2), from 6.6.6.6, tag 0 \n       SRGB: 16000, range: 8000 prefix-SID index: None\n              (installed) \n  [115/L2/20] via 10.1.6.4(Ethernet0/3) r604.00-00, from 4.4.4.4, tag 0 \n     prefix attr: X:0 R:0 N:1\n      Prefix-SID index: 1004, R:0 N:0 P:0 E:0 V:0 L:0, from SRAPP\n     label: implicit-null ",
+      "expected": {
+        "processes": {
+          "1": {
+            "topologies": {
+              "0": {
+                "name": "base",
+                "topoid": "0x0",
+                "routes": {
+                  "6.6.6.6/32": {
+                    "paths": [
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 40,
+                        "next_hop": "12.1.1.2",
+                        "interface": "Ethernet0/1",
+                        "from_address": "6.6.6.6",
+                        "tag": 0,
+                        "srgb": 16000,
+                        "range": 8000,
+                        "flags": [
+                          "installed"
+                        ]
+                      },
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 40,
+                        "next_hop": "13.1.1.2",
+                        "interface": "Ethernet0/2",
+                        "from_address": "6.6.6.6",
+                        "tag": 0,
+                        "srgb": 16000,
+                        "range": 8000,
+                        "flags": [
+                          "installed"
+                        ]
+                      },
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 20,
+                        "next_hop": "10.1.6.4",
+                        "interface": "Ethernet0/3",
+                        "from_address": "4.4.4.4",
+                        "tag": 0,
+                        "lsp_id": "r604.00-00",
+                        "prefix_attr": {
+                          "x_flag": 0,
+                          "r_flag": 0,
+                          "n_flag": 1
+                        },
+                        "prefix_sid": {
+                          "index": 1004,
+                          "r_flag": 0,
+                          "n_flag": 0,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "prefix_sid_from": "SRAPP",
+                        "label": "implicit-null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SID rejected by SRMS",
+      "input": "IPv4 local RIB for IS-IS process 1\n\nIPV4 unicast topology base (TID 0, TOPOID 0x0) =================\n4.4.4.4/32  prefix attr X:0 R:0 N:1  source router id: 4.4.4.4 SID index Invalid by SRMS\n  [115/L2/35] via 23.23.23.1(GigabitEthernet0/0/8) asr1k-23.00-00, from 4.4.4.4, tag 0\n     LSP 4/7/2651(2651), prefix attr: X:0 R:0 N:1\n     Source router id: 4.4.4.4\n      Prefix-SID index: 604, R:0 N:1 P:0 E:0 V:0 L:0\n     label: 100604 ",
+      "expected": {
+        "processes": {
+          "1": {
+            "topologies": {
+              "0": {
+                "name": "base",
+                "topoid": "0x0",
+                "routes": {
+                  "4.4.4.4/32": {
+                    "paths": [
+                      {
+                        "distance": 115,
+                        "type": "L2",
+                        "metric": 35,
+                        "next_hop": "23.23.23.1",
+                        "interface": "GigabitEthernet0/0/8",
+                        "from_address": "4.4.4.4",
+                        "tag": 0,
+                        "lsp_id": "asr1k-23.00-00",
+                        "lsp": "4/7/2651(2651)",
+                        "prefix_attr": {
+                          "x_flag": 0,
+                          "r_flag": 0,
+                          "n_flag": 1
+                        },
+                        "source_router_id": "4.4.4.4",
+                        "prefix_sid": {
+                          "index": 604,
+                          "r_flag": 0,
+                          "n_flag": 1,
+                          "p_flag": 0,
+                          "e_flag": 0,
+                          "v_flag": 0,
+                          "l_flag": 0
+                        },
+                        "label": 100604
+                      }
+                    ],
+                    "prefix_attr": {
+                      "x_flag": 0,
+                      "r_flag": 0,
+                      "n_flag": 1
+                    },
+                    "source_router_id": "4.4.4.4",
+                    "prefix_sid_status": "Invalid by SRMS"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

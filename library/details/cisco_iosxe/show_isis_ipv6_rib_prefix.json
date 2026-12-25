@@ -1,0 +1,293 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis ipv6 rib <prefix>",
+  "schema": {
+    "name": "ShowIsisIpv6RibResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "Ipv6Process",
+            "fields": {
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "Ipv6Route",
+                    "fields": {
+                      "marker": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "prefix_attr": {
+                        "type": {
+                          "name": "PrefixAttributes",
+                          "fields": {
+                            "x_flag": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "r_flag": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "n_flag": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "source_router_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "algorithm": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "paths": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "Ipv6Path",
+                            "fields": {
+                              "srv6_fwd_id": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "p_nodes": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IS-IS system ID or hostname.",
+                                  "value": {
+                                    "name": "SegmentNode",
+                                    "fields": {
+                                      "sid": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "behavior": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "flavors": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "reserved_behavior": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "q_nodes": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IS-IS system ID or hostname.",
+                                  "value": {
+                                    "type": "ref",
+                                    "name": "SegmentNode"
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "metric": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "via": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "tag": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "lsp": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "prefix_attr": {
+                                "type": {
+                                  "type": "ref",
+                                  "name": "PrefixAttributes"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "source_router_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "repair_path": {
+                                "type": {
+                                  "name": "RepairPath",
+                                  "fields": {
+                                    "srv6_fwd_id": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "p_nodes": {
+                                      "type": {
+                                        "type": "dict",
+                                        "key": "str",
+                                        "key_description": "IS-IS system ID or hostname.",
+                                        "value": {
+                                          "type": "ref",
+                                          "name": "SegmentNode"
+                                        }
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "q_nodes": {
+                                      "type": {
+                                        "type": "dict",
+                                        "key": "str",
+                                        "key_description": "IS-IS system ID or hostname.",
+                                        "value": {
+                                          "type": "ref",
+                                          "name": "SegmentNode"
+                                        }
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "next_hop": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "interface": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "metric": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "attributes": {
+                                      "type": {
+                                        "type": "list",
+                                        "items": "str"
+                                      },
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "protection": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "repair_source": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "metric_to_prefix": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "flex_algorithms": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS algorithm identifier.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Ipv6Route"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

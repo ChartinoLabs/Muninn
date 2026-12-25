@@ -1,0 +1,180 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis lsp-log",
+  "schema": {
+    "name": "ShowIsisLspLogResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS level as printed in the heading.",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "LspEvent",
+                "fields": {
+                  "when": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "count": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "triggers": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "levels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS level as printed in the heading.",
+          "value": {
+            "type": "list",
+            "items": {
+              "type": "ref",
+              "name": "LspEvent"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tagged LSP events with optional interfaces",
+      "input": "R2#show isis lsp-log\nTag VRF1:\n\n   Level 1 LSP log\n  When       Count             Interface         Triggers\n01:13:52        5                            CONFIG OTVINFOCHG\n00:25:46        1                            ATTACHFLAG\n00:25:44        2                            ATTACHFLAG IPV6IA\n\n   Level 2 LSP log\n  When       Count             Interface         Triggers\n01:13:52        5                            CONFIG OTVINFOCHG\n00:25:46        2         GigabitEthernet4   NEWADJ DIS\n00:25:45        1         GigabitEthernet4   ADJMTIDCHG\n\n           ",
+      "expected": {
+        "tags": {
+          "VRF1": {
+            "1": [
+              {
+                "when": "01:13:52",
+                "count": 5,
+                "triggers": [
+                  "CONFIG",
+                  "OTVINFOCHG"
+                ]
+              },
+              {
+                "when": "00:25:46",
+                "count": 1,
+                "triggers": [
+                  "ATTACHFLAG"
+                ]
+              },
+              {
+                "when": "00:25:44",
+                "count": 2,
+                "triggers": [
+                  "ATTACHFLAG",
+                  "IPV6IA"
+                ]
+              }
+            ],
+            "2": [
+              {
+                "when": "01:13:52",
+                "count": 5,
+                "triggers": [
+                  "CONFIG",
+                  "OTVINFOCHG"
+                ]
+              },
+              {
+                "when": "00:25:46",
+                "count": 2,
+                "triggers": [
+                  "NEWADJ",
+                  "DIS"
+                ],
+                "interface": "GigabitEthernet4"
+              },
+              {
+                "when": "00:25:45",
+                "count": 1,
+                "triggers": [
+                  "ADJMTIDCHG"
+                ],
+                "interface": "GigabitEthernet4"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Untagged events with truncated interface names",
+      "input": "-9500-1#show isis lsp-log\n\n   Level 1 LSP log\n  When       Count             Interface         Triggers\n00:04:09        3                            CONFIG OTVINFOCHG\n00:02:33        2 FortyGigabitEthernet2/0/   NEWADJ DIS\n\n   Level 2 LSP log\n  When       Count             Interface         Triggers\n00:04:09        3                            CONFIG OTVINFOCHG\n00:02:32        2 FortyGigabitEthernet2/0/   NEWADJ DIS",
+      "expected": {
+        "levels": {
+          "1": [
+            {
+              "when": "00:04:09",
+              "count": 3,
+              "triggers": [
+                "CONFIG",
+                "OTVINFOCHG"
+              ]
+            },
+            {
+              "when": "00:02:33",
+              "count": 2,
+              "triggers": [
+                "NEWADJ",
+                "DIS"
+              ],
+              "interface": "FortyGigabitEthernet2/0/"
+            }
+          ],
+          "2": [
+            {
+              "when": "00:04:09",
+              "count": 3,
+              "triggers": [
+                "CONFIG",
+                "OTVINFOCHG"
+              ]
+            },
+            {
+              "when": "00:02:32",
+              "count": 2,
+              "triggers": [
+                "NEWADJ",
+                "DIS"
+              ],
+              "interface": "FortyGigabitEthernet2/0/"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

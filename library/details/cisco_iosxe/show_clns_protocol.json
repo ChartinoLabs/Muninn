@@ -1,0 +1,199 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show clns protocol",
+  "schema": {
+    "name": "ShowClnsProtocolResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "ClnsRouter",
+            "fields": {
+              "process_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "is_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "manual_area_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "routing_area_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "redistribute": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "distance_l2_clns": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rrr_level": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "generate_narrow_metrics": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "accept_narrow_metrics": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "generate_wide_metrics": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "accept_wide_metrics": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Null and default tags with empty and populated areas",
+      "input": "\n#show clns protocol\n\nIS-IS Router: <Null Tag> (0x10000)\n  System Id: 0000.00ff.0002.00  IS-Type: level-1\n  Manual area address(es):\n        47.0002\n  Routing for area address(es):\n        47.0002\n  Interfaces supported by IS-IS:\n        GigabitEthernet5 - IP - IPv6\n        GigabitEthernet3 - IP - IPv6\n        GigabitEthernet4 - IP - IPv6\n        Loopback0 - IP - IPv6\n  Redistribute:\n    static (on by default)\n  Distance for L2 CLNS routes: 110\n  RRR level: level-1\n  Generate narrow metrics: none\n  Accept narrow metrics:   none\n  Generate wide metrics:   level-1-2\n  Accept wide metrics:     level-1-2\n\nIS-IS Router: default (0x10001)\n  System Id: 0000.0000.0000.00  IS-Type: level-1-2\n  Manual area address(es):\n  Routing for area address(es):\n  No interfaces in domain/area.\n  Redistribute:\n    static (on by default)\n  Distance for L2 CLNS routes: 110\n  RRR level: none\n  Generate narrow metrics: level-1-2\n  Accept narrow metrics:   level-1-2\n  Generate wide metrics:   none\n  Accept wide metrics:     none\n    ",
+      "expected": {
+        "tags": {
+          "<Null Tag>": {
+            "process_id": "0x10000",
+            "system_id": "0000.00ff.0002.00",
+            "is_type": "level-1",
+            "manual_area_addresses": [
+              "47.0002"
+            ],
+            "routing_area_addresses": [
+              "47.0002"
+            ],
+            "interfaces": {
+              "GigabitEthernet5": [
+                "IP",
+                "IPv6"
+              ],
+              "GigabitEthernet3": [
+                "IP",
+                "IPv6"
+              ],
+              "GigabitEthernet4": [
+                "IP",
+                "IPv6"
+              ],
+              "Loopback0": [
+                "IP",
+                "IPv6"
+              ]
+            },
+            "redistribute": [
+              "static (on by default)"
+            ],
+            "distance_l2_clns": 110,
+            "rrr_level": "level-1",
+            "generate_wide_metrics": "level-1-2",
+            "accept_wide_metrics": "level-1-2"
+          },
+          "default": {
+            "process_id": "0x10001",
+            "system_id": "0000.0000.0000.00",
+            "is_type": "level-1-2",
+            "manual_area_addresses": [],
+            "routing_area_addresses": [],
+            "interfaces": {},
+            "redistribute": [
+              "static (on by default)"
+            ],
+            "distance_l2_clns": 110,
+            "generate_narrow_metrics": "level-1-2",
+            "accept_narrow_metrics": "level-1-2"
+          }
+        }
+      }
+    },
+    {
+      "name": "Named IS-IS process without a hexadecimal ID",
+      "input": "\n#show clns protocol\n\nIS-IS Router: test\nSystem Id: 1111.11ff.2222.00  IS-Type: level-1\nManual area address(es):\n        49.0001\nRouting for area address(es):\n        49.0001\nInterfaces supported by IS-IS:\n        GigabitEthernet0/1 - IP - IPv6\n        Loopback0 - IP - IPv6\nRedistribute:\n    static (on by default)\nDistance for L2 CLNS routes: 110\nRRR level: none\nGenerate narrow metrics: none\nAccept narrow metrics:   none\nGenerate wide metrics:   level-1-2\nAccept wide metrics:     level-1-2\n    ",
+      "expected": {
+        "tags": {
+          "test": {
+            "system_id": "1111.11ff.2222.00",
+            "is_type": "level-1",
+            "manual_area_addresses": [
+              "49.0001"
+            ],
+            "routing_area_addresses": [
+              "49.0001"
+            ],
+            "interfaces": {
+              "GigabitEthernet0/1": [
+                "IP",
+                "IPv6"
+              ],
+              "Loopback0": [
+                "IP",
+                "IPv6"
+              ]
+            },
+            "redistribute": [
+              "static (on by default)"
+            ],
+            "distance_l2_clns": 110,
+            "generate_wide_metrics": "level-1-2",
+            "accept_wide_metrics": "level-1-2"
+          }
+        }
+      }
+    }
+  ]
+}

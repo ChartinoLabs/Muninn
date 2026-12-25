@@ -1,0 +1,488 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis teapp policy",
+  "schema": {
+    "name": "ShowIsisTeappPolicyResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "SR policy endpoint IP address.",
+            "value": {
+              "name": "Endpoint",
+              "fields": {
+                "level": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "system_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "Policy",
+                      "fields": {
+                        "last_updated": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "attributes": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "flags": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "spf_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric_mode": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "no_interface": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Policy"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple policy endpoints with continuation interfaces",
+      "input": "R1#sh isis teapp policy\nISIS SR Policy Endpoints:\nTag null:\nISIS SR Policy Endpoints:\nTag 1:\n\n    Codes: SS - Strict SPF, SP - Default SPF\n           r - relative, a - absolute, c - constant, n - none\n\nEndpoint IP     Level/System-ID    Interface                           Metric     Attributes Last Updated      \n15.0.0.15       L1/R5.00           Tunnel69562                         0                SS:n 1w2d              \n16.0.0.16       L1/R6.00           Tunnel69563                         0                SS:n 1w2d              \n5.5.5.5         L1/R5.00           Tunnel70546                         0                SS:n 1w2d              \n                                   Tunnel70550                         0                SS:n 1w2d              \n                                   Tunnel70548                         0                SS:n 1w2d              \n                                   Tunnel70549                         0                SS:n 1w2d              \n                                   Tunnel70552                         0                SS:n 1w2d              \n                                   Tunnel69821                         0                SS:n 1w2d              \n                                   Tunnel69774                         0                SS:n 1w2d              \n                                   Tunnel69637                         0                SS:n 1w2d              \n                                   Tunnel69789                         0                SS:n 1w2d              \n                                   Tunnel69939                         0                SS:n 1w2d              \n                                   Tunnel70091                         0                SS:n 1w2d     ",
+      "expected": {
+        "tags": {
+          "null": {},
+          "1": {
+            "15.0.0.15": {
+              "level": "L1",
+              "system_id": "R5.00",
+              "interfaces": {
+                "Tunnel69562": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                }
+              }
+            },
+            "16.0.0.16": {
+              "level": "L1",
+              "system_id": "R6.00",
+              "interfaces": {
+                "Tunnel69563": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                }
+              }
+            },
+            "5.5.5.5": {
+              "level": "L1",
+              "system_id": "R5.00",
+              "interfaces": {
+                "Tunnel70546": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel70550": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel70548": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel70549": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel70552": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel69821": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel69774": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel69637": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel69789": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel69939": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                },
+                "Tunnel70091": {
+                  "attributes": "SS:n",
+                  "last_updated": "1w2d",
+                  "metric": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple tags with optional system IDs and different policy attributes",
+      "input": "asr1k-24#sh isis teapp policy \nISIS SR Policy Endpoints:\nTag 200:\n\n    Codes: SS - Strict SPF, SP - Default SPF\n           r - relative, a - absolute, c - constant, n - none\n\nEndpoint IP     Level/System-ID    Interface                           Metric     Attributes Last Updated      \n1.1.1.1         -                  Tunnel96616                         0                SP:n 01:09:33          \n                                   GigabitEthernet0/0/7                0                SP:n 01:09:31          \n                                   Tunnel96795                         0                SP:n 01:09:29          \n                                   Tunnel96890                         0                SP:n 01:09:28          \n                                   Tunnel96986                         0                SP:n 01:09:27          \n                                   Tunnel97090                         0                SP:n 01:09:26          \n                                   Tunnel97187                         0                SP:n 01:09:26          \n                                   Tunnel97234                         0                SP:n 01:09:26          \n                                   Tunnel97235                         0                SP:n 01:09:26          \n                                   Tunnel97236                         0                SP:n 01:09:26          \n                                   Tunnel97237                         0                SP:n 01:09:26          \n                                   Tunnel97238                         0                SP:n 01:09:26          \n                                   Tunnel97239                         0                SP:n 01:09:26          \n                                   Tunnel97240                         0                SP:n 01:09:25          \n                                   Tunnel97241                         0                SP:n 01:09:25          \n                                   Tunnel97242                         0                SP:n 01:09:25          \n                                   Tunnel97243                         0                SP:n 01:09:25          \n                                   Tunnel97244                         0                SP:n 01:09:25          \n                                   Tunnel97245                         0                SP:n 01:09:25          \n                                   Tunnel97246                         0                SP:n 01:09:25          \n                                   Tunnel97247                         0                SP:n 01:09:25          \n                                   Tunnel97248                         0                SP:n 01:09:25          \n                                   Tunnel97249                         0                SP:n 01:09:25          \n                                   Tunnel97250                         0                SP:n 01:09:25          \n                                   Tunnel97251                         0                SP:n 01:09:25          \n                                   Tunnel97252                         0                SP:n 01:09:25          \n                                   Tunnel97253                         0                SP:n 01:09:25          \n                                   Tunnel97254                         0                SP:n 01:09:25          \nISIS SR Policy Endpoints:\nTag 1:\n\n    Codes: SS - Strict SPF, SP - Default SPF\n           r - relative, a - absolute, c - constant, n - none\n\nEndpoint IP     Level/System-ID    Interface                           Metric     Attributes Last Updated      \n1.1.1.1         L2/asr1k-34.00     Tunnel96616                         0                SS:r 01:09:33          \n                                   Tunnel96703                         0                SP:a 01:09:31          \n                                   Tunnel96795                         0                SS:c 01:09:29          \n                                   Tunnel96890                         0                SP:n 01:09:28          \n                                   Tunnel96986                         0                SP:n 01:09:27          \n                                   Tunnel97090                         0                SP:n 01:09:26          \n                                   Tunnel97187                         0                SP:n 01:09:26          \n                                   Tunnel97234                         0                SP:n 01:09:26          \n                                   Tunnel97235                         0                SP:n 01:09:26          \n                                   Tunnel97236                         0                SP:n 01:09:26          \n                                   Tunnel97237                         0                SP:n 01:09:26          \n                                   Tunnel97238                         0                SP:n 01:09:26          \n                                   Tunnel97239                         0                SP:n 01:09:26          \n                                   Tunnel97240                         0                SP:n 01:09:25          \n                                   Tunnel97241                         0                SP:n 01:09:25          \n                                   Tunnel97242                         0                SP:n 01:09:25          \n                                   Tunnel97243                         0                SP:n 01:09:25          \n                                   Tunnel97244                         0                SP:n 01:09:25          \n                                   Tunnel97245                         0                SP:n 01:09:25          \n                                   Tunnel97246                         0                SP:n 01:09:25          \n                                   Tunnel97247                         0                SP:n 01:09:25          \n                                   Tunnel97248                         0                SP:n 01:09:25          \n                                   Tunnel97249                         0                SP:n 01:09:25          \n                                   Tunnel97250                         0                SP:n 01:09:25          \n                                   Tunnel97251                         0                SP:n 01:09:25          \n                                   Tunnel97252                         0                SP:n 01:09:25          \n                                   Tunnel97253                         0                SP:n 01:09:25          \n                                   Tunnel97254                         0                SP:n 01:09:25 ",
+      "expected": {
+        "tags": {
+          "200": {
+            "1.1.1.1": {
+              "interfaces": {
+                "Tunnel96616": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:33",
+                  "metric": 0
+                },
+                "GigabitEthernet0/0/7": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:31",
+                  "metric": 0
+                },
+                "Tunnel96795": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:29",
+                  "metric": 0
+                },
+                "Tunnel96890": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:28",
+                  "metric": 0
+                },
+                "Tunnel96986": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:27",
+                  "metric": 0
+                },
+                "Tunnel97090": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97187": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97234": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97235": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97236": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97237": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97238": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97239": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97240": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97241": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97242": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97243": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97244": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97245": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97246": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97247": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97248": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97249": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97250": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97251": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97252": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97253": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97254": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                }
+              }
+            }
+          },
+          "1": {
+            "1.1.1.1": {
+              "level": "L2",
+              "system_id": "asr1k-34.00",
+              "interfaces": {
+                "Tunnel96616": {
+                  "attributes": "SS:r",
+                  "last_updated": "01:09:33",
+                  "metric": 0
+                },
+                "Tunnel96703": {
+                  "attributes": "SP:a",
+                  "last_updated": "01:09:31",
+                  "metric": 0
+                },
+                "Tunnel96795": {
+                  "attributes": "SS:c",
+                  "last_updated": "01:09:29",
+                  "metric": 0
+                },
+                "Tunnel96890": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:28",
+                  "metric": 0
+                },
+                "Tunnel96986": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:27",
+                  "metric": 0
+                },
+                "Tunnel97090": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97187": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97234": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97235": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97236": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97237": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97238": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97239": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:26",
+                  "metric": 0
+                },
+                "Tunnel97240": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97241": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97242": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97243": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97244": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97245": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97246": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97247": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97248": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97249": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97250": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97251": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97252": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97253": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                },
+                "Tunnel97254": {
+                  "attributes": "SP:n",
+                  "last_updated": "01:09:25",
+                  "metric": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

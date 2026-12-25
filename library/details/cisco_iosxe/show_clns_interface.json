@@ -1,0 +1,407 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show clns interface",
+  "schema": {
+    "name": "ShowClnsInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "ClnsInterface",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "line_protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "protocol_processing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "checksums": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "encapsulation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "erpdus": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "min_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fast_switching": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sse_switching": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dec_compatibility_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_esh_ish_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tags": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS instance name or number.",
+                  "value": {
+                    "name": "Circuit",
+                    "fields": {
+                      "routing_protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "circuit_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_number": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_circuit_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbor_extended_local_circuit_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "levels": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IS-IS level as printed in the heading.",
+                          "value": {
+                            "name": "CircuitLevel",
+                            "fields": {
+                              "metric": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "priority": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "circuit_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "dr_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "ipv6_metric": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "active_adjacencies": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_lan_hello_ms": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_lan_hello_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hello_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "if_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled processing, LAN interfaces, and loopbacks across two tags",
+      "input": "\nshow clns interface\nGigabitEthernet1 is up, line protocol is up\n  CLNS protocol processing disabled\nGigabitEthernet2 is up, line protocol is up\n  Checksums enabled, MTU 1497, Encapsulation SAP\n  ERPDUs enabled, min. interval 10 msec.\n  CLNS fast switching enabled\n  CLNS SSE switching disabled\n  DEC compatibility mode OFF for this interface\n  Next ESH/ISH in 55 seconds\n  Routing Protocol: IS-IS (test)\n    Circuit Type: level-1-2\n    Interface number 0x1, local circuit ID 0x1\n    Neighbor Extended Local Circuit ID: 0x0\n    Level-1 Metric: 10, Priority: 64, Circuit ID: R2.01\n    DR ID: R2.01\n    Level-1 IPv6 Metric: 10\n    Number of active level-1 adjacencies: 1\n    Level-2 Metric: 10, Priority: 64, Circuit ID: R2.01\n    DR ID: 0000.0000.0000.00\n    Level-2 IPv6 Metric: 10\n    Number of active level-2 adjacencies: 0\n    Next IS-IS LAN Level-1 Hello in 432 milliseconds\n    Next IS-IS LAN Level-2 Hello in 4 seconds\nGigabitEthernet3 is up, line protocol is up\n  Checksums enabled, MTU 1497, Encapsulation SAP\n  ERPDUs enabled, min. interval 10 msec.\n  CLNS fast switching enabled\n  CLNS SSE switching disabled\n  DEC compatibility mode OFF for this interface\n  Next ESH/ISH in 15 seconds\n  Routing Protocol: IS-IS (test)\n    Circuit Type: level-1-2\n    Interface number 0x2, local circuit ID 0x2\n    Neighbor Extended Local Circuit ID: 0x0\n    Level-1 Metric: 10, Priority: 64, Circuit ID: R2.02\n    DR ID: 0000.0000.0000.00\n    Level-1 IPv6 Metric: 10\n    Number of active level-1 adjacencies: 0\n    Level-2 Metric: 10, Priority: 64, Circuit ID: R2.02\n    DR ID: 0000.0000.0000.00\n    Level-2 IPv6 Metric: 10\n    Number of active level-2 adjacencies: 0\n    Next IS-IS LAN Level-1 Hello in 5 seconds\n    Next IS-IS LAN Level-2 Hello in 6 seconds\nGigabitEthernet4 is up, line protocol is up\n  Checksums enabled, MTU 1497, Encapsulation SAP\n  ERPDUs enabled, min. interval 10 msec.\n  CLNS fast switching enabled\n  CLNS SSE switching disabled\n  DEC compatibility mode OFF for this interface\n  Next ESH/ISH in 32 seconds\n  Routing Protocol: IS-IS (VRF1)\n    Circuit Type: level-1-2\n    Interface number 0x1, local circuit ID 0x1\n    Neighbor Extended Local Circuit ID: 0x0\n    Level-1 Metric: 10, Priority: 64, Circuit ID: R2.01\n    DR ID: 0000.0000.0000.00\n    Level-1 IPv6 Metric: 10\n    Number of active level-1 adjacencies: 0\n    Level-2 Metric: 10, Priority: 64, Circuit ID: R2.01\n    DR ID: 0000.0000.0000.00\n    Level-2 IPv6 Metric: 10\n    Number of active level-2 adjacencies: 0\n    Next IS-IS LAN Level-1 Hello in 2 seconds\n    Next IS-IS LAN Level-2 Hello in 7 seconds\nLoopback0 is up, line protocol is up\n  Checksums enabled, MTU 1514, Encapsulation LOOPBACK\n  ERPDUs enabled, min. interval 10 msec.\n  CLNS fast switching disabled\n  CLNS SSE switching disabled\n  DEC compatibility mode OFF for this interface\n  Next ESH/ISH in 36 seconds\n  Routing Protocol: IS-IS (test)\n    Circuit Type: level-1-2\n    Interface number 0x0, local circuit ID 0x7\n    Neighbor Extended Local Circuit ID: 0x0\n    Level-1 Metric: 10, Priority: 64, Circuit ID: R2.07\n    Level-1 IPv6 Metric: 10\n    Number of active level-1 adjacencies: 0\n    Level-2 Metric: 10, Priority: 64, Circuit ID: R2.07\n    Level-2 IPv6 Metric: 10\n    Number of active level-2 adjacencies: 0\n    Next IS-IS Hello in 0 seconds\n    if state DOWN\nLoopback1 is up, line protocol is up\n  Checksums enabled, MTU 1514, Encapsulation LOOPBACK\n  ERPDUs enabled, min. interval 10 msec.\n  CLNS fast switching disabled\n  CLNS SSE switching disabled\n  DEC compatibility mode OFF for this interface\n  Next ESH/ISH in 49 seconds\n  Routing Protocol: IS-IS (VRF1)\n    Circuit Type: level-1-2\n    Interface number 0x0, local circuit ID 0x8\n    Neighbor Extended Local Circuit ID: 0x0\n    Level-1 Metric: 10, Priority: 64, Circuit ID: R2.08\n    Level-1 IPv6 Metric: 10\n    Number of active level-1 adjacencies: 0\n    Level-2 Metric: 10, Priority: 64, Circuit ID: R2.08\n    Level-2 IPv6 Metric: 10\n    Number of active level-2 adjacencies: 0\n    Next IS-IS Hello in 0 seconds\n    if state DOWN\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "status": "up",
+            "line_protocol": "up",
+            "protocol_processing": "disabled"
+          },
+          "GigabitEthernet2": {
+            "status": "up",
+            "line_protocol": "up",
+            "checksums": "enabled",
+            "mtu": 1497,
+            "encapsulation": "SAP",
+            "erpdus": "enabled",
+            "min_interval_ms": 10,
+            "fast_switching": "enabled",
+            "sse_switching": "disabled",
+            "dec_compatibility_mode": "OFF",
+            "next_esh_ish_seconds": 55,
+            "tags": {
+              "test": {
+                "routing_protocol": "IS-IS",
+                "circuit_type": "level-1-2",
+                "interface_number": "0x1",
+                "local_circuit_id": "0x1",
+                "neighbor_extended_local_circuit_id": "0x0",
+                "levels": {
+                  "Level-1": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.01",
+                    "dr_id": "R2.01",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 1,
+                    "next_lan_hello_ms": 432
+                  },
+                  "Level-2": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.01",
+                    "dr_id": "0000.0000.0000.00",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0,
+                    "next_lan_hello_seconds": 4
+                  }
+                }
+              }
+            }
+          },
+          "GigabitEthernet3": {
+            "status": "up",
+            "line_protocol": "up",
+            "checksums": "enabled",
+            "mtu": 1497,
+            "encapsulation": "SAP",
+            "erpdus": "enabled",
+            "min_interval_ms": 10,
+            "fast_switching": "enabled",
+            "sse_switching": "disabled",
+            "dec_compatibility_mode": "OFF",
+            "next_esh_ish_seconds": 15,
+            "tags": {
+              "test": {
+                "routing_protocol": "IS-IS",
+                "circuit_type": "level-1-2",
+                "interface_number": "0x2",
+                "local_circuit_id": "0x2",
+                "neighbor_extended_local_circuit_id": "0x0",
+                "levels": {
+                  "Level-1": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.02",
+                    "dr_id": "0000.0000.0000.00",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0,
+                    "next_lan_hello_seconds": 5
+                  },
+                  "Level-2": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.02",
+                    "dr_id": "0000.0000.0000.00",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0,
+                    "next_lan_hello_seconds": 6
+                  }
+                }
+              }
+            }
+          },
+          "GigabitEthernet4": {
+            "status": "up",
+            "line_protocol": "up",
+            "checksums": "enabled",
+            "mtu": 1497,
+            "encapsulation": "SAP",
+            "erpdus": "enabled",
+            "min_interval_ms": 10,
+            "fast_switching": "enabled",
+            "sse_switching": "disabled",
+            "dec_compatibility_mode": "OFF",
+            "next_esh_ish_seconds": 32,
+            "tags": {
+              "VRF1": {
+                "routing_protocol": "IS-IS",
+                "circuit_type": "level-1-2",
+                "interface_number": "0x1",
+                "local_circuit_id": "0x1",
+                "neighbor_extended_local_circuit_id": "0x0",
+                "levels": {
+                  "Level-1": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.01",
+                    "dr_id": "0000.0000.0000.00",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0,
+                    "next_lan_hello_seconds": 2
+                  },
+                  "Level-2": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.01",
+                    "dr_id": "0000.0000.0000.00",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0,
+                    "next_lan_hello_seconds": 7
+                  }
+                }
+              }
+            }
+          },
+          "Loopback0": {
+            "status": "up",
+            "line_protocol": "up",
+            "checksums": "enabled",
+            "mtu": 1514,
+            "encapsulation": "LOOPBACK",
+            "erpdus": "enabled",
+            "min_interval_ms": 10,
+            "fast_switching": "disabled",
+            "sse_switching": "disabled",
+            "dec_compatibility_mode": "OFF",
+            "next_esh_ish_seconds": 36,
+            "tags": {
+              "test": {
+                "routing_protocol": "IS-IS",
+                "circuit_type": "level-1-2",
+                "interface_number": "0x0",
+                "local_circuit_id": "0x7",
+                "neighbor_extended_local_circuit_id": "0x0",
+                "levels": {
+                  "Level-1": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.07",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0
+                  },
+                  "Level-2": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.07",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0
+                  }
+                },
+                "next_hello_seconds": 0,
+                "if_state": "DOWN"
+              }
+            }
+          },
+          "Loopback1": {
+            "status": "up",
+            "line_protocol": "up",
+            "checksums": "enabled",
+            "mtu": 1514,
+            "encapsulation": "LOOPBACK",
+            "erpdus": "enabled",
+            "min_interval_ms": 10,
+            "fast_switching": "disabled",
+            "sse_switching": "disabled",
+            "dec_compatibility_mode": "OFF",
+            "next_esh_ish_seconds": 49,
+            "tags": {
+              "VRF1": {
+                "routing_protocol": "IS-IS",
+                "circuit_type": "level-1-2",
+                "interface_number": "0x0",
+                "local_circuit_id": "0x8",
+                "neighbor_extended_local_circuit_id": "0x0",
+                "levels": {
+                  "Level-1": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.08",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0
+                  },
+                  "Level-2": {
+                    "metric": 10,
+                    "priority": 64,
+                    "circuit_id": "R2.08",
+                    "ipv6_metric": 10,
+                    "active_adjacencies": 0
+                  }
+                },
+                "next_hello_seconds": 0,
+                "if_state": "DOWN"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

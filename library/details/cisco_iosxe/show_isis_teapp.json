@@ -1,0 +1,294 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis teapp",
+  "schema": {
+    "name": "ShowIsisTeappResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "TeInstance",
+            "fields": {
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Hexadecimal topology ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "TE application type.",
+                    "value": {
+                      "name": "TeApplication",
+                      "fields": {
+                        "enabled": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "router_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "interfaces": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Interface name.",
+                            "value": {
+                              "name": "TeInterface",
+                              "fields": {
+                                "handle": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "affinity_set": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "affinity_bits": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "te_metric_set": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "te_metric": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "extended_affinity_set": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "extended_affinity_length": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "performance": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Performance",
+                    "fields": {
+                      "idb_number": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "min": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "max": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "avg": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "var": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "min_max_anomaly": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "avg_anomaly": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "is_loss_set": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "loss": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "loss_anomaly": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Topology, interface attributes, and performance measurements",
+      "input": "# Copyright (c) 2021 by Cisco Systems, Inc.\n# All rights reserved\n\nasr1k-34#show isis teapp \nTag 1:\n   ISIS TEAPP Information: Topology(ID:0x0) Type:SRTE, Enabled:1, Router ID:1.1.1.1\n Topology Id:0x0 Teapp_type:SRTE\n   Interface(hdl:0xF): GigabitEthernet0/0/7\n    Affinity: set 0, affinity_bits 0\n    TE Metric: set 0, te_metric 4294967295\n    Extended Affinity: set 0, length 0, \n   ISIS TE Attr PM Information:\n    Gi0/0/7: IDB num:15 Min:30 Max:30 Avg:30 Var:0\n    Gi0/3/0: IDB num:16 Min:30 Max:30 Avg:30 Var:0\nTag 2:\n   ISIS TEAPP Information: Topology(ID:0x2) Type:SRTE, Enabled:0, Router ID:2.2.2.2\n Topology Id:0x2 Teapp_type:SRTE\n   Interface(hdl:0xF): Tunnel65537\n    Affinity: set 0, affinity_bits 0\n    TE Metric: set 0, te_metric 4294967295\n    Extended Affinity: set 0, length 0, \n   ISIS TE Attr PM Information:\n    Tunnel65537: IDB num:15 Min:30 Max:30 Avg:30 Var:0",
+      "expected": {
+        "tags": {
+          "1": {
+            "performance": {
+              "GigabitEthernet0/0/7": {
+                "idb_number": 15,
+                "min": 30,
+                "max": 30,
+                "avg": 30,
+                "var": 0
+              },
+              "GigabitEthernet0/3/0": {
+                "idb_number": 16,
+                "min": 30,
+                "max": 30,
+                "avg": 30,
+                "var": 0
+              }
+            },
+            "topologies": {
+              "0x0": {
+                "SRTE": {
+                  "enabled": 1,
+                  "router_id": "1.1.1.1",
+                  "interfaces": {
+                    "GigabitEthernet0/0/7": {
+                      "handle": "0xF",
+                      "affinity_set": 0,
+                      "affinity_bits": 0,
+                      "te_metric_set": 0,
+                      "te_metric": 4294967295,
+                      "extended_affinity_set": 0,
+                      "extended_affinity_length": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "2": {
+            "performance": {
+              "Tunnel65537": {
+                "idb_number": 15,
+                "min": 30,
+                "max": 30,
+                "avg": 30,
+                "var": 0
+              }
+            },
+            "topologies": {
+              "0x2": {
+                "SRTE": {
+                  "enabled": 0,
+                  "router_id": "2.2.2.2",
+                  "interfaces": {
+                    "Tunnel65537": {
+                      "handle": "0xF",
+                      "affinity_set": 0,
+                      "affinity_bits": 0,
+                      "te_metric_set": 0,
+                      "te_metric": 4294967295,
+                      "extended_affinity_set": 0,
+                      "extended_affinity_length": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Performance measurements without application details",
+      "input": "# Copyright (c) 2021 by Cisco Systems, Inc.\n# All rights reserved\n\nasr1k-34#show isis teapp\nTag vrf_blue:\nTag null:\nISIS TE Attr PM Information:\nEt0/0: IDB num:2 Min:1 Max:999 Avg:399 Var:414\nEt0/1: IDB num:3 Min:1 Max:999 Avg:399 Var:414",
+      "expected": {
+        "tags": {
+          "vrf_blue": {},
+          "null": {
+            "performance": {
+              "Ethernet0/0": {
+                "idb_number": 2,
+                "min": 1,
+                "max": 999,
+                "avg": 399,
+                "var": 414
+              },
+              "Ethernet0/1": {
+                "idb_number": 3,
+                "min": 1,
+                "max": 999,
+                "avg": 399,
+                "var": 414
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Delay anomalies and link loss measurements",
+      "input": "\nasr1k-34#show isis teapp\nTag null:\nTag 1:\nISIS TE Attr PM Information:\nEt0/0: IDB num:2 Min:0 Max:0 Min-max-anomaly:0 Avg:0 Avg-anomaly:0 Var:0\nIs-Loss-set:1 Loss:166666 Loss-anomaly:0\n\n",
+      "expected": {
+        "tags": {
+          "null": {},
+          "1": {
+            "performance": {
+              "Ethernet0/0": {
+                "idb_number": 2,
+                "min": 0,
+                "max": 0,
+                "avg": 0,
+                "var": 0,
+                "min_max_anomaly": 0,
+                "avg_anomaly": 0,
+                "is_loss_set": 1,
+                "loss": 166666,
+                "loss_anomaly": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

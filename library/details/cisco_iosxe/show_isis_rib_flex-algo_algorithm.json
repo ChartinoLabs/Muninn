@@ -1,0 +1,476 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis rib flex-algo <algorithm>",
+  "schema": {
+    "name": "ShowIsisRibResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS topology ID (TID).",
+                  "value": {
+                    "name": "Topology",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "topoid": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "majornet": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "Route",
+                            "fields": {
+                              "prefix_attr": {
+                                "type": {
+                                  "name": "PrefixAttributes",
+                                  "fields": {
+                                    "x_flag": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "r_flag": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "n_flag": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "source_router_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "prefix_sid_index": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "prefix_sid_status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "strict_spf_sid_index": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "strict_spf_sid_status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "strict_spf_flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "paths": {
+                                "type": {
+                                  "type": "list",
+                                  "items": {
+                                    "name": "Path",
+                                    "fields": {
+                                      "srgb": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "range": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "prefix_sid": {
+                                        "type": {
+                                          "name": "Sid",
+                                          "fields": {
+                                            "index": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "r_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "n_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "p_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "e_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "v_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "l_flag": {
+                                              "type": "int",
+                                              "required": true,
+                                              "description": null
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "prefix_sid_from": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "strict_spf_sid": {
+                                        "type": {
+                                          "type": "ref",
+                                          "name": "Sid"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "label": {
+                                        "type": {
+                                          "type": "union",
+                                          "options": [
+                                            "int",
+                                            "str"
+                                          ]
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "strict_spf_label": {
+                                        "type": {
+                                          "type": "union",
+                                          "options": [
+                                            "int",
+                                            "str"
+                                          ]
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "strict_spf_via": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "distance": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "type": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "metric": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "next_hop": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "interface": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "lsp_id": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "from_address": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "tag": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "lsp": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "prefix_attr": {
+                                        "type": {
+                                          "type": "ref",
+                                          "name": "PrefixAttributes"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "source_router_id": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "flags": {
+                                        "type": {
+                                          "type": "list",
+                                          "items": "str"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "path_type": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "repair_path": {
+                                        "type": {
+                                          "name": "RepairPath",
+                                          "fields": {
+                                            "srgb": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "range": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "prefix_sid": {
+                                              "type": {
+                                                "type": "ref",
+                                                "name": "Sid"
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "prefix_sid_from": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "strict_spf_sid": {
+                                              "type": {
+                                                "type": "ref",
+                                                "name": "Sid"
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "label": {
+                                              "type": {
+                                                "type": "union",
+                                                "options": [
+                                                  "int",
+                                                  "str"
+                                                ]
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "strict_spf_label": {
+                                              "type": {
+                                                "type": "union",
+                                                "options": [
+                                                  "int",
+                                                  "str"
+                                                ]
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "strict_spf_via": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "address": {
+                                              "type": "str",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "interface": {
+                                              "type": "str",
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "metric": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "attributes": {
+                                              "type": {
+                                                "type": "list",
+                                                "items": "str"
+                                              },
+                                              "required": true,
+                                              "description": null
+                                            },
+                                            "marker": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "lsp": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "next_hop": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "next_hop_interface": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "protection": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "repair_source": {
+                                              "type": "str",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "repair_source_lsp": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "p_nodes": {
+                                              "type": {
+                                                "type": "dict",
+                                                "key": "str",
+                                                "key_description": "IS-IS system ID or hostname.",
+                                                "value": {
+                                                  "name": "LabelNode",
+                                                  "fields": {
+                                                    "address": {
+                                                      "type": "str",
+                                                      "required": true,
+                                                      "description": null
+                                                    },
+                                                    "label": {
+                                                      "type": "int",
+                                                      "required": true,
+                                                      "description": null
+                                                    }
+                                                  }
+                                                }
+                                              },
+                                              "required": false,
+                                              "description": null
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "flex_algorithms": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IS-IS algorithm identifier.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                            "value": {
+                              "type": "ref",
+                              "name": "Route"
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

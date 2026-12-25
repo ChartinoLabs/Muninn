@@ -1,0 +1,274 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis adjacency stagger",
+  "schema": {
+    "name": "ShowIsisAdjacencyStaggerResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "StaggerInstance",
+            "fields": {
+              "adjacency_stagger": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "init": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "full_or_expired_p2p_neighbors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "syncing_p2p_neighbors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS system ID or hostname.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Local interface the neighbor is seen on.",
+                    "value": {
+                      "name": "StaggerNeighbor",
+                      "fields": {
+                        "type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "timer_expire": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "timer_expire_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "csnp_received": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "initial_flood": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "request_list_size": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "request_list": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled adjacency staggering and an empty tag",
+      "input": "Tag 1:\nAdjacency stagger disabled\n\nTag null:\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "adjacency_stagger": "disabled"
+          },
+          "null": {}
+        }
+      }
+    },
+    {
+      "name": "Full neighbors with new configuration timers",
+      "input": "Tag 1:\nAdjacency stagger enabled: init 2, max 64\n\nFull or expired P2P nbrs: 2\nSyncing P2P nbrs: 0\n\nSystem Id       Type Interface     State   Timer   CSNP Init  ReqList\n                                           Expire  Rcvd Flood size\nR2              L1L2 Et0/0         Full    NewCfg  yes  yes   0\nR3              L1L2 Et1/0         Full    NewCfg  yes  yes   0\n\nTag null:\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "adjacency_stagger": "enabled",
+            "init": 2,
+            "max": 64,
+            "full_or_expired_p2p_neighbors": 2,
+            "syncing_p2p_neighbors": 0,
+            "neighbors": {
+              "R2": {
+                "Ethernet0/0": {
+                  "type": "L1L2",
+                  "state": "Full",
+                  "timer_expire": "NewCfg",
+                  "csnp_received": "yes",
+                  "initial_flood": "yes",
+                  "request_list_size": 0
+                }
+              },
+              "R3": {
+                "Ethernet1/0": {
+                  "type": "L1L2",
+                  "state": "Full",
+                  "timer_expire": "NewCfg",
+                  "csnp_received": "yes",
+                  "initial_flood": "yes",
+                  "request_list_size": 0
+                }
+              }
+            }
+          },
+          "null": {}
+        }
+      }
+    },
+    {
+      "name": "Empty, disabled, and syncing instances with parallel interfaces",
+      "input": "Tag 1:\nAdjacency stagger enabled: init 2, max 64\n\nFull or expired P2P nbrs: 2\nSyncing P2P nbrs: 0\n\nSystem Id       Type Interface     State   Timer   CSNP Init  ReqList\n                                           Expire  Rcvd Flood size\n\nTag 2:\nAdjacency stagger disabled\n\nTag null:\nAdjacency stagger enabled: init 2, max 64\n\nFull or expired P2P nbrs: 653\nSyncing P2P nbrs: 3\n\nSystem Id       Type Interface     State   Timer   CSNP Init  ReqList\n                                           Expire  Rcvd Flood size\nVM1_5           L2   Tu26          Syncing Expired no   no    0\nVM1_6           L2   Tu32          Syncing Expired no   no    0\nVM1_6           L2   Tu34          Syncing Expired no   no    0\n\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "adjacency_stagger": "enabled",
+            "init": 2,
+            "max": 64,
+            "full_or_expired_p2p_neighbors": 2,
+            "syncing_p2p_neighbors": 0,
+            "neighbors": {}
+          },
+          "2": {
+            "adjacency_stagger": "disabled"
+          },
+          "null": {
+            "adjacency_stagger": "enabled",
+            "init": 2,
+            "max": 64,
+            "full_or_expired_p2p_neighbors": 653,
+            "syncing_p2p_neighbors": 3,
+            "neighbors": {
+              "VM1_5": {
+                "Tunnel26": {
+                  "type": "L2",
+                  "state": "Syncing",
+                  "timer_expire": "Expired",
+                  "csnp_received": "no",
+                  "initial_flood": "no",
+                  "request_list_size": 0
+                }
+              },
+              "VM1_6": {
+                "Tunnel32": {
+                  "type": "L2",
+                  "state": "Syncing",
+                  "timer_expire": "Expired",
+                  "csnp_received": "no",
+                  "initial_flood": "no",
+                  "request_list_size": 0
+                },
+                "Tunnel34": {
+                  "type": "L2",
+                  "state": "Syncing",
+                  "timer_expire": "Expired",
+                  "csnp_received": "no",
+                  "initial_flood": "no",
+                  "request_list_size": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Expiring timer and wrapped request list",
+      "input": "Tag 1:\nAdjacency stagger enabled: init 2, max 64\n\nFull or expired P2P nbrs: 0\nSyncing P2P nbrs: 1\n\nSystem Id       Type Interface     State   Timer   CSNP Init  ReqList\n                                           Expire  Rcvd Flood size\nUpa             L2   Te0/0/5       Syncing  51 sec yes  yes   154\n  Req list: 0200.C5F2.1E02.00-00/0 0200.C5F2.1E02.01-00/0 0200.C5F2.1E02.02-00/0 0200.C5F2.8202.00-00/0\n            0200.C5F2.8202.01-00/0 0200.C5F2.8202.02-00/0 0200.C5F2.E602.00-00/0 0200.C5F2.E602.01-00/0\n            0200.C5F2.E602.02-00/0 0200.C5F3.4A02.00-00/0 0200.C5F3.4A02.01-00/0 0200.C5F3.4A02.02-00/0\n            0200.C5F3.AE02.00-00/0 0200.C5F3.AE02.01-00/0 0200.C5F3.AE02.02-00/0 0200.C5F4.1202.00-00/0\n            0200.C5F4.1202.01-00/0 0200.C5F4.1202.02-00/0 0200.C5F4.7602.00-00/0 0200.C5F4.7602.01-00/0\n            0200.C5F4.7602.02-00/0 0200.C5F4.DA02.00-00/0 0200.C5F4.DA02.01-00/0 0200.C5F4.DA02.02-00/0\n            0200.C5F5.3E02.00-00/0 0200.C5F5.3E02.01-00/0 0200.C5F5.3E02.02-00/0 \n\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "adjacency_stagger": "enabled",
+            "init": 2,
+            "max": 64,
+            "full_or_expired_p2p_neighbors": 0,
+            "syncing_p2p_neighbors": 1,
+            "neighbors": {
+              "Upa": {
+                "TenGigabitEthernet0/0/5": {
+                  "type": "L2",
+                  "state": "Syncing",
+                  "csnp_received": "yes",
+                  "initial_flood": "yes",
+                  "timer_expire_seconds": 51,
+                  "request_list_size": 154,
+                  "request_list": [
+                    "0200.C5F2.1E02.00-00/0",
+                    "0200.C5F2.1E02.01-00/0",
+                    "0200.C5F2.1E02.02-00/0",
+                    "0200.C5F2.8202.00-00/0",
+                    "0200.C5F2.8202.01-00/0",
+                    "0200.C5F2.8202.02-00/0",
+                    "0200.C5F2.E602.00-00/0",
+                    "0200.C5F2.E602.01-00/0",
+                    "0200.C5F2.E602.02-00/0",
+                    "0200.C5F3.4A02.00-00/0",
+                    "0200.C5F3.4A02.01-00/0",
+                    "0200.C5F3.4A02.02-00/0",
+                    "0200.C5F3.AE02.00-00/0",
+                    "0200.C5F3.AE02.01-00/0",
+                    "0200.C5F3.AE02.02-00/0",
+                    "0200.C5F4.1202.00-00/0",
+                    "0200.C5F4.1202.01-00/0",
+                    "0200.C5F4.1202.02-00/0",
+                    "0200.C5F4.7602.00-00/0",
+                    "0200.C5F4.7602.01-00/0",
+                    "0200.C5F4.7602.02-00/0",
+                    "0200.C5F4.DA02.00-00/0",
+                    "0200.C5F4.DA02.01-00/0",
+                    "0200.C5F4.DA02.02-00/0",
+                    "0200.C5F5.3E02.00-00/0",
+                    "0200.C5F5.3E02.01-00/0",
+                    "0200.C5F5.3E02.02-00/0"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

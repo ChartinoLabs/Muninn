@@ -1,0 +1,991 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis node",
+  "schema": {
+    "name": "ShowIsisNodeResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS level as printed in the heading.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "IS-IS system ID or hostname.",
+              "value": {
+                "name": "IsisNode",
+                "fields": {
+                  "ip_router_id": {
+                    "type": {
+                      "name": "NodeAddress",
+                      "fields": {
+                        "address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "lsp": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_interface_address": {
+                    "type": {
+                      "type": "ref",
+                      "name": "NodeAddress"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_pq_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_prefix_sid": {
+                    "type": {
+                      "name": "Sid",
+                      "fields": {
+                        "index": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "r_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "n_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "p_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "e_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "v_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "l_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_strict_spf_sid": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Sid"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "adjacency_sids": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IS-IS system ID or hostname.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Adjacency SID value.",
+                        "value": "int"
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "lsp_index": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "srgb": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Segment routing block index.",
+                      "value": {
+                        "name": "NodeBlock",
+                        "fields": {
+                          "start": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "range": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "lsp": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "srlb": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Segment routing block index.",
+                      "value": {
+                        "type": "ref",
+                        "name": "NodeBlock"
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "sr_capable": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "strict_spf_capable": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "capabilities_lsp": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sr_endpoint": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "policies": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Interface name.",
+                      "value": {
+                        "name": "NodePolicy",
+                        "fields": {
+                          "ifnum": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "metric": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "flag": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "sr_flex_algorithms": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "flex_algorithms": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IS-IS algorithm identifier.",
+                      "value": {
+                        "name": "FlexDefinition",
+                        "fields": {
+                          "metric_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "algorithm_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "priority": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Prefix and strict SPF SIDs with tunnel policies",
+      "input": "asr1k-34#show isis node\n\nTag 1:\n\nISIS level-1 node information for asr1k-34.00\n  IP router ID: 1.1.1.1 (LSP #0)\n  IP interface address: 1.1.1.1 (LSP #0)\n  IP PQ address: 1.1.1.1\n  IP prefix SID: 11, R:0 N:1 P:0 E:0 V:0 L:0\n  IP strict-SPF SID: 111, R:0 N:1 P:0 E:0 V:0 L:0\n  Adj-sid from asr1k-34.00 to asr1k-25\n    adj-sid 36  (LSP #0)\n  Adj-sid from asr1k-34.00 to asr1k-23\n    adj-sid 29  (LSP #0)\n  LSP index: 1\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: Yes, Strict-SPF capable: Yes (LSP #0)\n\nISIS level-1 node information for asr1k-25.00\n  IP router ID: 3.3.3.3 (LSP #0)\n  IP interface address: 3.3.3.3 (LSP #0)\n  IP PQ address: 3.3.3.3\n  IP prefix SID: 31, R:0 N:1 P:0 E:0 V:0 L:0\n  IP strict-SPF SID: 131, R:0 N:1 P:0 E:0 V:0 L:0\n  Adj-sid from asr1k-25.00 to asr1k-34\n    adj-sid 17  (LSP #0)\n  Adj-sid from asr1k-25.00 to ncs-3\n    adj-sid 16  (LSP #0)\n  LSP index: 2\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: Yes, Strict-SPF capable: Yes (LSP #0)\n\nISIS level-1 node information for ncs-nm-1.00\n  IP router ID: 4.4.4.4 (LSP #0)\n  IP interface address: 4.4.4.4 (LSP #0)\n  IP PQ address: 4.4.4.4\n  IP prefix SID: 41, R:0 N:1 P:0 E:0 V:0 L:0\n  IP strict-SPF SID: 141, R:0 N:1 P:0 E:0 V:0 L:0\n  Adj-sid from ncs-nm-1.00 to asr1k-23\n    adj-sid 24001  (LSP #0)\n  LSP index: 5\n  SRGB start[0]: 100000, SRGB range[0]: 30001 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: Yes, Strict-SPF capable: Yes (LSP #0)\n  SR end-point: 4.4.4.4\n   Policy: Tunnel65536 ifnum 23 metric 0 flag 0\n\nISIS level-1 node information for ncs-3.00\n  IP router ID: 5.5.5.5 (LSP #0)\n  IP interface address: 5.5.5.5 (LSP #0)\n  IP PQ address: 5.5.5.5\n  IP prefix SID: 51, R:0 N:1 P:0 E:0 V:0 L:0\n  IP strict-SPF SID: 151, R:0 N:1 P:0 E:0 V:0 L:0\n  Adj-sid from ncs-3.00 to asr1k-25\n    adj-sid 24001  (LSP #0)\n  LSP index: 3\n  SRGB start[0]: 100000, SRGB range[0]: 30001 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: Yes, Strict-SPF capable: Yes (LSP #0)\n  SR end-point: 5.5.5.5\n   Policy: Tunnel65537 ifnum 24 metric 0 flag 0",
+      "expected": {
+        "tags": {
+          "1": {
+            "level-1": {
+              "asr1k-34.00": {
+                "ip_router_id": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "ip_pq_address": "1.1.1.1",
+                "ip_prefix_sid": {
+                  "index": 11,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "ip_strict_spf_sid": {
+                  "index": 111,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "adjacency_sids": {
+                  "asr1k-25": {
+                    "36": 0
+                  },
+                  "asr1k-23": {
+                    "29": 0
+                  }
+                },
+                "lsp_index": 1,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "Yes",
+                "strict_spf_capable": "Yes",
+                "capabilities_lsp": 0
+              },
+              "asr1k-25.00": {
+                "ip_router_id": {
+                  "address": "3.3.3.3",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "3.3.3.3",
+                  "lsp": 0
+                },
+                "ip_pq_address": "3.3.3.3",
+                "ip_prefix_sid": {
+                  "index": 31,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "ip_strict_spf_sid": {
+                  "index": 131,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "adjacency_sids": {
+                  "asr1k-34": {
+                    "17": 0
+                  },
+                  "ncs-3": {
+                    "16": 0
+                  }
+                },
+                "lsp_index": 2,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "Yes",
+                "strict_spf_capable": "Yes",
+                "capabilities_lsp": 0
+              },
+              "ncs-nm-1.00": {
+                "ip_router_id": {
+                  "address": "4.4.4.4",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "4.4.4.4",
+                  "lsp": 0
+                },
+                "ip_pq_address": "4.4.4.4",
+                "ip_prefix_sid": {
+                  "index": 41,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "ip_strict_spf_sid": {
+                  "index": 141,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "adjacency_sids": {
+                  "asr1k-23": {
+                    "24001": 0
+                  }
+                },
+                "lsp_index": 5,
+                "srgb": {
+                  "0": {
+                    "start": 100000,
+                    "range": 30001,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "Yes",
+                "strict_spf_capable": "Yes",
+                "capabilities_lsp": 0,
+                "sr_endpoint": "4.4.4.4",
+                "policies": {
+                  "Tunnel65536": {
+                    "ifnum": 23,
+                    "metric": 0,
+                    "flag": 0
+                  }
+                }
+              },
+              "ncs-3.00": {
+                "ip_router_id": {
+                  "address": "5.5.5.5",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "5.5.5.5",
+                  "lsp": 0
+                },
+                "ip_pq_address": "5.5.5.5",
+                "ip_prefix_sid": {
+                  "index": 51,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "ip_strict_spf_sid": {
+                  "index": 151,
+                  "r_flag": 0,
+                  "n_flag": 1,
+                  "p_flag": 0,
+                  "e_flag": 0,
+                  "v_flag": 0,
+                  "l_flag": 0
+                },
+                "adjacency_sids": {
+                  "asr1k-25": {
+                    "24001": 0
+                  }
+                },
+                "lsp_index": 3,
+                "srgb": {
+                  "0": {
+                    "start": 100000,
+                    "range": 30001,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "Yes",
+                "strict_spf_capable": "Yes",
+                "capabilities_lsp": 0,
+                "sr_endpoint": "5.5.5.5",
+                "policies": {
+                  "Tunnel65537": {
+                    "ifnum": 24,
+                    "metric": 0,
+                    "flag": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Dual-level nodes with parallel adjacency SIDs and Flex algorithms",
+      "input": "R1-asr1k-43#show isis node\n\nTag 1:\n\nISIS level-1 node information for R1-asr1k-43.00\n  IP router ID: 1.1.1.1 (LSP #0)\n  IP interface address: 1.1.1.1 (LSP #0)\n  Adj-sid from R1-asr1k-43.00 to R3-asr1k-53\n    adj-sid 16  (LSP #0)\n  LSP index: 38\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #0)\n  SR Flex Algorithm 128,129\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131\n\nISIS level-1 node information for R3-asr1k-53.00\n  IP router ID: 3.3.3.3 (LSP #0)\n  IP interface address: 3.3.3.3 (LSP #0)\n  Adj-sid from R3-asr1k-53.00 to R1-asr1k-43\n    adj-sid 372  (LSP #1)\n  Adj-sid from R3-asr1k-53.00 to R5-asr1k-11\n    adj-sid 125  (LSP #1)\n  LSP index: 36\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #0)\n  SR Flex Algorithm 128,129\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131\n\nISIS level-1 node information for R5-asr1k-11.00\n  IP router ID: 5.5.5.5 (LSP #0)\n  IP interface address: 5.5.5.5 (LSP #0)\n  Adj-sid from R5-asr1k-11.00 to R3-asr1k-53\n    adj-sid 16  (LSP #0)\n  Adj-sid from R5-asr1k-11.00 to R6-asr1k-20\n    adj-sid 55  (LSP #1)\n    adj-sid 57  (LSP #1)\n  LSP index: 4\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #0)\n  SR Flex Algorithm 128,129\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131\n\nISIS level-1 node information for R6-asr1k-20.00\n  IP router ID: 6.6.6.6 (LSP #0)\n  IP interface address: 6.6.6.6 (LSP #0)\n  Adj-sid from R6-asr1k-20.00 to R5-asr1k-11\n    adj-sid 238  (LSP #0)\n    adj-sid 240  (LSP #0)\n  LSP index: 16\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #0)\n  SR Flex Algorithm 128,129\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131\n\nTag 1:\n\nISIS level-2 node information for R1-asr1k-43.00\n  IP router ID: 1.1.1.1 (LSP #0)\n  IP interface address: 1.1.1.1 (LSP #0)\n  Adj-sid from R1-asr1k-43.00 to R3-asr1k-53\n    adj-sid 17  (LSP #0)\n  LSP index: 39\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #1)\n  SR Flex Algorithm 128,129\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n\nISIS level-2 node information for R3-asr1k-53.00\n  IP router ID: 3.3.3.3 (LSP #0)\n  IP interface address: 3.3.3.3 (LSP #0)\n  Adj-sid from R3-asr1k-53.00 to R1-asr1k-43\n    adj-sid 373  (LSP #0)\n  Adj-sid from R3-asr1k-53.00 to R5-asr1k-11\n    adj-sid 227  (LSP #4)\n  LSP index: 37\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #0)\n  SR Flex Algorithm 128,129\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131\n\nISIS level-2 node information for R5-asr1k-11.00\n  IP router ID: 5.5.5.5 (LSP #0)\n  IP interface address: 5.5.5.5 (LSP #0)\n  Adj-sid from R5-asr1k-11.00 to R3-asr1k-53\n    adj-sid 17  (LSP #0)\n  Adj-sid from R5-asr1k-11.00 to R6-asr1k-20\n    adj-sid 56  (LSP #1)\n    adj-sid 58  (LSP #1)\n  LSP index: 11\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #0)\n  SR Flex Algorithm 128,129\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131\n\nISIS level-2 node information for R6-asr1k-20.00\n  IP router ID: 6.6.6.6 (LSP #0)\n  IP interface address: 6.6.6.6 (LSP #0)\n  Adj-sid from R6-asr1k-20.00 to R5-asr1k-11\n    adj-sid 239  (LSP #1)\n    adj-sid 241  (LSP #1)\n  LSP index: 21\n  SRGB start[0]: 16000, SRGB range[0]: 8000 (LSP #0)\n  SRLB start[0]: 15000, SRLB range[0]: 1000 (LSP #0)\n  SR capable: No, Strict-SPF capable: No (LSP #2)\n  SR Flex Algorithm 128,129\n  Flex algorithm:128 Metric-Type:IGP Alg-type:SPF Priority:131\n  Flex algorithm:129 Metric-Type:IGP Alg-type:SPF Priority:131",
+      "expected": {
+        "tags": {
+          "1": {
+            "level-1": {
+              "R1-asr1k-43.00": {
+                "ip_router_id": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R3-asr1k-53": {
+                    "16": 0
+                  }
+                },
+                "lsp_index": 38,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 0,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              },
+              "R3-asr1k-53.00": {
+                "ip_router_id": {
+                  "address": "3.3.3.3",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "3.3.3.3",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R1-asr1k-43": {
+                    "372": 1
+                  },
+                  "R5-asr1k-11": {
+                    "125": 1
+                  }
+                },
+                "lsp_index": 36,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 0,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              },
+              "R5-asr1k-11.00": {
+                "ip_router_id": {
+                  "address": "5.5.5.5",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "5.5.5.5",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R3-asr1k-53": {
+                    "16": 0
+                  },
+                  "R6-asr1k-20": {
+                    "55": 1,
+                    "57": 1
+                  }
+                },
+                "lsp_index": 4,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 0,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              },
+              "R6-asr1k-20.00": {
+                "ip_router_id": {
+                  "address": "6.6.6.6",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "6.6.6.6",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R5-asr1k-11": {
+                    "238": 0,
+                    "240": 0
+                  }
+                },
+                "lsp_index": 16,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 0,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              }
+            },
+            "level-2": {
+              "R1-asr1k-43.00": {
+                "ip_router_id": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R3-asr1k-53": {
+                    "17": 0
+                  }
+                },
+                "lsp_index": 39,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 1,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              },
+              "R3-asr1k-53.00": {
+                "ip_router_id": {
+                  "address": "3.3.3.3",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "3.3.3.3",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R1-asr1k-43": {
+                    "373": 0
+                  },
+                  "R5-asr1k-11": {
+                    "227": 4
+                  }
+                },
+                "lsp_index": 37,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 0,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              },
+              "R5-asr1k-11.00": {
+                "ip_router_id": {
+                  "address": "5.5.5.5",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "5.5.5.5",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R3-asr1k-53": {
+                    "17": 0
+                  },
+                  "R6-asr1k-20": {
+                    "56": 1,
+                    "58": 1
+                  }
+                },
+                "lsp_index": 11,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 0,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              },
+              "R6-asr1k-20.00": {
+                "ip_router_id": {
+                  "address": "6.6.6.6",
+                  "lsp": 0
+                },
+                "ip_interface_address": {
+                  "address": "6.6.6.6",
+                  "lsp": 0
+                },
+                "adjacency_sids": {
+                  "R5-asr1k-11": {
+                    "239": 1,
+                    "241": 1
+                  }
+                },
+                "lsp_index": 21,
+                "srgb": {
+                  "0": {
+                    "start": 16000,
+                    "range": 8000,
+                    "lsp": 0
+                  }
+                },
+                "srlb": {
+                  "0": {
+                    "start": 15000,
+                    "range": 1000,
+                    "lsp": 0
+                  }
+                },
+                "sr_capable": "No",
+                "strict_spf_capable": "No",
+                "capabilities_lsp": 2,
+                "sr_flex_algorithms": [
+                  128,
+                  129
+                ],
+                "flex_algorithms": {
+                  "128": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  },
+                  "129": {
+                    "metric_type": "IGP",
+                    "algorithm_type": "SPF",
+                    "priority": 131
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Nodes and pseudonodes with limited capability details",
+      "input": "Tag nSVL-1:\n\nISIS level-1 node information for sw.14A2A08BB00.00\n  IP interface address: 1.1.1.1 (LSP #0)\n  LSP index: 1\n  SR capable: No, Strict-SPF capable: No\n\nISIS level-1 node information for sw.14A2A095300.00\n  IP interface address: 2.2.2.2 (LSP #0)\n  LSP index: 3\n  SR capable: No, Strict-SPF capable: No\n\nISIS level-1 node information for sw.14A2A095300.01\n  LSP index: 4\n  SR capable: No, Strict-SPF capable: No\n\nTag nSVL-1:\n\nISIS level-2 node information for sw.14A2A08BB00.00\n  IP interface address: 1.1.1.1 (LSP #0)\n  LSP index: 2\n  SR capable: No, Strict-SPF capable: No\n\nISIS level-2 node information for sw.14A2A095300.00\n  IP interface address: 2.2.2.2 (LSP #0)\n  LSP index: 5\n  SR capable: No, Strict-SPF capable: No\n\nISIS level-2 node information for sw.14A2A095300.01\n  LSP index: 6\n  SR capable: No, Strict-SPF capable: No",
+      "expected": {
+        "tags": {
+          "nSVL-1": {
+            "level-1": {
+              "sw.14A2A08BB00.00": {
+                "ip_interface_address": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "lsp_index": 1,
+                "sr_capable": "No",
+                "strict_spf_capable": "No"
+              },
+              "sw.14A2A095300.00": {
+                "ip_interface_address": {
+                  "address": "2.2.2.2",
+                  "lsp": 0
+                },
+                "lsp_index": 3,
+                "sr_capable": "No",
+                "strict_spf_capable": "No"
+              },
+              "sw.14A2A095300.01": {
+                "lsp_index": 4,
+                "sr_capable": "No",
+                "strict_spf_capable": "No"
+              }
+            },
+            "level-2": {
+              "sw.14A2A08BB00.00": {
+                "ip_interface_address": {
+                  "address": "1.1.1.1",
+                  "lsp": 0
+                },
+                "lsp_index": 2,
+                "sr_capable": "No",
+                "strict_spf_capable": "No"
+              },
+              "sw.14A2A095300.00": {
+                "ip_interface_address": {
+                  "address": "2.2.2.2",
+                  "lsp": 0
+                },
+                "lsp_index": 5,
+                "sr_capable": "No",
+                "strict_spf_capable": "No"
+              },
+              "sw.14A2A095300.01": {
+                "lsp_index": 6,
+                "sr_capable": "No",
+                "strict_spf_capable": "No"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
