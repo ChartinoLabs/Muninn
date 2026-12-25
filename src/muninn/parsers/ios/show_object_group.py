@@ -237,6 +237,11 @@ def _parse_object_groups(output: str) -> dict[str, ObjectGroup]:
     return object_groups
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show object-group name (?P<group_name>[^\s|]+)",
+    doc_template="show object-group name <group-name>",
+)
 @register(OS.CISCO_IOS, "show object-group")
 @register(OS.CISCO_IOSXE, "show object-group")
 class ShowObjectGroupParser(

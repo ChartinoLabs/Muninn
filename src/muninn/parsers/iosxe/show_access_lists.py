@@ -158,6 +158,7 @@ def _try_header(
     return None
 
 
+@register(OS.CISCO_IOSXE, r"show ip access-list (?P<acl>[^\s|]+)")
 @register(OS.CISCO_IOSXE, r"show access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOSXE, r"show ip access-lists (?P<acl>\S+)")
 @register(OS.CISCO_IOSXE, "show ip access-lists")

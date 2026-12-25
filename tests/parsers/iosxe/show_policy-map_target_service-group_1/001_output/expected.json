@@ -1,0 +1,59 @@
+{
+    "interfaces": {
+        "Port-channel1": {
+            "1": {
+                "output": {
+                    "name": "VLAN51_QoS",
+                    "classes": {
+                        "VLAN51_QoS": {
+                            "match_type": "match-all",
+                            "packets": 30,
+                            "bytes": 13638,
+                            "interval_minutes": 5,
+                            "offered_rate_bps": 1000,
+                            "drop_rate_bps": 1000,
+                            "match": [
+                                "access-group name VLAN51_QoS"
+                            ],
+                            "police": {
+                                "cir_bps": 8000,
+                                "bc_bytes": 1000,
+                                "conformed": {
+                                    "packets": 22,
+                                    "bytes": 1494,
+                                    "action": "transmit",
+                                    "bps": 0
+                                },
+                                "exceeded": {
+                                    "packets": 8,
+                                    "bytes": 12144,
+                                    "action": "drop",
+                                    "bps": 1000
+                                }
+                            }
+                        },
+                        "class-default": {
+                            "match_type": "match-any",
+                            "packets": 0,
+                            "bytes": 0,
+                            "interval_minutes": 5,
+                            "offered_rate_bps": 0,
+                            "drop_rate_bps": 0,
+                            "match": [
+                                "any"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "load": {
+        "five_seconds_percent": 98,
+        "five_seconds_interrupt_percent": 0,
+        "one_minute_percent": 98,
+        "five_minutes_percent": 96
+    },
+    "time_source": "NTP",
+    "time": "18:59:17.791 EST Wed Nov 9 2016"
+}

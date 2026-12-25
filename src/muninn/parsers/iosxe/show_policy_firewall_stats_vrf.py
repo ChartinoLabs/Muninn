@@ -58,11 +58,13 @@ class ShowPolicyFirewallStatsVrfParser(
         lines = Lines(re.sub(r",[ \t]*\n[ \t]*(?=Parameter-Map:)", ", ", body))
         vrfs: dict[str, VrfStats] = {}
         while lines.rows:
-            row = lines.expect(r"VRF:\s*([^,]+),\s+Parameter-Map:\s*(not set|\S+)")
+            row = lines.take(r"(Global) table statistics") or lines.expect(
+                r"VRF:\s*([^,]+),\s+Parameter-Map:\s*(not set|\S+)"
+            )
             if row[1] in vrfs:
                 raise ValueError(f"Duplicate VRF: {row[0]}")
             entry: VrfStats = {}
-            if not is_missing(row[2]):
+            if row.lastindex == 2 and not is_missing(row[2]):
                 entry["parameter_map"] = row[2]
             if (
                 count := lines.number(r"Interface reference count:\s*(.+)")

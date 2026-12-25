@@ -1,0 +1,38 @@
+{
+    "zone_pairs": {
+        "in-out": {
+            "source_zone": {
+                "name": "inside",
+                "member_interfaces": [
+                    "GigabitEthernet0/1/3"
+                ]
+            },
+            "destination_zone": {
+                "name": "outside",
+                "member_interfaces": [
+                    "GigabitEthernet0/1/0"
+                ]
+            },
+            "service_policy": "pmap",
+            "classes": {
+                "nested_cmap": {
+                    "match_type": "match-any",
+                    "matches": [
+                        "class-map cmap",
+                        "protocol tcp"
+                    ],
+                    "action": "inspect",
+                    "parameter_map": "param"
+                },
+                "class-default": {
+                    "match_type": "match-any",
+                    "matches": [
+                        "any"
+                    ],
+                    "action": "drop log",
+                    "parameter_map": "Default"
+                }
+            }
+        }
+    }
+}

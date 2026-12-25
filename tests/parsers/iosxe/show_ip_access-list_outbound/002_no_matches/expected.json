@@ -1,0 +1,45 @@
+{
+    "access_lists": {
+        "outbound": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit tcp 100.1.1.0 0.0.0.255 200.1.1.0 0.0.0.255",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "network",
+                            "value": "100.1.1.0",
+                            "wildcard": "0.0.0.255"
+                        },
+                        "destination": {
+                            "kind": "network",
+                            "value": "200.1.1.0",
+                            "wildcard": "0.0.0.255"
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "deny",
+                    "line": "deny udp 100.1.1.0 0.0.0.255 200.1.1.0 0.0.0.255",
+                    "parsed": {
+                        "protocol": "udp",
+                        "source": {
+                            "kind": "network",
+                            "value": "100.1.1.0",
+                            "wildcard": "0.0.0.255"
+                        },
+                        "destination": {
+                            "kind": "network",
+                            "value": "200.1.1.0",
+                            "wildcard": "0.0.0.255"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
