@@ -1,0 +1,147 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show iox-service",
+  "schema": {
+    "name": "ShowIoxServiceResult",
+    "fields": {
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IOx service name in parentheses.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "daemons": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Infrastructure daemon name.",
+          "value": {
+            "name": "Daemon",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "redundancy_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sync_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_application_sync_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Non-redundant IOx with versioned daemons",
+      "input": "IOx Infrastructure Summary:\n---------------------------\nIOx service (CAF)              : Running\nIOx service (HA)               : Running \nIOx service (IOxman)           : Running \nIOx service (Sec storage)      : Not Running \nLibvirtd 5.5.0                 : Running\nDockerd 18.03.0                : Running\nRedundancy Status              : Non-Redundant \n",
+      "expected": {
+        "services": {
+          "CAF": "Running",
+          "HA": "Running",
+          "IOxman": "Running",
+          "Sec storage": "Not Running"
+        },
+        "daemons": {
+          "Libvirtd": {
+            "status": "Running",
+            "version": "5.5.0"
+          },
+          "Dockerd": {
+            "status": "Running",
+            "version": "18.03.0"
+          }
+        },
+        "redundancy_status": "Non-Redundant"
+      }
+    },
+    {
+      "name": "IOx redundancy and application synchronization",
+      "input": "IOx Infrastructure Summary:\n---------------------------\nIOx service (CAF)              : Running\nIOx service (HA)               : Running \nIOx service (IOxman)           : Running \nIOx service (Sec storage)      : Not Running \nLibvirtd 5.5.0                 : Running\nDockerd 18.03.0                : Running\nRedundancy Status              : Ready \nSync status                    : Successful\nLast application sync time     : 2021-04-11 20:39:45.140534\n",
+      "expected": {
+        "services": {
+          "CAF": "Running",
+          "HA": "Running",
+          "IOxman": "Running",
+          "Sec storage": "Not Running"
+        },
+        "daemons": {
+          "Libvirtd": {
+            "status": "Running",
+            "version": "5.5.0"
+          },
+          "Dockerd": {
+            "status": "Running",
+            "version": "18.03.0"
+          }
+        },
+        "redundancy_status": "Ready",
+        "sync_status": "Successful",
+        "last_application_sync_time": "2021-04-11 20:39:45.140534"
+      }
+    },
+    {
+      "name": "IOx without Dockerd and with unsupported secure storage",
+      "input": "IOx Infrastructure Summary:\n---------------------------\nIOx service (CAF)              : Running\nIOx service (HA)               : Not Running\nIOx service (IOxman)           : Not Running\nIOx service (Sec storage)      : Not Supported\nLibvirtd                       : Running\nRedundancy Status              : Non-Redundant\n\n",
+      "expected": {
+        "services": {
+          "CAF": "Running",
+          "HA": "Not Running",
+          "IOxman": "Not Running",
+          "Sec storage": "Not Supported"
+        },
+        "daemons": {
+          "Libvirtd": {
+            "status": "Running"
+          }
+        },
+        "redundancy_status": "Non-Redundant"
+      }
+    },
+    {
+      "name": "Stopped IOx services with no daemon versions",
+      "input": "IOx Infrastructure Summary:\n---------------------------\nIOx service (CAF)              : Not Running\nIOx service (HA)               : Not Running \nIOx service (IOxman)           : Not Running\nIOx service (Sec storage)      : Not Running \nLibvirtd                       : Running\nDockerd                        : Not Running\nRedundancy Status              : Non-Redundant",
+      "expected": {
+        "services": {
+          "CAF": "Not Running",
+          "HA": "Not Running",
+          "IOxman": "Not Running",
+          "Sec storage": "Not Running"
+        },
+        "daemons": {
+          "Libvirtd": {
+            "status": "Running"
+          },
+          "Dockerd": {
+            "status": "Not Running"
+          }
+        },
+        "redundancy_status": "Non-Redundant"
+      }
+    }
+  ]
+}

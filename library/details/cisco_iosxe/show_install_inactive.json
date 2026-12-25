@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show install inactive",
+  "schema": {
+    "name": "ShowInstallSummaryResult",
+    "fields": {
+      "packages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switches or route processors listed together in the installation heading.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Package type, such as `IMG` or `SMU`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Package filename or version.",
+              "value": {
+                "type": "list",
+                "items": "str"
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "auto_abort_timer": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time_before_rollback": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Committed image and inactive SMU",
+      "input": "[ Switch 1 2 3 4 ] Installed Package(s) Information:\nState (St): I - Inactive, U - Activated & Uncommitted,\n            C - Activated & Committed, D - Deactivated & Uncommitted\n--------------------------------------------------------------------------------\nType  St   Filename/Version\n--------------------------------------------------------------------------------\nIMG   C    17.06.03.0.3629\nSMU   I    flash:cat9k_iosxe.17.06.03.CSCwc85207.SPA.smu.bin\n \n--------------------------------------------------------------------------------\nAuto abort timer: inactive\n--------------------------------------------------------------------------------\n",
+      "expected": {
+        "packages": {
+          "Switch 1 2 3 4": {
+            "IMG": {
+              "17.06.03.0.3629": [
+                "C"
+              ]
+            },
+            "SMU": {
+              "flash:cat9k_iosxe.17.06.03.CSCwc85207.SPA.smu.bin": [
+                "I"
+              ]
+            }
+          }
+        },
+        "auto_abort_timer": "inactive"
+      }
+    }
+  ]
+}

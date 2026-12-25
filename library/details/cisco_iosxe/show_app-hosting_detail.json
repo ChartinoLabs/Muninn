@@ -1,0 +1,215 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show app-hosting detail",
+  "schema": {
+    "name": "ShowAppHostingDetailResult",
+    "fields": {
+      "applications": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Application ID.",
+          "value": {
+            "name": "AppDetail",
+            "fields": {
+              "owner": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "application": {
+                "type": {
+                  "name": "Application",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "description": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "author": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "path": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "url_path": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "activated_profile_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "resource_reservation": {
+                "type": {
+                  "name": "Reservation",
+                  "fields": {
+                    "memory_mb": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "disk_mb": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cpu_units": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cpu_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "vcpu": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "platform_resource_profiles": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "attached_devices": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Attached device alias.",
+                  "value": {
+                    "name": "AttachedDevice",
+                    "fields": {
+                      "type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "name": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "network_interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "port_forwarding": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "GuestShell details with reserved resources and serial devices",
+      "input": "App id                 : guestshell\nOwner                  : iox\nState                  : RUNNING\nApplication\n  Type                 : lxc\n  Name                 : GuestShell\n  Version              : 3.3.0\n  Description          : Cisco Systems Guest Shell XE for x86_64\n  Author               : Cisco Systems\n  Path                 : /guestshell/:guestshell.tar\n  URL Path             :\nActivated profile name : custom\n\nResource reservation\n  Memory               : 256 MB\n  Disk                 : 1 MB\n  CPU                  : 800 units\n  CPU-percent          : 100 %\n  VCPU                 : 1\n\nPlatform resource profiles\n  Profile Name                  CPU(unit) CPU(percent)  Memory(MB)  Disk(MB)\n  ---------------------------------------------------------------------------\n\nAttached devices\n  Type              Name               Alias\n  ---------------------------------------------\n  serial/shell     iox_console_shell   serial0\n  serial/aux       iox_console_aux     serial1\n  serial/syslog    iox_syslog          serial2\n  serial/trace     iox_trace           serial3\n\nNetwork interfaces\n   ---------------------------------------\n\nPort forwarding\n  Table-entry  Service  Source-port  Destination-port\n  ---------------------------------------------------",
+      "expected": {
+        "applications": {
+          "guestshell": {
+            "owner": "iox",
+            "state": "RUNNING",
+            "application": {
+              "type": "lxc",
+              "name": "GuestShell",
+              "version": "3.3.0",
+              "description": "Cisco Systems Guest Shell XE for x86_64",
+              "author": "Cisco Systems",
+              "path": "/guestshell/:guestshell.tar"
+            },
+            "activated_profile_name": "custom",
+            "resource_reservation": {
+              "memory_mb": 256,
+              "disk_mb": 1,
+              "cpu_units": 800,
+              "cpu_percent": 100,
+              "vcpu": 1
+            },
+            "platform_resource_profiles": [],
+            "attached_devices": {
+              "serial0": {
+                "type": "serial/shell",
+                "name": "iox_console_shell"
+              },
+              "serial1": {
+                "type": "serial/aux",
+                "name": "iox_console_aux"
+              },
+              "serial2": {
+                "type": "serial/syslog",
+                "name": "iox_syslog"
+              },
+              "serial3": {
+                "type": "serial/trace",
+                "name": "iox_trace"
+              }
+            },
+            "network_interfaces": [],
+            "port_forwarding": []
+          }
+        }
+      }
+    }
+  ]
+}

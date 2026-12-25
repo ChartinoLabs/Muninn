@@ -1,0 +1,132 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show app-hosting infra",
+  "schema": {
+    "name": "ShowAppHostingInfraResult",
+    "fields": {
+      "iox_version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "app_signature_verification": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "caf_health": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "internal_working_directory": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "application_interface_mapping": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AppGigabitEthernet port number.",
+          "value": {
+            "name": "InterfaceMapping",
+            "fields": {
+              "interface_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bandwidth": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "cpu": {
+        "type": {
+          "name": "CpuResources",
+          "fields": {
+            "quota_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "quota_units": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_units": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Application interface mappings on two ports",
+      "input": "IOX version: 10.49.0.0\nApp signature verification: disabled\nInternal working directory: /vol/usb1/iox\n\nApplication Interface Mapping\nAppGigabitEthernet Port #  Interface Name                 Port Type            Bandwidth  \n           1               AppGigabitEthernet1/0/1        KR Port - Internal   10G\n       \n           2               AppGigabitEthernet1/0/2        KR Port - Internal   10G\n       \n\nCPU:\n  Quota: 25(Percentage) \n  Available: 25(Percentage)\n  Quota: 7400(Units)\n  Available: 7400(Units)\n",
+      "expected": {
+        "iox_version": "10.49.0.0",
+        "app_signature_verification": "disabled",
+        "internal_working_directory": "/vol/usb1/iox",
+        "application_interface_mapping": {
+          "1": {
+            "interface_name": "AppGigabitEthernet1/0/1",
+            "port_type": "KR Port - Internal",
+            "bandwidth": "10G"
+          },
+          "2": {
+            "interface_name": "AppGigabitEthernet1/0/2",
+            "port_type": "KR Port - Internal",
+            "bandwidth": "10G"
+          }
+        },
+        "cpu": {
+          "quota_percent": 25,
+          "available_percent": 25,
+          "quota_units": 7400,
+          "available_units": 7400
+        }
+      }
+    },
+    {
+      "name": "CAF health without an interface mapping",
+      "input": "show app-hosting infra\nIOX version: 2.13.0\nApp signature verification: enabled\nCAF Health: Stable\nInternal working directory: /vol/disk0/iox\n\n\nCPU:\n  Quota: 80(Percentage)\n  Available: 80(Percentage)\n  Quota: 25120(Units)\n  Available: 25120(Units)\n\nepcot-1#\n",
+      "expected": {
+        "iox_version": "2.13.0",
+        "app_signature_verification": "enabled",
+        "caf_health": "Stable",
+        "internal_working_directory": "/vol/disk0/iox",
+        "cpu": {
+          "quota_percent": 80,
+          "available_percent": 80,
+          "quota_units": 25120,
+          "available_units": 25120
+        }
+      }
+    }
+  ]
+}

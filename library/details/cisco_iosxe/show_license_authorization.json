@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show license authorization",
+  "schema": {
+    "name": "ShowLicenseAuthorizationResult",
+    "fields": {
+      "authorizations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Product serial number.",
+          "value": {
+            "name": "Authorization",
+            "fields": {
+              "pid": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "purchased_licenses": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active member without purchase information",
+      "input": "show license authorization\nOverall status:\n  Active: PID:C9300-24UX,SN:FCW2147L0C5\n      Status: NOT INSTALLED\n\nPurchased Licenses:\n  No Purchase Information Available\n",
+      "expected": {
+        "authorizations": {
+          "FCW2147L0C5": {
+            "role": "Active",
+            "pid": "C9300-24UX",
+            "status": "NOT INSTALLED"
+          }
+        },
+        "purchased_licenses": "No Purchase Information Available"
+      }
+    }
+  ]
+}

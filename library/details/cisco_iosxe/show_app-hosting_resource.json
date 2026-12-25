@@ -1,0 +1,102 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show app-hosting resource",
+  "schema": {
+    "name": "ShowAppHostingResourceResult",
+    "fields": {
+      "cpu": {
+        "type": {
+          "name": "CpuResources",
+          "fields": {
+            "quota_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "quota_units": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_units": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vcpu_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "memory": {
+        "type": {
+          "name": "MemoryResources",
+          "fields": {
+            "quota_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "storage_space": {
+        "type": {
+          "name": "StorageSpace",
+          "fields": {
+            "total_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CPU and memory quotas with storage space and VCPU count",
+      "input": "CPU:\n  Quota: 25(Percentage)\n  Available: 25(Percentage)\nVCPU:\n  Count: 2\nMemory:\n  Quota: 2048(MB)\n  Available: 2048(MB)\nStorage space:\n  Total: 3904(MB)\n  Available: 3485(MB)",
+      "expected": {
+        "cpu": {
+          "quota_percent": 25,
+          "available_percent": 25
+        },
+        "vcpu_count": 2,
+        "memory": {
+          "quota_mb": 2048,
+          "available_mb": 2048
+        },
+        "storage_space": {
+          "total_mb": 3904,
+          "available_mb": 3485
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show file descriptors detail",
+  "schema": {
+    "name": "ShowFileDescriptorsDetailResult",
+    "fields": {
+      "file_descriptors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File descriptor number.",
+          "value": {
+            "name": "FileDescriptor",
+            "fields": {
+              "position": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "open": {
+                "type": "str",
+                "required": false,
+                "description": "Open flags as printed, including leading zeros."
+              },
+              "pid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "path": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "filename": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "traceback": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Open file descriptors and tracebacks",
+      "input": "File Descriptors:\n\n   FD  Position  Open  PID  Path\n    0         0  0000  699  revrcsf:-\nFilename: revrcsf:MCL Fd: 0\n-Traceback= 1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32\n\n    1         0  0000  699  revrcsf:-\nFilename: revrcsf:/PRC Fd: 1\n-Traceback= 1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32\n\n    2         0  0000  699  revrcsf:-\nFilename: revrcsf:/BEM Fd: 2\n-Traceback= 1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32\n\n    3         0  0000  699  revrcsf:-\nFilename: revrcsf:/PRC.new Fd: 3\n-Traceback= 1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32\n\n    4      4096  0001  701  usb0:-\nFilename: usb0:GD_run_config Fd: 4\n-Traceback= 1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+8195138 :60D20A092000+99766CD :60D20A092000+9987AEB :60D20A092000+99A2612 :60D20A092000+B735A82 :60D20A092000+B72E340 :60D20A092000+728F87F :60D20A092000+B76444C :60D20A092000+947BE30\n",
+      "expected": {
+        "file_descriptors": {
+          "0": {
+            "position": 0,
+            "open": "0000",
+            "pid": 699,
+            "path": "revrcsf:-",
+            "filename": "revrcsf:MCL",
+            "traceback": "1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32"
+          },
+          "1": {
+            "position": 0,
+            "open": "0000",
+            "pid": 699,
+            "path": "revrcsf:-",
+            "filename": "revrcsf:/PRC",
+            "traceback": "1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32"
+          },
+          "2": {
+            "position": 0,
+            "open": "0000",
+            "pid": 699,
+            "path": "revrcsf:-",
+            "filename": "revrcsf:/BEM",
+            "traceback": "1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32"
+          },
+          "3": {
+            "position": 0,
+            "open": "0000",
+            "pid": 699,
+            "path": "revrcsf:-",
+            "filename": "revrcsf:/PRC.new",
+            "traceback": "1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+9973A34 :60D20A092000+729848B :60D20A092000+7297C08 :60D20A092000+99766CD :60D20A092000+9624F69 :60D20A092000+9621F32"
+          },
+          "4": {
+            "position": 4096,
+            "open": "0001",
+            "pid": 701,
+            "path": "usb0:-",
+            "filename": "usb0:GD_run_config",
+            "traceback": "1#31ca0ab108c84574efef4974c47f4a20 :60D20A092000+8195138 :60D20A092000+99766CD :60D20A092000+9987AEB :60D20A092000+99A2612 :60D20A092000+B735A82 :60D20A092000+B72E340 :60D20A092000+728F87F :60D20A092000+B76444C :60D20A092000+947BE30"
+          }
+        }
+      }
+    }
+  ]
+}

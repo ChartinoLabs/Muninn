@@ -1,0 +1,85 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show memory statistics",
+  "schema": {
+    "name": "ShowMemoryStatisticsResult",
+    "fields": {
+      "tracekey": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory pool name.",
+          "value": {
+            "name": "PoolStatistics",
+            "fields": {
+              "head": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "total_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "used_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "free_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "lowest_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "largest_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Trace key and two memory pools",
+      "input": "Tracekey : 1#f8e3c2db7822c04e58ce2bd2fc7e476a   \n\n                Head    Total(b)     Used(b)     Free(b)   Lowest(b)  Largest(b)\nProcessor  FF86F21010   856541768   355116128   501425640   499097976   501041348\n lsmpi_io  FF867C51A8     6295128     6294304         824         824         412",
+      "expected": {
+        "pools": {
+          "Processor": {
+            "total_bytes": 856541768,
+            "used_bytes": 355116128,
+            "free_bytes": 501425640,
+            "lowest_bytes": 499097976,
+            "largest_bytes": 501041348,
+            "head": "FF86F21010"
+          },
+          "lsmpi_io": {
+            "total_bytes": 6295128,
+            "used_bytes": 6294304,
+            "free_bytes": 824,
+            "lowest_bytes": 824,
+            "largest_bytes": 412,
+            "head": "FF867C51A8"
+          }
+        },
+        "tracekey": "1#f8e3c2db7822c04e58ce2bd2fc7e476a"
+      }
+    }
+  ]
+}
