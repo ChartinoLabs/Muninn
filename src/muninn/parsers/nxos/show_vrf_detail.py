@@ -39,6 +39,12 @@ class ShowVrfDetailResult(TypedDict):
     vrfs: dict[VrfName, VrfDetailEntry]
 
 
+@register(
+    OS.CISCO_NXOS,
+    r"show vrf (?P<vrf>[^\s|]+) detail",
+    doc_template="show vrf <vrf> detail",
+)
+@register(OS.CISCO_NXOS, "show vrf all detail")
 @register(OS.CISCO_ACI, "show vrf all detail")
 @register(OS.CISCO_ACI, "show vrf detail")
 @register(OS.CISCO_NXOS, "show vrf detail")
