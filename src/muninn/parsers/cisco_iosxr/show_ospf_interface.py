@@ -12,9 +12,12 @@ from muninn.patterns import (
     IPV4_PREFIX,
 )
 from muninn.registry import register
-from muninn.schema import InterfaceName, OspfProcessId
+from muninn.schema import InterfaceName, OspfProcessId, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
+
+from ._cli_lines import check_new, placeholder
+from ._igp_lines import MISSING, Lines
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_ospf_interface import (
@@ -125,13 +128,14 @@ class OspfProcessEntry(TypedDict):
     interfaces: dict[InterfaceName, OspfInterfaceEntry]
 
 
-class ShowOspfInterfaceResult(TypedDict):
+class ShowOspfInterfaceResult(TypedDict, total=False):
     """Schema for 'show ospf interface' parsed output.
 
-    Keyed by OSPF process ID, then canonical interface name.
+    Keyed by VRF when printed, then process ID and canonical interface name.
     """
 
     processes: dict[OspfProcessId, OspfProcessEntry]
+    vrfs: dict[VrfName, dict[OspfProcessId, OspfProcessEntry]]
 
 
 _INTERFACE_RE = re.compile(
@@ -162,10 +166,14 @@ def _label_stack(entry: dict, m: re.Match[str]) -> None:
 
 
 def _process(entry: dict, m: re.Match[str]) -> None:
+    if m["vrf"] or "_vrf" in entry:
+        check_new(entry, "_process_id", m[0])
     entry["_process_id"] = m.group("process_id")
+    if m["vrf"]:
+        entry["_vrf"] = m["vrf"]
     entry["router_id"] = m.group("router_id")
     entry["network_type"] = m.group("network_type")
-    if m.group("cost") is not None:
+    if m["cost"] and m["cost"].isdecimal():
         entry["cost"] = int(m.group("cost"))
 
 
@@ -188,8 +196,15 @@ def _transmit(entry: dict, m: re.Match[str]) -> None:
 
 
 def _forward_ref(entry: dict, m: re.Match[str]) -> None:
-    entry["forward_reference"] = _yes(m.group("fwd"))
-    entry["unnumbered"] = _yes(m.group("unnum"))
+    # Unscoped output historically matched only word tokens for both flags.
+    if "_vrf" not in entry and not all(
+        re.fullmatch(r"\w+", m[key]) for key in ("fwd", "unnum")
+    ):
+        return
+    if "_vrf" not in entry or not placeholder(m["fwd"]):
+        entry["forward_reference"] = _yes(m["fwd"])
+    if "_vrf" not in entry or not placeholder(m["unnum"]):
+        entry["unnumbered"] = _yes(m["unnum"])
     if m.group("bw") is not None:
         entry["bandwidth"] = int(m.group("bw"))
 
@@ -254,6 +269,12 @@ def _key_id(entry: dict, m: re.Match[str]) -> None:
 
 def _set(key: str, convert: Callable[[str], object] = str) -> _Handler:
     def handler(entry: dict, m: re.Match[str]) -> None:
+        if "_vrf" in entry:
+            check_new(entry, key, m[0])
+            if placeholder(m[1]):
+                return
+        elif convert is _yes and not re.fullmatch(r"\w+", m[1]):
+            return
         entry[key] = convert(m.group(1))
 
     return handler
@@ -291,9 +312,10 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
     ),
     (
         re.compile(
-            r"^Process ID (?P<process_id>\S+), "
+            r"^Process ID (?P<process_id>\S+), (?:VRF (?P<vrf>\S+), )?"
             rf"Router ID (?P<router_id>{IPV4_ADDRESS}), "
-            r"Network Type (?P<network_type>[^,\s]+)(?:, Cost: (?P<cost>\d+))?$"
+            r"Network Type (?P<network_type>[^,\s]+)"
+            rf"(?:, Cost: (?P<cost>\d+|{MISSING}))?$"
         ),
         _process,
     ),
@@ -314,7 +336,7 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
     ),
     (
         re.compile(
-            r"^Forward reference (?P<fwd>\w+), Unnumbered (?P<unnum>\w+),"
+            r"^Forward reference (?P<fwd>\S+), Unnumbered (?P<unnum>\S+),"
             r"(?:\s+Bandwidth (?P<bw>\d+))?$"
         ),
         _forward_ref,
@@ -380,7 +402,7 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
         re.compile(r"^Multi-area interface Count is (\d+)$"),
         _set("multi_area_interface_count", int),
     ),
-    (re.compile(r"^RIB LC sync (\w+)$"), _set("rib_lc_sync", _yes)),
+    (re.compile(r"^RIB LC sync (\S+)$"), _set("rib_lc_sync", _yes)),
     (re.compile(r"^TTL security enabled, hop count (\d+)$"), _ttl),
     (re.compile(r"^Hello due in (\S+)$"), _set("hello_due_in")),
     (
@@ -388,7 +410,7 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
         _set("igp_shortcut"),
     ),
     (
-        re.compile(r"^Segment Routing Forwarding MPLS enabled: (\w+)$"),
+        re.compile(r"^Segment Routing Forwarding MPLS enabled: (\S+)$"),
         _set("sr_mpls_forwarding_enabled", _yes),
     ),
     (
@@ -409,6 +431,30 @@ _LINE_HANDLERS: tuple[tuple[re.Pattern[str], _Handler], ...] = (
 )
 
 
+def _add_interface(result: ShowOspfInterfaceResult, name: str, entry: dict) -> None:
+    unrecognized = entry.pop("_unrecognized", None)
+    if unrecognized and ("_vrf" in entry or "_process_id" not in entry):
+        raise ValueError(unrecognized)
+    process_id = entry.pop("_process_id", None)
+    if process_id is None or "ip_address" not in entry:
+        raise ValueError(f"Incomplete OSPF interface block for {name}")
+    if vrf := entry.pop("_vrf", None):
+        processes = result.setdefault("vrfs", {}).setdefault(vrf, {})
+    else:
+        processes = result.setdefault("processes", {})
+    interface = canonical_interface_name(name, os=OS.CISCO_IOSXR)
+    process = processes.setdefault(process_id, {"interfaces": {}})
+    if vrf:
+        check_new(process["interfaces"], interface, name)
+    process["interfaces"][interface] = cast(OspfInterfaceEntry, entry)
+
+
+@register(
+    OS.CISCO_IOSXR,
+    r"show ospf (?P<process_id>\S+) vrf (?P<vrf>\S+) "
+    rf"interface (?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show ospf <process-id> vrf <vrf> interface <interface>",
+)
 @register(OS.CISCO_IOSXR, rf"show ospf interface (?P<interface>{INTERFACE_ARGUMENT})")
 @register(OS.CISCO_IOSXR, r"show ospf (?P<process>[^\s*]+) interface")
 @register(OS.CISCO_IOSXR, "show ospf interface")
@@ -429,7 +475,7 @@ class ShowOspfInterfaceParser(
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
-        {ParserTag.OSPF, ParserTag.ROUTING, ParserTag.INTERFACES}
+        {ParserTag.OSPF, ParserTag.ROUTING, ParserTag.INTERFACES, ParserTag.VRF}
     )
 
     @classmethod
@@ -445,34 +491,25 @@ class ShowOspfInterfaceParser(
         Raises:
             ValueError: If no OSPF interface data found in output.
         """
-        blocks: list[tuple[str, dict]] = []
-        for line in output.splitlines():
-            stripped = line.strip()
-            m = _INTERFACE_RE.match(stripped)
-            if m is not None:
-                entry = {
-                    "status": m.group("status"),
-                    "line_protocol": m.group("protocol"),
-                }
-                blocks.append((m.group("interface"), entry))
-            elif blocks:
-                cls._apply_line(stripped, blocks[-1][1])
+        lines = Lines(output)
+        first_line = lines.line
+        result = ShowOspfInterfaceResult()
+        while lines.line:
+            header = lines.take(_INTERFACE_RE.pattern)
+            if not header:
+                # Older replies may include arbitrary text before the first interface.
+                lines.require(".+")
+                continue
+            entry = {"status": header["status"], "line_protocol": header["protocol"]}
+            while lines.line and not _INTERFACE_RE.fullmatch(lines.line):
+                cls._apply_line(lines.require(".+")[0], entry)
+            _add_interface(result, header["interface"], entry)
 
-        processes: dict[OspfProcessId, OspfProcessEntry] = {}
-        for name, entry in blocks:
-            process_id = entry.pop("_process_id", None)
-            if process_id is None or "ip_address" not in entry:
-                msg = f"Incomplete OSPF interface block for {name}"
-                raise ValueError(msg)
-            interface = canonical_interface_name(name, os=OS.CISCO_IOSXR)
-            interfaces = processes.setdefault(process_id, {"interfaces": {}})
-            interfaces["interfaces"][interface] = cast("OspfInterfaceEntry", entry)
-
-        if not processes:
-            msg = "No OSPF interface data found in output"
+        if not result:
+            msg = f"No OSPF interface data found in output: {first_line}"
             raise ValueError(msg)
 
-        return {"processes": processes}
+        return result
 
     @staticmethod
     def _apply_line(stripped: str, entry: dict) -> None:
@@ -482,3 +519,9 @@ class ShowOspfInterfaceParser(
             if m is not None:
                 handler(entry, m)
                 return
+        # The released unscoped parser tolerates additional detail lines.
+        if not re.fullmatch(
+            r"Interfaces for OSPF \S+|No (?:backup )?designated router on this network",
+            stripped,
+        ):
+            entry.setdefault("_unrecognized", stripped)

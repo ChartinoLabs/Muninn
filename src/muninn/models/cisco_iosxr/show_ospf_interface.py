@@ -118,13 +118,26 @@ class OspfProcessEntryModel(MuninnModel):
 class ShowOspfInterfaceModel(MuninnModel):
     """Schema for 'show ospf interface' parsed output.
 
-    Keyed by OSPF process ID, then canonical interface name.
+    Keyed by VRF when printed, then process ID and canonical interface name.
     """
 
-    processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
-        OspfProcessEntryModel,
-    ]
+    processes: (
+        dict[
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+            OspfProcessEntryModel,
+        ]
+        | None
+    ) = None
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+                OspfProcessEntryModel,
+            ],
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
