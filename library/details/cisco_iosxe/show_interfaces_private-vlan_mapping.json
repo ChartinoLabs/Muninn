@@ -1,0 +1,61 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interfaces private-vlan mapping",
+  "schema": {
+    "name": "ShowInterfacesPrivateVlanMappingResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VLAN ID.",
+            "value": {
+              "name": "SecondaryVlan",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two secondary VLANs on the same interface",
+      "input": "show interfaces private-vlan mapping\nInterface Secondary VLAN Type\n--------- -------------- -----------------\nvlan70    71             community\nvlan500   501            isolated\nvlan500   502            community\nvlan600   601            isolated",
+      "expected": {
+        "interfaces": {
+          "VLAN70": {
+            "71": {
+              "type": "community"
+            }
+          },
+          "VLAN500": {
+            "501": {
+              "type": "isolated"
+            },
+            "502": {
+              "type": "community"
+            }
+          },
+          "VLAN600": {
+            "601": {
+              "type": "isolated"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan dot1q tag native",
+  "schema": {
+    "name": "ShowVlanDot1qTagNativeResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "NativeVlanTagging",
+            "fields": {
+              "operational_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tagging_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Native VLAN tagging state on two trunks",
+      "input": "Per Port Native Vlan Tagging State\n----------------------------------\n\nPort         Operational        Native VLAN\n                Mode            Tagging State\n-------------------------------------------\n\nTw1/0/4      trunk                 disabled\nGi3/0/24     trunk                 disabled\n",
+      "expected": {
+        "interfaces": {
+          "TwoGigabitEthernet1/0/4": {
+            "operational_mode": "trunk",
+            "tagging_state": "disabled"
+          },
+          "GigabitEthernet3/0/24": {
+            "operational_mode": "trunk",
+            "tagging_state": "disabled"
+          }
+        }
+      }
+    }
+  ]
+}

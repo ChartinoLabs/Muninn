@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan internal usage",
+  "schema": {
+    "name": "ShowVlanInternalUsageResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "InternalVlan",
+            "fields": {
+              "usage": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Internal VLANs allocated to Gigabit Ethernet interfaces",
+      "input": "VLAN Usage\n---- --------------------\n1006 GigabitEthernet0/0\n1007 GigabitEthernet0/1\n1008 GigabitEthernet0/2",
+      "expected": {
+        "vlans": {
+          "1006": {
+            "usage": "GigabitEthernet0/0"
+          },
+          "1007": {
+            "usage": "GigabitEthernet0/1"
+          },
+          "1008": {
+            "usage": "GigabitEthernet0/2"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan access-map",
+  "schema": {
+    "name": "ShowVlanAccessMapResult",
+    "fields": {
+      "access_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN access map name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Entry sequence number.",
+            "value": {
+              "name": "AccessMapSequence",
+              "fields": {
+                "match_clauses": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Match clause type, such as ipv6 address.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "action": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Several access maps with empty match clauses",
+      "input": "\nVlan access-map \"ed\"  20\n  Match clauses:\n  Action:\n    drop\nVlan access-map \"fg\"  10\n  Match clauses:\n  Action:\n    forward\nVlan access-map \"takashi\"  10\n  Match clauses:\n  Action:\n    drop\nVlan access-map \"mordred\"  10\n  Match clauses:\n  Action:\n    forward\nVlan access-map \"karim\"  10\n  Match clauses:\n  Action:\n    forward\nVlan access-map \"vlan\"  10\n  Match clauses:\n  Action:\n    forward\nVlan access-map \"kari3\"  10\n  Match clauses:\n  Action:\n    forward\n",
+      "expected": {
+        "access_maps": {
+          "ed": {
+            "20": {
+              "match_clauses": {},
+              "action": "drop"
+            }
+          },
+          "fg": {
+            "10": {
+              "match_clauses": {},
+              "action": "forward"
+            }
+          },
+          "takashi": {
+            "10": {
+              "match_clauses": {},
+              "action": "drop"
+            }
+          },
+          "mordred": {
+            "10": {
+              "match_clauses": {},
+              "action": "forward"
+            }
+          },
+          "karim": {
+            "10": {
+              "match_clauses": {},
+              "action": "forward"
+            }
+          },
+          "vlan": {
+            "10": {
+              "match_clauses": {},
+              "action": "forward"
+            }
+          },
+          "kari3": {
+            "10": {
+              "match_clauses": {},
+              "action": "forward"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv6 address matches across multiple sequences of one map",
+      "input": "Vlan access-map \"edu_VACL\"  10\n  Match clauses:\n    ipv6 address: edu_VACL_ICMP_ALLOW\n  Action:\n    forward\nVlan access-map \"edu_VACL\"  20\n  Match clauses:\n    ipv6 address: vacl_traffic_block_1\n  Action:\n    drop\nVlan access-map \"edu_VACL\"  30\n  Match clauses:\n    ipv6 address: vacl_traffic_block_2\n  Action:\n    drop\nVlan access-map \"edu_VACL\"  40\n  Match clauses:\n    ipv6 address: vacl_traffic_block_3\n  Action:\n    drop\nVlan access-map \"edu_VACL\"  50\n  Match clauses:\n    ipv6 address: vacl_traffic_block_4\n  Action:\n    drop\nVlan access-map \"edu_VACL\"  60\n  Match clauses:\n    ipv6 address: vacl_traffic_block_5\n  Action:\n    drop\nVlan access-map \"edu_VACL\"  70\n  Match clauses:\n    ipv6 address: vacl_traffic_allow_6\n  Action:\n    forward\nVlan access-map \"edu_VACL\"  80\n  Match clauses:\n    ipv6 address: vacl_traffic_allow_7\n  Action:\n    forward\nVlan access-map \"edu_VACL\"  90\n  Match clauses:\n    ipv6 address: vacl_traffic_allow_8\n  Action:\n    forward\nVlan access-map \"edu_VACL\"  100\n  Match clauses:\n    ipv6 address: vacl_traffic_allow_9\n  Action:\n    forward\nVlan access-map \"edu_VACL\"  110\n  Match clauses:\n    ipv6 address: vacl_traffic_allow_a\n  Action:\n    forward\nVlan access-map \"edu_VACL\"  120\n  Match clauses:\n    ipv6 address: span_traffic_allow\n  Action:\n    forward\n",
+      "expected": {
+        "access_maps": {
+          "edu_VACL": {
+            "10": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "edu_VACL_ICMP_ALLOW"
+                ]
+              },
+              "action": "forward"
+            },
+            "20": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_block_1"
+                ]
+              },
+              "action": "drop"
+            },
+            "30": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_block_2"
+                ]
+              },
+              "action": "drop"
+            },
+            "40": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_block_3"
+                ]
+              },
+              "action": "drop"
+            },
+            "50": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_block_4"
+                ]
+              },
+              "action": "drop"
+            },
+            "60": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_block_5"
+                ]
+              },
+              "action": "drop"
+            },
+            "70": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_allow_6"
+                ]
+              },
+              "action": "forward"
+            },
+            "80": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_allow_7"
+                ]
+              },
+              "action": "forward"
+            },
+            "90": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_allow_8"
+                ]
+              },
+              "action": "forward"
+            },
+            "100": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_allow_9"
+                ]
+              },
+              "action": "forward"
+            },
+            "110": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "vacl_traffic_allow_a"
+                ]
+              },
+              "action": "forward"
+            },
+            "120": {
+              "match_clauses": {
+                "ipv6 address": [
+                  "span_traffic_allow"
+                ]
+              },
+              "action": "forward"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

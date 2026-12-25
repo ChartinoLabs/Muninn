@@ -1,0 +1,66 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan mapping",
+  "schema": {
+    "name": "ShowVlanMappingResult",
+    "fields": {
+      "total_mappings": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VLAN ID.",
+            "value": {
+              "name": "VlanTranslation",
+              "fields": {
+                "translated_vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "operation": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Same wire VLAN translated on two interfaces",
+      "input": "Total no of vlan mappings configured: 2\nInterface Twe1/0/12:\nVLANs on wire                    Translated VLAN     Operation\n------------------------------   ---------------     --------------\n10                                    20             1-to-1\nInterface Twe2/0/1:\nVLANs on wire                    Translated VLAN     Operation\n------------------------------   ---------------     --------------\n10                                    20             1-to-1\n",
+      "expected": {
+        "total_mappings": 2,
+        "interfaces": {
+          "TwentyFiveGigE1/0/12": {
+            "10": {
+              "translated_vlan": 20,
+              "operation": "1-to-1"
+            }
+          },
+          "TwentyFiveGigE2/0/1": {
+            "10": {
+              "translated_vlan": 20,
+              "operation": "1-to-1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

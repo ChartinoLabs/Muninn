@@ -1,0 +1,646 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interfaces accounting",
+  "schema": {
+    "name": "ShowInterfacesAccountingResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceAccounting",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Accounting protocol name.",
+                  "value": {
+                    "name": "ProtocolCounters",
+                    "fields": {
+                      "pkts_in": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "chars_in": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pkts_out": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "chars_out": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_bps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_pps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tx_bps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tx_pps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Command echo and idle loopbacks",
+      "input": "\nshow interface accounting\nGigabitEthernet1 \n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\n                   Other     112674    5306164          2        120\n                      IP      22150    2173570      22121    2167858\n                     ARP     109280    4590030          2        120\n                    IPv6         24       1944          0          0\nGigabitEthernet2 \n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\n                   Other       3483     741524         92       5520\n                      IP      11745     968690      10821    1148402\n                     ARP         91       5460         92       5520\n                    IPv6          1         70          0          0\nGigabitEthernet3 \n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\n                   Other       3483     741524         92       5520\n                      IP      15271    1190691      14382    1376253\n                     ARP         91       5460         92       5520\n                    IPv6          1         70          0          0\nLoopback0 \n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\nNo traffic sent or received on this interface.\nLoopback1 \n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\nNo traffic sent or received on this interface.\n\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 112674,
+                "chars_in": 5306164,
+                "pkts_out": 2,
+                "chars_out": 120
+              },
+              "IP": {
+                "pkts_in": 22150,
+                "chars_in": 2173570,
+                "pkts_out": 22121,
+                "chars_out": 2167858
+              },
+              "ARP": {
+                "pkts_in": 109280,
+                "chars_in": 4590030,
+                "pkts_out": 2,
+                "chars_out": 120
+              },
+              "IPv6": {
+                "pkts_in": 24,
+                "chars_in": 1944,
+                "pkts_out": 0,
+                "chars_out": 0
+              }
+            }
+          },
+          "GigabitEthernet2": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 3483,
+                "chars_in": 741524,
+                "pkts_out": 92,
+                "chars_out": 5520
+              },
+              "IP": {
+                "pkts_in": 11745,
+                "chars_in": 968690,
+                "pkts_out": 10821,
+                "chars_out": 1148402
+              },
+              "ARP": {
+                "pkts_in": 91,
+                "chars_in": 5460,
+                "pkts_out": 92,
+                "chars_out": 5520
+              },
+              "IPv6": {
+                "pkts_in": 1,
+                "chars_in": 70,
+                "pkts_out": 0,
+                "chars_out": 0
+              }
+            }
+          },
+          "GigabitEthernet3": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 3483,
+                "chars_in": 741524,
+                "pkts_out": 92,
+                "chars_out": 5520
+              },
+              "IP": {
+                "pkts_in": 15271,
+                "chars_in": 1190691,
+                "pkts_out": 14382,
+                "chars_out": 1376253
+              },
+              "ARP": {
+                "pkts_in": 91,
+                "chars_in": 5460,
+                "pkts_out": 92,
+                "chars_out": 5520
+              },
+              "IPv6": {
+                "pkts_in": 1,
+                "chars_in": 70,
+                "pkts_out": 0,
+                "chars_out": 0
+              }
+            }
+          },
+          "Loopback0": {
+            "protocols": {}
+          },
+          "Loopback1": {
+            "protocols": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Interface descriptions and a multiword protocol",
+      "input": "\nGigabitEthernet11 OOB Net\n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\n                   Other     748738   42241938       1395      83700\n                      IP     190404   11143657     233969   76200963\n                     ARP     748749   42242472       1395      83700\n                    IPv6        374      29412          0          0\nGigabitEthernet12 toP\n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\n                   Other        112       6926        116       7166\n                      IP     244424   20043363     196065   17367856\n                 DEC MOP          2        154          2        154\n                     ARP        111       6748        115       7076\n                    MPLS          0          0      49529    3379706\nGigabitEthernet13 to Device1\n                Protocol    Pkts In   Chars In   Pkts Out  Chars Out\nNo traffic sent or received on this interface.\n\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet11": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 748738,
+                "chars_in": 42241938,
+                "pkts_out": 1395,
+                "chars_out": 83700
+              },
+              "IP": {
+                "pkts_in": 190404,
+                "chars_in": 11143657,
+                "pkts_out": 233969,
+                "chars_out": 76200963
+              },
+              "ARP": {
+                "pkts_in": 748749,
+                "chars_in": 42242472,
+                "pkts_out": 1395,
+                "chars_out": 83700
+              },
+              "IPv6": {
+                "pkts_in": 374,
+                "chars_in": 29412,
+                "pkts_out": 0,
+                "chars_out": 0
+              }
+            },
+            "description": "OOB Net"
+          },
+          "GigabitEthernet12": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 112,
+                "chars_in": 6926,
+                "pkts_out": 116,
+                "chars_out": 7166
+              },
+              "IP": {
+                "pkts_in": 244424,
+                "chars_in": 20043363,
+                "pkts_out": 196065,
+                "chars_out": 17367856
+              },
+              "DEC MOP": {
+                "pkts_in": 2,
+                "chars_in": 154,
+                "pkts_out": 2,
+                "chars_out": 154
+              },
+              "ARP": {
+                "pkts_in": 111,
+                "chars_in": 6748,
+                "pkts_out": 115,
+                "chars_out": 7076
+              },
+              "MPLS": {
+                "pkts_in": 0,
+                "chars_in": 0,
+                "pkts_out": 49529,
+                "chars_out": 3379706
+              }
+            },
+            "description": "toP"
+          },
+          "GigabitEthernet13": {
+            "protocols": {},
+            "description": "to Device1"
+          }
+        }
+      }
+    },
+    {
+      "name": "Full rate legend and large counters across multiple interfaces",
+      "input": "TenGigabitEthernet0/0/0 rvartr101 e1/9  rack  107-37 N2C-BE VRF\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n       Other         5106      2230137         5138      1964273           0            0            0            0\n          IP    338457249 167816970857    403143873  57956524883     3274000          774       847000          593\n         ARP          135         8100          135         8100           0            0            0            0\n        LLDP         4971      2222037         5003      1956173           0            0            0            0\nTenGigabitEthernet0/1/0 rvartr101 e1/21 Rack 107-37 NRG VRF\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n       Other         5106      2240079         5138      1959270           0            0            0            0\n          IP    381356839 126948444814    664982649 370327269434     1148000          307      7418000         1584\n         ARP          135         8100          135         8100           0            0            0            0\n        LLDP         4971      2231979         5003      1951170           0            0            0            0\nTenGigabitEthernet1/0/0 rvartr102 e1/9  rack 207-37 N2C-BE VRF\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n       Other         5106      2230137         5138      1959270           0            0            0            0\n          IP    325005411 157348328540    387857211 108103397434     3273000          791      2365000         1419\n         ARP          135         8100          135         8100           0            0            0            0\n        LLDP         4971      2222037         5003      1951170           0            0            0            0\nTenGigabitEthernet1/1/0 rvartr102 e1/21 Rack 207-37  NRG VRF\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n       Other         5106      2240079         5138      1964273           0            0            0            0\n          IP    412136589  94935119130        95813      8034918     3217000         1740            0            0\n         ARP          135         8100          135         8100           0            0            0            0\n        LLDP         4971      2231979         5003      1956173           0            0            0            0\nGigabitEthernet0 rvartr001_002 eth 1/44\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP        25051      1853314      1617107    605785532           0            0        24000            7\n         ARP        98549      5912940          548        32880           0            0            0            0\n        LLDP            0            0        10036      3733392           0            0            0            0\nLoopback0 Router-ID\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP          672        62644          672        62644           0            0            0            0\nLoopback1 External VPN peering address\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP          672        62644          672        62644           0            0            0            0\nLoopback2 External BGP peering address\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP          672        62644          672        62644           0            0            0            0\nTunnel3 SVTI to XXXX\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP    251293253  29461147054    166645644  78101624305      119000          104        31000           57\nTunnel4 Tunnel to LAB-DR, EUROPE\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP       572804     62566815       575926     63164261           0            0            0            1\nTunnel5 Tunnel to LAB, Arkansas, India\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP       180719      9369841       181541      9444110           0            1            0            1\nTunnel7 SVTI to BAY PRI\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP       179860     13450037       201101     10419536           0            1            0            1\nTunnel8 SVTI to BAY SEC\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP       179880     13451274       201191     10424293           0            1            0            1\nTunnel9 Tunnel to LONA_UK Secondary\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP            0            0          672        62644           0            0            0            0\nTunnel10 Tunnel to GRE_PRIS_WEST Secondary\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP     19680326   2164494900     14388523   5226520320           0            0            0            1\nTunnel11 GRE  Tunnel to NUVA-DMP\n Pkts In: input pkts                 Pkts Out: output pkts\n Chars In: input bytes received      Chars Out: output bytes transmitted\n RXBS: rx rate (bits/sec)          RXPS: rx rate (pkts/sec)\n TXBS: tx rate (bits/sec)          TXPS: tx rate (pkts/sec)\n    Protocol      Pkts In     Chars In     Pkts Out    Chars Out        RXBS         RXPS         TXBS         TXPS\n-------------------------------------------------------------------------------------------------------------------------\n          IP        31059      2286134        31689      2360983           0            0            0            0",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet0/0/0": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 5106,
+                "chars_in": 2230137,
+                "pkts_out": 5138,
+                "chars_out": 1964273,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "IP": {
+                "pkts_in": 338457249,
+                "chars_in": 167816970857,
+                "pkts_out": 403143873,
+                "chars_out": 57956524883,
+                "rx_bps": 3274000,
+                "rx_pps": 774,
+                "tx_bps": 847000,
+                "tx_pps": 593
+              },
+              "ARP": {
+                "pkts_in": 135,
+                "chars_in": 8100,
+                "pkts_out": 135,
+                "chars_out": 8100,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "LLDP": {
+                "pkts_in": 4971,
+                "chars_in": 2222037,
+                "pkts_out": 5003,
+                "chars_out": 1956173,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "rvartr101 e1/9  rack  107-37 N2C-BE VRF"
+          },
+          "TenGigabitEthernet0/1/0": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 5106,
+                "chars_in": 2240079,
+                "pkts_out": 5138,
+                "chars_out": 1959270,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "IP": {
+                "pkts_in": 381356839,
+                "chars_in": 126948444814,
+                "pkts_out": 664982649,
+                "chars_out": 370327269434,
+                "rx_bps": 1148000,
+                "rx_pps": 307,
+                "tx_bps": 7418000,
+                "tx_pps": 1584
+              },
+              "ARP": {
+                "pkts_in": 135,
+                "chars_in": 8100,
+                "pkts_out": 135,
+                "chars_out": 8100,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "LLDP": {
+                "pkts_in": 4971,
+                "chars_in": 2231979,
+                "pkts_out": 5003,
+                "chars_out": 1951170,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "rvartr101 e1/21 Rack 107-37 NRG VRF"
+          },
+          "TenGigabitEthernet1/0/0": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 5106,
+                "chars_in": 2230137,
+                "pkts_out": 5138,
+                "chars_out": 1959270,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "IP": {
+                "pkts_in": 325005411,
+                "chars_in": 157348328540,
+                "pkts_out": 387857211,
+                "chars_out": 108103397434,
+                "rx_bps": 3273000,
+                "rx_pps": 791,
+                "tx_bps": 2365000,
+                "tx_pps": 1419
+              },
+              "ARP": {
+                "pkts_in": 135,
+                "chars_in": 8100,
+                "pkts_out": 135,
+                "chars_out": 8100,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "LLDP": {
+                "pkts_in": 4971,
+                "chars_in": 2222037,
+                "pkts_out": 5003,
+                "chars_out": 1951170,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "rvartr102 e1/9  rack 207-37 N2C-BE VRF"
+          },
+          "TenGigabitEthernet1/1/0": {
+            "protocols": {
+              "Other": {
+                "pkts_in": 5106,
+                "chars_in": 2240079,
+                "pkts_out": 5138,
+                "chars_out": 1964273,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "IP": {
+                "pkts_in": 412136589,
+                "chars_in": 94935119130,
+                "pkts_out": 95813,
+                "chars_out": 8034918,
+                "rx_bps": 3217000,
+                "rx_pps": 1740,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "ARP": {
+                "pkts_in": 135,
+                "chars_in": 8100,
+                "pkts_out": 135,
+                "chars_out": 8100,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "LLDP": {
+                "pkts_in": 4971,
+                "chars_in": 2231979,
+                "pkts_out": 5003,
+                "chars_out": 1956173,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "rvartr102 e1/21 Rack 207-37  NRG VRF"
+          },
+          "GigabitEthernet0": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 25051,
+                "chars_in": 1853314,
+                "pkts_out": 1617107,
+                "chars_out": 605785532,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 24000,
+                "tx_pps": 7
+              },
+              "ARP": {
+                "pkts_in": 98549,
+                "chars_in": 5912940,
+                "pkts_out": 548,
+                "chars_out": 32880,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              },
+              "LLDP": {
+                "pkts_in": 0,
+                "chars_in": 0,
+                "pkts_out": 10036,
+                "chars_out": 3733392,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "rvartr001_002 eth 1/44"
+          },
+          "Loopback0": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 672,
+                "chars_in": 62644,
+                "pkts_out": 672,
+                "chars_out": 62644,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "Router-ID"
+          },
+          "Loopback1": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 672,
+                "chars_in": 62644,
+                "pkts_out": 672,
+                "chars_out": 62644,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "External VPN peering address"
+          },
+          "Loopback2": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 672,
+                "chars_in": 62644,
+                "pkts_out": 672,
+                "chars_out": 62644,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "External BGP peering address"
+          },
+          "Tunnel3": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 251293253,
+                "chars_in": 29461147054,
+                "pkts_out": 166645644,
+                "chars_out": 78101624305,
+                "rx_bps": 119000,
+                "rx_pps": 104,
+                "tx_bps": 31000,
+                "tx_pps": 57
+              }
+            },
+            "description": "SVTI to XXXX"
+          },
+          "Tunnel4": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 572804,
+                "chars_in": 62566815,
+                "pkts_out": 575926,
+                "chars_out": 63164261,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 1
+              }
+            },
+            "description": "Tunnel to LAB-DR, EUROPE"
+          },
+          "Tunnel5": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 180719,
+                "chars_in": 9369841,
+                "pkts_out": 181541,
+                "chars_out": 9444110,
+                "rx_bps": 0,
+                "rx_pps": 1,
+                "tx_bps": 0,
+                "tx_pps": 1
+              }
+            },
+            "description": "Tunnel to LAB, Arkansas, India"
+          },
+          "Tunnel7": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 179860,
+                "chars_in": 13450037,
+                "pkts_out": 201101,
+                "chars_out": 10419536,
+                "rx_bps": 0,
+                "rx_pps": 1,
+                "tx_bps": 0,
+                "tx_pps": 1
+              }
+            },
+            "description": "SVTI to BAY PRI"
+          },
+          "Tunnel8": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 179880,
+                "chars_in": 13451274,
+                "pkts_out": 201191,
+                "chars_out": 10424293,
+                "rx_bps": 0,
+                "rx_pps": 1,
+                "tx_bps": 0,
+                "tx_pps": 1
+              }
+            },
+            "description": "SVTI to BAY SEC"
+          },
+          "Tunnel9": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 0,
+                "chars_in": 0,
+                "pkts_out": 672,
+                "chars_out": 62644,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "Tunnel to LONA_UK Secondary"
+          },
+          "Tunnel10": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 19680326,
+                "chars_in": 2164494900,
+                "pkts_out": 14388523,
+                "chars_out": 5226520320,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 1
+              }
+            },
+            "description": "Tunnel to GRE_PRIS_WEST Secondary"
+          },
+          "Tunnel11": {
+            "protocols": {
+              "IP": {
+                "pkts_in": 31059,
+                "chars_in": 2286134,
+                "pkts_out": 31689,
+                "chars_out": 2360983,
+                "rx_bps": 0,
+                "rx_pps": 0,
+                "tx_bps": 0,
+                "tx_pps": 0
+              }
+            },
+            "description": "GRE  Tunnel to NUVA-DMP"
+          }
+        }
+      }
+    }
+  ]
+}

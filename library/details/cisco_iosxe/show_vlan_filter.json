@@ -1,0 +1,39 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan filter",
+  "schema": {
+    "name": "ShowVlanFilterResult",
+    "fields": {
+      "vlan_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN map name.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple VLAN maps with individual VLANs and a range",
+      "input": "\nVLAN Map mordred is filtering VLANs:\n  3-5,15\nVLAN Map karim is filtering VLANs:\n  100\n",
+      "expected": {
+        "vlan_maps": {
+          "mordred": [
+            "3-5",
+            "15"
+          ],
+          "karim": [
+            "100"
+          ]
+        }
+      }
+    }
+  ]
+}
