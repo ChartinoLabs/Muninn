@@ -1,0 +1,129 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip ospf database network detail [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpOspfDatabaseNetworkDetailResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "processes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF process name or number.",
+                  "value": {
+                    "name": "ProcessEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "areas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF area ID, as a number or dotted decimal.",
+                          "value": {
+                            "name": "AreaEntry",
+                            "fields": {
+                              "network": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "OSPF link state ID.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Advertising router's OSPF router ID.",
+                                    "value": {
+                                      "name": "NetworkLsa",
+                                      "fields": {
+                                        "age": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "options": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "options_description": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "ls_type": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "link_id_description": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "seq": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "checksum": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "length": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "network_mask": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "attached_routers": {
+                                          "type": {
+                                            "type": "list",
+                                            "items": "str"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
