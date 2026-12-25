@@ -24,6 +24,9 @@ class NssaExternalLsaEntryModel(MuninnModel):
     checksum: str
     length: int
     network_mask: str
+    mtid: int | None = None
+    link_state_id_description: str | None = None
+    metric_type_description: str | None = None
     metric_type: int | None = None
     tos: int | None = None
     metric: int | None = None
