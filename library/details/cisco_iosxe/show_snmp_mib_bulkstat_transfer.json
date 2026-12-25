@@ -1,0 +1,98 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show snmp mib bulkstat transfer",
+  "schema": {
+    "name": "ShowSnmpMibBulkstatTransferResult",
+    "fields": {
+      "transfers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SNMP bulk statistics transfer name.",
+          "value": {
+            "name": "Transfer",
+            "fields": {
+              "primary_url": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "retained_files": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Retained file name.",
+                  "value": {
+                    "name": "RetainedFile",
+                    "fields": {
+                      "time_left_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "retry_attempts_left": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Primary URL and retained files in two states",
+      "input": "\nTransfer Name : myTransfer1\nPrimary URL tftp://192.168.0.70/auto/tftp-sjpreg/logsTransfer\n    Retained files:\n    File Name          :   Time Left(in seconds)     : STATE\n    myTransfer1_stack3-frkl-1_raw_220929_082505162 :   63   : Retained\n    myTransfer1_stack3-frkl-1_raw_220929_082705164 :   183   : Retry(2 Retry attempt(s) Left)",
+      "expected": {
+        "transfers": {
+          "myTransfer1": {
+            "retained_files": {
+              "myTransfer1_stack3-frkl-1_raw_220929_082505162": {
+                "time_left_seconds": 63,
+                "state": "Retained"
+              },
+              "myTransfer1_stack3-frkl-1_raw_220929_082705164": {
+                "time_left_seconds": 183,
+                "state": "Retry",
+                "retry_attempts_left": 2
+              }
+            },
+            "primary_url": "tftp://192.168.0.70/auto/tftp-sjpreg/logsTransfer"
+          }
+        }
+      }
+    },
+    {
+      "name": "Retry details under a dashed divider without a primary URL",
+      "input": "\nTransfer Name : ifmib \n Retained files \n\n File Name                     : Time Left (in seconds)   :STATE \n --------------------------------------------------------------------- \n ifmib_Router_020421_100554683 : 173 : Retry (2 Retry attempt(s) Left)",
+      "expected": {
+        "transfers": {
+          "ifmib": {
+            "retained_files": {
+              "ifmib_Router_020421_100554683": {
+                "time_left_seconds": 173,
+                "state": "Retry",
+                "retry_attempts_left": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

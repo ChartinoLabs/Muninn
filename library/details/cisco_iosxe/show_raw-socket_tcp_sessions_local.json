@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show raw-socket tcp sessions local",
+  "schema": {
+    "name": "ShowRawSocketTcpSessionsLocalResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "TCP destination IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "TCP destination port number.",
+              "value": {
+                "name": "TcpClient",
+                "fields": {
+                  "tty": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "local_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "local_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local TCP clients with multiple ports and mixed states",
+      "input": "------------------- Locally configured TCP client State --------------------\nInterface  tty  dest_ip         dest_port  local_ip        local_port  state\nLo7        49   40.1.1.1          5000     50.1.1.1          4000      DOWN\nLo7        49   40.1.1.1          5001     50.1.1.1          4010      UP\nLo6        50   40.1.1.1          5001     50.1.1.1          4011      UP\n0/3/0      50   40.1.1.1          5000     50.1.1.1          4544      DOWN",
+      "expected": {
+        "interfaces": {
+          "Loopback7": {
+            "40.1.1.1": {
+              "5000": {
+                "tty": 49,
+                "local_port": 4000,
+                "local_ip": "50.1.1.1",
+                "state": "DOWN"
+              },
+              "5001": {
+                "tty": 49,
+                "local_port": 4010,
+                "local_ip": "50.1.1.1",
+                "state": "UP"
+              }
+            }
+          },
+          "Loopback6": {
+            "40.1.1.1": {
+              "5001": {
+                "tty": 50,
+                "local_port": 4011,
+                "local_ip": "50.1.1.1",
+                "state": "UP"
+              }
+            }
+          },
+          "0/3/0": {
+            "40.1.1.1": {
+              "5000": {
+                "tty": 50,
+                "local_port": 4544,
+                "local_ip": "50.1.1.1",
+                "state": "DOWN"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
