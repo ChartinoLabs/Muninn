@@ -702,6 +702,20 @@ def output_error(os: OS, command: str, output: str) -> MuninnError | None:
     if rejected := _REJECTED.fullmatch(text):
         msg = f"the device rejected the command: {rejected['reply']!r}"
         return CommandRejectedError(os_name, command, msg)
+    # The status command returns this same line as structured status data.
+    if (
+        os is OS.CISCO_NXOS
+        and " ".join(command.lower().split()) == "show ngoam loop-detection summary"
+        and re.fullmatch(
+            r"(?:\S+#\s*show ngoam loop-detection summary\s+)?"
+            r"ERROR: Loop detection is not enabled(?:\s+\S+#)?",
+            text,
+            re.I,
+        )
+    ):
+        return FeatureNotEnabledError(
+            os_name, command, "ERROR: Loop detection is not enabled"
+        )
     if reply := _feature_off_reply(command, text):
         return FeatureNotEnabledError(os_name, command, reply)
     if _is_empty_reply(os, command, text):
