@@ -84,6 +84,7 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "paloalto_panos/show_system_info/001_pa_vm_basic/expected.json",
         # "none" is a valid Linux filesystem device name (used for tmpfs/bind
         # mounts), not a missing-value placeholder.
+        "arista_eos/bash_df_-h/001_mounts/expected.json",
         "cisco_ftd/show_disk/001_basic/expected.json",
     }
 )
