@@ -9,7 +9,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
-from ._fields import read_fields
+from ._command_output import command_body
+from ._fields import is_placeholder, read_fields
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_flow_monitor import ShowFlowMonitorResultWithNulls
@@ -59,8 +60,9 @@ _LABELS: dict[str, str] = {
 }
 
 
-def _monitor(lines: list[str]) -> Monitor:
-    fields = read_fields(lines, _LABELS, set())
+def _monitor(lines: list[str], *, strict: bool) -> Monitor:
+    rows = [line for line in lines if line.strip() != "Cache:"]
+    fields = read_fields(rows, _LABELS, set(), strict=strict)
     if not fields:
         raise ValueError("Empty flow monitor")
     cache: dict[str, str | int] = {}
@@ -73,13 +75,16 @@ def _monitor(lines: list[str]) -> Monitor:
         ("active_timeout", "active_timeout_seconds", " secs"),
     ):
         if key in fields:
-            cache[target] = int(str(fields.pop(key)).removesuffix(suffix))
+            value = str(fields.pop(key)).removesuffix(suffix).strip()
+            if not is_placeholder(value):
+                cache[target] = int(value)
     entry = cast(Monitor, fields)
     if cache:
         entry["cache"] = cast(Cache, cache)
     return entry
 
 
+@register(OS.CISCO_IOSXE, "show flow monitor all")
 @register(OS.CISCO_IOSXE, r"show flow monitor")
 class ShowFlowMonitorParser(
     BaseParser[ShowFlowMonitorResult, "ShowFlowMonitorResultWithNulls"]
@@ -91,13 +96,20 @@ class ShowFlowMonitorParser(
     @classmethod
     def parse(cls, output: str) -> ShowFlowMonitorResult:
         """Extract the reported values."""
+        # Unqualified output also belongs to the released, tolerant command.
+        strict = bool(
+            re.match(
+                r"(?:\S+[>#]\s*)?show flow monitor all\s*$", output.strip(), re.I | re.M
+            )
+        )
+        output = command_body(output, "show flow monitor(?: all)?")
         monitors: dict[str, Monitor] = {}
         for block in re.split(r"(?m)^[ \t]*Flow Monitor ", output)[1:]:
             header, *lines = block.splitlines()
             name = header.strip().removesuffix(":")
             if not name or name in monitors:
                 raise ValueError(f"Invalid monitor {header}")
-            monitors[name] = _monitor(lines)
+            monitors[name] = _monitor(lines, strict=strict)
         if not monitors:
             raise ValueError("No monitors")
         return ShowFlowMonitorResult(monitors=monitors)

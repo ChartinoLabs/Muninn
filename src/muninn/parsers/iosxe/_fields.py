@@ -1,10 +1,13 @@
 """Extract labeled values from IOS-XE reports."""
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from typing import TypedDict, TypeVar
 
 T = TypeVar("T")
+
+# A counter placeholder can occupy two words in a whitespace-separated row.
+CELL = r"(?:(?i:not set)\b|\S+)"
 
 
 class CpuLoad(TypedDict):
@@ -32,23 +35,73 @@ def cpu_load(value: str) -> CpuLoad | None:
     )
 
 
+def named_blocks(
+    lines: Iterable[str], heading: re.Pattern[str], *, keep_spacing: bool = False
+) -> dict[str, list[str]]:
+    """Group nonblank lines by the identifier in each heading."""
+    blocks: dict[str, list[str]] = {}
+    current: list[str] | None = None
+    for raw in lines:
+        line = raw.strip()
+        if not line:
+            continue
+        if match := heading.fullmatch(line):
+            name = match[1]
+            if name in blocks:
+                raise ValueError(f"Repeated heading: {line}")
+            current = blocks[name] = []
+        elif current is None:
+            raise ValueError(f"Expected heading, got: {line}")
+        else:
+            current.append(raw if keep_spacing else line)
+    if not blocks:
+        raise ValueError("No entries found")
+    return blocks
+
+
+def is_placeholder(value: str) -> bool:
+    """Recognize empty fields in IOS-XE reports."""
+    return value.casefold() in {"", "none", "n/a", "-", "--", "not set", "unknown"}
+
+
+def counter_value(value: str, line: str) -> int | None:
+    """Parse a decimal counter or omit its placeholder, identifying invalid rows."""
+    if is_placeholder(value):
+        return None
+    if not value.isdecimal():
+        raise ValueError(f"Invalid counter: {line}")
+    return int(value)
+
+
 def read_fields(
-    lines: list[str], labels: dict[str, str], integers: set[str]
+    lines: list[str],
+    labels: dict[str, str],
+    integers: set[str],
+    *,
+    strict: bool = False,
+    units: dict[str, str] | None = None,
 ) -> dict[str, str | int]:
-    """Read known labels once, preserving embedded colons."""
+    """Read labeled values once, optionally validating all rows and stripping units."""
     fields: dict[str, str | int] = {}
     for line in lines:
         label, sep, value = line.partition(":")
         key = labels.get(" ".join(label.split()))
         if key is None:
+            if strict and line.strip():
+                raise ValueError(f"Unrecognized field: {line}")
             continue
         value = value.strip()
         if sep and not value:
             continue
         if not sep or key in fields:
             raise ValueError(f"Invalid or duplicate field: {line}")
-        if value.lower() not in {"none", "n/a", "-"}:
-            fields[key] = int(value) if key in integers else value
+        if units and key in units:
+            value = value.removesuffix(" " + units[key]).strip()
+        if value.lower() in {"none", "n/a", "-"} or (strict and is_placeholder(value)):
+            continue
+        if key in integers and strict and not value.isdecimal():
+            raise ValueError(f"Invalid counter: {line}")
+        fields[key] = int(value) if key in integers else value
     return fields
 
 
