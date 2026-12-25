@@ -297,6 +297,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # BGP hops can share a gateway and FTD can omit the interface.
         "cisco_ftd/show_route/001_basic/expected.json",
         # --- NX-OS ---
+        # Configured next hops can repeat with and without an interface.
+        "nxos/show_ip_static-route/001_default/expected.json",
+        "nxos/show_ip_static-route/002_recursive/expected.json",
         # Flap damping can track more than one path per prefix and peer
         # (RFC 2439 section 4.4.3). The final Link-State row also lacks a key.
         "nxos/show_bgp_all_dampening_flap-statistics/001_route_distinguishers/expected.json",
