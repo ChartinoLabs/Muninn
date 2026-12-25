@@ -1,0 +1,94 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto pki timer detail",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Timer section heading, such as `PKI Timers`.",
+    "value": {
+      "name": "SectionEntry",
+      "fields": {
+        "next_expiry": {
+          "type": {
+            "name": "TimerEntry",
+            "fields": {
+              "countdown": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "absolute": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "timers": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Timer name.",
+            "value": {
+              "type": "ref",
+              "name": "TimerEntry"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PKI, expiry alert, and trustpool timers",
+      "input": "PKI Timers\n|        2:44.780  (2025-10-19T14:07:56Z)\n  |        2:44.780  (2025-10-19T14:07:56Z) RENEW client\n  |       14:19.287  (2025-10-19T14:19:31Z) SESSION CLEANUP\nExpiry Alert Timers\n|303d23:59:25.387  (2026-08-19T14:04:37Z)\n  |303d23:59:25.387  (2026-08-19T14:04:37Z) CA(client)\nTrustpool Timers\n|1283d11:50:32.327  (2029-04-25T01:55:44Z)\n  |1283d11:50:32.327  (2029-04-25T01:55:44Z) TRUSTPOOL",
+      "expected": {
+        "PKI Timers": {
+          "next_expiry": {
+            "countdown": "2:44.780",
+            "absolute": "2025-10-19T14:07:56Z"
+          },
+          "timers": {
+            "RENEW client": {
+              "countdown": "2:44.780",
+              "absolute": "2025-10-19T14:07:56Z"
+            },
+            "SESSION CLEANUP": {
+              "countdown": "14:19.287",
+              "absolute": "2025-10-19T14:19:31Z"
+            }
+          }
+        },
+        "Expiry Alert Timers": {
+          "next_expiry": {
+            "countdown": "303d23:59:25.387",
+            "absolute": "2026-08-19T14:04:37Z"
+          },
+          "timers": {
+            "CA(client)": {
+              "countdown": "303d23:59:25.387",
+              "absolute": "2026-08-19T14:04:37Z"
+            }
+          }
+        },
+        "Trustpool Timers": {
+          "next_expiry": {
+            "countdown": "1283d11:50:32.327",
+            "absolute": "2029-04-25T01:55:44Z"
+          },
+          "timers": {
+            "TRUSTPOOL": {
+              "countdown": "1283d11:50:32.327",
+              "absolute": "2029-04-25T01:55:44Z"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

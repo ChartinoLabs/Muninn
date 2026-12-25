@@ -1,0 +1,623 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto pki trustpool",
+  "schema": {
+    "name": "ShowCryptoPkiTrustpoolResult",
+    "fields": {
+      "certificates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Issuer distinguished name, one attribute per line.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Certificate serial number in hex.",
+            "value": {
+              "name": "CertificateEntry",
+              "fields": {
+                "certificate_type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "usage": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "issuer": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Distinguished name attribute, such as cn or ou.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "subject": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Distinguished name attribute, such as cn or ou.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "crl_distribution_points": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "validity_date": {
+                  "type": {
+                    "name": "ValidityDate",
+                    "fields": {
+                      "start_date": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "end_date": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "associated_trustpoints": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "storage": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "trustpool": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Built-in certificates with repeated serial numbers and wrapped names",
+      "input": "CA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 04302A0B364CE2DA93\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Basic Assurance Root CA 2099\n    o=Cisco\n  Subject: \n    cn=Cisco Manufacturing CA III\n    o=Cisco\n  CRL Distribution Points: \n    http://www.cisco.com/security/pki/crl/cbarc2099.crl\n  Validity Date: \n    start date: 00:58:06 IST Jul 6 2017\n    end   date: 00:49:28 IST May 27 2099\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 01A65AF15EE994EBE1\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Basic Assurance Root CA 2099\n    o=Cisco\n  Subject: \n    cn=Cisco Basic Assurance Root CA 2099\n    o=Cisco\n  Validity Date: \n    start date: 00:49:29 IST May 27 2017\n    end   date: 00:49:29 IST May 27 2099\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 0A6475524CD8617C62\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA 2099\n    o=Cisco\n  Subject: \n    o=Cisco\n    cn=High Assurance SUDI CA\n  CRL Distribution Points: \n    http://www.cisco.com/security/pki/crl/crca2099.crl\n  Validity Date: \n    start date: 01:58:08 IST Aug 12 2016\n    end   date: 02:28:27 IST Aug 10 2099\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 019A335878CE16C1C1\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA 2099\n    o=Cisco\n  Subject: \n    cn=Cisco Root CA 2099\n    o=Cisco\n  Validity Date: \n    start date: 02:28:28 IST Aug 10 2016\n    end   date: 02:28:28 IST Aug 10 2099\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 0A0142800000014523C844B500000002\n  Certificate Usage: Signature\n  Issuer: \n    cn=IdenTrust Commercial Root CA 1\n    o=IdenTrust\n    c=US\n  Subject: \n    cn=IdenTrust Commercial Root CA 1\n    o=IdenTrust\n    c=US\n  Validity Date: \n    start date: 23:42:23 IST Jan 16 2014\n    end   date: 23:42:23 IST Jan 16 2034\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 0509\n  Certificate Usage: Signature\n  Issuer: \n    cn=QuoVadis Root CA 2\n    o=QuoVadis Limited\n    c=BM\n  Subject: \n    cn=QuoVadis Root CA 2\n    o=QuoVadis Limited\n    c=BM\n  Validity Date: \n    start date: 23:57:00 IST Nov 24 2006\n    end   date: 23:53:33 IST Nov 24 2031\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 18DAD19E267DE8BB4A2158CDCC6B3B4A\n  Certificate Usage: Signature\n  Issuer: \n    cn=VeriSign Class 3 Public Primary Certification Authority - G5\n    ou=(c) 2006 VeriSign\n     Inc. - For authorized use only\n    ou=VeriSign Trust Network\n    o=VeriSign\n     Inc.\n    c=US\n  Subject: \n    cn=VeriSign Class 3 Public Primary Certification Authority - G5\n    ou=(c) 2006 VeriSign\n     Inc. - For authorized use only\n    ou=VeriSign Trust Network\n    o=VeriSign\n     Inc.\n    c=US\n  Validity Date: \n    start date: 05:30:00 IST Nov 8 2006\n    end   date: 05:29:59 IST Jul 17 2036\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 01\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco RXC-R2\n    o=Cisco Systems\n    c=US\n  Subject: \n    cn=Cisco RXC-R2\n    o=Cisco Systems\n    c=US\n  Validity Date: \n    start date: 03:16:56 IST Jul 10 2014\n    end   date: 03:16:56 IST Jul 10 2034\n  Associated Trustpoints: RXC_Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 61096E7D00000000000C\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA 2048\n    o=Cisco Systems\n  Subject: \n    cn=ACT2 SUDI CA\n    o=Cisco\n  CRL Distribution Points: \n    http://www.cisco.com/security/pki/crl/crca2048.crl\n  Validity Date: \n    start date: 23:26:57 IST Jun 30 2011\n    end   date: 01:55:42 IST May 15 2029\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 01\n  Certificate Usage: Signature\n  Issuer: \n    cn=Licensing Root - DEV\n    o=Cisco\n  Subject: \n    cn=Licensing Root - DEV\n    o=Cisco\n  Validity Date: \n    start date: 03:25:43 IST Apr 25 2013\n    end   date: 03:25:43 IST Apr 25 2033\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 02\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA M2\n    o=Cisco\n  Subject: \n    cn=Cisco Manufacturing CA SHA2\n    o=Cisco\n  CRL Distribution Points: \n    http://www.cisco.com/security/pki/crl/crcam2.crl\n  Validity Date: \n    start date: 19:20:58 IST Nov 12 2012\n    end   date: 18:30:17 IST Nov 12 2037\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 01\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA M2\n    o=Cisco\n  Subject: \n    cn=Cisco Root CA M2\n    o=Cisco\n  Validity Date: \n    start date: 18:30:18 IST Nov 12 2012\n    end   date: 18:30:18 IST Nov 12 2037\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 6A6967B3000000000003\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA 2048\n    o=Cisco Systems\n  Subject: \n    cn=Cisco Manufacturing CA\n    o=Cisco Systems\n  CRL Distribution Points: \n    http://www.cisco.com/security/pki/crl/crca2048.crl\n  Validity Date: \n    start date: 03:46:01 IST Jun 11 2005\n    end   date: 01:55:42 IST May 15 2029\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 5FF87B282B54DC8D42A315B568C9ADFF\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA 2048\n    o=Cisco Systems\n  Subject: \n    cn=Cisco Root CA 2048\n    o=Cisco Systems\n  Validity Date: \n    start date: 01:47:12 IST May 15 2004\n    end   date: 01:55:42 IST May 15 2029\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 2ED20E7347D333834B4FDD0DD7B6967E\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Root CA M1\n    o=Cisco\n  Subject: \n    cn=Cisco Root CA M1\n    o=Cisco\n  Validity Date: \n    start date: 03:20:24 IST Nov 19 2008\n    end   date: 03:29:46 IST Nov 19 2033\n  Associated Trustpoints: Trustpool \n  Trustpool: Built-In\n\nCA Certificate\n  Status: Available\n  Certificate Serial Number (hex): 01\n  Certificate Usage: Signature\n  Issuer: \n    cn=Cisco Licensing Root CA\n    o=Cisco\n  Subject: \n    cn=Cisco Licensing Root CA\n    o=Cisco\n  Validity Date: \n    start date: 01:18:47 IST May 31 2013\n    end   date: 01:18:47 IST May 31 2038\n  Associated Trustpoints: Trustpool \n  Storage: nvram:CiscoLicensi#1CA.cer\n  Trustpool: Built-In\n",
+      "expected": {
+        "certificates": {
+          "cn=Cisco Basic Assurance Root CA 2099\no=Cisco": {
+            "04302A0B364CE2DA93": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Basic Assurance Root CA 2099"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Manufacturing CA III"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "00:58:06 IST Jul 6 2017",
+                "end_date": "00:49:28 IST May 27 2099"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In",
+              "crl_distribution_points": [
+                "http://www.cisco.com/security/pki/crl/cbarc2099.crl"
+              ]
+            },
+            "01A65AF15EE994EBE1": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Basic Assurance Root CA 2099"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Basic Assurance Root CA 2099"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "00:49:29 IST May 27 2017",
+                "end_date": "00:49:29 IST May 27 2099"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=Cisco Root CA 2099\no=Cisco": {
+            "0A6475524CD8617C62": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA 2099"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "o": [
+                  "Cisco"
+                ],
+                "cn": [
+                  "High Assurance SUDI CA"
+                ]
+              },
+              "validity_date": {
+                "start_date": "01:58:08 IST Aug 12 2016",
+                "end_date": "02:28:27 IST Aug 10 2099"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In",
+              "crl_distribution_points": [
+                "http://www.cisco.com/security/pki/crl/crca2099.crl"
+              ]
+            },
+            "019A335878CE16C1C1": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA 2099"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Root CA 2099"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "02:28:28 IST Aug 10 2016",
+                "end_date": "02:28:28 IST Aug 10 2099"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=IdenTrust Commercial Root CA 1\no=IdenTrust\nc=US": {
+            "0A0142800000014523C844B500000002": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "IdenTrust Commercial Root CA 1"
+                ],
+                "o": [
+                  "IdenTrust"
+                ],
+                "c": [
+                  "US"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "IdenTrust Commercial Root CA 1"
+                ],
+                "o": [
+                  "IdenTrust"
+                ],
+                "c": [
+                  "US"
+                ]
+              },
+              "validity_date": {
+                "start_date": "23:42:23 IST Jan 16 2014",
+                "end_date": "23:42:23 IST Jan 16 2034"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=QuoVadis Root CA 2\no=QuoVadis Limited\nc=BM": {
+            "0509": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "QuoVadis Root CA 2"
+                ],
+                "o": [
+                  "QuoVadis Limited"
+                ],
+                "c": [
+                  "BM"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "QuoVadis Root CA 2"
+                ],
+                "o": [
+                  "QuoVadis Limited"
+                ],
+                "c": [
+                  "BM"
+                ]
+              },
+              "validity_date": {
+                "start_date": "23:57:00 IST Nov 24 2006",
+                "end_date": "23:53:33 IST Nov 24 2031"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=VeriSign Class 3 Public Primary Certification Authority - G5\nou=(c) 2006 VeriSign Inc. - For authorized use only\nou=VeriSign Trust Network\no=VeriSign Inc.\nc=US": {
+            "18DAD19E267DE8BB4A2158CDCC6B3B4A": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "VeriSign Class 3 Public Primary Certification Authority - G5"
+                ],
+                "ou": [
+                  "(c) 2006 VeriSign Inc. - For authorized use only",
+                  "VeriSign Trust Network"
+                ],
+                "o": [
+                  "VeriSign Inc."
+                ],
+                "c": [
+                  "US"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "VeriSign Class 3 Public Primary Certification Authority - G5"
+                ],
+                "ou": [
+                  "(c) 2006 VeriSign Inc. - For authorized use only",
+                  "VeriSign Trust Network"
+                ],
+                "o": [
+                  "VeriSign Inc."
+                ],
+                "c": [
+                  "US"
+                ]
+              },
+              "validity_date": {
+                "start_date": "05:30:00 IST Nov 8 2006",
+                "end_date": "05:29:59 IST Jul 17 2036"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=Cisco RXC-R2\no=Cisco Systems\nc=US": {
+            "01": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco RXC-R2"
+                ],
+                "o": [
+                  "Cisco Systems"
+                ],
+                "c": [
+                  "US"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco RXC-R2"
+                ],
+                "o": [
+                  "Cisco Systems"
+                ],
+                "c": [
+                  "US"
+                ]
+              },
+              "validity_date": {
+                "start_date": "03:16:56 IST Jul 10 2014",
+                "end_date": "03:16:56 IST Jul 10 2034"
+              },
+              "associated_trustpoints": "RXC_Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=Cisco Root CA 2048\no=Cisco Systems": {
+            "61096E7D00000000000C": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA 2048"
+                ],
+                "o": [
+                  "Cisco Systems"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "ACT2 SUDI CA"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "23:26:57 IST Jun 30 2011",
+                "end_date": "01:55:42 IST May 15 2029"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In",
+              "crl_distribution_points": [
+                "http://www.cisco.com/security/pki/crl/crca2048.crl"
+              ]
+            },
+            "6A6967B3000000000003": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA 2048"
+                ],
+                "o": [
+                  "Cisco Systems"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Manufacturing CA"
+                ],
+                "o": [
+                  "Cisco Systems"
+                ]
+              },
+              "validity_date": {
+                "start_date": "03:46:01 IST Jun 11 2005",
+                "end_date": "01:55:42 IST May 15 2029"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In",
+              "crl_distribution_points": [
+                "http://www.cisco.com/security/pki/crl/crca2048.crl"
+              ]
+            },
+            "5FF87B282B54DC8D42A315B568C9ADFF": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA 2048"
+                ],
+                "o": [
+                  "Cisco Systems"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Root CA 2048"
+                ],
+                "o": [
+                  "Cisco Systems"
+                ]
+              },
+              "validity_date": {
+                "start_date": "01:47:12 IST May 15 2004",
+                "end_date": "01:55:42 IST May 15 2029"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=Licensing Root - DEV\no=Cisco": {
+            "01": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Licensing Root - DEV"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Licensing Root - DEV"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "03:25:43 IST Apr 25 2013",
+                "end_date": "03:25:43 IST Apr 25 2033"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=Cisco Root CA M2\no=Cisco": {
+            "02": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA M2"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Manufacturing CA SHA2"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "19:20:58 IST Nov 12 2012",
+                "end_date": "18:30:17 IST Nov 12 2037"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In",
+              "crl_distribution_points": [
+                "http://www.cisco.com/security/pki/crl/crcam2.crl"
+              ]
+            },
+            "01": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA M2"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Root CA M2"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "18:30:18 IST Nov 12 2012",
+                "end_date": "18:30:18 IST Nov 12 2037"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=Cisco Root CA M1\no=Cisco": {
+            "2ED20E7347D333834B4FDD0DD7B6967E": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Root CA M1"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Root CA M1"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "03:20:24 IST Nov 19 2008",
+                "end_date": "03:29:46 IST Nov 19 2033"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In"
+            }
+          },
+          "cn=Cisco Licensing Root CA\no=Cisco": {
+            "01": {
+              "certificate_type": "CA Certificate",
+              "status": "Available",
+              "usage": "Signature",
+              "issuer": {
+                "cn": [
+                  "Cisco Licensing Root CA"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "subject": {
+                "cn": [
+                  "Cisco Licensing Root CA"
+                ],
+                "o": [
+                  "Cisco"
+                ]
+              },
+              "validity_date": {
+                "start_date": "01:18:47 IST May 31 2013",
+                "end_date": "01:18:47 IST May 31 2038"
+              },
+              "associated_trustpoints": "Trustpool",
+              "trustpool": "Built-In",
+              "storage": "nvram:CiscoLicensi#1CA.cer"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto pki crls",
+  "schema": {
+    "name": "ShowCryptoPkiCrlsResult",
+    "fields": {
+      "crls": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CRL issuer distinguished name.",
+          "value": {
+            "name": "CrlEntry",
+            "fields": {
+              "last_update": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_update": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "downloaded_at": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "distribution_point": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "der_size_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stored_in": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "parsed_crl_cache_current_size_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "parsed_crl_cache_maximum_size_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CRL retrieved through SCEP with parsed cache sizes",
+      "input": "CRL Issuer Name:\n    cn=root C=pki\n    LastUpdate: 12:39:13 IST Jan 27 2025\n    NextUpdate: 13:09:13 IST Jan 27 2025\n\n    CRL downloaded at: 12:40:18 IST Jan 27 2025\n\n    Retrieved from CRL Distribution Point:\n      ** CDP Not Published - Retrieved via SCEP\n\n CRL DER is 350 bytes\n CRL is stored in parsed CRL cache\n\n\nParsed CRL cache current size is 350 bytes\nParsed CRL cache maximum size is 65536 bytes",
+      "expected": {
+        "crls": {
+          "cn=root C=pki": {
+            "last_update": "12:39:13 IST Jan 27 2025",
+            "next_update": "13:09:13 IST Jan 27 2025",
+            "downloaded_at": "12:40:18 IST Jan 27 2025",
+            "distribution_point": "CDP Not Published - Retrieved via SCEP",
+            "der_size_bytes": 350,
+            "stored_in": "parsed CRL cache"
+          }
+        },
+        "parsed_crl_cache_current_size_bytes": 350,
+        "parsed_crl_cache_maximum_size_bytes": 65536
+      }
+    }
+  ]
+}

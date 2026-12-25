@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show fips status",
+  "schema": {
+    "name": "ShowFipsStatusResult",
+    "fields": {
+      "scope": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "fips_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sesa_ready": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "running_in_fips_mode": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Switch state with SESA ready",
+      "input": "Switch is in Fips Running state and SESA Ready\n",
+      "expected": {
+        "scope": "Switch",
+        "fips_state": "Running",
+        "sesa_ready": true
+      }
+    },
+    {
+      "name": "Switch and stacking state without SESA readiness",
+      "input": "Switch and Stacking are in Fips Not-Configured state and not SESA Ready",
+      "expected": {
+        "scope": "Switch and Stacking",
+        "fips_state": "Not-Configured",
+        "sesa_ready": false
+      }
+    },
+    {
+      "name": "Switch running in FIPS mode",
+      "input": "Switch is running in fips mode\n",
+      "expected": {
+        "scope": "Switch",
+        "running_in_fips_mode": true
+      }
+    },
+    {
+      "name": "Switch and stacking outside FIPS mode",
+      "input": "Switch and Stacking are not running in fips mode",
+      "expected": {
+        "scope": "Switch and Stacking",
+        "running_in_fips_mode": false
+      }
+    }
+  ]
+}

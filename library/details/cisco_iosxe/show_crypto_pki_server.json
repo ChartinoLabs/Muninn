@@ -1,0 +1,172 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto pki server",
+  "schema": {
+    "name": "ShowCryptoPkiServerResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Certificate server name.",
+          "value": {
+            "name": "ServerEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "configuration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "issuer_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ca_cert_fingerprint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ra_cert_fingerprint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "granting_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_certificate_issued_serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ca_certificate_expiration_timer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "crl_next_update_timer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_primary_storage_dir": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_crl_storage_dir": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "database_level": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auto_rollover": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "overlap_period_days": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "autorollover_timer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RA server with a separate CRL storage directory",
+      "input": "Certificate Server ios_ra:\n    Status: enabled\n    State: enabled\n    Server's configuration is locked  (enter \"shut\" to unlock it)\n    Issuer name: cn=ra, ou=ioscs RA, o=cisco C=pki\n    CA cert fingerprint: 56068029 4A003DFF 3D6B7B9B D7AC9AFD\n    Server configured in RA mode\n    RA cert fingerprint: AAB882C5 B43BFE17 E46E855F 0BC54931\n    Granting mode is: auto\n    Current primary storage dir: nvram:\n    Current storage dir for .crl files: tftp://6.28.19.3\n    Database Level: Minimum - no cert data written to storage",
+      "expected": {
+        "servers": {
+          "ios_ra": {
+            "status": "enabled",
+            "state": "enabled",
+            "configuration": "locked  (enter \"shut\" to unlock it)",
+            "issuer_name": "cn=ra, ou=ioscs RA, o=cisco C=pki",
+            "ca_cert_fingerprint": "56068029 4A003DFF 3D6B7B9B D7AC9AFD",
+            "mode": "RA",
+            "ra_cert_fingerprint": "AAB882C5 B43BFE17 E46E855F 0BC54931",
+            "granting_mode": "auto",
+            "current_primary_storage_dir": "nvram:",
+            "current_crl_storage_dir": "tftp://6.28.19.3",
+            "database_level": "Minimum - no cert data written to storage"
+          }
+        }
+      }
+    },
+    {
+      "name": "RA configuration without status or issuer details",
+      "input": "Certificate Server ios_ra:\n    Server's configuration is locked  (enter \"shut\" to unlock it)\n    Server configured in RA mode\n    RA cert fingerprint: AAB882C5 B43BFE17 E46E855F 0BC54931\n    Granting mode is: auto\n    Current primary storage dir: nvram:\n    Current storage dir for .crl files: tftp://6.28.19.3\n    Database Level: Minimum - no cert data written to storage",
+      "expected": {
+        "servers": {
+          "ios_ra": {
+            "configuration": "locked  (enter \"shut\" to unlock it)",
+            "mode": "RA",
+            "ra_cert_fingerprint": "AAB882C5 B43BFE17 E46E855F 0BC54931",
+            "granting_mode": "auto",
+            "current_primary_storage_dir": "nvram:",
+            "current_crl_storage_dir": "tftp://6.28.19.3",
+            "database_level": "Minimum - no cert data written to storage"
+          }
+        }
+      }
+    },
+    {
+      "name": "Root CA with expiration and rollover timers",
+      "input": "Certificate Server root:\n    Status: enabled\n    State: enabled\n    Server's configuration is locked  (enter \"shut\" to unlock it)\n    Issuer name: CN=root\n    CA cert fingerprint: CF2C23D1 560F25DB 22E9D10F E595A6D6 \n    Granting mode is: auto\n    Last certificate issued serial number (hex): 1\n    CA certificate expiration timer: 12:58:34 UTC Jan 4 2025\n    CRL NextUpdate timer: 00:58:35 UTC Jan 6 2022\n    Current primary storage dir: nvram:\n    Database Level: Complete - all issued certs written as <serialnum>.cer\n    Auto-Rollover configured, overlap period 1 days\n    Autorollover timer: 12:58:34 UTC Jan 3 2025\n",
+      "expected": {
+        "servers": {
+          "root": {
+            "status": "enabled",
+            "state": "enabled",
+            "configuration": "locked  (enter \"shut\" to unlock it)",
+            "issuer_name": "CN=root",
+            "ca_cert_fingerprint": "CF2C23D1 560F25DB 22E9D10F E595A6D6",
+            "granting_mode": "auto",
+            "last_certificate_issued_serial_number": "1",
+            "ca_certificate_expiration_timer": "12:58:34 UTC Jan 4 2025",
+            "crl_next_update_timer": "00:58:35 UTC Jan 6 2022",
+            "current_primary_storage_dir": "nvram:",
+            "database_level": "Complete - all issued certs written as <serialnum>.cer",
+            "auto_rollover": "configured",
+            "overlap_period_days": 1,
+            "autorollover_timer": "12:58:34 UTC Jan 3 2025"
+          }
+        }
+      }
+    }
+  ]
+}

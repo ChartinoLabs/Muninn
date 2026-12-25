@@ -1,0 +1,210 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto eli",
+  "schema": {
+    "name": "ShowCryptoEliResult",
+    "fields": {
+      "hardware_encryption": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "number_of_hardware_crypto_engines": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "engines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Crypto engine name.",
+          "value": {
+            "name": "EngineEntry",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capabilities": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ipsec_sessions": {
+                "type": {
+                  "name": "SessionCounters",
+                  "fields": {
+                    "active": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "max": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "failed": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "created": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "engine_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dh_usage": {
+                "type": {
+                  "name": "DHUsage",
+                  "fields": {
+                    "in_use": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "freeing": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "dh_pregeneration": {
+        "type": {
+          "name": "DHPregeneration",
+          "fields": {
+            "count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lifetime_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "calculations": {
+              "type": {
+                "name": "DHCalculations",
+                "fields": {
+                  "p1": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ss": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hardware crypto engine with a separate software DH summary",
+      "input": "show crypto eli\nHardware Encryption : ACTIVE\n Number of hardware crypto engines = 1\n\n CryptoEngine IOSXE-ESG(9) details: state = Active\n Capability    : DES, 3DES, AES, GCM, GMAC, Manual IPsec key, OSPFv3 manual keying, RSA, IPv6, GDOI, FAILCLOSE, ESN\n\n IPSec-Session :     2 active, 16000 max, 0 failed, 2 created\n\n Number of DH's pregenerated = 4\n DH lifetime = 86400 seconds\n DH calculations: P1 1, SS 1\n\ncrypto engine 1:Software Crypto Engine\n DH in use/freeing/free - 1/0/16049",
+      "expected": {
+        "engines": {
+          "IOSXE-ESG(9)": {
+            "state": "Active",
+            "capabilities": [
+              "DES",
+              "3DES",
+              "AES",
+              "GCM",
+              "GMAC",
+              "Manual IPsec key",
+              "OSPFv3 manual keying",
+              "RSA",
+              "IPv6",
+              "GDOI",
+              "FAILCLOSE",
+              "ESN"
+            ],
+            "ipsec_sessions": {
+              "active": 2,
+              "max": 16000,
+              "failed": 0,
+              "created": 2
+            }
+          },
+          "Software Crypto Engine": {
+            "engine_number": 1,
+            "dh_usage": {
+              "in_use": 1,
+              "freeing": 0,
+              "free": 16049
+            }
+          }
+        },
+        "hardware_encryption": "ACTIVE",
+        "number_of_hardware_crypto_engines": 1,
+        "dh_pregeneration": {
+          "count": 4,
+          "lifetime_seconds": 86400,
+          "calculations": {
+            "p1": 1,
+            "ss": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Engine details with only IPsec session counts",
+      "input": "show crypto eli\nCryptoEngine IOSXE-ESG(9) details: state = Active\nIPSec-Session : 4 active, 16000 max, 0 failed, 4 created\n",
+      "expected": {
+        "engines": {
+          "IOSXE-ESG(9)": {
+            "state": "Active",
+            "ipsec_sessions": {
+              "active": 4,
+              "max": 16000,
+              "failed": 0,
+              "created": 4
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto entropy status",
+  "schema": {
+    "name": "ShowCryptoEntropyStatusResult",
+    "fields": {
+      "sources": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entropy source name.",
+          "value": {
+            "name": "EntropySource",
+            "fields": {
+              "number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "requests": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "entropy_bits": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_entropy_bits": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "excluded_from_target": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "secure_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "collection_interval_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_collection_minutes_ago": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "entropy_target_bits": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "entropy_actually_collected_bits": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiword source name and request and entropy counters",
+      "input": "# Entropy source       Type Status  Requests Entropy Bits\n1 CPU jitter           Prim Working      3     256/768\n2 ACT-2                 HW  Working     44     384/16896   \n3 randfill              SW  Working     46     128/5888    (*)\n4 getrandombytes        SW  Working     46     160/7360    (*)\n\nSecure mode enabled\n(*) - The entropy collected from SW sources were not counted as a part of\n      achieving the entropy target\n\nFresh entropy collected once every 60 minutes\nEntropy most recently collected 0 minutes ago\nEntropy target = 256 bits; entropy actually collected = 384 bits",
+      "expected": {
+        "sources": {
+          "CPU jitter": {
+            "number": 1,
+            "type": "Prim",
+            "status": "Working",
+            "entropy_bits": 256,
+            "requests": 3,
+            "total_entropy_bits": 768
+          },
+          "ACT-2": {
+            "number": 2,
+            "type": "HW",
+            "status": "Working",
+            "entropy_bits": 384,
+            "requests": 44,
+            "total_entropy_bits": 16896
+          },
+          "randfill": {
+            "number": 3,
+            "type": "SW",
+            "status": "Working",
+            "entropy_bits": 128,
+            "requests": 46,
+            "total_entropy_bits": 5888,
+            "excluded_from_target": true
+          },
+          "getrandombytes": {
+            "number": 4,
+            "type": "SW",
+            "status": "Working",
+            "entropy_bits": 160,
+            "requests": 46,
+            "total_entropy_bits": 7360,
+            "excluded_from_target": true
+          }
+        },
+        "secure_mode": "enabled",
+        "collection_interval_minutes": 60,
+        "last_collection_minutes_ago": 0,
+        "entropy_target_bits": 256,
+        "entropy_actually_collected_bits": 384
+      }
+    },
+    {
+      "name": "Entropy sources with a single bit count and no requests column",
+      "input": "# Entropy source       Type Status  Entropy Bits\n1 ACT-2                 HW  Working  384\n2 randfill              SW  Working  128(*)\n3 getrandombytes        SW  Working  160(*)\n\nSecure mode enabled\n(*) - The entropy collected from SW sources were not counted as a part of\n      achieving the entropy target\n\nFresh entropy collected once every 60 minutes\nEntropy most recently collected 10 minutes ago\nEntropy target = 256 bits; entropy actually collected = 384 bits",
+      "expected": {
+        "sources": {
+          "ACT-2": {
+            "number": 1,
+            "type": "HW",
+            "status": "Working",
+            "entropy_bits": 384
+          },
+          "randfill": {
+            "number": 2,
+            "type": "SW",
+            "status": "Working",
+            "entropy_bits": 128,
+            "excluded_from_target": true
+          },
+          "getrandombytes": {
+            "number": 3,
+            "type": "SW",
+            "status": "Working",
+            "entropy_bits": 160,
+            "excluded_from_target": true
+          }
+        },
+        "secure_mode": "enabled",
+        "collection_interval_minutes": 60,
+        "last_collection_minutes_ago": 10,
+        "entropy_target_bits": 256,
+        "entropy_actually_collected_bits": 384
+      }
+    }
+  ]
+}
