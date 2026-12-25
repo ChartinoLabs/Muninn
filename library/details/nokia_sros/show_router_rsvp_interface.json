@@ -1,0 +1,97 @@
+{
+  "os": "nokia_sros",
+  "command": "show router rsvp interface",
+  "schema": {
+    "name": "ShowRouterRsvpInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "RsvpInterfaceEntry",
+            "fields": {
+              "total_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_bandwidth_mbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reserved_bandwidth_mbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "admin_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "oper_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_interfaces": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RSVP sessions and bandwidth with unavailable system counters",
+      "input": "===============================================================================\nRSVP Interfaces\n===============================================================================\nInterface                        Total    Active    Total BW  Resv BW   Adm Opr\n                                 Sessions Sessions  (Mbps)    (Mbps)        \n-------------------------------------------------------------------------------\nsystem                           -        -         -         -         Up  Up\nTO_IOSXR                         0        0         10000     0         Dwn Dwn\nTO_R1                            0        0         10000     0         Up  Up\nTO_R4                            0        0         10000     0         Up  Up\n-------------------------------------------------------------------------------\nInterfaces : 4\n===============================================================================\n",
+      "expected": {
+        "interfaces": {
+          "system": {
+            "admin_state": "Up",
+            "oper_state": "Up"
+          },
+          "TO_IOSXR": {
+            "admin_state": "Dwn",
+            "oper_state": "Dwn",
+            "total_sessions": 0,
+            "active_sessions": 0,
+            "total_bandwidth_mbps": 10000,
+            "reserved_bandwidth_mbps": 0
+          },
+          "TO_R1": {
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "total_sessions": 0,
+            "active_sessions": 0,
+            "total_bandwidth_mbps": 10000,
+            "reserved_bandwidth_mbps": 0
+          },
+          "TO_R4": {
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "total_sessions": 0,
+            "active_sessions": 0,
+            "total_bandwidth_mbps": 10000,
+            "reserved_bandwidth_mbps": 0
+          }
+        },
+        "total_interfaces": 4
+      }
+    }
+  ]
+}

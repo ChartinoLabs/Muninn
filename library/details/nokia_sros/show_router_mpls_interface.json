@@ -1,0 +1,114 @@
+{
+  "os": "nokia_sros",
+  "command": "show router mpls interface",
+  "schema": {
+    "name": "ShowRouterMplsInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MplsInterfaceEntry",
+            "fields": {
+              "port_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "admin_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "oper_state_v4": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "oper_state_v6": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "te_metric": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "admin_groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "srlg_groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_interfaces": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MPLS interfaces with multiline admin and SRLG groups",
+      "input": "===============================================================================\nMPLS Interfaces\n===============================================================================\nInterface                           Port-id           Adm  Opr(V4/V6) TE-\n                                                                      metric\n-------------------------------------------------------------------------------\nsystem                              system            Up   Up/Down    None\n  Admin Groups                      None\n  SRLG Groups                       None\nTO_IOSXR                            1/1/c4/1          Up   Up/Down    98999\n  Admin Groups                      RED\n                                    GREEN\n  SRLG Groups                       None\nTO_R1                               1/1/c1/1          Up   Up/Down    65660\n  Admin Groups                      None\n  SRLG Groups                       None\nTO_R4                               1/1/c2/1          Up   Up/Down    None\n  Admin Groups                      None\n  SRLG Groups                       PURPLE\n                                    WHITE\n-------------------------------------------------------------------------------\nInterfaces : 4\n===============================================================================",
+      "expected": {
+        "interfaces": {
+          "system": {
+            "port_id": "system",
+            "admin_state": "Up",
+            "oper_state_v4": "Up",
+            "oper_state_v6": "Down"
+          },
+          "TO_IOSXR": {
+            "port_id": "1/1/c4/1",
+            "admin_state": "Up",
+            "oper_state_v4": "Up",
+            "oper_state_v6": "Down",
+            "te_metric": 98999,
+            "admin_groups": [
+              "RED",
+              "GREEN"
+            ]
+          },
+          "TO_R1": {
+            "port_id": "1/1/c1/1",
+            "admin_state": "Up",
+            "oper_state_v4": "Up",
+            "oper_state_v6": "Down",
+            "te_metric": 65660
+          },
+          "TO_R4": {
+            "port_id": "1/1/c2/1",
+            "admin_state": "Up",
+            "oper_state_v4": "Up",
+            "oper_state_v6": "Down",
+            "srlg_groups": [
+              "PURPLE",
+              "WHITE"
+            ]
+          }
+        },
+        "total_interfaces": 4
+      }
+    }
+  ]
+}

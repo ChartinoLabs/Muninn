@@ -1,0 +1,123 @@
+{
+  "os": "nokia_sros",
+  "command": "show router ospf interface",
+  "schema": {
+    "name": "ShowRouterOspfInterfaceResult",
+    "fields": {
+      "router_contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF process name or number.",
+            "value": {
+              "name": "OspfInterfaces",
+              "fields": {
+                "protocol": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "OspfInterfaceEntry",
+                      "fields": {
+                        "area_id": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "designated_router": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "backup_designated_router": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "admin_state": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "oper_state": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "total_interfaces": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "OSPFv2 interfaces with DR and point-to-point states",
+      "input": "===============================================================================\nRtr Base OSPFv2 Instance 0 Interfaces\n===============================================================================\nIf Name               Area Id         Designated Rtr  Bkup Desig Rtr  Adm  Oper\n-------------------------------------------------------------------------------\nsystem                0.0.0.0         10.10.10.3      0.0.0.0         Up   DR\nTO_IOSXR              0.0.0.0         0.0.0.0         0.0.0.0         Up   PToP\nTO_R1                 0.0.0.0         0.0.0.0         0.0.0.0         Up   PToP\nTO_R4                 0.0.0.0         0.0.0.0         0.0.0.0         Up   PToP\n-------------------------------------------------------------------------------\nNo. of OSPF Interfaces: 4\n===============================================================================\n",
+      "expected": {
+        "router_contexts": {
+          "Base": {
+            "0": {
+              "protocol": "OSPFv2",
+              "interfaces": {
+                "system": {
+                  "area_id": "0.0.0.0",
+                  "designated_router": "10.10.10.3",
+                  "backup_designated_router": "0.0.0.0",
+                  "admin_state": "Up",
+                  "oper_state": "DR"
+                },
+                "TO_IOSXR": {
+                  "area_id": "0.0.0.0",
+                  "designated_router": "0.0.0.0",
+                  "backup_designated_router": "0.0.0.0",
+                  "admin_state": "Up",
+                  "oper_state": "PToP"
+                },
+                "TO_R1": {
+                  "area_id": "0.0.0.0",
+                  "designated_router": "0.0.0.0",
+                  "backup_designated_router": "0.0.0.0",
+                  "admin_state": "Up",
+                  "oper_state": "PToP"
+                },
+                "TO_R4": {
+                  "area_id": "0.0.0.0",
+                  "designated_router": "0.0.0.0",
+                  "backup_designated_router": "0.0.0.0",
+                  "admin_state": "Up",
+                  "oper_state": "PToP"
+                }
+              },
+              "total_interfaces": 4
+            }
+          }
+        }
+      }
+    }
+  ]
+}

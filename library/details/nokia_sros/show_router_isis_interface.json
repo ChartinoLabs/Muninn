@@ -1,0 +1,110 @@
+{
+  "os": "nokia_sros",
+  "command": "show router isis interface",
+  "schema": {
+    "name": "ShowRouterIsisInterfaceResult",
+    "fields": {
+      "router_contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS instance name or number.",
+            "value": {
+              "name": "IsisInterfaces",
+              "fields": {
+                "interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "IsisInterfaceEntry",
+                      "fields": {
+                        "level": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "circuit_id": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "oper_state": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "l1_metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "l2_metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "total_interfaces": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IS-IS interfaces with different levels and metrics",
+      "input": "\n===============================================================================\nRtr Base ISIS Instance 0 Interfaces\n===============================================================================\nInterface                        Level CircID  Oper State   L1/L2 Metric\n-------------------------------------------------------------------------------\nsystem                           L1L2  1       Up           0/0\nR1_R2                            L2    18      Up           10/10\nR1_R3                            L1    21      Down         10/1000\n-------------------------------------------------------------------------------\nInterfaces : 3\n===============================================================================\n",
+      "expected": {
+        "router_contexts": {
+          "Base": {
+            "0": {
+              "interfaces": {
+                "system": {
+                  "level": "L1L2",
+                  "circuit_id": 1,
+                  "oper_state": "Up",
+                  "l1_metric": 0,
+                  "l2_metric": 0
+                },
+                "R1_R2": {
+                  "level": "L2",
+                  "circuit_id": 18,
+                  "oper_state": "Up",
+                  "l1_metric": 10,
+                  "l2_metric": 10
+                },
+                "R1_R3": {
+                  "level": "L1",
+                  "circuit_id": 21,
+                  "oper_state": "Down",
+                  "l1_metric": 10,
+                  "l2_metric": 1000
+                }
+              },
+              "total_interfaces": 3
+            }
+          }
+        }
+      }
+    }
+  ]
+}

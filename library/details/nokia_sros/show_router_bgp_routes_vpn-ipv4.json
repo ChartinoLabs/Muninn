@@ -1,0 +1,141 @@
+{
+  "os": "nokia_sros",
+  "command": "show router bgp routes vpn-ipv4",
+  "schema": {
+    "name": "ShowRouterBgpRoutesVpnIpv4Result",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "autonomous_system": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "local_as": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "VpnRoutes",
+            "fields": {
+              "route_distinguishers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VPN route distinguisher.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "type": "list",
+                      "items": {
+                        "name": "VpnPath",
+                        "fields": {
+                          "flags": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "local_preference": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "med": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "next_hop": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "path_id": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "label": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "as_path": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_routes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VPN-IPv4 routes with labels and empty AS paths",
+      "input": "===============================================================================\n BGP Router ID:192.0.2.1        AS:65500       Local AS:65500      \n===============================================================================\n Legend -\n Status codes  : u - used, s - suppressed, h - history, d - decayed, * - valid\n                 l - leaked, x - stale, > - best, b - backup, p - purge\n Origin codes  : i - IGP, e - EGP, ? - incomplete\n\n===============================================================================\nBGP VPN-IPv4 Routes\n===============================================================================\nFlag  Network                                            LocalPref   MED\n      Nexthop (Router)                                   Path-Id     Label\n      As-Path                                                        \n-------------------------------------------------------------------------------\n*>i   65500:11:192.0.2.4/32                              100         None\n      10.11.5.5                                          None        262132\n      No As-Path                                                      \nu*>i  65500:11:192.0.2.14/32                             100         None\n      192.0.2.2                                          None        262132\n      No As-Path                                                      \n-------------------------------------------------------------------------------\nRoutes : 2\n===============================================================================\n",
+      "expected": {
+        "router_id": "192.0.2.1",
+        "autonomous_system": "65500",
+        "local_as": "65500",
+        "address_families": {
+          "VPN-IPv4": {
+            "route_distinguishers": {
+              "65500:11": {
+                "192.0.2.4/32": [
+                  {
+                    "flags": "*>i",
+                    "next_hop": "10.11.5.5",
+                    "local_preference": 100,
+                    "label": 262132,
+                    "as_path": []
+                  }
+                ],
+                "192.0.2.14/32": [
+                  {
+                    "flags": "u*>i",
+                    "next_hop": "192.0.2.2",
+                    "local_preference": 100,
+                    "label": 262132,
+                    "as_path": []
+                  }
+                ]
+              }
+            },
+            "total_routes": 2
+          }
+        }
+      }
+    }
+  ]
+}

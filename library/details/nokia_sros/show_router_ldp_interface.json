@@ -1,0 +1,152 @@
+{
+  "os": "nokia_sros",
+  "command": "show router ldp interface",
+  "schema": {
+    "name": "ShowRouterLdpInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "LdpInterfaceEntry",
+            "fields": {
+              "admin_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "oper_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "sub_interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "LdpSubInterface",
+                    "fields": {
+                      "admin_state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "oper_state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "hello_factor": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "hold_time": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "keepalive_factor": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "keepalive_time": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "transport_address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_interfaces": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LDP interfaces with IPv4 and IPv6 sub-interfaces",
+      "input": "\n===============================================================================\nLDP Interfaces\n===============================================================================\nInterface                         Adm/Opr\n Sub-Interface(s)                  Adm/Opr  Hello Hold  KA    KA    Transport\n                                            Fctr  Time  Fctr  Time  Address\n-------------------------------------------------------------------------------\nR1_R2                             Up/Up\n  ipv4                              Up/Up   3     15    3     30    System\nR1_R3                             Up/Up\n  ipv4                              Up/Up   3     15    3     30    System\n  ipv6                              Up/Up   3     15    3     30    System\nR1_R4                             Up/Up\n  ipv4                              Up/Dwn  3     15    3     30    System\n-------------------------------------------------------------------------------\nNo. of Interfaces: 3\n===============================================================================\n",
+      "expected": {
+        "interfaces": {
+          "R1_R2": {
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "sub_interfaces": {
+              "ipv4": {
+                "admin_state": "Up",
+                "oper_state": "Up",
+                "hello_factor": 3,
+                "hold_time": 15,
+                "keepalive_factor": 3,
+                "keepalive_time": 30,
+                "transport_address": "System"
+              }
+            }
+          },
+          "R1_R3": {
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "sub_interfaces": {
+              "ipv4": {
+                "admin_state": "Up",
+                "oper_state": "Up",
+                "hello_factor": 3,
+                "hold_time": 15,
+                "keepalive_factor": 3,
+                "keepalive_time": 30,
+                "transport_address": "System"
+              },
+              "ipv6": {
+                "admin_state": "Up",
+                "oper_state": "Up",
+                "hello_factor": 3,
+                "hold_time": 15,
+                "keepalive_factor": 3,
+                "keepalive_time": 30,
+                "transport_address": "System"
+              }
+            }
+          },
+          "R1_R4": {
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "sub_interfaces": {
+              "ipv4": {
+                "admin_state": "Up",
+                "oper_state": "Dwn",
+                "hello_factor": 3,
+                "hold_time": 15,
+                "keepalive_factor": 3,
+                "keepalive_time": 30,
+                "transport_address": "System"
+              }
+            }
+          }
+        },
+        "total_interfaces": 3
+      }
+    }
+  ]
+}

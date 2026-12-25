@@ -1,0 +1,129 @@
+{
+  "os": "nokia_sros",
+  "command": "show router pim interface",
+  "schema": {
+    "name": "ShowRouterPimInterfaceResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "PimInterfaces",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "PimInterfaceEntry",
+                    "fields": {
+                      "admin_state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "oper_state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "dr_priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hello_interval": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "multicast_send": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "designated_router": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_interfaces": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "total_tunnel_interfaces": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 PIM interfaces with missing DR and priority values",
+      "input": "\n===============================================================================\nPIM Interfaces ipv4\n===============================================================================\nInterface                   Adm  Opr  DR Prty         Hello Intvl  Mcast Send\n   DR\n-------------------------------------------------------------------------------\nR1_R2                       Up   Up   1               30           auto\n   192.0.2.245\nR1_R3                       Up   Up   1               30           auto\n   192.0.2.42\nR1_R4                       Up   Down 10              30           auto\n   N/A\nR1_R5                       Up   Down 5               30           auto\n   N/A\nR1_R6                       Up   Down N/A             30           auto\n   N/A\n-------------------------------------------------------------------------------\nInterfaces : 5 Tunnel-Interfaces : 0\n===============================================================================\n",
+      "expected": {
+        "address_families": {
+          "ipv4": {
+            "interfaces": {
+              "R1_R2": {
+                "admin_state": "Up",
+                "oper_state": "Up",
+                "hello_interval": 30,
+                "multicast_send": "auto",
+                "dr_priority": 1,
+                "designated_router": "192.0.2.245"
+              },
+              "R1_R3": {
+                "admin_state": "Up",
+                "oper_state": "Up",
+                "hello_interval": 30,
+                "multicast_send": "auto",
+                "dr_priority": 1,
+                "designated_router": "192.0.2.42"
+              },
+              "R1_R4": {
+                "admin_state": "Up",
+                "oper_state": "Down",
+                "hello_interval": 30,
+                "multicast_send": "auto",
+                "dr_priority": 10
+              },
+              "R1_R5": {
+                "admin_state": "Up",
+                "oper_state": "Down",
+                "hello_interval": 30,
+                "multicast_send": "auto",
+                "dr_priority": 5
+              },
+              "R1_R6": {
+                "admin_state": "Up",
+                "oper_state": "Down",
+                "hello_interval": 30,
+                "multicast_send": "auto"
+              }
+            },
+            "total_interfaces": 5,
+            "total_tunnel_interfaces": 0
+          }
+        }
+      }
+    }
+  ]
+}

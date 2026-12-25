@@ -1,0 +1,112 @@
+{
+  "os": "nokia_sros",
+  "command": "show router mpls lsp",
+  "schema": {
+    "name": "ShowRouterMplsLspResult",
+    "fields": {
+      "lsp_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "lsps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MPLS label switched path name.",
+          "value": {
+            "name": "MplsLspEntry",
+            "fields": {
+              "tunnel_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "fastfail_config": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "admin_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "oper_state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "to": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_lsps": {
+        "type": "int",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Originating LSPs with shared destinations and mixed states",
+      "input": "===============================================================================\nMPLS LSPs (Originating)\n===============================================================================\nLSP Name                                            Tun     Fastfail  Adm  Opr\n  To                                                Id      Config         \n-------------------------------------------------------------------------------\nTO_IOSXR                                            1       Yes       Up   Up\n  10.10.10.8                                                               \nTO_R1                                               2       Yes       Up   Up\n  10.10.10.1                                                               \nTO_R2                                               3       Yes       Up   Dwn\n  10.10.10.2                                                               \nTO_R4                                               4       Yes       Up   Dwn\n  10.10.10.4                                                               \nFull-Mesh-10.10.10.8-61441                          61441   Yes       Up   Up\n  10.10.10.8                                                               \nFull-Mesh-10.10.10.1-65240                          65240   Yes       Up   Up\n  10.10.10.1                                                               \n-------------------------------------------------------------------------------\nLSPs : 6\n===============================================================================\n",
+      "expected": {
+        "lsp_type": "Originating",
+        "lsps": {
+          "TO_IOSXR": {
+            "tunnel_id": 1,
+            "fastfail_config": "Yes",
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "to": "10.10.10.8"
+          },
+          "TO_R1": {
+            "tunnel_id": 2,
+            "fastfail_config": "Yes",
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "to": "10.10.10.1"
+          },
+          "TO_R2": {
+            "tunnel_id": 3,
+            "fastfail_config": "Yes",
+            "admin_state": "Up",
+            "oper_state": "Dwn",
+            "to": "10.10.10.2"
+          },
+          "TO_R4": {
+            "tunnel_id": 4,
+            "fastfail_config": "Yes",
+            "admin_state": "Up",
+            "oper_state": "Dwn",
+            "to": "10.10.10.4"
+          },
+          "Full-Mesh-10.10.10.8-61441": {
+            "tunnel_id": 61441,
+            "fastfail_config": "Yes",
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "to": "10.10.10.8"
+          },
+          "Full-Mesh-10.10.10.1-65240": {
+            "tunnel_id": 65240,
+            "fastfail_config": "Yes",
+            "admin_state": "Up",
+            "oper_state": "Up",
+            "to": "10.10.10.1"
+          }
+        },
+        "total_lsps": 6
+      }
+    }
+  ]
+}
