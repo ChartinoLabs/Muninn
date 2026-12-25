@@ -20,9 +20,35 @@ class InterfaceEntryWithNulls(TypedDict):
     device: str | None
 
 
+class ModulePowerWithNulls(TypedDict):
+    """Module budget in watts."""
+
+    available_w: float
+    used_w: float
+    remaining_w: float
+
+
+class PowerTotalsWithNulls(TypedDict):
+    """Reported port count and power totals."""
+
+    count: int
+    oper_state: str
+    allocated_power_w: float
+    utilized_power_w: float
+
+
 class ShowPowerInlineUpoePlusResultWithNulls(TypedDict):
     """Schema for 'show power inline upoe-plus' parsed output."""
 
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], InterfaceEntryWithNulls
     ]
+    modules: (
+        dict[Annotated[str, SchemaDoc(text="Module number.")], ModulePowerWithNulls]
+        | None
+    )
+    watts_available: float | None
+    watts_used: float | None
+    watts_remaining: float | None
+    device_ieee_mode: str | None
+    totals: PowerTotalsWithNulls | None

@@ -419,6 +419,8 @@ _NOTHING_TO_REPORT = {
         r"There are no active sessions|No transceiver present"
         r"|(?:(?:\S+[#>]\s*)?show wrr-queue bandwidth\s+)?"
         r"wrr-queue bandwidth is disabled(?:\s+\S+[#>])?"
+        r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? post\s+)?Stored system POST messages:"
+        r"(?:\s+Switch \S+\s+-+\s+No POST information)+(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>] ?)?show cts credentials\s+)?"
         r"No CTS credentials exist\.(?:\s+\S+[#>])?"
         r"|(?:(?:\S*[#>]\s*)?sh(?:ow)? clns neighbors detail\s+)?"

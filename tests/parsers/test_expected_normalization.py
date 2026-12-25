@@ -27,6 +27,11 @@ def _build_dir_to_os() -> dict[str, OS]:
 
 _DIR_TO_OS: dict[str, OS] = _build_dir_to_os()
 
+# A name given to an EnergyWise child, "Gi1.0.11", only resembles an interface.
+_NAMES_LIKE_INTERFACES = {
+    "iosxe/show_smartpower_children/002_partial_subtotals/expected.json",
+}
+
 JSONValue: TypeAlias = (
     dict[str, "JSONValue"] | list["JSONValue"] | str | int | float | bool | None
 )
@@ -150,7 +155,7 @@ def test_expected_outputs_use_canonical_interfaces() -> None:
         expected = json.loads(expected_path.read_text())
         rel = expected_path.relative_to(PARSERS_TEST_DIR)
         os_dir = rel.parts[0] if rel.parts else ""
-        if os_dir not in _DIR_TO_OS:
+        if os_dir not in _DIR_TO_OS or str(rel) in _NAMES_LIKE_INTERFACES:
             continue
         os_val = _DIR_TO_OS[os_dir]
         normalized = _normalize(expected, os=os_val)

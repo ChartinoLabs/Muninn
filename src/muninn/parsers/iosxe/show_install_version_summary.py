@@ -9,7 +9,8 @@ from muninn.registry import register
 from muninn.schema import NodeLocation, SchemaDoc
 from muninn.tags import ParserTag
 
-from ._fields import is_placeholder, system_lines
+from ._fields import is_placeholder
+from ._security import report_rows
 from .show_install_summary import PackageIdentifier, PackageType
 
 if TYPE_CHECKING:
@@ -82,6 +83,12 @@ def _version(lines: list[str]) -> VersionEntry:
     return cast(VersionEntry, entry)
 
 
+@register(OS.CISCO_IOSXE, "show install version all")
+@register(
+    OS.CISCO_IOSXE,
+    r"show install version value (?P<value>[^\s|]+)",
+    doc_template="show install version value <value>",
+)
 @register(OS.CISCO_IOSXE, "show install version summary")
 class ShowInstallVersionSummaryParser(
     BaseParser[
@@ -97,7 +104,10 @@ class ShowInstallVersionSummaryParser(
         """Group packages under the location and version that precede them."""
         locations: dict[str, dict[str, VersionEntry]] = {}
         versions = None
-        lines = system_lines(output, cls.command)
+        rows = report_rows(
+            output, r"show install version (?:summary|all|value [^\s|]+)"
+        )
+        lines = [row.strip() for row in rows]
         i = 0
         while i < len(lines):
             line = lines[i]
