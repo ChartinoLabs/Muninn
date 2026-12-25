@@ -1,4 +1,4 @@
-"""Parse IOS-XR show ospfv3 vrf all-inclusive database prefix."""
+"""Parse IOS-XR OSPFv3 prefix databases with and without VRF headings."""
 
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
@@ -84,17 +84,23 @@ class Database(TypedDict):
     areas: dict[AreaId, dict[LinkStateId, dict[AdvertisingRouter, Lsa]]]
 
 
-class Result(TypedDict):
-    """OSPFv3 databases by VRF and process."""
+class Result(TypedDict, total=False):
+    """OSPFv3 prefix databases by process, grouped by VRF when printed."""
 
+    processes: dict[OspfProcessId, Database]
     vrfs: dict[VrfName, dict[OspfProcessId, Database]]
 
 
+@register(
+    OS.CISCO_IOSXR,
+    rf"show ospfv3 database prefix adv-router (?P<router_id>{IPV4_ADDRESS})",
+    doc_template="show ospfv3 database prefix adv-router <router-id>",
+)
 @register(OS.CISCO_IOSXR, "show ospfv3 vrf all-inclusive database prefix")
 class ShowOspfv3VrfAllInclusiveDatabasePrefixParser(
     BaseParser[Result, "ResultWithNulls"]
 ):
-    """Read show ospfv3 vrf all-inclusive database prefix output."""
+    """Read intra-area prefix LSAs."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.OSPF, ParserTag.ROUTING, ParserTag.VRF}
@@ -104,10 +110,15 @@ class ShowOspfv3VrfAllInclusiveDatabasePrefixParser(
     def parse(cls, output: str) -> Result:
         """Parse the command output."""
         lines = Lines(output)
-        result = Result(vrfs={})
+        result = Result()
         while lines.line:
-            header = lines.require(ROUTER)
-            processes = result["vrfs"].setdefault(header[3], {})
+            if header := lines.take(ROUTER):
+                processes = result.setdefault("vrfs", {}).setdefault(header[3], {})
+            else:
+                header = lines.require(
+                    rf"OSPFv3 Router with ID \(({IPV4_ADDRESS})\) \(Process ID (\S+)\)"
+                )
+                processes = result.setdefault("processes", {})
             check_new(processes, header[2], header[0])
             database = processes[header[2]] = Database(router_id=header[1], areas={})
             while area := lines.take(r"Intra Area Prefix Link States \(Area (\S+)\)"):
@@ -115,6 +126,6 @@ class ShowOspfv3VrfAllInclusiveDatabasePrefixParser(
                 database["areas"][area[1]] = read_table(lines, _lsa)
             if not database["areas"]:
                 raise ValueError(lines.line or "Missing OSPFv3 area")
-        if not result["vrfs"]:
+        if not result:
             raise ValueError("Missing OSPFv3 database")
         return result

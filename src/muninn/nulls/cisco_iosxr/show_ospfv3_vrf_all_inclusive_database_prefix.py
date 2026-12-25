@@ -56,12 +56,22 @@ class DatabaseWithNulls(TypedDict):
 
 
 class ResultWithNulls(TypedDict):
-    """OSPFv3 databases by VRF and process."""
+    """OSPFv3 prefix databases by process, grouped by VRF when printed."""
 
-    vrfs: dict[
-        Annotated[str, SchemaDoc(text="VRF name.")],
+    processes: (
         dict[
             Annotated[str, SchemaDoc(text="OSPF process name or number.")],
             DatabaseWithNulls,
-        ],
-    ]
+        ]
+        | None
+    )
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+                DatabaseWithNulls,
+            ],
+        ]
+        | None
+    )

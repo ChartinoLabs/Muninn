@@ -116,10 +116,23 @@ class OspfProcessEntryWithNulls(TypedDict):
 class ShowOspfInterfaceResultWithNulls(TypedDict):
     """Schema for 'show ospf interface' parsed output.
 
-    Keyed by OSPF process ID, then canonical interface name.
+    Keyed by VRF when printed, then process ID and canonical interface name.
     """
 
-    processes: dict[
-        Annotated[str, SchemaDoc(text="OSPF process name or number.")],
-        OspfProcessEntryWithNulls,
-    ]
+    processes: (
+        dict[
+            Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+            OspfProcessEntryWithNulls,
+        ]
+        | None
+    )
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="OSPF process name or number.")],
+                OspfProcessEntryWithNulls,
+            ],
+        ]
+        | None
+    )
