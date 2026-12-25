@@ -528,6 +528,11 @@ def _parse_output(output: str) -> ShowMacAddressTableResult:
     return result
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show mac address-table address (?P<mac>[\dA-Fa-f.:-]+) vlan (?P<vlan>\d+)",
+    doc_template="show mac address-table address <mac> vlan <vlan>",
+)
 @register(OS.CISCO_IOS, r"show mac address-table vlan (?P<vlan>\d+)")
 @register(
     OS.CISCO_IOS,

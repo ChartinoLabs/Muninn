@@ -65,7 +65,9 @@ InterfaceOrPort = Annotated[
     str,
     SchemaDoc("Local interface name or, if absent, the neighbor's port ID."),
 ]
-ChassisId = Annotated[str, SchemaDoc("Neighbor's chassis ID.")]
+ChassisId = Annotated[
+    str, SchemaDoc("Neighbor chassis ID or peer source MAC when the ID is absent.")
+]
 
 
 class LldpMedInventory(TypedDict):
@@ -114,7 +116,7 @@ class LldpMedInfo(TypedDict):
 class LldpNeighborDetailEntry(TypedDict):
     """Schema for a single LLDP neighbor detail entry."""
 
-    chassis_id: str
+    chassis_id: NotRequired[str]
     port_id: str
     port_description: NotRequired[str]
     system_name: NotRequired[str]
@@ -166,11 +168,11 @@ _MED_INVENTORY_KEYS = {
 _MED_CAPS_RE = re.compile(r"^Capabilities:(?:\s+(?P<v>.+))?$")
 _MED_DEVICE_TYPE_RE = re.compile(r"^Device type:\s+(?P<v>.+)$")
 _MED_POLICY_RE = re.compile(
-    r"^Network Policy\((?P<app>[^)]+)\): VLAN (?P<vlan>\d+), (?P<tagging>tagged), "
+    r"^Network Policy\((?P<app>[^)]+)\): VLAN (?P<vlan>\d+), (?P<tagging>[^,]+), "
     r"Layer-2 priority: (?P<l2>\d+), DSCP: (?P<dscp>\d+)$"
 )
 _MED_POWER_RE = re.compile(
-    r"^(?P<type>PD) device, Power source: (?P<source>[^,]+), "
+    r"^(?P<type>\S+) device, Power source: (?P<source>[^,]+), "
     r"Power Priority: (?P<priority>[^,]+), Wattage: (?P<wattage>\d+\.\d+)$"
 )
 
@@ -275,14 +277,16 @@ def _build_entry(
     port_id = fields.get("port_id")
     time_remaining = fields.get("time_remaining")
 
-    if chassis_id is None or port_id is None or time_remaining is None:
+    if port_id is None or time_remaining is None:
         return None
 
     entry: LldpNeighborDetailEntry = {
-        "chassis_id": str(chassis_id),
         "port_id": normalize_remote_port(str(port_id)),
         "time_remaining": int(str(time_remaining)),
     }
+
+    if chassis_id is not None:
+        entry["chassis_id"] = str(chassis_id)
 
     _optional_str_fields: tuple[OptionalStrField, ...] = (
         "port_description",
@@ -332,6 +336,12 @@ def _add_link_fields(
             entry[key] = val
 
 
+@register(OS.CISCO_IOSXE, "show lldp entry *")
+@register(
+    OS.CISCO_IOSXE,
+    r"show lldp entry (?P<entry>[^\s|]+)",
+    doc_template="show lldp entry <entry>",
+)
 @register(
     OS.CISCO_IOS, rf"show lldp neighbors (?P<interface>{INTERFACE_ARGUMENT}) detail"
 )
@@ -352,6 +362,7 @@ class ShowLldpNeighborsDetailParser(
     fields (auto-negotiation, physical media, MAU type, VLAN ID), plus the
     LLDP-MED block under ``med``.
 
+    The peer source MAC identifies a neighbor when its chassis ID is absent.
     Output ``neighbors`` is nested as ``outer key -> chassis id -> port id``,
     where the outer key is the canonical local interface when ``Local Intf``
     is present, otherwise the remote port id (canonicalized when it looks
@@ -680,7 +691,9 @@ class ShowLldpNeighborsDetailParser(
             if entry is None or not port_id_raw:
                 continue
             outer = _outer_neighbor_key(local_intf, port_id_raw)
-            chassis = entry["chassis_id"]
+            chassis = entry.get("chassis_id") or entry.get("peer_source_mac")
+            if not chassis:
+                continue
             port = entry["port_id"]
             neighbors.setdefault(outer, {}).setdefault(chassis, {})[port] = entry
 

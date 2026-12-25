@@ -7,10 +7,11 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.patterns import (
     INTERFACE_ARGUMENT,
+    MAC_ADDRESS,
     SEPARATOR_DASH_RE,
 )
 from muninn.registry import register
-from muninn.schema import DeviceId, LocalInterface, PortId
+from muninn.schema import DeviceId, LocalInterface, NeighborAddress, PortId
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -25,6 +26,8 @@ class CdpNeighborDetailEntry(TypedDict):
 
     device_id: str
     entry_addresses: NotRequired[list[str]]
+    entry_address_scopes: NotRequired[dict[NeighborAddress, str]]
+    peer_source_mac: NotRequired[str]
     platform: NotRequired[str]
     capabilities: NotRequired[str]
     port_id: str
@@ -46,6 +49,12 @@ class ShowCdpNeighborsDetailResult(TypedDict):
     total_entries: NotRequired[int]
 
 
+@register(OS.CISCO_IOSXE, "show cdp entry *")
+@register(
+    OS.CISCO_IOSXE,
+    r"show cdp entry (?P<entry>[^\s|]+)",
+    doc_template="show cdp entry <entry>",
+)
 @register(
     OS.CISCO_IOS, rf"show cdp neighbors (?P<interface>{INTERFACE_ARGUMENT}) detail"
 )
@@ -68,6 +77,8 @@ class ShowCdpNeighborsDetailParser(
     _DEVICE_ID_PATTERN = re.compile(r"Device ID:\s*(.+)")
     _IP_ADDRESS_PATTERN = re.compile(r"IP(?:v4)? [Aa]ddress:\s*(\S+)")
     _IPV6_ADDRESS_PATTERN = re.compile(r"IPv6 [Aa]ddress:\s*(\S+)")
+    _SCOPED_ADDRESS = re.compile(r"IPv6 [Aa]ddress:\s*(\S+)\s+\(([^)]+)\)")
+    _PEER_MAC = re.compile(rf"Peer Source MAC:\s*({MAC_ADDRESS})")
     _PLATFORM_CAPABILITIES_PATTERN = re.compile(
         r"Platform:\s*(.+?),\s+Capabilities:\s*(.+)"
     )
@@ -176,6 +187,7 @@ class ShowCdpNeighborsDetailParser(
         # Known field markers that end the version block
         end_markers = (
             "advertisement version:",
+            "Peer Source MAC:",
             "Protocol Hello:",
             "VTP Management Domain:",
             "Native VLAN:",
@@ -222,8 +234,25 @@ class ShowCdpNeighborsDetailParser(
         return "", ""
 
     @classmethod
+    def _add_peer_fields(cls, entry: CdpNeighborDetailEntry, block: str) -> None:
+        """Read the peer MAC and scope labels attached to entry addresses."""
+        in_entry = False
+        for raw in block.splitlines():
+            line = raw.strip()
+            if cls._ENTRY_ADDR_HEADER.match(line):
+                in_entry = True
+            elif cls._MGMT_ADDR_HEADER.match(line):
+                in_entry = False
+            elif mac := cls._PEER_MAC.fullmatch(line):
+                entry["peer_source_mac"] = mac[1]
+            elif in_entry and (scope := cls._SCOPED_ADDRESS.fullmatch(line)):
+                scopes = entry.setdefault("entry_address_scopes", {})
+                scopes[scope[1]] = scope[2]
+
+    @classmethod
     def _add_optional_fields(cls, entry: CdpNeighborDetailEntry, block: str) -> None:
         """Populate optional fields on the entry from the block text."""
+        cls._add_peer_fields(entry, block)
         adv_match = cls._ADV_VERSION_PATTERN.search(block)
         if adv_match:
             entry["advertisement_version"] = int(adv_match.group(1))

@@ -67,7 +67,7 @@ class LldpMedInfoModel(MuninnModel):
 class LldpNeighborDetailEntryModel(MuninnModel):
     """Schema for a single LLDP neighbor detail entry."""
 
-    chassis_id: str
+    chassis_id: str | None = None
     port_id: str
     port_description: str | None = None
     system_name: str | None = None
@@ -113,7 +113,12 @@ class ShowLldpNeighborsDetailModel(MuninnModel):
             ),
         ],
         dict[
-            Annotated[str, SchemaDoc(text="Neighbor's chassis ID.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Neighbor chassis ID or peer source MAC when the ID is absent."
+                ),
+            ],
             dict[
                 Annotated[str, SchemaDoc(text="Neighbor's port the link connects to.")],
                 LldpNeighborDetailEntryModel,

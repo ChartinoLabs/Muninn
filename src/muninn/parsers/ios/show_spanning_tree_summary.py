@@ -293,6 +293,7 @@ def _process_line(line: str, result: dict) -> None:
     _try_feature(line, result["defaults"])
 
 
+@register(OS.CISCO_IOSXE, "show spanning-tree summary totals")
 @register(OS.CISCO_IOS, "show spanning-tree summary")
 @register(OS.CISCO_IOSXE, "show spanning-tree summary")
 class ShowSpanningTreeSummaryParser(
