@@ -128,6 +128,7 @@ def _process_pem_line(state: _ParseState, stripped: str) -> None:
         state.pem_lines.append(stripped)
 
 
+@register(OS.CISCO_IOSXE, "show crypto pki certificates pem server")
 @register(OS.CISCO_IOSXE, "show crypto pki certificate pem")
 class ShowCryptoPkiCertificatePemParser(
     BaseParser[

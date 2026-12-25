@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._security import has_value
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -18,13 +19,14 @@ KeyName = Annotated[str, SchemaDoc("Public key name.")]
 
 
 class RsaKeyEntry(TypedDict):
-    """Schema for a single public RSA key entry."""
+    """Schema for a single public RSA or EC key entry."""
 
     key_name: str
     key_type: str
     generated_at: str
     usage: str
     exportable: bool
+    curve: NotRequired[str]
     key_size_bits: NotRequired[int]
     size_bits: NotRequired[int]
     key_data: NotRequired[str]
@@ -32,6 +34,7 @@ class RsaKeyEntry(TypedDict):
     cryptographic_device: NotRequired[str]
     temporary: NotRequired[bool]
     redundancy_enabled: NotRequired[bool]
+    redundancy: NotRequired[str]
 
 
 class ShowCryptoKeyMypubkeyRsaResult(TypedDict):
@@ -59,7 +62,7 @@ _KEY_NAME_RE = re.compile(r"^Key name:\s+(?P<key_name>.+?)\s*$")
 # "Key type: RSA KEYS"
 _KEY_TYPE_RE = re.compile(
     r"^Key type:\s+(?P<key_type>RSA KEYS|.+?)"
-    r"(?:\s{2,}(?P<bits>\d+)\s+bits)?\s*$"
+    r"(?:(?:\s{2,}(?P<bits>\d+)\s+bits)|(?:\s+(?P<curve>\S+) curve))?\s*$"
 )
 
 # Temporary marker: "Temporary key"
@@ -80,7 +83,7 @@ _USAGE_RE = re.compile(r"^\s+Usage:\s+(?P<usage>.+?)\s*$")
 # " Key is exportable."
 _EXPORTABLE_RE = re.compile(
     r"^\s+Key is (?P<negation>not )?exportable\."
-    r"(?:\s+Redundancy (?P<redundancy>enabled|disabled)\.)?\s*$"
+    r"(?:\s+Redundancy (?P<redundancy>.+?)\.)?\s*$"
 )
 
 # Key Data section header: " Key Data:"
@@ -119,11 +122,13 @@ def _is_block_start(line: str) -> bool:
 
 
 def _parse_key_type(line: str, entry: dict) -> bool:
-    """Parse the ``Key type:`` line into ``key_type`` and optional bit width."""
+    """Read the key type and optional RSA width or EC curve."""
     match = _KEY_TYPE_RE.match(line)
     if not match:
         return False
     entry["key_type"] = match.group("key_type")
+    if (curve := match.group("curve")) and has_value(curve):
+        entry["curve"] = curve
     bits = match.group("bits")
     if bits is not None:
         entry["key_size_bits"] = int(bits)
@@ -137,8 +142,10 @@ def _parse_exportable(line: str, entry: dict) -> bool:
         return False
     entry["exportable"] = match.group("negation") is None
     redundancy = match.group("redundancy")
-    if redundancy is not None:
+    if redundancy in ("enabled", "disabled"):
         entry["redundancy_enabled"] = redundancy == "enabled"
+    elif redundancy and has_value(redundancy):
+        entry["redundancy"] = redundancy
     return True
 
 
@@ -240,6 +247,11 @@ def _parse_key_block(block_lines: list[str]) -> RsaKeyEntry | None:
 
 
 @register(OS.CISCO_IOSXE, "show crypto key mypubkey ec")
+@register(
+    OS.CISCO_IOSXE,
+    r"show crypto key mypubkey ec (?P<key_name>[^\s|]+)",
+    doc_template="show crypto key mypubkey ec <key-name>",
+)
 @register(OS.CISCO_IOS, "show crypto key mypubkey rsa")
 @register(OS.CISCO_IOSXE, r"show crypto key mypubkey rsa (?P<key_name>\S+)")
 @register(OS.CISCO_IOSXE, "show crypto key mypubkey all")
@@ -261,7 +273,7 @@ class ShowCryptoKeyMypubkeyRsaParser(
             output: Raw CLI output from the command.
 
         Returns:
-            Parsed public RSA key entries keyed by key name.
+            Parsed public key entries keyed by key name.
 
         Raises:
             ValueError: If no public RSA key entries are found in the output.

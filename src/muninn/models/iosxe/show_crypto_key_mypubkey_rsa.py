@@ -13,13 +13,14 @@ from muninn.schema import SchemaDoc
 
 
 class RsaKeyEntryModel(MuninnModel):
-    """Schema for a single public RSA key entry."""
+    """Schema for a single public RSA or EC key entry."""
 
     key_name: str
     key_type: str
     generated_at: str
     usage: str
     exportable: bool
+    curve: str | None = None
     key_size_bits: int | None = None
     size_bits: int | None = None
     key_data: str | None = None
@@ -27,6 +28,7 @@ class RsaKeyEntryModel(MuninnModel):
     cryptographic_device: str | None = None
     temporary: bool | None = None
     redundancy_enabled: bool | None = None
+    redundancy: str | None = None
 
 
 class ShowCryptoKeyMypubkeyRsaModel(MuninnModel):

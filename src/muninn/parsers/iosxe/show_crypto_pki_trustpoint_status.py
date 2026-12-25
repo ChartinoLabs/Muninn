@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._security import has_value
 from muninn.registry import register
 from muninn.schema import SchemaDoc, TrustpointName
 from muninn.tags import ParserTag
@@ -36,6 +37,8 @@ _SUBJECT_NAME_VALUE_RE = re.compile(r"^\s+(?P<dn>\S.*\S)\s*$")
 # Fingerprint lines
 _FINGERPRINT_MD5_RE = re.compile(r"^\s+Fingerprint MD5\s*:\s*(?P<value>\S.*?)\s*$")
 _FINGERPRINT_SHA1_RE = re.compile(r"^\s+Fingerprint SHA1\s*:\s*(?P<value>\S.*?)\s*$")
+
+_ENROLLMENT_RE = re.compile(r"^\s+Last enrollment status:\s*(.+?)\s*$")
 
 # State section header
 _STATE_HEADER_RE = re.compile(r"^\s+State\s*:\s*$")
@@ -75,6 +78,7 @@ class TrustpointEntry(TypedDict):
 
     name: str
     certificates: NotRequired[dict[CertificateKey, CertificateInfo]]
+    last_enrollment_status: NotRequired[str]
     state: NotRequired[TrustpointState]
 
 
@@ -108,6 +112,7 @@ def _is_section_boundary(line: str) -> bool:
         _TRUSTPOINT_HEADER_RE.match(line)
         or _CERT_SECTION_RE.match(line)
         or _STATE_HEADER_RE.match(line)
+        or _ENROLLMENT_RE.match(line)
     )
 
 
@@ -238,6 +243,7 @@ def _try_parse_state_section(
     return idx
 
 
+@register(OS.CISCO_IOSXE, "show crypto pki trustpoints status")
 @register(OS.CISCO_IOSXE, "show crypto pki trustpoint status")
 class ShowCryptoPkiTrustpointStatusParser(
     BaseParser[
@@ -286,6 +292,10 @@ class ShowCryptoPkiTrustpointStatusParser(
                     if _CERT_SECTION_RE.match(cur_line):
                         idx = _try_parse_certificate_section(lines, idx, trustpoint)
                         continue
+
+                    if status := _ENROLLMENT_RE.match(cur_line):
+                        if has_value(status[1]):
+                            trustpoint["last_enrollment_status"] = status[1]
 
                     if _STATE_HEADER_RE.match(cur_line):
                         idx = _try_parse_state_section(lines, idx, trustpoint)

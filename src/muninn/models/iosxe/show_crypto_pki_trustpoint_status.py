@@ -44,6 +44,7 @@ class TrustpointEntryModel(MuninnModel):
         ]
         | None
     ) = None
+    last_enrollment_status: str | None = None
     state: TrustpointStateModel | None = None
 
 
