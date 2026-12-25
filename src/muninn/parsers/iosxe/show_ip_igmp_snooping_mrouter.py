@@ -51,6 +51,11 @@ def _add_ports(ports: dict[str, Port], column: str, line: str) -> None:
         ports[name] = entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip igmp snooping mrouter vlan (?P<vlan>\d+)",
+    doc_template="show ip igmp snooping mrouter vlan <vlan>",
+)
 @register(OS.CISCO_IOSXE, "show ip igmp snooping mrouter")
 class ShowIpIgmpSnoopingMrouterParser(
     BaseParser[
@@ -65,7 +70,11 @@ class ShowIpIgmpSnoopingMrouterParser(
     def parse(cls, output: str) -> ShowIpIgmpSnoopingMrouterResult:
         """Group ports under their VLAN, retaining local router entries."""
         vlans: dict[str, dict[str, Port]] = {}
-        body = re.sub(r",[ \t]*\n[ \t]+", ", ", command_body(output, cls.command))
+        body = re.sub(
+            r",[ \t]*\n[ \t]+",
+            ", ",
+            command_body(output, r"show ip igmp snooping mrouter(?: vlan \d+)?"),
+        )
         for raw in body.splitlines():
             line = raw.strip()
             if not line or SEPARATOR_DASH_SPACE_RE.fullmatch(line):
