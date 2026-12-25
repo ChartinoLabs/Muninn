@@ -1,0 +1,116 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn internal-label detail location <location>",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "EVPN instance number.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Ethernet segment identifier.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "Ethernet tag.",
+        "value": {
+          "name": "LabelDetail",
+          "fields": {
+            "encapsulation": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "label": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "multipaths": {
+              "type": {
+                "name": "Resolution",
+                "fields": {
+                  "resolved": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "mode": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "options": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "reason": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "multipaths_internal_label": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pathlists": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Path list name, such as MAC or EAD/ES.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Next-hop address.",
+                  "value": {
+                    "name": "LabelPath",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "label": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "paths": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Next-hop address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Summary path ID in hexadecimal.",
+                  "value": {
+                    "type": "ref",
+                    "name": "LabelPath"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": []
+}

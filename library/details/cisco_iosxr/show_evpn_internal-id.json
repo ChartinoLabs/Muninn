@@ -1,0 +1,98 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn internal-id",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "EVPN instance number.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Ethernet segment identifier.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "Ethernet tag.",
+        "value": {
+          "name": "InternalId",
+          "fields": {
+            "encapsulation": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "internal_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "paths": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Next-hop address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Summary path ID in hexadecimal.",
+                  "value": {
+                    "name": "IdPath",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "internal_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SRv6 internal IDs and summary paths",
+      "input": "\nVPN-ID     Encap  Ethernet Segment Id         EtherTag     Internal ID\n---------- ------ --------------------------- ----------   -----------\n1          SRv6   0012.1212.1212.1212.1212    0            None\n\n1          SRv6   0034.3434.3434.3434.3434    0            ::ffff:10.0.0.71\n   Summary pathlist:\n 0x05000003 (P) 3.3.3.3                                   cafe:0:300:e000::\n 0x00000000 (B) 4.4.4.4                                   cafe:0:400:e000::\n",
+      "expected": {
+        "1": {
+          "0012.1212.1212.1212.1212": {
+            "0": {
+              "encapsulation": "SRv6"
+            }
+          },
+          "0034.3434.3434.3434.3434": {
+            "0": {
+              "encapsulation": "SRv6",
+              "internal_id": "::ffff:10.0.0.71",
+              "paths": {
+                "3.3.3.3": {
+                  "0x05000003": {
+                    "role": "P",
+                    "internal_id": "cafe:0:300:e000::"
+                  }
+                },
+                "4.4.4.4": {
+                  "0x00000000": {
+                    "role": "B",
+                    "internal_id": "cafe:0:400:e000::"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ethernet cfm peer meps",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CFM maintenance domain name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "CFM service name.",
+            "value": {
+              "name": "Service",
+              "fields": {
+                "level": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "meps": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Maintenance endpoint ID.",
+                    "value": {
+                      "name": "Mep",
+                      "fields": {
+                        "direction": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "interface": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "peers": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Maintenance endpoint ID.",
+                            "value": {
+                              "name": "Peer",
+                              "fields": {
+                                "status": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "mac_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "port": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "up_downtime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "ccm_received": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "sequence_errors": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "rdi": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "errors": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple CFM domains including a service without MEPs",
+      "input": "RP/0/0/CPU0:router# show ethernet cfm peer meps \n\nFlags:\n> - Ok                          I - Wrong interval\nR - Remote Defect received      V - Wrong level\nL - Loop (our MAC received)     T - Timed out\nC - Config (our ID received)    M - Missing (cross-check)\nX - Cross-connect (wrong MAID)  U - Unexpected (cross-check)\n* - Multiple errors received\n\nDomain dom3 (level 5), Service ser3\nDown MEP on GigabitEthernet0/0/0/0 MEP-ID 1\n================================================================================\nSt    ID MAC Address    Port    Up/Downtime   CcmRcvd SeqErr   RDI Error\n-- ----- -------------- ------- ----------- --------- ------ ----- -----\nV     10 0001.02ff.0706 Up      00:01:35            2      0     0     2\n\nDomain dom4 (level 2), Service ser4\nDown MEP on GigabitEthernet0/0/0/0 MEP-ID 1\n================================================================================\nSt    ID MAC Address    Port    Up/Downtime   CcmRcvd SeqErr   RDI Error\n-- ----- -------------- ------- ----------- --------- ------ ----- -----\n>    20 0001.02ff.0705 Up      00:00:03            4      1     0     0\n>    21 0001.02ff.0706 Up      00:00:04            3      0     0     0\n\nDomain dom5 (level 2), Service dom5\n",
+      "expected": {
+        "domains": {
+          "dom3": {
+            "ser3": {
+              "level": 5,
+              "meps": {
+                "1": {
+                  "direction": "Down",
+                  "interface": "GigabitEthernet0/0/0/0",
+                  "peers": {
+                    "10": {
+                      "status": "V",
+                      "mac_address": "0001.02ff.0706",
+                      "port": "Up",
+                      "up_downtime": "00:01:35",
+                      "ccm_received": 2,
+                      "sequence_errors": 0,
+                      "rdi": 0,
+                      "errors": 2
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "dom4": {
+            "ser4": {
+              "level": 2,
+              "meps": {
+                "1": {
+                  "direction": "Down",
+                  "interface": "GigabitEthernet0/0/0/0",
+                  "peers": {
+                    "20": {
+                      "status": ">",
+                      "mac_address": "0001.02ff.0705",
+                      "port": "Up",
+                      "up_downtime": "00:00:03",
+                      "ccm_received": 4,
+                      "sequence_errors": 1,
+                      "rdi": 0,
+                      "errors": 0
+                    },
+                    "21": {
+                      "status": ">",
+                      "mac_address": "0001.02ff.0706",
+                      "port": "Up",
+                      "up_downtime": "00:00:04",
+                      "ccm_received": 3,
+                      "sequence_errors": 0,
+                      "rdi": 0,
+                      "errors": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "dom5": {
+            "dom5": {
+              "level": 2
+            }
+          }
+        }
+      }
+    }
+  ]
+}

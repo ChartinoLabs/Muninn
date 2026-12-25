@@ -1,0 +1,195 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn internal-id detail",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "EVPN instance number.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Ethernet segment identifier.",
+      "value": {
+        "type": "dict",
+        "key": "str",
+        "key_description": "Ethernet tag.",
+        "value": {
+          "name": "IdDetail",
+          "fields": {
+            "encapsulation": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "internal_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "paths": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Next-hop address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Summary path ID in hexadecimal.",
+                  "value": {
+                    "name": "IdPath",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "internal_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "multipaths": {
+              "type": {
+                "name": "Resolution",
+                "fields": {
+                  "resolved": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "mode": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "options": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "reason": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "multipaths_internal_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "pathlists": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Path list name, such as MAC or EAD/ES.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Next-hop address.",
+                  "value": {
+                    "type": "ref",
+                    "name": "IdPath"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Resolved and unresolved SRv6 multipaths",
+      "input": "VPN-ID     Encap  Ethernet Segment Id         EtherTag     Internal ID\n---------- ------ --------------------------- ----------   -----------\n1          SRv6   0012.1212.1212.1212.1212    0            None\n   Multi-paths resolved: FALSE (Remote single-active)\n    Reason: No valid MAC paths\n   Multi-paths Internal ID: None\n    EAD/ES  (B) 2.2.2.2\n    EAD/EVI     2.2.2.2                                   cafe:0:200:e000::\n\n1          SRv6   0034.3434.3434.3434.3434    0            ::ffff:10.0.0.71\n   Multi-paths resolved: TRUE (Remote single-active)\n   Multi-paths Internal ID: ::ffff:10.0.0.71\n    MAC         3.3.3.3                                   cafe:0:300:e000::\n    EAD/ES  (P) 3.3.3.3\n            (B) 4.4.4.4\n    EAD/EVI     3.3.3.3                                   cafe:0:300:e000::\n                4.4.4.4                                   cafe:0:400:e000::\n   Summary pathlist:\n 0x05000003 (P) 3.3.3.3                                   cafe:0:300:e000::\n 0x00000000 (B) 4.4.4.4                                   cafe:0:400:e000::\n",
+      "expected": {
+        "1": {
+          "0012.1212.1212.1212.1212": {
+            "0": {
+              "encapsulation": "SRv6",
+              "multipaths": {
+                "resolved": "FALSE",
+                "mode": "Remote single-active",
+                "reason": "No valid MAC paths"
+              },
+              "pathlists": {
+                "EAD/ES": {
+                  "2.2.2.2": {
+                    "role": "B"
+                  }
+                },
+                "EAD/EVI": {
+                  "2.2.2.2": {
+                    "internal_id": "cafe:0:200:e000::"
+                  }
+                }
+              }
+            }
+          },
+          "0034.3434.3434.3434.3434": {
+            "0": {
+              "encapsulation": "SRv6",
+              "internal_id": "::ffff:10.0.0.71",
+              "multipaths": {
+                "resolved": "TRUE",
+                "mode": "Remote single-active"
+              },
+              "multipaths_internal_id": "::ffff:10.0.0.71",
+              "pathlists": {
+                "MAC": {
+                  "3.3.3.3": {
+                    "internal_id": "cafe:0:300:e000::"
+                  }
+                },
+                "EAD/ES": {
+                  "3.3.3.3": {
+                    "role": "P"
+                  },
+                  "4.4.4.4": {
+                    "role": "B"
+                  }
+                },
+                "EAD/EVI": {
+                  "3.3.3.3": {
+                    "internal_id": "cafe:0:300:e000::"
+                  },
+                  "4.4.4.4": {
+                    "internal_id": "cafe:0:400:e000::"
+                  }
+                }
+              },
+              "paths": {
+                "3.3.3.3": {
+                  "0x05000003": {
+                    "role": "P",
+                    "internal_id": "cafe:0:300:e000::"
+                  }
+                },
+                "4.4.4.4": {
+                  "0x00000000": {
+                    "role": "B",
+                    "internal_id": "cafe:0:400:e000::"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

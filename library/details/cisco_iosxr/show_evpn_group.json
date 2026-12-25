@@ -1,0 +1,86 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show evpn group",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN group ID.",
+          "value": {
+            "name": "Group",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "core_interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "access_interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Member"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ready EVPN group with core and access interfaces",
+      "input": "\nEVPN Group: 1\n\n  state: Ready\n\n  Core Interfaces:\n     Bundle-Ether2: up\n     TenGigE0/1/0/6/1: up\n\n  Access Interfaces:\n     Bundle-Ether1: up\n\n",
+      "expected": {
+        "groups": {
+          "1": {
+            "state": "Ready",
+            "core_interfaces": {
+              "Bundle-Ether2": {
+                "state": "up"
+              },
+              "TenGigabitEthernet0/1/0/6/1": {
+                "state": "up"
+              }
+            },
+            "access_interfaces": {
+              "Bundle-Ether1": {
+                "state": "up"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
