@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn peers vxlan detail",
+  "schema": {
+    "name": "ShowL2vpnEvpnPeersVxlanDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local VXLAN network identifier.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's IP address.",
+              "value": {
+                "name": "VxlanPeer",
+                "fields": {
+                  "peer_vni": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "num_routes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Route type in the peer's route counters.",
+                      "value": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VXLAN peer on three VNIs with per-type route counters",
+      "input": "Interface:        nve1\nLocal VNI:        20011\nPeer VNI:         20011\nPeer IP Address:  11.11.11.2\nUP time:          1w6d\nNumber of routes\n  EAD per-EVI:    0\n  MAC:            1\n  MAC/IP:         1\n  IMET:           1\n  Total:          3\n\nInterface:        nve1\nLocal VNI:        20012\nPeer VNI:         20012\nPeer IP Address:  11.11.11.2\nUP time:          1w6d\nNumber of routes\n  EAD per-EVI:    0\n  MAC:            0\n  MAC/IP:         0\n  IMET:           1\n  Total:          1\n\nInterface:        nve1\nLocal VNI:        20013\nPeer VNI:         20013\nPeer IP Address:  11.11.11.2\nUP time:          00:15:49\nNumber of routes\n  EAD per-EVI:    0\n  MAC:            1\n  MAC/IP:         1\n  IMET:           1\n  Total:          3",
+      "expected": {
+        "interfaces": {
+          "nve1": {
+            "20011": {
+              "11.11.11.2": {
+                "peer_vni": 20011,
+                "uptime": "1w6d",
+                "num_routes": {
+                  "EAD per-EVI": 0,
+                  "MAC": 1,
+                  "MAC/IP": 1,
+                  "IMET": 1,
+                  "Total": 3
+                }
+              }
+            },
+            "20012": {
+              "11.11.11.2": {
+                "peer_vni": 20012,
+                "uptime": "1w6d",
+                "num_routes": {
+                  "EAD per-EVI": 0,
+                  "MAC": 0,
+                  "MAC/IP": 0,
+                  "IMET": 1,
+                  "Total": 1
+                }
+              }
+            },
+            "20013": {
+              "11.11.11.2": {
+                "peer_vni": 20013,
+                "uptime": "00:15:49",
+                "num_routes": {
+                  "EAD per-EVI": 0,
+                  "MAC": 1,
+                  "MAC/IP": 1,
+                  "IMET": 1,
+                  "Total": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

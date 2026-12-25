@@ -1,0 +1,54 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn peers vxlan [global | vni <vni> | interface <interface>] [address <peer-address>] detail",
+  "schema": {
+    "name": "ShowL2vpnEvpnPeersVxlanDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local VXLAN network identifier.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's IP address.",
+              "value": {
+                "name": "VxlanPeer",
+                "fields": {
+                  "peer_vni": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "num_routes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Route type in the peer's route counters.",
+                      "value": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

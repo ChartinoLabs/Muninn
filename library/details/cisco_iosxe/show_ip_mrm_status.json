@@ -1,0 +1,96 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mrm status",
+  "schema": {
+    "name": "ShowIpMrmStatusResult",
+    "fields": {
+      "reports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Report month, day, and time.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MRM manager address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source IP address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Test receiver address.",
+                "value": {
+                  "name": "Report",
+                  "fields": {
+                    "packet_loss_dup": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packet_loss_dup_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "ehsr": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three reports for the same sender and receiver",
+      "input": "IP MRM status report cache:\nTimestamp\n    Manager         Test Sender     Test Receiver   Pkt Loss/Dup (%)      Ehsr\nAug  2 08:52:48\n    10.1.1.2        10.1.1.1        10.1.1.3        1            (0%)     304\nAug  2 08:52:58\n    10.1.1.2        10.1.1.1        10.1.1.3        1            (4%)     353\nAug  2 08:53:03\n    10.1.1.2        10.1.1.1        10.1.1.3        1            (0%)     379\n\n",
+      "expected": {
+        "reports": {
+          "Aug  2 08:52:48": {
+            "10.1.1.2": {
+              "10.1.1.1": {
+                "10.1.1.3": {
+                  "packet_loss_dup": 1,
+                  "packet_loss_dup_percent": 0,
+                  "ehsr": 304
+                }
+              }
+            }
+          },
+          "Aug  2 08:52:58": {
+            "10.1.1.2": {
+              "10.1.1.1": {
+                "10.1.1.3": {
+                  "packet_loss_dup": 1,
+                  "packet_loss_dup_percent": 4,
+                  "ehsr": 353
+                }
+              }
+            }
+          },
+          "Aug  2 08:53:03": {
+            "10.1.1.2": {
+              "10.1.1.1": {
+                "10.1.1.3": {
+                  "packet_loss_dup": 1,
+                  "packet_loss_dup_percent": 0,
+                  "ehsr": 379
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

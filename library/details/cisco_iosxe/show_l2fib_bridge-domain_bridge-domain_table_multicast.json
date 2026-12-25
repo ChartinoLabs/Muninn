@@ -1,0 +1,242 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2fib bridge-domain <bridge-domain> table multicast",
+  "schema": {
+    "name": "ShowL2fibBridgeDomainDetailResult",
+    "fields": {
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Bridge domain ID.",
+          "value": {
+            "name": "BridgeDomain",
+            "fields": {
+              "reference_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "replication_ports_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "unicast_address_table_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ip_multicast_prefix_table_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flood_list": {
+                "type": {
+                  "name": "OutputList",
+                  "fields": {
+                    "olist": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "ports": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "name": "Ports",
+                  "fields": {
+                    "interfaces": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Interface name.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "path_lists": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "L2FIB path list ID.",
+                        "value": {
+                          "name": "PathListPort",
+                          "fields": {
+                            "type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "path_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "path_list_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "path": {
+                              "type": {
+                                "name": "ForwardingPath",
+                                "fields": {
+                                  "path_type": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "label": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "vni": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "endpoint": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            },
+                            "more_paths": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "unicast_addresses": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Advertised MAC address.",
+                  "value": {
+                    "name": "Adjacency",
+                    "fields": {
+                      "output_list": {
+                        "type": {
+                          "type": "ref",
+                          "name": "OutputList"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "path_list_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "path_list": {
+                        "type": {
+                          "type": "ref",
+                          "name": "PathListPort"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "local_vni": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_vni": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "multicast_prefixes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Multicast group address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "name": "MulticastPrefix",
+                      "fields": {
+                        "iif": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "adjacency": {
+                          "type": {
+                            "type": "ref",
+                            "name": "OutputList"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

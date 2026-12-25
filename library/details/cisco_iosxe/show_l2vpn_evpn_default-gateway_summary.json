@@ -1,0 +1,135 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn default-gateway summary",
+  "schema": {
+    "name": "EvpnAddressSummary",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "name": "InstanceCounts",
+            "fields": {
+              "vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "name": "DomainCounts",
+                    "fields": {
+                      "remote": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "duplicate": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ether_tag": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "bridge_domains": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Bridge domain ID.",
+                  "value": {
+                    "type": "ref",
+                    "name": "DomainCounts"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "name": "AddressCounts",
+          "fields": {
+            "remote": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "local": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "duplicate": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and remote gateway counts with printed totals",
+      "input": "EVI   VLAN  Ether Tag  Remote DG  Local DG   \n----- ----- ---------- ---------- ---------- \n100   100   0          0          0\n101   101   0          0          0\n103   103   0          4          4\n\nTotal                  4          4\n",
+      "expected": {
+        "evis": {
+          "100": {
+            "vlans": {
+              "100": {
+                "ether_tag": 0,
+                "remote": 0,
+                "local": 0
+              }
+            }
+          },
+          "101": {
+            "vlans": {
+              "101": {
+                "ether_tag": 0,
+                "remote": 0,
+                "local": 0
+              }
+            }
+          },
+          "103": {
+            "vlans": {
+              "103": {
+                "ether_tag": 0,
+                "remote": 4,
+                "local": 4
+              }
+            }
+          }
+        },
+        "total": {
+          "remote": 4,
+          "local": 4
+        }
+      }
+    }
+  ]
+}

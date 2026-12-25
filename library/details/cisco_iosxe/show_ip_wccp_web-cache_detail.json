@@ -1,0 +1,170 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip wccp web-cache detail",
+  "schema": {
+    "name": "ShowIpWccpWebCacheDetailResult",
+    "fields": {
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "WCCP client ID.",
+          "value": {
+            "name": "Client",
+            "fields": {
+              "protocol_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "redirection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "packet_return": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assignment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "connect_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "redirected_packets": {
+                "type": {
+                  "name": "PacketCounts",
+                  "fields": {
+                    "process": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cef": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "gre_bypassed_packets": {
+                "type": {
+                  "type": "ref",
+                  "name": "PacketCounts"
+                },
+                "required": false,
+                "description": null
+              },
+              "hash_allotment": {
+                "type": {
+                  "name": "HashAllotment",
+                  "fields": {
+                    "assigned": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "total": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "percent": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "initial_hash_info": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assigned_hash_info": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two clients with wrapped hash assignments and packet counters",
+      "input": "R1#show ip wccp web-cache detail\n\nWCCP Client information:\n        WCCP Client ID:          209.165.200.225\n        Protocol Version:        2.0\n        State:                   Usable\n        Redirection:             GRE\n        Packet Return:           GRE\n        Assignment:              HASH\n        Connect Time:            1w5d\n        Redirected Packets:\n          Process:               0\n          CEF:                   0\n        GRE Bypassed Packets:\n          Process:               0\n          CEF:                   0\n        Hash Allotment:          128 of 256 (50.00%)\n        Initial Hash Info:       00000000000000000000000000000000\n                                 00000000000000000000000000000000\n        Assigned Hash Info:      AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n                                 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n\n        WCCP Client ID:          192.0.2.11\n        Protocol Version:        2.01\n        State:                   Usable\n        Redirection:             GRE\n        Packet Return:           GRE\n        Assignment:              HASH\n        Connect Time:            1w5d\n        Redirected Packets:\n          Process:               0\n          CEF:                   0\n        GRE Bypassed Packets:\n          Process:               0\n          CEF:                   0\n        Hash Allotment:          128 of 256 (50.00%)\n        Initial Hash Info:       00000000000000000000000000000000\n                                 00000000000000000000000000000000\n        Assigned Hash Info:      55555555555555555555555555555555\n                                 55555555555555555555555555555555",
+      "expected": {
+        "clients": {
+          "209.165.200.225": {
+            "protocol_version": "2.0",
+            "state": "Usable",
+            "redirection": "GRE",
+            "packet_return": "GRE",
+            "assignment": "HASH",
+            "connect_time": "1w5d",
+            "redirected_packets": {
+              "process": 0,
+              "cef": 0
+            },
+            "gre_bypassed_packets": {
+              "process": 0,
+              "cef": 0
+            },
+            "hash_allotment": {
+              "assigned": 128,
+              "total": 256,
+              "percent": 50.0
+            },
+            "initial_hash_info": "0000000000000000000000000000000000000000000000000000000000000000",
+            "assigned_hash_info": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+          },
+          "192.0.2.11": {
+            "protocol_version": "2.01",
+            "state": "Usable",
+            "redirection": "GRE",
+            "packet_return": "GRE",
+            "assignment": "HASH",
+            "connect_time": "1w5d",
+            "redirected_packets": {
+              "process": 0,
+              "cef": 0
+            },
+            "gre_bypassed_packets": {
+              "process": 0,
+              "cef": 0
+            },
+            "hash_allotment": {
+              "assigned": 128,
+              "total": 256,
+              "percent": 50.0
+            },
+            "initial_hash_info": "0000000000000000000000000000000000000000000000000000000000000000",
+            "assigned_hash_info": "5555555555555555555555555555555555555555555555555555555555555555"
+          }
+        }
+      }
+    }
+  ]
+}

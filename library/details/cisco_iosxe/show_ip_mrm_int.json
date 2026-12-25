@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mrm int",
+  "schema": {
+    "name": "ShowIpMrmIntResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MRM test sender interface and status",
+      "input": "Interface                Address          Mode                  Status\nGigabitEthernet0/0/0     10.1.1.1         Test-Sender           Up\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/0": {
+            "address": "10.1.1.1",
+            "mode": "Test-Sender",
+            "status": "Up"
+          }
+        }
+      }
+    }
+  ]
+}

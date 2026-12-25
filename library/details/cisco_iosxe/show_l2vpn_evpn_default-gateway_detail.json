@@ -1,0 +1,114 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn default-gateway detail",
+  "schema": {
+    "name": "ShowL2vpnEvpnDefaultGatewayDetailResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Default gateway IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Default gateway MAC address.",
+              "value": {
+                "name": "GatewayDetail",
+                "fields": {
+                  "valid": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "vlan": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ethernet_tag_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "source": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and remote gateways including an invalid IPv6 advertisement",
+      "input": "Default Gateway Address:   10.3.1.254\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               549f.c6f4.53bf\nEthernet Tag ID:           0\nSource:                    V:2000103 Vlan103\n\nDefault Gateway Address:   10.3.1.254\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               0000.1111.2222\nEthernet Tag ID:           0\nSource:                    V:2000103 20.0.101.1\n\nDefault Gateway Address:   10:3:1::254\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               549f.c6f4.53bf\nEthernet Tag ID:           0\nSource:                    V:2000103 Vlan103\n\nDefault Gateway Address:   10:3:1::254\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               0000.1111.2222\nEthernet Tag ID:           0\nSource:                    V:2000103 20.0.101.1\n\nDefault Gateway Address:   2000::10\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               549f.c6f4.53bf\nEthernet Tag ID:           0\nSource:                    V:2000103 Vlan103\n          \nDefault Gateway Address:   2000::10\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               0000.1111.2222\nEthernet Tag ID:           0\nSource:                    V:2000103 20.0.101.1\n          \nDefault Gateway Address:   2000::11\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               549f.c6f4.53bf\nEthernet Tag ID:           0\nSource:                    V:2000103 Vlan103\n          \nDefault Gateway Address:   2000::11 (invalid)\nEVPN Instance:             103\nVlan:                      103\nMAC Address:               0000.1111.2222\nEthernet Tag ID:           0\nSource:                    V:2000103 20.0.101.1\n",
+      "expected": {
+        "evis": {
+          "103": {
+            "10.3.1.254": {
+              "549f.c6f4.53bf": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 Vlan103"
+              },
+              "0000.1111.2222": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 20.0.101.1"
+              }
+            },
+            "10:3:1::254": {
+              "549f.c6f4.53bf": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 Vlan103"
+              },
+              "0000.1111.2222": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 20.0.101.1"
+              }
+            },
+            "2000::10": {
+              "549f.c6f4.53bf": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 Vlan103"
+              },
+              "0000.1111.2222": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 20.0.101.1"
+              }
+            },
+            "2000::11": {
+              "549f.c6f4.53bf": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 Vlan103"
+              },
+              "0000.1111.2222": {
+                "vlan": 103,
+                "ethernet_tag_id": 0,
+                "source": "V:2000103 20.0.101.1",
+                "valid": "invalid"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

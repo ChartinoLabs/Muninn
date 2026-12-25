@@ -1,0 +1,100 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn esi-mlag mac ip",
+  "schema": {
+    "name": "ShowL2vpnEvpnEsiMlagMacIpResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Advertised MAC address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Host IP address bound to the MAC address.",
+              "value": {
+                "name": "Binding",
+                "fields": {
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "neighbor_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dual stack bindings with one missing interface",
+      "input": "VLAN  MAC            IP                            Interface       Neighbor IP\n----- -------------- --------------------------------------- ----------------\n1400  0020.0100.0001 103.10.0.97                   Po5:1400        10.0.1.14\n1400  001b.0100.0001 103.10.0.129                  Po5:1400        10.0.1.14\n1400  0025.0100.0001 103.10.0.250                  Po6:1400        10.0.1.14\n1400  0020.0100.0001 2003:0:10:0:97::2             Po5:1400        10.0.1.14\n1400  001b.0100.0001 2003:0:10:0:129::2                            10.0.1.14\n1401  001b.0100.0001 2003:0:10:0:21B:1FF:FE00:1    Po5:1400        10.0.1.14\n1401  0020.0100.0001 2003:0:10:0:220:1FF:FE00:1    Po5:1400        10.0.1.14\n1401  0025.0100.0001 2003:0:10:0:225:1FF:FE00:1    Po6:1400        10.0.1.14\n",
+      "expected": {
+        "vlans": {
+          "1400": {
+            "0020.0100.0001": {
+              "103.10.0.97": {
+                "interface": "Port-channel5:1400",
+                "neighbor_ip": "10.0.1.14"
+              },
+              "2003:0:10:0:97::2": {
+                "interface": "Port-channel5:1400",
+                "neighbor_ip": "10.0.1.14"
+              }
+            },
+            "001b.0100.0001": {
+              "103.10.0.129": {
+                "interface": "Port-channel5:1400",
+                "neighbor_ip": "10.0.1.14"
+              },
+              "2003:0:10:0:129::2": {
+                "neighbor_ip": "10.0.1.14"
+              }
+            },
+            "0025.0100.0001": {
+              "103.10.0.250": {
+                "interface": "Port-channel6:1400",
+                "neighbor_ip": "10.0.1.14"
+              }
+            }
+          },
+          "1401": {
+            "001b.0100.0001": {
+              "2003:0:10:0:21B:1FF:FE00:1": {
+                "interface": "Port-channel5:1400",
+                "neighbor_ip": "10.0.1.14"
+              }
+            },
+            "0020.0100.0001": {
+              "2003:0:10:0:220:1FF:FE00:1": {
+                "interface": "Port-channel5:1400",
+                "neighbor_ip": "10.0.1.14"
+              }
+            },
+            "0025.0100.0001": {
+              "2003:0:10:0:225:1FF:FE00:1": {
+                "interface": "Port-channel6:1400",
+                "neighbor_ip": "10.0.1.14"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn multicast remote",
+  "schema": {
+    "name": "ShowL2vpnEvpnMulticastResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VLAN ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Local interface or remote originator IP address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Multicast group address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "name": "Membership",
+                    "fields": {
+                      "version": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "filter": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Remote IGMP membership with an originator IP address",
+      "input": "# golden_output_output.txt\n#\n# Copyright (c) 2021 by Cisco Systems, Inc.\n# All rights reserved.\n\nEVI   VLAN  Originator           Version   Filter  (Source, Group)\n----- ----- -------------------- --------- ------- ---------------\n103   103   20.0.101.2           IGMPv2    N/A     (*, 227.1.1.1)\n",
+      "expected": {
+        "evis": {
+          "103": {
+            "103": {
+              "20.0.101.2": {
+                "227.1.1.1": {
+                  "*": {
+                    "version": "IGMPv2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

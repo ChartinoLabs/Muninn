@@ -1,0 +1,622 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mfib active",
+  "schema": {
+    "name": "ShowIpMfibActiveResult",
+    "fields": {
+      "threshold_kbps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Multicast group address.",
+            "value": {
+              "name": "Group",
+              "fields": {
+                "sources": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "name": "Rates",
+                      "fields": {
+                        "software": {
+                          "type": {
+                            "name": "Rate",
+                            "fields": {
+                              "pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "kbps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "interval_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_kbps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "hardware": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Rate"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "rp_tree": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Rates"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two active sources per group in the default table",
+      "input": "Active Multicast Sources - sending >= 4 kbps\nDefault\nGroup: 239.192.20.32\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.33\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 3000 pps/12187 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.34\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 2999 pps/12187 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.35\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 3000 pps/12187 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.36\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 3000 pps/12187 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.37\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.38\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.39\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.40\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.41\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.42\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.43\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 1500 pps/6234 kbps(1sec)\nGroup: 239.192.20.44\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 3000 pps/12468 kbps(1sec)\nGroup: 239.192.20.45\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 3000 pps/12468 kbps(1sec)\nGroup: 239.192.20.46\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 2999 pps/12468 kbps(1sec)\nGroup: 239.192.20.47\n  Source: 2.2.2.2,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17033 sec)\n   HW Rate: 1500 pps/6093 kbps(1sec)\n  Source: 4.4.4.4,\n   SW Rate: 0 pps/0 kbps(1sec), 0 kbps(last 17028 sec)\n   HW Rate: 3000 pps/12468 kbps(1sec)",
+      "expected": {
+        "threshold_kbps": 4,
+        "vrfs": {
+          "Default": {
+            "239.192.20.32": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.33": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 3000,
+                    "kbps": 12187,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.34": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 2999,
+                    "kbps": 12187,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.35": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 3000,
+                    "kbps": 12187,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.36": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 3000,
+                    "kbps": 12187,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.37": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.38": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.39": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.40": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.41": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.42": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.43": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6234,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.44": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 3000,
+                    "kbps": 12468,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.45": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 3000,
+                    "kbps": 12468,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.46": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 2999,
+                    "kbps": 12468,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            },
+            "239.192.20.47": {
+              "sources": {
+                "2.2.2.2": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17033
+                  },
+                  "hardware": {
+                    "pps": 1500,
+                    "kbps": 6093,
+                    "interval_seconds": 1
+                  }
+                },
+                "4.4.4.4": {
+                  "software": {
+                    "pps": 0,
+                    "kbps": 0,
+                    "interval_seconds": 1,
+                    "last_kbps": 0,
+                    "last_seconds": 17028
+                  },
+                  "hardware": {
+                    "pps": 3000,
+                    "kbps": 12468,
+                    "interval_seconds": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

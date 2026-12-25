@@ -1,0 +1,66 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn vpws vc preferred-path",
+  "schema": {
+    "name": "ShowL2vpnEvpnVpwsVcPreferredPathResult",
+    "fields": {
+      "virtual_circuits": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "PreferredPath",
+              "fields": {
+                "source": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "target": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Preferred tunnel and VPWS service instance IDs",
+      "input": "# Copyright (c) 2021-2022 by Cisco Systems, Inc.\n# All rights reserved.\n\nTunnel        EVPN ID Source   Target   Name     Status\n------------- ------  -------- -------- -------- ----------\nTunnel65537   100     1        2        vc100    up\n",
+      "expected": {
+        "virtual_circuits": {
+          "100": {
+            "Tunnel65537": {
+              "source": 1,
+              "target": 2,
+              "name": "vc100",
+              "status": "up"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

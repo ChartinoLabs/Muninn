@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mroute static",
+  "schema": {
+    "name": "ShowIpMrouteStaticResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "Route",
+              "fields": {
+                "distance": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two prefixes with the same RPF neighbor",
+      "input": "Mroute: 172.16.0.0/16, RPF neighbor: 172.30.10.13, distance: 1\nMroute: 172.16.1.0/24, RPF neighbor: 172.30.10.13, distance: 1\n    ",
+      "expected": {
+        "routes": {
+          "172.16.0.0/16": {
+            "172.30.10.13": {
+              "distance": 1
+            }
+          },
+          "172.16.1.0/24": {
+            "172.30.10.13": {
+              "distance": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip mfib vrf <vrf> active",
+  "schema": {
+    "name": "ShowIpMfibActiveResult",
+    "fields": {
+      "threshold_kbps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Multicast group address.",
+            "value": {
+              "name": "Group",
+              "fields": {
+                "sources": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "name": "Rates",
+                      "fields": {
+                        "software": {
+                          "type": {
+                            "name": "Rate",
+                            "fields": {
+                              "pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "kbps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "interval_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_kbps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "hardware": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Rate"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "rp_tree": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Rates"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

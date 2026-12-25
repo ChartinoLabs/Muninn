@@ -1,0 +1,112 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn multicast smet",
+  "schema": {
+    "name": "ShowL2routeEvpnMulticastSmetResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Multicast group address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Local interface or remote originator IP address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "name": "Membership",
+                    "fields": {
+                      "version": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "filter": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local selective multicast route with a short origin column",
+      "input": "\nEVI   ETAG       Origin               Group           Filter     Source(s)\n----- ---------- -------------------- --------------- ---------- --------------------\n103   0          Et0/0:103            227.1.1.1       N/A        (*)IGMPv2\n",
+      "expected": {
+        "evis": {
+          "103": {
+            "0": {
+              "227.1.1.1": {
+                "Ethernet0/0:103": {
+                  "*": {
+                    "version": "IGMPv2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local selective multicast route for an IPv6 group",
+      "input": "EVI   ETAG       Origin                                  Group           Filter     Source(s)\n----- ---------- --------------------------------------- --------------- ---------- --------------------\n101   0          Et1/0:101                               FF06:101::1     N/A        (*)IGMPv2\n",
+      "expected": {
+        "evis": {
+          "101": {
+            "0": {
+              "FF06:101::1": {
+                "Ethernet1/0:101": {
+                  "*": {
+                    "version": "IGMPv2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Remote selective multicast route with an IP origin",
+      "input": "EVI   ETAG       Origin                                  Group           Filter     Source(s)\n----- ---------- --------------------------------------- --------------- ---------- --------------------\n101   0          2.2.2.2                                 239.1.101.1     N/A        (*)IGMPv2\n",
+      "expected": {
+        "evis": {
+          "101": {
+            "0": {
+              "239.1.101.1": {
+                "2.2.2.2": {
+                  "*": {
+                    "version": "IGMPv2"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

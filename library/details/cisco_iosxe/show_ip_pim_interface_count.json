@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip pim interface count",
+  "schema": {
+    "name": "ShowIpPimInterfaceCountResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fs": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mpackets_in": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mpackets_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Fast switching marker and multicast packet counts",
+      "input": "sh ip pim int count\n\nState: * - Fast Switched, D - Distributed Fast Switched\n       H - Hardware Switching Enabled\nAddress          Interface                FS  Mpackets In/Out\n10.1.1.3         GigabitEthernet0/1       *   0/0\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/1": {
+            "address": "10.1.1.3",
+            "fs": "*",
+            "mpackets_in": 0,
+            "mpackets_out": 0
+          }
+        }
+      }
+    }
+  ]
+}

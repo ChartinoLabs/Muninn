@@ -1,0 +1,42 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn multihoming vlan",
+  "schema": {
+    "name": "ShowL2vpnEvpnMultihomingVlanResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet segment identifier.",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ethernet segment and switchport for a multihomed VLAN",
+      "input": "R1#show l2vpn evpn multihoming vlan \n\nVLAN  ESI                      Switchport\n----- ------------------------ ------------------\n200   0300.1200.1200.1200.0001 FastEthernet0/0/1\n\n",
+      "expected": {
+        "vlans": {
+          "200": {
+            "0300.1200.1200.1200.0001": [
+              "FastEthernet0/0/1"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

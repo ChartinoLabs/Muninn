@@ -1,0 +1,80 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls mldp root",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "mLDP root node address.",
+    "value": {
+      "name": "RootNode",
+      "fields": {
+        "metric": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "distance": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "interface": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "via": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "fec_count": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "path_count": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "paths": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": "str"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Root reached through a port channel and an LDP neighbor",
+      "input": "\n Root node    : 5.5.5.5\n  Metric      : 5\n  Distance    : 110\n  Interface   : Port-channel20 (via unicast RT)\n  FEC count   : 1\n  Path count  : 1\n  Path(s)     : 104.1.1.2        LDP nbr: 2.2.2.2:0         Port-channel20\n",
+      "expected": {
+        "5.5.5.5": {
+          "metric": 5,
+          "distance": 110,
+          "interface": "Port-channel20",
+          "via": "unicast RT",
+          "fec_count": 1,
+          "path_count": 1,
+          "paths": {
+            "104.1.1.2": {
+              "Port-channel20": "2.2.2.2:0"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

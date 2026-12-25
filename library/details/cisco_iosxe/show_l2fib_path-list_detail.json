@@ -1,0 +1,162 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2fib path-list detail",
+  "schema": {
+    "name": "ShowL2fibPathListResult",
+    "fields": {
+      "path_lists": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2FIB path list ID.",
+          "value": {
+            "name": "PathList",
+            "fields": {
+              "path_list_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ethernet_segment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "path_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "paths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "ForwardingPath",
+                    "fields": {
+                      "path_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "label": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "vni": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "endpoint": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MPLS path lists with single and multiple endpoints",
+      "input": "PathList ID                   : 2\nPathList Type                 : MPLS_IR\nEthernet Segment              : 0000.0000.0000.0000.0000\nPath Count                    : 1\nPaths                         : [IR]16@3.3.3.1\n\nPathList ID                   : 3\nPathList Type                 : MPLS_UC\nEthernet Segment              : 0000.0000.0000.0000.0000\nPath Count                    : 1\nPaths                         : [MAC]16@2.2.2.1\n\nPathList ID                   : 4\nPathList Type                 : MPLS_IR\nEthernet Segment              : 0000.0000.0000.0000.0000\nPath Count                    : 1\nPaths                         : [IR]17@2.2.2.1\n\nPathList ID                   : 5\nPathList Type                 : EAD_ES\nEthernet Segment              : 03AA.BB00.0000.0200.0001\nPath Count                    : 2\nPaths                         : [None]16@3.3.3.1\n                              : [None]16@4.4.4.1\n          \nPathList ID                   : 6\nPathList Type                 : MPLS_IR\nEthernet Segment              : 0000.0000.0000.0000.0000\nPath Count                    : 1\nPaths                         : [IR]16@4.4.4.1\n          \nPathList ID                   : 12\nPathList Type                 : MPLS_UC\nEthernet Segment              : 03AA.BB00.0000.0200.0001\nPath Count                    : 2\nPaths                         : [MAC]17@3.3.3.1\n                              : [EVI]17@4.4.4.1\n",
+      "expected": {
+        "path_lists": {
+          "2": {
+            "path_list_type": "MPLS_IR",
+            "ethernet_segment": "0000.0000.0000.0000.0000",
+            "path_count": 1,
+            "paths": {
+              "3.3.3.1": {
+                "endpoint": "3.3.3.1",
+                "path_type": "IR",
+                "label": 16
+              }
+            }
+          },
+          "3": {
+            "path_list_type": "MPLS_UC",
+            "ethernet_segment": "0000.0000.0000.0000.0000",
+            "path_count": 1,
+            "paths": {
+              "2.2.2.1": {
+                "endpoint": "2.2.2.1",
+                "path_type": "MAC",
+                "label": 16
+              }
+            }
+          },
+          "4": {
+            "path_list_type": "MPLS_IR",
+            "ethernet_segment": "0000.0000.0000.0000.0000",
+            "path_count": 1,
+            "paths": {
+              "2.2.2.1": {
+                "endpoint": "2.2.2.1",
+                "path_type": "IR",
+                "label": 17
+              }
+            }
+          },
+          "5": {
+            "path_list_type": "EAD_ES",
+            "ethernet_segment": "03AA.BB00.0000.0200.0001",
+            "path_count": 2,
+            "paths": {
+              "3.3.3.1": {
+                "endpoint": "3.3.3.1",
+                "label": 16
+              },
+              "4.4.4.1": {
+                "endpoint": "4.4.4.1",
+                "label": 16
+              }
+            }
+          },
+          "6": {
+            "path_list_type": "MPLS_IR",
+            "ethernet_segment": "0000.0000.0000.0000.0000",
+            "path_count": 1,
+            "paths": {
+              "4.4.4.1": {
+                "endpoint": "4.4.4.1",
+                "path_type": "IR",
+                "label": 16
+              }
+            }
+          },
+          "12": {
+            "path_list_type": "MPLS_UC",
+            "ethernet_segment": "03AA.BB00.0000.0200.0001",
+            "path_count": 2,
+            "paths": {
+              "3.3.3.1": {
+                "endpoint": "3.3.3.1",
+                "path_type": "MAC",
+                "label": 17
+              },
+              "4.4.4.1": {
+                "endpoint": "4.4.4.1",
+                "path_type": "EVI",
+                "label": 17
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

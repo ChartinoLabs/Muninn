@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls mldp count",
+  "schema": {
+    "name": "ShowMplsMldpCountResult",
+    "fields": {
+      "database": {
+        "type": {
+          "name": "Database",
+          "fields": {
+            "mp2mp_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "p2mp_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "roots": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Database totals with root and neighbor counts",
+      "input": "sh mpls mldp count\nMLDP Database Summary:\n  Number of MP2MP Entries : 1\n  Number of P2MP Entries  : 0\n  Total Number of Entries : 1\n\nMLDP Root Count:\n  Total Number of MLDP roots: 1\n\nMLDP Neighbor Count:\n  Total Number of MLDP neighbors: 1\n\n",
+      "expected": {
+        "database": {
+          "mp2mp_entries": 1,
+          "p2mp_entries": 0,
+          "total_entries": 1
+        },
+        "roots": 1,
+        "neighbors": 1
+      }
+    }
+  ]
+}

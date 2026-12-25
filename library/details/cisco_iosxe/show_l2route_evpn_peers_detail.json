@@ -1,0 +1,116 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2route evpn peers detail",
+  "schema": {
+    "name": "ShowL2routeEvpnPeersDetailResult",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet tag within the EVPN instance.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Topology name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Neighbor's IP address.",
+                "value": {
+                  "name": "PeerDetail",
+                  "fields": {
+                    "topology_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "encapsulation": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "uptime": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "num_routes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Route type in the peer's route counters.",
+                        "value": "int"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bridge and global peers with different route counters",
+      "input": "EVPN Instance:            2          \nEthernet Tag:             0         \nTopology:                 BD-12            \nTopology ID:              200000000       \nPeer IP:                  2.2.2.1         \nEncapsulation:            MPLS       \nUp Time:                  3d02h     \nNumber of routes         \n  EAD-EVI:                0       \n  MAC:                    2       \n  MAC-IP:                 4       \n  IMET:                   1      \n\nEVPN Instance:            2          \nEthernet Tag:             0         \nTopology:                 BD-12            \nTopology ID:              200000000       \nPeer IP:                  3.3.3.1         \nEncapsulation:            MPLS       \nUp Time:                  3d02h     \nNumber of routes         \n  EAD-EVI:                1       \n  MAC:                    1       \n  MAC-IP:                 1       \n  IMET:                   1      \n          \nEVPN Instance:            0          \nEthernet Tag:             0         \nTopology:                 GLOBAL           \nTopology ID:              FFFFFFFE00000000\nPeer IP:                  3.3.3.1         \nEncapsulation:            MPLS       \nUp Time:                  3d02h     \nNumber of routes         \n  EAD-ES:                 1       \n  ES:                     1      \n",
+      "expected": {
+        "evis": {
+          "2": {
+            "0": {
+              "BD-12": {
+                "2.2.2.1": {
+                  "topology_id": "200000000",
+                  "encapsulation": "MPLS",
+                  "uptime": "3d02h",
+                  "num_routes": {
+                    "EAD-EVI": 0,
+                    "MAC": 2,
+                    "MAC-IP": 4,
+                    "IMET": 1
+                  }
+                },
+                "3.3.3.1": {
+                  "topology_id": "200000000",
+                  "encapsulation": "MPLS",
+                  "uptime": "3d02h",
+                  "num_routes": {
+                    "EAD-EVI": 1,
+                    "MAC": 1,
+                    "MAC-IP": 1,
+                    "IMET": 1
+                  }
+                }
+              }
+            }
+          },
+          "0": {
+            "0": {
+              "GLOBAL": {
+                "3.3.3.1": {
+                  "topology_id": "FFFFFFFE00000000",
+                  "encapsulation": "MPLS",
+                  "uptime": "3d02h",
+                  "num_routes": {
+                    "EAD-ES": 1,
+                    "ES": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
