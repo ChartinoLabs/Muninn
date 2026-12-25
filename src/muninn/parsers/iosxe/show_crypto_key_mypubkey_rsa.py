@@ -1,4 +1,4 @@
-"""Parser for 'show crypto key mypubkey rsa' command on IOS and IOS-XE."""
+"""Parser for RSA and EC public key output on IOS and IOS-XE."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
@@ -239,6 +239,7 @@ def _parse_key_block(block_lines: list[str]) -> RsaKeyEntry | None:
     return _finalize_entry(entry, key_data_lines, redacted=redacted)
 
 
+@register(OS.CISCO_IOSXE, "show crypto key mypubkey ec")
 @register(OS.CISCO_IOS, "show crypto key mypubkey rsa")
 @register(OS.CISCO_IOSXE, r"show crypto key mypubkey rsa (?P<key_name>\S+)")
 @register(OS.CISCO_IOSXE, "show crypto key mypubkey all")
