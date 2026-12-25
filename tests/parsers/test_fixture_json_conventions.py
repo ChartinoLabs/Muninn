@@ -161,6 +161,20 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_route_multicast_static/001_recursive/expected.json",
         "iosxe/show_ip_route_multicast_vrf_foo_topology_test/001_replicated/expected.json",
         "iosxe/show_ip_route_multicast_vrf_foo_topology_test_10.0.0.0/001_lookup/expected.json",
+        # Probe samples are ordered and multiple packets can share a timestamp.
+        "iosxe/show_performance-measurement_sr-policy_detail_private_verbose/001_atomic_paths/expected.json",
+        # Several owners can share one preference. Older outputs omit the owner.
+        "iosxe/show_segment-routing_traffic-eng_policy_all/002_down/expected.json",
+        "iosxe/show_segment-routing_traffic-eng_policy_name_SRTE_POL_1/002_inactive/expected.json",
+        # SR-TE label stacks can repeat labels in order. Policy event histories
+        # can also contain multiple events with the same timestamp.
+        "iosxe/show_segment-routing_traffic-eng_policy_all/001_preferences/expected.json",
+        "iosxe/show_segment-routing_traffic-eng_policy_all/003_affinity/expected.json",
+        "iosxe/show_segment-routing_traffic-eng_policy_all_detail/001_history/expected.json",
+        "iosxe/show_segment-routing_traffic-eng_policy_name_SRTE_POL_1/001_dynamic/expected.json",
+        "iosxe/show_segment-routing_traffic-eng_policy_name_r5-15-s_detail/001_down/expected.json",
+        "iosxe/show_segment-routing_traffic-eng_policy_name_r5-15-s_detail/002_relative/expected.json",
+        "iosxe/show_segment-routing_traffic-eng_policy_name_testing123456789_987654321_123456789_987654321/001_segment_lists/expected.json",
         # Advertised paths for a prefix can share a next hop.
         "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
         "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",
