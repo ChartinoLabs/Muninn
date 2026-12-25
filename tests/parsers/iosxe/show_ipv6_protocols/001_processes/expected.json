@@ -1,0 +1,192 @@
+{
+    "protocols": {
+        "connected": {
+            "protocol": "connected"
+        },
+        "application": {
+            "protocol": "application"
+        },
+        "ND": {
+            "protocol": "ND"
+        },
+        "ospf 1": {
+            "protocol": "ospf",
+            "instance": "1",
+            "router_id": "4.4.4.4",
+            "as_boundary_router": true,
+            "number_of_areas": {
+                "normal": 1,
+                "stub": 0,
+                "nssa": 0
+            },
+            "redistribution": {
+                "rip worldskills": {
+                    "protocol": "rip",
+                    "instance": "worldskills",
+                    "include_connected": true
+                },
+                "bgp 65003": {
+                    "protocol": "bgp",
+                    "instance": "65003"
+                }
+            },
+            "area_interfaces": {
+                "0": [
+                    "Loopback0",
+                    "Loopback1",
+                    "GigabitEthernet0/0"
+                ]
+            }
+        },
+        "rip worldskills": {
+            "protocol": "rip",
+            "instance": "worldskills",
+            "interfaces": [
+                "Loopback2"
+            ],
+            "redistribution": {
+                "ospf 1": {
+                    "protocol": "ospf",
+                    "instance": "1",
+                    "metric": 5,
+                    "route_types": [
+                        "internal",
+                        "external 1 & 2",
+                        "nssa-external 1 & 2"
+                    ],
+                    "include_connected": true
+                },
+                "bgp 65003": {
+                    "protocol": "bgp",
+                    "instance": "65003",
+                    "metric": 4,
+                    "route_map": "test"
+                },
+                "eigrp 10": {
+                    "protocol": "eigrp",
+                    "instance": "10",
+                    "metric": 4,
+                    "include_connected": true
+                }
+            }
+        },
+        "eigrp 20": {
+            "protocol": "eigrp",
+            "instance": "20",
+            "virtual_router": "cisco",
+            "autonomous_system": "20",
+            "metric_weights": {
+                "K1": 1,
+                "K2": 0,
+                "K3": 1,
+                "K4": 0,
+                "K5": 0,
+                "K6": 0
+            },
+            "metric_rib_scale": 128,
+            "metric_version": "64bit",
+            "soft_sia": "disabled",
+            "nsf_aware_route_hold_timer": 240,
+            "router_id": "4.4.4.4",
+            "interfaces": [
+                "GigabitEthernet0/0",
+                "GigabitEthernet0/1",
+                "Loopback0",
+                "Loopback1",
+                "Loopback2",
+                "Loopback3"
+            ],
+            "redistribution": {},
+            "topologies": {
+                "0": {
+                    "name": "base",
+                    "active_timer_minutes": 3,
+                    "internal_distance": 90,
+                    "external_distance": 170,
+                    "maximum_path": 16,
+                    "maximum_hopcount": 100,
+                    "maximum_metric_variance": 1,
+                    "total_prefix_count": 4,
+                    "total_redist_count": 0
+                }
+            }
+        },
+        "bgp 65003": {
+            "protocol": "bgp",
+            "instance": "65003",
+            "igp_synchronization": "disabled",
+            "redistribution": {
+                "connected": {
+                    "protocol": "connected"
+                },
+                "ospf 1": {
+                    "protocol": "ospf",
+                    "instance": "1",
+                    "route_types": [
+                        "internal"
+                    ],
+                    "route_map": "test",
+                    "include_connected": true
+                },
+                "rip worldskills": {
+                    "protocol": "rip",
+                    "instance": "worldskills",
+                    "route_map": "test",
+                    "include_connected": true
+                },
+                "static": {
+                    "protocol": "static",
+                    "route_map": "test"
+                },
+                "eigrp 10": {
+                    "protocol": "eigrp",
+                    "instance": "10",
+                    "route_map": "test",
+                    "include_connected": true
+                }
+            },
+            "neighbors": [
+                "1.1.1.1",
+                "2001:DB8:20:10::10"
+            ]
+        },
+        "static": {
+            "protocol": "static"
+        },
+        "eigrp 10": {
+            "protocol": "eigrp",
+            "instance": "10",
+            "autonomous_system": "10",
+            "metric_weights": {
+                "K1": 1,
+                "K2": 0,
+                "K3": 1,
+                "K4": 0,
+                "K5": 0
+            },
+            "soft_sia": "disabled",
+            "nsf_aware_route_hold_timer": 240,
+            "router_id": "4.4.4.4",
+            "interfaces": [
+                "Loopback3",
+                "GigabitEthernet0/1",
+                "GigabitEthernet0/0"
+            ],
+            "passive_interfaces": [
+                "GigabitEthernet0/0"
+            ],
+            "redistribution": {},
+            "topologies": {
+                "0": {
+                    "name": "base",
+                    "active_timer_minutes": 3,
+                    "internal_distance": 90,
+                    "external_distance": 170,
+                    "maximum_path": 16,
+                    "maximum_hopcount": 100,
+                    "maximum_metric_variance": 1
+                }
+            }
+        }
+    }
+}

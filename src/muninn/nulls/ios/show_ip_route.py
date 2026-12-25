@@ -43,6 +43,14 @@ class RouteEntryWithNulls(TypedDict):
     next_hops: list[NextHopEntryWithNulls]
 
 
+class SubnetSummaryWithNulls(TypedDict):
+    """Printed counts from a multicast subnet heading."""
+
+    subnets: int | None
+    masks: int | None
+    variably_subnetted: bool | None
+
+
 class ShowIpRouteResultWithNulls(TypedDict):
     """Schema for 'show ip route' parsed output."""
 
@@ -52,6 +60,15 @@ class ShowIpRouteResultWithNulls(TypedDict):
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
         RouteEntryWithNulls,
     ]
+    subnet_summaries: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
+            ],
+            SubnetSummaryWithNulls,
+        ]
+        | None
+    )
 
 
 class VrfRouteWithNulls(TypedDict):

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._routing import NUMBER, lines as report_lines, present
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import Prefix
@@ -109,12 +110,21 @@ class RouteEntry(TypedDict):
     next_hops: list[NextHopEntry]
 
 
+class SubnetSummary(TypedDict):
+    """Printed counts from a multicast subnet heading."""
+
+    subnets: NotRequired[int]
+    masks: NotRequired[int]
+    variably_subnetted: NotRequired[bool]
+
+
 class ShowIpRouteResult(TypedDict):
     """Schema for 'show ip route' parsed output."""
 
     vrf: str
     gateway_of_last_resort: NotRequired[GatewayOfLastResortEntry]
     routes: dict[Prefix, RouteEntry]
+    subnet_summaries: NotRequired[dict[Prefix, SubnetSummary]]
 
 
 # --- Regex patterns ---
@@ -486,9 +496,13 @@ class _ParseState:
         "last_classful",
         "in_codes",
         "current_prefix",
+        "subnet_summaries",
+        "multicast",
     )
 
     def __init__(self) -> None:
+        self.multicast = False
+        self.subnet_summaries: dict[str, SubnetSummary] = {}
         self.vrf: str = "default"
         self.gateway: GatewayOfLastResortEntry | None = None
         self.routes: dict[str, RouteEntry] = {}
@@ -504,11 +518,17 @@ def _process_header_line(stripped: str, state: _ParseState) -> bool:
     """
     vrf_name = _extract_vrf(stripped)
     if vrf_name:
+        if state.multicast and (
+            state.vrf != "default" or "multicast" not in vrf_name.split(":")
+        ):
+            raise ValueError(f"Unexpected routing table: {stripped}")
         state.vrf = vrf_name
         return True
 
     gw = _parse_gateway(stripped)
     if gw:
+        if state.multicast and state.gateway:
+            raise ValueError(f"Duplicate multicast gateway: {stripped}")
         state.gateway = gw
         return True
 
@@ -518,9 +538,30 @@ def _process_header_line(stripped: str, state: _ParseState) -> bool:
     return False
 
 
+def _multicast_summary(line: str, state: _ParseState) -> None:
+    match = re.fullmatch(
+        rf"({IPV4_ADDRESS}/\d+) is (variably )?subnetted, ({NUMBER}) subnets"
+        rf"(?:, ({NUMBER}) masks)?",
+        line.strip(),
+    )
+    if not match or match[1] in state.subnet_summaries:
+        raise ValueError(f"Invalid or duplicate multicast summary: {line}")
+    summary = SubnetSummary()
+    if present(match[3]):
+        summary["subnets"] = int(match[3])
+    if match[2]:
+        summary["variably_subnetted"] = True
+    if match[4] and present(match[4]):
+        summary["masks"] = int(match[4])
+    state.subnet_summaries[match[1]] = summary
+
+
 def _process_subnet_summary(line: str, state: _ParseState) -> bool:
     """Process subnet summary header lines. Returns True if consumed."""
     if _SUBNET_SUMMARY_RE.match(line):
+        if state.multicast:
+            state.current_prefix = None
+            _multicast_summary(line, state)
         mask_str = _get_subnet_mask(line)
         if mask_str:
             state.last_classful = mask_str
@@ -532,10 +573,39 @@ def _process_continuation(line: str, stripped: str, state: _ParseState) -> bool:
     """Process ECMP continuation lines. Returns True if consumed."""
     if not line.startswith(" ") or _ROUTE_RE.match(stripped):
         return False
-    hop = _parse_continuation(line)
+    hop = _multicast_hop(stripped) if state.multicast else _parse_continuation(line)
     if hop and state.current_prefix and state.current_prefix in state.routes:
         state.routes[state.current_prefix]["next_hops"].append(hop)
+    elif state.multicast:
+        raise ValueError(f"Invalid multicast path: {line}")
     return True
+
+
+_MULTICAST_VIA = re.compile(
+    rf"\[({NUMBER})/({NUMBER})\]\s+via\s+({IPV4_ADDRESS})"
+    r"(?:\s+\((\S+)\))?(?:,\s*([^,\s]+))?(?:,\s*([^,\s]+))?"
+)
+
+
+def _multicast_hop(rest: str) -> NextHopEntry:
+    """Keep placeholders out of paths and reject unparsed leading tokens."""
+    if match := _MULTICAST_VIA.fullmatch(rest):
+        hop = NextHopEntry(next_hop=match[3])
+        if present(match[1]):
+            hop["admin_distance"] = int(match[1])
+        if present(match[2]):
+            hop["metric"] = int(match[2])
+        if match[4]:
+            hop["vrf_leak"] = match[4]
+        _set_trailing_tokens(hop, match[5], match[6])
+        if "outgoing_interface" in hop and not present(hop["outgoing_interface"]):
+            del hop["outgoing_interface"]
+        if "age" in hop and not present(hop["age"]):
+            del hop["age"]
+        return hop
+    if _DIRECTLY_CONNECTED_RE.fullmatch(rest):
+        return _parse_nexthop_rest(rest)
+    return {}
 
 
 def _process_route(stripped: str, state: _ParseState) -> bool:
@@ -549,7 +619,9 @@ def _process_route(stripped: str, state: _ParseState) -> bool:
     rest = rest_dict["rest"]
 
     # Build next-hops (may be empty for multi-line routes like RIP)
-    hop = _parse_nexthop_rest(rest)
+    hop = _multicast_hop(rest) if state.multicast else _parse_nexthop_rest(rest)
+    if state.multicast and (not hop or prefix in state.routes):
+        raise ValueError(f"Invalid or duplicate multicast route: {stripped}")
     initial_hops = [hop] if hop else []
     entry = _build_route_entry(proto_code, flags, type_code, prefix, initial_hops)
     _handle_summary_type(rest, entry)
@@ -561,7 +633,9 @@ def _process_route(stripped: str, state: _ParseState) -> bool:
 
 def _process_line(line: str, stripped: str, state: _ParseState) -> None:
     """Process a single non-empty, non-codes line."""
-    if _PROMPT_RE.match(stripped) or _DEBUG_PREFIX_RE.match(stripped):
+    if not state.multicast and (
+        _PROMPT_RE.match(stripped) or _DEBUG_PREFIX_RE.match(stripped)
+    ):
         return
     if _process_header_line(stripped, state):
         return
@@ -569,12 +643,14 @@ def _process_line(line: str, stripped: str, state: _ParseState) -> None:
         return
     if _process_continuation(line, stripped, state):
         return
-    _process_route(stripped, state)
+    if not _process_route(stripped, state) and state.multicast:
+        raise ValueError(f"Invalid multicast route: {line}")
 
 
-def _parse_routes(lines: list[str]) -> ShowIpRouteResult:
+def _parse_routes(lines: list[str], *, multicast: bool = False) -> ShowIpRouteResult:
     """Parse all lines into a single VRF routing result."""
     state = _ParseState()
+    state.multicast = multicast
 
     for line in lines:
         stripped = line.strip()
@@ -597,10 +673,45 @@ def _parse_routes(lines: list[str]) -> ShowIpRouteResult:
         "vrf": state.vrf,
         "routes": state.routes,
     }
+    if state.multicast and (not state.routes or state.vrf == "default"):
+        raise ValueError("Missing multicast routing table or routes")
+    if state.subnet_summaries:
+        result["subnet_summaries"] = state.subnet_summaries
     if state.gateway:
         result["gateway_of_last_resort"] = state.gateway
 
     return result
+
+
+@register(OS.CISCO_IOSXE, "show ip route multicast")
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip route multicast (?P<protocol>(?!(?:vrf|topology)$)[a-zA-Z][\w-]*)",
+    doc_template="show ip route multicast <protocol>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip route multicast vrf (?P<vrf>[^\s|]+)"
+    r" topology (?P<topology>[^\s|]+)",
+    doc_template="show ip route multicast vrf <vrf> topology <topology>",
+)
+class ShowIpRouteMulticastParser(
+    BaseParser[ShowIpRouteResult, "ShowIpRouteResultWithNulls"]
+):
+    """Use the route reader in strict mode only for multicast listings."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowIpRouteResult:
+        """A unicast VRF can itself be named multicast."""
+        rows = report_lines(output, aligned=True)
+        for index, row in enumerate(rows[:-1]):
+            if (match := _ROUTE_RE.fullmatch(row.strip())) and not match[5]:
+                if _MULTICAST_VIA.fullmatch(rows[index + 1].strip()):
+                    rows[index] += " " + rows[index + 1].strip()
+                    rows[index + 1] = ""
+        return _parse_routes(rows, multicast=True)
 
 
 @register(OS.CISCO_IOS, "show ip route")

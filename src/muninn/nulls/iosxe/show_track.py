@@ -39,6 +39,9 @@ class TrackEntryWithNulls(TypedDict):
     delayed: DelayedInfoWithNulls | None
     delay_up_secs: int | None
     delay_down_secs: int | None
+    vrf: str | None
+    first_hop_interface: str | None
+    tracked_by_route_maps: list[str] | None
     first_hop_interface_state: str | None
     prev_first_hop_interface: str | None
     threshold_down: int | None

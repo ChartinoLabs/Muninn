@@ -269,6 +269,20 @@ def _route(lines: list[str]) -> RouteDetail:
     return route
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip route multicast"
+    r" topology (?P<topology>[^\s|]+)"
+    rf" (?P<prefix>{_LOOKUP})",
+    doc_template="show ip route multicast topology <topology> <prefix>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip route multicast vrf (?P<vrf>[^\s|]+)"
+    r" topology (?P<topology>[^\s|]+)"
+    rf" (?P<prefix>{_LOOKUP})",
+    doc_template="show ip route multicast vrf <vrf> topology <topology> <prefix>",
+)
 @register(OS.CISCO_IOS, rf"show ip route (?P<prefix>{_LOOKUP})")
 @register(OS.CISCO_IOSXE, rf"show ip route (?P<prefix>(?!0\.0\.0\.0$){_LOOKUP})")
 @register(OS.CISCO_IOS, rf"show ip route vrf (?P<vrf>\S+) (?P<prefix>{_LOOKUP})")
@@ -285,7 +299,9 @@ class ShowIpRoutePrefixParser(
         """Key the route by the returned prefix, which may cover the query."""
         lines = _unfold(output)
         result = ShowIpRoutePrefixResult(routes={})
-        if lines and re.match(r"(?:\S*#\s*)?show ip route ", lines[0]):
+        if lines and re.fullmatch(r"\S+[>#]", lines[-1]):
+            lines.pop()
+        if lines and re.match(r"(?:\S*[>#]\s*)?show ip route ", lines[0], re.I):
             lines.pop(0)
         if lines and (table := re.fullmatch(r"Routing Table: (\S+)", lines[0])):
             result["routing_table"] = table[1]

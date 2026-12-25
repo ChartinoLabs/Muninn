@@ -1,0 +1,51 @@
+{
+    "vrf": "foo:multicast:test",
+    "routes": {
+        "5.0.0.0/8": {
+            "network": "5.0.0.0",
+            "protocol": "connected",
+            "protocol_code": "C",
+            "next_hops": [
+                {
+                    "outgoing_interface": "Loopback20"
+                }
+            ],
+            "mask": "8",
+            "replicated": true
+        },
+        "5.5.5.1/32": {
+            "network": "5.5.5.1",
+            "protocol": "local",
+            "protocol_code": "L",
+            "next_hops": [
+                {
+                    "outgoing_interface": "Loopback20"
+                }
+            ],
+            "mask": "32",
+            "replicated": true
+        },
+        "10.0.0.0/8": {
+            "network": "10.0.0.0",
+            "protocol": "static",
+            "protocol_code": "S",
+            "next_hops": [
+                {
+                    "admin_distance": 1,
+                    "metric": 0,
+                    "next_hop": "5.5.5.2",
+                    "outgoing_interface": "Loopback20"
+                }
+            ],
+            "mask": "8",
+            "replicated": true
+        }
+    },
+    "subnet_summaries": {
+        "5.0.0.0/8": {
+            "subnets": 2,
+            "variably_subnetted": true,
+            "masks": 2
+        }
+    }
+}
