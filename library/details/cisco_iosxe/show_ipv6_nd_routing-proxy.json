@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 nd routing-proxy",
+  "schema": {
+    "name": "ShowIpv6NdRoutingProxyResult",
+    "fields": {
+      "policy_name": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "proxying": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "targets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Target interface or VLAN label.",
+          "value": {
+            "name": "Target",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "policies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Applied policy name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Feature name.",
+                    "value": {
+                      "name": "Application",
+                      "fields": {
+                        "target_range": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default proxy policy on VLAN and port targets",
+      "input": "Routing Proxy default configuration: \n  Proxying NDP\nPolicy default is applied on the following targets: \nTarget               Type  Policy               Feature        Target range\nvlan 1100            VLAN  default              Routing Proxy  vlan all\nvlan 1400            VLAN  default              Routing Proxy  vlan all\nVl110                PORT  default              Routing Proxy  vlan all\n",
+      "expected": {
+        "policy_name": "default",
+        "proxying": "NDP",
+        "targets": {
+          "vlan 1100": {
+            "policies": {
+              "default": {
+                "Routing Proxy": {
+                  "target_range": "vlan all"
+                }
+              }
+            },
+            "type": "VLAN"
+          },
+          "vlan 1400": {
+            "policies": {
+              "default": {
+                "Routing Proxy": {
+                  "target_range": "vlan all"
+                }
+              }
+            },
+            "type": "VLAN"
+          },
+          "VLAN110": {
+            "policies": {
+              "default": {
+                "Routing Proxy": {
+                  "target_range": "vlan all"
+                }
+              }
+            },
+            "type": "PORT"
+          }
+        }
+      }
+    }
+  ]
+}

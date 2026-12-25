@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 virtual-reassembly features",
+  "schema": {
+    "name": "ShowIpv6VirtualReassemblyResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Reassembly direction.",
+            "value": {
+              "name": "Reassembly",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "features": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "max_reassemblies": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "max_fragments": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "timeout_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "drop_fragments": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "current_reassembly_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "current_fragment_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total_reassembly_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total_reassembly_timeout_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Outbound reassembly for NAT64",
+      "input": "NVI0:\n  IPV6 Virtual Fragment Reassembly (IPV6 VFR) Current Status is ENABLED [out]\n  Features to use if IPV6 VFR is Enabled:NAT64\n",
+      "expected": {
+        "interfaces": {
+          "NVI0": {
+            "out": {
+              "status": "ENABLED",
+              "features": [
+                "NAT64"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

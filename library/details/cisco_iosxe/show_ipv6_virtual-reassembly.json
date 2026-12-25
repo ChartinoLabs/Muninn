@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 virtual-reassembly",
+  "schema": {
+    "name": "ShowIpv6VirtualReassemblyResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Reassembly direction.",
+            "value": {
+              "name": "Reassembly",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "features": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "max_reassemblies": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "max_fragments": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "timeout_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "drop_fragments": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "current_reassembly_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "current_fragment_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total_reassembly_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total_reassembly_timeout_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Outbound settings and fragment counters",
+      "input": "show ipv6 virtual-reassembly\n All enabled IPv6 interfaces...\nNVI0:\n   IPv6 Virtual Fragment Reassembly (IPV6VFR) is ENABLED [out]\n   IPv6 configured concurrent reassemblies (max-reassemblies): 1024\n   IPv6 configured fragments per reassembly (max-fragments): 16\n   IPv6 configured reassembly timeout (timeout): 3 seconds\n   IPv6 configured drop fragments: OFF\n\n   IPv6 current reassembly count:0\n   IPv6 current fragment count:0\n   IPv6 total reassembly count:0\n   IPv6 total reassembly timeout count:0\n",
+      "expected": {
+        "interfaces": {
+          "NVI0": {
+            "out": {
+              "status": "ENABLED",
+              "max_reassemblies": 1024,
+              "max_fragments": 16,
+              "timeout_seconds": 3,
+              "drop_fragments": "OFF",
+              "current_reassembly_count": 0,
+              "current_fragment_count": 0,
+              "total_reassembly_count": 0,
+              "total_reassembly_timeout_count": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

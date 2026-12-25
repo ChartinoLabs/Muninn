@@ -1,0 +1,157 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 eigrp topology <address>",
+  "schema": {
+    "name": "ShowIpv6EigrpTopologyEntryResult",
+    "fields": {
+      "autonomous_systems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP autonomous system number.",
+          "value": {
+            "name": "AutonomousSystem",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "Route",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "query_origin_flag": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "successor_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "feasible_distance": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "paths": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Next-hop address or route origin, such as `Connected` or `+Redistributed`.",
+                            "value": {
+                              "name": "Descriptor",
+                              "fields": {
+                                "from_address": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "send_flag": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "distance": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "reported_distance": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "route_type": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "vector_metric": {
+                                  "type": {
+                                    "name": "VectorMetric",
+                                    "fields": {
+                                      "minimum_bandwidth_kbit": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "total_delay_microseconds": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "reliability": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "load": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "minimum_mtu": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "hop_count": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "originating_router": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

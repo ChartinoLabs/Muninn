@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show dhcp-server-tracking database",
+  "schema": {
+    "name": "ShowDhcpServerTrackingDatabaseResult",
+    "fields": {
+      "entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DHCP server MAC address.",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "Server",
+                "fields": {
+                  "address": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "duid_length": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "duid": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_packet_received": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "replies": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_reply": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_address_assigned": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_address_preferred_lifetime_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "valid_lifetime_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two DHCPv6 servers on the same VLAN",
+      "input": "# golden_output_1_output.txt\n#\n# Copyright (c) 2024 by Cisco Systems, Inc.\n# All rights reserved.\n\nDHCP Server Tracking Database contains 2 entries\n\nMAC Address          VLAN  IP Address\ndead.beef.0001       20    3002::31\ndead.beef.0002       20    3002::32\n",
+      "expected": {
+        "entries": 2,
+        "vlans": {
+          "20": {
+            "dead.beef.0001": [
+              {
+                "address": "3002::31"
+              }
+            ],
+            "dead.beef.0002": [
+              {
+                "address": "3002::32"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Explicitly empty DHCP server table",
+      "input": "# golden_output_2_output.txt\n#\n# Copyright (c) 2024 by Cisco Systems, Inc.\n# All rights reserved.\n\nDHCP Server Tracking Database contains 0 entries\n",
+      "expected": {
+        "entries": 0,
+        "vlans": {}
+      }
+    }
+  ]
+}

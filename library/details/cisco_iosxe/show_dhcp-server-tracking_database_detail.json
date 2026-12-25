@@ -1,0 +1,121 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show dhcp-server-tracking database detail",
+  "schema": {
+    "name": "ShowDhcpServerTrackingDatabaseResult",
+    "fields": {
+      "entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DHCP server MAC address.",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "Server",
+                "fields": {
+                  "address": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "duid_length": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "duid": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_packet_received": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "replies": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_reply": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_address_assigned": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_address_preferred_lifetime_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "valid_lifetime_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCPv6 server reply and lease lifetimes",
+      "input": "# golden_output_expected.txt\n#\n# Copyright (c) 2024 by Cisco Systems, Inc.\n# All rights reserved.\n\nDHCP Server Tracking Database contains 1 entries\n\nDHCP Server MAC: dead.beef.0008, VLAN 20\n  Address: 3002::30\n  DUID length: 1\n  DUID: 10\n  Interface: Twe1/0/1\n  Last packet received: 6s ago\n  Received 1 replies, last reply: 6s ago\n  Last address assigned: 2001:DB8::105\n  Last address preferred lifetime: 60s, valid lifetime: 60s\n",
+      "expected": {
+        "entries": 1,
+        "vlans": {
+          "20": {
+            "dead.beef.0008": [
+              {
+                "address": "3002::30",
+                "duid_length": 1,
+                "duid": "10",
+                "interface": "TwentyFiveGigE1/0/1",
+                "last_packet_received": "6s ago",
+                "replies": 1,
+                "last_reply": "6s ago",
+                "last_address_assigned": "2001:DB8::105",
+                "last_address_preferred_lifetime_seconds": 60,
+                "valid_lifetime_seconds": 60
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Zero detailed DHCP server records",
+      "input": "# golden_output_2_output.txt\n#\n# Copyright (c) 2024 by Cisco Systems, Inc.\n# All rights reserved.\n\nDHCP Server Tracking Database contains 0 entries\n",
+      "expected": {
+        "entries": 0,
+        "vlans": {}
+      }
+    }
+  ]
+}

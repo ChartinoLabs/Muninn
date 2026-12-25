@@ -1,0 +1,527 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking capture-policy",
+  "schema": {
+    "name": "ShowDeviceTrackingCapturePolicyResult",
+    "fields": {
+      "hardware_policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hardware policy signature.",
+          "value": {
+            "name": "HardwarePolicy",
+            "fields": {
+              "target_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "targets": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Target interface or VLAN label.",
+                  "value": {
+                    "name": "Target",
+                    "fields": {
+                      "type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "handle": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "targets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Target interface or VLAN label.",
+          "value": {
+            "name": "CaptureTarget",
+            "fields": {
+              "hardware_policy_signature": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "policy_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rule_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sig": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "software_policies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Applied policy name.",
+                  "value": {
+                    "name": "SoftwarePolicy",
+                    "fields": {
+                      "feature": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "rules": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Capture rule name.",
+                  "value": {
+                    "name": "Rule",
+                    "fields": {
+                      "protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "mask": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "match1": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "match2": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "feature_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "features": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hardware policy and target databases for ports and a VLAN",
+      "input": "HW Policy DB: \n\nHW Policy 0000039C #targets:2 \n\nTarget Gi1/0/4 type 0 handle 40B \n\nTarget Po128 type 0 handle 491 \n\nHW Policy 0001DF9F #targets:1 \n\nTarget vlan 30    type 1 handle 1E \n\nTarget DB: \n\nHW Target Gi1/0/4 HW policy signature 0000039C policies#:2 rules#:6 sig 0000039C \n\nSW policy dhcp_client feature DHCP Guard  \n\nSW policy ra_host feature RA guard  \n\n \n\nRule DHCP SERVER SOURCE Protocol UDP mask 00000200 action PUNT match1 0 match2 546 #feat:1 \n\nfeature DHCP Guard \n\nRule DHCP CLIENT Protocol UDP mask 00000080 action PUNT match1 0 match2 547 #feat:1 \n\nfeature DHCP Guard \n\nRule DHCP SERVER Protocol UDP mask 00000100 action PUNT match1 547 match2 0 #feat:1 \n\nfeature DHCP Guard \n\nRule RS Protocol ICMPV6 mask 00000004 action PUNT match1 133 match2 0 #feat:1 \n\nfeature RA guard \n\nRule RA Protocol ICMPV6 mask 00000008 action PUNT match1 134 match2 0 #feat:1 \n\nfeature RA guard \n\nRule REDIR Protocol ICMPV6 mask 00000010 action PUNT match1 137 match2 0 #feat:1 \n\nfeature RA guard \n\nHW Target Po128 HW policy signature 0000039C policies#:2 rules#:6 sig 0000039C \n\nSW policy dhcp_server feature DHCP Guard  \n\nSW policy ra_router feature RA guard  \n\n \n\nRule DHCP SERVER SOURCE Protocol UDP mask 00000200 action PUNT match1 0 match2 546 #feat:1 \n\nfeature DHCP Guard \n\nRule DHCP CLIENT Protocol UDP mask 00000080 action PUNT match1 0 match2 547 #feat:1 \n\nfeature DHCP Guard \n\nRule DHCP SERVER Protocol UDP mask 00000100 action PUNT match1 547 match2 0 #feat:1 \n\nfeature DHCP Guard \n\nRule RS Protocol ICMPV6 mask 00000004 action PUNT match1 133 match2 0 #feat:1 \n\nfeature RA guard \n\nRule RA Protocol ICMPV6 mask 00000008 action PUNT match1 134 match2 0 #feat:1 \n\nfeature RA guard \n\nRule REDIR Protocol ICMPV6 mask 00000010 action PUNT match1 137 match2 0 #feat:1 \n\nfeature RA guard \n\nHW Target vlan 30    HW policy signature 0001DF9F policies#:1 rules#:14 sig 0001DF9F \n\nSW policy default feature Device-tracking  \n\n \n\nRule DHCP4 CLIENT Protocol UDP mask 00000400 action PUNT match1 0 match2 67 #feat:1 \n\nfeature Device-tracking \n\nRule DHCP4 SERVER SOURCE Protocol UDP mask 00001000 action PUNT match1 0 match2 68 #feat:1 \n\nfeature Device-tracking \n\nRule DHCP4 SERVER Protocol UDP mask 00000800 action PUNT match1 67 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule ARP Protocol IPV4 mask 00004000 action PUNT match1 0 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule DHCP SERVER SOURCE Protocol UDP mask 00000200 action PUNT match1 0 match2 546 #feat:1 \n\nfeature Device-tracking \n\nRule DHCP CLIENT Protocol UDP mask 00000080 action PUNT match1 0 match2 547 #feat:1 \n\nfeature Device-tracking \n\nRule DHCP SERVER Protocol UDP mask 00000100 action PUNT match1 547 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule RS Protocol ICMPV6 mask 00000004 action PUNT match1 133 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule RA Protocol ICMPV6 mask 00000008 action PUNT match1 134 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule NS Protocol ICMPV6 mask 00000001 action PUNT match1 135 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule NA Protocol ICMPV6 mask 00000002 action PUNT match1 136 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule REDIR Protocol ICMPV6 mask 00000010 action PUNT match1 137 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule DAR Protocol ICMPV6 mask 00008000 action PUNT match1 157 match2 0 #feat:1 \n\nfeature Device-tracking \n\nRule DAC Protocol ICMPV6 mask 00010000 action PUNT match1 158 match2 0 #feat:1 \n\nfeature Device-tracking \n",
+      "expected": {
+        "targets": {
+          "GigabitEthernet1/0/4": {
+            "hardware_policy_signature": "0000039C",
+            "policy_count": 2,
+            "rule_count": 6,
+            "sig": "0000039C",
+            "software_policies": {
+              "dhcp_client": {
+                "feature": "DHCP Guard"
+              },
+              "ra_host": {
+                "feature": "RA guard"
+              }
+            },
+            "rules": {
+              "DHCP SERVER SOURCE": {
+                "protocol": "UDP",
+                "mask": "00000200",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 546,
+                "feature_count": 1,
+                "features": [
+                  "DHCP Guard"
+                ]
+              },
+              "DHCP CLIENT": {
+                "protocol": "UDP",
+                "mask": "00000080",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 547,
+                "feature_count": 1,
+                "features": [
+                  "DHCP Guard"
+                ]
+              },
+              "DHCP SERVER": {
+                "protocol": "UDP",
+                "mask": "00000100",
+                "action": "PUNT",
+                "match1": 547,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "DHCP Guard"
+                ]
+              },
+              "RS": {
+                "protocol": "ICMPV6",
+                "mask": "00000004",
+                "action": "PUNT",
+                "match1": 133,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "RA guard"
+                ]
+              },
+              "RA": {
+                "protocol": "ICMPV6",
+                "mask": "00000008",
+                "action": "PUNT",
+                "match1": 134,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "RA guard"
+                ]
+              },
+              "REDIR": {
+                "protocol": "ICMPV6",
+                "mask": "00000010",
+                "action": "PUNT",
+                "match1": 137,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "RA guard"
+                ]
+              }
+            }
+          },
+          "Port-channel128": {
+            "hardware_policy_signature": "0000039C",
+            "policy_count": 2,
+            "rule_count": 6,
+            "sig": "0000039C",
+            "software_policies": {
+              "dhcp_server": {
+                "feature": "DHCP Guard"
+              },
+              "ra_router": {
+                "feature": "RA guard"
+              }
+            },
+            "rules": {
+              "DHCP SERVER SOURCE": {
+                "protocol": "UDP",
+                "mask": "00000200",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 546,
+                "feature_count": 1,
+                "features": [
+                  "DHCP Guard"
+                ]
+              },
+              "DHCP CLIENT": {
+                "protocol": "UDP",
+                "mask": "00000080",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 547,
+                "feature_count": 1,
+                "features": [
+                  "DHCP Guard"
+                ]
+              },
+              "DHCP SERVER": {
+                "protocol": "UDP",
+                "mask": "00000100",
+                "action": "PUNT",
+                "match1": 547,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "DHCP Guard"
+                ]
+              },
+              "RS": {
+                "protocol": "ICMPV6",
+                "mask": "00000004",
+                "action": "PUNT",
+                "match1": 133,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "RA guard"
+                ]
+              },
+              "RA": {
+                "protocol": "ICMPV6",
+                "mask": "00000008",
+                "action": "PUNT",
+                "match1": 134,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "RA guard"
+                ]
+              },
+              "REDIR": {
+                "protocol": "ICMPV6",
+                "mask": "00000010",
+                "action": "PUNT",
+                "match1": 137,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "RA guard"
+                ]
+              }
+            }
+          },
+          "vlan 30": {
+            "hardware_policy_signature": "0001DF9F",
+            "policy_count": 1,
+            "rule_count": 14,
+            "sig": "0001DF9F",
+            "software_policies": {
+              "default": {
+                "feature": "Device-tracking"
+              }
+            },
+            "rules": {
+              "DHCP4 CLIENT": {
+                "protocol": "UDP",
+                "mask": "00000400",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 67,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "DHCP4 SERVER SOURCE": {
+                "protocol": "UDP",
+                "mask": "00001000",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 68,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "DHCP4 SERVER": {
+                "protocol": "UDP",
+                "mask": "00000800",
+                "action": "PUNT",
+                "match1": 67,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "ARP": {
+                "protocol": "IPV4",
+                "mask": "00004000",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "DHCP SERVER SOURCE": {
+                "protocol": "UDP",
+                "mask": "00000200",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 546,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "DHCP CLIENT": {
+                "protocol": "UDP",
+                "mask": "00000080",
+                "action": "PUNT",
+                "match1": 0,
+                "match2": 547,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "DHCP SERVER": {
+                "protocol": "UDP",
+                "mask": "00000100",
+                "action": "PUNT",
+                "match1": 547,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "RS": {
+                "protocol": "ICMPV6",
+                "mask": "00000004",
+                "action": "PUNT",
+                "match1": 133,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "RA": {
+                "protocol": "ICMPV6",
+                "mask": "00000008",
+                "action": "PUNT",
+                "match1": 134,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "NS": {
+                "protocol": "ICMPV6",
+                "mask": "00000001",
+                "action": "PUNT",
+                "match1": 135,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "NA": {
+                "protocol": "ICMPV6",
+                "mask": "00000002",
+                "action": "PUNT",
+                "match1": 136,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "REDIR": {
+                "protocol": "ICMPV6",
+                "mask": "00000010",
+                "action": "PUNT",
+                "match1": 137,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "DAR": {
+                "protocol": "ICMPV6",
+                "mask": "00008000",
+                "action": "PUNT",
+                "match1": 157,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              },
+              "DAC": {
+                "protocol": "ICMPV6",
+                "mask": "00010000",
+                "action": "PUNT",
+                "match1": 158,
+                "match2": 0,
+                "feature_count": 1,
+                "features": [
+                  "Device-tracking"
+                ]
+              }
+            }
+          }
+        },
+        "hardware_policies": {
+          "0000039C": {
+            "target_count": 2,
+            "targets": {
+              "GigabitEthernet1/0/4": {
+                "type": "0",
+                "handle": "40B"
+              },
+              "Port-channel128": {
+                "type": "0",
+                "handle": "491"
+              }
+            }
+          },
+          "0001DF9F": {
+            "target_count": 1,
+            "targets": {
+              "vlan 30": {
+                "type": "1",
+                "handle": "1E"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

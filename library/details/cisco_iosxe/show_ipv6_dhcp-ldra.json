@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 dhcp-ldra",
+  "schema": {
+    "name": "ShowIpv6DhcpLdraResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Applied policy name.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LDRA status without policies",
+      "input": "DHCPv6 LDRA is Disabled.",
+      "expected": {
+        "status": "Disabled"
+      }
+    },
+    {
+      "name": "Mixed VLAN and port targets with a wrapped list",
+      "input": "DHCPv6 LDRA is Enabled.\nDHCPv6 LDRA policy: client-facing-disable\n        Target: Gi1/0/20 \n\nDHCPv6 LDRA policy: client-facing-trusted\n        Target: Gi1/0/12 vlan 2     vlan 3     vlan 10    \n\nDHCPv6 LDRA policy: client-facing-untrusted\n        Target: Gi1/0/11 vlan 4     vlan 5     vlan 11    \n\nDHCPv6 LDRA policy: server-facing\n        Target: Gi1/0/6 Gi1/0/7 Gi1/0/8 Gi1/0/9 Gi1/0/10 Gi1/0/13 Gi1/0/14 Gi1/0/15 \n                Gi1/0/16 Gi1/0/17 Gi1/0/18 Gi1/0/19",
+      "expected": {
+        "status": "Enabled",
+        "policies": {
+          "client-facing-disable": [
+            "GigabitEthernet1/0/20"
+          ],
+          "client-facing-trusted": [
+            "GigabitEthernet1/0/12",
+            "vlan 2",
+            "vlan 3",
+            "vlan 10"
+          ],
+          "client-facing-untrusted": [
+            "GigabitEthernet1/0/11",
+            "vlan 4",
+            "vlan 5",
+            "vlan 11"
+          ],
+          "server-facing": [
+            "GigabitEthernet1/0/6",
+            "GigabitEthernet1/0/7",
+            "GigabitEthernet1/0/8",
+            "GigabitEthernet1/0/9",
+            "GigabitEthernet1/0/10",
+            "GigabitEthernet1/0/13",
+            "GigabitEthernet1/0/14",
+            "GigabitEthernet1/0/15",
+            "GigabitEthernet1/0/16",
+            "GigabitEthernet1/0/17",
+            "GigabitEthernet1/0/18",
+            "GigabitEthernet1/0/19"
+          ]
+        }
+      }
+    }
+  ]
+}

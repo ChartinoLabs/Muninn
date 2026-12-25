@@ -4,6 +4,55 @@
   "schema": {
     "name": "ShowDeviceTrackingDatabaseDetailsResult",
     "fields": {
+      "mac_summaries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "MacSummary",
+            "fields": {
+              "mac_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dynamic": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "codes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Binding source code from the legend.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "preference_flags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Preference level flag in hexadecimal.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
       "interface": {
         "type": "str",
         "required": false,
@@ -60,22 +109,31 @@
         "required": false,
         "description": null
       },
-      "codes": {
+      "transactions": {
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Binding source code from the legend.",
-          "value": "str"
-        },
-        "required": false,
-        "description": null
-      },
-      "preference_flags": {
-        "type": {
-          "type": "dict",
-          "key": "str",
-          "key_description": "Preference level flag in hexadecimal.",
-          "value": "str"
+          "key_description": "Transaction ID from the TID column.",
+          "value": {
+            "name": "Transaction",
+            "fields": {
+              "vlan": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
         },
         "required": false,
         "description": null

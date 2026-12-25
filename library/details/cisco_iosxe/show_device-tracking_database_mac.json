@@ -1,0 +1,154 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking database mac",
+  "schema": {
+    "name": "ShowDeviceTrackingDatabaseMacResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Tracked MAC address.",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "code": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "primary_vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "primary_bd": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "preference_level": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "time_left_seconds": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "policy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "input_index": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "attached_ips": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Bridge domain ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Tracked MAC address.",
+            "value": {
+              "type": "ref",
+              "name": "MacEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAC states with optional policies and timers",
+      "input": "MAC                    Interface  vlan       prlvl      state            Time left        Policy           Input_index\ndead.beef.0001         Twe1/0/42  39         NO TRUST   MAC-STALE        N/A              49      \n5c5a.c791.d69f         Vl39       39         TRUSTED    MAC-REACHABLE    N/A              dna_policy       108     \n0050.56b0.babc         Twe1/0/42  39         NO TRUST   MAC-REACHABLE    41 s             test1            49      \n0050.56b0.afed         Twe1/0/42  39         NO TRUST   MAC-REACHABLE    21 s             test1            49      \n000a.000b.000c         Twe1/0/1   100        NO TRUST   MAC-DOWN         N/A              8       \n",
+      "expected": {
+        "vlans": {
+          "39": {
+            "dead.beef.0001": {
+              "interface": "TwentyFiveGigE1/0/42",
+              "preference_level": "NO TRUST",
+              "state": "MAC-STALE",
+              "input_index": 49
+            },
+            "5c5a.c791.d69f": {
+              "interface": "VLAN39",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "dna_policy",
+              "input_index": 108
+            },
+            "0050.56b0.babc": {
+              "interface": "TwentyFiveGigE1/0/42",
+              "preference_level": "NO TRUST",
+              "state": "MAC-REACHABLE",
+              "policy": "test1",
+              "time_left_seconds": 41,
+              "input_index": 49
+            },
+            "0050.56b0.afed": {
+              "interface": "TwentyFiveGigE1/0/42",
+              "preference_level": "NO TRUST",
+              "state": "MAC-REACHABLE",
+              "policy": "test1",
+              "time_left_seconds": 21,
+              "input_index": 49
+            }
+          },
+          "100": {
+            "000a.000b.000c": {
+              "interface": "TwentyFiveGigE1/0/1",
+              "preference_level": "NO TRUST",
+              "state": "MAC-DOWN",
+              "input_index": 8
+            }
+          }
+        }
+      }
+    }
+  ]
+}

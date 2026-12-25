@@ -1,0 +1,226 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 route updated",
+  "schema": {
+    "name": "ShowIpv6RouteMulticastResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "entry_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "codes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv6 routing protocol code.",
+                  "value": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "RouteEntry",
+                    "fields": {
+                      "network": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "admin_distance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hops": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "NextHopEntry",
+                            "fields": {
+                              "type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_updated": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Individual timestamps on parallel paths and an indirect next hop",
+      "input": "\nR1_iosv#show ipv6 route updated\nIPv6 Routing Table - default - 23 entries\nCodes: C - Connected, L - Local, S - Static, U - Per-user Static route\n       B - BGP, HA - Home Agent, MR - Mobile Router, R - RIP\n       H - NHRP, I1 - ISIS L1, I2 - ISIS L2, IA - ISIS interarea\n       IS - ISIS summary, D - EIGRP, EX - EIGRP external, NM - NEMO\n       ND - ND Default, NDp - ND Prefix, DCE - Destination, NDr - Redirect\n       O - OSPF Intra, OI - OSPF Inter, OE1 - OSPF ext 1, OE2 - OSPF ext 2\n       ON1 - OSPF NSSA ext 1, ON2 - OSPF NSSA ext 2, la - LISP alt\n       lr - LISP site-registrations, ld - LISP dyn-eid, a - Application\nLC  2001:1:1:1::1/128 [0/0]\n     via Loopback0, receive\n      Last updated 22:55:51 04 December 2017\nS   2001:2:2:2::2/128 [1/0]\n     via 2001:10:1:2::2, GigabitEthernet0/0\n      Last updated 22:57:07 04 December 2017\n     via 2001:20:1:2::2, GigabitEthernet0/1\n      Last updated 22:57:23 04 December 2017\nS   2001:3:3:3::3/128 [1/0]\n     via GigabitEthernet0/2, directly connected\n      Last updated 22:57:34 04 December 2017\n     via GigabitEthernet0/3, directly connected\n      Last updated 22:57:43 04 December 2017\nB   2001:db8:400:1::/64 [200/1]\n    via 192.168.51.1%default, indirectly connected\n    Last updated 09:43:27 06 December 2017\n    ",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "entry_count": 23,
+            "codes": {
+              "C": "Connected",
+              "L": "Local",
+              "S": "Static",
+              "U": "Per-user Static route",
+              "B": "BGP",
+              "HA": "Home Agent",
+              "MR": "Mobile Router",
+              "R": "RIP",
+              "H": "NHRP",
+              "I1": "ISIS L1",
+              "I2": "ISIS L2",
+              "IA": "ISIS interarea",
+              "IS": "ISIS summary",
+              "D": "EIGRP",
+              "EX": "EIGRP external",
+              "NM": "NEMO",
+              "ND": "ND Default",
+              "NDp": "ND Prefix",
+              "DCE": "Destination",
+              "NDr": "Redirect",
+              "O": "OSPF Intra",
+              "OI": "OSPF Inter",
+              "OE1": "OSPF ext 1",
+              "OE2": "OSPF ext 2",
+              "ON1": "OSPF NSSA ext 1",
+              "ON2": "OSPF NSSA ext 2",
+              "la": "LISP alt",
+              "lr": "LISP site-registrations",
+              "ld": "LISP dyn-eid",
+              "a": "Application"
+            },
+            "routes": {
+              "2001:1:1:1::1/128": {
+                "protocol": "LC",
+                "network": "2001:1:1:1::1/128",
+                "admin_distance": 0,
+                "metric": 0,
+                "next_hops": [
+                  {
+                    "type": "receive",
+                    "interface": "Loopback0",
+                    "last_updated": "22:55:51 04 December 2017"
+                  }
+                ]
+              },
+              "2001:2:2:2::2/128": {
+                "protocol": "S",
+                "network": "2001:2:2:2::2/128",
+                "admin_distance": 1,
+                "metric": 0,
+                "next_hops": [
+                  {
+                    "type": "via",
+                    "next_hop": "2001:10:1:2::2",
+                    "interface": "GigabitEthernet0/0",
+                    "last_updated": "22:57:07 04 December 2017"
+                  },
+                  {
+                    "type": "via",
+                    "next_hop": "2001:20:1:2::2",
+                    "interface": "GigabitEthernet0/1",
+                    "last_updated": "22:57:23 04 December 2017"
+                  }
+                ]
+              },
+              "2001:3:3:3::3/128": {
+                "protocol": "S",
+                "network": "2001:3:3:3::3/128",
+                "admin_distance": 1,
+                "metric": 0,
+                "next_hops": [
+                  {
+                    "type": "directly connected",
+                    "interface": "GigabitEthernet0/2",
+                    "last_updated": "22:57:34 04 December 2017"
+                  },
+                  {
+                    "type": "directly connected",
+                    "interface": "GigabitEthernet0/3",
+                    "last_updated": "22:57:43 04 December 2017"
+                  }
+                ]
+              },
+              "2001:db8:400:1::/64": {
+                "protocol": "B",
+                "network": "2001:db8:400:1::/64",
+                "admin_distance": 200,
+                "metric": 1,
+                "next_hops": [
+                  {
+                    "type": "indirectly connected",
+                    "next_hop": "192.168.51.1",
+                    "next_hop_vrf": "default",
+                    "last_updated": "09:43:27 06 December 2017"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

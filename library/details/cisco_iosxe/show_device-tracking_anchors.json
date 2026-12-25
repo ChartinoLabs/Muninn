@@ -1,0 +1,125 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking anchors",
+  "schema": {
+    "name": "ShowDeviceTrackingAnchorsResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "AnchorVlan",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "l3vni": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rmac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "num_anchors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "anchors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Anchor IP address.",
+                  "value": {
+                    "name": "Anchor",
+                    "fields": {
+                      "index": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "l2vni": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two ready VLANs sharing anchor addresses",
+      "input": "VLAN 2020\n  Status      : READY\n  L3VNI       : 33001\n  RMAC        : aabb.cc83.6500\n  Tunnel-Src  : 100.193.0.2\n  Num anchors : 2\n      #                                Anchor IP         Anchor MAC       L2VNI\n      0                              100.196.0.2     aabb.cc82.1100       22020\n      1                              100.195.0.2     aabb.cc82.5200       22020\n\nVLAN 3020\n  Status      : READY\n  L3VNI       : 33002\n  RMAC        : aabb.cc83.6500\n  Tunnel-Src  : 100.193.0.2\n  Num anchors : 2\n      #                                Anchor IP         Anchor MAC       L2VNI\n      0                              100.196.0.2     aabb.cc82.1100       23020\n      1                              100.195.0.2     aabb.cc82.5200       23020\n",
+      "expected": {
+        "vlans": {
+          "2020": {
+            "status": "READY",
+            "l3vni": 33001,
+            "rmac": "aabb.cc83.6500",
+            "tunnel_source": "100.193.0.2",
+            "num_anchors": 2,
+            "anchors": {
+              "100.196.0.2": {
+                "index": 0,
+                "mac_address": "aabb.cc82.1100",
+                "l2vni": 22020
+              },
+              "100.195.0.2": {
+                "index": 1,
+                "mac_address": "aabb.cc82.5200",
+                "l2vni": 22020
+              }
+            }
+          },
+          "3020": {
+            "status": "READY",
+            "l3vni": 33002,
+            "rmac": "aabb.cc83.6500",
+            "tunnel_source": "100.193.0.2",
+            "num_anchors": 2,
+            "anchors": {
+              "100.196.0.2": {
+                "index": 0,
+                "mac_address": "aabb.cc82.1100",
+                "l2vni": 23020
+              },
+              "100.195.0.2": {
+                "index": 1,
+                "mac_address": "aabb.cc82.5200",
+                "l2vni": 23020
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

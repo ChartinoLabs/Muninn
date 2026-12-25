@@ -1,0 +1,115 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 route vrf <vrf> updated",
+  "schema": {
+    "name": "ShowIpv6RouteMulticastResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "entry_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "codes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv6 routing protocol code.",
+                  "value": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "RouteEntry",
+                    "fields": {
+                      "network": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "admin_distance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hops": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "NextHopEntry",
+                            "fields": {
+                              "type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_updated": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

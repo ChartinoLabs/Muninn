@@ -1,0 +1,292 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-tracking database mac details",
+  "schema": {
+    "name": "ShowDeviceTrackingDatabaseMacResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Tracked MAC address.",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "code": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "primary_vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "primary_bd": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "preference_level": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "time_left_seconds": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "policy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "input_index": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "attached_ips": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "bridge_domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Bridge domain ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Tracked MAC address.",
+            "value": {
+              "type": "ref",
+              "name": "MacEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple attached addresses and a MAC without an IP",
+      "input": "     MAC                    Interface  vlan(prim) prlvl      state            Time left        Policy           Input_index\nAUT  dead.beef.0033         Gi1/0/1    20  (  20) TRUSTED    MAC-REACHABLE    232 s            LISP-DT-GUARD-VLAN 9       \n   Attached IP: 20.0.0.21       \nL    ba25.cdf4.ad38         Vl20       20  (  20) TRUSTED    MAC-REACHABLE    N/A              LISP-DT-GUARD-VLAN 77      \n   Attached IP: 20.0.0.254      \n   Attached IP: FE80::B825:CDFF:FEF4:AD38\n   Attached IP: 2001::100       \nL    b0c5.3cc1.a556         Vl20       20  (  20) TRUSTED    MAC-REACHABLE    N/A              LISP-DT-GUARD-VLAN 77      \n\n",
+      "expected": {
+        "vlans": {
+          "20": {
+            "dead.beef.0033": {
+              "interface": "GigabitEthernet1/0/1",
+              "primary_vlan": 20,
+              "code": "AUT",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "LISP-DT-GUARD-VLAN",
+              "time_left_seconds": 232,
+              "input_index": 9,
+              "attached_ips": [
+                "20.0.0.21"
+              ]
+            },
+            "ba25.cdf4.ad38": {
+              "interface": "VLAN20",
+              "primary_vlan": 20,
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "LISP-DT-GUARD-VLAN",
+              "input_index": 77,
+              "attached_ips": [
+                "20.0.0.254",
+                "FE80::B825:CDFF:FEF4:AD38",
+                "2001::100"
+              ]
+            },
+            "b0c5.3cc1.a556": {
+              "interface": "VLAN20",
+              "primary_vlan": 20,
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "LISP-DT-GUARD-VLAN",
+              "input_index": 77
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "MAC addresses shared between two bridge domains",
+      "input": "     MAC                    Interface  bd  (prim) prlvl      state            Time left        Policy           Input_index\nL    aabb.cc81.f6ff         BD12       12  (  12) TRUSTED    MAC-REACHABLE    N/A              evpn-device-track 22      \nL    aabb.cc81.f6ff         BD22       22  (  22) TRUSTED    MAC-REACHABLE    N/A              evpn-device-track 23      \nL3F  aabb.0000.0002         Et1/0      12  (  12) NO TRUST   MAC-REACHABLE    188 s            evpn-device-track 12      \n         Attached IP: 192.168.12.2    \n         Attached IP: 2001:12::2      \n         Attached IP: FE80::A8BB:FF:FE00:2\nL3F  aabb.0000.0002         Et1/0      22  (  22) NO TRUST   MAC-REACHABLE    184 s            evpn-device-track 22      \n         Attached IP: 192.168.22.2    \n         Attached IP: 2001:22::2      \n         Attached IP: FE80::A8BB:FF:FE00:2\nL    0022.0022.0022         BD22       22  (  22) TRUSTED    MAC-REACHABLE    N/A              evpn-device-track 23      \n         Attached IP: 192.168.22.254  \n         Attached IP: FE80::222:FF:FE22:22\n         Attached IP: 2001:22::254    \nL    0012.0012.0012         BD12       12  (  12) TRUSTED    MAC-REACHABLE    N/A              evpn-device-track 22      \n         Attached IP: 192.168.12.254  \n         Attached IP: FE80::212:FF:FE12:12\n         Attached IP: 2001:12::254    \n\n",
+      "expected": {
+        "bridge_domains": {
+          "12": {
+            "aabb.cc81.f6ff": {
+              "interface": "BD12",
+              "primary_bd": 12,
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "evpn-device-track",
+              "input_index": 22
+            },
+            "aabb.0000.0002": {
+              "interface": "Ethernet1/0",
+              "primary_bd": 12,
+              "code": "L3F",
+              "preference_level": "NO TRUST",
+              "state": "MAC-REACHABLE",
+              "policy": "evpn-device-track",
+              "time_left_seconds": 188,
+              "input_index": 12,
+              "attached_ips": [
+                "192.168.12.2",
+                "2001:12::2",
+                "FE80::A8BB:FF:FE00:2"
+              ]
+            },
+            "0012.0012.0012": {
+              "interface": "BD12",
+              "primary_bd": 12,
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "evpn-device-track",
+              "input_index": 22,
+              "attached_ips": [
+                "192.168.12.254",
+                "FE80::212:FF:FE12:12",
+                "2001:12::254"
+              ]
+            }
+          },
+          "22": {
+            "aabb.cc81.f6ff": {
+              "interface": "BD22",
+              "primary_bd": 22,
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "evpn-device-track",
+              "input_index": 23
+            },
+            "aabb.0000.0002": {
+              "interface": "Ethernet1/0",
+              "primary_bd": 22,
+              "code": "L3F",
+              "preference_level": "NO TRUST",
+              "state": "MAC-REACHABLE",
+              "policy": "evpn-device-track",
+              "time_left_seconds": 184,
+              "input_index": 22,
+              "attached_ips": [
+                "192.168.22.2",
+                "2001:22::2",
+                "FE80::A8BB:FF:FE00:2"
+              ]
+            },
+            "0022.0022.0022": {
+              "interface": "BD22",
+              "primary_bd": 22,
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "evpn-device-track",
+              "input_index": 23,
+              "attached_ips": [
+                "192.168.22.254",
+                "FE80::222:FF:FE22:22",
+                "2001:22::254"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Bindings without primary VLAN and a down MAC with no timer",
+      "input": "    MAC                    Interface  vlan       prlvl      state            Time left        Policy           Input_index\nS    dead.beef.0001         Twe1/0/41  38         TRUSTED    MAC-STALE        93013 s          47      \n    Attached IP: 10.10.10.11     \n    Attached IP: 10.10.10.10     \nL    c4b2.39ae.51df         Vl1        1          TRUSTED    MAC-DOWN                          default          60 \nL2F  0001.0002.0001         Gi1/0/23   110        NO TRUST   MAC-REACHABLE    231 s            LISP-DT-GLEAN-VLAN-MULTI-IP 31\nL    ba25.cdf4.ad38         Vl110      110        TRUSTED    MAC-REACHABLE    N/A              LISP-DT-GLEAN-VLAN-MULTI-IP 60     ",
+      "expected": {
+        "vlans": {
+          "38": {
+            "dead.beef.0001": {
+              "interface": "TwentyFiveGigE1/0/41",
+              "code": "S",
+              "preference_level": "TRUSTED",
+              "state": "MAC-STALE",
+              "time_left_seconds": 93013,
+              "input_index": 47,
+              "attached_ips": [
+                "10.10.10.11",
+                "10.10.10.10"
+              ]
+            }
+          },
+          "1": {
+            "c4b2.39ae.51df": {
+              "interface": "VLAN1",
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-DOWN",
+              "policy": "default",
+              "input_index": 60
+            }
+          },
+          "110": {
+            "0001.0002.0001": {
+              "interface": "GigabitEthernet1/0/23",
+              "code": "L2F",
+              "preference_level": "NO TRUST",
+              "state": "MAC-REACHABLE",
+              "policy": "LISP-DT-GLEAN-VLAN-MULTI-IP",
+              "time_left_seconds": 231,
+              "input_index": 31
+            },
+            "ba25.cdf4.ad38": {
+              "interface": "VLAN110",
+              "code": "L",
+              "preference_level": "TRUSTED",
+              "state": "MAC-REACHABLE",
+              "policy": "LISP-DT-GLEAN-VLAN-MULTI-IP",
+              "input_index": 60
+            }
+          }
+        }
+      }
+    }
+  ]
+}

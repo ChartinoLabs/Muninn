@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 dhcp-ldra statistics",
+  "schema": {
+    "name": "ShowIpv6DhcpLdraStatisticsResult",
+    "fields": {
+      "statistics": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Facing role, such as client or server.",
+          "value": {
+            "name": "Statistics",
+            "fields": {
+              "counters": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "DHCPv6 summary counter in lowercase with underscores.",
+                  "value": "int"
+                },
+                "required": true,
+                "description": null
+              },
+              "messages": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Message direction in lowercase.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "DHCPv6 message type.",
+                    "value": "int"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Message totals and directional breakdowns for both roles",
+      "input": "                DHCPv6 LDRA client facing statistics.\nMessages received                20\nMessages sent                    20\nMessages discarded               0\n\nMessages                         Received\nSOLICIT                          1\nREQUEST                          1\nRENEW                            18\n\nMessages                         Sent\nRELAY-FORWARD                    20\n\n                DHCPv6 LDRA server facing statistics.\nMessages received                20\nMessages sent                    20\nMessages discarded               0\n\nMessages                         Received\nRELAY-REPLY                      20\n\nMessages                         Sent\nADVERTISE                        1\nREPLY                            19",
+      "expected": {
+        "statistics": {
+          "client": {
+            "counters": {
+              "messages_received": 20,
+              "messages_sent": 20,
+              "messages_discarded": 0
+            },
+            "messages": {
+              "received": {
+                "SOLICIT": 1,
+                "REQUEST": 1,
+                "RENEW": 18
+              },
+              "sent": {
+                "RELAY-FORWARD": 20
+              }
+            }
+          },
+          "server": {
+            "counters": {
+              "messages_received": 20,
+              "messages_sent": 20,
+              "messages_discarded": 0
+            },
+            "messages": {
+              "received": {
+                "RELAY-REPLY": 20
+              },
+              "sent": {
+                "ADVERTISE": 1,
+                "REPLY": 19
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

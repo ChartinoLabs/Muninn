@@ -1,0 +1,141 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 static recursive",
+  "schema": {
+    "name": "ShowIpv6StaticRecursiveResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "codes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Static route code.",
+                  "value": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "bracket_codes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Static route code.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Recursive next-hop address.",
+                    "value": {
+                      "name": "Path",
+                      "fields": {
+                        "distance": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "installed_in_rib": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Recursive paths sharing a prefix and a route without an install marker",
+      "input": "IPv6 Static routes Table - default\nCodes: * - installed in RIB, u/m - Unicast/Multicast only\nCodes for []: P - permanent I - Inactive permanent\n       U - Per-user Static route\n       N - ND Static route\n       M - MIP Static route\n       P - DHCP-PD Static route\n       R - RHI Static route\n       V - VxLan Static route\n       E - L2EVPN Static route\n    2001::/64 via 2005::, distance 1\n*   2005::/64 via 2001::2, distance 1\n*   4200::/64 via 4102::, distance 1\n*   4200::/64 via 4101::, distance 1\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "codes": {
+              "*": "installed in RIB",
+              "u/m": "Unicast/Multicast only"
+            },
+            "bracket_codes": {
+              "P": [
+                "permanent",
+                "DHCP-PD Static route"
+              ],
+              "I": [
+                "Inactive permanent"
+              ],
+              "U": [
+                "Per-user Static route"
+              ],
+              "N": [
+                "ND Static route"
+              ],
+              "M": [
+                "MIP Static route"
+              ],
+              "R": [
+                "RHI Static route"
+              ],
+              "V": [
+                "VxLan Static route"
+              ],
+              "E": [
+                "L2EVPN Static route"
+              ]
+            },
+            "routes": {
+              "2001::/64": {
+                "2005::": {
+                  "distance": 1
+                }
+              },
+              "2005::/64": {
+                "2001::2": {
+                  "distance": 1,
+                  "installed_in_rib": true
+                }
+              },
+              "4200::/64": {
+                "4102::": {
+                  "distance": 1,
+                  "installed_in_rib": true
+                },
+                "4101::": {
+                  "distance": 1,
+                  "installed_in_rib": true
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

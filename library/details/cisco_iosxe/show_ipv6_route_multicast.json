@@ -1,0 +1,206 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 route multicast",
+  "schema": {
+    "name": "ShowIpv6RouteMulticastResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "entry_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "codes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv6 routing protocol code.",
+                  "value": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "RouteEntry",
+                    "fields": {
+                      "network": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "admin_distance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hops": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "NextHopEntry",
+                            "fields": {
+                              "type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_updated": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Connected and local routes plus a VRF-qualified static path",
+      "input": "IPv6 Multicast Routing Table - default - 3 entries\nCodes: C - Connected, L - Local, S - Static, U - Per-user Static route\n       B - BGP, R - RIP, H - NHRP, HG - NHRP registered\n       Hg - NHRP registration summary, HE - NHRP External, I1 - ISIS L1\n       I2 - ISIS L2, IA - ISIS interarea, IS - ISIS summary, D - EIGRP\n       EX - EIGRP external, ND - ND Default, NDp - ND Prefix, DCE - Destination\n       NDr - Redirect, RL - RPL, O - OSPF Intra, OI - OSPF Inter\n       OE1 - OSPF ext 1, OE2 - OSPF ext 2, ON1 - OSPF NSSA ext 1\n       ON2 - OSPF NSSA ext 2, la - LISP alt, lr - LISP site-registrations\n       ld - LISP dyn-eid, lA - LISP away, le - LISP extranet-policy\n       lp - LISP publications, ls - LISP destinations-summary, a - Application\n       m - OMP\nC   1:2:3::/64 [0/0]\n     via Ethernet0/0, directly connected\nL   1:2:3::4/128 [0/0]\n     via Ethernet0/0, receive\nS   10:1:1::/64 [1/0]\n     via 1:2:3::5%default, Ethernet0/0%default\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "entry_count": 3,
+            "codes": {
+              "C": "Connected",
+              "L": "Local",
+              "S": "Static",
+              "U": "Per-user Static route",
+              "B": "BGP",
+              "R": "RIP",
+              "H": "NHRP",
+              "HG": "NHRP registered",
+              "Hg": "NHRP registration summary",
+              "HE": "NHRP External",
+              "I1": "ISIS L1",
+              "I2": "ISIS L2",
+              "IA": "ISIS interarea",
+              "IS": "ISIS summary",
+              "D": "EIGRP",
+              "EX": "EIGRP external",
+              "ND": "ND Default",
+              "NDp": "ND Prefix",
+              "DCE": "Destination",
+              "NDr": "Redirect",
+              "RL": "RPL",
+              "O": "OSPF Intra",
+              "OI": "OSPF Inter",
+              "OE1": "OSPF ext 1",
+              "OE2": "OSPF ext 2",
+              "ON1": "OSPF NSSA ext 1",
+              "ON2": "OSPF NSSA ext 2",
+              "la": "LISP alt",
+              "lr": "LISP site-registrations",
+              "ld": "LISP dyn-eid",
+              "lA": "LISP away",
+              "le": "LISP extranet-policy",
+              "lp": "LISP publications",
+              "ls": "LISP destinations-summary",
+              "a": "Application",
+              "m": "OMP"
+            },
+            "routes": {
+              "1:2:3::/64": {
+                "protocol": "C",
+                "network": "1:2:3::/64",
+                "admin_distance": 0,
+                "metric": 0,
+                "next_hops": [
+                  {
+                    "type": "directly connected",
+                    "interface": "Ethernet0/0"
+                  }
+                ]
+              },
+              "1:2:3::4/128": {
+                "protocol": "L",
+                "network": "1:2:3::4/128",
+                "admin_distance": 0,
+                "metric": 0,
+                "next_hops": [
+                  {
+                    "type": "receive",
+                    "interface": "Ethernet0/0"
+                  }
+                ]
+              },
+              "10:1:1::/64": {
+                "protocol": "S",
+                "network": "10:1:1::/64",
+                "admin_distance": 1,
+                "metric": 0,
+                "next_hops": [
+                  {
+                    "type": "via",
+                    "next_hop": "1:2:3::5",
+                    "next_hop_vrf": "default",
+                    "interface": "Ethernet0/0",
+                    "interface_vrf": "default"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

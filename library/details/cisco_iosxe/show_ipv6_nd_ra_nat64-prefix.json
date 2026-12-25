@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 nd ra nat64-prefix",
+  "schema": {
+    "name": "ShowIpv6NdRaNat64PrefixResult",
+    "fields": {
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Advertisement",
+              "fields": {
+                "lifetime": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three advertised prefixes on one interface",
+      "input": "1000::                                  /64     600        TwentyFiveGigE1/0/23\n2000::                                  /64     600        TwentyFiveGigE1/0/23\n3000::                                  /64     600        TwentyFiveGigE1/0/23",
+      "expected": {
+        "prefixes": {
+          "1000::/64": {
+            "TwentyFiveGigE1/0/23": {
+              "lifetime": 600
+            }
+          },
+          "2000::/64": {
+            "TwentyFiveGigE1/0/23": {
+              "lifetime": 600
+            }
+          },
+          "3000::/64": {
+            "TwentyFiveGigE1/0/23": {
+              "lifetime": 600
+            }
+          }
+        }
+      }
+    }
+  ]
+}

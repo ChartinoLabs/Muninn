@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 general-prefix",
+  "schema": {
+    "name": "ShowIpv6GeneralPrefixResult",
+    "fields": {
+      "general_prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv6 general prefix name.",
+          "value": {
+            "name": "GeneralPrefix",
+            "fields": {
+              "acquired_via": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "prefixes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "PrefixInfo",
+                    "fields": {
+                      "valid_lifetime": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "preferred_lifetime": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP delegated prefix used by two interfaces",
+      "input": "IPv6 Prefix pd_prefix, acquired via DHCP PD\n  2001:DB8:1200::/48 Valid lifetime 1735, preferred lifetime 535\n   GigabitEthernet10/0/47 (Address command)\n   GigabitEthernet10/0/46 (Address command)",
+      "expected": {
+        "general_prefixes": {
+          "pd_prefix": {
+            "acquired_via": "DHCP PD",
+            "prefixes": {
+              "2001:DB8:1200::/48": {
+                "valid_lifetime": 1735,
+                "preferred_lifetime": 535,
+                "interfaces": {
+                  "GigabitEthernet10/0/47": "Address command",
+                  "GigabitEthernet10/0/46": "Address command"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

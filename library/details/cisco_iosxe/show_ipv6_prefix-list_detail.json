@@ -1,0 +1,152 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 prefix-list detail",
+  "schema": {
+    "name": "ShowIpPrefixListDetailResult",
+    "fields": {
+      "last_deletion_insertion": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Prefix list name.",
+            "value": {
+              "name": "PrefixList",
+              "fields": {
+                "count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "range_entries": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "sequence_start": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "sequence_end": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "refcount": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "entries": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Entry sequence number.",
+                    "value": {
+                      "name": "DetailedEntry",
+                      "fields": {
+                        "seq": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "action": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "network": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "ge": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "le": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "hit_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "refcount": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 sequences with a printed count larger than the visible list",
+      "input": "Prefix-list with the last deletion/insertion: test6\nipv6 prefix-list test6:\n   count: 4, range entries: 3, sequences: 5 - 20, refcount: 2\n   seq 5 permit 2001:DB8:1::/64 (hit count: 0, refcount: 1)\n   seq 10 permit 2001:DB8:2::/64 ge 65 (hit count: 0, refcount: 1)\n   seq 15 permit 2001:DB8:3::/64 le 128 (hit count: 0, refcount: 3)\n    ",
+      "expected": {
+        "address_families": {
+          "ipv6": {
+            "test6": {
+              "count": 4,
+              "range_entries": 3,
+              "sequence_start": 5,
+              "sequence_end": 20,
+              "refcount": 2,
+              "entries": {
+                "5": {
+                  "seq": 5,
+                  "action": "permit",
+                  "network": "2001:DB8:1::/64",
+                  "hit_count": 0,
+                  "refcount": 1
+                },
+                "10": {
+                  "seq": 10,
+                  "action": "permit",
+                  "network": "2001:DB8:2::/64",
+                  "ge": 65,
+                  "hit_count": 0,
+                  "refcount": 1
+                },
+                "15": {
+                  "seq": 15,
+                  "action": "permit",
+                  "network": "2001:DB8:3::/64",
+                  "le": 128,
+                  "hit_count": 0,
+                  "refcount": 3
+                }
+              }
+            }
+          }
+        },
+        "last_deletion_insertion": "test6"
+      }
+    }
+  ]
+}
