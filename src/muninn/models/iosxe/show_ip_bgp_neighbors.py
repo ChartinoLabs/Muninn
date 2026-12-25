@@ -10,9 +10,38 @@ from muninn.parsers.iosxe.show_ip_bgp_neighbors import ShowIpBgpNeighborsParser
 from muninn.schema import SchemaDoc
 
 
+class NeighborCapabilitiesModel(MuninnModel):
+    """Negotiation status and restart information reported by the peer."""
+
+    route_refresh: str | None = None
+    four_octets_asn: str | None = None
+    new_asn: str | None = None
+    address_families: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            str,
+        ]
+        | None
+    ) = None
+    graceful_restart: str | None = None
+    remote_restart_timer_seconds: int | None = None
+    address_families_advertised_by_peer: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            str,
+        ]
+        | None
+    ) = None
+    address_families_before_restart: list[str] | None = None
+    enhanced_refresh: str | None = None
+    multisession: str | None = None
+
+
 class MessageStatsModel(MuninnModel):
     """Schema for BGP message statistics."""
 
+    inq_depth: int | None = None
+    outq_depth: int | None = None
     opens_sent: int | None = None
     opens_rcvd: int | None = None
     notifications_sent: int | None = None
@@ -40,17 +69,175 @@ class PrefixActivityModel(MuninnModel):
     explicit_withdraw_rcvd: int | None = None
     used_as_bestpath: int | None = None
     used_as_multipath: int | None = None
+    used_as_secondary: int | None = None
+    prefixes_current_bytes: int | None = None
+    saved_soft_reconfig: int | None = None
+    saved_soft_reconfig_bytes: int | None = None
+
+
+class PolicyDenialsModel(MuninnModel):
+    """Prefix counts for one local policy denial reason."""
+
+    outbound: int | None = None
+    inbound: int | None = None
+
+
+class NetworkCountModel(MuninnModel):
+    """A network count peak and when it occurred."""
+
+    entries: int | None = None
+    timestamp: str
+    ago: str
+
+
+class RefreshActivityModel(MuninnModel):
+    """Refresh messages by direction."""
+
+    start_of_rib_sent: int | None = None
+    start_of_rib_rcvd: int | None = None
+    end_of_rib_sent: int | None = None
+    end_of_rib_rcvd: int | None = None
 
 
 class AddressFamilyInfoModel(MuninnModel):
     """Schema for per-address-family information."""
 
+    translates_address_family: str | None = None
+    translates_for_vrf: str | None = None
+    session: str | None = None
+    session_role: str | None = None
     table_version: int | None = None
     neighbor_version: int | None = None
+    neighbor_version_suffix: int | None = None
+    output_queue_size: int | None = None
+    index: int | None = None
+    advertise_bit: int | None = None
+    offset: int | None = None
+    mask: str | None = None
+    update_group: int | None = None
+    session_member: str | None = None
     peer_group: str | None = None
+    route_reflector_client: bool | None = None
     inbound_soft_reconfig: bool | None = None
     community_attr_sent: bool | None = None
+    extended_community_attr_sent: bool | None = None
+    suppress_ldp_signaling: bool | None = None
+    override_neighbor_as: bool | None = None
+    next_hop_self_ebgp: bool | None = None
+    my_as_allowed_times: int | None = None
+    default_weight: int | None = None
+    inbound_path_policy_configured: bool | None = None
+    outbound_path_policy_configured: bool | None = None
+    incoming_route_map: str | None = None
+    outgoing_route_map: str | None = None
+    slow_peer_detection: str | None = None
+    slow_peer_split_update_group_dynamic: str | None = None
+    interface_associated: str | None = None
     prefix_activity: PrefixActivityModel | None = None
+    local_policy_denied_prefixes: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local policy denial reason or Total.")],
+            PolicyDenialsModel,
+        ]
+        | None
+    ) = None
+    max_nlris_in_update_sent: int | None = None
+    min_nlris_in_update_sent: int | None = None
+    current_session_network_count_peak: NetworkCountModel | None = None
+    highest_network_count: NetworkCountModel | None = None
+    last_detected_as_dynamic_slow_peer: str | None = None
+    dynamic_slow_peer_recovered: str | None = None
+    minimum_advertisement_interval_seconds: int | None = None
+    refresh_epoch: int | None = None
+    last_sent_refresh_start_of_rib: str | None = None
+    last_sent_refresh_end_of_rib: str | None = None
+    last_received_refresh_start_of_rib: str | None = None
+    last_received_refresh_end_of_rib: str | None = None
+    refresh_out_seconds: int | None = None
+    refresh_in_seconds: int | None = None
+    refresh_activity: RefreshActivityModel | None = None
+
+
+class EventTimerModel(MuninnModel):
+    """One TCP event timer."""
+
+    starts: int | None = None
+    wakeups: int | None = None
+    next: str | None = None
+
+
+class DatagramsModel(MuninnModel):
+    """TCP datagram and packet processing statistics."""
+
+    max_data_segment_bytes: int | None = None
+    peer_mss: int | None = None
+    rcvd: int | None = None
+    out_of_order: int | None = None
+    rcvd_with_data: int | None = None
+    rcvd_total_data_bytes: int | None = None
+    sent: int | None = None
+    retransmit: int | None = None
+    fast_retransmit: int | None = None
+    partial_ack: int | None = None
+    second_congestion: int | None = None
+    sent_with_data: int | None = None
+    sent_total_data_bytes: int | None = None
+    packets_received_in_fast_path: int | None = None
+    fast_processed: int | None = None
+    slow_path: int | None = None
+    fast_lock_acquisition_failures: int | None = None
+    slow_path_lock_acquisition_failures: int | None = None
+
+
+class TcpInfoModel(MuninnModel):
+    """TCP connection details, queues, timers, and traffic statistics."""
+
+    connection_state: str | None = None
+    io_status: int | None = None
+    unread_input_bytes: int | None = None
+    ecn: str | None = None
+    minimum_incoming_ttl: int | None = None
+    outgoing_ttl: int | None = None
+    connection_table_id: int | None = None
+    maximum_output_segment_queue_size: int | None = None
+    enqueued_for_retransmit: int | None = None
+    enqueued_input: int | None = None
+    mis_ordered: int | None = None
+    mis_ordered_bytes: int | None = None
+    current_time: str | None = None
+    event_timers: (
+        dict[Annotated[str, SchemaDoc(text="TCP event timer name.")], EventTimerModel]
+        | None
+    ) = None
+    iss: int | None = None
+    snduna: int | None = None
+    sndnxt: int | None = None
+    irs: int | None = None
+    rcvnxt: int | None = None
+    sndwnd: int | None = None
+    sndwnd_scale: int | None = None
+    maxrcvwnd: int | None = None
+    rcvwnd: int | None = None
+    rcvwnd_scale: int | None = None
+    delrcvwnd: int | None = None
+    srtt_ms: int | None = None
+    rtto_ms: int | None = None
+    rtv_ms: int | None = None
+    krtt_ms: int | None = None
+    min_rtt_ms: int | None = None
+    max_rtt_ms: int | None = None
+    ack_hold_ms: int | None = None
+    uptime_ms: int | None = None
+    sent_idletime_ms: int | None = None
+    receive_idletime_ms: int | None = None
+    status_flags: list[str] | None = None
+    option_flags: list[str] | None = None
+    ip_precedence: int | None = None
+    window_update_optimisation: str | None = None
+    ack_optimisation: str | None = None
+    datagrams: DatagramsModel | None = None
+    semaphore: str | None = None
+    semaphore_state: str | None = None
 
 
 class NeighborEntryModel(MuninnModel):
@@ -58,21 +245,47 @@ class NeighborEntryModel(MuninnModel):
 
     remote_as: str
     local_as: str | None = None
+    local_as_options: list[str] | None = None
     link_type: str
     description: str | None = None
     peer_group: str | None = None
+    administratively_shut_down: bool | None = None
+    fall_over_configured_for: str | None = None
+    bfd_configured: bool | None = None
+    bfd_state: str | None = None
+    bfd_fast_fallover: str | None = None
     bgp_version: int | None = None
     router_id: str | None = None
     bgp_state: str | None = None
+    state_direction: str | None = None
     state_duration: str | None = None
+    session_state: str | None = None
     hold_time: int | None = None
     keepalive_interval: int | None = None
+    configured_hold_time_seconds: int | None = None
+    configured_keepalive_interval_seconds: int | None = None
+    minimum_holdtime_from_neighbor_seconds: int | None = None
     last_read: str | None = None
     last_write: str | None = None
+    last_update_received: str | None = None
+    bgp_multisession_sessions: int | None = None
+    active_sessions: int | None = None
+    multisession_capable: bool | None = None
+    multisession_state: str | None = None
+    neighbor_capabilities: NeighborCapabilitiesModel | None = None
+    stateful_switchover_support_enabled: str | None = None
+    stateful_switchover_sessions: list[str] | None = None
     message_stats: MessageStatsModel | None = None
-    connections_established: int | None = None
-    connections_dropped: int | None = None
-    last_reset: str | None = None
+    message_stats_by_session: (
+        dict[
+            Annotated[str, SchemaDoc(text="Session role, such as active or passive.")],
+            MessageStatsModel,
+        ]
+        | None
+    ) = None
+    log_neighbor_state_changes: bool | None = None
+    log_neighbor_state_changes_via: str | None = None
+    default_minimum_advertisement_interval_seconds: int | None = None
     address_families: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
@@ -80,10 +293,32 @@ class NeighborEntryModel(MuninnModel):
         ]
         | None
     ) = None
+    address_tracking: str | None = None
+    rib_has_route: bool | None = None
+    rib_route_to: str | None = None
+    reachability_up: int | None = None
+    reachability_down: int | None = None
+    last_notification: str | None = None
+    connections_established: int | None = None
+    connections_dropped: int | None = None
+    last_reset: str | None = None
+    directly_connected: bool | None = None
+    max_hops_away: int | None = None
+    connected_checks_configured: bool | None = None
+    connected_checks: str | None = None
+    interface_associated: str | None = None
+    peering_address_in_same_link: bool | None = None
+    tcp_path_mtu_discovery: str | None = None
+    graceful_restart: str | None = None
+    restart_time_seconds: int | None = None
+    stalepath_time_seconds: int | None = None
+    sso: str | None = None
+    active_tcp_connection: bool | None = None
     local_host: str | None = None
     local_port: int | None = None
     foreign_host: str | None = None
     foreign_port: int | None = None
+    tcp: TcpInfoModel | None = None
     vrf: str | None = None
 
 

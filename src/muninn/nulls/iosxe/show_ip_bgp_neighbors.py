@@ -8,9 +8,38 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class NeighborCapabilitiesWithNulls(TypedDict):
+    """Negotiation status and restart information reported by the peer."""
+
+    route_refresh: str | None
+    four_octets_asn: str | None
+    new_asn: str | None
+    address_families: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            str,
+        ]
+        | None
+    )
+    graceful_restart: str | None
+    remote_restart_timer_seconds: int | None
+    address_families_advertised_by_peer: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            str,
+        ]
+        | None
+    )
+    address_families_before_restart: list[str] | None
+    enhanced_refresh: str | None
+    multisession: str | None
+
+
 class MessageStatsWithNulls(TypedDict):
     """Schema for BGP message statistics."""
 
+    inq_depth: int | None
+    outq_depth: int | None
     opens_sent: int | None
     opens_rcvd: int | None
     notifications_sent: int | None
@@ -38,17 +67,177 @@ class PrefixActivityWithNulls(TypedDict):
     explicit_withdraw_rcvd: int | None
     used_as_bestpath: int | None
     used_as_multipath: int | None
+    used_as_secondary: int | None
+    prefixes_current_bytes: int | None
+    saved_soft_reconfig: int | None
+    saved_soft_reconfig_bytes: int | None
+
+
+class PolicyDenialsWithNulls(TypedDict):
+    """Prefix counts for one local policy denial reason."""
+
+    outbound: int | None
+    inbound: int | None
+
+
+class NetworkCountWithNulls(TypedDict):
+    """A network count peak and when it occurred."""
+
+    entries: int | None
+    timestamp: str
+    ago: str
+
+
+class RefreshActivityWithNulls(TypedDict):
+    """Refresh messages by direction."""
+
+    start_of_rib_sent: int | None
+    start_of_rib_rcvd: int | None
+    end_of_rib_sent: int | None
+    end_of_rib_rcvd: int | None
 
 
 class AddressFamilyInfoWithNulls(TypedDict):
     """Schema for per-address-family information."""
 
+    translates_address_family: str | None
+    translates_for_vrf: str | None
+    session: str | None
+    session_role: str | None
     table_version: int | None
     neighbor_version: int | None
+    neighbor_version_suffix: int | None
+    output_queue_size: int | None
+    index: int | None
+    advertise_bit: int | None
+    offset: int | None
+    mask: str | None
+    update_group: int | None
+    session_member: str | None
     peer_group: str | None
+    route_reflector_client: bool | None
     inbound_soft_reconfig: bool | None
     community_attr_sent: bool | None
+    extended_community_attr_sent: bool | None
+    suppress_ldp_signaling: bool | None
+    override_neighbor_as: bool | None
+    next_hop_self_ebgp: bool | None
+    my_as_allowed_times: int | None
+    default_weight: int | None
+    inbound_path_policy_configured: bool | None
+    outbound_path_policy_configured: bool | None
+    incoming_route_map: str | None
+    outgoing_route_map: str | None
+    slow_peer_detection: str | None
+    slow_peer_split_update_group_dynamic: str | None
+    interface_associated: str | None
     prefix_activity: PrefixActivityWithNulls | None
+    local_policy_denied_prefixes: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local policy denial reason or Total.")],
+            PolicyDenialsWithNulls,
+        ]
+        | None
+    )
+    max_nlris_in_update_sent: int | None
+    min_nlris_in_update_sent: int | None
+    current_session_network_count_peak: NetworkCountWithNulls | None
+    highest_network_count: NetworkCountWithNulls | None
+    last_detected_as_dynamic_slow_peer: str | None
+    dynamic_slow_peer_recovered: str | None
+    minimum_advertisement_interval_seconds: int | None
+    refresh_epoch: int | None
+    last_sent_refresh_start_of_rib: str | None
+    last_sent_refresh_end_of_rib: str | None
+    last_received_refresh_start_of_rib: str | None
+    last_received_refresh_end_of_rib: str | None
+    refresh_out_seconds: int | None
+    refresh_in_seconds: int | None
+    refresh_activity: RefreshActivityWithNulls | None
+
+
+class EventTimerWithNulls(TypedDict):
+    """One TCP event timer."""
+
+    starts: int | None
+    wakeups: int | None
+    next: str | None
+
+
+class DatagramsWithNulls(TypedDict):
+    """TCP datagram and packet processing statistics."""
+
+    max_data_segment_bytes: int | None
+    peer_mss: int | None
+    rcvd: int | None
+    out_of_order: int | None
+    rcvd_with_data: int | None
+    rcvd_total_data_bytes: int | None
+    sent: int | None
+    retransmit: int | None
+    fast_retransmit: int | None
+    partial_ack: int | None
+    second_congestion: int | None
+    sent_with_data: int | None
+    sent_total_data_bytes: int | None
+    packets_received_in_fast_path: int | None
+    fast_processed: int | None
+    slow_path: int | None
+    fast_lock_acquisition_failures: int | None
+    slow_path_lock_acquisition_failures: int | None
+
+
+class TcpInfoWithNulls(TypedDict):
+    """TCP connection details, queues, timers, and traffic statistics."""
+
+    connection_state: str | None
+    io_status: int | None
+    unread_input_bytes: int | None
+    ecn: str | None
+    minimum_incoming_ttl: int | None
+    outgoing_ttl: int | None
+    connection_table_id: int | None
+    maximum_output_segment_queue_size: int | None
+    enqueued_for_retransmit: int | None
+    enqueued_input: int | None
+    mis_ordered: int | None
+    mis_ordered_bytes: int | None
+    current_time: str | None
+    event_timers: (
+        dict[
+            Annotated[str, SchemaDoc(text="TCP event timer name.")], EventTimerWithNulls
+        ]
+        | None
+    )
+    iss: int | None
+    snduna: int | None
+    sndnxt: int | None
+    irs: int | None
+    rcvnxt: int | None
+    sndwnd: int | None
+    sndwnd_scale: int | None
+    maxrcvwnd: int | None
+    rcvwnd: int | None
+    rcvwnd_scale: int | None
+    delrcvwnd: int | None
+    srtt_ms: int | None
+    rtto_ms: int | None
+    rtv_ms: int | None
+    krtt_ms: int | None
+    min_rtt_ms: int | None
+    max_rtt_ms: int | None
+    ack_hold_ms: int | None
+    uptime_ms: int | None
+    sent_idletime_ms: int | None
+    receive_idletime_ms: int | None
+    status_flags: list[str] | None
+    option_flags: list[str] | None
+    ip_precedence: int | None
+    window_update_optimisation: str | None
+    ack_optimisation: str | None
+    datagrams: DatagramsWithNulls | None
+    semaphore: str | None
+    semaphore_state: str | None
 
 
 class NeighborEntryWithNulls(TypedDict):
@@ -56,21 +245,47 @@ class NeighborEntryWithNulls(TypedDict):
 
     remote_as: str
     local_as: str | None
+    local_as_options: list[str] | None
     link_type: str
     description: str | None
     peer_group: str | None
+    administratively_shut_down: bool | None
+    fall_over_configured_for: str | None
+    bfd_configured: bool | None
+    bfd_state: str | None
+    bfd_fast_fallover: str | None
     bgp_version: int | None
     router_id: str | None
     bgp_state: str | None
+    state_direction: str | None
     state_duration: str | None
+    session_state: str | None
     hold_time: int | None
     keepalive_interval: int | None
+    configured_hold_time_seconds: int | None
+    configured_keepalive_interval_seconds: int | None
+    minimum_holdtime_from_neighbor_seconds: int | None
     last_read: str | None
     last_write: str | None
+    last_update_received: str | None
+    bgp_multisession_sessions: int | None
+    active_sessions: int | None
+    multisession_capable: bool | None
+    multisession_state: str | None
+    neighbor_capabilities: NeighborCapabilitiesWithNulls | None
+    stateful_switchover_support_enabled: str | None
+    stateful_switchover_sessions: list[str] | None
     message_stats: MessageStatsWithNulls | None
-    connections_established: int | None
-    connections_dropped: int | None
-    last_reset: str | None
+    message_stats_by_session: (
+        dict[
+            Annotated[str, SchemaDoc(text="Session role, such as active or passive.")],
+            MessageStatsWithNulls,
+        ]
+        | None
+    )
+    log_neighbor_state_changes: bool | None
+    log_neighbor_state_changes_via: str | None
+    default_minimum_advertisement_interval_seconds: int | None
     address_families: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
@@ -78,10 +293,32 @@ class NeighborEntryWithNulls(TypedDict):
         ]
         | None
     )
+    address_tracking: str | None
+    rib_has_route: bool | None
+    rib_route_to: str | None
+    reachability_up: int | None
+    reachability_down: int | None
+    last_notification: str | None
+    connections_established: int | None
+    connections_dropped: int | None
+    last_reset: str | None
+    directly_connected: bool | None
+    max_hops_away: int | None
+    connected_checks_configured: bool | None
+    connected_checks: str | None
+    interface_associated: str | None
+    peering_address_in_same_link: bool | None
+    tcp_path_mtu_discovery: str | None
+    graceful_restart: str | None
+    restart_time_seconds: int | None
+    stalepath_time_seconds: int | None
+    sso: str | None
+    active_tcp_connection: bool | None
     local_host: str | None
     local_port: int | None
     foreign_host: str | None
     foreign_port: int | None
+    tcp: TcpInfoWithNulls | None
     vrf: str | None
 
 

@@ -1,6 +1,6 @@
 """Parser for BGP neighbors in all VRFs on IOS and IOS-XE."""
 
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -10,7 +10,7 @@ from muninn.parsers.iosxe.show_ip_bgp_neighbors import (
     _split_neighbor_blocks,
 )
 from muninn.registry import register
-from muninn.schema import NeighborAddress, VrfNameOrDefault
+from muninn.schema import AddressFamily, NeighborAddress, VrfNameOrDefault
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -29,6 +29,7 @@ class ShowBgpAllNeighborsResult(TypedDict):
     """Schema for 'show bgp all neighbors' parsed output."""
 
     vrfs: dict[VrfNameOrDefault, VrfEntry]
+    address_family_headings: NotRequired[dict[AddressFamily, list[str]]]
 
 
 @register(OS.CISCO_IOSXE, r"show bgp all neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
@@ -49,17 +50,30 @@ class ShowBgpAllNeighborsParser(
     def parse(cls, output: str) -> ShowBgpAllNeighborsResult:
         """Parse BGP neighbors in all VRFs."""
         vrfs: dict[str, VrfEntry] = {}
-        for address, lines in _split_neighbor_blocks(output):
-            entry = _parse_neighbor_block(lines)
-            vrf = entry.pop("vrf", "default")
-            neighbors = vrfs.setdefault(vrf, {"neighbors": {}})["neighbors"]
-            session = cast(NeighborSession, entry)
-            # A session is printed again under each address family it carries.
-            families = {
-                **neighbors.get(address, {}).get("address_families", {}),
-                **session.get("address_families", {}),
-            }
-            if families:
-                session["address_families"] = families
-            neighbors[address] = session
-        return {"vrfs": vrfs}
+        headings: dict[str, list[str]] = {}
+        for family, blocks in _split_neighbor_blocks(output).items():
+            if family is not None:
+                headings[family] = []
+            seen: set[tuple[str, str]] = set()
+            for block in blocks:
+                address, entry = _parse_neighbor_block(block)
+                vrf = entry.pop("vrf", "default")
+                if (vrf, address) in seen:
+                    raise ValueError(f"Duplicate BGP neighbor: {block[0]}")
+                seen.add((vrf, address))
+                if family is not None:
+                    headings[family].append(address)
+                neighbors = vrfs.setdefault(vrf, {"neighbors": {}})["neighbors"]
+                session = cast(NeighborSession, entry)
+                # Keep the last session and merge inner families across headings.
+                families = {
+                    **neighbors.get(address, {}).get("address_families", {}),
+                    **session.get("address_families", {}),
+                }
+                if families:
+                    session["address_families"] = families
+                neighbors[address] = session
+        result: ShowBgpAllNeighborsResult = {"vrfs": vrfs}
+        if headings:
+            result["address_family_headings"] = headings
+        return result
