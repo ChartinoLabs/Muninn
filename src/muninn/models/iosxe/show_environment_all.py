@@ -14,8 +14,8 @@ class SensorEntryModel(MuninnModel):
     """Environmental monitor reading and optional operating range."""
 
     state: str
-    reading: int
-    unit: str
+    reading: int | None = None
+    unit: str | None = None
     minimum: int | None = None
     maximum: int | None = None
 
@@ -23,8 +23,8 @@ class SensorEntryModel(MuninnModel):
 class FanEntryModel(MuninnModel):
     """Schema for a single fan entry."""
 
-    speed: int
-    state: str
+    speed: int | None = None
+    state: str | None = None
     airflow: str | None = None
 
 
@@ -32,15 +32,16 @@ class FanPsEntryModel(MuninnModel):
     """Schema for a fan power supply entry."""
 
     state: str
+    airflow: str | None = None
 
 
 class TemperatureEntryModel(MuninnModel):
     """Schema for a temperature sensor reading."""
 
-    value: int
-    state: str
-    yellow_threshold: int
-    red_threshold: int
+    value: int | None = None
+    state: str | None = None
+    yellow_threshold: int | None = None
+    red_threshold: int | None = None
 
 
 class PowerSupplyEntryModel(MuninnModel):
@@ -52,6 +53,9 @@ class PowerSupplyEntryModel(MuninnModel):
     system_power: str | None = None
     poe_power: str | None = None
     watts: int | None = None
+    watts_pair: Annotated[
+        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
+    ] = None
 
 
 class SwitchEntryModel(MuninnModel):
@@ -68,6 +72,12 @@ class SwitchEntryModel(MuninnModel):
         dict[Annotated[str, SchemaDoc(text="Power supply number.")], FanPsEntryModel]
         | None
     ) = None
+    system_temperature: TemperatureEntryModel | None = None
+    power_supply_temperature: (
+        dict[Annotated[str, SchemaDoc(text="Power supply slot letter.")], str] | None
+    ) = None
+    rps_status: str | None = None
+    temperature: TemperatureEntryModel | None = None
     inlet_temperature: TemperatureEntryModel | None = None
     outlet_temperature: TemperatureEntryModel | None = None
     hotspot_temperature: TemperatureEntryModel | None = None

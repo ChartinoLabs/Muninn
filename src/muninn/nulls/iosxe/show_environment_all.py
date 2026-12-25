@@ -12,8 +12,8 @@ class SensorEntryWithNulls(TypedDict):
     """Environmental monitor reading and optional operating range."""
 
     state: str
-    reading: int
-    unit: str
+    reading: int | None
+    unit: str | None
     minimum: int | None
     maximum: int | None
 
@@ -21,8 +21,8 @@ class SensorEntryWithNulls(TypedDict):
 class FanEntryWithNulls(TypedDict):
     """Schema for a single fan entry."""
 
-    speed: int
-    state: str
+    speed: int | None
+    state: str | None
     airflow: str | None
 
 
@@ -30,15 +30,16 @@ class FanPsEntryWithNulls(TypedDict):
     """Schema for a fan power supply entry."""
 
     state: str
+    airflow: str | None
 
 
 class TemperatureEntryWithNulls(TypedDict):
     """Schema for a temperature sensor reading."""
 
-    value: int
-    state: str
-    yellow_threshold: int
-    red_threshold: int
+    value: int | None
+    state: str | None
+    yellow_threshold: int | None
+    red_threshold: int | None
 
 
 class PowerSupplyEntryWithNulls(TypedDict):
@@ -50,6 +51,9 @@ class PowerSupplyEntryWithNulls(TypedDict):
     system_power: str | None
     poe_power: str | None
     watts: int | None
+    watts_pair: Annotated[
+        list[int] | None, SchemaDoc(text="Slash-separated wattages in printed order.")
+    ]
 
 
 class SwitchEntryWithNulls(TypedDict):
@@ -67,6 +71,12 @@ class SwitchEntryWithNulls(TypedDict):
         ]
         | None
     )
+    system_temperature: TemperatureEntryWithNulls | None
+    power_supply_temperature: (
+        dict[Annotated[str, SchemaDoc(text="Power supply slot letter.")], str] | None
+    )
+    rps_status: str | None
+    temperature: TemperatureEntryWithNulls | None
     inlet_temperature: TemperatureEntryWithNulls | None
     outlet_temperature: TemperatureEntryWithNulls | None
     hotspot_temperature: TemperatureEntryWithNulls | None

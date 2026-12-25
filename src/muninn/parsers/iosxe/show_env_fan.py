@@ -10,8 +10,6 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
 
-from .show_environment_all import FanPsEntry
-
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_env_fan import ShowEnvFanResultWithNulls
 
@@ -25,6 +23,12 @@ class Fan(TypedDict):
     state: str
     speed: NotRequired[int]
     airflow: NotRequired[str]
+
+
+class FanPsEntry(TypedDict):
+    """Schema for a fan power supply entry."""
+
+    state: str
 
 
 class Switch(TypedDict):

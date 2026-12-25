@@ -1,11 +1,13 @@
 """Parser for 'show environment all' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDict, cast
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_RE
+from muninn.parsers.iosxe._columns import MISSING, NUMBER, is_unset, output_lines
+from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SensorName
 from muninn.tags import ParserTag
@@ -26,8 +28,8 @@ SwitchLocation = Annotated[
 class FanEntry(TypedDict):
     """Schema for a single fan entry."""
 
-    speed: int
-    state: str
+    speed: NotRequired[int]
+    state: NotRequired[str]
     airflow: NotRequired[str]
 
 
@@ -35,9 +37,10 @@ class FanPsEntry(TypedDict):
     """Schema for a fan power supply entry."""
 
     state: str
+    airflow: NotRequired[str]
 
 
-class TemperatureEntry(TypedDict):
+class TemperatureEntry(TypedDict, total=False):
     """Schema for a temperature sensor reading."""
 
     value: int
@@ -55,14 +58,17 @@ class PowerSupplyEntry(TypedDict):
     system_power: NotRequired[str]
     poe_power: NotRequired[str]
     watts: NotRequired[int]
+    watts_pair: NotRequired[
+        Annotated[list[int], SchemaDoc("Slash-separated wattages in printed order.")]
+    ]
 
 
 class SensorEntry(TypedDict):
     """Environmental monitor reading and optional operating range."""
 
     state: str
-    reading: int
-    unit: str
+    reading: NotRequired[int]
+    unit: NotRequired[str]
     minimum: NotRequired[int]
     maximum: NotRequired[int]
 
@@ -74,6 +80,10 @@ class SwitchEntry(TypedDict):
     sensors: NotRequired[dict[SensorName, SensorEntry]]
     fans: NotRequired[dict[FanNumber, FanEntry]]
     fan_power_supplies: NotRequired[dict[SupplyNumber, FanPsEntry]]
+    system_temperature: NotRequired[TemperatureEntry]
+    power_supply_temperature: NotRequired[dict[SupplySlot, str]]
+    rps_status: NotRequired[str]
+    temperature: NotRequired[TemperatureEntry]
     inlet_temperature: NotRequired[TemperatureEntry]
     outlet_temperature: NotRequired[TemperatureEntry]
     hotspot_temperature: NotRequired[TemperatureEntry]
@@ -98,48 +108,64 @@ _SENSOR_ROW = re.compile(
     re.IGNORECASE,
 )
 
+_STACK_SENSOR = re.compile(
+    rf"^(?P<name>{_WORDS}?)(?:\s{{2,}}| (?=\d+\s))"
+    rf"(?P<location>\S+)\s+(?P<state>{_WORDS})\s{{2,}}"
+    rf"(?:(?P<sign>-) *)?(?P<reading>{NUMBER})(?:\s+(?P<unit>\S+))?"
+    r"(?:\s+(?:na|(?P<minimum>-?\d+)\s*-\s*(?P<maximum>-?\d+)))?$",
+    re.IGNORECASE,
+)
+
 # Fan table row: "  1     1 35840     OK"
 _FAN_ROW = re.compile(
     r"^(?P<switch>\d+)\s+(?P<fan>\d+)\s+(?P<speed>\d+)\s+(?P<state>\S+)"
     rf"(?:\s+(?P<airflow>{_WORDS}))?$"
 )
 
-# Fan PS status: "FAN PS-1 is OK" or "FAN PS-1 is NOT PRESENT"
-_FAN_PS = re.compile(
-    rf"^FAN\s+PS-(?P<ps>\d+)\s+is\s+(?P<state>{_WORDS})$", re.IGNORECASE
+_STACK_FAN = re.compile(
+    rf"(\d+)\s+(\d+)(?:\s+({NUMBER})\s+|\s{{10,}}|\s*\t\s*\t\s*)"
+    rf"({_WORDS})(?:\s+(.+))?"
 )
-
-# System temperature header: "Switch 1: SYSTEM TEMPERATURE is OK"
-_SYS_TEMP = re.compile(
-    rf"^Switch\s+(?P<switch>\d+):\s+SYSTEM\s+TEMPERATURE\s+is\s+(?P<state>{_WORDS})$",
-    re.IGNORECASE,
-)
+_FAN_STATUS = re.compile(r"Switch (\d+) FAN (\d+) is (.+)")
+_FAN_PS = re.compile(r"FAN\s+PS-(\d+)\s+is\s+(.+?)(?:, Airflow is (.+))?", re.I)
+_SYS_TEMP = re.compile(r"(?:Switch\s+(\d+):\s+)?SYSTEM\s+TEMPERATURE\s+is\s+(.+)", re.I)
+_SUPPLY_TEMP = re.compile(r"POWER SUPPLY (\d+)([A-Z]) TEMPERATURE: (.+)")
+_RPS_STATUS = re.compile(r"(\d+)\s+(.+?)\s+<>")
 
 # Temperature value: "Inlet Temperature Value: 29 Degree Celsius"
 _TEMP_VALUE = re.compile(
-    r"^(?P<sensor>Inlet|Outlet|Hotspot)\s+Temperature\s+Value:\s+"
-    r"(?P<value>\d+)\s+Degree\s+Celsius\s*$",
+    r"^(?:(?P<sensor>Inlet|Outlet|Hotspot|System)\s+)?Temperature\s+Value:\s+"
+    rf"(?P<value>-?\d+|{MISSING})(?:\s+Degree\s+Celsius)?$",
     re.IGNORECASE,
 )
 
 # Temperature state: "Temperature State: GREEN"
-_TEMP_STATE = re.compile(r"^Temperature\s+State:\s+(?P<state>\S+)\s*$", re.IGNORECASE)
+_TEMP_STATE = re.compile(
+    r"^(?:System )?Temperature\s+State:\s+(?P<state>.+)\s*$", re.IGNORECASE
+)
 
 # Temperature threshold: "Yellow Threshold : 46 Degree Celsius"
 _TEMP_THRESHOLD = re.compile(
-    r"^(?P<color>Yellow|Red)\s+Threshold\s*:\s+(?P<value>\d+)\s+Degree\s+Celsius\s*$",
+    r"^(?P<color>Yellow|Red)\s+Threshold\s*:\s+"
+    rf"(?P<value>-?\d+|{MISSING})(?:\s+Degree\s+Celsius)?$",
     re.IGNORECASE,
 )
 
 # Power supply row: "1A  PWR-C4-950WAC-R  GEN222700VU  OK  Good  n/a  950"
-_PS_ROW = re.compile(
+_PS_COLUMNS = (
     r"^(?P<sw>\d+)(?P<slot>[A-Z])\s+"
     r"(?P<pid>\S+)\s+"
     r"(?P<serial>\S+)\s+"
     rf"(?P<status>{_WORDS})\s{{2,}}"
-    r"(?P<sys_pwr>\S+)\s+"
-    r"(?P<poe_pwr>\S+)\s+"
-    r"(?P<watts>\d+|(?i:unknown)|--)$"
+    r"(?P<sys_pwr>\S+)"
+)
+# show power detail also consumes the original table.
+_PS_ROW = re.compile(
+    _PS_COLUMNS + r"\s+(?P<poe_pwr>\S+)\s+(?P<watts>\d+|(?i:unknown)|--)$"
+)
+_ENV_PS_ROW = re.compile(
+    _PS_COLUMNS + r"(?:\s{1,9}(?P<poe_pwr>\S+))?"
+    rf"(?:\s+(?P<watts>\d+/\d+|{NUMBER}))?$"
 )
 
 # Power supply not present row: "3B  Not Present"
@@ -147,25 +173,15 @@ _PS_NOT_PRESENT = re.compile(
     r"^(?P<sw>\d+)(?P<slot>[A-Z])\s+Not\s+Present\s*$", re.IGNORECASE
 )
 
-# Fan table header and separator lines
-_FAN_HEADER = re.compile(r"^Switch\s+FAN\s+Speed\s+State", re.IGNORECASE)
-_SEPARATOR = SEPARATOR_DASH_RE
-_PS_HEADER = re.compile(r"^SW\s+PID\s+", re.IGNORECASE)
-
-
-def _is_skip_line(line: str) -> bool:
-    """Check if line should be skipped (headers, separators, command echo)."""
-    if not line:
-        return True
-    if _FAN_HEADER.match(line):
-        return True
-    if _SEPARATOR.match(line):
-        return True
-    if _PS_HEADER.match(line):
-        return True
-    if line.startswith("show environment"):
-        return True
-    return False
+_HEADERS = {
+    "Sensor List: Environmental Monitoring",
+    "Sensor Location State Reading Range(min-max)",
+    "Sensor Location State Reading",
+    "Switch FAN Speed State Airflow direction",
+    "Switch FAN Speed State",
+    "SW PID Serial# Status Sys Pwr PoE Pwr Watts",
+    "SW Status RPS Name RPS Serial# RPS Port#",
+}
 
 
 def _get_or_create_switch(
@@ -177,99 +193,90 @@ def _get_or_create_switch(
     return switches[switch_id]
 
 
-def _normalize_poe(value: str) -> str | None:
-    """Normalize PoE power value, returning None for n/a."""
-    val = value.strip().lower()
-    if val in ("n/a", "--"):
-        return None
-    return val
-
-
-def _build_temperature(
-    value: int, state: str, yellow: int, red: int
-) -> TemperatureEntry:
-    """Build a TemperatureEntry from parsed components."""
-    return TemperatureEntry(
-        value=value,
-        state=state.lower(),
-        yellow_threshold=yellow,
-        red_threshold=red,
-    )
-
-
 def _apply_sensor(match: re.Match[str], switches: dict[str, SwitchEntry]) -> None:
     """Sensor names include the supply or probe and repeat across locations."""
     sw = _get_or_create_switch(switches, match["location"])
     sensors = sw.setdefault("sensors", {})
     name = match["name"]
     if name in sensors:
-        msg = f"Repeated sensor {name} at location {match['location']}"
+        msg = f"Repeated sensor: {match[0]}"
         raise ValueError(msg)
-    entry = SensorEntry(
-        state=match["state"].lower(),
-        reading=int((match["sign"] or "") + match["reading"]),
-        unit=match["unit"],
-    )
+    entry = SensorEntry(state=match["state"].lower())
+    if not is_unset(match["reading"]):
+        entry["reading"] = int((match["sign"] or "") + match["reading"])
+    if match["unit"] and not is_unset(match["unit"]):
+        entry["unit"] = match["unit"]
     if match["minimum"] is not None:
         entry["minimum"] = int(match["minimum"])
         entry["maximum"] = int(match["maximum"])
     sensors[name] = entry
 
 
-def _apply_fan_row(match: re.Match[str], switches: dict[str, SwitchEntry]) -> None:
-    """Apply a fan table row match."""
-    sw = _get_or_create_switch(switches, match.group("switch"))
-    if "fans" not in sw:
-        sw["fans"] = {}
-    entry = FanEntry(
-        speed=int(match.group("speed")),
-        state=match.group("state").lower(),
-    )
-    if match["airflow"]:
-        entry["airflow"] = match["airflow"].lower()
-    sw["fans"][match["fan"]] = entry
+def _add_fan(
+    line: str, switches: dict[str, SwitchEntry], *, strict: bool
+) -> str | None:
+    if match := _FAN_STATUS.fullmatch(line):
+        number, key, state = match.groups()
+        entry = FanEntry()
+    elif match := (_STACK_FAN if strict else _FAN_ROW).fullmatch(line):
+        number, key, speed, state, airflow = match.groups()
+        entry = FanEntry()
+        if speed and not is_unset(speed):
+            entry["speed"] = int(speed)
+        if airflow and not is_unset(airflow):
+            entry["airflow"] = airflow.lower()
+    else:
+        return None
+    if not strict or not is_unset(state):
+        entry["state"] = state.lower()
+    fans = switches.setdefault(number, SwitchEntry()).setdefault("fans", {})
+    if strict and key in fans:
+        raise ValueError(f"Repeated fan: {line}")
+    fans[key] = entry
+    return number
 
 
-def _apply_fan_ps(
-    match: re.Match[str],
-    switches: dict[str, SwitchEntry],
-    current_switch: str,
+def _identified(value: str, *, strict: bool) -> bool:
+    return not is_unset(value) if strict else value.lower() not in {"unknown", "--"}
+
+
+def _has_poe(value: str | None, *, strict: bool) -> bool:
+    if value is None:
+        return False
+    return not is_unset(value) if strict else value.lower() not in ("n/a", "--")
+
+
+def _apply_ps_row(
+    match: re.Match[str], switches: dict[str, SwitchEntry], *, strict: bool = False
 ) -> None:
-    """Apply a fan power supply status line match."""
-    sw = _get_or_create_switch(switches, current_switch)
-    if "fan_power_supplies" not in sw:
-        sw["fan_power_supplies"] = {}
-    sw["fan_power_supplies"][match.group("ps")] = FanPsEntry(
-        state=match.group("state").strip().lower(),
-    )
-
-
-def _apply_ps_row(match: re.Match[str], switches: dict[str, SwitchEntry]) -> None:
     """Apply a power supply table row match."""
     switch_id = match.group("sw")
     sw = _get_or_create_switch(switches, switch_id)
     if "power_supplies" not in sw:
         sw["power_supplies"] = {}
     slot = match.group("slot")
-    entry = PowerSupplyEntry(
-        status=match.group("status").strip().lower(),
-        system_power=match.group("sys_pwr").lower(),
-    )
+    if strict and slot in sw["power_supplies"]:
+        raise ValueError(f"Duplicate power supply: {match[0]}")
+    entry = PowerSupplyEntry(status=match["status"].lower())
+    if not strict or not is_unset(match["sys_pwr"]):
+        entry["system_power"] = match["sys_pwr"].lower()
     # An unpowered slot can report status without any hardware identification.
-    if match["pid"].lower() not in {"unknown", "--"}:
+    if _identified(match["pid"], strict=strict):
         entry["pid"] = match["pid"]
-    if match["serial"].lower() not in {"unknown", "--"}:
+    if _identified(match["serial"], strict=strict):
         entry["serial_number"] = match["serial"]
-    if match["watts"].isdigit():
+    watts = match["watts"] or ""
+    if re.fullmatch(r"\d+/\d+", watts):
+        entry["watts_pair"] = [int(w) for w in match["watts"].split("/")]
+    elif watts.isdigit():
         entry["watts"] = int(match["watts"])
-    poe = _normalize_poe(match.group("poe_pwr"))
-    if poe is not None:
-        entry["poe_power"] = poe
+    if _has_poe(match["poe_pwr"], strict=strict):
+        entry["poe_power"] = match["poe_pwr"].lower()
     sw["power_supplies"][slot] = entry
 
 
 def _apply_ps_not_present(
-    match: re.Match[str], switches: dict[str, SwitchEntry]
+    match: re.Match[str], switches: dict[str, SwitchEntry], *, strict: bool = False
 ) -> None:
     """Apply a 'Not Present' power supply row match."""
     switch_id = match.group("sw")
@@ -277,9 +284,14 @@ def _apply_ps_not_present(
     if "power_supplies" not in sw:
         sw["power_supplies"] = {}
     slot = match.group("slot")
+    if strict and slot in sw["power_supplies"]:
+        raise ValueError(f"Duplicate power supply: {match[0]}")
     sw["power_supplies"][slot] = PowerSupplyEntry(status="not present")
 
 
+@register(OS.CISCO_IOSXE, "show env stack")
+@register(OS.CISCO_IOSXE, "show environment stack")
+@register(OS.CISCO_IOSXE, "show env all")
 @register(OS.CISCO_IOSXE, "show environment all")
 class ShowEnvironmentAllParser(
     BaseParser[ShowEnvironmentAllResult, "ShowEnvironmentAllResultWithNulls"]
@@ -294,6 +306,9 @@ class ShowEnvironmentAllParser(
         FAN PS-1 is OK
         Switch 1: SYSTEM TEMPERATURE is OK
         Inlet Temperature Value: 29 Degree Celsius
+        Temperature State: GREEN
+        Yellow Threshold : 46 Degree Celsius
+        Red Threshold    : 56 Degree Celsius
         SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts
         1A  PWR-C4-950WAC-R     GEN222700VU  OK              Good     n/a      950
     """
@@ -319,113 +334,197 @@ class ShowEnvironmentAllParser(
             ValueError: If no environment data is found.
         """
         switches: dict[str, SwitchEntry] = {}
-        current_switch = "1"
-        current_sensor: str | None = None
-        temp_parts: dict[str, int | str] = {}
-
-        for line in output.splitlines():
-            stripped = line.strip()
-            if _is_skip_line(stripped):
+        lines = output_lines(output, r"env(?:ironment)? (?:all|stack)")
+        # The released layouts ignore unrecognized lines and allow headerless
+        # supply fan and temperature fragments for switch 1.
+        strict = any(_NEW_LAYOUT.match(line.strip()) for line in lines)
+        number = "1"
+        temperature = None
+        sensor = _STACK_SENSOR if strict else _SENSOR_ROW
+        for line in _rows(lines, strict=strict):
+            if (
+                SEPARATOR_DASH_SPACE_RE.fullmatch(line)
+                or " ".join(line.split()) in _HEADERS
+            ):
                 continue
-
-            if match := _SENSOR_ROW.match(stripped):
+            if match := sensor.fullmatch(line):
                 _apply_sensor(match, switches)
+            elif fan := _add_fan(line, switches, strict=strict):
+                number = fan
+                temperature = None
+            elif _supply_line(line, switches, strict=strict):
                 continue
-
-            current_switch, current_sensor, temp_parts = _process_line(
-                stripped, switches, current_switch, current_sensor, temp_parts
-            )
-
+            elif temperature and _temperature_line(line, temperature[1], strict=strict):
+                if _finish_temperature(temperature, switches, number, strict=strict):
+                    temperature = None
+            else:
+                number, temperature = _member_line(
+                    line, switches, number, temperature, strict=strict
+                )
         if not switches:
-            msg = "No environment data found in output"
-            raise ValueError(msg)
-
+            raise ValueError("Missing environment data")
         return ShowEnvironmentAllResult(switches=switches)
 
 
-def _store_temperature(
+def _finish_temperature(
+    temperature: tuple[str, TemperatureEntry],
     switches: dict[str, SwitchEntry],
-    switch_id: str,
-    sensor: str,
-    parts: dict[str, int | str],
-) -> None:
-    """Store a completed temperature reading into the switch entry."""
-    required = {"value", "state", "yellow", "red"}
-    if not required.issubset(parts.keys()):
+    number: str,
+    *,
+    strict: bool,
+) -> bool:
+    """The original layouts only publish complete temperature blocks."""
+    key, entry = temperature
+    if (strict and entry) or len(entry) == 4:
+        switch = switches.setdefault(number, SwitchEntry())
+        cast(dict[str, TemperatureEntry], switch)[key] = entry
+    return not strict and "red_threshold" in entry
+
+
+def _supply_columns(line: str, starts: list[int]) -> str:
+    """Keep empty PID, serial, or power columns from shifting later fields."""
+    if any(line[i - 1 : i].strip() for i in starts[1:]):
+        return line
+    cells = [
+        line[i:j].strip() for i, j in zip(starts, [*starts[1:], len(line)], strict=True)
+    ]
+    if not cells[3] or all(cells):
+        return line
+    padded = "  ".join(cell or "--" for cell in cells)
+    return padded if _ENV_PS_ROW.fullmatch(padded) else line
+
+
+def _rows(lines: list[str], *, strict: bool) -> Iterator[str]:
+    if not strict:
+        yield from map(str.strip, lines)
         return
-    sw = _get_or_create_switch(switches, switch_id)
-    temp = _build_temperature(
-        value=int(parts["value"]),
-        state=str(parts["state"]),
-        yellow=int(parts["yellow"]),
-        red=int(parts["red"]),
-    )
-    key = f"{sensor.lower()}_temperature"
-    _d = cast(dict[str, Any], sw)
-    _d[key] = temp
+    columns = []
+    for line in _sensor_rows(lines):
+        if " ".join(line.split()) == "SW PID Serial# Status Sys Pwr PoE Pwr Watts":
+            columns = [
+                line.index(label)
+                for label in ("SW", "PID", "Serial#", "Status", "Sys", "PoE", "Watts")
+            ]
+        elif columns and re.match(r"\d+[A-Z]\s", line):
+            line = _supply_columns(line, columns)
+        yield line
 
 
-def _process_temperature_line(
+def _sensor_rows(lines: list[str]) -> Iterator[str]:
+    """Join a sensor name that wraps before the location column."""
+    location = None
+    rows = iter(lines)
+    for raw in rows:
+        line = raw.strip()
+        if line.startswith("Sensor ") and "Location" in line:
+            location = raw.index("Location")
+        elif line.startswith("Switch "):
+            location = None
+        elif location and len(raw) >= location and not _STACK_SENSOR.fullmatch(line):
+            rest = next(rows, "")
+            if rest.startswith(" " * location) and _STACK_SENSOR.fullmatch(line + rest):
+                yield line + rest
+                continue
+            yield line
+            if rest:
+                yield rest.strip()
+            continue
+        yield line
+
+
+_NEW_LAYOUT = re.compile(
+    r"SWITCH: \d+$|Switch \d+ FAN |PS\d+ Status word\s|"
+    r"SYSTEM TEMPERATURE is |POWER SUPPLY \d+[A-Z] TEMPERATURE:"
+)
+
+
+def _supply_line(line: str, switches: dict[str, SwitchEntry], *, strict: bool) -> bool:
+    if match := (_ENV_PS_ROW if strict else _PS_ROW).fullmatch(line):
+        _apply_ps_row(match, switches, strict=strict)
+    elif match := _PS_NOT_PRESENT.fullmatch(line):
+        _apply_ps_not_present(match, switches, strict=strict)
+    elif match := _SUPPLY_TEMP.fullmatch(line):
+        supply = switches.setdefault(match[1], SwitchEntry())
+        temperatures = supply.setdefault("power_supply_temperature", {})
+        if match[2] in temperatures:
+            raise ValueError(f"Repeated power supply temperature: {line}")
+        temperatures[match[2]] = match[3].lower()
+    elif match := _RPS_STATUS.fullmatch(line):
+        switch = switches.setdefault(match[1], SwitchEntry())
+        if "rps_status" in switch:
+            raise ValueError(f"Repeated RPS status: {line}")
+        switch["rps_status"] = match[2].lower()
+    else:
+        return False
+    return True
+
+
+def _member_line(
     line: str,
     switches: dict[str, SwitchEntry],
-    current_switch: str,
-    current_sensor: str | None,
-    temp_parts: dict[str, int | str],
-) -> tuple[str | None, dict[str, int | str], bool]:
-    """Process temperature-related lines. Returns (sensor, parts, matched)."""
-    if match := _TEMP_VALUE.match(line):
-        if current_sensor:
-            _store_temperature(switches, current_switch, current_sensor, temp_parts)
-        return match.group("sensor"), {"value": int(match.group("value"))}, True
+    number: str,
+    temperature: tuple[str, TemperatureEntry] | None,
+    *,
+    strict: bool,
+) -> tuple[str, tuple[str, TemperatureEntry] | None]:
+    if match := re.fullmatch(r"SWITCH: (\d+)", line):
+        if match[1] in switches:
+            raise ValueError(f"Repeated switch: {line}")
+        return match[1], None
+    if match := _SYS_TEMP.fullmatch(line):
+        number = match[1] or number
+        switch = switches.setdefault(number, SwitchEntry())
+        if strict and "system_temperature_state" in switch:
+            raise ValueError(f"Repeated temperature: {line}")
+        switch["system_temperature_state"] = match[2].lower()
+        return number, None
+    if match := _FAN_PS.fullmatch(line):
+        switch = switches.setdefault(number, SwitchEntry())
+        _supply_fan(match, switch, strict=strict)
+    elif match := _TEMP_VALUE.fullmatch(line):
+        temperature = _start_temperature(
+            match, switches.get(number, SwitchEntry()), strict=strict
+        )
+        _finish_temperature(temperature, switches, number, strict=strict)
+    elif strict:
+        raise ValueError(f"Invalid environment row: {line}")
+    return number, temperature
 
-    if match := _TEMP_STATE.match(line):
-        if current_sensor:
-            temp_parts["state"] = match.group("state")
-        return current_sensor, temp_parts, True
 
-    if match := _TEMP_THRESHOLD.match(line):
-        if current_sensor:
-            color = match.group("color").lower()
-            temp_parts[color] = int(match.group("value"))
-            if color == "red":
-                _store_temperature(switches, current_switch, current_sensor, temp_parts)
-                return None, {}, True
-        return current_sensor, temp_parts, True
-
-    return current_sensor, temp_parts, False
+def _supply_fan(match: re.Match[str], switch: SwitchEntry, *, strict: bool) -> None:
+    fans = switch.setdefault("fan_power_supplies", {})
+    if strict and match[1] in fans:
+        raise ValueError(f"Duplicate supply fan: {match[0]}")
+    entry = FanPsEntry(state=match[2].lower())
+    if match[3] and not is_unset(match[3]):
+        entry["airflow"] = match[3].lower()
+    fans[match[1]] = entry
 
 
-def _process_line(
-    line: str,
-    switches: dict[str, SwitchEntry],
-    current_switch: str,
-    current_sensor: str | None,
-    temp_parts: dict[str, int | str],
-) -> tuple[str, str | None, dict[str, int | str]]:
-    """Process a single line, returning updated state."""
-    if match := _FAN_ROW.match(line):
-        _apply_fan_row(match, switches)
-        return match.group("switch"), current_sensor, temp_parts
+def _start_temperature(
+    match: re.Match[str], switch: SwitchEntry, *, strict: bool
+) -> tuple[str, TemperatureEntry]:
+    sensor = match["sensor"]
+    key = sensor.lower() + "_temperature" if sensor else "temperature"
+    if strict and key in switch:
+        raise ValueError(f"Repeated temperature: {match[0]}")
+    entry = TemperatureEntry()
+    if not is_unset(match["value"]):
+        entry["value"] = int(match["value"])
+    return key, entry
 
-    if match := _FAN_PS.match(line):
-        _apply_fan_ps(match, switches, current_switch)
-        return current_switch, current_sensor, temp_parts
 
-    if match := _SYS_TEMP.match(line):
-        current_switch = match.group("switch")
-        sw = _get_or_create_switch(switches, current_switch)
-        sw["system_temperature_state"] = match.group("state").strip().lower()
-        return current_switch, None, {}
-
-    sensor, parts, matched = _process_temperature_line(
-        line, switches, current_switch, current_sensor, temp_parts
-    )
-    if matched:
-        return current_switch, sensor, parts
-
-    if match := _PS_ROW.match(line):
-        _apply_ps_row(match, switches)
-    elif match := _PS_NOT_PRESENT.match(line):
-        _apply_ps_not_present(match, switches)
-
-    return current_switch, current_sensor, temp_parts
+def _temperature_line(line: str, entry: TemperatureEntry, *, strict: bool) -> bool:
+    if match := _TEMP_STATE.fullmatch(line):
+        key = "state"
+        value = match["state"].lower()
+    elif match := _TEMP_THRESHOLD.fullmatch(line):
+        key = match["color"].lower() + "_threshold"
+        value = match["value"]
+    else:
+        return False
+    if strict and key in entry:
+        raise ValueError(f"Repeated temperature property: {line}")
+    if not is_unset(value):
+        cast(dict[str, object], entry)[key] = value if key == "state" else int(value)
+    return True
