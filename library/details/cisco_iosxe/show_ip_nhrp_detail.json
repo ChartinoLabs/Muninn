@@ -1,0 +1,157 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp detail",
+  "schema": {
+    "name": "ShowIpNhrpResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Next-hop IPv4 address.",
+              "value": {
+                "name": "Mapping",
+                "fields": {
+                  "created": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "expire": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "flags": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "nbma_address": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "preference": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "requester": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "request_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "no_socket": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NHRP preferences and requester details for tunnel mappings",
+      "input": "show ip nhrp detail\n100.0.0.2/32 via 100.0.0.2\n   Tunnel100 created 00:00:42, expire 00:02:17\n   Type: dynamic, Flags: router nhop rib\n   NBMA address: 103.1.1.1\n   Preference: 255\n100.0.0.100/32 via 100.0.0.100\n   Tunnel100 created 10w2d, never expire\n   Type: static, Flags:\n   NBMA address: 101.1.1.1\n   Preference: 255\n123.1.1.0/24 via 100.0.0.2\n   Tunnel100 created 00:00:42, expire 00:02:17\n   Type: dynamic, Flags: router rib\n   NBMA address: 103.1.1.1\n   Preference: 255\n100.0.0.1/32 via 100.0.0.1\n   Tunnel100 created 00:00:42, expire 00:02:19\n   Type: dynamic, Flags: router unique local\n   NBMA address: 102.1.1.1\n   Preference: 255\n    (no-socket)\n  Requester: 100.0.0.2 Request ID: 97\n111.0.0.100/32 via 111.0.0.100\n   Tunnel111 created 10w2d, never expire\n   Type: static, Flags:\n   NBMA address: 111.1.1.1\n   Preference: 255\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel100": {
+            "100.0.0.2/32": {
+              "100.0.0.2": {
+                "created": "00:00:42",
+                "expire": "00:02:17",
+                "type": "dynamic",
+                "nbma_address": "103.1.1.1",
+                "flags": [
+                  "router",
+                  "nhop",
+                  "rib"
+                ],
+                "preference": 255
+              }
+            },
+            "100.0.0.100/32": {
+              "100.0.0.100": {
+                "created": "10w2d",
+                "expire": "never",
+                "type": "static",
+                "nbma_address": "101.1.1.1",
+                "preference": 255
+              }
+            },
+            "123.1.1.0/24": {
+              "100.0.0.2": {
+                "created": "00:00:42",
+                "expire": "00:02:17",
+                "type": "dynamic",
+                "nbma_address": "103.1.1.1",
+                "flags": [
+                  "router",
+                  "rib"
+                ],
+                "preference": 255
+              }
+            },
+            "100.0.0.1/32": {
+              "100.0.0.1": {
+                "created": "00:00:42",
+                "expire": "00:02:19",
+                "type": "dynamic",
+                "nbma_address": "102.1.1.1",
+                "flags": [
+                  "router",
+                  "unique",
+                  "local"
+                ],
+                "no_socket": true,
+                "preference": 255,
+                "requester": "100.0.0.2",
+                "request_id": 97
+              }
+            }
+          },
+          "Tunnel111": {
+            "111.0.0.100/32": {
+              "111.0.0.100": {
+                "created": "10w2d",
+                "expire": "never",
+                "type": "static",
+                "nbma_address": "111.1.1.1",
+                "preference": 255
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

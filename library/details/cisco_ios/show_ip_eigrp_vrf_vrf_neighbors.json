@@ -4,6 +4,101 @@
   "schema": {
     "name": "ShowIpEigrpNeighborsResult",
     "fields": {
+      "autonomous_systems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP autonomous system number.",
+          "value": {
+            "name": "NeighborTable",
+            "fields": {
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local interface the neighbor is seen on.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor's IP address.",
+                    "value": {
+                      "name": "EigrpNeighborEntry",
+                      "fields": {
+                        "handle": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "hold_time": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "srtt": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "rto": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "queue_count": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "sequence_number": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "autonomous_systems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "EIGRP autonomous system number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "NeighborTable"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "neighbors": {
         "type": {
           "type": "dict",
@@ -14,48 +109,12 @@
             "key": "str",
             "key_description": "Neighbor's IP address.",
             "value": {
-              "name": "EigrpNeighborEntry",
-              "fields": {
-                "handle": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "hold_time": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "uptime": {
-                  "type": "str",
-                  "required": true,
-                  "description": null
-                },
-                "srtt": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "rto": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "queue_count": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "sequence_number": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                }
-              }
+              "type": "ref",
+              "name": "EigrpNeighborEntry"
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       }
     }

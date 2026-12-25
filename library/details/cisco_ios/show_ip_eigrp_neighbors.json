@@ -4,6 +4,101 @@
   "schema": {
     "name": "ShowIpEigrpNeighborsResult",
     "fields": {
+      "autonomous_systems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP autonomous system number.",
+          "value": {
+            "name": "NeighborTable",
+            "fields": {
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local interface the neighbor is seen on.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor's IP address.",
+                    "value": {
+                      "name": "EigrpNeighborEntry",
+                      "fields": {
+                        "handle": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "hold_time": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "srtt": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "rto": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "queue_count": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "sequence_number": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "autonomous_systems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "EIGRP autonomous system number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "NeighborTable"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "neighbors": {
         "type": {
           "type": "dict",
@@ -14,48 +109,12 @@
             "key": "str",
             "key_description": "Neighbor's IP address.",
             "value": {
-              "name": "EigrpNeighborEntry",
-              "fields": {
-                "handle": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "hold_time": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "uptime": {
-                  "type": "str",
-                  "required": true,
-                  "description": null
-                },
-                "srtt": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "rto": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "queue_count": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "sequence_number": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                }
-              }
+              "type": "ref",
+              "name": "EigrpNeighborEntry"
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       }
     }
@@ -65,16 +124,77 @@
       "name": "One neighbor",
       "input": "EIGRP-IPv4 Neighbors for AS(100)\nH   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq\n                                                   (sec)         (ms)       Cnt Num\n0   10.12.0.2               Gi0/1                    10 00:01:20  301  1806  0  3\n",
       "expected": {
-        "neighbors": {
-          "GigabitEthernet0/1": {
-            "10.12.0.2": {
-              "handle": 0,
-              "hold_time": 10,
-              "uptime": "00:01:20",
-              "srtt": 301,
-              "rto": 1806,
-              "queue_count": 0,
-              "sequence_number": 3
+        "autonomous_systems": {
+          "100": {
+            "neighbors": {
+              "GigabitEthernet0/1": {
+                "10.12.0.2": {
+                  "handle": 0,
+                  "hold_time": 10,
+                  "uptime": "00:01:20",
+                  "srtt": 301,
+                  "rto": 1806,
+                  "queue_count": 0,
+                  "sequence_number": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Legacy IP-EIGRP process heading",
+      "input": "IP-EIGRP neighbors for process 1\nH   Address                 Interface       Hold Uptime   SRTT   RTO  Q  Seq\n                                            (sec)         (ms)       Cnt Num\n0   192.168.1.2            Gi0/0             10 00:12:45   19   100  0  11\n1   192.168.2.2            Gi0/1             12 00:11:24   14   100  0  10\n",
+      "expected": {
+        "autonomous_systems": {
+          "1": {
+            "neighbors": {
+              "GigabitEthernet0/0": {
+                "192.168.1.2": {
+                  "handle": 0,
+                  "hold_time": 10,
+                  "uptime": "00:12:45",
+                  "srtt": 19,
+                  "rto": 100,
+                  "queue_count": 0,
+                  "sequence_number": 11
+                }
+              },
+              "GigabitEthernet0/1": {
+                "192.168.2.2": {
+                  "handle": 1,
+                  "hold_time": 12,
+                  "uptime": "00:11:24",
+                  "srtt": 14,
+                  "rto": 100,
+                  "queue_count": 0,
+                  "sequence_number": 10
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "EIGRP-IPv4 process number repeated in the heading",
+      "input": "EIGRP-IPv4:(535) neighbors for process 535\nH   Address                 Interface       Hold Uptime   SRTT   RTO  Q  Seq\n                                            (sec)         (ms)       Cnt Num\n0   10.120.250.1            Vl250             10 1w0d        3   450  0  17091\n",
+      "expected": {
+        "autonomous_systems": {
+          "535": {
+            "neighbors": {
+              "VLAN250": {
+                "10.120.250.1": {
+                  "handle": 0,
+                  "hold_time": 10,
+                  "uptime": "1w0d",
+                  "srtt": 3,
+                  "rto": 450,
+                  "queue_count": 0,
+                  "sequence_number": 17091
+                }
+              }
             }
           }
         }

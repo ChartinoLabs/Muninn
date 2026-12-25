@@ -4,6 +4,131 @@
   "schema": {
     "name": "ShowIpEigrpNeighborsDetailResult",
     "fields": {
+      "autonomous_systems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP autonomous system number.",
+          "value": {
+            "name": "NeighborTable",
+            "fields": {
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local interface the neighbor is seen on.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor's IP address.",
+                    "value": {
+                      "name": "EigrpDetailNeighborEntry",
+                      "fields": {
+                        "handle": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "hold_time": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "srtt": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "rto": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "queue_count": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "sequence_number": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "software_version": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "retransmit_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "retry_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "prefixes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "topology_ids_from_peer": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "topology_advert_to_peer": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "autonomous_systems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "EIGRP autonomous system number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "NeighborTable"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "neighbors": {
         "type": {
           "type": "dict",
@@ -14,78 +139,12 @@
             "key": "str",
             "key_description": "Neighbor's IP address.",
             "value": {
-              "name": "EigrpDetailNeighborEntry",
-              "fields": {
-                "handle": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "hold_time": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "uptime": {
-                  "type": "str",
-                  "required": true,
-                  "description": null
-                },
-                "srtt": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "rto": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "queue_count": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "sequence_number": {
-                  "type": "int",
-                  "required": true,
-                  "description": null
-                },
-                "software_version": {
-                  "type": "str",
-                  "required": false,
-                  "description": null
-                },
-                "retransmit_count": {
-                  "type": "int",
-                  "required": false,
-                  "description": null
-                },
-                "retry_count": {
-                  "type": "int",
-                  "required": false,
-                  "description": null
-                },
-                "prefixes": {
-                  "type": "int",
-                  "required": false,
-                  "description": null
-                },
-                "topology_ids_from_peer": {
-                  "type": "int",
-                  "required": false,
-                  "description": null
-                },
-                "topology_advert_to_peer": {
-                  "type": "str",
-                  "required": false,
-                  "description": null
-                }
-              }
+              "type": "ref",
+              "name": "EigrpDetailNeighborEntry"
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       }
     }
