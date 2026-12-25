@@ -1,0 +1,189 @@
+{
+  "os": "juniper_junos",
+  "command": "show ethernet-switching interfaces",
+  "schema": {
+    "name": "ShowEthernetSwitchingInterfacesResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceEntry",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "vlan_members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN member name.",
+                  "value": {
+                    "name": "VlanMember",
+                    "fields": {
+                      "tag": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tagging": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "blocking": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple VLANs and port blocking reasons",
+      "input": "Interface    State  VLAN members        Tag   Tagging  Blocking \n\nae0.0        up      default                   untagged unblocked\nge-0/0/2.0   up      vlan300            300    untagged blocked by RTG (rtggroup)\nge-0/0/3.0   up      default                            blocked by STP      \nge-0/0/4.0   down    default                            MAC limit exceeded\nge-0/0/5.0   down    default                            MAC move limit exceeded\nge-0/0/6.0   down    default                            Storm control in effect\nge-0/0/7.0   down    default                            unblocked\nge-0/0/13.0  up      default                   untagged unblocked\nge-0/0/14.0  up      vlan100             100   tagged   unblocked\n                     vlan200             200   tagged   unblocked\nge-0/0/15.0  up      vlan100             100   tagged   blocked by STP\n                     vlan200             200   tagged   blocked by STP\nge-0/0/16.0  down    default                   untagged unblocked\nge-0/0/17.0  down    vlan100             100   tagged   Disabled by bpdu-control\n                     vlan200             200   tagged   Disabled by bpdu-control\n",
+      "expected": {
+        "interfaces": {
+          "ae0.0": {
+            "state": "up",
+            "vlan_members": {
+              "default": {
+                "blocking": "unblocked",
+                "tagging": "untagged"
+              }
+            }
+          },
+          "ge-0/0/2.0": {
+            "state": "up",
+            "vlan_members": {
+              "vlan300": {
+                "blocking": "blocked by RTG (rtggroup)",
+                "tag": 300,
+                "tagging": "untagged"
+              }
+            }
+          },
+          "ge-0/0/3.0": {
+            "state": "up",
+            "vlan_members": {
+              "default": {
+                "blocking": "blocked by STP"
+              }
+            }
+          },
+          "ge-0/0/4.0": {
+            "state": "down",
+            "vlan_members": {
+              "default": {
+                "blocking": "MAC limit exceeded"
+              }
+            }
+          },
+          "ge-0/0/5.0": {
+            "state": "down",
+            "vlan_members": {
+              "default": {
+                "blocking": "MAC move limit exceeded"
+              }
+            }
+          },
+          "ge-0/0/6.0": {
+            "state": "down",
+            "vlan_members": {
+              "default": {
+                "blocking": "Storm control in effect"
+              }
+            }
+          },
+          "ge-0/0/7.0": {
+            "state": "down",
+            "vlan_members": {
+              "default": {
+                "blocking": "unblocked"
+              }
+            }
+          },
+          "ge-0/0/13.0": {
+            "state": "up",
+            "vlan_members": {
+              "default": {
+                "blocking": "unblocked",
+                "tagging": "untagged"
+              }
+            }
+          },
+          "ge-0/0/14.0": {
+            "state": "up",
+            "vlan_members": {
+              "vlan100": {
+                "blocking": "unblocked",
+                "tag": 100,
+                "tagging": "tagged"
+              },
+              "vlan200": {
+                "blocking": "unblocked",
+                "tag": 200,
+                "tagging": "tagged"
+              }
+            }
+          },
+          "ge-0/0/15.0": {
+            "state": "up",
+            "vlan_members": {
+              "vlan100": {
+                "blocking": "blocked by STP",
+                "tag": 100,
+                "tagging": "tagged"
+              },
+              "vlan200": {
+                "blocking": "blocked by STP",
+                "tag": 200,
+                "tagging": "tagged"
+              }
+            }
+          },
+          "ge-0/0/16.0": {
+            "state": "down",
+            "vlan_members": {
+              "default": {
+                "blocking": "unblocked",
+                "tagging": "untagged"
+              }
+            }
+          },
+          "ge-0/0/17.0": {
+            "state": "down",
+            "vlan_members": {
+              "vlan100": {
+                "blocking": "Disabled by bpdu-control",
+                "tag": 100,
+                "tagging": "tagged"
+              },
+              "vlan200": {
+                "blocking": "Disabled by bpdu-control",
+                "tag": 200,
+                "tagging": "tagged"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

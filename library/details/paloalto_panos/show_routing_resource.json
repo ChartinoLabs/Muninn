@@ -1,0 +1,102 @@
+{
+  "os": "paloalto_panos",
+  "command": "show routing resource",
+  "schema": {
+    "name": "ShowRoutingResourceResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Route type or the All summary.",
+          "value": {
+            "name": "RouteTypeUsage",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "RouteUsage",
+                    "fields": {
+                      "total": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "limit": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global route counts and address family limits",
+      "input": "GLOBAL ROUTING RESOURCE USAGE:\n  ==========\n  All      Routes (total):             18 \t(limit    10000)\n  All IPv4 Routes (total):             18 \t(limit    10000)\n  All IPv6 Routes (total):              0 \t(limit    10000)\n  All     Routes (active):             18\n  ==========\n  Static   Routes (total):              5\n  Connect  Routes (total):              4\n  BGP      Routes (total):              9\n  OSPF     Routes (total):              0\n  RIP      Routes (total):              0",
+      "expected": {
+        "routes": {
+          "All": {
+            "total": 18,
+            "limit": 10000,
+            "address_families": {
+              "IPv4": {
+                "total": 18,
+                "limit": 10000
+              },
+              "IPv6": {
+                "total": 0,
+                "limit": 10000
+              }
+            },
+            "active": 18
+          },
+          "Static": {
+            "total": 5
+          },
+          "Connect": {
+            "total": 4
+          },
+          "BGP": {
+            "total": 9
+          },
+          "OSPF": {
+            "total": 0
+          },
+          "RIP": {
+            "total": 0
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "os": "arista_eos",
+  "command": "show boot-config",
+  "schema": {
+    "name": "ShowBootConfigResult",
+    "fields": {
+      "software_image": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "console_speed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "aboot_password_encrypted": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Flash image with an unset console speed",
+      "input": "Software image: flash:/EOS-2.2.0.swi\nConsole speed: (not set)\nAboot password (encrypted): $1$ap1QMbmz$DTqsFYeauuMSa7/Qxbi2l1",
+      "expected": {
+        "software_image": "flash:/EOS-2.2.0.swi",
+        "aboot_password_encrypted": "$1$ap1QMbmz$DTqsFYeauuMSa7/Qxbi2l1"
+      }
+    }
+  ]
+}

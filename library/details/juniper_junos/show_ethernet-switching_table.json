@@ -1,0 +1,179 @@
+{
+  "os": "juniper_junos",
+  "command": "show ethernet-switching table",
+  "schema": {
+    "name": "ShowEthernetSwitchingTableResult",
+    "fields": {
+      "entries": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "learned": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "routing_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing instance name.",
+          "value": {
+            "name": "InstanceEntry",
+            "fields": {
+              "vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "MAC address in the switching table.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Interface name.",
+                      "value": {
+                        "name": "MacEntry",
+                        "fields": {
+                          "flags": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "age": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "nh_index": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "rtr_id": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Next-hop index and router ID columns",
+      "input": "\nMAC flags (S - static MAC, D - dynamic MAC, L - locally learned, P - Persistent static, C - Control MAC\n           SE - statistics enabled, NM - non configured MAC, R - remote PE MAC, O - ovsdb MAC)\n\n\nEthernet switching table : 3 entries, 3 learned\nRouting instance : default-switch\n    Vlan                MAC                 MAC         Age    Logical                NH        RTR\n    name                address             flags              interface              Index     ID\n    Vlan2               bc:ac:0a:ca:ca:30   DR            -   ae3.0                  0         0\n    Vlan100             2c:5a:0f:bc:a3:cd   DL            -   xe-0/0/51:0.0          0         0\n    Vlan1011            ca:fe:ca:fe:00:07   DL            -   ae100.0                0         0\n\n{master:0}\n",
+      "expected": {
+        "entries": 3,
+        "learned": 3,
+        "routing_instances": {
+          "default-switch": {
+            "vlans": {
+              "Vlan2": {
+                "bc:ac:0a:ca:ca:30": {
+                  "ae3.0": {
+                    "flags": "DR",
+                    "nh_index": 0,
+                    "rtr_id": 0
+                  }
+                }
+              },
+              "Vlan100": {
+                "2c:5a:0f:bc:a3:cd": {
+                  "xe-0/0/51:0.0": {
+                    "flags": "DL",
+                    "nh_index": 0,
+                    "rtr_id": 0
+                  }
+                }
+              },
+              "Vlan1011": {
+                "ca:fe:ca:fe:00:07": {
+                  "ae100.0": {
+                    "flags": "DL",
+                    "nh_index": 0,
+                    "rtr_id": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Logical interfaces without next-hop columns",
+      "input": "\nMAC flags (S - static MAC, D - dynamic MAC, L - locally learned, P - Persistent static\n           SE - statistics enabled, NM - non configured MAC, R - remote PE MAC, O - ovsdb MAC)\n\n\nEthernet switching table : 2 entries, 2 learned\nRouting instance : default-switch\n    Vlan                MAC                 MAC         Age    Logical\n    name                address             flags              interface\n    Vlan100             2c:5a:0f:bc:a3:cd   DL            -   ae112.0\n    Vlan100             ca:fe:ca:fe:00:07   DL            -   ae112.0\n\n{master:0}\n",
+      "expected": {
+        "entries": 2,
+        "learned": 2,
+        "routing_instances": {
+          "default-switch": {
+            "vlans": {
+              "Vlan100": {
+                "2c:5a:0f:bc:a3:cd": {
+                  "ae112.0": {
+                    "flags": "DL"
+                  }
+                },
+                "ca:fe:ca:fe:00:07": {
+                  "ae112.0": {
+                    "flags": "DL"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Compact single-space MAC table",
+      "input": "MAC flags (S - static MAC, D - dynamic MAC, L - locally learned, P - Persistent static\nSE - statistics enabled, NM - non configured MAC, R - remote PE MAC, O - ovsdb MAC)\n\nEthernet switching table : 3 entries, 3 learned\nRouting instance : default-switch\nVlan MAC MAC Age Logical\nname address flags interface\nBD-903691 3c:8c:93:50:dc:c0 D - ae2.0\nBD-903691 52:54:00:f5:30:2b D - ae2.0\nVlan3117 00:0c:29:84:d2:f8 D - xe-0/0/3.0\n",
+      "expected": {
+        "entries": 3,
+        "learned": 3,
+        "routing_instances": {
+          "default-switch": {
+            "vlans": {
+              "BD-903691": {
+                "3c:8c:93:50:dc:c0": {
+                  "ae2.0": {
+                    "flags": "D"
+                  }
+                },
+                "52:54:00:f5:30:2b": {
+                  "ae2.0": {
+                    "flags": "D"
+                  }
+                }
+              },
+              "Vlan3117": {
+                "00:0c:29:84:d2:f8": {
+                  "xe-0/0/3.0": {
+                    "flags": "D"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

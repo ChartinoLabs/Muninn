@@ -1,0 +1,818 @@
+{
+  "os": "arista_eos",
+  "command": "show processes top once",
+  "schema": {
+    "name": "ShowProcessesTopOnceResult",
+    "fields": {
+      "current_time": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "users": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "load_avg_1": {
+        "type": "float",
+        "required": true,
+        "description": null
+      },
+      "load_avg_5": {
+        "type": "float",
+        "required": true,
+        "description": null
+      },
+      "load_avg_15": {
+        "type": "float",
+        "required": true,
+        "description": null
+      },
+      "tasks": {
+        "type": {
+          "name": "TasksSummary",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "running": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "sleeping": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "stopped": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "zombie": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "cpu": {
+        "type": {
+          "name": "CpuSummary",
+          "fields": {
+            "user": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "system": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "nice": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "idle": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "io_wait": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "hardware_irq": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "software_irq": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "steal": {
+              "type": "float",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "memory_mib": {
+        "type": {
+          "name": "MemorySummary",
+          "fields": {
+            "total": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "free": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "used": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "buff_cache": {
+              "type": "float",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "swap_mib": {
+        "type": {
+          "name": "SwapSummary",
+          "fields": {
+            "total": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "free": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "used": {
+              "type": "float",
+              "required": true,
+              "description": null
+            },
+            "avail_mem": {
+              "type": "float",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "memory_kib": {
+        "type": {
+          "name": "LegacyMemorySummary",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "used": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "free": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "buffers": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "swap_kib": {
+        "type": {
+          "name": "LegacySwapSummary",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "used": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "free": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "cached": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "memory_k": {
+        "type": {
+          "type": "ref",
+          "name": "LegacyMemorySummary"
+        },
+        "required": false,
+        "description": null
+      },
+      "swap_k": {
+        "type": {
+          "type": "ref",
+          "name": "LegacySwapSummary"
+        },
+        "required": false,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Process ID.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "user": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "priority": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nice": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "virtual_mem": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "resident_mem": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "shared_mem": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "cpu_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "mem_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "command": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "KiB memory and swap with scaled process sizes",
+      "input": "top - 18:53:50 up 3 days,  1:06,  2 users,  load average: 0.15, 0.08, 0.09\nTasks: 202 total,   1 running, 201 sleeping,   0 stopped,   0 zombie\n%Cpu(s):  2.8 us,  0.7 sy,  0.0 ni, 96.3 id,  0.0 wa,  0.2 hi,  0.0 si,  0.0 st\nKiB Mem:   2014520 total,  1970928 used,    43592 free,   171340 buffers\nKiB Swap:        0 total,        0 used,        0 free,  1156836 cached\n\n  PID USER      PR  NI  VIRT  RES  SHR S  %CPU %MEM    TIME+  COMMAND\n    1 root      20   0  8608 5920 4376 S   0.0  0.3   0:12.51 systemd\n    2 root      20   0     0    0    0 S   0.0  0.0   0:00.01 kthreadd\n    3 root      20   0     0    0    0 S   0.0  0.0   0:04.69 ksoftirqd/0\n    5 root       0 -20     0    0    0 S   0.0  0.0   0:00.00 kworker/0:0H\n    6 root      20   0     0    0    0 S   0.0  0.0   0:00.00 kworker/u2:0\n    7 root      20   0     0    0    0 S   0.0  0.0   0:02.74 rcu_preempt\n    8 root      20   0     0    0    0 S   0.0  0.0   0:00.00 rcu_sched\n    9 root      20   0     0    0    0 S   0.0  0.0   0:00.00 rcu_bh\n 2634 root      20   0  451m 136m 108m S   0.0  6.9  13:28.08 Etba\n 2635 root      20   0  430m  15m    4 S   0.0  0.8   0:00.00 netnsd-session",
+      "expected": {
+        "current_time": "18:53:50",
+        "uptime": "3 days,  1:06",
+        "users": 2,
+        "load_avg_1": 0.15,
+        "load_avg_5": 0.08,
+        "load_avg_15": 0.09,
+        "tasks": {
+          "total": 202,
+          "running": 1,
+          "sleeping": 201,
+          "stopped": 0,
+          "zombie": 0
+        },
+        "cpu": {
+          "user": 2.8,
+          "system": 0.7,
+          "nice": 0.0,
+          "idle": 96.3,
+          "io_wait": 0.0,
+          "hardware_irq": 0.2,
+          "software_irq": 0.0,
+          "steal": 0.0
+        },
+        "processes": {
+          "1": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "8608",
+            "resident_mem": "5920",
+            "shared_mem": "4376",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.3,
+            "time": "0:12.51",
+            "command": "systemd"
+          },
+          "2": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.01",
+            "command": "kthreadd"
+          },
+          "3": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:04.69",
+            "command": "ksoftirqd/0"
+          },
+          "5": {
+            "user": "root",
+            "priority": "0",
+            "nice": -20,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "kworker/0:0H"
+          },
+          "6": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "kworker/u2:0"
+          },
+          "7": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:02.74",
+            "command": "rcu_preempt"
+          },
+          "8": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "rcu_sched"
+          },
+          "9": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "rcu_bh"
+          },
+          "2634": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "451m",
+            "resident_mem": "136m",
+            "shared_mem": "108m",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 6.9,
+            "time": "13:28.08",
+            "command": "Etba"
+          },
+          "2635": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "430m",
+            "resident_mem": "15m",
+            "shared_mem": "4",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.8,
+            "time": "0:00.00",
+            "command": "netnsd-session"
+          }
+        },
+        "memory_kib": {
+          "total": 2014520,
+          "used": 1970928,
+          "free": 43592,
+          "buffers": 171340
+        },
+        "swap_kib": {
+          "total": 0,
+          "used": 0,
+          "free": 0,
+          "cached": 1156836
+        }
+      }
+    },
+    {
+      "name": "MiB memory with uptime in days and minutes",
+      "input": "top - 14:30:44 up 68 days, 15 min, 1 user, load average: 0.94, 0.84, 0.82\nTasks: 223 total,  1 running, 222 sleeping,  0 stopped,  0 zombie\n%Cpu(s): 4.6 us, 3.1 sy, 0.0 ni, 90.8 id, 0.0 wa, 1.5 hi, 0.0 si, 0.0 st\nMiB Mem :  7956.2 total,  1755.3 free,  2052.9 used,  4148.0 buff/cache\nMiB Swap:   0.0 total,   0.0 free,   0.0 used.  5325.2 avail Mem\n\n PID USER   PR NI  VIRT  RES  SHR S %CPU %MEM   TIME+ COMMAND\n 3067 root   20  0 968336 542116 236404 S  6.2  6.7  8315:39 SandFapNi\n 4047 root   20  0 164248 71400 63964 S  6.2  0.9  2603:16 Babbage\n29080 root   20  0 829692 222016 22368 S  6.2  2.7  1079:30 TerminAttr\n  1 root   20  0  6512  5176  4012 S  0.0  0.1  1:01.29 systemd\n  2 root   20  0    0   0   0 S  0.0  0.0  0:01.20 kthreadd\n  3 root    0 -20    0   0   0 I  0.0  0.0  0:00.00 rcu_gp\n  4 root    0 -20    0   0   0 I  0.0  0.0  0:00.00 rcu_par_gp\n  8 root    0 -20    0   0   0 I  0.0  0.0  0:00.00 mm_percpu_wq",
+      "expected": {
+        "current_time": "14:30:44",
+        "uptime": "68 days, 15 min",
+        "users": 1,
+        "load_avg_1": 0.94,
+        "load_avg_5": 0.84,
+        "load_avg_15": 0.82,
+        "tasks": {
+          "total": 223,
+          "running": 1,
+          "sleeping": 222,
+          "stopped": 0,
+          "zombie": 0
+        },
+        "cpu": {
+          "user": 4.6,
+          "system": 3.1,
+          "nice": 0.0,
+          "idle": 90.8,
+          "io_wait": 0.0,
+          "hardware_irq": 1.5,
+          "software_irq": 0.0,
+          "steal": 0.0
+        },
+        "processes": {
+          "3067": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "968336",
+            "resident_mem": "542116",
+            "shared_mem": "236404",
+            "status": "S",
+            "cpu_percent": 6.2,
+            "mem_percent": 6.7,
+            "time": "8315:39",
+            "command": "SandFapNi"
+          },
+          "4047": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "164248",
+            "resident_mem": "71400",
+            "shared_mem": "63964",
+            "status": "S",
+            "cpu_percent": 6.2,
+            "mem_percent": 0.9,
+            "time": "2603:16",
+            "command": "Babbage"
+          },
+          "29080": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "829692",
+            "resident_mem": "222016",
+            "shared_mem": "22368",
+            "status": "S",
+            "cpu_percent": 6.2,
+            "mem_percent": 2.7,
+            "time": "1079:30",
+            "command": "TerminAttr"
+          },
+          "1": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "6512",
+            "resident_mem": "5176",
+            "shared_mem": "4012",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.1,
+            "time": "1:01.29",
+            "command": "systemd"
+          },
+          "2": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:01.20",
+            "command": "kthreadd"
+          },
+          "3": {
+            "user": "root",
+            "priority": "0",
+            "nice": -20,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "I",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "rcu_gp"
+          },
+          "4": {
+            "user": "root",
+            "priority": "0",
+            "nice": -20,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "I",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "rcu_par_gp"
+          },
+          "8": {
+            "user": "root",
+            "priority": "0",
+            "nice": -20,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "I",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "mm_percpu_wq"
+          }
+        },
+        "memory_mib": {
+          "total": 7956.2,
+          "free": 1755.3,
+          "used": 2052.9,
+          "buff_cache": 4148.0
+        },
+        "swap_mib": {
+          "total": 0.0,
+          "free": 0.0,
+          "used": 0.0,
+          "avail_mem": 5325.2
+        }
+      }
+    },
+    {
+      "name": "Memory in k and real-time priority",
+      "input": "top - 23:02:13 up 314 days,  8:27,  1 user,  load average: 0.49, 0.54, 0.45\nTasks: 249 total,   1 running, 248 sleeping,   0 stopped,   0 zombie\nCpu(s): 12.5%us,  2.3%sy,  0.0%ni, 84.5%id,  0.0%wa,  0.7%hi,  0.1%si,  0.0%st\nMem:   3981336k total,  2726640k used,  1254696k free,   156856k buffers\nSwap:        0k total,        0k used,        0k free,  1521744k cached\n\n  PID USER      PR  NI  VIRT  RES  SHR S %CPU %MEM    TIME+  COMMAND\n 2858 root      20   0  576m 136m  59m S 20.0  3.5  29937:31 SandSlice\n 2386 root      20   0  520m  89m  28m S  6.7  2.3  32548:01 PhyBcm54980\n 1651 root      20   0  571m 205m 100m S  1.7  5.3   5281:38 Sysdb\n 1919 root      20   0  177m 110m  88m S  1.7  2.8 581:14.16 ribd\n 2333 root      20   0  508m  73m  20m S  1.7  1.9 320:07.84 FanDetector\n12654 ntc       20   0 26148  12m 9668 R  1.7  0.3   0:00.11 top\n    1 root      20   0 26076  12m 9824 S  0.0  0.3   0:03.77 init\n    6 root      RT   0     0    0    0 S  0.0  0.0   1:27.06 migration/0\n   10 root      20   0     0    0    0 S  0.0  0.0   0:10.83 ksoftirqd/1\n   13 root       0 -20     0    0    0 S  0.0  0.0   0:00.00 khelper",
+      "expected": {
+        "current_time": "23:02:13",
+        "uptime": "314 days,  8:27",
+        "users": 1,
+        "load_avg_1": 0.49,
+        "load_avg_5": 0.54,
+        "load_avg_15": 0.45,
+        "tasks": {
+          "total": 249,
+          "running": 1,
+          "sleeping": 248,
+          "stopped": 0,
+          "zombie": 0
+        },
+        "cpu": {
+          "user": 12.5,
+          "system": 2.3,
+          "nice": 0.0,
+          "idle": 84.5,
+          "io_wait": 0.0,
+          "hardware_irq": 0.7,
+          "software_irq": 0.1,
+          "steal": 0.0
+        },
+        "processes": {
+          "2858": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "576m",
+            "resident_mem": "136m",
+            "shared_mem": "59m",
+            "status": "S",
+            "cpu_percent": 20.0,
+            "mem_percent": 3.5,
+            "time": "29937:31",
+            "command": "SandSlice"
+          },
+          "2386": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "520m",
+            "resident_mem": "89m",
+            "shared_mem": "28m",
+            "status": "S",
+            "cpu_percent": 6.7,
+            "mem_percent": 2.3,
+            "time": "32548:01",
+            "command": "PhyBcm54980"
+          },
+          "1651": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "571m",
+            "resident_mem": "205m",
+            "shared_mem": "100m",
+            "status": "S",
+            "cpu_percent": 1.7,
+            "mem_percent": 5.3,
+            "time": "5281:38",
+            "command": "Sysdb"
+          },
+          "1919": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "177m",
+            "resident_mem": "110m",
+            "shared_mem": "88m",
+            "status": "S",
+            "cpu_percent": 1.7,
+            "mem_percent": 2.8,
+            "time": "581:14.16",
+            "command": "ribd"
+          },
+          "2333": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "508m",
+            "resident_mem": "73m",
+            "shared_mem": "20m",
+            "status": "S",
+            "cpu_percent": 1.7,
+            "mem_percent": 1.9,
+            "time": "320:07.84",
+            "command": "FanDetector"
+          },
+          "12654": {
+            "user": "ntc",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "26148",
+            "resident_mem": "12m",
+            "shared_mem": "9668",
+            "status": "R",
+            "cpu_percent": 1.7,
+            "mem_percent": 0.3,
+            "time": "0:00.11",
+            "command": "top"
+          },
+          "1": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "26076",
+            "resident_mem": "12m",
+            "shared_mem": "9824",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.3,
+            "time": "0:03.77",
+            "command": "init"
+          },
+          "6": {
+            "user": "root",
+            "priority": "RT",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "1:27.06",
+            "command": "migration/0"
+          },
+          "10": {
+            "user": "root",
+            "priority": "20",
+            "nice": 0,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:10.83",
+            "command": "ksoftirqd/1"
+          },
+          "13": {
+            "user": "root",
+            "priority": "0",
+            "nice": -20,
+            "virtual_mem": "0",
+            "resident_mem": "0",
+            "shared_mem": "0",
+            "status": "S",
+            "cpu_percent": 0.0,
+            "mem_percent": 0.0,
+            "time": "0:00.00",
+            "command": "khelper"
+          }
+        },
+        "memory_k": {
+          "total": 3981336,
+          "used": 2726640,
+          "free": 1254696,
+          "buffers": 156856
+        },
+        "swap_k": {
+          "total": 0,
+          "used": 0,
+          "free": 0,
+          "cached": 1521744
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,668 @@
+{
+  "os": "paloalto_panos",
+  "command": "show lldp neighbors all",
+  "schema": {
+    "name": "ShowLldpNeighborsAllResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "name": "LocalEntry",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "local_port_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's chassis ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor's port the link connects to.",
+                    "value": {
+                      "name": "NeighborEntry",
+                      "fields": {
+                        "chassis_type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "port_type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "port_description": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "ttl": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "system_name": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "system_description": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "supported_capabilities": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "enabled_capabilities": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "management_address_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "management_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "interface_number": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "interface_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "oid": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Partial advertisements and management OIDs",
+      "input": "Local information:\nIndex 26\nLocal interface: ethernet1/11\nLocal Port ID: 11\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: 8c:36:7a:aa:bb:cc\nPort type: Interface name\nPort ID: ethernet1/12\nPort description: TRANSIT_INTERFACE_VIA_LOOP_CABLE\nTTL: 105\nSystem name: FIREWALL-1\nSystem description: Palo Alto Networks PA-3400 series firewall\nSystem capabilities:\nSupported: O, P, B, R,\nEnabled: O, R,\n\nLocal information:\nIndex 27\nLocal interface: ethernet1/12\nLocal Port ID: 12\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: 8c:36:7a:aa:bb:cc\nPort type: Interface name\nPort ID: ethernet1/11\nPort description:\nTTL: 105\nSystem name:\nSystem description:\nSystem capabilities:\nSupported:\nEnabled:\n\nLocal information:\nIndex 30\nLocal interface: ethernet1/15\nLocal Port ID: 15\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: bc:d7:a5:aa:bb:cc\nPort type: Interface name\nPort ID: 1/1/4\nPort description: UPLINK_TO_FIREWALL-2_A\nTTL: 119\nSystem name: SWITCH-1\nSystem description: Aruba JL635A  GL.10.13.1050\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.10\nInterface number: 33554532\nInterface type: Ifindex\noid: 1.3.6.1.2.1.31.1.1.1.1.33554532.\n\n\nLocal information:\nIndex 32\nLocal interface: ethernet1/17\nLocal Port ID: 17\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: bc:d7:a5:dd:ee:ff\nPort type: Interface name\nPort ID: 1/1/4\nPort description: UPLINK_TO_FIREWALL-2_A - 1/17\nTTL: 117\nSystem name: SWITCH-2\nSystem description: Aruba JL635A  GL.10.13.1050\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.20\nInterface number: 33554532\nInterface type: Ifindex\noid: 1.3.6.1.2.1.31.1.1.1.1.33554532.\n\n\nLocal information:\nIndex 34\nLocal interface: ethernet1/19\nLocal Port ID: 19\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: bc:d7:a5:aa:bb:cc\nPort type: Interface name\nPort ID: 1/1/6\nPort description: UPLINK_TO_FIREWALL-2_B\nTTL: 119\nSystem name: SWITCH-1\nSystem description: Aruba JL635A  GL.10.13.1050\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.10\nInterface number: 33554532\nInterface type: Ifindex\noid: 1.3.6.1.2.1.31.1.1.1.1.33554532.\n\n\nLocal information:\nIndex 35\nLocal interface: ethernet1/20\nLocal Port ID: 20\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: bc:d7:a5:dd:ee:ff\nPort type: Interface name\nPort ID: 1/1/6\nPort description: UPLINK_TO_FIREWALL-2_B - 1/1/19\nTTL: 117\nSystem name: SWITCH-2\nSystem description: Aruba JL635A  GL.10.13.1050\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.20\nInterface number: 33554532\nInterface type: Ifindex\noid: 1.3.6.1.2.1.31.1.1.1.1.33554532.\n\n\nLocal information:\nIndex 36\nLocal interface: ethernet1/21\nLocal Port ID: 21\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: bc:d7:a5:aa:bb:cc\nPort type: Interface name\nPort ID: 1/1/5\nPort description: UPLINK_TO_FIREWALL-2_C\nTTL: 119\nSystem name: SWITCH-1\nSystem description: Aruba JL635A  GL.10.13.1050\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.10\nInterface number: 33554532\nInterface type: Ifindex\noid: 1.3.6.1.2.1.31.1.1.1.1.33554532.\n\n\nLocal information:\nIndex 37\nLocal interface: ethernet1/22\nLocal Port ID: 22\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: bc:d7:a5:dd:ee:ff\nPort type: Interface name\nPort ID: 1/1/5\nPort description: UPLINK_TO_FIREWALL-2_C - 1/22\nTTL: 117\nSystem name: SWITCH-2\nSystem description: Aruba JL635A  GL.10.13.1050\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.20\nInterface number: 33554532\nInterface type: Ifindex\noid: 1.3.6.1.2.1.31.1.1.1.1.33554532.\n\n\nLocal information:\nIndex 28\nLocal interface: ethernet1/13\nLocal Port ID: 13\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: f4:03:43:aa:bb:cc\nPort type: Locally assigned\nPort ID: 23\nPort description: 1/23\nTTL: 101\nSystem name: SWITCH-3\nSystem description: Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))\nSystem capabilities:\nSupported: B, R,\nEnabled: B,\nManagement address type: ipv4\nManagement address: 192.0.2.30\nInterface number: 0\nInterface type: Ifindex\noid:\n\n\nLocal information:\nIndex 29\nLocal interface: ethernet1/14\nLocal Port ID: 14\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: f4:03:43:aa:bb:cc\nPort type: Locally assigned\nPort ID: 22\nPort description: 1/22\nTTL: 101\nSystem name: SWITCH-3\nSystem description: Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))\nSystem capabilities:\nSupported: B, R,\nEnabled: B,\nManagement address type: ipv4\nManagement address: 192.0.2.30\nInterface number: 0\nInterface type: Ifindex\noid:\n\n\nLocal information:\nIndex 23\nLocal interface: ethernet1/8\nLocal Port ID: 8\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: f4:03:43:aa:bb:cc\nPort type: Locally assigned\nPort ID: 5\nPort description: 1/5\nTTL: 101\nSystem name: SWITCH-3\nSystem description: Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))\nSystem capabilities:\nSupported: B, R,\nEnabled: B,\nManagement address type: ipv4\nManagement address: 192.0.2.30\nInterface number: 0\nInterface type: Ifindex\noid:\n\n\nLocal information:\nIndex 31\nLocal interface: ethernet1/16\nLocal Port ID: 16\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: f4:03:43:aa:bb:cc\nPort type: Locally assigned\nPort ID: 21\nPort description: 1/21\nTTL: 101\nSystem name: SWITCH-3\nSystem description: Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))\nSystem capabilities:\nSupported: B, R,\nEnabled: B,\nManagement address type: ipv4\nManagement address: 192.0.2.30\nInterface number: 0\nInterface type: Ifindex\noid:\n\n",
+      "expected": {
+        "interfaces": {
+          "ethernet1/11": {
+            "index": 26,
+            "local_port_id": "11",
+            "neighbors": {
+              "8c:36:7a:aa:bb:cc": {
+                "ethernet1/12": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 105,
+                  "port_description": "TRANSIT_INTERFACE_VIA_LOOP_CABLE",
+                  "system_name": "FIREWALL-1",
+                  "system_description": "Palo Alto Networks PA-3400 series firewall",
+                  "supported_capabilities": [
+                    "O",
+                    "P",
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "O",
+                    "R"
+                  ]
+                }
+              }
+            }
+          },
+          "ethernet1/12": {
+            "index": 27,
+            "local_port_id": "12",
+            "neighbors": {
+              "8c:36:7a:aa:bb:cc": {
+                "ethernet1/11": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 105
+                }
+              }
+            }
+          },
+          "ethernet1/15": {
+            "index": 30,
+            "local_port_id": "15",
+            "neighbors": {
+              "bc:d7:a5:aa:bb:cc": {
+                "1/1/4": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 119,
+                  "port_description": "UPLINK_TO_FIREWALL-2_A",
+                  "system_name": "SWITCH-1",
+                  "system_description": "Aruba JL635A  GL.10.13.1050",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.10",
+                  "interface_number": 33554532,
+                  "interface_type": "Ifindex",
+                  "oid": "1.3.6.1.2.1.31.1.1.1.1.33554532."
+                }
+              }
+            }
+          },
+          "ethernet1/17": {
+            "index": 32,
+            "local_port_id": "17",
+            "neighbors": {
+              "bc:d7:a5:dd:ee:ff": {
+                "1/1/4": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 117,
+                  "port_description": "UPLINK_TO_FIREWALL-2_A - 1/17",
+                  "system_name": "SWITCH-2",
+                  "system_description": "Aruba JL635A  GL.10.13.1050",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.20",
+                  "interface_number": 33554532,
+                  "interface_type": "Ifindex",
+                  "oid": "1.3.6.1.2.1.31.1.1.1.1.33554532."
+                }
+              }
+            }
+          },
+          "ethernet1/19": {
+            "index": 34,
+            "local_port_id": "19",
+            "neighbors": {
+              "bc:d7:a5:aa:bb:cc": {
+                "1/1/6": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 119,
+                  "port_description": "UPLINK_TO_FIREWALL-2_B",
+                  "system_name": "SWITCH-1",
+                  "system_description": "Aruba JL635A  GL.10.13.1050",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.10",
+                  "interface_number": 33554532,
+                  "interface_type": "Ifindex",
+                  "oid": "1.3.6.1.2.1.31.1.1.1.1.33554532."
+                }
+              }
+            }
+          },
+          "ethernet1/20": {
+            "index": 35,
+            "local_port_id": "20",
+            "neighbors": {
+              "bc:d7:a5:dd:ee:ff": {
+                "1/1/6": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 117,
+                  "port_description": "UPLINK_TO_FIREWALL-2_B - 1/1/19",
+                  "system_name": "SWITCH-2",
+                  "system_description": "Aruba JL635A  GL.10.13.1050",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.20",
+                  "interface_number": 33554532,
+                  "interface_type": "Ifindex",
+                  "oid": "1.3.6.1.2.1.31.1.1.1.1.33554532."
+                }
+              }
+            }
+          },
+          "ethernet1/21": {
+            "index": 36,
+            "local_port_id": "21",
+            "neighbors": {
+              "bc:d7:a5:aa:bb:cc": {
+                "1/1/5": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 119,
+                  "port_description": "UPLINK_TO_FIREWALL-2_C",
+                  "system_name": "SWITCH-1",
+                  "system_description": "Aruba JL635A  GL.10.13.1050",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.10",
+                  "interface_number": 33554532,
+                  "interface_type": "Ifindex",
+                  "oid": "1.3.6.1.2.1.31.1.1.1.1.33554532."
+                }
+              }
+            }
+          },
+          "ethernet1/22": {
+            "index": 37,
+            "local_port_id": "22",
+            "neighbors": {
+              "bc:d7:a5:dd:ee:ff": {
+                "1/1/5": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 117,
+                  "port_description": "UPLINK_TO_FIREWALL-2_C - 1/22",
+                  "system_name": "SWITCH-2",
+                  "system_description": "Aruba JL635A  GL.10.13.1050",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.20",
+                  "interface_number": 33554532,
+                  "interface_type": "Ifindex",
+                  "oid": "1.3.6.1.2.1.31.1.1.1.1.33554532."
+                }
+              }
+            }
+          },
+          "ethernet1/13": {
+            "index": 28,
+            "local_port_id": "13",
+            "neighbors": {
+              "f4:03:43:aa:bb:cc": {
+                "23": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Locally assigned",
+                  "ttl": 101,
+                  "port_description": "1/23",
+                  "system_name": "SWITCH-3",
+                  "system_description": "Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.30",
+                  "interface_number": 0,
+                  "interface_type": "Ifindex"
+                }
+              }
+            }
+          },
+          "ethernet1/14": {
+            "index": 29,
+            "local_port_id": "14",
+            "neighbors": {
+              "f4:03:43:aa:bb:cc": {
+                "22": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Locally assigned",
+                  "ttl": 101,
+                  "port_description": "1/22",
+                  "system_name": "SWITCH-3",
+                  "system_description": "Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.30",
+                  "interface_number": 0,
+                  "interface_type": "Ifindex"
+                }
+              }
+            }
+          },
+          "ethernet1/8": {
+            "index": 23,
+            "local_port_id": "8",
+            "neighbors": {
+              "f4:03:43:aa:bb:cc": {
+                "5": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Locally assigned",
+                  "ttl": 101,
+                  "port_description": "1/5",
+                  "system_name": "SWITCH-3",
+                  "system_description": "Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.30",
+                  "interface_number": 0,
+                  "interface_type": "Ifindex"
+                }
+              }
+            }
+          },
+          "ethernet1/16": {
+            "index": 31,
+            "local_port_id": "16",
+            "neighbors": {
+              "f4:03:43:aa:bb:cc": {
+                "21": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Locally assigned",
+                  "ttl": 101,
+                  "port_description": "1/21",
+                  "system_name": "SWITCH-3",
+                  "system_description": "Aruba JL319A 2930M-24G Switch, revision WC.16.11.0021, ROM WC.17.02.0007 (/ws/swbuildm/rel_beluru_qaoff/code/build/lvm(swbuildm_rel_beluru_qaoff_rel_beluru))",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.30",
+                  "interface_number": 0,
+                  "interface_type": "Ifindex"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiline system descriptions with technical support URLs",
+      "input": "Local information:\nIndex 16\nLocal interface: ethernet1/1\nLocal Port ID: 1\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: e4:1f:7b:aa:bb:cc\nPort type: Interface name\nPort ID: Gi1/0/47\nPort description: to FIREWALL-1 - Ethernet1/1\nTTL: 108\nSystem name: SWITCH-1\nSystem description: Cisco IOS Software [Bengaluru], Catalyst L3 Switch Software (CAT9K_LITE_IOSXE), Version 17.6.4, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Sun 14-Aug-22 07:06 by mcpre\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.10\nInterface number: 123\nInterface type: System Port Number\noid:\n\n\nLocal information:\nIndex 17\nLocal interface: ethernet1/2\nLocal Port ID: 2\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: 00:72:78:aa:bb:cc\nPort type: Interface name\nPort ID: Gi0/2\nPort description: VLAN_9_FIREWALL\nTTL: 92\nSystem name: SWITCH-2\nSystem description: Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.20\nInterface number: 0\nInterface type: System Port Number\noid:\n\n\nLocal information:\nIndex 18\nLocal interface: ethernet1/3\nLocal Port ID: 3\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: 00:72:78:aa:bb:cc\nPort type: Interface name\nPort ID: Gi0/10\nPort description: to FIREWALL-1 port e1/3\nTTL: 98\nSystem name: SWITCH-2\nSystem description: Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.20\nInterface number: 0\nInterface type: System Port Number\noid:\n\n\nLocal information:\nIndex 19\nLocal interface: ethernet1/4\nLocal Port ID: 4\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: 00:72:78:aa:bb:cc\nPort type: Interface name\nPort ID: Gi0/9\nPort description: to FIREWALL-1 port e1/4\nTTL: 120\nSystem name: SWITCH-2\nSystem description: Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.20\nInterface number: 0\nInterface type: System Port Number\noid:\n\n\nLocal information:\nIndex 21\nLocal interface: ethernet1/6\nLocal Port ID: 6\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: 00:72:78:dd:ee:ff\nPort type: Interface name\nPort ID: Gi0/5\nPort description: to FIREWALL-1 port e1/6\nTTL: 96\nSystem name: SWITCH-3.example.com\nSystem description: Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.21\nInterface number: 0\nInterface type: System Port Number\noid:\n\n\nLocal information:\nIndex 20\nLocal interface: ethernet1/5\nLocal Port ID: 5\nNeighbor information:\n\nChassis type: MAC address\nChassis ID: 00:72:78:aa:bb:cc\nPort type: Interface name\nPort ID: Gi0/5\nPort description: to FIREWALL-1 port e1/5\nTTL: 118\nSystem name: SWITCH-2\nSystem description: Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre\nSystem capabilities:\nSupported: B, R,\nEnabled: B, R,\nManagement address type: ipv4\nManagement address: 192.0.2.20\nInterface number: 0\nInterface type: System Port Number\noid:\n\n",
+      "expected": {
+        "interfaces": {
+          "ethernet1/1": {
+            "index": 16,
+            "local_port_id": "1",
+            "neighbors": {
+              "e4:1f:7b:aa:bb:cc": {
+                "Gi1/0/47": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 108,
+                  "port_description": "to FIREWALL-1 - Ethernet1/1",
+                  "system_name": "SWITCH-1",
+                  "system_description": "Cisco IOS Software [Bengaluru], Catalyst L3 Switch Software (CAT9K_LITE_IOSXE), Version 17.6.4, RELEASE SOFTWARE (fc1)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Sun 14-Aug-22 07:06 by mcpre",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.10",
+                  "interface_number": 123,
+                  "interface_type": "System Port Number"
+                }
+              }
+            }
+          },
+          "ethernet1/2": {
+            "index": 17,
+            "local_port_id": "2",
+            "neighbors": {
+              "00:72:78:aa:bb:cc": {
+                "Gi0/2": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 92,
+                  "port_description": "VLAN_9_FIREWALL",
+                  "system_name": "SWITCH-2",
+                  "system_description": "Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.20",
+                  "interface_number": 0,
+                  "interface_type": "System Port Number"
+                }
+              }
+            }
+          },
+          "ethernet1/3": {
+            "index": 18,
+            "local_port_id": "3",
+            "neighbors": {
+              "00:72:78:aa:bb:cc": {
+                "Gi0/10": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 98,
+                  "port_description": "to FIREWALL-1 port e1/3",
+                  "system_name": "SWITCH-2",
+                  "system_description": "Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.20",
+                  "interface_number": 0,
+                  "interface_type": "System Port Number"
+                }
+              }
+            }
+          },
+          "ethernet1/4": {
+            "index": 19,
+            "local_port_id": "4",
+            "neighbors": {
+              "00:72:78:aa:bb:cc": {
+                "Gi0/9": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 120,
+                  "port_description": "to FIREWALL-1 port e1/4",
+                  "system_name": "SWITCH-2",
+                  "system_description": "Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.20",
+                  "interface_number": 0,
+                  "interface_type": "System Port Number"
+                }
+              }
+            }
+          },
+          "ethernet1/6": {
+            "index": 21,
+            "local_port_id": "6",
+            "neighbors": {
+              "00:72:78:dd:ee:ff": {
+                "Gi0/5": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 96,
+                  "port_description": "to FIREWALL-1 port e1/6",
+                  "system_name": "SWITCH-3.example.com",
+                  "system_description": "Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.21",
+                  "interface_number": 0,
+                  "interface_type": "System Port Number"
+                }
+              }
+            }
+          },
+          "ethernet1/5": {
+            "index": 20,
+            "local_port_id": "5",
+            "neighbors": {
+              "00:72:78:aa:bb:cc": {
+                "Gi0/5": {
+                  "chassis_type": "MAC address",
+                  "port_type": "Interface name",
+                  "ttl": 118,
+                  "port_description": "to FIREWALL-1 port e1/5",
+                  "system_name": "SWITCH-2",
+                  "system_description": "Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E7, RELEASE SOFTWARE (fc10)\nTechnical Support: http://www.cisco.com/techsupport\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Thu 22-Sep-22 09:00 by mcpre",
+                  "supported_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "enabled_capabilities": [
+                    "B",
+                    "R"
+                  ],
+                  "management_address_type": "ipv4",
+                  "management_address": "192.0.2.20",
+                  "interface_number": 0,
+                  "interface_type": "System Port Number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local interfaces with no neighbors",
+      "input": "Local information:\nIndex 28\nLocal interface: ethernet1/13\nLocal Port ID: 13\nNeighbor information:\n\nLocal information:\nIndex 29\nLocal interface: ethernet1/14\nLocal Port ID: 14\nNeighbor information:\n\nLocal information:\nIndex 32\nLocal interface: ethernet1/17\nLocal Port ID: 17\nNeighbor information:\n\nLocal information:\nIndex 16\nLocal interface: ethernet1/1\nLocal Port ID: 1\nNeighbor information:\n\nLocal information:\nIndex 17\nLocal interface: ethernet1/2\nLocal Port ID: 2\nNeighbor information:\n\nLocal information:\nIndex 33\nLocal interface: ethernet1/18\nLocal Port ID: 18\nNeighbor information:\n\n",
+      "expected": {
+        "interfaces": {
+          "ethernet1/13": {
+            "index": 28,
+            "local_port_id": "13",
+            "neighbors": {}
+          },
+          "ethernet1/14": {
+            "index": 29,
+            "local_port_id": "14",
+            "neighbors": {}
+          },
+          "ethernet1/17": {
+            "index": 32,
+            "local_port_id": "17",
+            "neighbors": {}
+          },
+          "ethernet1/1": {
+            "index": 16,
+            "local_port_id": "1",
+            "neighbors": {}
+          },
+          "ethernet1/2": {
+            "index": 17,
+            "local_port_id": "2",
+            "neighbors": {}
+          },
+          "ethernet1/18": {
+            "index": 33,
+            "local_port_id": "18",
+            "neighbors": {}
+          }
+        }
+      }
+    }
+  ]
+}

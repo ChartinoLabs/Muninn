@@ -1,0 +1,342 @@
+{
+  "os": "paloalto_panos",
+  "command": "show interface all",
+  "schema": {
+    "name": "ShowInterfaceAllResult",
+    "fields": {
+      "total_configured_hardware_interfaces": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "hardware_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "HardwareEntry",
+            "fields": {
+              "id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "speed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duplex": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "fec": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_aggregation_groups": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "aggregation_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_configured_logical_interfaces": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "logical_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "LogicalEntry",
+            "fields": {
+              "id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "vsys": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "zone": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "forwarding": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tag": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Aggregate members and multiple logical addresses",
+      "input": "total configured hardware interfaces: 12\nname                    id    speed/duplex/state/fec        mac address\n--------------------------------------------------------------------------------\nethernet1/8             23    1000/full/up/auto             00:1b:17:aa:bb:01\nethernet1/13            28    1000/full/up/auto             00:1b:17:aa:bb:02\nethernet1/14            29    1000/full/up/auto             00:1b:17:aa:bb:03\nethernet1/19            34    10000/full/up/auto            00:1b:17:aa:bb:04\nae1                     64    [n/a]/[n/a]/up/[n/a]          00:1b:17:aa:bb:40\nae2                     65    [n/a]/[n/a]/up/[n/a]          00:1b:17:aa:bb:41\nha1-a                   5     1000/full/up/ukn              8c:36:7a:aa:bb:b5\nha1-b                   7     ukn/ukn/down((autoneg))/ukn   8c:36:7a:aa:bb:b4\nvlan                    1     [n/a]/[n/a]/up/[n/a]          00:1b:17:aa:bb:01\nloopback                3     [n/a]/[n/a]/up/[n/a]          00:1b:17:aa:bb:03\ntunnel                  4     [n/a]/[n/a]/up/[n/a]          00:1b:17:aa:bb:04\nhsci                    8     10000/full/up/ukn             64:7c:e8:aa:bb:08\n\naggregation groups: 2\nae1 members:\n  ethernet1/19 ethernet1/20\nae2 members:\n  ethernet1/11\n\n\ntotal configured logical interfaces: 14\n\nname                      id    vsys zone             forwarding               tag    address\n\n------------------- ----- ---- ---------------- ------------------------ ------ ------------------\nethernet1/8               23    3    ZONE_TECH        vr:vrf01                 0      192.0.2.1/28\nethernet1/8.81            300   3    ZONE_TECH        vr:vrf01                 81     192.0.2.17/27\nethernet1/13              28    5    ZONE_INET        vr:vrf02                 0      192.0.2.33/29\n                                                                                10.10.10.1/29\nethernet1/13.388          298   2    ZONE_SDWAN       vr:vrf03                 388    192.0.2.65/27\nethernet1/14              29    5    ZONE_INET        vr:vrf02                 0      192.0.2.97/28\nae1                       64    2                     N/A                      0      N/A\nae1.99                    267   2    ZONE_OTSC        vr:vrf03                 99     192.0.2.113/28\nae5                       68    5                     vr:vrf02                 0      N/A\nha1-a                     5     0                     ha                       0      198.51.100.1/30\nvlan                      1     1                     N/A                      0      N/A\nloopback                  3     1                     N/A                      0      N/A\nloopback.99               297   2    ZONE_CORP        vr:vrf03                 0      192.0.2.129/32\ntunnel                    4     1                     N/A                      0      N/A\nhsci                      8     0                     N/A                      0      198.51.100.5/30\n",
+      "expected": {
+        "total_configured_hardware_interfaces": 12,
+        "hardware_interfaces": {
+          "ethernet1/8": {
+            "id": 23,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:01",
+            "speed": "1000",
+            "duplex": "full",
+            "fec": "auto"
+          },
+          "ethernet1/13": {
+            "id": 28,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:02",
+            "speed": "1000",
+            "duplex": "full",
+            "fec": "auto"
+          },
+          "ethernet1/14": {
+            "id": 29,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:03",
+            "speed": "1000",
+            "duplex": "full",
+            "fec": "auto"
+          },
+          "ethernet1/19": {
+            "id": 34,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:04",
+            "speed": "10000",
+            "duplex": "full",
+            "fec": "auto"
+          },
+          "ae1": {
+            "id": 64,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:40"
+          },
+          "ae2": {
+            "id": 65,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:41"
+          },
+          "ha1-a": {
+            "id": 5,
+            "state": "up",
+            "mac_address": "8c:36:7a:aa:bb:b5",
+            "speed": "1000",
+            "duplex": "full"
+          },
+          "ha1-b": {
+            "id": 7,
+            "state": "down((autoneg))",
+            "mac_address": "8c:36:7a:aa:bb:b4"
+          },
+          "vlan": {
+            "id": 1,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:01"
+          },
+          "loopback": {
+            "id": 3,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:03"
+          },
+          "tunnel": {
+            "id": 4,
+            "state": "up",
+            "mac_address": "00:1b:17:aa:bb:04"
+          },
+          "hsci": {
+            "id": 8,
+            "state": "up",
+            "mac_address": "64:7c:e8:aa:bb:08",
+            "speed": "10000",
+            "duplex": "full"
+          }
+        },
+        "total_aggregation_groups": 2,
+        "aggregation_groups": {
+          "ae1": [
+            "ethernet1/19",
+            "ethernet1/20"
+          ],
+          "ae2": [
+            "ethernet1/11"
+          ]
+        },
+        "total_configured_logical_interfaces": 14,
+        "logical_interfaces": {
+          "ethernet1/8": {
+            "id": 23,
+            "vsys": 3,
+            "tag": 0,
+            "zone": "ZONE_TECH",
+            "forwarding": "vr:vrf01",
+            "addresses": [
+              "192.0.2.1/28"
+            ]
+          },
+          "ethernet1/8.81": {
+            "id": 300,
+            "vsys": 3,
+            "tag": 81,
+            "zone": "ZONE_TECH",
+            "forwarding": "vr:vrf01",
+            "addresses": [
+              "192.0.2.17/27"
+            ]
+          },
+          "ethernet1/13": {
+            "id": 28,
+            "vsys": 5,
+            "tag": 0,
+            "zone": "ZONE_INET",
+            "forwarding": "vr:vrf02",
+            "addresses": [
+              "192.0.2.33/29",
+              "10.10.10.1/29"
+            ]
+          },
+          "ethernet1/13.388": {
+            "id": 298,
+            "vsys": 2,
+            "tag": 388,
+            "zone": "ZONE_SDWAN",
+            "forwarding": "vr:vrf03",
+            "addresses": [
+              "192.0.2.65/27"
+            ]
+          },
+          "ethernet1/14": {
+            "id": 29,
+            "vsys": 5,
+            "tag": 0,
+            "zone": "ZONE_INET",
+            "forwarding": "vr:vrf02",
+            "addresses": [
+              "192.0.2.97/28"
+            ]
+          },
+          "ae1": {
+            "id": 64,
+            "vsys": 2,
+            "tag": 0
+          },
+          "ae1.99": {
+            "id": 267,
+            "vsys": 2,
+            "tag": 99,
+            "zone": "ZONE_OTSC",
+            "forwarding": "vr:vrf03",
+            "addresses": [
+              "192.0.2.113/28"
+            ]
+          },
+          "ae5": {
+            "id": 68,
+            "vsys": 5,
+            "tag": 0,
+            "forwarding": "vr:vrf02"
+          },
+          "ha1-a": {
+            "id": 5,
+            "vsys": 0,
+            "tag": 0,
+            "forwarding": "ha",
+            "addresses": [
+              "198.51.100.1/30"
+            ]
+          },
+          "vlan": {
+            "id": 1,
+            "vsys": 1,
+            "tag": 0
+          },
+          "loopback": {
+            "id": 3,
+            "vsys": 1,
+            "tag": 0
+          },
+          "loopback.99": {
+            "id": 297,
+            "vsys": 2,
+            "tag": 0,
+            "zone": "ZONE_CORP",
+            "forwarding": "vr:vrf03",
+            "addresses": [
+              "192.0.2.129/32"
+            ]
+          },
+          "tunnel": {
+            "id": 4,
+            "vsys": 1,
+            "tag": 0
+          },
+          "hsci": {
+            "id": 8,
+            "vsys": 0,
+            "tag": 0,
+            "addresses": [
+              "198.51.100.5/30"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

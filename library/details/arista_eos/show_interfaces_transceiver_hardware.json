@@ -1,0 +1,100 @@
+{
+  "os": "arista_eos",
+  "command": "show interfaces transceiver hardware",
+  "schema": {
+    "name": "ShowInterfacesTransceiverHardwareResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "TransceiverEntry",
+            "fields": {
+              "media_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "detected_media_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "module_presence": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "maximum_module_power_w": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "maximum_slot_power_w": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "wavelength_nm": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Mixed media types and an undetected module",
+      "input": "Name: Et1\nMedia type: 1000BASE-T\nMaximum module power (W): 0.0\nMaximum slot power (W): N/A\n\nName: Et49\nMedia type: 10GBASE-CR\nMaximum module power (W): 1.0\nMaximum slot power (W): N/A\n\nName: Et51\nMedia type: 1000BASE-LX\nMaximum module power (W): 1.0\nMaximum slot power (W): N/A\nWavelength (nm): 1310\n\nName: Ethernet96\nMedia type: 5GBASE-T\n\nName: Ethernet97/1\nModule presence: not detected\nMaximum slot power (W): N/A\n\nName: Ethernet88\nMedia type: 2.5GBASE-T\n\nName: Ethernet76\nMedia type: 2.5GBASE-T",
+      "expected": {
+        "interfaces": {
+          "Ethernet1": {
+            "media_type": "1000BASE-T",
+            "maximum_module_power_w": 0.0
+          },
+          "Ethernet49": {
+            "media_type": "10GBASE-CR",
+            "maximum_module_power_w": 1.0
+          },
+          "Ethernet51": {
+            "media_type": "1000BASE-LX",
+            "maximum_module_power_w": 1.0,
+            "wavelength_nm": 1310.0
+          },
+          "Ethernet96": {
+            "media_type": "5GBASE-T"
+          },
+          "Ethernet97/1": {
+            "module_presence": "not detected"
+          },
+          "Ethernet88": {
+            "media_type": "2.5GBASE-T"
+          },
+          "Ethernet76": {
+            "media_type": "2.5GBASE-T"
+          }
+        }
+      }
+    },
+    {
+      "name": "Unknown detected media type",
+      "input": "Name: Et2\nMedia type: 1000BASE-T\nMaximum module power (W): 0.0\nMaximum slot power (W): N/A\nDetected media type: Unknown\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet2": {
+            "media_type": "1000BASE-T",
+            "maximum_module_power_w": 0.0
+          }
+        }
+      }
+    }
+  ]
+}

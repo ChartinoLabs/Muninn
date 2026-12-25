@@ -1,0 +1,725 @@
+{
+  "os": "paloalto_panos",
+  "command": "show lacp aggregate-ethernet all",
+  "schema": {
+    "name": "ShowLacpAggregateEthernetAllResult",
+    "fields": {
+      "ae_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "GroupEntry",
+            "fields": {
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "MemberEntry",
+                    "fields": {
+                      "bundled": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mux_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sel_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local": {
+                        "type": {
+                          "name": "PortState",
+                          "fields": {
+                            "number": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "priority": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "mode": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "rate": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "key": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "partner": {
+                        "type": {
+                          "type": "ref",
+                          "name": "PortState"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "counters": {
+                        "type": {
+                          "name": "PortCounters",
+                          "fields": {
+                            "lacpdus_sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "lacpdus_received": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "marker_sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "marker_received": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "marker_response_sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "marker_response_received": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "unknown": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "illegal": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rate": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "max_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fast_failover": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pre_negotiation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local": {
+                "type": {
+                  "name": "SystemEntry",
+                  "fields": {
+                    "system_priority": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "system_mac": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "key": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "partner": {
+                "type": {
+                  "type": "ref",
+                  "name": "SystemEntry"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two groups with local and partner state",
+      "input": "**********************************************************************************\nAE group: ae1\nMembers:                Bndl Rx state       Mux state  Sel state\n  ethernet1/19          yes  Current        Tx_Rx      Selected\n  ethernet1/20          yes  Current        Tx_Rx      Selected\nStatus:           Enabled\nMode:             Active\nRate:             Slow\nMax-port:         8\nFast-failover:    Disabled\nPre-negotiation:  Enabled\nLocal:            System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             64\nPartner:          System Priority: 65534\n                  System MAC:      0a:00:00:aa:bb:cc\n                  Key:             103\nPort State\n--------------------------------------------------------------------------------\nInterface                       Port\n                    Number Priority  Mode    Rate  Key      State\n--------------------------------------------------------------------------------\nethernet1/19         34     32768    Active  Slow  64       0x3D\nPartner              3      1        Active  Slow  103      0x3D\n\nethernet1/20         35     32768    Active  Slow  64       0x3D\nPartner              1003   1        Active  Slow  103      0x3D\n\nPort Counters\n--------------------------------------------------------------------------------\nInterface               LACPDUs         Marker      Marker Response       Error\n                    Sent     Recv     Sent Recv     Sent     Recv     Unknown  Illegal\n--------------------------------------------------------------------------------\nethernet1/19         100      100      0    0        0        0        0        0\nethernet1/20         100      100      0    0        0        0        0        0\n\n**********************************************************************************\nAE group: ae2\nMembers:                Bndl Rx state       Mux state  Sel state\n  ethernet1/11          yes  Current        Tx_Rx      Selected\nStatus:           Enabled\nMode:             Active\nRate:             Slow\nMax-port:         8\nFast-failover:    Disabled\nPre-negotiation:  Enabled\nLocal:            System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             65\nPartner:          System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             67\nPort State\n--------------------------------------------------------------------------------\nInterface                       Port\n                    Number Priority  Mode    Rate  Key      State\n--------------------------------------------------------------------------------\nethernet1/11         26     32768    Active  Slow  65       0x3D\nPartner              27     32768    Active  Slow  67       0x3D\n\nPort Counters\n--------------------------------------------------------------------------------\nInterface               LACPDUs         Marker      Marker Response       Error\n                    Sent     Recv     Sent Recv     Sent     Recv     Unknown  Illegal\n--------------------------------------------------------------------------------\nethernet1/11         100      100      0    0        0        0        0        0\n",
+      "expected": {
+        "ae_groups": {
+          "ae1": {
+            "members": {
+              "ethernet1/19": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 34,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 64,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 3,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 103,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 100,
+                  "lacpdus_received": 100,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              },
+              "ethernet1/20": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 35,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 64,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 1003,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 103,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 100,
+                  "lacpdus_received": 100,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              }
+            },
+            "status": "Enabled",
+            "mode": "Active",
+            "rate": "Slow",
+            "max_port": 8,
+            "fast_failover": "Disabled",
+            "pre_negotiation": "Enabled",
+            "local": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 64
+            },
+            "partner": {
+              "system_priority": 65534,
+              "system_mac": "0a:00:00:aa:bb:cc",
+              "key": 103
+            }
+          },
+          "ae2": {
+            "members": {
+              "ethernet1/11": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 26,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 65,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 27,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 67,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 100,
+                  "lacpdus_received": 100,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              }
+            },
+            "status": "Enabled",
+            "mode": "Active",
+            "rate": "Slow",
+            "max_port": 8,
+            "fast_failover": "Disabled",
+            "pre_negotiation": "Enabled",
+            "local": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 65
+            },
+            "partner": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 67
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "LACP banner and five aggregate groups",
+      "input": "LACP:\n\n**********************************************************************************\nAE group: ae1\nMembers:                Bndl Rx state       Mux state  Sel state\n  ethernet1/19          yes  Current        Tx_Rx      Selected\n  ethernet1/20          yes  Current        Tx_Rx      Selected\nStatus:           Enabled\nMode:             Active\nRate:             Slow\nMax-port:         8\nFast-failover:    Disabled\nPre-negotiation:  Enabled\nLocal:            System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             64\nPartner:          System Priority: 65534\n                  System MAC:      0a:00:00:aa:bb:cc\n                  Key:             103\nPort State\n--------------------------------------------------------------------------------\nInterface                       Port\n                    Number Priority  Mode    Rate  Key      State\n--------------------------------------------------------------------------------\nethernet1/19         34     32768    Active  Slow  64       0x3D\nPartner              3      1        Active  Slow  103      0x3D\n\nethernet1/20         35     32768    Active  Slow  64       0x3D\nPartner              1003   1        Active  Slow  103      0x3D\n\nPort Counters\n--------------------------------------------------------------------------------\nInterface               LACPDUs         Marker      Marker Response       Error\n                    Sent     Recv     Sent Recv     Sent     Recv     Unknown  Illegal\n--------------------------------------------------------------------------------\nethernet1/19         584295   584296   0    0        0        0        0        0\nethernet1/20         584295   584297   0    0        0        0        0        0\n\n**********************************************************************************\nAE group: ae2\nMembers:                Bndl Rx state       Mux state  Sel state\n  ethernet1/11          yes  Current        Tx_Rx      Selected\nStatus:           Enabled\nMode:             Active\nRate:             Slow\nMax-port:         8\nFast-failover:    Disabled\nPre-negotiation:  Enabled\nLocal:            System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             65\nPartner:          System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             67\nPort State\n--------------------------------------------------------------------------------\nInterface                       Port\n                    Number Priority  Mode    Rate  Key      State\n--------------------------------------------------------------------------------\nethernet1/11         26     32768    Active  Slow  65       0x3D\nPartner              27     32768    Active  Slow  67       0x3D\n\nPort Counters\n--------------------------------------------------------------------------------\nInterface               LACPDUs         Marker      Marker Response       Error\n                    Sent     Recv     Sent Recv     Sent     Recv     Unknown  Illegal\n--------------------------------------------------------------------------------\nethernet1/11         584290   584286   0    0        0        0        0        0\n\n**********************************************************************************\nAE group: ae4\nMembers:                Bndl Rx state       Mux state  Sel state\n  ethernet1/12          yes  Current        Tx_Rx      Selected\nStatus:           Enabled\nMode:             Active\nRate:             Slow\nMax-port:         8\nFast-failover:    Disabled\nPre-negotiation:  Enabled\nLocal:            System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             67\nPartner:          System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             65\nPort State\n--------------------------------------------------------------------------------\nInterface                       Port\n                    Number Priority  Mode    Rate  Key      State\n--------------------------------------------------------------------------------\nethernet1/12         27     32768    Active  Slow  67       0x3D\nPartner              26     32768    Active  Slow  65       0x3D\n\nPort Counters\n--------------------------------------------------------------------------------\nInterface               LACPDUs         Marker      Marker Response       Error\n                    Sent     Recv     Sent Recv     Sent     Recv     Unknown  Illegal\n--------------------------------------------------------------------------------\nethernet1/12         584290   584286   0    0        0        0        0        0\n\n**********************************************************************************\nAE group: ae5\nMembers:                Bndl Rx state       Mux state  Sel state\n  ethernet1/15          yes  Current        Tx_Rx      Selected\n  ethernet1/17          yes  Current        Tx_Rx      Selected\nStatus:           Enabled\nMode:             Active\nRate:             Slow\nMax-port:         8\nFast-failover:    Disabled\nPre-negotiation:  Enabled\nLocal:            System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             68\nPartner:          System Priority: 65534\n                  System MAC:      0a:00:00:aa:bb:cc\n                  Key:             101\nPort State\n--------------------------------------------------------------------------------\nInterface                       Port\n                    Number Priority  Mode    Rate  Key      State\n--------------------------------------------------------------------------------\nethernet1/15         30     32768    Active  Slow  68       0x3D\nPartner              1001   1        Active  Slow  101      0x3D\n\nethernet1/17         32     32768    Active  Slow  68       0x3D\nPartner              1      1        Active  Slow  101      0x3D\n\nPort Counters\n--------------------------------------------------------------------------------\nInterface               LACPDUs         Marker      Marker Response       Error\n                    Sent     Recv     Sent Recv     Sent     Recv     Unknown  Illegal\n--------------------------------------------------------------------------------\nethernet1/15         584299   584270   0    0        0        0        0        0\nethernet1/17         584300   584271   0    0        0        0        0        0\n\n**********************************************************************************\nAE group: ae6\nMembers:                Bndl Rx state       Mux state  Sel state\n  ethernet1/21          yes  Current        Tx_Rx      Selected\n  ethernet1/22          yes  Current        Tx_Rx      Selected\nStatus:           Enabled\nMode:             Active\nRate:             Slow\nMax-port:         8\nFast-failover:    Disabled\nPre-negotiation:  Enabled\nLocal:            System Priority: 32768\n                  System MAC:      64:7c:e8:aa:bb:01\n                  Key:             69\nPartner:          System Priority: 65534\n                  System MAC:      0a:00:00:aa:bb:cc\n                  Key:             102\nPort State\n--------------------------------------------------------------------------------\nInterface                       Port\n                    Number Priority  Mode    Rate  Key      State\n--------------------------------------------------------------------------------\nethernet1/21         36     32768    Active  Slow  69       0x3D\nPartner              2      1        Active  Slow  102      0x3D\n\nethernet1/22         37     32768    Active  Slow  69       0x3D\nPartner              1002   1        Active  Slow  102      0x3D\n\nPort Counters\n--------------------------------------------------------------------------------\nInterface               LACPDUs         Marker      Marker Response       Error\n                    Sent     Recv     Sent Recv     Sent     Recv     Unknown  Illegal\n--------------------------------------------------------------------------------\nethernet1/21         584296   584297   0    0        0        0        0        0\nethernet1/22         584296   584297   0    0        0        0        0        0\n",
+      "expected": {
+        "ae_groups": {
+          "ae1": {
+            "members": {
+              "ethernet1/19": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 34,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 64,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 3,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 103,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584295,
+                  "lacpdus_received": 584296,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              },
+              "ethernet1/20": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 35,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 64,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 1003,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 103,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584295,
+                  "lacpdus_received": 584297,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              }
+            },
+            "status": "Enabled",
+            "mode": "Active",
+            "rate": "Slow",
+            "max_port": 8,
+            "fast_failover": "Disabled",
+            "pre_negotiation": "Enabled",
+            "local": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 64
+            },
+            "partner": {
+              "system_priority": 65534,
+              "system_mac": "0a:00:00:aa:bb:cc",
+              "key": 103
+            }
+          },
+          "ae2": {
+            "members": {
+              "ethernet1/11": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 26,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 65,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 27,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 67,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584290,
+                  "lacpdus_received": 584286,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              }
+            },
+            "status": "Enabled",
+            "mode": "Active",
+            "rate": "Slow",
+            "max_port": 8,
+            "fast_failover": "Disabled",
+            "pre_negotiation": "Enabled",
+            "local": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 65
+            },
+            "partner": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 67
+            }
+          },
+          "ae4": {
+            "members": {
+              "ethernet1/12": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 27,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 67,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 26,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 65,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584290,
+                  "lacpdus_received": 584286,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              }
+            },
+            "status": "Enabled",
+            "mode": "Active",
+            "rate": "Slow",
+            "max_port": 8,
+            "fast_failover": "Disabled",
+            "pre_negotiation": "Enabled",
+            "local": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 67
+            },
+            "partner": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 65
+            }
+          },
+          "ae5": {
+            "members": {
+              "ethernet1/15": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 30,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 68,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 1001,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 101,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584299,
+                  "lacpdus_received": 584270,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              },
+              "ethernet1/17": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 32,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 68,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 1,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 101,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584300,
+                  "lacpdus_received": 584271,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              }
+            },
+            "status": "Enabled",
+            "mode": "Active",
+            "rate": "Slow",
+            "max_port": 8,
+            "fast_failover": "Disabled",
+            "pre_negotiation": "Enabled",
+            "local": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 68
+            },
+            "partner": {
+              "system_priority": 65534,
+              "system_mac": "0a:00:00:aa:bb:cc",
+              "key": 101
+            }
+          },
+          "ae6": {
+            "members": {
+              "ethernet1/21": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 36,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 69,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 2,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 102,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584296,
+                  "lacpdus_received": 584297,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              },
+              "ethernet1/22": {
+                "bundled": "yes",
+                "rx_state": "Current",
+                "mux_state": "Tx_Rx",
+                "sel_state": "Selected",
+                "local": {
+                  "number": 37,
+                  "priority": 32768,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 69,
+                  "state": "0x3D"
+                },
+                "partner": {
+                  "number": 1002,
+                  "priority": 1,
+                  "mode": "Active",
+                  "rate": "Slow",
+                  "key": 102,
+                  "state": "0x3D"
+                },
+                "counters": {
+                  "lacpdus_sent": 584296,
+                  "lacpdus_received": 584297,
+                  "marker_sent": 0,
+                  "marker_received": 0,
+                  "marker_response_sent": 0,
+                  "marker_response_received": 0,
+                  "unknown": 0,
+                  "illegal": 0
+                }
+              }
+            },
+            "status": "Enabled",
+            "mode": "Active",
+            "rate": "Slow",
+            "max_port": 8,
+            "fast_failover": "Disabled",
+            "pre_negotiation": "Enabled",
+            "local": {
+              "system_priority": 32768,
+              "system_mac": "64:7c:e8:aa:bb:01",
+              "key": 69
+            },
+            "partner": {
+              "system_priority": 65534,
+              "system_mac": "0a:00:00:aa:bb:cc",
+              "key": 102
+            }
+          }
+        }
+      }
+    }
+  ]
+}

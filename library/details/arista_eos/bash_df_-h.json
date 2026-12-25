@@ -1,0 +1,156 @@
+{
+  "os": "arista_eos",
+  "command": "bash df -h",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "File system mount path.",
+    "value": {
+      "name": "FilesystemEntry",
+      "fields": {
+        "filesystem": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "size": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "used": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "available": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "use_pct": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "mounted_on": {
+          "type": "str",
+          "required": true,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Filesystem usage by mount point",
+      "input": "Filesystem      Size  Used Avail Use% Mounted on\nnone            4.6G   44M  4.5G   1% /\nnone            4.6G   44M  4.5G   1% /.overlay\ndevtmpfs        8.0M     0  8.0M   0% /dev\ntmpfs            16G     0   16G   0% /dev/shm\ntmpfs            16G  4.4M   16G   1% /run\ntmpfs            16G     0   16G   0% /sys/fs/cgroup\ntmpfs           4.6G  308K  4.6G   1% /tmp\ntmpfs            64M  1.2M   63M   2% /.deltas\ntmpfs            16G     0   16G   0% /var/run/netns\ntmpfs           3.1G     0  3.1G   0% /var/core\ntmpfs           3.1G   93M  3.0G   3% /var/log\ntmpfs           1.0G  218M  807M  22% /var/shmem\n/dev/sda1       3.3G  1.2G  2.2G  35% /mnt/flash",
+      "expected": {
+        "/": {
+          "filesystem": "none",
+          "size": "4.6G",
+          "used": "44M",
+          "available": "4.5G",
+          "use_pct": 1,
+          "mounted_on": "/"
+        },
+        "/.overlay": {
+          "filesystem": "none",
+          "size": "4.6G",
+          "used": "44M",
+          "available": "4.5G",
+          "use_pct": 1,
+          "mounted_on": "/.overlay"
+        },
+        "/dev": {
+          "filesystem": "devtmpfs",
+          "size": "8.0M",
+          "used": "0",
+          "available": "8.0M",
+          "use_pct": 0,
+          "mounted_on": "/dev"
+        },
+        "/dev/shm": {
+          "filesystem": "tmpfs",
+          "size": "16G",
+          "used": "0",
+          "available": "16G",
+          "use_pct": 0,
+          "mounted_on": "/dev/shm"
+        },
+        "/run": {
+          "filesystem": "tmpfs",
+          "size": "16G",
+          "used": "4.4M",
+          "available": "16G",
+          "use_pct": 1,
+          "mounted_on": "/run"
+        },
+        "/sys/fs/cgroup": {
+          "filesystem": "tmpfs",
+          "size": "16G",
+          "used": "0",
+          "available": "16G",
+          "use_pct": 0,
+          "mounted_on": "/sys/fs/cgroup"
+        },
+        "/tmp": {
+          "filesystem": "tmpfs",
+          "size": "4.6G",
+          "used": "308K",
+          "available": "4.6G",
+          "use_pct": 1,
+          "mounted_on": "/tmp"
+        },
+        "/.deltas": {
+          "filesystem": "tmpfs",
+          "size": "64M",
+          "used": "1.2M",
+          "available": "63M",
+          "use_pct": 2,
+          "mounted_on": "/.deltas"
+        },
+        "/var/run/netns": {
+          "filesystem": "tmpfs",
+          "size": "16G",
+          "used": "0",
+          "available": "16G",
+          "use_pct": 0,
+          "mounted_on": "/var/run/netns"
+        },
+        "/var/core": {
+          "filesystem": "tmpfs",
+          "size": "3.1G",
+          "used": "0",
+          "available": "3.1G",
+          "use_pct": 0,
+          "mounted_on": "/var/core"
+        },
+        "/var/log": {
+          "filesystem": "tmpfs",
+          "size": "3.1G",
+          "used": "93M",
+          "available": "3.0G",
+          "use_pct": 3,
+          "mounted_on": "/var/log"
+        },
+        "/var/shmem": {
+          "filesystem": "tmpfs",
+          "size": "1.0G",
+          "used": "218M",
+          "available": "807M",
+          "use_pct": 22,
+          "mounted_on": "/var/shmem"
+        },
+        "/mnt/flash": {
+          "filesystem": "/dev/sda1",
+          "size": "3.3G",
+          "used": "1.2G",
+          "available": "2.2G",
+          "use_pct": 35,
+          "mounted_on": "/mnt/flash"
+        }
+      }
+    }
+  ]
+}
