@@ -104,6 +104,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_isis_ipv6_rib/002_multipath/expected.json",
         "iosxe/show_isis_ipv6_rib/003_behaviors/expected.json",
         "iosxe/show_isis_ipv6_rib_flex-algo_132_FCCC-F132-C1--_48/001_flex/expected.json",
+        # Switchovers can recur and the history preserves their printed order.
+        "iosxe/show_redundancy_switchover_history/001_history/expected.json",
         # The installed server list repeats an identical address, port, and A-ID.
         "iosxe/show_cts_environment-data/001_installed_list/expected.json",
         # --- Arista EOS ---

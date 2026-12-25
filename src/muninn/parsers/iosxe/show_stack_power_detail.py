@@ -240,6 +240,11 @@ def _parse_stack_power_detail_lines(
     return state.power_stacks
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show stack-power detail switch (?P<switch>\d+)",
+    doc_template="show stack-power detail switch <switch>",
+)
 @register(OS.CISCO_IOSXE, "show stack-power detail")
 class ShowStackPowerDetailParser(
     BaseParser[ShowStackPowerDetailResult, "ShowStackPowerDetailResultWithNulls"]
