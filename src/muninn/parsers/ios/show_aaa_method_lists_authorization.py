@@ -1,4 +1,4 @@
-"""Parser for 'show aaa method-lists authorization' command on IOS."""
+"""Parser for 'show aaa method-lists authorization' command on IOS and IOS-XE."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
@@ -72,6 +72,7 @@ def _try_parse_permanent_entry(line: str) -> tuple[str, PermanentListEntry] | No
     return match.group("name"), entry
 
 
+@register(OS.CISCO_IOSXE, "show aaa method-lists authorization")
 @register(OS.CISCO_IOS, "show aaa method-lists authorization")
 class ShowAaaMethodListsAuthorizationParser(
     BaseParser[
@@ -79,7 +80,7 @@ class ShowAaaMethodListsAuthorizationParser(
         "ShowAaaMethodListsAuthorizationResultWithNulls",
     ]
 ):
-    """Parser for 'show aaa method-lists authorization' command on IOS.
+    """Parser for 'show aaa method-lists authorization' command on IOS and IOS-XE.
 
     The command exposes two distinct sections:
 
