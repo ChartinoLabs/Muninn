@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aaa sessions",
+  "schema": {
+    "name": "ShowAaaSessionsResult",
+    "fields": {
+      "total_sessions_since_last_reload": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AAA session ID.",
+          "value": {
+            "name": "AaaSession",
+            "fields": {
+              "unique_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "user_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "idle_time": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "ct_call_handle": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three sessions without available usernames",
+      "input": "sh aaa sessions \nTotal sessions since last reload: 6\nSession Id: 4003\n   Unique Id: 13\n   User Name: *not available*\n   IP Address: 0.0.0.0\n   Idle Time: 0\n   CT Call Handle: 0\nSession Id: 4005\n   Unique Id: 15\n   User Name: *not available*\n   IP Address: 192.168.1.5\n   Idle Time: 0\n   CT Call Handle: 0\nSession Id: 4006\n   Unique Id: 16\n   User Name: *not available*\n   IP Address: 192.168.1.5\n   Idle Time: 0\n   CT Call Handle: 0\n",
+      "expected": {
+        "sessions": {
+          "4003": {
+            "unique_id": "13",
+            "ip_address": "0.0.0.0",
+            "idle_time": 0,
+            "ct_call_handle": 0
+          },
+          "4005": {
+            "unique_id": "15",
+            "ip_address": "192.168.1.5",
+            "idle_time": 0,
+            "ct_call_handle": 0
+          },
+          "4006": {
+            "unique_id": "16",
+            "ip_address": "192.168.1.5",
+            "idle_time": 0,
+            "ct_call_handle": 0
+          }
+        },
+        "total_sessions_since_last_reload": 6
+      }
+    }
+  ]
+}

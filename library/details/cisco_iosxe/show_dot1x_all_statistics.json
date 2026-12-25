@@ -1,0 +1,245 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show dot1x all statistics",
+  "schema": {
+    "name": "ShowDot1xAllStatisticsResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Port role in the statistics heading.",
+            "value": {
+              "name": "PortStatistics",
+              "fields": {
+                "rx_start": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_logoff": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_resp": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_resp_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_req": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_invalid": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_len_err": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_total": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx_start": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx_logoff": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx_resp": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx_req": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx_req_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx_total": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rx_version": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "last_rx_src_mac": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Supplicant receive and transmit counters",
+      "input": "Dot1x Supplicant Port Statistics for GigabitEthernet1/0/9\n--------------------------------------------\nRxReq = 0       RxInvalid = 0    RxLenErr = 0    RxTotal = 0\n\nTxStart = 3     TxLogoff = 0      TxResp = 0      TxTotal = 3\n\nRxVersion = 0   LastRxSrcMAC = 0000.0000.0000\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/0/9": {
+            "Supplicant": {
+              "rx_req": 0,
+              "rx_invalid": 0,
+              "rx_len_err": 0,
+              "rx_total": 0,
+              "tx_start": 3,
+              "tx_logoff": 0,
+              "tx_resp": 0,
+              "tx_total": 3,
+              "rx_version": 0,
+              "last_rx_src_mac": "0000.0000.0000"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Load and time source followed by four authenticator ports",
+      "input": "Load for five secs: 24%/5%; one minute: 20%; five minutes: 20%\nTime source is NTP, 07:26:59.359 EDT Tue Aug 27 2019\n\nDot1x Authenticator Port Statistics for GigabitEthernet2/1\n--------------------------------------------\nRxStart = 212   RxLogoff = 237  RxResp = 3147   RxRespID = 287\nRxInvalid = 0   RxLenErr = 0    RxTotal = 3918\n\nTxReq = 3391    TxReqID = 1018  TxTotal = 4821\n\nRxVersion = 1   LastRxSrcMAC = d481.d7ff.4e83\n\nDot1x Authenticator Port Statistics for GigabitEthernet2/2\n--------------------------------------------\nRxStart = 124   RxLogoff = 71   RxResp = 2307   RxRespID = 220\nRxInvalid = 0   RxLenErr = 0    RxTotal = 2742\n\nTxReq = 2480    TxReqID = 525   TxTotal = 3148\n\nRxVersion = 1   LastRxSrcMAC = 2899.faff.cefe\n\nDot1x Authenticator Port Statistics for GigabitEthernet2/3\n--------------------------------------------\nRxStart = 111   RxLogoff = 87   RxResp = 2290   RxRespID = 222\nRxInvalid = 0   RxLenErr = 0    RxTotal = 2746\n\nTxReq = 2471    TxReqID = 449   TxTotal = 3057\n\nRxVersion = 1   LastRxSrcMAC = 103a.34ff.be24\n\nDot1x Authenticator Port Statistics for GigabitEthernet2/4\n--------------------------------------------\nRxStart = 125   RxLogoff = 0    RxResp = 2972   RxRespID = 298\nRxInvalid = 0   RxLenErr = 0    RxTotal = 3441\n\nTxReq = 3214    TxReqID = 902   TxTotal = 4304\n\nRxVersion = 1   LastRxSrcMAC = 0d01.f8ff.8324\n\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet2/1": {
+            "Authenticator": {
+              "rx_start": 212,
+              "rx_logoff": 237,
+              "rx_resp": 3147,
+              "rx_resp_id": 287,
+              "rx_invalid": 0,
+              "rx_len_err": 0,
+              "rx_total": 3918,
+              "tx_req": 3391,
+              "tx_req_id": 1018,
+              "tx_total": 4821,
+              "rx_version": 1,
+              "last_rx_src_mac": "d481.d7ff.4e83"
+            }
+          },
+          "GigabitEthernet2/2": {
+            "Authenticator": {
+              "rx_start": 124,
+              "rx_logoff": 71,
+              "rx_resp": 2307,
+              "rx_resp_id": 220,
+              "rx_invalid": 0,
+              "rx_len_err": 0,
+              "rx_total": 2742,
+              "tx_req": 2480,
+              "tx_req_id": 525,
+              "tx_total": 3148,
+              "rx_version": 1,
+              "last_rx_src_mac": "2899.faff.cefe"
+            }
+          },
+          "GigabitEthernet2/3": {
+            "Authenticator": {
+              "rx_start": 111,
+              "rx_logoff": 87,
+              "rx_resp": 2290,
+              "rx_resp_id": 222,
+              "rx_invalid": 0,
+              "rx_len_err": 0,
+              "rx_total": 2746,
+              "tx_req": 2471,
+              "tx_req_id": 449,
+              "tx_total": 3057,
+              "rx_version": 1,
+              "last_rx_src_mac": "103a.34ff.be24"
+            }
+          },
+          "GigabitEthernet2/4": {
+            "Authenticator": {
+              "rx_start": 125,
+              "rx_logoff": 0,
+              "rx_resp": 2972,
+              "rx_resp_id": 298,
+              "rx_invalid": 0,
+              "rx_len_err": 0,
+              "rx_total": 3441,
+              "tx_req": 3214,
+              "tx_req_id": 902,
+              "tx_total": 4304,
+              "rx_version": 1,
+              "last_rx_src_mac": "0d01.f8ff.8324"
+            }
+          }
+        },
+        "load": {
+          "five_seconds_percent": 24,
+          "five_seconds_interrupt_percent": 5,
+          "one_minute_percent": 20,
+          "five_minutes_percent": 20
+        },
+        "time_source": "NTP, 07:26:59.359 EDT Tue Aug 27 2019"
+      }
+    }
+  ]
+}

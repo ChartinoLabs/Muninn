@@ -1,0 +1,86 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aaa cache group <group> profile <profile>",
+  "schema": {
+    "name": "ShowAaaCacheGroupResult",
+    "fields": {
+      "iosd": {
+        "type": {
+          "name": "IosdCache",
+          "fields": {
+            "profile_db": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "entries": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Client MAC address.",
+                "value": {
+                  "name": "CacheEntry",
+                  "fields": {
+                    "profile_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "user_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "timeout": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "smd": {
+        "type": {
+          "name": "SmdCache",
+          "fields": {
+            "entries": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Client MAC address.",
+                "value": {
+                  "type": "ref",
+                  "name": "CacheEntry"
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "total_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

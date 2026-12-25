@@ -1,0 +1,200 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show radius server-group all",
+  "schema": {
+    "name": "ShowRadiusServerGroupAllResult",
+    "fields": {
+      "server_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "RADIUS server group name.",
+          "value": {
+            "name": "ServerGroup",
+            "fields": {
+              "sharecount": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sg_unconfigured": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "memlocks": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "servers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "RADIUS server name.",
+                  "value": {
+                    "name": "RadiusServer",
+                    "fields": {
+                      "address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "auth_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "accounting_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "transactions": {
+                        "type": {
+                          "name": "Transactions",
+                          "fields": {
+                            "authen": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "author": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "acct": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "server_auto_test_enabled": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "keywrap_enabled": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RADIUS groups with IPv4 and IPv6 servers",
+      "input": "Server group radius\n    Sharecount = 1  sg_unconfigured = FALSE\n    Type = standard  Memlocks = 1\n    Server(10.106.26.213:1812,1813,mgmt-rad) Transactions:\n    Authen: 0   Author: 0       Acct: 0\n    Server_auto_test_enabled: FALSE\n     Keywrap enabled: FALSE\n    Server(121.0.0.1:1812,1813,data-rad) Transactions:\n    Authen: 0   Author: 0       Acct: 0\n    Server_auto_test_enabled: FALSE\n     Keywrap enabled: FALSE\n    Server(44AA::1:1812,1813,ipv6-rad) Transactions:\n    Authen: 0   Author: 0       Acct: 0\n    Server_auto_test_enabled: FALSE\n     Keywrap enabled: FALSE\nServer group radius-1\n    Sharecount = 1  sg_unconfigured = FALSE\n    Type = standard  Memlocks = 1\n    Server(10.106.26.213:1812,1813,mgmt-rad) Transactions:\n    Authen: 0   Author: 0       Acct: 4\n    Server_auto_test_enabled: FALSE\n     Keywrap enabled: FALSE\nServer group radius-2\n    Sharecount = 1  sg_unconfigured = FALSE\n    Type = standard  Memlocks = 1\n    Server(121.0.0.1:1812,1813,data-rad) Transactions:\n    Authen: 0   Author: 0       Acct: 0\n    Server_auto_test_enabled: FALSE\n     Keywrap enabled: FALSE\n",
+      "expected": {
+        "server_groups": {
+          "radius": {
+            "sharecount": 1,
+            "sg_unconfigured": false,
+            "type": "standard",
+            "memlocks": 1,
+            "servers": {
+              "mgmt-rad": {
+                "address": "10.106.26.213",
+                "auth_port": 1812,
+                "accounting_port": 1813,
+                "transactions": {
+                  "authen": 0,
+                  "author": 0,
+                  "acct": 0
+                },
+                "server_auto_test_enabled": false,
+                "keywrap_enabled": false
+              },
+              "data-rad": {
+                "address": "121.0.0.1",
+                "auth_port": 1812,
+                "accounting_port": 1813,
+                "transactions": {
+                  "authen": 0,
+                  "author": 0,
+                  "acct": 0
+                },
+                "server_auto_test_enabled": false,
+                "keywrap_enabled": false
+              },
+              "ipv6-rad": {
+                "address": "44AA::1",
+                "auth_port": 1812,
+                "accounting_port": 1813,
+                "transactions": {
+                  "authen": 0,
+                  "author": 0,
+                  "acct": 0
+                },
+                "server_auto_test_enabled": false,
+                "keywrap_enabled": false
+              }
+            }
+          },
+          "radius-1": {
+            "sharecount": 1,
+            "sg_unconfigured": false,
+            "type": "standard",
+            "memlocks": 1,
+            "servers": {
+              "mgmt-rad": {
+                "address": "10.106.26.213",
+                "auth_port": 1812,
+                "accounting_port": 1813,
+                "transactions": {
+                  "authen": 0,
+                  "author": 0,
+                  "acct": 4
+                },
+                "server_auto_test_enabled": false,
+                "keywrap_enabled": false
+              }
+            }
+          },
+          "radius-2": {
+            "sharecount": 1,
+            "sg_unconfigured": false,
+            "type": "standard",
+            "memlocks": 1,
+            "servers": {
+              "data-rad": {
+                "address": "121.0.0.1",
+                "auth_port": 1812,
+                "accounting_port": 1813,
+                "transactions": {
+                  "authen": 0,
+                  "author": 0,
+                  "acct": 0
+                },
+                "server_auto_test_enabled": false,
+                "keywrap_enabled": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

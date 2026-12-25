@@ -1,0 +1,413 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aaa method-lists all",
+  "schema": {
+    "name": "ShowAaaMethodListsResult",
+    "fields": {
+      "authen": {
+        "type": {
+          "name": "AuthenticationLists",
+          "fields": {
+            "queues": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "AAA queue name.",
+                "value": {
+                  "name": "QueueEntry",
+                  "fields": {
+                    "lists": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "AAA method list name.",
+                        "value": {
+                          "name": "MethodListEntry",
+                          "fields": {
+                            "valid": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "id": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "str"
+                                ]
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "methods": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "method_chain": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "action": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "permanent_lists": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "AAA method list name.",
+                "value": {
+                  "type": "ref",
+                  "name": "MethodListEntry"
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "author": {
+        "type": {
+          "name": "AuthorizationLists",
+          "fields": {
+            "author_queues": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": true,
+              "description": null
+            },
+            "configured": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "AAA queue name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AAA method list name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "MethodListEntry"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "permanent_lists": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "AAA method list name.",
+                "value": {
+                  "type": "ref",
+                  "name": "MethodListEntry"
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "acct": {
+        "type": {
+          "name": "AccountingLists",
+          "fields": {
+            "acct_queues": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": true,
+              "description": null
+            },
+            "configured": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "AAA queue name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AAA method list name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "MethodListEntry"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "permanent_lists": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "AAA method list name.",
+                "value": {
+                  "type": "ref",
+                  "name": "MethodListEntry"
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "AAA queues and permanent lists for all three services",
+      "input": "show aaa method-lists all\nauthen queue=AAA_ML_AUTHEN_LOGIN\n  name=default valid=TRUE id=0 :state=ALIVE : SERVER_GROUP radius SERVER_GROUP radius SERVER_GROUP radius SERVER_GROUP radius\nauthen queue=AAA_ML_AUTHEN_ENABLE\n  name=default valid=TRUE id=0 :state=ALIVE : ENABLE  SERVER_GROUP radius SERVER_GROUP tacacs+\nauthen queue=AAA_ML_AUTHEN_PPP\nauthen queue=AAA_ML_AUTHEN_SGBP\nauthen queue=AAA_ML_AUTHEN_ARAP\nauthen queue=AAA_ML_AUTHEN_DOT1X\n  name= pvt_authen_0 valid=TRUE id=97000002 :state=DEAD : SERVER_GROUP  private_sg-0\nauthen queue=AAA_ML_AUTHEN_8021X\nauthen queue=AAA_ML_AUTHEN_EAPOUDP\nauthen queue=AAA_ML_AUTHEN_WEBAUTH\nauthen queue=AAA_ML_AUTHEN_CONNECTEDAPPS\npermanent lists\n  name= Permanent Enable None valid=TRUE id=0 :state=ALIVE : ENABLE  NONE \n  name= Permanent Enable valid=TRUE id=0 :state=ALIVE : ENABLE \n  name= Permanent None valid=TRUE id=0 :state=ALIVE : NONE \n  name= Permanent Local valid=TRUE id=0 :state=ALIVE : LOCAL \n  name= Permanent rcmd valid=TRUE id=0 :state=ALIVE : RCMD \nauthor queue=AAA_ML_AUTHOR_SHELL\n  name=default valid=TRUE id=0 :state=ALIVE : LOCAL \nauthor queue=AAA_ML_AUTHOR_NET\nauthor queue=AAA_ML_AUTHOR_CONN\nauthor queue=AAA_ML_AUTHOR_IPMOBILE\nauthor queue=AAA_ML_AUTHOR_RM\nauthor queue=AAA_ML_AUTHOR_CONFIG\nauthor queue=AAA_ML_AUTHOR_AUTH_PROXY\nauthor queue=AAA_ML_AUTHOR_PREAUTH\nauthor queue=AAA_ML_AUTHOR_FLTSV\nauthor queue=AAA_ML_AUTHOR_SUBSCRIBER_SERVICE\nauthor queue=AAA_ML_AUTHOR_CREDENTIAL_DOWNLOAD\nauthor queue=AAA_ML_AUTHOR_PREPAID\nauthor queue=AAA_ML_AUTHOR_POLICY_IF\nauthor queue=AAA_ML_AUTHOR_CONNECTEDAPPS\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\nauthor queue=AAA_ML_AUTHOR_COMMAND\npermanent lists\n  name= local-list valid=TRUE id=0 :state=ALIVE : LOCAL \nacct queue=AAA_ML_ACCT_SHELL\nacct queue=AAA_ML_ACCT_AUTH_PROXY\nacct queue=AAA_ML_ACCT_NET\nacct queue=AAA_ML_ACCT_CONN\nacct queue=AAA_ML_ACCT_SYSTEM\nacct queue=AAA_ML_ACCT_RESOURCE\nacct queue=AAA_ML_ACCT_RM\nacct queue=AAA_ML_ACCT_DOT1X\nacct queue=AAA_ML_ACCT_IDENTITY\nacct queue=AAA_ML_ACCT_CONNECTEDAPPS\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\nacct queue=AAA_ML_ACCT_COMMAND\npermanent lists\n  name= Permanent None valid=TRUE id=0 Action=NOT_SET :state=ALIVE :\nSwitch-9500#\n\n",
+      "expected": {
+        "authen": {
+          "queues": {
+            "AAA_ML_AUTHEN_LOGIN": {
+              "lists": {
+                "default": {
+                  "valid": true,
+                  "id": 0,
+                  "state": "ALIVE",
+                  "methods": [
+                    "SERVER_GROUP",
+                    "radius",
+                    "SERVER_GROUP",
+                    "radius",
+                    "SERVER_GROUP",
+                    "radius",
+                    "SERVER_GROUP",
+                    "radius"
+                  ],
+                  "method_chain": "SERVER_GROUP radius SERVER_GROUP radius SERVER_GROUP radius SERVER_GROUP radius"
+                }
+              }
+            },
+            "AAA_ML_AUTHEN_ENABLE": {
+              "lists": {
+                "default": {
+                  "valid": true,
+                  "id": 0,
+                  "state": "ALIVE",
+                  "methods": [
+                    "ENABLE",
+                    "SERVER_GROUP",
+                    "radius",
+                    "SERVER_GROUP",
+                    "tacacs+"
+                  ],
+                  "method_chain": "ENABLE SERVER_GROUP radius SERVER_GROUP tacacs+"
+                }
+              }
+            },
+            "AAA_ML_AUTHEN_PPP": {
+              "lists": {}
+            },
+            "AAA_ML_AUTHEN_SGBP": {
+              "lists": {}
+            },
+            "AAA_ML_AUTHEN_ARAP": {
+              "lists": {}
+            },
+            "AAA_ML_AUTHEN_DOT1X": {
+              "lists": {
+                "pvt_authen_0": {
+                  "valid": true,
+                  "id": 97000002,
+                  "state": "DEAD",
+                  "methods": [
+                    "SERVER_GROUP",
+                    "private_sg-0"
+                  ],
+                  "method_chain": "SERVER_GROUP private_sg-0"
+                }
+              }
+            },
+            "AAA_ML_AUTHEN_8021X": {
+              "lists": {}
+            },
+            "AAA_ML_AUTHEN_EAPOUDP": {
+              "lists": {}
+            },
+            "AAA_ML_AUTHEN_WEBAUTH": {
+              "lists": {}
+            },
+            "AAA_ML_AUTHEN_CONNECTEDAPPS": {
+              "lists": {}
+            }
+          },
+          "permanent_lists": {
+            "Permanent Enable None": {
+              "valid": true,
+              "id": 0,
+              "state": "ALIVE",
+              "methods": [
+                "ENABLE",
+                "NONE"
+              ]
+            },
+            "Permanent Enable": {
+              "valid": true,
+              "id": 0,
+              "state": "ALIVE",
+              "methods": [
+                "ENABLE"
+              ]
+            },
+            "Permanent None": {
+              "valid": true,
+              "id": 0,
+              "state": "ALIVE",
+              "methods": [
+                "NONE"
+              ]
+            },
+            "Permanent Local": {
+              "valid": true,
+              "id": 0,
+              "state": "ALIVE",
+              "methods": [
+                "LOCAL"
+              ]
+            },
+            "Permanent rcmd": {
+              "valid": true,
+              "id": 0,
+              "state": "ALIVE",
+              "methods": [
+                "RCMD"
+              ]
+            }
+          }
+        },
+        "author": {
+          "author_queues": [
+            "AAA_ML_AUTHOR_SHELL",
+            "AAA_ML_AUTHOR_NET",
+            "AAA_ML_AUTHOR_CONN",
+            "AAA_ML_AUTHOR_IPMOBILE",
+            "AAA_ML_AUTHOR_RM",
+            "AAA_ML_AUTHOR_CONFIG",
+            "AAA_ML_AUTHOR_AUTH_PROXY",
+            "AAA_ML_AUTHOR_PREAUTH",
+            "AAA_ML_AUTHOR_FLTSV",
+            "AAA_ML_AUTHOR_SUBSCRIBER_SERVICE",
+            "AAA_ML_AUTHOR_CREDENTIAL_DOWNLOAD",
+            "AAA_ML_AUTHOR_PREPAID",
+            "AAA_ML_AUTHOR_POLICY_IF",
+            "AAA_ML_AUTHOR_CONNECTEDAPPS",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND",
+            "AAA_ML_AUTHOR_COMMAND"
+          ],
+          "configured": {
+            "AAA_ML_AUTHOR_SHELL": {
+              "default": {
+                "valid": true,
+                "id": 0,
+                "state": "ALIVE",
+                "method_chain": "LOCAL"
+              }
+            }
+          },
+          "permanent_lists": {
+            "local-list": {
+              "valid": true,
+              "id": 0,
+              "state": "ALIVE",
+              "methods": [
+                "LOCAL"
+              ]
+            }
+          }
+        },
+        "acct": {
+          "acct_queues": [
+            "AAA_ML_ACCT_SHELL",
+            "AAA_ML_ACCT_AUTH_PROXY",
+            "AAA_ML_ACCT_NET",
+            "AAA_ML_ACCT_CONN",
+            "AAA_ML_ACCT_SYSTEM",
+            "AAA_ML_ACCT_RESOURCE",
+            "AAA_ML_ACCT_RM",
+            "AAA_ML_ACCT_DOT1X",
+            "AAA_ML_ACCT_IDENTITY",
+            "AAA_ML_ACCT_CONNECTEDAPPS",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND",
+            "AAA_ML_ACCT_COMMAND"
+          ],
+          "permanent_lists": {
+            "Permanent None": {
+              "valid": true,
+              "id": 0,
+              "state": "ALIVE",
+              "action": "NOT_SET"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

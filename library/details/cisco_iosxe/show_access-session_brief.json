@@ -1,0 +1,78 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show access-session brief",
+  "schema": {
+    "name": "ShowAccessSessionBriefResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Client MAC address.",
+            "value": {
+              "name": "BriefSession",
+              "fields": {
+                "authc": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "authz": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "fg": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "uptime_seconds": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Authentication and authorization attributes with blocked status flags",
+      "input": "Interface  MAC Address     AuthC           AuthZ                   Fg  Uptime\n-----------------------------------------------------------------------------\nGi1/0/23   34bd.c853.0505  d:OK           AZ: SA-                 X    6858s\nGi1/0/23   34bd.c853.0543  d:NR           UZ: SA- FA-             X    6853s\n \nKey to Authentication Attributes:\n \n RN - Running\n ST - Stopped\n OK - Authentication Success\n CF - Credential Failure\n AD - AAA Server Failure\n NR - No Response\n TO - Timeout\n AR - AAA Not Ready\n \nKey to Authorization Attributes:\n \n AZ - Authorized, UZ - UnAuthorized\n SA - Success Attributes, FA - Failed Attributes\n D: - DACL, F: - Filterid / InACL, U: - URL ACL\n V: - Vlan, I: - Inactivity Timer, O: - Open Dir\n \nKey to Session Events Blocked Status Flags:\n \n  A - Applying Policy (multi-line status for details)\n  D - Awaiting Deletion\n  F - Final Removal in progress\n  I - Awaiting IIF ID allocation\n  P - Pushed Session\n  R - Removing User Profile (multi-line status for details)\n  U - Applying User Profile (multi-line status for details)\n  X - Unknown Blocker",
+      "expected": {
+        "sessions": {
+          "GigabitEthernet1/0/23": {
+            "34bd.c853.0505": {
+              "authc": "d:OK",
+              "authz": "AZ: SA-",
+              "fg": "X",
+              "uptime_seconds": 6858
+            },
+            "34bd.c853.0543": {
+              "authc": "d:NR",
+              "authz": "UZ: SA- FA-",
+              "fg": "X",
+              "uptime_seconds": 6853
+            }
+          }
+        }
+      }
+    }
+  ]
+}

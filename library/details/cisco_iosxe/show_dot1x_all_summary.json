@@ -1,0 +1,66 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show dot1x all summary",
+  "schema": {
+    "name": "ShowDot1xAllSummaryResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Port access entity role.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Client MAC address.",
+              "value": {
+                "name": "Client",
+                "fields": {
+                  "status": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Authenticator and supplicant clients on the same port",
+      "input": "Interface       PAE     Client          Status          \n--------------------------------------------------------\nGi0/1           AUTH    fa16.3eff.4f27  UNAUTHORIZED\n                        fa16.3eff.0cdf  AUTHORIZED\n                SUPP    fa16.3eff.4f28  UNAUTHORIZED\n                        fa16.3eff.0ce0  AUTHORIZED\n\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/1": {
+            "AUTH": {
+              "fa16.3eff.4f27": {
+                "status": "UNAUTHORIZED"
+              },
+              "fa16.3eff.0cdf": {
+                "status": "AUTHORIZED"
+              }
+            },
+            "SUPP": {
+              "fa16.3eff.4f28": {
+                "status": "UNAUTHORIZED"
+              },
+              "fa16.3eff.0ce0": {
+                "status": "AUTHORIZED"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show access-session info",
+  "schema": {
+    "name": "ShowAccessSessionInfoResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Client MAC address.",
+            "value": {
+              "name": "AccessSession",
+              "fields": {
+                "method": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "domain": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vlan": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "ipv4": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "policy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "user_role": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "session_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Data and voice sessions with truncated roles and an unavailable method",
+      "input": "show access-session info\nInterface    MAC Address    M:D:S    Vlan     IPv4        Policy               User-Role\n-----------------------------------------------------------------------------------------\nGi2/0/7      0010.9400.0003 D1x:D:AZ 1001 101.100.100.110 WA_Dot1xMabWa_conc.. USERABCD  \nGi2/0/7      0010.9400.0004 D1x:D:AZ 1001 101.100.100.111 WA_Dot1xMabWa_conc.. ABCDEFGH..\nGi2/0/7      0010.9400.0005 D1x:D:AZ 1001 101.100.100.112 WA_Dot1xMabWa_conc.. USER_ZYX..\nGi2/0/7      0010.9400.0006 D1x:D:AZ 1001 101.100.100.113 WA_Dot1xMabWa_conc.. RANDOM    \nGi2/0/7      0010.9400.0007 D1x:D:AZ 1001 101.100.100.114 WA_Dot1xMabWa_conc.. UA        \nGi2/0/7      0010.9411.1111 Mab:D:AZ 1001 101.100.100.115 WA_Dot1xMabWa_conc.. 1234567890\nGi2/0/7      0010.9411.1112 Mab:D:AZ 1001 101.100.100.116 WA_Dot1xMabWa_conc.. 1234567890\nGi2/0/7      0010.9411.1113 Mab:D:AZ 1001 101.100.100.117 WA_Dot1xMabWa_conc.. 1234567890\nGi2/0/7      0010.9411.1114 Mab:D:AZ 1001 101.100.100.118 WA_Dot1xMabWa_conc.. 1234567890\nGi2/0/7      0010.9411.1115 Mab:D:AZ 1001 101.100.100.119 WA_Dot1xMabWa_conc.. 1234567890\nGi3/0/11     0015.0100.0001 D1x:D:AZ  UA      200.1.0.210 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0002 D1x:D:AZ  UA      200.1.0.211 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0003 D1x:D:AZ  UA      200.1.0.212 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0004 D1x:D:AZ  UA      200.1.0.213 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0005 D1x:D:AZ  UA      200.1.0.214 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0006 D1x:D:AZ  UA      200.1.0.190 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0007 D1x:D:AZ  UA      200.1.0.191 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0008 D1x:D:AZ  UA      200.1.0.192 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0009 D1x:D:AZ  UA      200.1.0.193 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.000a D1x:D:AZ  UA      200.1.0.194 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.000b D1x:D:AZ  UA      200.1.0.195 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.000c D1x:D:AZ  UA      200.1.0.196 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.000d D1x:D:AZ  UA      200.1.0.197 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.000e D1x:D:AZ  UA      200.1.0.198 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.000f D1x:D:AZ  UA      200.1.0.199 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0010 D1x:D:AZ  UA      200.1.0.200 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0011 D1x:D:AZ  UA      200.1.0.201 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0012 D1x:D:AZ  UA      200.1.0.202 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0013 D1x:D:AZ  UA      200.1.0.203 Dot1x                ABCDEFGH..\nGi3/0/11     0015.0100.0014 D1x:D:AZ  UA      200.1.0.204 Dot1x                ABCDEFGH..\nGi2/0/24     0800.0fcb.b7bf N/A:U:UZ  UA       UA         Dot1x_MAB            MITEL 53..\nGi3/0/3      2894.0feb.9280 D1x:D:AZ  UA      200.1.0.215 Dot1x                USERABCD  \nGi3/0/3      34db.fde5.34ab D1x:V:AZ  UA   101.101.101.21 Dot1x                CP-6941-..\n\nSession count = 33\n",
+      "expected": {
+        "sessions": {
+          "GigabitEthernet2/0/7": {
+            "0010.9400.0003": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.110",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "USERABCD"
+            },
+            "0010.9400.0004": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.111",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "ABCDEFGH.."
+            },
+            "0010.9400.0005": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.112",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "USER_ZYX.."
+            },
+            "0010.9400.0006": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.113",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "RANDOM"
+            },
+            "0010.9400.0007": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.114",
+              "policy": "WA_Dot1xMabWa_conc.."
+            },
+            "0010.9411.1111": {
+              "method": "Mab",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.115",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "1234567890"
+            },
+            "0010.9411.1112": {
+              "method": "Mab",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.116",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "1234567890"
+            },
+            "0010.9411.1113": {
+              "method": "Mab",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.117",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "1234567890"
+            },
+            "0010.9411.1114": {
+              "method": "Mab",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.118",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "1234567890"
+            },
+            "0010.9411.1115": {
+              "method": "Mab",
+              "domain": "D",
+              "status": "AZ",
+              "vlan": 1001,
+              "ipv4": "101.100.100.119",
+              "policy": "WA_Dot1xMabWa_conc..",
+              "user_role": "1234567890"
+            }
+          },
+          "GigabitEthernet3/0/11": {
+            "0015.0100.0001": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.210",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0002": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.211",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0003": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.212",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0004": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.213",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0005": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.214",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0006": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.190",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0007": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.191",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0008": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.192",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0009": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.193",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.000a": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.194",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.000b": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.195",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.000c": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.196",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.000d": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.197",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.000e": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.198",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.000f": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.199",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0010": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.200",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0011": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.201",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0012": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.202",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0013": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.203",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            },
+            "0015.0100.0014": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.204",
+              "policy": "Dot1x",
+              "user_role": "ABCDEFGH.."
+            }
+          },
+          "GigabitEthernet2/0/24": {
+            "0800.0fcb.b7bf": {
+              "domain": "U",
+              "status": "UZ",
+              "policy": "Dot1x_MAB",
+              "user_role": "MITEL 53.."
+            }
+          },
+          "GigabitEthernet3/0/3": {
+            "2894.0feb.9280": {
+              "method": "D1x",
+              "domain": "D",
+              "status": "AZ",
+              "ipv4": "200.1.0.215",
+              "policy": "Dot1x",
+              "user_role": "USERABCD"
+            },
+            "34db.fde5.34ab": {
+              "method": "D1x",
+              "domain": "V",
+              "status": "AZ",
+              "ipv4": "101.101.101.21",
+              "policy": "Dot1x",
+              "user_role": "CP-6941-.."
+            }
+          }
+        },
+        "session_count": 33
+      }
+    }
+  ]
+}

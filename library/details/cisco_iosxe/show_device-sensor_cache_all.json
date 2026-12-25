@@ -1,0 +1,199 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-sensor cache all",
+  "schema": {
+    "name": "ShowDeviceSensorCacheResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Client MAC address.",
+            "value": {
+              "name": "SensorClient",
+              "fields": {
+                "protocols": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Sensor protocol name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Numeric type within the protocol.",
+                      "value": {
+                        "name": "SensorOption",
+                        "fields": {
+                          "name": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "length": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "value": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "text": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP parameter request lists for multiple clients on one port",
+      "input": "Device: aaaa.aaaa.aaaa on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aaab on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aaac on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aaad on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aaae on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aaaf on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aab0 on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aab1 on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aab2 on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......\n\n\n\nDevice: aaaa.aaaa.aab3 on port TenGigabitEthernet1/1/7\n\n\n----------------------------------------------------------------------------\n\n\nProto Type:Name                       Len Value                       Text\n\n\nDHCP    55:parameter-request-list       8 37 06 01 03 06 0C 0F 1C     7.......",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet1/1/7": {
+            "aaaa.aaaa.aaaa": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aaab": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aaac": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aaad": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aaae": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aaaf": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aab0": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aab1": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aab2": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            },
+            "aaaa.aaaa.aab3": {
+              "protocols": {
+                "DHCP": {
+                  "55": {
+                    "name": "parameter-request-list",
+                    "length": 8,
+                    "value": "37 06 01 03 06 0C 0F 1C",
+                    "text": "7......."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mab all details",
+  "schema": {
+    "name": "ShowMabAllDetailsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MabInterface",
+            "fields": {
+              "mac_auth_bypass": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "clients": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Client MAC address.",
+                  "value": {
+                    "name": "MabClient",
+                    "fields": {
+                      "session_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mab_sm_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "authen_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAB sessions on two ports and an empty client list",
+      "input": "MAB details for GigabitEthernet2/0/2\n-------------------------------------\nMac-Auth-Bypass = Enabled\n\nMAB Client List\n---------------\nMy Client MAC = 0000.0001.0003\nMy Session ID = 000000000000000C82FA130E\nMy MAB SM state = TERMINATE\nMy Authen Status = SUCCESS\n\nMAB details for GigabitEthernet2/0/1\n-------------------------------------\nMac-Auth-Bypass = Enabled\n\nMAB Client List\n---------------\nMy Client MAC = 0000.0001.0003\nMy Session ID = 000000000000000C82FA130E\nMy MAB SM state = TERMINATE\nMy Authen Status = SUCCESS\n\nMy Client MAC = 0000.0001.0004\nMy Session ID = 000000000000000C82FA130F\nMy MAB SM state = TERMINATE\nMy Authen Status = SUCCESS\n\nMAB details for GigabitEthernet2/0/3\n-------------------------------------\nMac-Auth-Bypass = Enabled\n\nMAB Client List Is Empty\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet2/0/2": {
+            "mac_auth_bypass": "Enabled",
+            "clients": {
+              "0000.0001.0003": {
+                "session_id": "000000000000000C82FA130E",
+                "mab_sm_state": "TERMINATE",
+                "authen_status": "SUCCESS"
+              }
+            }
+          },
+          "GigabitEthernet2/0/1": {
+            "mac_auth_bypass": "Enabled",
+            "clients": {
+              "0000.0001.0003": {
+                "session_id": "000000000000000C82FA130E",
+                "mab_sm_state": "TERMINATE",
+                "authen_status": "SUCCESS"
+              },
+              "0000.0001.0004": {
+                "session_id": "000000000000000C82FA130F",
+                "mab_sm_state": "TERMINATE",
+                "authen_status": "SUCCESS"
+              }
+            }
+          },
+          "GigabitEthernet2/0/3": {
+            "mac_auth_bypass": "Enabled",
+            "clients": {}
+          }
+        }
+      }
+    }
+  ]
+}
