@@ -55,10 +55,17 @@ def _parse_vlan_ids(lines: list[str], start: int) -> list[int]:
         ids_match = _VLAN_IDS_RE.match(line)
         if ids_match:
             vlans.extend(int(v) for v in ids_match.group(1).split())
+        elif re.fullmatch(
+            r"\s*\d{1,4}(?:-\d{1,4})?(?:\s*,\s*\d{1,4}(?:-\d{1,4})?)*,?\s*", line
+        ):
+            for item in line.strip().rstrip(",").split(","):
+                first, _, last = item.strip().partition("-")
+                vlans.extend(range(int(first), int(last or first) + 1))
     vlans.sort()
     return vlans
 
 
+@register(OS.CISCO_IOSXE, "show interface summary vlan")
 @register(OS.CISCO_IOSXE, "show interfaces summary vlan")
 class ShowInterfacesSummaryVlanParser(
     BaseParser[

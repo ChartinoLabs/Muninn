@@ -46,6 +46,11 @@ class ShowFlowcontrolInterfaceResult(TypedDict):
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) flowcontrol",
+    doc_template="show interfaces <interface> flowcontrol",
+)
+@register(
+    OS.CISCO_IOSXE,
     rf"show flowcontrol interface (?P<interface>{INTERFACE_ARGUMENT})",
     doc_template="show flowcontrol interface <interface>",
 )

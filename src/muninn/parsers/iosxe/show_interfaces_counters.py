@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -86,6 +87,16 @@ def _parse_data_row(line: str) -> tuple[str, DirectionCounters] | None:
     return port, counters
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) counter etherchannel",
+    doc_template="show interfaces <interface> counter etherchannel",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) counters",
+    doc_template="show interfaces <interface> counters",
+)
 @register(OS.CISCO_IOSXE, "show interfaces counters")
 class ShowInterfacesCountersParser(
     BaseParser[ShowInterfacesCountersResult, "ShowInterfacesCountersResultWithNulls"]
