@@ -164,3 +164,34 @@ def cli_lines(output: str, *, aligned: bool = False) -> list[str]:
     ):
         rows.pop(0)
     return rows if aligned else [line.lstrip() for line in rows]
+
+
+def system_lines(output: str, *commands: str, aligned: bool = False) -> list[str]:
+    """Remove a system command echo and final prompt, keeping table alignment."""
+    lines = [line.rstrip() for line in output.splitlines() if line.strip()]
+    if lines and re.fullmatch(r"[\w.-]+[#>]", lines[-1].strip()):
+        lines.pop()
+    if lines:
+        echo = re.sub(r"^[\w.-]+[#>]\s*", "", lines[0].strip())
+        if echo.lower() in commands:
+            lines.pop(0)
+    return lines if aligned else [line.lstrip() for line in lines]
+
+
+def sparse_row(line: str, gaps: tuple[int, ...]) -> str:
+    """Mark blank cells before splitting a fixed-width system table on spaces.
+
+    Each gap is a separator position in the captured layout. Compact rows and
+    values overflowing a column must still go through the normal row parser.
+    """
+    if any(line[i : i + 1].strip() for i in gaps):
+        return line
+    cells = [
+        line[start:end].strip()
+        for start, end in zip((0, *gaps), (*gaps, len(line)), strict=True)
+    ]
+    if not cells[0] or not any(cells[1:]) or all(cells):
+        return line
+    if any(" " in cell for cell in cells[1:-1]):
+        return line
+    return " ".join(cell or "-" for cell in cells)

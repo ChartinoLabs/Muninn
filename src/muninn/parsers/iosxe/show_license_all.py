@@ -64,7 +64,10 @@ _TOTALS = re.compile(
 )
 
 
-def _authorization(lines: list[str]) -> dict[str, Authorization]:
+def parse_authorizations(
+    lines: list[str], *, strict: bool = False
+) -> dict[str, Authorization]:
+    """Only the standalone command restricts the input to authorization rows."""
     entries: dict[str, Authorization] = {}
     pending = None
     for raw in lines:
@@ -75,11 +78,11 @@ def _authorization(lines: list[str]) -> dict[str, Authorization]:
             pending = match.groups()
         elif line.startswith("Status: "):
             if not pending:
-                raise ValueError("Missing authorization identity")
+                raise ValueError(f"Missing authorization identity: {line}")
             role, pid, serial = pending
             entries[serial] = Authorization(role=role, pid=pid, status=line[8:])
             pending = None
-        elif re.match(r"[^:]+:\s*PID:", line):
+        elif (strict and line) or re.match(r"[^:]+:\s*PID:", line):
             raise ValueError(f"Bad authorization: {line}")
     if pending or not entries:
         raise ValueError("Missing authorization status")
@@ -114,7 +117,7 @@ def _details(lines: list[str], result: ShowLicenseAllResult) -> None:
         elif line == "No Purchase Information Available":
             result["purchased_licenses"] = line
         elif line == "Overall status:":
-            result["authorizations"] = _authorization(lines)
+            result["authorizations"] = parse_authorizations(lines)
         elif line == "Usage Report Summary:":
             result["usage_report_summary"] = _summary(lines)
 
