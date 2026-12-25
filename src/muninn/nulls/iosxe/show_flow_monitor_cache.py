@@ -8,9 +8,60 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadWithNulls(TypedDict):
+    """CPU percentages from the load header."""
+
+    five_seconds_percent: int
+    five_seconds_interrupt_percent: int
+    one_minute_percent: int
+    five_minutes_percent: int
+
+
+class VrfFlowWithNulls(TypedDict):
+    """Forwarding information for a VRF cache record."""
+
+    interface_input: str | None
+    interface_output: str | None
+    packets: int | None
+
+
+class VrfWithNulls(TypedDict):
+    """Input VRF ID and its source and destination addresses."""
+
+    vrf_id_input: int
+    flows: dict[
+        Annotated[str, SchemaDoc(text="Source IP address.")],
+        dict[
+            Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
+            VrfFlowWithNulls,
+        ],
+    ]
+
+
+class TableCountersWithNulls(TypedDict):
+    """Collected counters and timestamps in a cache table."""
+
+    long_bytes: int | None
+    long_packets: int | None
+    timestamp_abs_first: str | None
+    timestamp_abs_last: str | None
+    layer2_long_bytes: int | None
+
+
 class FlowWithNulls(TypedDict):
     """Counters and forwarding details for a flow."""
 
+    by_ip_tos: (
+        dict[
+            Annotated[str, SchemaDoc(text="IP type of service.")],
+            TableCountersWithNulls,
+        ]
+        | None
+    )
+    by_interface_input: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], TableCountersWithNulls]
+        | None
+    )
     vlan_input: int | None
     direction: str | None
     vnid: int | None
@@ -39,9 +90,14 @@ class FlowWithNulls(TypedDict):
 
 
 class ShowFlowMonitorCacheResultWithNulls(TypedDict):
-    """Cache counters and IPv4 flows."""
+    """Cache counters, IPv4 flows, and input MAC flows."""
 
+    load: CpuLoadWithNulls | None
+    time_source: str | None
     cache_type: str
+    event_aged: int | None
+    watermark_aged: int | None
+    emergency_aged: int | None
     cache_size: int | None
     current_entries: int | None
     high_watermark: int | None
@@ -53,6 +109,17 @@ class ShowFlowMonitorCacheResultWithNulls(TypedDict):
     inactive_timeout_flows: int | None
     update_interval_seconds: int | None
     updates_sent: int | None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfWithNulls] | None
+    mac_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Input MAC address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Input MAC address.")],
+                TableCountersWithNulls,
+            ],
+        ]
+        | None
+    )
     flows: (
         dict[
             Annotated[str, SchemaDoc(text="Source IP address.")],

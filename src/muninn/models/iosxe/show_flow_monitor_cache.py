@@ -10,9 +10,54 @@ from muninn.parsers.iosxe.show_flow_monitor_cache import ShowFlowMonitorCachePar
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadModel(MuninnModel):
+    """CPU percentages from the load header."""
+
+    five_seconds_percent: int
+    five_seconds_interrupt_percent: int
+    one_minute_percent: int
+    five_minutes_percent: int
+
+
+class VrfFlowModel(MuninnModel):
+    """Forwarding information for a VRF cache record."""
+
+    interface_input: str | None = None
+    interface_output: str | None = None
+    packets: int | None = None
+
+
+class VrfModel(MuninnModel):
+    """Input VRF ID and its source and destination addresses."""
+
+    vrf_id_input: int
+    flows: dict[
+        Annotated[str, SchemaDoc(text="Source IP address.")],
+        dict[Annotated[str, SchemaDoc(text="Destination IPv4 address.")], VrfFlowModel],
+    ]
+
+
+class TableCountersModel(MuninnModel):
+    """Collected counters and timestamps in a cache table."""
+
+    long_bytes: int | None = None
+    long_packets: int | None = None
+    timestamp_abs_first: str | None = None
+    timestamp_abs_last: str | None = None
+    layer2_long_bytes: int | None = None
+
+
 class FlowModel(MuninnModel):
     """Counters and forwarding details for a flow."""
 
+    by_ip_tos: (
+        dict[Annotated[str, SchemaDoc(text="IP type of service.")], TableCountersModel]
+        | None
+    ) = None
+    by_interface_input: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], TableCountersModel]
+        | None
+    ) = None
     vlan_input: int | None = None
     direction: str | None = None
     vnid: int | None = None
@@ -41,9 +86,14 @@ class FlowModel(MuninnModel):
 
 
 class ShowFlowMonitorCacheModel(MuninnModel):
-    """Cache counters and IPv4 flows."""
+    """Cache counters, IPv4 flows, and input MAC flows."""
 
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
     cache_type: str
+    event_aged: int | None = None
+    watermark_aged: int | None = None
+    emergency_aged: int | None = None
     cache_size: int | None = None
     current_entries: int | None = None
     high_watermark: int | None = None
@@ -55,6 +105,16 @@ class ShowFlowMonitorCacheModel(MuninnModel):
     inactive_timeout_flows: int | None = None
     update_interval_seconds: int | None = None
     updates_sent: int | None = None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfModel] | None = None
+    mac_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Input MAC address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Input MAC address.")], TableCountersModel
+            ],
+        ]
+        | None
+    ) = None
     flows: (
         dict[
             Annotated[str, SchemaDoc(text="Source IP address.")],
