@@ -330,6 +330,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Only the onlink flag differs.
         "linux/ip_route_show/001_mixed_routes/expected.json",
         "linux/ip_route_show/002_linkdown_routes/expected.json",
+        # --- Nokia SR OS ---
+        # BGP paths can share a next hop and have no path ID.
+        "nokia_sros/show_router_bgp_routes_vpn-ipv4/001_vpn_routes/expected.json",
         # --- Palo Alto PAN-OS ---
         # Host and internal routes can share a prefix and next hop. Keep printed order.
         "paloalto_panos/show_routing_route/001_vr_handoff_mixed_routes/expected.json",

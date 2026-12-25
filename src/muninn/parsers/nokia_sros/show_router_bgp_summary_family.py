@@ -1,23 +1,19 @@
 """Parser for 'show router bgp summary family' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nokia_sros._bgp import COUNTER_KEYS, BgpCounter
 from muninn.registry import register
-from muninn.schema import NeighborAddress, SchemaDoc
+from muninn.schema import NeighborAddress
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.nokia_sros.show_router_bgp_summary_family import (
         ShowRouterBgpSummaryFamilyResultWithNulls,
     )
-
-
-BgpCounter = Annotated[
-    str, SchemaDoc("BGP counter name in lowercase with words separated by underscores.")
-]
 
 
 class BgpNeighborEntry(TypedDict):
@@ -106,65 +102,6 @@ class ShowRouterBgpSummaryFamilyParser(
     # Matches a routes triplet like "2/2/1"
     _ROUTES_TRIPLET = re.compile(r"^(\d+)/(\d+)/(\d+)$")
 
-    # Maps display labels to normalized counter key names
-    _COUNTER_KEY_MAP: ClassVar[dict[str, str]] = {
-        "Total IPv4 Remote Rts": "total_ipv4_remote_routes",
-        "Total IPv4 Rem. Active Rts": "total_ipv4_remote_active_routes",
-        "Total IPv6 Remote Rts": "total_ipv6_remote_routes",
-        "Total IPv6 Rem. Active Rts": "total_ipv6_remote_active_routes",
-        "Total IPv4 Backup Rts": "total_ipv4_backup_routes",
-        "Total IPv6 Backup Rts": "total_ipv6_backup_routes",
-        "Total LblIpv4 Rem Rts": "total_labeled_ipv4_remote_routes",
-        "Total LblIpv4 Rem. Act Rts": "total_labeled_ipv4_remote_active_routes",
-        "Total LblIpv6 Rem Rts": "total_labeled_ipv6_remote_routes",
-        "Total LblIpv6 Rem. Act Rts": "total_labeled_ipv6_remote_active_routes",
-        "Total LblIpv4 Bkp Rts": "total_labeled_ipv4_backup_routes",
-        "Total LblIpv6 Bkp Rts": "total_labeled_ipv6_backup_routes",
-        "Total Supressed Rts": "total_suppressed_routes",
-        "Total Hist. Rts": "total_history_routes",
-        "Total Decay Rts": "total_decay_routes",
-        "Total VPN-IPv4 Rem. Rts": "total_vpn_ipv4_remote_routes",
-        "Total VPN-IPv4 Rem. Act. Rts": "total_vpn_ipv4_remote_active_routes",
-        "Total VPN-IPv6 Rem. Rts": "total_vpn_ipv6_remote_routes",
-        "Total VPN-IPv6 Rem. Act. Rts": "total_vpn_ipv6_remote_active_routes",
-        "Total VPN-IPv4 Bkup Rts": "total_vpn_ipv4_backup_routes",
-        "Total VPN-IPv6 Bkup Rts": "total_vpn_ipv6_backup_routes",
-        "Total VPN Local Rts": "total_vpn_local_routes",
-        "Total VPN Supp. Rts": "total_vpn_suppressed_routes",
-        "Total VPN Hist. Rts": "total_vpn_history_routes",
-        "Total VPN Decay Rts": "total_vpn_decay_routes",
-        "Total MVPN-IPv4 Rem Rts": "total_mvpn_ipv4_remote_routes",
-        "Total MVPN-IPv4 Rem Act Rts": "total_mvpn_ipv4_remote_active_routes",
-        "Total MVPN-IPv6 Rem Rts": "total_mvpn_ipv6_remote_routes",
-        "Total MVPN-IPv6 Rem Act Rts": "total_mvpn_ipv6_remote_active_routes",
-        "Total MDT-SAFI Rem Rts": "total_mdt_safi_remote_routes",
-        "Total MDT-SAFI Rem Act Rts": "total_mdt_safi_remote_active_routes",
-        "Total McIPv4 Remote Rts": "total_multicast_ipv4_remote_routes",
-        "Total McIPv4 Rem. Active Rts": "total_multicast_ipv4_remote_active_routes",
-        "Total McIPv6 Remote Rts": "total_multicast_ipv6_remote_routes",
-        "Total McIPv6 Rem. Active Rts": "total_multicast_ipv6_remote_active_routes",
-        "Total McVpnIPv4 Rem Rts": "total_multicast_vpn_ipv4_remote_routes",
-        "Total McVpnIPv4 Rem Act Rts": "total_multicast_vpn_ipv4_remote_active_routes",
-        "Total McVpnIPv6 Rem Rts": "total_multicast_vpn_ipv6_remote_routes",
-        "Total McVpnIPv6 Rem Act Rts": "total_multicast_vpn_ipv6_remote_active_routes",
-        "Total EVPN Rem Rts": "total_evpn_remote_routes",
-        "Total EVPN Rem Act Rts": "total_evpn_remote_active_routes",
-        "Total L2-VPN Rem. Rts": "total_l2vpn_remote_routes",
-        "Total L2VPN Rem. Act. Rts": "total_l2vpn_remote_active_routes",
-        "Total MSPW Rem Rts": "total_mspw_remote_routes",
-        "Total MSPW Rem Act Rts": "total_mspw_remote_active_routes",
-        "Total RouteTgt Rem Rts": "total_route_target_remote_routes",
-        "Total RouteTgt Rem Act Rts": "total_route_target_remote_active_routes",
-        "Total FlowIpv4 Rem Rts": "total_flowspec_ipv4_remote_routes",
-        "Total FlowIpv4 Rem Act Rts": "total_flowspec_ipv4_remote_active_routes",
-        "Total FlowIpv6 Rem Rts": "total_flowspec_ipv6_remote_routes",
-        "Total FlowIpv6 Rem Act Rts": "total_flowspec_ipv6_remote_active_routes",
-        "Total Link State Rem Rts": "total_link_state_remote_routes",
-        "Total Link State Rem Act Rts": "total_link_state_remote_active_routes",
-        "Total SrPlcyIpv4 Rem Rts": "total_sr_policy_ipv4_remote_routes",
-        "Total SrPlcyIpv4 Rem Act Rts": "total_sr_policy_ipv4_remote_active_routes",
-    }
-
     @classmethod
     def _strip_truncation_marker(cls, value: str) -> str:
         """Remove trailing asterisk used by SR OS to indicate truncation."""
@@ -226,8 +163,8 @@ class ShowRouterBgpSummaryFamilyParser(
                 header["oper_state"] = value
             elif label in top_level_int_keys:
                 header[top_level_int_keys[label]] = int(value)
-            elif label in cls._COUNTER_KEY_MAP:
-                counters[cls._COUNTER_KEY_MAP[label]] = int(value)
+            elif label in COUNTER_KEYS:
+                counters[COUNTER_KEYS[label]] = int(value)
 
     @classmethod
     def _parse_neighbor_table(cls, lines: list[str]) -> dict[str, BgpNeighborEntry]:
