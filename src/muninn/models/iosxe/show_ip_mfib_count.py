@@ -44,6 +44,8 @@ class GroupModel(MuninnModel):
 class TableModel(MuninnModel):
     """Route counts and their group breakdown."""
 
+    group_count: int | None = None
+    average_sources_per_group: float | None = None
     routes: int | None = None
     star_group: int | None = None
     star_group_mask: int | None = None

@@ -12,12 +12,24 @@ from muninn.parsers.iosxe.show_ipv6_mld_snooping_address_vlan import (
 from muninn.schema import SchemaDoc
 
 
-class GroupModel(MuninnModel):
+class MembershipModel(MuninnModel):
     """MLD snooping group and its port list."""
 
     type: str | None = None
     version: str | None = None
     ports: list[str] | None = None
+
+
+class GroupModel(MuninnModel):
+    """A group can also have source-specific port lists."""
+
+    type: str | None = None
+    version: str | None = None
+    ports: list[str] | None = None
+    sources: (
+        dict[Annotated[str, SchemaDoc(text="Source IP address.")], MembershipModel]
+        | None
+    ) = None
 
 
 class ShowIpv6MldSnoopingAddressVlanModel(MuninnModel):

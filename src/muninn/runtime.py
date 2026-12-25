@@ -431,6 +431,8 @@ _NOTHING_TO_REPORT = {
         r"IPV4 unicast topology \S+ \(TID \d+, TOPOID \S+\) =+"
         r"\s+Flex-algo \d+(?:\s+\S*[#>])?"
         r"|PIM Group-to-RP Mappings"
+        r"|(?:(?:\S+[#>] *)?(?i:show ipv6 mfib (?:[\da-f:.]+ )?active)\s+)?"
+        r"Active Multicast Sources - sending >= \d+ kbps\s+Default(?:\s+\S+[#>])?"
         rf"|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|No table maps configured\."
         r"|(?:Flags: I -- IGMP snooping[^\n]*(?:\n[ \t]+E -- EVPN sync)?\s+)?"

@@ -14,6 +14,11 @@ class SettingsWithNulls(TypedDict):
     mld_snooping: str | None
     pim_snooping: str | None
     mldv2_snooping: str | None
+    mldv2_snooping_minimal: str | None
+    mld_snooping_admin_state: str | None
+    mld_snooping_oper_state: str | None
+    check_hop_count_1: str | None
+    max_response_time: int | str | None
     listener_message_suppression: str | None
     tcn_solicit_query: str | None
     tcn_flood_query_count: int | None

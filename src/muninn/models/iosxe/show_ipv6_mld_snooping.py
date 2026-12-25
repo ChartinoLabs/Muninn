@@ -16,6 +16,11 @@ class SettingsModel(MuninnModel):
     mld_snooping: str | None = None
     pim_snooping: str | None = None
     mldv2_snooping: str | None = None
+    mldv2_snooping_minimal: str | None = None
+    mld_snooping_admin_state: str | None = None
+    mld_snooping_oper_state: str | None = None
+    check_hop_count_1: str | None = None
+    max_response_time: int | str | None = None
     listener_message_suppression: str | None = None
     tcn_solicit_query: str | None = None
     tcn_flood_query_count: int | None = None

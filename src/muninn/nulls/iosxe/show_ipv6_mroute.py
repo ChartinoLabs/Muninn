@@ -34,6 +34,7 @@ class SourceEntryWithNulls(TypedDict):
     uptime: str | None
     expires: str | None
     rp: str | None
+    oif_count: int | None
     flags: str | None
     incoming_interface: str | None
     mdt_group: str | None

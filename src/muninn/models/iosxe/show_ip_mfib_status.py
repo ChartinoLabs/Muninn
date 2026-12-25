@@ -10,6 +10,14 @@ from muninn.parsers.iosxe.show_ip_mfib_status import ShowIpMfibStatusParser
 from muninn.schema import SchemaDoc
 
 
+class MfibInterfaceModel(MuninnModel):
+    """Interface status and CEF-based output settings."""
+
+    status: str | None = None
+    cef_output_configured: str | None = None
+    cef_output_available: str | None = None
+
+
 class StatusModel(MuninnModel):
     """Forwarding status, process details, and table counts."""
 
@@ -23,6 +31,10 @@ class StatusModel(MuninnModel):
     active_tables: int | None = None
     mrib_tables: int | None = None
     io_tables: int | None = None
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], MfibInterfaceModel]
+        | None
+    ) = None
 
 
 class ShowIpMfibStatusModel(MuninnModel):
