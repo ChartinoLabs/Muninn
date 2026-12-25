@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, Typ
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -109,6 +110,11 @@ def _parse_esmc_detail(output: str) -> ShowEsmcDetailResult:
     return {"interfaces": interfaces}
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show esmc interface (?P<interface>(?!.*\|){INTERFACE_ARGUMENT}) detail",
+    doc_template="show esmc interface <interface> detail",
+)
 @register(OS.CISCO_IOSXE, "show esmc detail")
 class ShowEsmcDetailParser(
     BaseParser[ShowEsmcDetailResult, "ShowEsmcDetailResultWithNulls"]
