@@ -1,0 +1,306 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp egress-engineering",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "peer_sets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "PeerSet",
+            "fields": {
+              "pointer": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "next_hop": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rn_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "first_hops": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "nhids": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "interface_handles": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "label": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "refcount": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rpc_set": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rpc_set_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Peer set labels and next-hop IDs",
+      "input": "Egress Engineering Peer Set: 192.168.1.2/32 (10b87210)\n    Nexthop: 192.168.1.2\n    Version: 2, rn_version: 2\n      Flags: 0x00000002\n  Local ASN: 1\n Remote ASN: 2\n  Local RID: 10.4.1.3\n Remote RID: 10.4.1.4\n  First Hop: 192.168.1.2\n       NHID: 3\n      Label: 24002, Refcount: 3\n    rpc_set: 10b9d408\n\nEgress Engineering Peer Set: 192.168.1.3/32 (10be61d4)\n    Nexthop: 192.168.1.3\n    Version: 3, rn_version: 3\n      Flags: 0x00000002\n  Local ASN: 1\n Remote ASN: 3\n  Local RID: 10.4.1.3\n Remote RID: 10.4.1.5\n  First Hop: 192.168.1.3\n       NHID: 4\n      Label: 24003, Refcount: 3\n    rpc_set: 10be6250\n\n\n",
+      "expected": {
+        "peer_sets": {
+          "192.168.1.2/32": {
+            "pointer": "10b87210",
+            "next_hop": "192.168.1.2",
+            "version": 2,
+            "rn_version": 2,
+            "flags": "0x00000002",
+            "local_as": "1",
+            "remote_as": "2",
+            "local_router_id": "10.4.1.3",
+            "remote_router_id": "10.4.1.4",
+            "first_hops": [
+              "192.168.1.2"
+            ],
+            "nhids": [
+              "3"
+            ],
+            "label": 24002,
+            "refcount": 3,
+            "rpc_set": "10b9d408"
+          },
+          "192.168.1.3/32": {
+            "pointer": "10be61d4",
+            "next_hop": "192.168.1.3",
+            "version": 3,
+            "rn_version": 3,
+            "flags": "0x00000002",
+            "local_as": "1",
+            "remote_as": "3",
+            "local_router_id": "10.4.1.3",
+            "remote_router_id": "10.4.1.5",
+            "first_hops": [
+              "192.168.1.3"
+            ],
+            "nhids": [
+              "4"
+            ],
+            "label": 24003,
+            "refcount": 3,
+            "rpc_set": "10be6250"
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple first hops with interface handles",
+      "input": "\nRP/0/0/CPU0:R1#show bgp egress-engineering\nWed Apr 25 15:45:31.170\n\nEgress Engineering Peer Set: 10.19.0.2/32 (0xa968758)\n    Nexthop: 10.19.0.2\n    Version: 2, rn_version: 2\n      Flags: 0x00000006\n  Local ASN: 100\n Remote ASN: 200\n  Local RID: 192.168.2.1\n Remote RID: 192.168.1.2\nLocal Address: 10.19.0.1\n  First Hop: 10.19.0.2\n       NHID: 2\n\tIFH: 0x1000060\n      Label: 24002, Refcount: 3\n    rpc_set: 0xe91d2fd8, ID: 1\nEgress Engineering Peer Set: 10.30.30.30/32 (0xa9686b4)\n    Nexthop: 10.30.30.30\n    Version: 3, rn_version: 3\n      Flags: 0x00000006\n  Local ASN: 100\n Remote ASN: 300\n  Local RID: 192.168.2.1\n Remote RID: 192.168.1.3\nLocal Address: 10.166.13.13\n  First Hop: 10.121.88.1, 10.1.0.1, 10.204.0.1\n       NHID: 9, 10, 11\n\tIFH: 0x110, 0x130, 0x150\n      Label: 24008, Refcount: 3\n    rpc_set: 0xe91d4160, ID: 10\nEgress Engineering Peer Set: 10.121.88.1/32 (0xa9684c8)\n    Nexthop: 10.121.88.1\n    Version: 6, rn_version: 6\n      Flags: 0x0000000a\n  Local ASN: 100\n Remote ASN: 300\n  Local RID: 192.168.2.1\n Remote RID: 192.168.1.3\nLocal Address: 10.121.88.2\n  First Hop: 10.121.88.1\n       NHID: 9\n\tIFH: 0x110\n      Label: 24004, Refcount: 3\n    rpc_set: 0xe91d4060, ID: 7\nEgress Engineering Peer Set: 10.1.0.1/32 (0xa96856c)\n    Nexthop: 10.1.0.1\n    Version: 5, rn_version: 6\n      Flags: 0x0000000a\n  Local ASN: 100\n Remote ASN: 300\n  Local RID: 192.168.2.1\n Remote RID: 192.168.1.3\nLocal Address: 10.1.0.2\n  First Hop: 10.1.0.1\n       NHID: 10\n\tIFH: 0x130\n      Label: 24006, Refcount: 3\n    rpc_set: 0xe91d40e0, ID: 9\nEgress Engineering Peer Set: 10.204.0.1/32 (0xa968610)\n    Nexthop: 10.204.0.1\n    Version: 4, rn_version: 6\n      Flags: 0x0000000a\n  Local ASN: 100\n Remote ASN: 300\n  Local RID: 192.168.2.1\n Remote RID: 192.168.1.3\nLocal Address: 10.204.0.2\n  First Hop: 10.204.0.1\n       NHID: 11\n\tIFH: 0x150\n      Label: 24010, Refcount: 3\n    rpc_set: 0xe91d4548, ID: 11\n\n",
+      "expected": {
+        "peer_sets": {
+          "10.19.0.2/32": {
+            "pointer": "0xa968758",
+            "next_hop": "10.19.0.2",
+            "version": 2,
+            "rn_version": 2,
+            "flags": "0x00000006",
+            "local_as": "100",
+            "remote_as": "200",
+            "local_router_id": "192.168.2.1",
+            "remote_router_id": "192.168.1.2",
+            "first_hops": [
+              "10.19.0.2"
+            ],
+            "nhids": [
+              "2"
+            ],
+            "label": 24002,
+            "refcount": 3,
+            "rpc_set": "0xe91d2fd8",
+            "local_address": "10.19.0.1",
+            "interface_handles": [
+              "0x1000060"
+            ],
+            "rpc_set_id": "1"
+          },
+          "10.30.30.30/32": {
+            "pointer": "0xa9686b4",
+            "next_hop": "10.30.30.30",
+            "version": 3,
+            "rn_version": 3,
+            "flags": "0x00000006",
+            "local_as": "100",
+            "remote_as": "300",
+            "local_router_id": "192.168.2.1",
+            "remote_router_id": "192.168.1.3",
+            "first_hops": [
+              "10.121.88.1",
+              "10.1.0.1",
+              "10.204.0.1"
+            ],
+            "nhids": [
+              "9",
+              "10",
+              "11"
+            ],
+            "label": 24008,
+            "refcount": 3,
+            "rpc_set": "0xe91d4160",
+            "local_address": "10.166.13.13",
+            "interface_handles": [
+              "0x110",
+              "0x130",
+              "0x150"
+            ],
+            "rpc_set_id": "10"
+          },
+          "10.121.88.1/32": {
+            "pointer": "0xa9684c8",
+            "next_hop": "10.121.88.1",
+            "version": 6,
+            "rn_version": 6,
+            "flags": "0x0000000a",
+            "local_as": "100",
+            "remote_as": "300",
+            "local_router_id": "192.168.2.1",
+            "remote_router_id": "192.168.1.3",
+            "first_hops": [
+              "10.121.88.1"
+            ],
+            "nhids": [
+              "9"
+            ],
+            "label": 24004,
+            "refcount": 3,
+            "rpc_set": "0xe91d4060",
+            "local_address": "10.121.88.2",
+            "interface_handles": [
+              "0x110"
+            ],
+            "rpc_set_id": "7"
+          },
+          "10.1.0.1/32": {
+            "pointer": "0xa96856c",
+            "next_hop": "10.1.0.1",
+            "version": 5,
+            "rn_version": 6,
+            "flags": "0x0000000a",
+            "local_as": "100",
+            "remote_as": "300",
+            "local_router_id": "192.168.2.1",
+            "remote_router_id": "192.168.1.3",
+            "first_hops": [
+              "10.1.0.1"
+            ],
+            "nhids": [
+              "10"
+            ],
+            "label": 24006,
+            "refcount": 3,
+            "rpc_set": "0xe91d40e0",
+            "local_address": "10.1.0.2",
+            "interface_handles": [
+              "0x130"
+            ],
+            "rpc_set_id": "9"
+          },
+          "10.204.0.1/32": {
+            "pointer": "0xa968610",
+            "next_hop": "10.204.0.1",
+            "version": 4,
+            "rn_version": 6,
+            "flags": "0x0000000a",
+            "local_as": "100",
+            "remote_as": "300",
+            "local_router_id": "192.168.2.1",
+            "remote_router_id": "192.168.1.3",
+            "first_hops": [
+              "10.204.0.1"
+            ],
+            "nhids": [
+              "11"
+            ],
+            "label": 24010,
+            "refcount": 3,
+            "rpc_set": "0xe91d4548",
+            "local_address": "10.204.0.2",
+            "interface_handles": [
+              "0x150"
+            ],
+            "rpc_set_id": "11"
+          }
+        }
+      }
+    }
+  ]
+}

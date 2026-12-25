@@ -1,0 +1,115 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp instance <instance> all all neighbors <neighbor> advertised-routes",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP instance name.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "instance_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "Table",
+                    "fields": {
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IP prefix or EVPN network.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Next-hop address.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Advertising peer or Local.",
+                              "value": {
+                                "name": "Advertisement",
+                                "fields": {
+                                  "as_path": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "origin": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "route_distinguishers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "BGP route distinguisher.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IP prefix or EVPN network.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Next-hop address.",
+                              "value": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Advertising peer or Local.",
+                                "value": {
+                                  "type": "ref",
+                                  "name": "Advertisement"
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "total_prefixes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "total_paths": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

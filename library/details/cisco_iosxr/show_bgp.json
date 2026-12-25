@@ -1,0 +1,380 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show bgp",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "table": {
+        "type": {
+          "name": "Table",
+          "fields": {
+            "router_id": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "local_as": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "generic_scan_interval_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "non_stop_routing": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "table_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "table_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "rd_version": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "main_routing_table_version": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "nsr_initial_initsync_version": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "nsr_issu_sync_group_versions": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "dampening": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "scan_interval_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "routes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Next-hop address.",
+                  "value": {
+                    "type": "list",
+                    "items": {
+                      "name": "Path",
+                      "fields": {
+                        "status_codes": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "local_preference": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "weight": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "as_path": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "origin": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "total_prefixes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_paths": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP instance name.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "instance_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Table"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hyphenated next-hop heading without NSR information",
+      "input": "BGP router identifier 172.20.1.1, local AS number 1820\nBGP generic scan interval 60 secs\nBGP table state: Active\nTable ID: 0xe0000000\nBGP main routing table version 3\nDampening enabled\nBGP scan interval 60 secs\n\nStatus codes: s suppressed, d damped, h history, * valid, > best\n              i - internal, S stale\nOrigin codes: i - IGP, e - EGP, ? - incomplete\n\nNetwork             Next-hop           Metric LocPrf Weight Path\n* i10.3.0.0/16      172.20.22.1             0    100      0 1800 1239 ?\n*>i                 172.20.16.1             0    100      0 1800 1239 ?\n* i10.6.0.0/16      172.20.22.1             0    100      0 1800 690 568 ?\n*>i                 172.20.16.1             0    100      0 1800 690 568 ?\n* i10.7.0.0/16      172.20.22.1             0    100      0 1800 701 35 ?\n*>i                 172.20.16.1             0    100      0 1800 701 35 ?\n*                   192.168.40.24                         0 1878 704 701 35 ?\n* i10.8.0.0/16      172.20.22.1             0    100      0 1800 690 560 ?\n*>i                 172.20.16.1             0    100      0 1800 690 560 ?\n*                   192.168.40.24                         0 1878 704 701 560 ?\n* i10.13.0.0/16     172.20.22.1             0    100      0 1800 690 200 ?\n*>i                 172.20.16.1             0    100      0 1800 690 200 ?\n*                   192.168.40.24                         0 1878 704 701 200 ?\n* i10.15.0.0/16     172.20.22.1             0    100      0 1800 174 ?\n*>i                 172.20.16.1             0    100      0 1800 174 ?\n* i10.16.0.0/16     172.20.22.1             0    100      0 1800 701 i\n*>i                 172.20.16.1             0    100  65535 1800 701 i\n*                   192.168.40.24                         0 1878 704 701 i\n\nProcessed 8 prefixes, 8 paths\n",
+      "expected": {
+        "table": {
+          "router_id": "172.20.1.1",
+          "local_as": "1820",
+          "table_state": "Active",
+          "table_id": "0xe0000000",
+          "main_routing_table_version": 3,
+          "generic_scan_interval_seconds": 60,
+          "dampening": "enabled",
+          "scan_interval_seconds": 60,
+          "routes": {
+            "10.3.0.0/16": {
+              "172.20.22.1": [
+                {
+                  "status_codes": "* i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 1239"
+                }
+              ],
+              "172.20.16.1": [
+                {
+                  "status_codes": "*>i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 1239"
+                }
+              ]
+            },
+            "10.6.0.0/16": {
+              "172.20.22.1": [
+                {
+                  "status_codes": "* i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 690 568"
+                }
+              ],
+              "172.20.16.1": [
+                {
+                  "status_codes": "*>i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 690 568"
+                }
+              ]
+            },
+            "10.7.0.0/16": {
+              "172.20.22.1": [
+                {
+                  "status_codes": "* i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 701 35"
+                }
+              ],
+              "172.20.16.1": [
+                {
+                  "status_codes": "*>i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 701 35"
+                }
+              ],
+              "192.168.40.24": [
+                {
+                  "status_codes": "*",
+                  "weight": 0,
+                  "origin": "?",
+                  "as_path": "1878 704 701 35"
+                }
+              ]
+            },
+            "10.8.0.0/16": {
+              "172.20.22.1": [
+                {
+                  "status_codes": "* i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 690 560"
+                }
+              ],
+              "172.20.16.1": [
+                {
+                  "status_codes": "*>i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 690 560"
+                }
+              ],
+              "192.168.40.24": [
+                {
+                  "status_codes": "*",
+                  "weight": 0,
+                  "origin": "?",
+                  "as_path": "1878 704 701 560"
+                }
+              ]
+            },
+            "10.13.0.0/16": {
+              "172.20.22.1": [
+                {
+                  "status_codes": "* i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 690 200"
+                }
+              ],
+              "172.20.16.1": [
+                {
+                  "status_codes": "*>i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 690 200"
+                }
+              ],
+              "192.168.40.24": [
+                {
+                  "status_codes": "*",
+                  "weight": 0,
+                  "origin": "?",
+                  "as_path": "1878 704 701 200"
+                }
+              ]
+            },
+            "10.15.0.0/16": {
+              "172.20.22.1": [
+                {
+                  "status_codes": "* i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 174"
+                }
+              ],
+              "172.20.16.1": [
+                {
+                  "status_codes": "*>i",
+                  "weight": 0,
+                  "origin": "?",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 174"
+                }
+              ]
+            },
+            "10.16.0.0/16": {
+              "172.20.22.1": [
+                {
+                  "status_codes": "* i",
+                  "weight": 0,
+                  "origin": "i",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 701"
+                }
+              ],
+              "172.20.16.1": [
+                {
+                  "status_codes": "*>i",
+                  "weight": 65535,
+                  "origin": "i",
+                  "metric": 0,
+                  "local_preference": 100,
+                  "as_path": "1800 701"
+                }
+              ],
+              "192.168.40.24": [
+                {
+                  "status_codes": "*",
+                  "weight": 0,
+                  "origin": "i",
+                  "as_path": "1878 704 701"
+                }
+              ]
+            }
+          },
+          "total_prefixes": 8,
+          "total_paths": 8
+        }
+      }
+    }
+  ]
+}
