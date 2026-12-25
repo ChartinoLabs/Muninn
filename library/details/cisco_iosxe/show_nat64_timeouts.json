@@ -1,0 +1,96 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 timeouts",
+  "schema": {
+    "name": "ShowNat64TimeoutsResult",
+    "fields": {
+      "timeouts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NAT64 timeout name, such as 'all flows' or 'udp'.",
+          "value": {
+            "name": "Timeout",
+            "fields": {
+              "seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "cli_configured": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "uses_all": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Timeouts and configuration flags for six flow types",
+      "input": "sh nat64 timeouts\n\nNAT64 Timeout\n   Seconds     CLI Cfg Uses 'All'\n\nall flows\n   86400       FALSE   FALSE\nudp\n   300         FALSE   TRUE\ntcp\n   7200        FALSE   TRUE\ntcp-transient\n   240         FALSE   FALSE\nicmp\n   120          FALSE   TRUE\nbind\n   3600        FALSE   TRUE\n",
+      "expected": {
+        "timeouts": {
+          "all flows": {
+            "seconds": 86400,
+            "cli_configured": false,
+            "uses_all": false
+          },
+          "udp": {
+            "seconds": 300,
+            "cli_configured": false,
+            "uses_all": true
+          },
+          "tcp": {
+            "seconds": 7200,
+            "cli_configured": false,
+            "uses_all": true
+          },
+          "tcp-transient": {
+            "seconds": 240,
+            "cli_configured": false,
+            "uses_all": false
+          },
+          "icmp": {
+            "seconds": 120,
+            "cli_configured": false,
+            "uses_all": true
+          },
+          "bind": {
+            "seconds": 3600,
+            "cli_configured": false,
+            "uses_all": true
+          }
+        }
+      }
+    }
+  ]
+}

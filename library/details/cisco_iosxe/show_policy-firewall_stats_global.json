@@ -1,0 +1,106 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-firewall stats global",
+  "schema": {
+    "name": "ShowPolicyFirewallStatsGlobalResult",
+    "fields": {
+      "total_session_aggressive_aging": {
+        "type": {
+          "name": "AgingPeriod",
+          "fields": {
+            "state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "event_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "half_open": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name.",
+          "value": {
+            "name": "SessionCounts",
+            "fields": {
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "exceed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tcp_syn_flood_half_open": {
+        "type": {
+          "type": "ref",
+          "name": "SessionCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "half_open_aggressive_aging": {
+        "type": {
+          "type": "ref",
+          "name": "AgingPeriod"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-box aggressive aging and half-open protocol counters",
+      "input": "  Global (Per-Box) statistics\n       Total Session Aggressive Aging Period On, Event Count: 1\n\n               \tHalf Open\n       Protocol\tSession Cnt\tExceed\n       --------\t-----------\t------\n       All\t12\t\t0\n       UDP\t12\t\t0\n       ICMP\t0\t\t0\n       TCP \t0\t\t0\n\n       TCP Syn Flood Half Open Count: 0, Exceed: 0\n       Half Open Aggressive Aging Period Off, Event Count: 0",
+      "expected": {
+        "total_session_aggressive_aging": {
+          "state": "On",
+          "event_count": 1
+        },
+        "half_open": {
+          "All": {
+            "count": 12,
+            "exceed": 0
+          },
+          "UDP": {
+            "count": 12,
+            "exceed": 0
+          },
+          "ICMP": {
+            "count": 0,
+            "exceed": 0
+          },
+          "TCP": {
+            "count": 0,
+            "exceed": 0
+          }
+        },
+        "tcp_syn_flood_half_open": {
+          "count": 0,
+          "exceed": 0
+        },
+        "half_open_aggressive_aging": {
+          "state": "Off",
+          "event_count": 0
+        }
+      }
+    }
+  ]
+}

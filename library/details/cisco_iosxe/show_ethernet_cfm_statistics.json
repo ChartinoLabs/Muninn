@@ -1,0 +1,224 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ethernet cfm statistics",
+  "schema": {
+    "name": "ShowEthernetCfmStatisticsResult",
+    "fields": {
+      "brain_mac": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "domains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CFM domain name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Maintenance association name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Maintenance point ID.",
+              "value": {
+                "name": "Statistics",
+                "fields": {
+                  "last_clearing_of_counters": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "ccms": {
+                    "type": {
+                      "name": "CcmCounters",
+                      "fields": {
+                        "transmitted": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rcvd_seq_errors": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ltrs": {
+                    "type": {
+                      "name": "LtrCounters",
+                      "fields": {
+                        "unexpected_rcvd": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "total_tx_ltr": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "total_rx_valid_ltr": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "total_rx_invalid_ltr": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rx_invalid_relay_action": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ltms": {
+                    "type": {
+                      "name": "LtmCounters",
+                      "fields": {
+                        "total_tx_ltm": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "total_rx_valid_ltm": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "total_rx_invalid_ltm": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "lbrs": {
+                    "type": {
+                      "name": "LbrCounters",
+                      "fields": {
+                        "transmitted": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rcvd_seq_errors": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rcvd_in_order": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rcvd_bad_msdu": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rx_invalid_lbr": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "lbms": {
+                    "type": {
+                      "name": "LbmCounters",
+                      "fields": {
+                        "total_tx_lbm": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "total_rx_valid_lbm": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "total_rx_invalid_lbm": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Five groups of CFM counters with paired receive and transmit columns",
+      "input": "show ethernet cfm statistics\n\nBRAIN MAC: 4c77.6dad.ea53\nDomainName: UNINET\nMA Name: UNINET_VERLEANDROVALLE-17_5005\nMPID: 1561\n  Last clearing of counters: never\n  CCMs:\n    Transmitted:              28029   Rcvd Seq Errors:        0\n  LTRs:\n    Unexpected Rcvd:              0\n    Total Tx LTR:                 0\n    Total Rx Valid LTR:           0\n    Total Rx Invalid LTR:         0\n    Rx Invalid Relay Action:      0\n  LTMs:\n    Total Tx LTM:                 0\n    Total Rx Valid LTM:           0\n    Total Rx Invalid LTM:         0\n  LBRs:\n    Transmitted:                  0   Rcvd Seq Errors:        0\n    Rcvd in order:                0   Rcvd Bad MSDU:          0\n    Rx Invalid LBR:               0\n  LBMs:\n    Total Tx LBM:                 0\n    Total Rx Valid LBM:           0\n    Total Rx Invalid LBM:         0\n",
+      "expected": {
+        "domains": {
+          "UNINET": {
+            "UNINET_VERLEANDROVALLE-17_5005": {
+              "1561": {
+                "last_clearing_of_counters": "never",
+                "ccms": {
+                  "transmitted": 28029,
+                  "rcvd_seq_errors": 0
+                },
+                "ltrs": {
+                  "unexpected_rcvd": 0,
+                  "total_tx_ltr": 0,
+                  "total_rx_valid_ltr": 0,
+                  "total_rx_invalid_ltr": 0,
+                  "rx_invalid_relay_action": 0
+                },
+                "ltms": {
+                  "total_tx_ltm": 0,
+                  "total_rx_valid_ltm": 0,
+                  "total_rx_invalid_ltm": 0
+                },
+                "lbrs": {
+                  "transmitted": 0,
+                  "rcvd_seq_errors": 0,
+                  "rcvd_in_order": 0,
+                  "rcvd_bad_msdu": 0,
+                  "rx_invalid_lbr": 0
+                },
+                "lbms": {
+                  "total_tx_lbm": 0,
+                  "total_rx_valid_lbm": 0,
+                  "total_rx_invalid_lbm": 0
+                }
+              }
+            }
+          }
+        },
+        "brain_mac": "4c77.6dad.ea53"
+      }
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ptp parent",
+  "schema": {
+    "name": "ShowPtpParentResult",
+    "fields": {
+      "parent_clock": {
+        "type": {
+          "name": "ParentClock",
+          "fields": {
+            "clock_identity": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "port_number": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "observed_offset_log_variance": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "observed_clock_phase_change_rate": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "grandmaster_clock": {
+        "type": {
+          "name": "GrandmasterClock",
+          "fields": {
+            "clock_identity": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "clock_quality": {
+              "type": {
+                "name": "GrandmasterQuality",
+                "fields": {
+                  "clock_class": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "accuracy": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "offset_log_variance": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "priority1": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "priority2": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Parent port and grandmaster quality with unavailable measurements",
+      "input": " PTP PARENT PROPERTIES\n  Parent Clock:\n  Parent Clock Identity: 0x34:ED:1B:FF:FE:7D:F2:80\n  Parent Port Number: 0\n  Observed Parent Offset (log variance): 17258\n  Observed Parent Clock Phase Change Rate: N/A\n\n  Grandmaster Clock:\n  Grandmaster Clock Identity: 0x34:ED:1B:FF:FE:7D:F2:80\n  Grandmaster Clock Quality:\n        Class: 248\n        Accuracy: Unknown\n        Offset (log variance): N/A\n        Priority1: 128\n        Priority2: 128\n",
+      "expected": {
+        "parent_clock": {
+          "clock_identity": "0x34:ED:1B:FF:FE:7D:F2:80",
+          "port_number": 0,
+          "observed_offset_log_variance": 17258
+        },
+        "grandmaster_clock": {
+          "clock_identity": "0x34:ED:1B:FF:FE:7D:F2:80",
+          "clock_quality": {
+            "clock_class": 248,
+            "priority1": 128,
+            "priority2": 128
+          }
+        }
+      }
+    }
+  ]
+}

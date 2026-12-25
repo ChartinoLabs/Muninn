@@ -1,0 +1,126 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 pools",
+  "schema": {
+    "name": "ShowNat64PoolsResult",
+    "fields": {
+      "pools_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Pool address family, such as IPv4.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NAT pool name.",
+            "value": {
+              "name": "NatPool",
+              "fields": {
+                "hsl_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "is_single_range": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "bool",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "start_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "end_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "address_ranges": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "First IP address in the range.",
+                    "value": {
+                      "name": "AddressRange",
+                      "fields": {
+                        "end_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "static_route_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "static_routes": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured pools with an address range per pool",
+      "input": "Pools configured: 2\n\nProtocol HSL ID     Name\n   Is Single Range\n   Ranges\n   VRF Name\n\nIPv4     1          n64_pool\n   TRUE            (135.0.0.1 - 135.0.0.100)\n   135.0.0.1 - 135.0.0.100\nIPv4     2          n64_pool2\n   TRUE            (136.0.0.1 - 136.0.0.100)\n   136.0.0.1 - 136.0.0.100",
+      "expected": {
+        "pools": {
+          "IPv4": {
+            "n64_pool": {
+              "hsl_id": 1,
+              "is_single_range": true,
+              "start_address": "135.0.0.1",
+              "end_address": "135.0.0.100",
+              "address_ranges": {
+                "135.0.0.1": {
+                  "end_address": "135.0.0.100"
+                }
+              }
+            },
+            "n64_pool2": {
+              "hsl_id": 2,
+              "is_single_range": true,
+              "start_address": "136.0.0.1",
+              "end_address": "136.0.0.100",
+              "address_ranges": {
+                "136.0.0.1": {
+                  "end_address": "136.0.0.100"
+                }
+              }
+            }
+          }
+        },
+        "pools_configured": 2
+      }
+    }
+  ]
+}

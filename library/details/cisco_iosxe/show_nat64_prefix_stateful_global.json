@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 prefix stateful global",
+  "schema": {
+    "name": "ShowNat64PrefixStatefulGlobalResult",
+    "fields": {
+      "is_valid": {
+        "type": {
+          "type": "union",
+          "options": [
+            "bool",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "prefix": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "GlobalPrefix",
+            "fields": {
+              "prefix": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Valid global prefix used by two interfaces",
+      "input": "Global Stateful Prefix: is valid, 2001:1::/96\n\nIFs Using Global Prefix\n\n   Twe1/0/19\n   Twe2/0/9",
+      "expected": {
+        "is_valid": true,
+        "prefix": "2001:1::/96",
+        "interfaces": [
+          "TwentyFiveGigE1/0/19",
+          "TwentyFiveGigE2/0/9"
+        ]
+      }
+    },
+    {
+      "name": "Invalid global prefix with a VRF prefix and interface assignments",
+      "input": "Global Stateful Prefix: is not valid\n                                  2002:1::/96 - vrf nat64_vrf\n\nIFs Using Global Prefix\n\n   Te2/2/0/19 - vrf nat64_vrf\n   Te2/2/0/35 - vrf nat64_vrf",
+      "expected": {
+        "is_valid": false,
+        "vrfs": {
+          "nat64_vrf": {
+            "prefix": "2002:1::/96",
+            "interfaces": [
+              "TenGigabitEthernet2/2/0/19",
+              "TenGigabitEthernet2/2/0/35"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

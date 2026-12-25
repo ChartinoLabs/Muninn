@@ -1,0 +1,67 @@
+{
+  "os": "cisco_ios",
+  "command": "show rep topology",
+  "schema": {
+    "name": "ShowRepTopologyResult",
+    "fields": {
+      "segments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "REP segment number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Bridge name in the REP segment.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "RepPort",
+                "fields": {
+                  "edge": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "role": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two bridges with different FastEthernet ports",
+      "input": "REP Segment 1\nBridgeName       PortName   Edge Role\n---------------- ---------- ---- ----\nSwitch01          Fa0/2      Pri  Alt\nSwitch02          Fa1/0/23   Sec  Open",
+      "expected": {
+        "segments": {
+          "1": {
+            "Switch01": {
+              "FastEthernet0/2": {
+                "edge": "Pri",
+                "role": "Alt"
+              }
+            },
+            "Switch02": {
+              "FastEthernet1/0/23": {
+                "edge": "Sec",
+                "role": "Open"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

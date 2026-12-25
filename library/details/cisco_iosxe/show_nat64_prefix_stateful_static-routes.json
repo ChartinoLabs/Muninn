@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 prefix stateful static-routes",
+  "schema": {
+    "name": "ShowNat64PrefixStatefulStaticRoutesResult",
+    "fields": {
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "StaticRoute",
+            "fields": {
+              "static_route_refcount": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "ref",
+              "name": "StaticRoute"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static route reference count for an unscoped prefix",
+      "input": "Stateful Prefixes\n\n\nNAT64 Prefix\n   Static Route Ref-Count\n\n2001:1::/96\n   1",
+      "expected": {
+        "prefixes": {
+          "2001:1::/96": {
+            "static_route_refcount": 1
+          }
+        }
+      }
+    }
+  ]
+}

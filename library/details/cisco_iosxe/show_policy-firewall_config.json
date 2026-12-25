@@ -1,0 +1,415 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-firewall config",
+  "schema": {
+    "name": "ShowPolicyFirewallConfigResult",
+    "fields": {
+      "zone_pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Zone pair name.",
+          "value": {
+            "name": "ZonePairEntry",
+            "fields": {
+              "source_zone": {
+                "type": {
+                  "name": "Zone",
+                  "fields": {
+                    "name": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "member_interfaces": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "destination_zone": {
+                "type": {
+                  "type": "ref",
+                  "name": "Zone"
+                },
+                "required": true,
+                "description": null
+              },
+              "service_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "name": "ClassEntry",
+                    "fields": {
+                      "match_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "parameter_map": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "parameter_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Parameter map name.",
+          "value": {
+            "name": "ParameterMapEntry",
+            "fields": {
+              "alert_messages": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "all_application_inspection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "audit_trailing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "logging_dropped_packets": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "logging_flow": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "utd_context_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "icmp_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "icmp_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dns_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_half_open": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_half_close": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_idle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_fin_wait_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_fin_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_syn_wait_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_syn_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_loose_window_scaling_enforcement": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tcp_max_half_open_connections_per_host": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "tcp_block_time_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_half_open_idle_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_half_open_ageout_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_idle_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "udp_ageout_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "connections_per_minute_threshold_low": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "connections_per_minute_threshold_high": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "connection_rate_threshold_low": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "connection_rate_threshold_high": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "max_incomplete_threshold_low": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "max_incomplete_threshold_high": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "maximum_inspect_sessions": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "total_packets_per_flow": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "zone_mismatch_drop": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Member interfaces, inspection classes, and parameter map settings",
+      "input": "show policy-firewall config\nZone-pair              : in-out\nSource Zone            : inside\n  Member Interfaces:\n    GigabitEthernet0/1/3\nDestination Zone       : outside\n  Member Interfaces:\n    GigabitEthernet0/1/0\nService-policy inspect : pmap\n  Class-map : nested_cmap (match-any)\n   Match class-map cmap\n   Match protocol tcp\n  Action : inspect\n   Parameter-map : param\n  Class-map : class-default (match-any)\n   Match any\n  Action : drop log\n   Parameter-map : Default\n---------------------------\nParameter-map Configuration:\n  Parameter-map type inspect: param\n  --------------------------\n   alert messages                 : on\n   all application inspection     : on\n   audit trailing                 : off\n   logging dropped-packets        : off\n   logging flow        : off\n   UTD Context ID      : 0\n   icmp session idle-time         : 60 sec, ageout-time: 60 sec\n   dns session idle-time          : 5 sec\n   tcp session half-open          : on, half-close: on, idle: on\n   tcp session idle-time          : 80 sec, ageout-time: 80 sec\n   tcp session FIN wait-time      : 1 sec, FIN ageout-time: 1 sec\n   tcp session SYN wait-time      : 30 sec, SYN ageout-time: 30 sec\n   tcp loose window scaling enforcement: off\n   tcp max-half-open connections/host  : unlimited block-time: 0 min\n   udp half-open session idle-time: 30000 ms, ageout-time: 30000 ms\n   udp session idle-time          : 60 sec, ageout-time: 60 sec\n   sessions, connections/min threshold (low) : unlimited\n   sessions, connections/min threshold (high): unlimited\n   sessions, connection rate threshold (low) : unlimited\n   sessions, connection rate threshold (high): unlimited\n   sessions, max-incomplete threshold (low)  : unlimited\n   sessions, max-incomplete threshold (high) : unlimited\n   sessions, maximum no. of inspect sessions : unlimited\n   total number of packets per flow          : default\n   zone mismatch drop option      : off",
+      "expected": {
+        "zone_pairs": {
+          "in-out": {
+            "source_zone": {
+              "name": "inside",
+              "member_interfaces": [
+                "GigabitEthernet0/1/3"
+              ]
+            },
+            "destination_zone": {
+              "name": "outside",
+              "member_interfaces": [
+                "GigabitEthernet0/1/0"
+              ]
+            },
+            "service_policy": "pmap",
+            "classes": {
+              "nested_cmap": {
+                "match_type": "match-any",
+                "matches": [
+                  "class-map cmap",
+                  "protocol tcp"
+                ],
+                "action": "inspect",
+                "parameter_map": "param"
+              },
+              "class-default": {
+                "match_type": "match-any",
+                "matches": [
+                  "any"
+                ],
+                "action": "drop log",
+                "parameter_map": "Default"
+              }
+            }
+          }
+        },
+        "parameter_maps": {
+          "param": {
+            "alert_messages": "on",
+            "all_application_inspection": "on",
+            "audit_trailing": "off",
+            "logging_dropped_packets": "off",
+            "logging_flow": "off",
+            "utd_context_id": 0,
+            "icmp_idle_time_seconds": 60,
+            "icmp_ageout_time_seconds": 60,
+            "dns_idle_time_seconds": 5,
+            "tcp_half_open": "on",
+            "tcp_half_close": "on",
+            "tcp_idle": "on",
+            "tcp_idle_time_seconds": 80,
+            "tcp_ageout_time_seconds": 80,
+            "tcp_fin_wait_time_seconds": 1,
+            "tcp_fin_ageout_time_seconds": 1,
+            "tcp_syn_wait_time_seconds": 30,
+            "tcp_syn_ageout_time_seconds": 30,
+            "tcp_loose_window_scaling_enforcement": "off",
+            "tcp_max_half_open_connections_per_host": "unlimited",
+            "tcp_block_time_minutes": 0,
+            "udp_half_open_idle_time_ms": 30000,
+            "udp_half_open_ageout_time_ms": 30000,
+            "udp_idle_time_seconds": 60,
+            "udp_ageout_time_seconds": 60,
+            "connections_per_minute_threshold_low": "unlimited",
+            "connections_per_minute_threshold_high": "unlimited",
+            "connection_rate_threshold_low": "unlimited",
+            "connection_rate_threshold_high": "unlimited",
+            "max_incomplete_threshold_low": "unlimited",
+            "max_incomplete_threshold_high": "unlimited",
+            "maximum_inspect_sessions": "unlimited",
+            "total_packets_per_flow": "default",
+            "zone_mismatch_drop": "off"
+          }
+        }
+      }
+    }
+  ]
+}

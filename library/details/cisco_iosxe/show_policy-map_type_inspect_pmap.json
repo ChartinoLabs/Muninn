@@ -1,0 +1,63 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map type inspect pmap",
+  "schema": {
+    "name": "ShowPolicyMapTypeInspectResult",
+    "fields": {
+      "policy_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Policy map name.",
+          "value": {
+            "name": "PolicyMapEntry",
+            "fields": {
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "name": "ClassEntry",
+                    "fields": {
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Inspection and logged drop actions plus a class without an action",
+      "input": "  Policy Map type inspect pmap\n    Class cmap\n      Inspect\n    Class class-default\n      Drop log\n    Class class-no-action\n\n",
+      "expected": {
+        "policy_maps": {
+          "pmap": {
+            "classes": {
+              "cmap": {
+                "action": "Inspect"
+              },
+              "class-default": {
+                "action": "Drop log"
+              },
+              "class-no-action": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

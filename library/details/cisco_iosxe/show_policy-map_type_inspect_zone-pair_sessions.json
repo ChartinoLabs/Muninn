@@ -1,0 +1,512 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map type inspect zone-pair sessions",
+  "schema": {
+    "name": "ShowPolicyMapTypeInspectZonePairResult",
+    "fields": {
+      "zone_pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Zone pair name.",
+          "value": {
+            "name": "ZonePairEntry",
+            "fields": {
+              "service_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "name": "ClassMapEntry",
+                    "fields": {
+                      "match_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "match": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "match_counters": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Match criterion with packet counters.",
+                          "value": {
+                            "name": "Traffic",
+                            "fields": {
+                              "packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "default_action": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packet_inspection": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Protocol name.",
+                          "value": {
+                            "name": "PacketStats",
+                            "fields": {
+                              "process_switch": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "fast_switch": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "session_creations": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_session_counts": {
+                        "type": {
+                          "name": "SessionCounts",
+                          "fields": {
+                            "established": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "half_open": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "terminating": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "maxever_session_counts": {
+                        "type": {
+                          "type": "ref",
+                          "name": "SessionCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "last_session_created": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_statistic_reset": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_session_creation_rate": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_half_open_session_total": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sessions": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Session group, such as Half-open.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Session ID as printed, including leading zeros.",
+                            "value": {
+                              "name": "Session",
+                              "fields": {
+                                "initiator_address": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "initiator_port": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "responder_address": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "responder_port": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "protocol": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "created": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "last_heard": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "initiator_bytes_sent": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "responder_bytes_sent": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "child_protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "child_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "child_classes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Class map name.",
+                          "value": {
+                            "name": "ChildClass",
+                            "fields": {
+                              "match_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "interval_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "offered_rate_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "drop_rate_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "match": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Half-open UDP and ICMP sessions",
+      "input": "show policy-map type inspect zone-pair sessions\nZone-pair: in-out\n  Service-policy inspect : in-out\n\n    Class-map: FOO (match-any)\n      Match: protocol icmp\n      Match: protocol udp\n      Match: protocol tcp\n      Inspect\n\n        Half-open Sessions\n         Session ID 0x00000603 (1.1.1.1:5633)=>(2.2.2.1:12609) udp SIS_OPENING\n          Created 00:01:48, Last heard 00:01:48\n          Bytes sent (initiator:responder) [0:0]\n         Session ID 0x00000608 (1.1.1.1:5638)=>(2.2.2.1:12614) udp SIS_OPENING\n          Created 00:01:47, Last heard 00:01:47\n          Bytes sent (initiator:responder) [0:0]\n         Session ID 0x00000609 (1.1.1.1:8)=>(3.3.3.10:0) icmp SIS_OPENING\n          Created 00:01:11, Last heard 00:00:15\n          Bytes sent (initiator:responder) [0:0]\n\n    Class-map: class-default (match-any)\n      Match: any\n      Drop (default action)\n        0 packets, 0 bytes\n",
+      "expected": {
+        "zone_pairs": {
+          "in-out": {
+            "service_policy": "in-out",
+            "classes": {
+              "FOO": {
+                "match_type": "match-any",
+                "match": [
+                  "protocol icmp",
+                  "protocol udp",
+                  "protocol tcp"
+                ],
+                "action": "Inspect",
+                "sessions": {
+                  "Half-open": {
+                    "0x00000603": {
+                      "initiator_address": "1.1.1.1",
+                      "initiator_port": 5633,
+                      "responder_address": "2.2.2.1",
+                      "responder_port": 12609,
+                      "protocol": "udp",
+                      "state": "SIS_OPENING",
+                      "created": "00:01:48",
+                      "last_heard": "00:01:48",
+                      "initiator_bytes_sent": 0,
+                      "responder_bytes_sent": 0
+                    },
+                    "0x00000608": {
+                      "initiator_address": "1.1.1.1",
+                      "initiator_port": 5638,
+                      "responder_address": "2.2.2.1",
+                      "responder_port": 12614,
+                      "protocol": "udp",
+                      "state": "SIS_OPENING",
+                      "created": "00:01:47",
+                      "last_heard": "00:01:47",
+                      "initiator_bytes_sent": 0,
+                      "responder_bytes_sent": 0
+                    },
+                    "0x00000609": {
+                      "initiator_address": "1.1.1.1",
+                      "initiator_port": 8,
+                      "responder_address": "3.3.3.10",
+                      "responder_port": 0,
+                      "protocol": "icmp",
+                      "state": "SIS_OPENING",
+                      "created": "00:01:11",
+                      "last_heard": "00:00:15",
+                      "initiator_bytes_sent": 0,
+                      "responder_bytes_sent": 0
+                    }
+                  }
+                }
+              },
+              "class-default": {
+                "match_type": "match-any",
+                "match": [
+                  "any"
+                ],
+                "action": "Drop",
+                "default_action": true,
+                "packets": 0,
+                "bytes": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Terminating FTP control and data sessions",
+      "input": "  Zone-pair: in-out\n  Service-policy inspect : pmap1\n\n    Class-map: cmap1 (match-any)\n      Match: protocol udp\n      Match: protocol icmp\n      Match: protocol ftp\n      Match: protocol tcp\n      Inspect\n\n        Terminating Sessions\n         Session ID 0x00000001 (2.2.2.1:20)=>(1.1.1.1:11001) ftp-data SIS_CLOSED\n          Created 00:00:02, Last heard 00:00:02\n          Bytes sent (initiator:responder) [0:12345]\n         Session ID 0x00000002 (2.2.2.1:20)=>(1.1.1.1:11002) ftp-data SIS_CLOSED\n          Created 00:00:02, Last heard 00:00:01\n          Bytes sent (initiator:responder) [4321:0]\n         Session ID 0x00000000 (1.1.1.1:11001)=>(2.2.2.1:21) ftp SIS_CLOSED\n          Created 00:00:02, Last heard 00:00:01\n          Bytes sent (initiator:responder) [90:332]\n\n\n    Class-map: class-default (match-any)\n      Match: any\n      Drop\n        0 packets, 0 bytes",
+      "expected": {
+        "zone_pairs": {
+          "in-out": {
+            "service_policy": "pmap1",
+            "classes": {
+              "cmap1": {
+                "match_type": "match-any",
+                "match": [
+                  "protocol udp",
+                  "protocol icmp",
+                  "protocol ftp",
+                  "protocol tcp"
+                ],
+                "action": "Inspect",
+                "sessions": {
+                  "Terminating": {
+                    "0x00000001": {
+                      "initiator_address": "2.2.2.1",
+                      "initiator_port": 20,
+                      "responder_address": "1.1.1.1",
+                      "responder_port": 11001,
+                      "protocol": "ftp-data",
+                      "state": "SIS_CLOSED",
+                      "created": "00:00:02",
+                      "last_heard": "00:00:02",
+                      "initiator_bytes_sent": 0,
+                      "responder_bytes_sent": 12345
+                    },
+                    "0x00000002": {
+                      "initiator_address": "2.2.2.1",
+                      "initiator_port": 20,
+                      "responder_address": "1.1.1.1",
+                      "responder_port": 11002,
+                      "protocol": "ftp-data",
+                      "state": "SIS_CLOSED",
+                      "created": "00:00:02",
+                      "last_heard": "00:00:01",
+                      "initiator_bytes_sent": 4321,
+                      "responder_bytes_sent": 0
+                    },
+                    "0x00000000": {
+                      "initiator_address": "1.1.1.1",
+                      "initiator_port": 11001,
+                      "responder_address": "2.2.2.1",
+                      "responder_port": 21,
+                      "protocol": "ftp",
+                      "state": "SIS_CLOSED",
+                      "created": "00:00:02",
+                      "last_heard": "00:00:01",
+                      "initiator_bytes_sent": 90,
+                      "responder_bytes_sent": 332
+                    }
+                  }
+                }
+              },
+              "class-default": {
+                "match_type": "match-any",
+                "match": [
+                  "any"
+                ],
+                "action": "Drop",
+                "packets": 0,
+                "bytes": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "SMTP inspection with a nested service policy",
+      "input": "Zone-pair: private-public-zp\nService-policy inspect : smtp_policy\n\n    Class-map: smtp_policy_smtp (match-any)\n      Match: protocol smtp\n      Inspect\n\n      Service-policy inspect smtp : smtp_policy_smtp\n\n        Class-map: smtp_policy_smtp_l7 (match-any)\n          22 packets, 1000 bytes\n          30 second offered rate 0000 bps, drop rate 0000 bps\n          Match:  recipient invalid count gt 1\n\n        Class-map: class-default (match-any)\n          28 packets, 970 bytes\n          30 second offered rate 0000 bps, drop rate 0000 bps\n          Match: any\n\n    Class-map: class-default (match-any)\n      Match: any\n      Pass\n        0 packets, 0 bytes\n",
+      "expected": {
+        "zone_pairs": {
+          "private-public-zp": {
+            "service_policy": "smtp_policy",
+            "classes": {
+              "smtp_policy_smtp": {
+                "match_type": "match-any",
+                "match": [
+                  "protocol smtp"
+                ],
+                "action": "Inspect",
+                "child_protocol": "smtp",
+                "child_policy": "smtp_policy_smtp",
+                "child_classes": {
+                  "smtp_policy_smtp_l7": {
+                    "match_type": "match-any",
+                    "packets": 22,
+                    "bytes": 1000,
+                    "interval_seconds": 30,
+                    "offered_rate_bps": 0,
+                    "drop_rate_bps": 0,
+                    "match": [
+                      "recipient invalid count gt 1"
+                    ]
+                  },
+                  "class-default": {
+                    "match_type": "match-any",
+                    "packets": 28,
+                    "bytes": 970,
+                    "interval_seconds": 30,
+                    "offered_rate_bps": 0,
+                    "drop_rate_bps": 0,
+                    "match": [
+                      "any"
+                    ]
+                  }
+                }
+              },
+              "class-default": {
+                "match_type": "match-any",
+                "match": [
+                  "any"
+                ],
+                "action": "Pass",
+                "packets": 0,
+                "bytes": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

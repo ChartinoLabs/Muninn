@@ -1,0 +1,70 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 prefix stateful interfaces",
+  "schema": {
+    "name": "ShowNat64PrefixStatefulInterfacesResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfacePrefix",
+            "fields": {
+              "nat64_enabled": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "global_prefix": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "prefix": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two interfaces enabled with the global prefix",
+      "input": "Stateful Prefixes\n\n\nInterface\n   NAT64 Enabled Global Prefix\n\nTwentyFiveGigE1/0/19\n   TRUE          TRUE   2001:1::/96\nTwentyFiveGigE2/0/9\n   TRUE          TRUE   2001:1::/96",
+      "expected": {
+        "interfaces": {
+          "TwentyFiveGigE1/0/19": {
+            "nat64_enabled": true,
+            "global_prefix": true,
+            "prefix": "2001:1::/96"
+          },
+          "TwentyFiveGigE2/0/9": {
+            "nat64_enabled": true,
+            "global_prefix": true,
+            "prefix": "2001:1::/96"
+          }
+        }
+      }
+    }
+  ]
+}

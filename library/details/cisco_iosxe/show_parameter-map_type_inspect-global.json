@@ -1,0 +1,171 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show parameter-map type inspect-global",
+  "schema": {
+    "name": "ShowParameterMapTypeInspectGlobalResult",
+    "fields": {
+      "log_dropped_packet": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "alert": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "icmp_unreachable": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "lisp_inner_packet_inspection": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "multi_tenancy": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "tcp_window_scaling_enforcement_loose": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "zone_mismatch_drop": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "application_inspect": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "aggressive_aging": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "syn_flood_limit": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "max_incomplete": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "max_incomplete_aggressive_aging": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "max_incomplete_by_protocol": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name.",
+          "value": {
+            "type": "union",
+            "options": [
+              "int",
+              "str"
+            ]
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "log_flow": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "log_flow_export_fnf": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "log_flow_export_template_timeout_rate": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "session_reclassify": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vpn_zone_security": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vpn_disallow": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global logging, protocol limits, and default VRF assignment",
+      "input": "show parameter-map type inspect-global\n\n parameter-map type inspect-global\n\n  log dropped-packet off\n\n  no log flow\n\n  no log flow-export fnf\n\n  log flow-export template timeout-rate 300\n\n  alert off\n\n  lisp inner packet inspection off\n\n  multi-tenancy off\n\n  icmp unreachable drop\n\n  Session reclassify disable\n\n vpn zone security disable\n\n vpn disallow dia\n\n  aggressive aging disabled\n\n  syn_flood_limit  unlimited\n\n  tcp window scaling enforcement loose on\n\n  zone-mismatch drop off\n\n  max incomplete unlimited  aggressive aging disabled\n\n  max_incomplete TCP unlimited\n\n  max_incomplete UDP unlimited\n\n  max_incomplete ICMP unlimited\n\n  application-inspect all\n\n  vrf default inspect vrf-default\n",
+      "expected": {
+        "log_dropped_packet": "off",
+        "log_flow": false,
+        "log_flow_export_fnf": false,
+        "log_flow_export_template_timeout_rate": 300,
+        "alert": "off",
+        "lisp_inner_packet_inspection": "off",
+        "multi_tenancy": "off",
+        "icmp_unreachable": "drop",
+        "session_reclassify": "disable",
+        "vpn_zone_security": "disable",
+        "vpn_disallow": "dia",
+        "aggressive_aging": "disabled",
+        "syn_flood_limit": "unlimited",
+        "tcp_window_scaling_enforcement_loose": "on",
+        "zone_mismatch_drop": "off",
+        "max_incomplete": "unlimited",
+        "max_incomplete_aggressive_aging": "disabled",
+        "max_incomplete_by_protocol": {
+          "TCP": "unlimited",
+          "UDP": "unlimited",
+          "ICMP": "unlimited"
+        },
+        "application_inspect": "all",
+        "vrfs": {
+          "default": "vrf-default"
+        }
+      }
+    }
+  ]
+}

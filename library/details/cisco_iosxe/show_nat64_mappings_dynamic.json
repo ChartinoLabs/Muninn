@@ -1,0 +1,92 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 mappings dynamic",
+  "schema": {
+    "name": "ShowNat64MappingsDynamicResult",
+    "fields": {
+      "dynamic_mappings_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dynamic_mappings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NAT64 mapping direction.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "ID next to the mapping direction.",
+            "value": {
+              "name": "DynamicMapping",
+              "fields": {
+                "access_list": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pool": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "address": {
+                  "type": "str",
+                  "required": false,
+                  "description": "Unlabeled IPv4 address after the flags."
+                },
+                "rg_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "mapping_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic mappings with a configured count and two ACLs",
+      "input": "Dynamic mappings configured: 2\n\nDirection ID      ACL\n   Pool                             Flags\n   RG ID Mapping ID\n\nv6v4      10       acl_1                            NULL\n   n64_pool                         0x00000000 0.0.0.0 (none)\n   0     0\nv6v4      2       acl_2                            NULL\n   n64_pool1                        0x00000000 0.0.0.0 (none)\n   0     0\n",
+      "expected": {
+        "dynamic_mappings": {
+          "v6v4": {
+            "10": {
+              "access_list": "acl_1",
+              "pool": "n64_pool",
+              "flags": "0x00000000",
+              "address": "0.0.0.0",
+              "rg_id": 0,
+              "mapping_id": 0
+            },
+            "2": {
+              "access_list": "acl_2",
+              "pool": "n64_pool1",
+              "flags": "0x00000000",
+              "address": "0.0.0.0",
+              "rg_id": 0,
+              "mapping_id": 0
+            }
+          }
+        },
+        "dynamic_mappings_configured": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 routes",
+  "schema": {
+    "name": "ShowNat64RoutesResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF identifier in the route table.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "name": "Route",
+              "fields": {
+                "adjacency_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "enabled": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "bool",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "output_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "global_prefix": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "bool",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "ipv6_prefix": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 route with an abbreviated output interface and a global IPv6 prefix",
+      "input": "IPv4 Prefix        Adj. Address    Enabled  VRF      Output IF\n   Global IPv6 Prefix\n\n27.1.1.10/32       0.0.0.3         TRUE    0         Gi0/0/4\n   TRUE   2001::/96\n",
+      "expected": {
+        "vrfs": {
+          "0": {
+            "27.1.1.10/32": {
+              "adjacency_address": "0.0.0.3",
+              "enabled": true,
+              "output_interface": "GigabitEthernet0/0/4",
+              "global_prefix": true,
+              "ipv6_prefix": "2001::/96"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

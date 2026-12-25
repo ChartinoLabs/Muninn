@@ -1,0 +1,101 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-firewall stats vrf <vrf>",
+  "schema": {
+    "name": "ShowPolicyFirewallStatsVrfResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfStats",
+            "fields": {
+              "total_session_aggressive_aging": {
+                "type": {
+                  "name": "AgingPeriod",
+                  "fields": {
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "event_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "half_open": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol name.",
+                  "value": {
+                    "name": "SessionCounts",
+                    "fields": {
+                      "count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "exceed": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tcp_syn_flood_half_open": {
+                "type": {
+                  "type": "ref",
+                  "name": "SessionCounts"
+                },
+                "required": false,
+                "description": null
+              },
+              "half_open_aggressive_aging": {
+                "type": {
+                  "type": "ref",
+                  "name": "AgingPeriod"
+                },
+                "required": false,
+                "description": null
+              },
+              "parameter_map": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface_reference_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_sessions": {
+                "type": {
+                  "type": "ref",
+                  "name": "SessionCounts"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

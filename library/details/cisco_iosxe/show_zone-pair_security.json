@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show zone-pair security",
+  "schema": {
+    "name": "ShowZonePairSecurityResult",
+    "fields": {
+      "zone_pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Zone pair name.",
+          "value": {
+            "name": "ZonePairEntry",
+            "fields": {
+              "id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "source_zone": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "destination_zone": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "service_policy_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Inter-VRF zone pair with an unconfigured service policy",
+      "input": "show zone-pair security\nZone-pair name inter-vrf-zp 1\n    Source-Zone vpn1-zone  Destination-Zone vpn2-zone\n    service-policy not configured\n",
+      "expected": {
+        "zone_pairs": {
+          "inter-vrf-zp": {
+            "id": 1,
+            "source_zone": "vpn1-zone",
+            "destination_zone": "vpn2-zone",
+            "service_policy_status": "not configured"
+          }
+        }
+      }
+    }
+  ]
+}

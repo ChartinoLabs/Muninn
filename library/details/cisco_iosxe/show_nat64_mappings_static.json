@@ -1,0 +1,139 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 mappings static",
+  "schema": {
+    "name": "ShowNat64MappingsStaticResult",
+    "fields": {
+      "static_mappings_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "static_mappings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NAT64 mapping direction.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Key address of the static mapping.",
+            "value": {
+              "name": "AddressMappings",
+              "fields": {
+                "address_mapping": {
+                  "type": {
+                    "name": "StaticMapping",
+                    "fields": {
+                      "non_key_address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "non_key_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rg_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mapping_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "is_valid": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "bool",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "protocols": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Transport protocol.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Key port of the static mapping.",
+                      "value": {
+                        "type": "ref",
+                        "name": "StaticMapping"
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static mappings sharing a key address with and without a TCP port",
+      "input": "Static mappings configured: 4\n\nDirection Protocol Address (Port, if any)\n   Non-key Address (Port, if any)\n   RG ID Mapping ID Is Valid\n\nv6v4      ---      2001:1::2\n   1.1.1.2\n   0     0          FALSE\nv6v4      TCP      2001:1::2 (1234)\n   1.1.1.2 (100)\n   0     0          FALSE\nv6v4      ---      2002:1::2\n   2.2.2.1\n   16     1          FALSE\nv6v4      ---      2009:1::2\n   10.10.10.2\n   0     0          FALSE\n",
+      "expected": {
+        "static_mappings_configured": 4,
+        "static_mappings": {
+          "v6v4": {
+            "2001:1::2": {
+              "address_mapping": {
+                "non_key_address": "1.1.1.2",
+                "rg_id": 0,
+                "mapping_id": 0,
+                "is_valid": false
+              },
+              "protocols": {
+                "TCP": {
+                  "1234": {
+                    "non_key_address": "1.1.1.2",
+                    "rg_id": 0,
+                    "mapping_id": 0,
+                    "is_valid": false,
+                    "non_key_port": 100
+                  }
+                }
+              }
+            },
+            "2002:1::2": {
+              "address_mapping": {
+                "non_key_address": "2.2.2.1",
+                "rg_id": 16,
+                "mapping_id": 1,
+                "is_valid": false
+              }
+            },
+            "2009:1::2": {
+              "address_mapping": {
+                "non_key_address": "10.10.10.2",
+                "rg_id": 0,
+                "mapping_id": 0,
+                "is_valid": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

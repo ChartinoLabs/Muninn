@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat66 prefix",
+  "schema": {
+    "name": "ShowNat66PrefixResult",
+    "fields": {
+      "prefixes_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "ra_prefixes_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NAT66 prefix ID.",
+          "value": {
+            "name": "Nat66Prefix",
+            "fields": {
+              "inside": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "outside": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NAT66 prefix ID.",
+            "value": {
+              "type": "ref",
+              "name": "Nat66Prefix"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Inside and outside prefixes with and without a named VRF",
+      "input": "Prefixes configured: 3\nRA Prefixes configured: 0\n\nNAT66 Prefixes\n\nId: 1          Inside FD62:1B53:AFFB:1201::/112 Outside 2001:4888:AFFB:1201::/112\nId: 2          Inside FD62:1B53:AFFB:1202::/112 Outside 2001:4888:AFFB:1202::/112 vrf MPN1202\nId: 3          Inside FD62:1B53:AFFB:1203::/112 Outside 2001:4888:AFFB:1203::/112 vrf MPN1203\n",
+      "expected": {
+        "prefixes_configured": 3,
+        "ra_prefixes_configured": 0,
+        "prefixes": {
+          "1": {
+            "inside": "FD62:1B53:AFFB:1201::/112",
+            "outside": "2001:4888:AFFB:1201::/112"
+          }
+        },
+        "vrfs": {
+          "MPN1202": {
+            "2": {
+              "inside": "FD62:1B53:AFFB:1202::/112",
+              "outside": "2001:4888:AFFB:1202::/112"
+            }
+          },
+          "MPN1203": {
+            "3": {
+              "inside": "FD62:1B53:AFFB:1203::/112",
+              "outside": "2001:4888:AFFB:1203::/112"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show rep topology",
+  "schema": {
+    "name": "ShowRepTopologyResult",
+    "fields": {
+      "segments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "REP segment number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Bridge name in the REP segment.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "RepPort",
+                "fields": {
+                  "edge": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "role": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two segments with starred edge designations",
+      "input": "REP Segment 1\nBridgeName                       PortName   Edge Role\n-------------------------------- ---------- ---- ----\nC9200_DUT                        Gi1/0/1    Pri* Open\nC9200_DUT                        Gi1/0/2    Sec* Alt\n\nREP Segment 3\nBridgeName                       PortName   Edge Role\n-------------------------------- ---------- ---- ----\nC9200_DUT                        Gi1/0/3    Pri* Alt\nC9200_DUT                        Gi1/0/4    Sec* Open",
+      "expected": {
+        "segments": {
+          "1": {
+            "C9200_DUT": {
+              "GigabitEthernet1/0/1": {
+                "edge": "Pri*",
+                "role": "Open"
+              },
+              "GigabitEthernet1/0/2": {
+                "edge": "Sec*",
+                "role": "Alt"
+              }
+            }
+          },
+          "3": {
+            "C9200_DUT": {
+              "GigabitEthernet1/0/3": {
+                "edge": "Pri*",
+                "role": "Alt"
+              },
+              "GigabitEthernet1/0/4": {
+                "edge": "Sec*",
+                "role": "Open"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

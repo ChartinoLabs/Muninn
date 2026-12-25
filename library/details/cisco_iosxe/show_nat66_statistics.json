@@ -1,0 +1,56 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat66 statistics",
+  "schema": {
+    "name": "ShowNat66StatisticsResult",
+    "fields": {
+      "global_stats": {
+        "type": {
+          "name": "GlobalStats",
+          "fields": {
+            "enable_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packets_translated_in_to_out": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packets_translated_out_to_in": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Translated packet counters with a global enable count",
+      "input": "NAT66 Statistics\n\nGlobal Stats: enable count 4\n   Packets translated (In -> Out)\n      : 25\n   Packets translated (Out -> In)\n      : 20",
+      "expected": {
+        "global_stats": {
+          "packets_translated_in_to_out": 25,
+          "packets_translated_out_to_in": 20,
+          "enable_count": 4
+        }
+      }
+    },
+    {
+      "name": "Translated packet counters without an enable count",
+      "input": "NAT66 Statistics\n\nGlobal Stats:\n   Packets translated (In -> Out)\n      : 25\n   Packets translated (Out -> In)\n      : 20",
+      "expected": {
+        "global_stats": {
+          "packets_translated_in_to_out": 25,
+          "packets_translated_out_to_in": 20
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 pools name <pool> [routes]",
+  "schema": {
+    "name": "ShowNat64PoolsResult",
+    "fields": {
+      "pools_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Pool address family, such as IPv4.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NAT pool name.",
+            "value": {
+              "name": "NatPool",
+              "fields": {
+                "hsl_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "is_single_range": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "bool",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "start_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "end_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "address_ranges": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "First IP address in the range.",
+                    "value": {
+                      "name": "AddressRange",
+                      "fields": {
+                        "end_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "static_route_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "static_routes": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ethernet ring g8032 port status",
+  "schema": {
+    "name": "ShowEthernetRingG8032PortStatusResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Ethernet ring name.",
+            "value": {
+              "name": "PortStatus",
+              "fields": {
+                "block_vlan_list": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "unblock_vlan_list": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "req": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ack": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Ethernet ring instance number.",
+                    "value": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Blocked and unblocked ports on one ring",
+      "input": " Port: GigabitEthernet1/3\n Ring: g8032_ring\n\t Block vlan list: 1-9,11-4095\n\t Unblock vlan list: 10\n\t REQ/ACK: 0/0\n\t Instance 1 is in Blocked state\n\n Port: GigabitEthernet1/4\n Ring: g8032_ring\n\t Block vlan list: 1-9,11-99,201-4095\n\t Unblock vlan list: 10,100-200\n\t REQ/ACK: 0/0\n\t Instance 1 is in Unblocked state\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/3": {
+            "g8032_ring": {
+              "block_vlan_list": "1-9,11-4095",
+              "unblock_vlan_list": "10",
+              "req": 0,
+              "ack": 0,
+              "instances": {
+                "1": "Blocked"
+              }
+            }
+          },
+          "GigabitEthernet1/4": {
+            "g8032_ring": {
+              "block_vlan_list": "1-9,11-99,201-4095",
+              "unblock_vlan_list": "10,100-200",
+              "req": 0,
+              "ack": 0,
+              "instances": {
+                "1": "Unblocked"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

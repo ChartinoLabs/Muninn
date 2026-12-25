@@ -1,0 +1,155 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 translations <ip-type> <address-type> <address>",
+  "schema": {
+    "name": "ShowNat64TranslationsResult",
+    "fields": {
+      "translations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Original IPv6 address.",
+          "value": {
+            "name": "IPv6Translations",
+            "fields": {
+              "address_binding": {
+                "type": {
+                  "name": "Translation",
+                  "fields": {
+                    "translated_ipv4": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "translated_ipv4_port": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "translated_ipv6": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "translated_ipv6_port": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "created": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "last_used": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "timeout": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "left": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "use_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "parent_id_src": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "parent_id_dst": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "config_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "port_bindings": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol as printed in the Proto column.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Original IPv6 port or ICMP identifier.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Translation"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "sessions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol as printed in the Proto column.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Original IPv6 port or ICMP identifier.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Original IPv4 address.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Original IPv4 port or ICMP identifier.",
+                        "value": {
+                          "type": "ref",
+                          "name": "Translation"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_translations": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

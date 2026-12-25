@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 prefix stateful static-routes prefix <prefix> [vrf <vrf>]",
+  "schema": {
+    "name": "ShowNat64PrefixStatefulStaticRoutesResult",
+    "fields": {
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "StaticRoute",
+            "fields": {
+              "static_route_refcount": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "ref",
+              "name": "StaticRoute"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
