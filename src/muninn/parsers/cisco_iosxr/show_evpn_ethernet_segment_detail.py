@@ -120,7 +120,22 @@ def _peering(entry: SegmentDetail, value: str) -> None:
         peers[match[1]] = match[2]
 
 
-def _attribute(entry: SegmentDetail, key: str, value: str) -> None:
+SEGMENT_FIELDS = {
+    *_TEXT,
+    *_NUMBERS,
+    *_COUNTS,
+    *_SERVICES,
+    "ESI type",
+    "Peering Details",
+    "Primary",
+    "Backup",
+    "Non-DF",
+    *(f"{name} timer" for name in _TIMERS),
+}
+
+
+def segment_attribute(entry: SegmentDetail, key: str, value: str) -> None:
+    """Apply a recognized detail field."""
     if key in _TEXT:
         if key == "Interface name":
             value = canonical_interface_name(value, os=OS.CISCO_IOSXR)
@@ -145,7 +160,8 @@ def _attribute(entry: SegmentDetail, key: str, value: str) -> None:
         entry.setdefault("vpws", {})[key.lower().replace("-", "_")] = int(value)
 
 
-def _filter(entry: SegmentDetail, line: str) -> None:
+def add_filter(entry: SegmentDetail, line: str) -> None:
+    """Read a local or remote split horizon filter."""
     match = re.fullmatch(rf"\((\S+)\)\s+(\S+)(?:\s+: nexthop ({IPV4_ADDRESS}))?", line)
     if not match:
         raise ValueError(line)
@@ -185,7 +201,7 @@ def _continuation(entry: SegmentDetail, line: str) -> None:
     else:
         key, _, value = line.partition(":")
         if value.strip().lower() not in {"", "n/a", "none", "-"}:
-            _attribute(entry, key.strip(), value.strip())
+            segment_attribute(entry, key.strip(), value.strip())
 
 
 def parse_segments(output: str) -> dict[SegmentPort, SegmentDetail]:
@@ -204,7 +220,7 @@ def parse_segments(output: str) -> dict[SegmentPort, SegmentDetail]:
             rows[port] = current
         elif current is not None:
             if in_filters and line.startswith("("):
-                _filter(current, line)
+                add_filter(current, line)
             else:
                 if line.startswith(("Local SHG filters", "Remote SHG filters")):
                     in_filters = True

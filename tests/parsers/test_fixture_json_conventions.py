@@ -219,6 +219,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # BGP paths can share a next hop. No peer or path ID is printed.
         "cisco_ftd/show_route_bgp/001_basic/expected.json",
         # --- Cisco IOS-XR ---
+        # Events can repeat at the same timestamp. Preserve their printed order.
+        "cisco_iosxr/show_evpn_ethernet-segment_private/001_gates/expected.json",
+        "cisco_iosxr/show_evpn_ethernet-segment_private/002_multihoming/expected.json",
+        "cisco_iosxr/show_evpn_ethernet-segment_private/003_filters/expected.json",
         # MAC events repeat at the same timestamp, including identical flags and names.
         "cisco_iosxr/show_evpn_evi_mac_private/002_legacy_history/expected.json",
         "cisco_iosxr/show_evpn_evi_mac_private/003_multiple_bindings/expected.json",

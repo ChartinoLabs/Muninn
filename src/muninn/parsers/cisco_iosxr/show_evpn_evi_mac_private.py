@@ -75,11 +75,15 @@ _FIELDS = {
 }
 
 
-def _event(line: str) -> Event:
+def parse_event(line: str) -> Event:
+    """Read an EVPN event with two flags and optional markers."""
     match = re.fullmatch(r"([A-Za-z]{3}\s+\d+ [\d:.]+) (.+)", line)
     if not match:
         raise ValueError(line)
-    name, left, right, marker, extra = match[2].rsplit(None, 4)
+    parts = match[2].rsplit(None, 4)
+    if len(parts) != 5:
+        raise ValueError(line)
+    name, left, right, marker, extra = parts
     left = left.removesuffix(",")
     if not all(re.fullmatch(r"[\da-fA-F]{8}", flag) for flag in (left, right)):
         raise ValueError(line)
@@ -114,7 +118,7 @@ def _history(entry: PrivateEntry, line: str) -> None:
     elif re.match(r"^[A-Za-z]{3}\s+\d+ \d+:", line) and re.search(
         r"\s[\da-fA-F]{8},?(?:\s|$)", line
     ):
-        entry.setdefault("events", []).append(_event(line))
+        entry.setdefault("events", []).append(parse_event(line))
 
 
 def _private_attribute(entry: PrivateEntry, line: str) -> None:
