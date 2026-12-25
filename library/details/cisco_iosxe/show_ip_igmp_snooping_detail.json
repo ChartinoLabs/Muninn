@@ -1,0 +1,220 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip igmp snooping detail",
+  "schema": {
+    "name": "ShowIpIgmpSnoopingDetailResult",
+    "fields": {
+      "global_settings": {
+        "type": {
+          "name": "Settings",
+          "fields": {
+            "igmp_snooping": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "pim_snooping": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "multicast_router_learning_mode": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "cgmp_interoperability_mode": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "topology_change": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "igmpv3_snooping": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "igmpv2_immediate_leave": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "explicit_host_tracking": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "report_suppression": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "tcn_solicit_query": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "tcn_flood_query_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "robustness_variable": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "last_member_query_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "last_member_query_interval": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "ref",
+            "name": "Settings"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-VLAN topology changes and CGMP interoperability modes",
+      "input": "Global IGMP Snooping configuration:\n-------------------------------------------\nIGMP snooping                : Enabled\nGlobal PIM Snooping          : Disabled\nIGMPv3 snooping              : Enabled\nReport suppression           : Enabled\nTCN solicit query            : Disabled\nTCN flood query count        : 2\nRobustness variable          : 2\nLast member query count      : 2\nLast member query interval   : 1000\n\nVlan 1:\n--------\nIGMP snooping                       : Disabled\nPim Snooping                        : Disabled\nIGMPv2 immediate leave              : Disabled\nExplicit host tracking              : Enabled\nMulticast router learning mode      : pim-dvmrp\nCGMP interoperability mode          : IGMP_ONLY\nRobustness variable                 : 4\nLast member query count             : 3\nLast member query interval          : 4000\n\nTopology change                     : No\nVlan 10:\n--------\nIGMP snooping                       : Enabled\nPim Snooping                        : Disabled\nIGMPv2 immediate leave              : Enabled\nExplicit host tracking              : Enabled\nMulticast router learning mode      : pim-dvmrp\nCGMP interoperability mode          : IGMP_ONLY\nRobustness variable                 : 3\nLast member query count             : 5\nLast member query interval          : 3000\n\nTopology change                     : Yes\n",
+      "expected": {
+        "global_settings": {
+          "igmp_snooping": "Enabled",
+          "pim_snooping": "Disabled",
+          "igmpv3_snooping": "Enabled",
+          "report_suppression": "Enabled",
+          "tcn_solicit_query": "Disabled",
+          "tcn_flood_query_count": 2,
+          "robustness_variable": 2,
+          "last_member_query_count": 2,
+          "last_member_query_interval": 1000
+        },
+        "vlans": {
+          "1": {
+            "igmp_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "igmpv2_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "multicast_router_learning_mode": "pim-dvmrp",
+            "cgmp_interoperability_mode": "IGMP_ONLY",
+            "robustness_variable": 4,
+            "last_member_query_count": 3,
+            "last_member_query_interval": 4000,
+            "topology_change": "No"
+          },
+          "10": {
+            "igmp_snooping": "Enabled",
+            "pim_snooping": "Disabled",
+            "igmpv2_immediate_leave": "Enabled",
+            "explicit_host_tracking": "Enabled",
+            "multicast_router_learning_mode": "pim-dvmrp",
+            "cgmp_interoperability_mode": "IGMP_ONLY",
+            "robustness_variable": 3,
+            "last_member_query_count": 5,
+            "last_member_query_interval": 3000,
+            "topology_change": "Yes"
+          }
+        }
+      }
+    },
+    {
+      "name": "Disabled snooping with compact settings and no CGMP mode",
+      "input": "\nGlobal IGMP Snooping configuration:\n-------------------------------------------\nIGMP snooping : Disabled\nGlobal PIM Snooping : Disabled\nIGMPv3 snooping : Disabled\nReport suppression : Disabled\nTCN solicit query : Disabled\nTCN flood query count : 2\nRobustness variable : 2\nLast member query count : 2\nLast member query interval : 1000\n\nVlan 1:\n--------\nIGMP snooping : Disabled\nPim Snooping : Disabled\nIGMPv2 immediate leave : Disabled\nExplicit host tracking : Enabled\nMulticast router learning mode : pim-dvmrp\nRobustness variable : 2\nLast member query count : 2\nLast member query interval : 1000\n\nTopology change : No\nVlan 5:\n--------\nIGMP snooping : Disabled\nPim Snooping : Disabled\nIGMPv2 immediate leave : Disabled\nExplicit host tracking : Enabled\nMulticast router learning mode : pim-dvmrp\nRobustness variable : 2\nLast member query count : 2\nLast member query interval : 1000\n\nTopology change : No\nVlan 10:\n--------\nIGMP snooping : Disabled\nPim Snooping : Disabled\nIGMPv2 immediate leave : Disabled\nExplicit host tracking : Enabled\nMulticast router learning mode : pim-dvmrp\nRobustness variable : 2\nLast member query count : 2\nLast member query interval : 1000\n\nTopology change : No\nVlan 11:\n--------\nIGMP snooping : Disabled\nPim Snooping : Disabled\nIGMPv2 immediate leave : Disabled\nExplicit host tracking : Enabled\nMulticast router learning mode : pim-dvmrp\nRobustness variable : 2\nLast member query count : 2\nLast member query interval : 1000\n\nTopology change : No\nVlan 100:\n--------\nIGMP snooping : Disabled\nPim Snooping : Disabled\nIGMPv2 immediate leave : Disabled\nExplicit host tracking : Enabled\nMulticast router learning mode : pim-dvmrp\nRobustness variable : 2\nLast member query count : 2\nLast member query interval : 1000\n\nTopology change : No",
+      "expected": {
+        "global_settings": {
+          "igmp_snooping": "Disabled",
+          "pim_snooping": "Disabled",
+          "igmpv3_snooping": "Disabled",
+          "report_suppression": "Disabled",
+          "tcn_solicit_query": "Disabled",
+          "tcn_flood_query_count": 2,
+          "robustness_variable": 2,
+          "last_member_query_count": 2,
+          "last_member_query_interval": 1000
+        },
+        "vlans": {
+          "1": {
+            "igmp_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "igmpv2_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "multicast_router_learning_mode": "pim-dvmrp",
+            "robustness_variable": 2,
+            "last_member_query_count": 2,
+            "last_member_query_interval": 1000,
+            "topology_change": "No"
+          },
+          "5": {
+            "igmp_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "igmpv2_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "multicast_router_learning_mode": "pim-dvmrp",
+            "robustness_variable": 2,
+            "last_member_query_count": 2,
+            "last_member_query_interval": 1000,
+            "topology_change": "No"
+          },
+          "10": {
+            "igmp_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "igmpv2_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "multicast_router_learning_mode": "pim-dvmrp",
+            "robustness_variable": 2,
+            "last_member_query_count": 2,
+            "last_member_query_interval": 1000,
+            "topology_change": "No"
+          },
+          "11": {
+            "igmp_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "igmpv2_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "multicast_router_learning_mode": "pim-dvmrp",
+            "robustness_variable": 2,
+            "last_member_query_count": 2,
+            "last_member_query_interval": 1000,
+            "topology_change": "No"
+          },
+          "100": {
+            "igmp_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "igmpv2_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "multicast_router_learning_mode": "pim-dvmrp",
+            "robustness_variable": 2,
+            "last_member_query_count": 2,
+            "last_member_query_interval": 1000,
+            "topology_change": "No"
+          }
+        }
+      }
+    }
+  ]
+}

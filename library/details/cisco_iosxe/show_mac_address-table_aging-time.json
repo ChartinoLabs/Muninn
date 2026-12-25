@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mac address-table aging-time",
+  "schema": {
+    "name": "ShowMacAddressTableAgingTimeResult",
+    "fields": {
+      "global_aging_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "VlanAgingTime",
+            "fields": {
+              "aging_time": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global aging time and a VLAN override",
+      "input": "Global Aging Time:    0\nVlan    Aging Time\n----    ----------\n  10      10\n    ",
+      "expected": {
+        "global_aging_time": 0,
+        "vlans": {
+          "10": {
+            "aging_time": 10
+          }
+        }
+      }
+    }
+  ]
+}

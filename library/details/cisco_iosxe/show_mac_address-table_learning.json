@@ -1,0 +1,36 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mac address-table learning",
+  "schema": {
+    "name": "ShowMacAddressTableLearningResult",
+    "fields": {
+      "learning_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Learning disabled on individual VLANs and a VLAN range",
+      "input": "Learning disabled on vlans: 10,101-103,105\n    ",
+      "expected": {
+        "vlans": [
+          "10",
+          "101-103",
+          "105"
+        ],
+        "learning_state": "disabled"
+      }
+    }
+  ]
+}

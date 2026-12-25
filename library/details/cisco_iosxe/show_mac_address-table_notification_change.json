@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mac address-table notification change",
+  "schema": {
+    "name": "ShowMacAddressTableNotificationChangeResult",
+    "fields": {
+      "notification_feature": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "notification_interval_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mac_addresses_added": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mac_addresses_removed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "notifications_sent_to_nms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_history_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_history_table_length": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "notification_traps": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "history_table": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled MAC notifications with zero counters and an empty history table",
+      "input": "show mac address-table notification change\nMAC Notification Feature is Disabled on the switch\nInterval between Notification Traps : 1 secs\nNumber of MAC Addresses Added : 0\nNumber of MAC Addresses Removed : 0\nNumber of Notifications sent to NMS : 0\nMaximum Number of entries configured in History Table : 1\nCurrent History Table Length : 0\nMAC Notification Traps are Disabled\nHistory Table contents\n----------------------",
+      "expected": {
+        "notification_feature": "Disabled",
+        "notification_interval_seconds": 1,
+        "mac_addresses_added": 0,
+        "mac_addresses_removed": 0,
+        "notifications_sent_to_nms": 0,
+        "max_history_entries": 1,
+        "current_history_table_length": 0,
+        "notification_traps": "Disabled",
+        "history_table": []
+      }
+    }
+  ]
+}

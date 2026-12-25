@@ -1,0 +1,338 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip igmp snooping querier",
+  "schema": {
+    "name": "ShowIpIgmpSnoopingQuerierResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IGMP querier IP address.",
+            "value": {
+              "name": "Querier",
+              "fields": {
+                "igmp_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Switch and FourHundredGigabitEthernet querier ports",
+      "input": "Vlan      IP Address               IGMP Version  Port\n-------------------------------------------------------------\n1         193.1.1.1                v2            Switch\n10        192.1.1.1                v2            Fou1/0/31",
+      "expected": {
+        "vlans": {
+          "1": {
+            "193.1.1.1": {
+              "igmp_version": "v2",
+              "port": "Switch"
+            }
+          },
+          "10": {
+            "192.1.1.1": {
+              "igmp_version": "v2",
+              "port": "FourHundredGigabitEthernet1/0/31"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Router, port-channel, and pseudowire querier ports",
+      "input": "Vlan      IP Address               IGMP Version  Port              \n-------------------------------------------------------------\n327       27.1.1.2                 v2            Router                   \n637       37.1.1.1                 v2            Po47                     \n702       172.70.2.1               v2            Po47                     \n703       172.70.3.1               v2            Po47                     \n704       172.70.4.1               v2            Po47                     \n705       172.70.5.1               v2            Po47                     \n706       172.70.6.1               v2            Po47                     \n707       172.70.7.1               v2            Po47                     \n708       172.70.8.1               v2            Po47                     \n709       172.70.9.1               v2            Po47                     \n710       172.70.10.1              v2            Po47                     \n711       172.70.11.1              v2            Po47                     \n801       3.1.1.4                  v2            pw100115                 \n802       3.1.1.4                  v2            pw100118                 \n803       3.1.1.4                  v2            pw100121                 \n804       3.1.1.4                  v2            pw100124                 \n805       3.1.1.4                  v2            pw100127                 \n806       3.1.1.4                  v2            pw100130                 \n807       3.1.1.4                  v2            pw100133                 \n808       3.1.1.4                  v2            pw100136                 \n809       3.1.1.4                  v2            pw100139                 \n810       3.1.1.4                  v2            pw100142                 \n811       3.1.1.4                  v2            pw100145                 \n812       3.1.1.4                  v2            pw100148                 \n813       3.1.1.4                  v2            pw100151                 \n814       3.1.1.4                  v2            pw100154                 \n815       3.1.1.4                  v2            pw100157                 \n816       3.1.1.4                  v2            pw100160                 \n817       3.1.1.4                  v2            pw100163                 \n818       3.1.1.4                  v2            pw100166                 \n819       3.1.1.4                  v2            pw100169                 \n820       3.1.1.4                  v2            pw100172                 \n821       3.1.1.4                  v2            pw100003                 \n822       3.1.1.4                  v2            pw100006                 \n823       3.1.1.4                  v2            pw100009                 \n824       3.1.1.4                  v2            pw100012                 \n825       3.1.1.4                  v2            pw100015                 \n826       3.1.1.4                  v2            pw100018                 \n827       3.1.1.4                  v2            pw100021                 \n828       3.1.1.4                  v2            pw100024                 \n829       3.1.1.4                  v2            pw100027                 \n830       3.1.1.4                  v2            pw100030                 \n1000      3.1.1.4                  v2            pw100037                 \n1001      3.1.1.4                  v2            pw100040                 \n2127      137.1.1.2                v2            Router\n",
+      "expected": {
+        "vlans": {
+          "327": {
+            "27.1.1.2": {
+              "igmp_version": "v2",
+              "port": "Router"
+            }
+          },
+          "637": {
+            "37.1.1.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "702": {
+            "172.70.2.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "703": {
+            "172.70.3.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "704": {
+            "172.70.4.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "705": {
+            "172.70.5.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "706": {
+            "172.70.6.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "707": {
+            "172.70.7.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "708": {
+            "172.70.8.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "709": {
+            "172.70.9.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "710": {
+            "172.70.10.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "711": {
+            "172.70.11.1": {
+              "igmp_version": "v2",
+              "port": "Port-channel47"
+            }
+          },
+          "801": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100115"
+            }
+          },
+          "802": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100118"
+            }
+          },
+          "803": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100121"
+            }
+          },
+          "804": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100124"
+            }
+          },
+          "805": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100127"
+            }
+          },
+          "806": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100130"
+            }
+          },
+          "807": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100133"
+            }
+          },
+          "808": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100136"
+            }
+          },
+          "809": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100139"
+            }
+          },
+          "810": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100142"
+            }
+          },
+          "811": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100145"
+            }
+          },
+          "812": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100148"
+            }
+          },
+          "813": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100151"
+            }
+          },
+          "814": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100154"
+            }
+          },
+          "815": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100157"
+            }
+          },
+          "816": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100160"
+            }
+          },
+          "817": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100163"
+            }
+          },
+          "818": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100166"
+            }
+          },
+          "819": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100169"
+            }
+          },
+          "820": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100172"
+            }
+          },
+          "821": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100003"
+            }
+          },
+          "822": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100006"
+            }
+          },
+          "823": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100009"
+            }
+          },
+          "824": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100012"
+            }
+          },
+          "825": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100015"
+            }
+          },
+          "826": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100018"
+            }
+          },
+          "827": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100021"
+            }
+          },
+          "828": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100024"
+            }
+          },
+          "829": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100027"
+            }
+          },
+          "830": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100030"
+            }
+          },
+          "1000": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100037"
+            }
+          },
+          "1001": {
+            "3.1.1.4": {
+              "igmp_version": "v2",
+              "port": "pw100040"
+            }
+          },
+          "2127": {
+            "137.1.1.2": {
+              "igmp_version": "v2",
+              "port": "Router"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
