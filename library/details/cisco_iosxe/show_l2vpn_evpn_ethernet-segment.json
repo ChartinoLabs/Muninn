@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn ethernet-segment",
+  "schema": {
+    "name": "ShowL2vpnEvpnEthernetSegmentResult",
+    "fields": {
+      "ethernet_segments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Ethernet segment identifier.",
+          "value": {
+            "name": "EthernetSegment",
+            "fields": {
+              "port": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "redundancy_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "df_time": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sh_label": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single-active and all-active Ethernet segments",
+      "input": "ESI                      Port       Redundancy Mode DF Time SH Label\n------------------------ ---------- --------------- ------- --------\n03AA.AABB.BBCC.CC00.0001 Et0/2      single-active   3       16\n03AA.BBCC.DDEE.FF00.0002 Et0/3      all-active      3       17\n\n",
+      "expected": {
+        "ethernet_segments": {
+          "03AA.AABB.BBCC.CC00.0001": {
+            "port": "Ethernet0/2",
+            "redundancy_mode": "single-active",
+            "df_time": 3,
+            "sh_label": 16
+          },
+          "03AA.BBCC.DDEE.FF00.0002": {
+            "port": "Ethernet0/3",
+            "redundancy_mode": "all-active",
+            "df_time": 3,
+            "sh_label": 17
+          }
+        }
+      }
+    }
+  ]
+}

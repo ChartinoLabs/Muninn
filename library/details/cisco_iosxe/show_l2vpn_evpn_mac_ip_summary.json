@@ -1,0 +1,190 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn mac ip summary",
+  "schema": {
+    "name": "EvpnAddressSummary",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "name": "InstanceCounts",
+            "fields": {
+              "vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "name": "DomainCounts",
+                    "fields": {
+                      "remote": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "duplicate": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ether_tag": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "bridge_domains": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Bridge domain ID.",
+                  "value": {
+                    "type": "ref",
+                    "name": "DomainCounts"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "name": "AddressCounts",
+          "fields": {
+            "remote": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "local": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "duplicate": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN rows with a total",
+      "input": "EVI   VLAN  Ether Tag  Remote IP  Local IP   Dup IP\n----- ----- ---------- ---------- ---------- ----------\n1     11    0          2          0          0\n2     12    0          0          0          0\n\nTotal                  2          0          0\n",
+      "expected": {
+        "evis": {
+          "1": {
+            "vlans": {
+              "11": {
+                "ether_tag": 0,
+                "remote": 2,
+                "local": 0,
+                "duplicate": 0
+              }
+            }
+          },
+          "2": {
+            "vlans": {
+              "12": {
+                "ether_tag": 0,
+                "remote": 0,
+                "local": 0,
+                "duplicate": 0
+              }
+            }
+          }
+        },
+        "total": {
+          "remote": 2,
+          "local": 0,
+          "duplicate": 0
+        }
+      }
+    },
+    {
+      "name": "One bridge domain without a total",
+      "input": "EVI   BD    Ether Tag  Remote IP  Local IP   Dup IP\n----- ----- ---------- ---------- ---------- ----------\n1     11    0          4          5          1\n",
+      "expected": {
+        "evis": {
+          "1": {
+            "bridge_domains": {
+              "11": {
+                "ether_tag": 0,
+                "remote": 4,
+                "local": 5,
+                "duplicate": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Only remote addresses for one bridge domain",
+      "input": "EVI   BD    Ether Tag  Remote IP  \n----- ----- ---------- ---------- \n1     11    0          4         \n",
+      "expected": {
+        "evis": {
+          "1": {
+            "bridge_domains": {
+              "11": {
+                "ether_tag": 0,
+                "remote": 4
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Duplicate counts and a single-column total",
+      "input": "EVI   BD    Ether Tag  Dup IP     \n----- ----- ---------- ---------- \n1     11    0          1         \n2     12    0          0         \n\nTotal                  1\n",
+      "expected": {
+        "evis": {
+          "1": {
+            "bridge_domains": {
+              "11": {
+                "ether_tag": 0,
+                "duplicate": 1
+              }
+            }
+          },
+          "2": {
+            "bridge_domains": {
+              "12": {
+                "ether_tag": 0,
+                "duplicate": 0
+              }
+            }
+          }
+        },
+        "total": {
+          "duplicate": 1
+        }
+      }
+    }
+  ]
+}

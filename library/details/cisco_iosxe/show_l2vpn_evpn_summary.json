@@ -1,0 +1,367 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn summary",
+  "schema": {
+    "name": "ShowL2vpnEvpnSummaryResult",
+    "fields": {
+      "evpn_instances": {
+        "type": {
+          "name": "InstanceCounts",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "vlan_aware": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "vlan_based": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "vlan_bundle": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bridge_domains": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bgp": {
+        "type": {
+          "name": "Bgp",
+          "fields": {
+            "asn": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "address_families": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Address family, such as `IPv4 Unicast`.",
+                "value": "str"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "router_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "label_allocation_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_replication_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "arp_nd_flooding_suppression": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "connectivity_to_core": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mac_duplication": {
+        "type": {
+          "name": "Duplication",
+          "fields": {
+            "seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "limit": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "mac_addresses": {
+        "type": {
+          "name": "AddressCounts",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "local": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "remote": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "duplicate": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "ip_duplication": {
+        "type": {
+          "type": "ref",
+          "name": "Duplication"
+        },
+        "required": false,
+        "description": null
+      },
+      "ip_addresses": {
+        "type": {
+          "type": "ref",
+          "name": "AddressCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "advertise_default_gateway": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_gateway_addresses": {
+        "type": {
+          "type": "ref",
+          "name": "AddressCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "max_route_targets_per_ead_es_route": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "multi_home_aliasing": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_ip_local_learn": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ip_local_learning_limits_per_mac": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "ip_local_learning_timers": {
+        "type": {
+          "name": "LearningTimers",
+          "fields": {
+            "down_minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "poll_minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "reachable_minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "stale_minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "auto_route_target": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "advertise_multicast": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN-based instance and address counts",
+      "input": "# golden_output_1_expected.py\n#\n# Copyright (c) 2021 by Cisco Systems, Inc.\n# All rights reserved.\n\nL2VPN EVPN\n  EVPN Instances (excluding point-to-point): 1\n    VLAN Based:   1\n  Vlans: 1\n  BGP: ASN 1, address-family l2vpn evpn configured\n  Router ID: 20.20.20.20\n  Global Replication Type: Static\n  ARP/ND Flooding Suppression: Enabled\n  Connectivity to Core: UP\n  MAC Duplication: seconds 10 limit 100\n  MAC Addresses: 25\n    Local:     11\n    Remote:    12\n    Duplicate: 2\n  IP Duplication: seconds 180 limit 5\n  IP Addresses: 14\n    Local:     5\n    Remote:    6\n    Duplicate: 3\n  Advertise Default Gateway: No\n  Default Gateway Addresses: 1\n   Local:      1\n   Remote:     0\n  Maximum number of Route Targets per EAD-ES route: 200\n  Multi-home aliasing: Enabled\n  Global IP Local Learn: Enabled\n  IP local learning limits\n    IPv4: 4 addresses per-MAC\n    IPv6: 12 addresses per-MAC\n  IP local learning timers\n    Down:      10 minutes\n    Poll:      1 minutes\n    Reachable: 5 minutes\n    Stale:     30 minutes\n  Auto route-target: evi-id based\n  Advertise Multicast: Yes",
+      "expected": {
+        "evpn_instances": {
+          "total": 1,
+          "vlan_based": 1
+        },
+        "vlans": 1,
+        "bgp": {
+          "asn": "1",
+          "address_families": {
+            "l2vpn evpn": "configured"
+          }
+        },
+        "router_id": "20.20.20.20",
+        "global_replication_type": "Static",
+        "arp_nd_flooding_suppression": "Enabled",
+        "connectivity_to_core": "UP",
+        "mac_duplication": {
+          "seconds": 10,
+          "limit": 100
+        },
+        "mac_addresses": {
+          "total": 25,
+          "local": 11,
+          "remote": 12,
+          "duplicate": 2
+        },
+        "ip_duplication": {
+          "seconds": 180,
+          "limit": 5
+        },
+        "ip_addresses": {
+          "total": 14,
+          "local": 5,
+          "remote": 6,
+          "duplicate": 3
+        },
+        "advertise_default_gateway": "No",
+        "default_gateway_addresses": {
+          "total": 1,
+          "local": 1,
+          "remote": 0
+        },
+        "max_route_targets_per_ead_es_route": 200,
+        "multi_home_aliasing": "Enabled",
+        "global_ip_local_learn": "Enabled",
+        "ip_local_learning_limits_per_mac": {
+          "IPv4": 4,
+          "IPv6": 12
+        },
+        "ip_local_learning_timers": {
+          "down_minutes": 10,
+          "poll_minutes": 1,
+          "reachable_minutes": 5,
+          "stale_minutes": 30
+        },
+        "auto_route_target": "evi-id based",
+        "advertise_multicast": "Yes"
+      }
+    },
+    {
+      "name": "Bridge domains with three instance types and label allocation",
+      "input": "# golden_output_2_expected.py\n#\n# Copyright (c) 2021 by Cisco Systems, Inc.\n# All rights reserved.\n\nL2VPN EVPN\n  EVPN Instances (excluding point-to-point): 6\n    VLAN Aware:   2\n    VLAN Based:   2\n    VLAN Bundle:  2\n  Bridge Domains: 10\n  BGP: ASN 1, address-family l2vpn evpn configured\n  Router ID: 10.10.10.10\n  Label Allocation Mode: Per-BD\n  Global Replication Type: Ingress\n  ARP/ND Flooding Suppression: Enabled\n  Connectivity to Core: UP\n  MAC Duplication: seconds 180 limit 5\n  MAC Addresses: 40\n    Local:     20\n    Remote:    20\n    Duplicate: 0\n  IP Duplication: seconds 180 limit 5\n  IP Addresses: 40\n    Local:     20\n    Remote:    20\n    Duplicate: 0\n  Advertise Default Gateway: No\n  Default Gateway Addresses: 0\n   Local:      0\n   Remote:     0\n  Maximum number of Route Targets per EAD-ES route: 200\n  Multi-home aliasing: Enabled\n  Global IP Local Learn: Enabled\n  IP local learning limits\n    IPv4: 4 addresses per-MAC\n    IPv6: 12 addresses per-MAC\n  IP local learning timers\n    Down:      10 minutes\n    Poll:      1 minutes\n    Reachable: 5 minutes\n    Stale:     30 minutes\n  Auto route-target: evi-id based\n  Advertise Multicast: No",
+      "expected": {
+        "evpn_instances": {
+          "total": 6,
+          "vlan_aware": 2,
+          "vlan_based": 2,
+          "vlan_bundle": 2
+        },
+        "bridge_domains": 10,
+        "bgp": {
+          "asn": "1",
+          "address_families": {
+            "l2vpn evpn": "configured"
+          }
+        },
+        "router_id": "10.10.10.10",
+        "label_allocation_mode": "Per-BD",
+        "global_replication_type": "Ingress",
+        "arp_nd_flooding_suppression": "Enabled",
+        "connectivity_to_core": "UP",
+        "mac_duplication": {
+          "seconds": 180,
+          "limit": 5
+        },
+        "mac_addresses": {
+          "total": 40,
+          "local": 20,
+          "remote": 20,
+          "duplicate": 0
+        },
+        "ip_duplication": {
+          "seconds": 180,
+          "limit": 5
+        },
+        "ip_addresses": {
+          "total": 40,
+          "local": 20,
+          "remote": 20,
+          "duplicate": 0
+        },
+        "advertise_default_gateway": "No",
+        "default_gateway_addresses": {
+          "total": 0,
+          "local": 0,
+          "remote": 0
+        },
+        "max_route_targets_per_ead_es_route": 200,
+        "multi_home_aliasing": "Enabled",
+        "global_ip_local_learn": "Enabled",
+        "ip_local_learning_limits_per_mac": {
+          "IPv4": 4,
+          "IPv6": 12
+        },
+        "ip_local_learning_timers": {
+          "down_minutes": 10,
+          "poll_minutes": 1,
+          "reachable_minutes": 5,
+          "stale_minutes": 30
+        },
+        "auto_route_target": "evi-id based",
+        "advertise_multicast": "No"
+      }
+    }
+  ]
+}

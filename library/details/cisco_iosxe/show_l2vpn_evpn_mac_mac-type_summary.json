@@ -1,0 +1,95 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2vpn evpn mac <mac-type> summary",
+  "schema": {
+    "name": "EvpnAddressSummary",
+    "fields": {
+      "evis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EVPN instance number.",
+          "value": {
+            "name": "InstanceCounts",
+            "fields": {
+              "vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "name": "DomainCounts",
+                    "fields": {
+                      "remote": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "duplicate": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ether_tag": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "bridge_domains": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Bridge domain ID.",
+                  "value": {
+                    "type": "ref",
+                    "name": "DomainCounts"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "name": "AddressCounts",
+          "fields": {
+            "remote": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "local": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "duplicate": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
