@@ -28,6 +28,11 @@ class ShowVrfResult(TypedDict):
     vrfs: dict[VrfName, VrfEntry]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show vrf ipv6 (?P<vrf>[^\s|]+)",
+    doc_template="show vrf ipv6 <vrf>",
+)
 @register(OS.CISCO_IOS, "show vrf")
 @register(OS.CISCO_IOSXE, "show vrf")
 class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):

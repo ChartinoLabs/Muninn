@@ -1,4 +1,4 @@
-"""Parse IOS-XE EXEC banner text."""
+"""Parse IOS-XE EXEC and message-of-the-day banners."""
 
 from typing import TYPE_CHECKING, ClassVar, TypedDict
 
@@ -17,6 +17,7 @@ class ShowBannerExecResult(TypedDict):
     banner: str
 
 
+@register(OS.CISCO_IOSXE, "show banner motd")
 @register(OS.CISCO_IOSXE, "show banner exec")
 class ShowBannerExecParser(
     BaseParser[ShowBannerExecResult, "ShowBannerExecResultWithNulls"]
