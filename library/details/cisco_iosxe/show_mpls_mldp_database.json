@@ -1,0 +1,987 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls mldp database",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "LSM identifier in hexadecimal.",
+    "value": {
+      "name": "Lsm",
+      "fields": {
+        "type": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "uptime": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "rnr_lsm_id": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "fec_root": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "local_root": {
+          "type": "bool",
+          "required": false,
+          "description": null
+        },
+        "opaque_decoded": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "opaque_length_bytes": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "opaque_value": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "rnr_active_lsp": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "upstream_clients": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Upstream path set identifier.",
+            "value": {
+              "name": "UpstreamClient",
+              "fields": {
+                "path_set_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "peer_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "expires": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "forwarding": {
+                  "type": {
+                    "name": "Forwarding",
+                    "fields": {
+                      "upstream_label": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "downstream_label": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "recursive_forwarding": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "replication_clients": {
+          "type": {
+            "name": "Replication",
+            "fields": {
+              "mdt": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "MdtBranch",
+                    "fields": {
+                      "primary": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "uptime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "path_set_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "rpf_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+                  "value": {
+                    "name": "ReplicationClient",
+                    "fields": {
+                      "uptime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "path_set_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "forwarding": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Forwarding"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Locally rooted P2MP entries with group IDs",
+      "input": " * For interface indicates MLDP recursive forwarding is enabled\n  * For RPF-ID indicates wildcard value\n  > Indicates it is a Primary MLDP MDT Branch\n\nLSM ID : 1   Type: P2MP   Uptime : 00:00:45\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [gid 65536 (0x00010000)]\n  Opaque length      : 4 bytes\n  Opaque value       : 01 0004 00010000\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 1\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:45      Path Set ID  : None\n      Interface      : Lspvif6       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:42      Path Set ID  : None\n      Out label (D)  : 35            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 2   Type: P2MP   Uptime : 00:00:41\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [gid 131071 (0x0001FFFF)]\n  Opaque length      : 4 bytes\n  Opaque value       : 01 0004 0001FFFF\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 2\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:41      Path Set ID  : None\n      Interface      : Lspvif6       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:41      Path Set ID  : None\n      Out label (D)  : 31            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2",
+      "expected": {
+        "1": {
+          "type": "P2MP",
+          "uptime": "00:00:45",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "gid 65536 (0x00010000)",
+          "opaque_length_bytes": 4,
+          "opaque_value": "01 0004 00010000",
+          "local_root": true,
+          "upstream_clients": {
+            "1": {
+              "path_set_id": "1"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:45",
+                "interface": "Lspvif6",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:42",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "35"
+                }
+              }
+            }
+          }
+        },
+        "2": {
+          "type": "P2MP",
+          "uptime": "00:00:41",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "gid 131071 (0x0001FFFF)",
+          "opaque_length_bytes": 4,
+          "opaque_value": "01 0004 0001FFFF",
+          "local_root": true,
+          "upstream_clients": {
+            "2": {
+              "path_set_id": "2"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:41",
+                "interface": "Lspvif6",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:41",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "31"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "P2MP and MP2MP MDT trees with upstream clients and RNR information",
+      "input": "   * For interface indicates MLDP recursive forwarding is enabled\n  * For RPF-ID indicates wildcard value\n  > Indicates it is a Primary MLDP MDT Branch\n\nLSM ID : 102   Type: P2MP   Uptime : 00:00:21\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 1]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000001\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 102\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:21      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:21      Path Set ID  : None\n      Out label (D)  : 43            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 10C   Type: P2MP   Uptime : 00:00:18\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 1]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000001\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 10C\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 46            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:18      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 103   Type: P2MP   Uptime : 00:00:21\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 2]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000002\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 103\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:21      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:21      Path Set ID  : None\n      Out label (D)  : 45            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 10D   Type: P2MP   Uptime : 00:00:18\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 2]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000002\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 10D\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 47            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:18      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 104   Type: P2MP   Uptime : 00:00:21\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 3]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000003\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 104\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:21      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:21      Path Set ID  : None\n      Out label (D)  : 44            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 10E   Type: P2MP   Uptime : 00:00:18\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 3]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000003\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 10E\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 24            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:18      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 105   Type: P2MP   Uptime : 00:00:21\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 4]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000004\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 105\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:21      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:21      Path Set ID  : None\n      Out label (D)  : 40            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 10F   Type: P2MP   Uptime : 00:00:18\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 4]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000004\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 10F\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 23            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:18      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 106   Type: P2MP   Uptime : 00:00:21\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 5]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000005\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 106\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:21      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:21      Path Set ID  : None\n      Out label (D)  : 39            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 110   Type: P2MP   Uptime : 00:00:18\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 5]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000005\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 110\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 21            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:18      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 107   Type: P2MP   Uptime : 00:00:21\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 6]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000006\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 107\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:21      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:21      Path Set ID  : None\n      Out label (D)  : 21            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 111   Type: P2MP   Uptime : 00:00:18\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 6]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000006\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 111\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 17            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:18      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 108   Type: P2MP   Uptime : 00:00:21\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 7]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000007\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 108\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:26      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:26      Path Set ID  : None\n      Out label (D)  : 23            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 112   Type: P2MP   Uptime : 00:00:23\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 7]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000007\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 112\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 16            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:23      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 109   Type: P2MP   Uptime : 00:00:26\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 8]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000008\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 109\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:26      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:26      Path Set ID  : None\n      Out label (D)  : 22            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 113   Type: P2MP   Uptime : 00:00:23\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 8]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000008\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 113\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 25            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:23      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 10A   Type: P2MP   Uptime : 00:00:26\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 9]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000009\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 10A\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:26      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:26      Path Set ID  : None\n      Out label (D)  : 20            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 114   Type: P2MP   Uptime : 00:00:23\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 9]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000009\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 114\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 29            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:23      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 10B   Type: P2MP   Uptime : 00:00:26\n  FEC Root           : 1.1.1.1 (we are the root)\n  Opaque decoded     : [mdt 3001:1 10]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 003001000000010000000A\n  Upstream client(s) :\n    None\n      Expires        : N/A           Path Set ID  : 10B\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:00:26      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n    2.2.2.2:0\n      Uptime         : 00:00:30      Path Set ID  : None\n      Out label (D)  : 32            Interface    : Port-channel20*\n      Local label (U): None          Next Hop     : 104.1.1.2\n\nLSM ID : 115   Type: P2MP   Uptime : 00:00:27\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 10]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 003001000000010000000A\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 115\n      Out Label (U)  : None          Interface    : Port-channel20*\n      Local Label (D): 26            Next Hop     : 104.1.1.2\n  Replication client(s):\n    MDT  (VRF vrf3001)\n      Uptime         : 00:00:27      Path Set ID  : None\n      Interface      : Lspvif9       RPF-ID       : *\n\nLSM ID : 100 (RNR LSM ID: 101)   Type: MP2MP   Uptime : 00:06:44\n  FEC Root           : 5.5.5.5\n  Opaque decoded     : [mdt 3001:1 0]\n  Opaque length      : 11 bytes\n  Opaque value       : 02 000B 0030010000000100000000\n  RNR active LSP     : (this entry)\n  Upstream client(s) :\n    2.2.2.2:0    [Active]\n      Expires        : Never         Path Set ID  : 100\n      Out Label (U)  : 26            Interface    : Port-channel20*\n      Local Label (D): 45            Next Hop     : 104.1.1.2\n  Replication client(s):\n>   MDT  (VRF vrf3001)\n      Uptime         : 00:06:44      Path Set ID  : 101\n      Interface      : Lspvif9       RPF-ID       : *\n",
+      "expected": {
+        "102": {
+          "type": "P2MP",
+          "uptime": "00:00:21",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 1",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000001",
+          "local_root": true,
+          "upstream_clients": {
+            "102": {
+              "path_set_id": "102"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:21",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:21",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "43"
+                }
+              }
+            }
+          }
+        },
+        "10C": {
+          "type": "P2MP",
+          "uptime": "00:00:18",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 1",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000001",
+          "upstream_clients": {
+            "10C": {
+              "path_set_id": "10C",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "46"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:18",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "103": {
+          "type": "P2MP",
+          "uptime": "00:00:21",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 2",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000002",
+          "local_root": true,
+          "upstream_clients": {
+            "103": {
+              "path_set_id": "103"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:21",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:21",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "45"
+                }
+              }
+            }
+          }
+        },
+        "10D": {
+          "type": "P2MP",
+          "uptime": "00:00:18",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 2",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000002",
+          "upstream_clients": {
+            "10D": {
+              "path_set_id": "10D",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "47"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:18",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "104": {
+          "type": "P2MP",
+          "uptime": "00:00:21",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 3",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000003",
+          "local_root": true,
+          "upstream_clients": {
+            "104": {
+              "path_set_id": "104"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:21",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:21",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "44"
+                }
+              }
+            }
+          }
+        },
+        "10E": {
+          "type": "P2MP",
+          "uptime": "00:00:18",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 3",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000003",
+          "upstream_clients": {
+            "10E": {
+              "path_set_id": "10E",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "24"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:18",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "105": {
+          "type": "P2MP",
+          "uptime": "00:00:21",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 4",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000004",
+          "local_root": true,
+          "upstream_clients": {
+            "105": {
+              "path_set_id": "105"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:21",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:21",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "40"
+                }
+              }
+            }
+          }
+        },
+        "10F": {
+          "type": "P2MP",
+          "uptime": "00:00:18",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 4",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000004",
+          "upstream_clients": {
+            "10F": {
+              "path_set_id": "10F",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "23"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:18",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "106": {
+          "type": "P2MP",
+          "uptime": "00:00:21",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 5",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000005",
+          "local_root": true,
+          "upstream_clients": {
+            "106": {
+              "path_set_id": "106"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:21",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:21",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "39"
+                }
+              }
+            }
+          }
+        },
+        "110": {
+          "type": "P2MP",
+          "uptime": "00:00:18",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 5",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000005",
+          "upstream_clients": {
+            "110": {
+              "path_set_id": "110",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "21"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:18",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "107": {
+          "type": "P2MP",
+          "uptime": "00:00:21",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 6",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000006",
+          "local_root": true,
+          "upstream_clients": {
+            "107": {
+              "path_set_id": "107"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:21",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:21",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "21"
+                }
+              }
+            }
+          }
+        },
+        "111": {
+          "type": "P2MP",
+          "uptime": "00:00:18",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 6",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000006",
+          "upstream_clients": {
+            "111": {
+              "path_set_id": "111",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "17"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:18",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "108": {
+          "type": "P2MP",
+          "uptime": "00:00:21",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 7",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000007",
+          "local_root": true,
+          "upstream_clients": {
+            "108": {
+              "path_set_id": "108"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:26",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:26",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "23"
+                }
+              }
+            }
+          }
+        },
+        "112": {
+          "type": "P2MP",
+          "uptime": "00:00:23",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 7",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000007",
+          "upstream_clients": {
+            "112": {
+              "path_set_id": "112",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "16"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:23",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "109": {
+          "type": "P2MP",
+          "uptime": "00:00:26",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 8",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000008",
+          "local_root": true,
+          "upstream_clients": {
+            "109": {
+              "path_set_id": "109"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:26",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:26",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "22"
+                }
+              }
+            }
+          }
+        },
+        "113": {
+          "type": "P2MP",
+          "uptime": "00:00:23",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 8",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000008",
+          "upstream_clients": {
+            "113": {
+              "path_set_id": "113",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "25"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:23",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "10A": {
+          "type": "P2MP",
+          "uptime": "00:00:26",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 9",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000009",
+          "local_root": true,
+          "upstream_clients": {
+            "10A": {
+              "path_set_id": "10A"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:26",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:26",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "20"
+                }
+              }
+            }
+          }
+        },
+        "114": {
+          "type": "P2MP",
+          "uptime": "00:00:23",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 9",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000009",
+          "upstream_clients": {
+            "114": {
+              "path_set_id": "114",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "29"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:23",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "10B": {
+          "type": "P2MP",
+          "uptime": "00:00:26",
+          "fec_root": "1.1.1.1",
+          "opaque_decoded": "mdt 3001:1 10",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 003001000000010000000A",
+          "local_root": true,
+          "upstream_clients": {
+            "10B": {
+              "path_set_id": "10B"
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:26",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true
+              }
+            },
+            "peers": {
+              "2.2.2.2:0": {
+                "uptime": "00:00:30",
+                "forwarding": {
+                  "interface": "Port-channel20",
+                  "next_hop": "104.1.1.2",
+                  "recursive_forwarding": true,
+                  "downstream_label": "32"
+                }
+              }
+            }
+          }
+        },
+        "115": {
+          "type": "P2MP",
+          "uptime": "00:00:27",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 10",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 003001000000010000000A",
+          "upstream_clients": {
+            "115": {
+              "path_set_id": "115",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "downstream_label": "26"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:00:27",
+                "interface": "Lspvif9",
+                "rpf_id": "*"
+              }
+            }
+          }
+        },
+        "100": {
+          "type": "MP2MP",
+          "uptime": "00:06:44",
+          "fec_root": "5.5.5.5",
+          "opaque_decoded": "mdt 3001:1 0",
+          "opaque_length_bytes": 11,
+          "opaque_value": "02 000B 0030010000000100000000",
+          "rnr_active_lsp": "(this entry)",
+          "upstream_clients": {
+            "100": {
+              "path_set_id": "100",
+              "peer_id": "2.2.2.2:0",
+              "state": "Active",
+              "expires": "Never",
+              "forwarding": {
+                "interface": "Port-channel20",
+                "next_hop": "104.1.1.2",
+                "recursive_forwarding": true,
+                "upstream_label": "26",
+                "downstream_label": "45"
+              }
+            }
+          },
+          "replication_clients": {
+            "mdt": {
+              "vrf3001": {
+                "uptime": "00:06:44",
+                "interface": "Lspvif9",
+                "rpf_id": "*",
+                "primary": true,
+                "path_set_id": "101"
+              }
+            }
+          },
+          "rnr_lsm_id": "101"
+        }
+      }
+    }
+  ]
+}

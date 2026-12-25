@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls traffic-eng autoroute",
+  "schema": {
+    "name": "ShowMplsTrafficEngAutorouteResult",
+    "fields": {
+      "autorouting": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "destinations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Autoroute destination address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IGP protocol name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "IGP process name or number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "OSPF area ID, as a number or dotted decimal.",
+                "value": {
+                  "name": "Destination",
+                  "fields": {
+                    "tunnel_count": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "tunnels": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Interface name.",
+                        "value": {
+                          "name": "Tunnel",
+                          "fields": {
+                            "load_balancing_metric": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "next_hop": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Announced destination with an OSPF area and load balancing metric",
+      "input": "MPLS TE autorouting enabled\n  destination 2.2.2.2, area ospf 1  area 0, has 1 tunnels\n    Tunnel100   (load balancing metric 4000000, nexthop 2.2.2.2)\n                (flags: Announce)",
+      "expected": {
+        "autorouting": "enabled",
+        "destinations": {
+          "2.2.2.2": {
+            "ospf": {
+              "1": {
+                "0": {
+                  "tunnel_count": 1,
+                  "tunnels": {
+                    "Tunnel100": {
+                      "load_balancing_metric": 4000000,
+                      "next_hop": "2.2.2.2",
+                      "flags": "Announce"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Enabled autorouting without destination rows",
+      "input": "MPLS TE autorouting enabled",
+      "expected": {
+        "autorouting": "enabled"
+      }
+    },
+    {
+      "name": "Disabled autorouting with an explanation",
+      "input": "MPLS TE autorouting disabled: Tunnels not being announced to routing protocols.\n",
+      "expected": {
+        "autorouting": "disabled",
+        "reason": "Tunnels not being announced to routing protocols."
+      }
+    }
+  ]
+}

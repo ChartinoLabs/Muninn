@@ -1,0 +1,54 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp capabilities all",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Hexadecimal LDP capability type.",
+    "value": {
+      "name": "Capability",
+      "fields": {
+        "description": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "major_version": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "minor_version": {
+          "type": "int",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "All LDP capabilities including major and minor ICCP versions",
+      "input": "\nRouter#show mpls ldp capabilities all\nLoad for five secs: 2%/0%; one minute: 5%; five minutes: 5%\nTime source is NTP, 16:10:10.481 EST Tue Nov 8 2016\n\nLDP Capabilities - [<description> (<type>)]\n---------------------------------------------------------\n    [ICCP (type 0x0405) MajVer 1 MinVer 0]\n    [Dynamic Announcement (0x0506)]\n    [mLDP Point-to-Multipoint (0x0508)]\n    [mLDP Multipoint-to-Multipoint (0x0509)]\n    [Typed Wildcard (0x050B)]\n\n    ",
+      "expected": {
+        "0x0405": {
+          "description": "ICCP",
+          "major_version": 1,
+          "minor_version": 0
+        },
+        "0x0506": {
+          "description": "Dynamic Announcement"
+        },
+        "0x0508": {
+          "description": "mLDP Point-to-Multipoint"
+        },
+        "0x0509": {
+          "description": "mLDP Multipoint-to-Multipoint"
+        },
+        "0x050B": {
+          "description": "Typed Wildcard"
+        }
+      }
+    }
+  ]
+}

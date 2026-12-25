@@ -1,0 +1,155 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls traffic-eng fast-reroute database",
+  "schema": {
+    "name": "ShowMplsTrafficEngFastRerouteDatabaseResult",
+    "fields": {
+      "tunnel_head_ends": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "TunnelProtection",
+            "fields": {
+              "out_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "out_label": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "frr_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "frr_label": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "in_label": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Incoming MPLS label.",
+              "value": {
+                "name": "Protection",
+                "fields": {
+                  "out_interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "out_label": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "frr_interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "frr_label": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "status": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Protected tunnel head and prefixes with abbreviated labels",
+      "input": "Router# show mpls traffic-eng fast-reroute database\nTunnel head end item frr information:\nProtected tunnel              In-label Out intf/label   FRR intf/label   Status\nTunnel500                     Tun hd   AT4/0.100:Untagg Tu501:20         ready  \nPrefix item frr information:\nPrefix             Tunnel     In-label Out intf/label    FRR intf/label  Status\n10.0.0.8/32        Tu500      18       AT4/0.100:Pop ta  Tu501:20        ready  \n10.0.8.8/32        Tu500      19       AT4/0.100:Untagg  Tu501:20        ready  \n10.8.9.0/24        Tu500      22       AT4/0.100:Untagg  Tu501:20        ready  \nLSP midpoint item frr information:\nLSP identifier     In-label Out     intf/label     FRR intf/label     Status\n",
+      "expected": {
+        "tunnel_head_ends": {
+          "Tunnel500": {
+            "in_label": "Tun hd",
+            "out_interface": "ATM4/0.100",
+            "frr_interface": "Tunnel501",
+            "status": "ready",
+            "out_label": "Untagg",
+            "frr_label": "20"
+          }
+        },
+        "prefixes": {
+          "10.0.0.8/32": {
+            "Tunnel500": {
+              "18": {
+                "out_interface": "ATM4/0.100",
+                "frr_interface": "Tunnel501",
+                "status": "ready",
+                "out_label": "Pop ta",
+                "frr_label": "20"
+              }
+            }
+          },
+          "10.0.8.8/32": {
+            "Tunnel500": {
+              "19": {
+                "out_interface": "ATM4/0.100",
+                "frr_interface": "Tunnel501",
+                "status": "ready",
+                "out_label": "Untagg",
+                "frr_label": "20"
+              }
+            }
+          },
+          "10.8.9.0/24": {
+            "Tunnel500": {
+              "22": {
+                "out_interface": "ATM4/0.100",
+                "frr_interface": "Tunnel501",
+                "status": "ready",
+                "out_label": "Untagg",
+                "frr_label": "20"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

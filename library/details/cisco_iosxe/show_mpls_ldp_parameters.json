@@ -1,0 +1,131 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp parameters",
+  "schema": {
+    "name": "ShowMplsLdpParametersResult",
+    "fields": {
+      "feature_set_manager_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "features": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "protocol_version": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "session_hold_time_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "keep_alive_interval_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "discovery_hello": {
+        "type": {
+          "name": "DiscoveryHello",
+          "fields": {
+            "holdtime_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "interval_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "discovery_targeted_hello": {
+        "type": {
+          "type": "ref",
+          "name": "DiscoveryHello"
+        },
+        "required": true,
+        "description": null
+      },
+      "downstream_on_demand_max_hop_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "targeted_sessions_protocol": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "initial_backoff_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "maximum_backoff_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "loop_detection": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "nsr": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LDP feature set and session and discovery timers",
+      "input": "\nRouter#show mpls ldp parameters\nLoad for five secs: 2%/0%; one minute: 5%; five minutes: 5%\nTime source is NTP, 16:10:10.454 EST Tue Nov 8 2016\nLDP Feature Set Manager: State Initialized\n  LDP features:\n    Auto-Configuration\n    Basic\n    ICPM\n    IP-over-MPLS\n    IGP-Sync\n    LLAF\n    TCP-MD5-Rollover\n    TDP\n    NSR\nProtocol version: 1\nSession hold time: 180 sec; keep alive interval: 60 sec\nDiscovery hello: holdtime: 15 sec; interval: 5 sec\nDiscovery targeted hello: holdtime: 90 sec; interval: 10 sec\nDownstream on Demand max hop count: 255\nLDP for targeted sessions\nLDP initial/maximum backoff: 15/120 sec\nLDP loop detection: off\nLDP NSR: Disabled\nRouter#\n    ",
+      "expected": {
+        "feature_set_manager_state": "Initialized",
+        "features": [
+          "Auto-Configuration",
+          "Basic",
+          "ICPM",
+          "IP-over-MPLS",
+          "IGP-Sync",
+          "LLAF",
+          "TCP-MD5-Rollover",
+          "TDP",
+          "NSR"
+        ],
+        "protocol_version": 1,
+        "session_hold_time_seconds": 180,
+        "keep_alive_interval_seconds": 60,
+        "discovery_hello": {
+          "holdtime_seconds": 15,
+          "interval_seconds": 5
+        },
+        "discovery_targeted_hello": {
+          "holdtime_seconds": 90,
+          "interval_seconds": 10
+        },
+        "downstream_on_demand_max_hop_count": 255,
+        "targeted_sessions_protocol": "LDP",
+        "initial_backoff_seconds": 15,
+        "maximum_backoff_seconds": 120,
+        "loop_detection": "off",
+        "nsr": "Disabled"
+      }
+    }
+  ]
+}

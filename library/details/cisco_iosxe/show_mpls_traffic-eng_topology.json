@@ -1,0 +1,324 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls traffic-eng topology",
+  "schema": {
+    "name": "ShowMplsTrafficEngTopologyResult",
+    "fields": {
+      "signalling_error_holddown_seconds": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "global_link_generation": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "igps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IGP protocol name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IGP process name or number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "OSPF area ID, as a number or dotted decimal.",
+              "value": {
+                "name": "Area",
+                "fields": {
+                  "my_system_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "nodes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Topology node IGP ID.",
+                      "value": {
+                        "name": "Node",
+                        "fields": {
+                          "mpls_te_id": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "node_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "links": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Link index printed in the node block.",
+                              "value": {
+                                "name": "Link",
+                                "fields": {
+                                  "type": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "dr": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "neighbor_node_id": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "generation": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "fragment_id": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "interface_address": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "te_metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "igp_metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "attribute_flags": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "srlgs": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "physical_bw_kbps": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "max_reservable_bw_global_kbps": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "max_reservable_bw_sub_kbps": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "bandwidth": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Bandwidth priority index.",
+                                      "value": {
+                                        "name": "Bandwidth",
+                                        "fields": {
+                                          "total_allocated_kbps": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "global_pool_reservable_kbps": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "sub_pool_reservable_kbps": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two broadcast links with per-priority bandwidth pools",
+      "input": "My_System_id: 18.18.18.18 (ospf 1  area 0)\n\nSignalling error holddown: 30 sec Global Link Generation 30\n\nIGP Id: 1.1.1.1, MPLS TE Id:1.1.1.1 Router Node  (ospf 1  area 0)\n      link[0]: Broadcast, DR: 172.15.145.5, nbr_node_id:2, gen:25\n      frag_id: 110, Intf Address: 172.15.145.14\n      TE metric: 1, IGP metric: 1, attribute flags: 0x0\n      SRLGs: None \n      physical_bw: 10000000 (kbps), max_reservable_bw_global: 7499999 (kbps)\n      max_reservable_bw_sub: 0 (kbps)\n\n                             Global Pool       Sub Pool\n           Total Allocated   Reservable        Reservable\n           BW (kbps)         BW (kbps)         BW (kbps)\n           ---------------   -----------       ----------\n    bw[0]:            0          7499999                0\n    bw[1]:            0          7499999                0\n    bw[2]:            0          7499999                0\n    bw[3]:            0          7499999                0\n    bw[4]:            0          7499999                0\n    bw[5]:            0          7499999                0\n    bw[6]:            0          7499999                0\n    bw[7]:            0          7499999                0\n\n      link[1]: Broadcast, DR: 172.16.245.14, nbr_node_id:4294967295, gen:25\n      frag_id: 1394, Intf Address: 172.16.245.14\n      TE metric: 1, IGP metric: 1, attribute flags: 0x0\n      SRLGs: None \n      physical_bw: 1000000 (kbps), max_reservable_bw_global: 750000 (kbps)\n      max_reservable_bw_sub: 0 (kbps)\n\n                             Global Pool       Sub Pool\n           Total Allocated   Reservable        Reservable\n           BW (kbps)         BW (kbps)         BW (kbps)\n           ---------------   -----------       ----------\n    bw[0]:            0           750000                0\n    bw[1]:            0           750000                0\n    bw[2]:            0           750000                0\n    bw[3]:            0           750000                0\n    bw[4]:            0           750000                0\n    bw[5]:            0           750000                0\n    bw[6]:            0           750000                0\n    bw[7]:            0           750000                0",
+      "expected": {
+        "signalling_error_holddown_seconds": 30,
+        "global_link_generation": 30,
+        "igps": {
+          "ospf": {
+            "1": {
+              "0": {
+                "my_system_id": "18.18.18.18",
+                "nodes": {
+                  "1.1.1.1": {
+                    "mpls_te_id": "1.1.1.1",
+                    "node_type": "Router Node",
+                    "links": {
+                      "0": {
+                        "type": "Broadcast",
+                        "dr": "172.15.145.5",
+                        "neighbor_node_id": "2",
+                        "generation": 25,
+                        "fragment_id": "110",
+                        "interface_address": "172.15.145.14",
+                        "te_metric": 1,
+                        "igp_metric": 1,
+                        "attribute_flags": "0x0",
+                        "srlgs": [],
+                        "physical_bw_kbps": 10000000,
+                        "max_reservable_bw_global_kbps": 7499999,
+                        "max_reservable_bw_sub_kbps": 0,
+                        "bandwidth": {
+                          "0": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "1": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "2": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "3": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "4": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "5": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "6": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "7": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 7499999,
+                            "sub_pool_reservable_kbps": 0
+                          }
+                        }
+                      },
+                      "1": {
+                        "type": "Broadcast",
+                        "dr": "172.16.245.14",
+                        "neighbor_node_id": "4294967295",
+                        "generation": 25,
+                        "fragment_id": "1394",
+                        "interface_address": "172.16.245.14",
+                        "te_metric": 1,
+                        "igp_metric": 1,
+                        "attribute_flags": "0x0",
+                        "srlgs": [],
+                        "physical_bw_kbps": 1000000,
+                        "max_reservable_bw_global_kbps": 750000,
+                        "max_reservable_bw_sub_kbps": 0,
+                        "bandwidth": {
+                          "0": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "1": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "2": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "3": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "4": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "5": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "6": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          },
+                          "7": {
+                            "total_allocated_kbps": 0,
+                            "global_pool_reservable_kbps": 750000,
+                            "sub_pool_reservable_kbps": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

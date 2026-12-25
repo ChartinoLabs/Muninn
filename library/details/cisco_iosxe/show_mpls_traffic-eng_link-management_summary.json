@@ -1,0 +1,276 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls traffic-eng link-management summary",
+  "schema": {
+    "name": "ShowMplsTrafficEngLinkManagementSummaryResult",
+    "fields": {
+      "links_count": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "flooding_system": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "igps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IGP protocol name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IGP process name or number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "OSPF area ID, as a number or dotted decimal.",
+              "value": {
+                "name": "Area",
+                "fields": {
+                  "flooding_protocol": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "flooding_status": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "periodic_flooding": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "interval_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "next_in_seconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "flooded_links": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "igp_system_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "mpls_te_router_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "neighbors": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "links": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Link",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_interface_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "srlgs": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "descriptors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Switching capability descriptor name.",
+                  "value": {
+                    "name": "Descriptor",
+                    "fields": {
+                      "switching_capability": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "encoding": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "label_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "physical_bandwidth_kbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_res_global_bw": {
+                "type": {
+                  "name": "ReservableBandwidth",
+                  "fields": {
+                    "bandwidth_kbps": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "reserved_in_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "reserved_out_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "max_res_sub_bw": {
+                "type": {
+                  "type": "ref",
+                  "name": "ReservableBandwidth"
+                },
+                "required": false,
+                "description": null
+              },
+              "mpls_te_link_state": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "inbound_admission": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "outbound_admission": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mpls_mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "OSPF flooding, link reservations, and admission settings",
+      "input": "System Information::\n    Links Count:          4\n    Flooding System:      enabled\nIGP Area ID::  ospf 100  area 0\n    Flooding Protocol:    OSPF\n    Flooding Status:      data flooded\n    Periodic Flooding:    enabled (every 60 seconds, next in 12 seconds)\n    Flooded Links:        3\n    IGP System ID:        10.2.1.1\n    MPLS TE Router ID:    10.2.1.1\n    Neighbors:            3\nLink ID::  Gi0/1/2 (172.2.5.2)\n    Local Intfc ID:         13\n    Link Status:\n      SRLGs:                None\n      Intfc Switching Capability Descriptors:  \n         Default:           Intfc Switching Cap psc1, Encoding ethernet\n      Link Label Type:      Packet\n      Physical Bandwidth:   1000000 kbits/sec\n      Max Res Global BW:    750000 kbits/sec (reserved: 0% in, 0% out)\n      Max Res Sub BW:       0 kbits/sec (reserved: 100% in, 100% out)\n      MPLS TE Link State:   MPLS TE on, RSVP on, admin-up, flooded\n      Inbound Admission:    reject-huge\n      Outbound Admission:   allow-if-room\n      Link MTU:             IP 1500, MPLS 1500\n",
+      "expected": {
+        "links_count": 4,
+        "flooding_system": "enabled",
+        "igps": {
+          "ospf": {
+            "100": {
+              "0": {
+                "flooding_protocol": "OSPF",
+                "flooding_status": "data flooded",
+                "periodic_flooding": "enabled",
+                "flooded_links": 3,
+                "igp_system_id": "10.2.1.1",
+                "mpls_te_router_id": "10.2.1.1",
+                "neighbors": 3,
+                "interval_seconds": 60,
+                "next_in_seconds": 12
+              }
+            }
+          }
+        },
+        "links": {
+          "GigabitEthernet0/1/2": {
+            "address": "172.2.5.2",
+            "local_interface_id": "13",
+            "srlgs": [],
+            "descriptors": {
+              "Default": {
+                "switching_capability": "psc1",
+                "encoding": "ethernet"
+              }
+            },
+            "label_type": "Packet",
+            "physical_bandwidth_kbps": 1000000,
+            "max_res_global_bw": {
+              "bandwidth_kbps": 750000,
+              "reserved_in_percent": 0,
+              "reserved_out_percent": 0
+            },
+            "max_res_sub_bw": {
+              "bandwidth_kbps": 0,
+              "reserved_in_percent": 100,
+              "reserved_out_percent": 100
+            },
+            "mpls_te_link_state": [
+              "MPLS TE on",
+              "RSVP on",
+              "admin-up",
+              "flooded"
+            ],
+            "inbound_admission": "reject-huge",
+            "outbound_admission": "allow-if-room",
+            "ip_mtu": 1500,
+            "mpls_mtu": 1500
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp capabilities",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Hexadecimal LDP capability type.",
+    "value": {
+      "name": "Capability",
+      "fields": {
+        "description": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "major_version": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "minor_version": {
+          "type": "int",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic announcement and typed wildcard capabilities",
+      "input": "Router#show mpls ldp capabilities\n\nLDP Capabilities - [<description> (<type>)]\n---------------------------------------------------------\n[Dynamic Announcement (0x0506)]\n[Typed Wildcard (0x050B)]\n\n    ",
+      "expected": {
+        "0x0506": {
+          "description": "Dynamic Announcement"
+        },
+        "0x050B": {
+          "description": "Typed Wildcard"
+        }
+      }
+    }
+  ]
+}
