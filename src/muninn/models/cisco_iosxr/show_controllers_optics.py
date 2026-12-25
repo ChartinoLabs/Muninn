@@ -30,13 +30,15 @@ class LaneModel(MuninnModel):
     output_frequency: str | None = None
 
 
-class ShowControllersOpticsModel(MuninnModel):
+class DiagnosticsModel(MuninnModel):
     """Single-port optical diagnostics."""
 
-    port: str | None = None
+    optics_present: bool | None = None
     controller_state: str | None = None
     transport_admin_state: str | None = None
     laser_state: str | None = None
+    loopback_host: str | None = None
+    loopback_media: str | None = None
     host_squelch_status: str | None = None
     media_linkdown_prefec_degrade: str | None = None
     led_state: str | None = None
@@ -70,6 +72,54 @@ class ShowControllersOpticsModel(MuninnModel):
     ) = None
     band: str | None = None
     msa_itu_channel: int | None = None
+
+
+class ShowControllersOpticsModel(MuninnModel):
+    """Optical diagnostics for a single port or by port in wildcard output."""
+
+    optics_present: bool | None = None
+    controller_state: str | None = None
+    transport_admin_state: str | None = None
+    laser_state: str | None = None
+    loopback_host: str | None = None
+    loopback_media: str | None = None
+    host_squelch_status: str | None = None
+    media_linkdown_prefec_degrade: str | None = None
+    led_state: str | None = None
+    fec_state: str | None = None
+    power_mode: str | None = None
+    dom_data_status: str | None = None
+    last_link_flapped: str | None = None
+    optics_type: str | None = None
+    performance_monitoring: str | None = None
+    detected_alarms: list[str] | None = None
+    detected_los_lol_fault: str | None = None
+    alarm_statistics: (
+        dict[Annotated[str, SchemaDoc(text="Alarm name.")], int] | None
+    ) = None
+    polarization_supported: bool | None = None
+    thresholds: (
+        dict[
+            Annotated[str, SchemaDoc(text="Threshold parameter and unit.")], LimitsModel
+        ]
+        | None
+    ) = None
+    measurements: (
+        dict[Annotated[str, SchemaDoc(text="Measurement name and unit.")], float] | None
+    ) = None
+    lanes: (
+        dict[Annotated[str, SchemaDoc(text="Optical lane number.")], LaneModel] | None
+    ) = None
+    vendor: (
+        dict[Annotated[str, SchemaDoc(text="Vendor information field name.")], str]
+        | None
+    ) = None
+    band: str | None = None
+    msa_itu_channel: int | None = None
+    port: str | None = None
+    ports: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], DiagnosticsModel] | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
