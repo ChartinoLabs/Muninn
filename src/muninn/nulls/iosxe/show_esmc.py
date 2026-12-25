@@ -14,6 +14,8 @@ class EsmcAdminConfigWithNulls(TypedDict):
     mode: str | None
     esmc_tx: str | None
     esmc_rx: str | None
+    ql_rx: str | None
+    ql_tx: str | None
     ql_rx_configured: str | None
     ql_tx_configured: str | None
 
@@ -23,6 +25,8 @@ class EsmcOperStatusWithNulls(TypedDict):
 
     port_status: str | None
     ql_receive: str | None
+    ql_transmit: str | None
+    ql_rx_overrided: str | None
     esmc_information_rate: str | None
     esmc_expiry: str | None
 

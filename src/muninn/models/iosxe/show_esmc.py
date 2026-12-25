@@ -16,6 +16,8 @@ class EsmcAdminConfigModel(MuninnModel):
     mode: str | None = None
     esmc_tx: str | None = None
     esmc_rx: str | None = None
+    ql_rx: str | None = None
+    ql_tx: str | None = None
     ql_rx_configured: str | None = None
     ql_tx_configured: str | None = None
 
@@ -25,6 +27,8 @@ class EsmcOperStatusModel(MuninnModel):
 
     port_status: str | None = None
     ql_receive: str | None = None
+    ql_transmit: str | None = None
+    ql_rx_overrided: str | None = None
     esmc_information_rate: str | None = None
     esmc_expiry: str | None = None
 
