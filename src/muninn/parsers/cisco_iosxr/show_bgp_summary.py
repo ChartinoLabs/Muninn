@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDi
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import placeholder
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
@@ -125,6 +126,10 @@ _PROCESS_HEADER_RE = re.compile(r"^Process\s+RcvTblVer")
 # Speaker data line
 _SPEAKER_RE = re.compile(r"^Speaker\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)")
 
+# Minimum tokens after the address, including the state or prefix count.
+_NEIGHBOR_COLUMNS = 9
+_PEER_START_RE = re.compile(r"^(?:\d+\.\d+\.|[\da-fA-F]*:[\da-fA-F]*:)")
+
 # Neighbor table header
 _NEIGHBOR_HEADER_RE = re.compile(r"^Neighbor\s+Spk\s+AS\s+MsgRcvd")
 
@@ -186,10 +191,8 @@ def _complete_neighbor(
     Expected token order (after address):
         Spk, AS, MsgRcvd, MsgSent, TblVer, InQ, OutQ, Up/Down, St/PfxRcd...
     """
-    # Minimum 9 tokens: Spk AS MsgRcvd MsgSent TblVer InQ OutQ Up/Down St/PfxRcd
-    min_tokens = 9
-    if len(tokens) < min_tokens:
-        return
+    if len(tokens) < _NEIGHBOR_COLUMNS or address in neighbors:
+        raise ValueError(" ".join([address, *tokens]))
     entry: NeighborEntry = {
         "remote_as": tokens[1],
         "up_down": tokens[7],
@@ -204,10 +207,11 @@ def _complete_neighbor(
         ("in_queue", 5),
         ("out_queue", 6),
     ):
-        try:
-            entry[key] = int(tokens[index])
-        except ValueError:
-            continue
+        value = tokens[index]
+        if value.isdecimal():
+            entry[key] = int(value)
+        elif not placeholder(value):
+            raise ValueError(" ".join([address, *tokens]))
     neighbors[address] = entry
 
 
@@ -217,7 +221,7 @@ def _flush_neighbor(
     tokens: list[str],
 ) -> None:
     """Flush a pending neighbor entry if complete."""
-    if addr and tokens:
+    if addr:
         _complete_neighbor(neighbors, addr, tokens)
 
 
@@ -268,10 +272,14 @@ def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry] | None
         return None
     for line in rows:
         stripped = line.strip()
-        if not stripped:
+        if not stripped or len(current_tokens) >= _NEIGHBOR_COLUMNS:
             _flush_neighbor(neighbors, current_addr, current_tokens)
             current_addr = None
             current_tokens = []
+        if not stripped:
+            continue
+        # After a complete row, a footer or a new heading is not peer data.
+        if neighbors and current_addr is None and not _PEER_START_RE.match(stripped):
             continue
 
         # Detect if this is a non-indented line (new neighbor) or continuation.
@@ -284,6 +292,8 @@ def parse_summary_neighbors(lines: list[str]) -> dict[str, NeighborEntry] | None
             current_addr = tokens[0]
             current_tokens = tokens[1:]
         else:
+            if current_addr is None:
+                raise ValueError(stripped)
             current_tokens.extend(stripped.split())
 
     _flush_neighbor(neighbors, current_addr, current_tokens)
@@ -356,11 +366,21 @@ def _match_header_line(stripped: str, fields: dict[str, Any]) -> bool:
 def _extract_header_fields(lines: list[str]) -> dict[str, Any]:
     """Extract all header/metadata fields from a block of lines."""
     fields: dict[str, Any] = {}
+    in_process = False
     for line_raw in lines:
         stripped = line_raw.strip()
         if not stripped or _is_noise_line(stripped) or _is_warning_line(stripped):
             continue
-        _match_header_line(stripped, fields)
+        if _NEIGHBOR_HEADER_RE.match(stripped):
+            break
+        if _PROCESS_HEADER_RE.match(stripped):
+            in_process = True
+        elif in_process and (
+            "process" in fields or not _SPEAKER_RE.fullmatch(stripped)
+        ):
+            raise ValueError(stripped)
+        else:
+            _match_header_line(stripped, fields)
     return fields
 
 
@@ -491,6 +511,8 @@ class BgpSummaryMixin:
 
         address_families: dict[str, AddressFamilyEntry] = {}
         for af_name, section_lines in af_sections:
+            if af_name in address_families:
+                raise ValueError(f"Duplicate Address Family: {af_name}")
             af_entry = _parse_af_block(section_lines)
             address_families[af_name] = af_entry
 

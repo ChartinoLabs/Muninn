@@ -279,7 +279,10 @@ def _weight(result: Result, line: str) -> None:
 
 
 def _hash_row(result: Result, line: str) -> None:
-    bucket, ok, interface, address = line.split()
+    parts = line.split()
+    if len(parts) != 4 or not parts[0].isdecimal():
+        raise ValueError(line)
+    bucket, ok, interface, address = parts
     hashes = result.setdefault("hashes", {})
     if bucket in hashes:
         raise ValueError(line)
@@ -313,7 +316,7 @@ def _metadata(result: Result, lines: list[str]) -> None:
             paths[m[1]] = LevelPath(via=m[2], path_type=m[3])
         elif line.split() == ["Hash", "OK", "Interface", "Address"]:
             result.setdefault("hashes", {})
-        elif re.match(r"\d+\s", line):
+        elif "hashes" in result and line and not re.fullmatch(r"\S+#", line):
             _hash_row(result, line)
         else:
             read_fields(result, line, _FIELDS, _NUMERIC)

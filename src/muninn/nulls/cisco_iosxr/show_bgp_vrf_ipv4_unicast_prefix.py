@@ -29,6 +29,7 @@ class AdditionalHopWithNulls(TypedDict):
 class BgpPrefixPathWithNulls(TypedDict):
     """Schema for one path to the prefix."""
 
+    advertised_update_groups: list[str] | None
     advertised_groups: (
         dict[
             Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],
@@ -95,6 +96,7 @@ class BgpPrefixPathWithNulls(TypedDict):
 class ShowBgpVrfIpv4UnicastPrefixResultWithNulls(TypedDict):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
+    advertised_update_groups: list[str] | None
     advertised_groups: (
         dict[
             Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],

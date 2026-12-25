@@ -18,6 +18,7 @@ if TYPE_CHECKING:
 __all__ = ["ShowBgpAllEvpnSummaryParser"]
 
 
+@register(OS.CISCO_IOSXR, "show bgp l2vpn evpn summary")
 @register(OS.CISCO_IOSXR, "show bgp all evpn summary")
 class ShowBgpAllEvpnSummaryParser(
     BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]

@@ -226,6 +226,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # BGP paths can share a network and next hop within one RD, as in
         # the EVPN capture. These tables do not print a unique path ID.
         "cisco_iosxr/show_bgp_vrf/001_basic/expected.json",
+        # BGP paths can share both prefix and next hop. Trigger histories
+        # have repeated timestamps and thread IDs and preserve event order.
+        "cisco_iosxr/show_bgp_ipv4_unicast/001_multipath/expected.json",
+        "cisco_iosxr/show_bgp_instance_default_all_all/001_dual_stack/expected.json",
+        "cisco_iosxr/show_bgp_instance_default_all_all_process_detail/001_speaker/expected.json",
+        "cisco_iosxr/show_bgp/001_next_hop/expected.json",
         "cisco_iosxr/show_bgp_l2vpn_evpn/001_basic/expected.json",
         "cisco_iosxr/show_bgp_instance_all_vrf_default_ipv4_unicast/001_no_rd/expected.json",
         "cisco_iosxr/show_bgp_instance_all_vrf_default_vpnv4_unicast/001_xrv9k/expected.json",
