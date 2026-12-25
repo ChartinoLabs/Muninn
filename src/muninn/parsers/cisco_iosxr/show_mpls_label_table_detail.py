@@ -5,11 +5,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._cli_lines import without_prompt
 from ._mpls import IP_ADDRESS, IP_PREFIX
 
 if TYPE_CHECKING:
@@ -74,13 +76,28 @@ def _detail(entry: Owner, line: str) -> None:
 
 
 def _owner(owners: dict[str, Owner], data: str) -> Owner:
-    name, state, rewrite = re.split(r"\s{2,}", data)
+    parts = re.split(r"\s{2,}", data)
+    if len(parts) < 3:
+        parts = data.split()
+    if len(parts) != 3:
+        raise ValueError(data)
+    name, state, rewrite = parts
     if name in owners:
-        raise ValueError("Duplicate label owner")
+        raise ValueError(f"Duplicate label owner in {data}")
     owners[name] = Owner(state=state, rewrite=rewrite)
     return owners[name]
 
 
+def _label_row(result: Tables, line: str) -> tuple[dict[str, Owner], Owner]:
+    parts = line.split(maxsplit=2)
+    if len(parts) != 3 or not parts[1].isdigit():
+        raise ValueError(line)
+    table, label, data = parts
+    owners = result.setdefault(table, {}).setdefault(label, {})
+    return owners, _owner(owners, data)
+
+
+@register(OS.CISCO_IOSXR, "show mpls label table private")
 @register(OS.CISCO_IOSXR, "show mpls label table detail")
 class ShowMplsLabelTableDetailParser(
     BaseParser[Tables, "ShowMplsLabelTableDetailResultWithNulls"]
@@ -96,18 +113,14 @@ class ShowMplsLabelTableDetailParser(
         owners = None
         entry = None
         owner_column = None
-        for raw in output.splitlines():
+        for raw in without_prompt(output).splitlines():
             line = raw.strip()
             raw = raw.expandtabs()
             if line.split() == ["Table", "Label", "Owner", "State", "Rewrite"]:
                 owner_column = raw.index("Owner")
                 owners = entry = None
             elif owner_column is not None and re.match(r"\d+(?:\s|$)", line):
-                table, label, data = line.split(maxsplit=2)
-                if not label.isdigit():
-                    raise ValueError("Invalid label")
-                owners = result.setdefault(table, {}).setdefault(label, {})
-                entry = _owner(owners, data)
+                owners, entry = _label_row(result, line)
             elif line.startswith("(") and ", vers:" in line:
                 if entry is None or "kind" in entry:
                     raise ValueError("Missing label owner")
@@ -121,6 +134,12 @@ class ShowMplsLabelTableDetailParser(
                 if owners is None:
                     raise ValueError("Missing table and label")
                 entry = _owner(owners, line)
+            elif (
+                owner_column is not None
+                and line
+                and not SEPARATOR_DASH_SPACE_RE.fullmatch(line)
+            ):
+                raise ValueError(line)
         if owner_column is None:
             raise ValueError("Missing label table")
         return result

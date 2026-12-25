@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS_RE
+from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
 from muninn.registry import register
 from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
@@ -45,6 +45,7 @@ class AdditionalHop(TypedDict):
 class BgpPrefixPath(TypedDict):
     """Schema for one path to the prefix."""
 
+    advertised_update_groups: NotRequired[list[str]]
     advertised_groups: NotRequired[dict[GroupType, list[str]]]
     advertised_peers: NotRequired[dict[PeerType, list[str]]]
     originator: NotRequired[str]
@@ -84,6 +85,7 @@ class BgpPrefixPath(TypedDict):
 class ShowBgpVrfIpv4UnicastPrefixResult(TypedDict):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
+    advertised_update_groups: NotRequired[list[str]]
     advertised_groups: NotRequired[dict[GroupType, list[str]]]
     advertised_peers: NotRequired[dict[PeerType, list[str]]]
     not_in_table: NotRequired[bool]
@@ -222,6 +224,12 @@ def _community(path: BgpPrefixPath, line: str) -> None:
 def _advertisement(
     target: BgpPrefixPath | ShowBgpVrfIpv4UnicastPrefixResult, line: str
 ) -> list[str] | None:
+    if re.fullmatch(
+        r"Advertised (?:IPv4 Unicast paths )?to update-groups "
+        r"\(with more than one peer\):",
+        line,
+    ):
+        return target.setdefault("advertised_update_groups", [])
     if match := re.fullmatch(r"Advertised to (.+) update-groups \(.+\):", line):
         return target.setdefault("advertised_groups", {}).setdefault(match[1], [])
     if match := re.fullmatch(
@@ -284,6 +292,11 @@ def _srv6(path: BgpPrefixPath, line: str) -> None:
             )
 
 
+@register(
+    OS.CISCO_IOSXR,
+    rf"show ip bgp (?P<prefix>{IPV4_ADDRESS}(?:/\d+)?)",
+    doc_template="show ip bgp <prefix>",
+)
 @register(
     OS.CISCO_IOSXR,
     (

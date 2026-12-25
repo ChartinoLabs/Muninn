@@ -4,21 +4,32 @@ import re
 from collections.abc import Mapping
 
 
+def without_prompt(output: str) -> str:
+    """Only a final standalone prompt can terminate a table."""
+    return re.sub(r"(?m)^[ \t]*\S+#\s*\Z", "", output)
+
+
 class Lines:
     """Read nonblank lines, leaving the next section heading for its caller."""
 
     def __init__(self, output: str) -> None:
         """Strip the CLI preamble once, before reading data."""
-        self._lines = iter(line for raw in output.splitlines() if (line := raw.strip()))
-        self.line = next(self._lines, "")
+        self._lines = (
+            (raw.strip(), len(raw) - len(raw.lstrip()))
+            for raw in output.splitlines()
+            if raw.strip()
+        )
+        self.line, self.indent = next(self._lines, ("", 0))
         self.take(r"(?:.*#\s*)?show .+")
-        self.take(r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w+\s+\d+ \d+:\d+:\d+\.\d+ \w+")
+        self.take(
+            r"(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \w+\s+\d+ \d+:\d+:\d+\.\d+(?: \w+)?"
+        )
 
     def take(self, pattern: str) -> re.Match[str] | None:
         """Advance only when the entire line matches."""
         match = re.fullmatch(pattern, self.line)
         if match:
-            self.line = next(self._lines, "")
+            self.line, self.indent = next(self._lines, ("", 0))
         return match
 
     def require(self, pattern: str) -> re.Match[str]:

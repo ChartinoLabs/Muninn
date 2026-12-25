@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import without_prompt
+from muninn.patterns import IPV4_PREFIX, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -47,6 +49,11 @@ _ENTRY_LINE = re.compile(
 
 @register(
     OS.CISCO_IOSXR,
+    rf"show mpls forwarding prefix ipv4 unicast (?P<prefix>{IPV4_PREFIX})",
+    doc_template="show mpls forwarding prefix ipv4 unicast <prefix>",
+)
+@register(
+    OS.CISCO_IOSXR,
     r"show mpls forwarding interface (?P<interface>\S+)",
 )
 class ShowMplsForwardingInterfaceParser(
@@ -81,12 +88,23 @@ class ShowMplsForwardingInterfaceParser(
         """
         result: ShowMplsForwardingInterfaceResult = {}
 
-        for line in output.splitlines():
+        in_table = False
+        for raw in without_prompt(output).splitlines():
+            line = raw.strip()
+            if SEPARATOR_DASH_SPACE_RE.fullmatch(line):
+                in_table = True
+                continue
+            if not line:
+                continue
             match = _ENTRY_LINE.match(line)
             if not match:
+                if in_table:
+                    raise ValueError(line)
                 continue
 
             local_label = match.group("local_label")
+            if local_label in result:
+                raise ValueError(f"Duplicate local label in {line}")
             outgoing_intf = canonical_interface_name(
                 match.group("outgoing_interface"),
                 os=OS.CISCO_IOSXR,

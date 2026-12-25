@@ -33,6 +33,7 @@ class AdditionalHopModel(MuninnModel):
 class BgpPrefixPathModel(MuninnModel):
     """Schema for one path to the prefix."""
 
+    advertised_update_groups: list[str] | None = None
     advertised_groups: (
         dict[
             Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],
@@ -99,6 +100,7 @@ class BgpPrefixPathModel(MuninnModel):
 class ShowBgpVrfIpv4UnicastPrefixModel(MuninnModel):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
+    advertised_update_groups: list[str] | None = None
     advertised_groups: (
         dict[
             Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],
