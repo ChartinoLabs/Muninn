@@ -357,6 +357,8 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
+        r"|(?:(?:\S+[#>] ?)?show cts credentials\s+)?"
+        r"No CTS credentials exist\.(?:\s+\S+[#>])?"
         rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|(?:%\s*)?not (?:active|running)\.?"
         r"|port-security feature is not supported on this interface \S+"
@@ -397,6 +399,8 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
+        r"|(?:(?:\S+[#>] ?)?show cts credentials\s+)?"
+        r"No CTS credentials exist\.(?:\s+\S+[#>])?"
         r"|PIM Group-to-RP Mappings"
         rf"|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|No table maps configured\."

@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._security import Lines
-from muninn.patterns import IPV4_ADDRESS, SEPARATOR_DASH
+from muninn.parsers.iosxe._security import IP_ADDRESS, PLACEHOLDER, Lines
+from muninn.patterns import SEPARATOR_DASH
 from muninn.registry import register
 from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc, SourceAddress
 from muninn.tags import ParserTag
@@ -73,7 +73,7 @@ class ShowCtsSxpConnectionsResult(TypedDict):
     families: NotRequired[dict[AddressFamily, Family]]
 
 
-_IP = rf"(?:{IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:]+)"
+_EMPTY = r"There are no SXP (?:IPv[46] )?Connections\."
 _DURATION = r"(\d+:\d+:\d+:\d+) \(dd:hr:mm:sec\)"
 
 
@@ -140,9 +140,13 @@ def _durations(entry: Connection, text: str) -> None:
 
 
 def _brief(lines: Lines) -> tuple[str, str, Connection]:
-    row = lines.expect(rf"({_IP})\s+({_IP})\s+(.+?)\s+(\d+:\d+:\d+:\d+ .+)")
-    entry = _connection(row[3])
-    _durations(entry, row[4])
+    row = lines.expect(
+        rf"({IP_ADDRESS})\s+({IP_ADDRESS})\s+"
+        rf"(?:(.+?)\s+(?:(\d+:\d+:\d+:\d+ .+)|{PLACEHOLDER})|(\S+))"
+    )
+    entry = _connection(row[3] or row[5])
+    if row[4]:
+        _durations(entry, row[4])
     return row[1], row[2], entry
 
 
@@ -183,8 +187,8 @@ def _timers(lines: Lines, entry: Connection) -> None:
 
 
 def _detail(lines: Lines) -> tuple[str, str, Connection]:
-    peer = lines.expect(rf"Peer IP\s*: ({_IP})")
-    source = lines.expect(rf"Source IP\s*: ({_IP})")
+    peer = lines.expect(rf"Peer IP\s*: ({IP_ADDRESS})")
+    source = lines.expect(rf"Source IP\s*: ({IP_ADDRESS})")
     entry = _connection(lines.expect(r"Conn status\s*: (.+)")[1])
     if (version := lines.number(r"Conn version\s*: (.+)")) is not None:
         entry["version"] = version
@@ -223,6 +227,27 @@ def _table(lines: Lines, family: str = "") -> Family:
     return Family(connections=connections, total_connections=int(total[1]))
 
 
+def read_sxp_connections(lines: Lines) -> ShowCtsSxpConnectionsResult:
+    """Read standalone SXP output or the connections section of show cts."""
+    result = _settings(lines)
+    if lines.take(_EMPTY):
+        while lines.take(_EMPTY):
+            pass
+        result["connections"] = {}
+    elif lines.next_line.startswith("=== "):
+        families: dict[str, Family] = {}
+        while header := lines.take(r"=== (IPv[46]) SXP Connections ==="):
+            if header[1] in families:
+                raise ValueError(f"Duplicate SXP family: {header[0]}")
+            families[header[1]] = _table(lines, header[1] + " ")
+        result["families"] = families
+    elif lines.next_line.startswith("---"):
+        table = _table(lines)
+        result["connections"] = table["connections"]
+        result["total_connections"] = table["total_connections"]
+    return result
+
+
 @register(OS.CISCO_IOSXE, r"show cts sxp connections vrf (?P<vrf>\S+)")
 @register(OS.CISCO_IOSXE, "show cts sxp connections brief")
 @register(OS.CISCO_IOSXE, "show cts sxp connections")
@@ -239,23 +264,7 @@ class ShowCtsSxpConnectionsParser(
         lines = Lines(output)
         lines.take("show cts sxp connections(?: brief)?")
         # A brief capture has a stale no-connections message before the SXP header.
-        empty = r"There are no SXP (?:IPv[46] )?Connections\."
-        lines.take(empty)
-        result = _settings(lines)
-        if lines.take(empty):
-            while lines.take(empty):
-                pass
-            result["connections"] = {}
-        elif lines.next_line.startswith("==="):
-            families: dict[str, Family] = {}
-            while header := lines.take(r"=== (IPv[46]) SXP Connections ==="):
-                if header[1] in families:
-                    raise ValueError(f"Duplicate SXP family: {header[0]}")
-                families[header[1]] = _table(lines, header[1] + " ")
-            result["families"] = families
-        elif lines.next_line:
-            table = _table(lines)
-            result["connections"] = table["connections"]
-            result["total_connections"] = table["total_connections"]
+        lines.take(_EMPTY)
+        result = read_sxp_connections(lines)
         lines.finish()
         return result
