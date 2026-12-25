@@ -26,8 +26,8 @@ class EigrpDetailNeighborEntryWithNulls(TypedDict):
     topology_advert_to_peer: str | None
 
 
-class ShowIpEigrpNeighborsDetailResultWithNulls(TypedDict):
-    """Schema for 'show ip eigrp neighbors detail' parsed output."""
+class NeighborTableWithNulls(TypedDict):
+    """Neighbors under one autonomous system heading."""
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
@@ -36,3 +36,35 @@ class ShowIpEigrpNeighborsDetailResultWithNulls(TypedDict):
             EigrpDetailNeighborEntryWithNulls,
         ],
     ]
+
+
+class VrfEntryWithNulls(TypedDict):
+    """Autonomous systems in one VRF."""
+
+    autonomous_systems: dict[
+        Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+        NeighborTableWithNulls,
+    ]
+
+
+class ShowIpEigrpNeighborsDetailResultWithNulls(TypedDict):
+    """Schema for 'show ip eigrp neighbors detail' parsed output."""
+
+    autonomous_systems: (
+        dict[
+            Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+            NeighborTableWithNulls,
+        ]
+        | None
+    )
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryWithNulls] | None
+    neighbors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                EigrpDetailNeighborEntryWithNulls,
+            ],
+        ]
+        | None
+    )

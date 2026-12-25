@@ -17,7 +17,7 @@ class NeighborEntry(TypedDict):
     """Schema for a single BGP neighbor in the summary table."""
 
     version: int
-    remote_as: int
+    remote_as: str
     msg_rcvd: int
     msg_sent: int
     table_version: int
@@ -32,16 +32,15 @@ class ShowBgpSummaryResult(TypedDict):
     """Schema for 'show bgp summary' parsed output."""
 
     router_id: str
-    local_as: int
+    local_as: str
     neighbors: dict[NeighborAddress, NeighborEntry]
 
 
-def _parse_local_as(raw: str) -> int:
-    """Parse local AS number, handling asdot notation (e.g., '304.304')."""
-    if "." in raw:
-        high, low = raw.split(".", 1)
-        return int(high) * 65536 + int(low)
-    return int(raw)
+def _parse_as(raw: str, line: str) -> str:
+    """Validate the AS without converting dotted notation or dropping a bad row."""
+    if not re.fullmatch(r"\d+(?:\.\d+)?", raw):
+        raise ValueError(f"Invalid BGP AS number: {line}")
+    return raw
 
 
 def _is_noise_line(line: str) -> bool:
@@ -96,7 +95,7 @@ def _build_neighbor_entry(
 
     entry: NeighborEntry = {
         "version": int(match.group("version")),
-        "remote_as": _parse_local_as(match.group("remote_as")),
+        "remote_as": _parse_as(match.group("remote_as"), match[0]),
         "msg_rcvd": int(match.group("msg_rcvd")),
         "msg_sent": int(match.group("msg_sent")),
         "table_version": int(match.group("tbl_ver")),
@@ -115,7 +114,7 @@ def _build_neighbor_entry(
 
 def _find_router_id(
     lines: list[str],
-) -> tuple[str | None, int | None]:
+) -> tuple[str | None, str | None]:
     """Find the first BGP router identifier line and extract ID and AS."""
     for line in lines:
         stripped = line.strip()
@@ -124,7 +123,7 @@ def _find_router_id(
         id_match = _ROUTER_ID_PATTERN.search(stripped)
         if id_match:
             rid = id_match.group("router_id")
-            las = _parse_local_as(id_match.group("local_as"))
+            las = _parse_as(id_match.group("local_as"), stripped)
             return (rid, las)
     return (None, None)
 

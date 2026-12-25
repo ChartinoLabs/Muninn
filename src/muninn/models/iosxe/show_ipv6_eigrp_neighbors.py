@@ -22,8 +22,8 @@ class Ipv6EigrpNeighborEntryModel(MuninnModel):
     sequence_number: int
 
 
-class ShowIpv6EigrpNeighborsModel(MuninnModel):
-    """Schema for 'show ipv6 eigrp neighbors' parsed output."""
+class NeighborTableModel(MuninnModel):
+    """Neighbors under one autonomous system heading."""
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
@@ -32,6 +32,38 @@ class ShowIpv6EigrpNeighborsModel(MuninnModel):
             Ipv6EigrpNeighborEntryModel,
         ],
     ]
+
+
+class VrfEntryModel(MuninnModel):
+    """Autonomous systems in one VRF."""
+
+    autonomous_systems: dict[
+        Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+        NeighborTableModel,
+    ]
+
+
+class ShowIpv6EigrpNeighborsModel(MuninnModel):
+    """Schema for 'show ipv6 eigrp neighbors' parsed output."""
+
+    autonomous_systems: (
+        dict[
+            Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+            NeighborTableModel,
+        ]
+        | None
+    ) = None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryModel] | None = None
+    neighbors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                Ipv6EigrpNeighborEntryModel,
+            ],
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

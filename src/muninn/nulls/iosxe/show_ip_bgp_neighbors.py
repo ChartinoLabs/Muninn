@@ -54,8 +54,8 @@ class AddressFamilyInfoWithNulls(TypedDict):
 class NeighborEntryWithNulls(TypedDict):
     """Schema for a single BGP neighbor."""
 
-    remote_as: int
-    local_as: int | None
+    remote_as: str
+    local_as: str | None
     link_type: str
     description: str | None
     peer_group: str | None

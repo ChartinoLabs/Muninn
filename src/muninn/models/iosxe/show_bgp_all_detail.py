@@ -42,7 +42,7 @@ class PathEntryModel(MuninnModel):
     received_only: bool | None = None
     via: str | None = None
     inaccessible: bool | None = None
-    aggregator_as: int | None = None
+    aggregator_as: str | None = None
     aggregator_id: str | None = None
     atomic_aggregate: bool | None = None
     imported_from_rd: str | None = None

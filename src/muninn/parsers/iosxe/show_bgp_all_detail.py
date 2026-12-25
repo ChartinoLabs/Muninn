@@ -51,7 +51,7 @@ class PathEntry(TypedDict):
     received_only: NotRequired[bool]
     via: NotRequired[str]
     inaccessible: NotRequired[bool]
-    aggregator_as: NotRequired[int]
+    aggregator_as: NotRequired[str]
     aggregator_id: NotRequired[str]
     atomic_aggregate: NotRequired[bool]
     imported_from_rd: NotRequired[str]
@@ -198,9 +198,9 @@ def _apply_path_source(line: str, path: PathEntry) -> None:
         path["as_path"] = as_path
     if received_only:
         path["received_only"] = True
-    aggregate = re.search(r"\(aggregated by (\d+) (\S+?)\)", line)
+    aggregate = re.search(r"\(aggregated by (\d+(?:\.\d+)?) (\S+?)\)", line)
     if aggregate:
-        path["aggregator_as"] = int(aggregate[1])
+        path["aggregator_as"] = aggregate[1]
         path["aggregator_id"] = aggregate[2]
     line = re.sub(r"imported path from \[([\d.:]+)\]", r"imported path from \1:", line)
     imported = re.search(

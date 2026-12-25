@@ -54,8 +54,8 @@ class AddressFamilyInfoWithNulls(TypedDict):
 class NeighborSessionWithNulls(TypedDict):
     """Schema for a BGP neighbor without its VRF."""
 
-    remote_as: int
-    local_as: int | None
+    remote_as: str
+    local_as: str | None
     link_type: str
     description: str | None
     peer_group: str | None

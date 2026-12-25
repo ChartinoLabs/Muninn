@@ -25,6 +25,9 @@ class Mapping(TypedDict):
     type: str
     flags: NotRequired[list[str]]
     nbma_address: str
+    preference: NotRequired[int]
+    requester: NotRequired[str]
+    request_id: NotRequired[int]
     no_socket: NotRequired[bool]
 
 
@@ -40,6 +43,34 @@ _TIMING = re.compile(
 )
 _TYPE = re.compile(r"Type: ([^,]+), Flags:(?: (.+))?")
 _NBMA = re.compile(rf"NBMA address: ({IPV4_ADDRESS})")
+_REQUESTER = re.compile(rf"Requester: ({IPV4_ADDRESS}) Request ID: (\S+)")
+_UNSET = {"-", "--", "n/a", "none", "not set", "unknown"}
+
+
+def _number(value: str, line: str) -> int | None:
+    if value.lower() in _UNSET:
+        return None
+    if not value.isdecimal():
+        raise ValueError(f"Invalid NHRP value: {line}")
+    return int(value)
+
+
+def _mapping_details(entry: Mapping, lines: list[str]) -> None:
+    for line in lines:
+        if line.startswith("Preference:"):
+            if "preference" in entry:
+                raise ValueError(f"Duplicate NHRP preference: {line}")
+            value = _number(line.removeprefix("Preference:").strip(), line)
+            if value is not None:
+                entry["preference"] = value
+        elif line.startswith("Requester:"):
+            match = _REQUESTER.fullmatch(line)
+            if not match or "requester" in entry:
+                raise ValueError(f"Invalid or duplicate NHRP requester: {line}")
+            entry["requester"] = match[1]
+            value = _number(match[2], line)
+            if value is not None:
+                entry["request_id"] = value
 
 
 def _mapping(lines: list[str]) -> tuple[str, Mapping]:
@@ -65,10 +96,12 @@ def _mapping(lines: list[str]) -> tuple[str, Mapping]:
         entry["flags"] = kind[2].split()
     if "(no-socket)" in lines:
         entry["no_socket"] = True
+    _mapping_details(entry, lines)
     return canonical_interface_name(timing[1], os=OS.CISCO_IOSXE), entry
 
 
 @register(OS.CISCO_IOSXE, r"show ip nhrp vrf (?P<vrf>[^\s*]+)")
+@register(OS.CISCO_IOSXE, "show ip nhrp detail")
 @register(OS.CISCO_IOSXE, "show ip nhrp")
 class ShowIpNhrpParser(BaseParser[ShowIpNhrpResult, "ShowIpNhrpResultWithNulls"]):
     """Parse the NHRP cache."""

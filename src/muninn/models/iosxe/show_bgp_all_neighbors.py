@@ -56,8 +56,8 @@ class AddressFamilyInfoModel(MuninnModel):
 class NeighborSessionModel(MuninnModel):
     """Schema for a BGP neighbor without its VRF."""
 
-    remote_as: int
-    local_as: int | None = None
+    remote_as: str
+    local_as: str | None = None
     link_type: str
     description: str | None = None
     peer_group: str | None = None

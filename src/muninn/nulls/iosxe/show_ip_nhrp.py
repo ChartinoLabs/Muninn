@@ -16,6 +16,9 @@ class MappingWithNulls(TypedDict):
     type: str
     flags: list[str] | None
     nbma_address: str
+    preference: int | None
+    requester: str | None
+    request_id: int | None
     no_socket: bool | None
 
 

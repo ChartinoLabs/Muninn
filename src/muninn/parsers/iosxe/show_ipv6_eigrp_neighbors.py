@@ -1,13 +1,13 @@
 """Parser for 'show ipv6 eigrp neighbors' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._eigrp import unwrap_neighbors
+from muninn.parsers.iosxe._eigrp import AsNumber, neighbor_lines, unwrap_neighbors
 from muninn.registry import register
-from muninn.schema import LocalInterface, NeighborAddress
+from muninn.schema import LocalInterface, NeighborAddress, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -29,10 +29,26 @@ class Ipv6EigrpNeighborEntry(TypedDict):
     sequence_number: int
 
 
+class NeighborTable(TypedDict):
+    """Neighbors under one autonomous system heading."""
+
+    neighbors: dict[LocalInterface, dict[NeighborAddress, Ipv6EigrpNeighborEntry]]
+
+
+class VrfEntry(TypedDict):
+    """Autonomous systems in one VRF."""
+
+    autonomous_systems: dict[AsNumber, NeighborTable]
+
+
 class ShowIpv6EigrpNeighborsResult(TypedDict):
     """Schema for 'show ipv6 eigrp neighbors' parsed output."""
 
-    neighbors: dict[LocalInterface, dict[NeighborAddress, Ipv6EigrpNeighborEntry]]
+    autonomous_systems: NotRequired[dict[AsNumber, NeighborTable]]
+    vrfs: NotRequired[dict[VrfName, VrfEntry]]
+    neighbors: NotRequired[
+        dict[LocalInterface, dict[NeighborAddress, Ipv6EigrpNeighborEntry]]
+    ]
 
 
 @register(OS.CISCO_IOSXE, "show ipv6 eigrp neighbors")
@@ -70,39 +86,24 @@ class ShowIpv6EigrpNeighborsParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowIpv6EigrpNeighborsResult:
-        """Parse 'show ipv6 eigrp neighbors' output.
+        """Parse neighbors by printed VRF and AS, then interface and address."""
+        result: dict = {}
+        found = False
 
-        Args:
-            output: Raw CLI output from 'show ipv6 eigrp neighbors' command.
-
-        Returns:
-            Parsed neighbor data keyed by interface then neighbor address.
-
-        Raises:
-            ValueError: If no neighbors found in output.
-        """
-        neighbors: dict[str, dict[str, Ipv6EigrpNeighborEntry]] = {}
-
-        for line in unwrap_neighbors(output).splitlines():
-            line = line.strip()
-            if not line:
-                continue
-
+        for table, line in neighbor_lines(unwrap_neighbors(output), result):
             match = cls._ROW_PATTERN.match(line)
             if not match:
-                continue
+                raise ValueError(f"Invalid EIGRP neighbor row: {line}")
 
             interface = canonical_interface_name(
                 match.group("interface"), os=OS.CISCO_IOSXE
             )
             address = match.group("address")
 
-            if interface not in neighbors:
-                neighbors[interface] = {}
-
-            if address in neighbors[interface]:
-                msg = "Ambiguous EIGRP neighbor on the same interface across ASes"
-                raise ValueError(msg)
+            peers = table.setdefault("neighbors", {}).setdefault(interface, {})
+            if address in peers:
+                raise ValueError(f"Duplicate EIGRP neighbor: {line}")
+            found = True
             entry = Ipv6EigrpNeighborEntry(
                 hold_time=int(match.group("hold")),
                 uptime=match.group("uptime"),
@@ -114,10 +115,10 @@ class ShowIpv6EigrpNeighborsParser(
 
             if match.group("handle") is not None:
                 entry["handle"] = int(match.group("handle"))
-            neighbors[interface][address] = entry
+            peers[address] = entry
 
-        if not neighbors:
+        if not found:
             msg = "No EIGRP IPv6 neighbors found in output"
             raise ValueError(msg)
 
-        return ShowIpv6EigrpNeighborsResult(neighbors=neighbors)
+        return cast(ShowIpv6EigrpNeighborsResult, result)

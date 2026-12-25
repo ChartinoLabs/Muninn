@@ -20,8 +20,8 @@ class EigrpNeighborEntryWithNulls(TypedDict):
     sequence_number: int
 
 
-class ShowIpEigrpNeighborsResultWithNulls(TypedDict):
-    """Schema for 'show ip eigrp neighbors' parsed output."""
+class NeighborTableWithNulls(TypedDict):
+    """Neighbors under one autonomous system heading."""
 
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
@@ -30,3 +30,35 @@ class ShowIpEigrpNeighborsResultWithNulls(TypedDict):
             EigrpNeighborEntryWithNulls,
         ],
     ]
+
+
+class VrfEntryWithNulls(TypedDict):
+    """Autonomous systems in one VRF."""
+
+    autonomous_systems: dict[
+        Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+        NeighborTableWithNulls,
+    ]
+
+
+class ShowIpEigrpNeighborsResultWithNulls(TypedDict):
+    """Schema for 'show ip eigrp neighbors' parsed output."""
+
+    autonomous_systems: (
+        dict[
+            Annotated[str, SchemaDoc(text="EIGRP autonomous system number.")],
+            NeighborTableWithNulls,
+        ]
+        | None
+    )
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryWithNulls] | None
+    neighbors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                EigrpNeighborEntryWithNulls,
+            ],
+        ]
+        | None
+    )
