@@ -41,6 +41,7 @@ class ShowIpInterfaceBriefResult(TypedDict):
     vrfs: dict[VrfName, VrfEntry]
 
 
+@register(OS.CISCO_NXOS, "show ip interface brief vrf all")
 @register(OS.CISCO_ACI, "show ip interface brief")
 @register(OS.CISCO_NXOS, "show ip interface brief")
 class ShowIpInterfaceBriefParser(
@@ -69,7 +70,7 @@ class ShowIpInterfaceBriefParser(
         r"^(?P<interface>\S+)\s+"
         rf"(?P<ip_address>{IPV4_ADDRESS}|unnumbered|unassigned|forward-enabled)"
         r"(?:/(?P<prefix_length>\d{1,2}))?\s+"
-        r"protocol-(?P<protocol>up|down)/link-(?P<link>up|down)/admin-(?P<admin>up|down)"
+        r"protocol-(?P<protocol>[^/\s]+)/link-(?P<link>[^/\s]+)/admin-(?P<admin>[^/\s]+)"
     )
 
     # Pattern for unnumbered source continuation line

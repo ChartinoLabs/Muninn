@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -28,6 +29,17 @@ class ShowVrfInterfaceResult(TypedDict):
     interfaces: dict[InterfaceName, VrfInterfaceEntry]
 
 
+@register(
+    OS.CISCO_NXOS,
+    rf"show vrf (?P<vrf>[^\s|]+) interface (?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show vrf <vrf> interface <interface>",
+)
+@register(
+    OS.CISCO_NXOS,
+    r"show vrf (?P<vrf>[^\s|]+) interface",
+    doc_template="show vrf <vrf> interface",
+)
+@register(OS.CISCO_NXOS, "show vrf all interface")
 @register(OS.CISCO_NXOS, "show vrf interface")
 class ShowVrfInterfaceParser(
     BaseParser[ShowVrfInterfaceResult, "ShowVrfInterfaceResultWithNulls"]
@@ -46,7 +58,7 @@ class ShowVrfInterfaceParser(
     _HEADER_PATTERN = re.compile(r"^Interface\s+VRF-Name")
 
     _ROW_PATTERN = re.compile(
-        r"^(?P<interface>\S+)\s+(?P<vrf_name>\S+)\s+(?P<vrf_id>\d+)\s+(?P<site_of_origin>\S+.*)$"
+        r"^(?P<interface>\S+)\s+(?P<vrf_name>\S+)\s+(?P<vrf_id>\d+)(?:\s+(?P<site_of_origin>\S+.*))?$"
     )
 
     @classmethod
@@ -86,7 +98,7 @@ class ShowVrfInterfaceParser(
                 "vrf_id": int(match.group("vrf_id")),
             }
 
-            site_of_origin = match.group("site_of_origin").strip()
+            site_of_origin = (match.group("site_of_origin") or "").strip()
             if site_of_origin and site_of_origin != "--":
                 entry["site_of_origin"] = site_of_origin
 
