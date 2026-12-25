@@ -5,10 +5,12 @@ format, so a single parser handles both.
 """
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nxos._bgp import VRF_FAMILY
+from muninn.parsers.nxos._cli import counts, insert, placeholder
 from muninn.registry import register
 from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc, VrfName
 from muninn.tags import ParserTag
@@ -43,7 +45,7 @@ class DampeningInfo(TypedDict):
     dampened_paths: int
 
 
-class NeighborEntry(TypedDict):
+class NeighborEntry(TypedDict, total=False):
     """Schema for a single BGP neighbor."""
 
     version: int
@@ -64,9 +66,9 @@ class AddressFamilyEntry(TypedDict):
 
     router_id: str
     local_as: str
-    table_version: int
-    config_peers: int
-    capable_peers: int
+    table_version: NotRequired[int]
+    config_peers: NotRequired[int]
+    capable_peers: NotRequired[int]
     memory: NotRequired[MemoryInfo]
     dampening: NotRequired[DampeningInfo]
     received_paths: NotRequired[int]
@@ -93,7 +95,7 @@ _VRF_AF_HEADER_RE = re.compile(
 # --- Header patterns ---
 _ROUTER_ID_RE = re.compile(r"^BGP router identifier (\S+),\s*local AS number (\S+)\s*$")
 _TABLE_VERSION_RE = re.compile(
-    r"^BGP table version is (\d+),\s*.+?config peers (\d+),\s*capable peers (\d+)\s*$"
+    r"^BGP table version is (\S+),\s*.+?config peers (\S+),\s*capable peers (\S+)\s*$"
 )
 
 # --- Memory patterns ---
@@ -229,25 +231,50 @@ def _parse_received_paths(lines: list[str]) -> int | None:
     return None
 
 
+_COUNTERS = ("msg_rcvd", "msg_sent", "tbl_ver", "in_queue", "out_queue")
+
+
+def _row_tokens(line: str, edges: list[int], start: int = 0) -> list[str]:
+    """Recover a blank cell on a single line or the last line of a wrapped row."""
+    cells = list(re.finditer(r"\S+", line.expandtabs()))
+    tokens = [cell[0] for cell in cells]
+    if len(edges) != 10 or start > 3 or len(cells) + start < 9:
+        return tokens
+    # A blank shifts the state to token 8. Anchor on its left edge, as a
+    # long neighbor can also shift all columns together.
+    queue, last = cells[7 - start], cells[8 - start]
+    if queue[0].isdecimal() or placeholder(queue[0]):
+        uptime_width = edges[9] - edges[7]
+        if len(cells) + start > 9 or last.start() - queue.end() < uptime_width:
+            return tokens
+    shift = last.start() - edges[9]
+    for index in range(max(1, start), 9):
+        if cells[index - start].end() > edges[index] + shift + 2:
+            tokens.insert(index - start, "")
+            break
+    return tokens
+
+
 def _complete_neighbor(
     neighbors: dict[str, NeighborEntry],
     address: str,
     tokens: list[str],
 ) -> None:
     """Build a NeighborEntry from collected tokens and add to neighbors dict."""
-    if len(tokens) < 9:
+    if len(tokens) < 8:
         return
-    neighbors[address] = {
-        "version": int(tokens[0]),
-        "remote_as": tokens[1],
-        "msg_rcvd": int(tokens[2]),
-        "msg_sent": int(tokens[3]),
-        "tbl_ver": int(tokens[4]),
-        "in_queue": int(tokens[5]),
-        "out_queue": int(tokens[6]),
-        "up_down": tokens[7],
-        "state_pfxrcd": " ".join(tokens[8:]),
-    }
+    row = " ".join([address, *tokens])
+    entry = cast(
+        NeighborEntry, counts(("version", *_COUNTERS), [tokens[0], *tokens[2:7]], row)
+    )
+    if not placeholder(tokens[1]):
+        entry["remote_as"] = tokens[1]
+    if not placeholder(tokens[7]):
+        entry["up_down"] = tokens[7]
+    state = " ".join(tokens[8:])
+    if not placeholder(state):
+        entry["state_pfxrcd"] = state
+    insert(neighbors, address, entry, row)
 
 
 def _extract_neighbor_lines(lines: list[str]) -> list[str]:
@@ -286,6 +313,9 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
     current_addr: str | None = None
     current_tokens: list[str] = []
 
+    header = next(line for line in lines if _NEIGHBOR_HEADER_RE.match(line))
+    columns = list(re.finditer(r"\S+", header.expandtabs()))
+    edges = [cell.end() for cell in columns[:-1]] + [columns[-1].start()]
     for line in _extract_neighbor_lines(lines):
         stripped = line.strip()
         if not stripped:
@@ -297,82 +327,40 @@ def _parse_neighbors(lines: list[str]) -> dict[str, NeighborEntry]:
         if line[0] not in (" ", "\t"):
             # New non-indented line - flush previous, start new neighbor
             _flush_neighbor(neighbors, current_addr, current_tokens)
-            tokens = stripped.split()
+            tokens = _row_tokens(line, edges)
             current_addr = tokens[0]
             current_tokens = tokens[1:]
         else:
-            current_tokens.extend(stripped.split())
+            current_tokens.extend(_row_tokens(line, edges, len(current_tokens) + 1))
 
     _flush_neighbor(neighbors, current_addr, current_tokens)
     return neighbors
 
 
-class _SectionHeader:
-    """Parsed header fields from a VRF/AF section."""
-
-    __slots__ = (
-        "router_id",
-        "local_as",
-        "table_version",
-        "config_peers",
-        "capable_peers",
-    )
-
-    def __init__(
-        self,
-        router_id: str,
-        local_as: str,
-        table_version: int,
-        config_peers: int,
-        capable_peers: int,
-    ) -> None:
-        self.router_id = router_id
-        self.local_as = local_as
-        self.table_version = table_version
-        self.config_peers = config_peers
-        self.capable_peers = capable_peers
-
-
-def _parse_section_header(lines: list[str]) -> _SectionHeader | None:
-    """Extract router ID, local AS, and table version from section lines."""
-    router_id: str | None = None
-    local_as: str | None = None
-    table_version: int | None = None
-    config_peers: int | None = None
-    capable_peers: int | None = None
-
+def _parse_section_header(lines: list[str]) -> AddressFamilyEntry | None:
+    """Extract router ID, local AS, and reported table counters."""
+    router = table = None
     for line in lines:
-        if m := _ROUTER_ID_RE.match(line):
-            router_id = m.group(1)
-            local_as = m.group(2)
-        elif m := _TABLE_VERSION_RE.match(line):
-            table_version = int(m.group(1))
-            config_peers = int(m.group(2))
-            capable_peers = int(m.group(3))
-
-    if router_id is None or local_as is None:
+        if match := _ROUTER_ID_RE.match(line):
+            router = match
+        elif match := _TABLE_VERSION_RE.match(line):
+            table = match
+    if not router or not table:
         return None
-    if table_version is None or config_peers is None or capable_peers is None:
-        return None
-
-    return _SectionHeader(
-        router_id, local_as, table_version, config_peers, capable_peers
+    fields = counts(
+        ("table_version", "config_peers", "capable_peers"),
+        list(table.groups()),
+        table[0],
     )
+    return {"router_id": router[1], "local_as": router[2], **fields}
 
 
 def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
     """Parse a single VRF/AF section."""
-    header = _parse_section_header(lines)
-    if header is None:
+    entry = _parse_section_header(lines)
+    if entry is None:
         return None
 
-    entry: AddressFamilyEntry = {
-        "router_id": header.router_id,
-        "local_as": header.local_as,
-        "table_version": header.table_version,
-        "config_peers": header.config_peers,
-        "capable_peers": header.capable_peers,
-    }
     if memory := _parse_memory(lines):
         entry["memory"] = memory
     if any(_NEIGHBOR_HEADER_RE.match(line) for line in lines):
@@ -386,6 +374,11 @@ def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
     return entry
 
 
+@register(
+    OS.CISCO_NXOS,
+    rf"{VRF_FAMILY} summary",
+    doc_template="show bgp vrf <vrf> <address-family> summary",
+)
 @register(OS.CISCO_NXOS, "show ip bgp summary")
 @register(OS.CISCO_NXOS, "show bgp l2vpn evpn summary")
 class ShowIpBgpSummaryParser(
@@ -411,6 +404,11 @@ class ShowIpBgpSummaryParser(
 
             if vrf_name not in vrfs:
                 vrfs[vrf_name] = {"address_families": {}}
-            vrfs[vrf_name]["address_families"][af_name] = parsed
+            insert(
+                vrfs[vrf_name]["address_families"],
+                af_name,
+                parsed,
+                f"{vrf_name} {af_name}",
+            )
 
         return {"vrfs": vrfs}

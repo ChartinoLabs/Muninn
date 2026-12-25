@@ -51,14 +51,35 @@ class AddressFamilyInfoModel(MuninnModel):
     max_prefixes: int | None = None
     max_prefix_warning_threshold: int | None = None
     route_reflector_client: bool | None = None
+    accepted_prefixes: int | None = None
+    sent_prefixes: int | None = None
+    received_prefixes_treated_as_withdrawn: int | None = None
+    paths_flushed: int | None = None
+    last_end_of_rib_received: str | None = None
+    last_end_of_rib_sent: str | None = None
+    first_convergence: str | None = None
+    first_convergence_routes_sent: int | None = None
+    allow_my_asn_times: int | None = None
+    asn_override: str | None = None
+    inbound_soft_reconfig_mode: str | None = None
+    default_information_originate: bool | None = None
+    default_route_map: str | None = None
+    default_sent: bool | None = None
+    soo_extcommunity: str | None = None
+    policy_templates: (
+        dict[
+            Annotated[str, SchemaDoc(text="Inherited policy template preference.")], str
+        ]
+        | None
+    ) = None
 
 
 class NeighborEntryModel(MuninnModel):
     """Schema for a single BGP neighbor."""
 
-    remote_as: int
+    remote_as: int | str | None = None
     link_type: str
-    peer_index: int
+    peer_index: int | None = None
     description: str | None = None
     peer_template: str | None = None
     bgp_version: int | None = None
@@ -68,7 +89,7 @@ class NeighborEntryModel(MuninnModel):
     state_duration: str | None = None
     update_source: str | None = None
     attached_interface: str | None = None
-    local_as: int | None = None
+    local_as: int | str | None = None
     bfd_enabled: bool | None = None
     bfd_state: str | None = None
     hold_time: int | None = None
@@ -101,17 +122,49 @@ class NeighborEntryModel(MuninnModel):
     foreign_host: str | None = None
     foreign_port: int | None = None
     fd: int | None = None
+    link_attribute: str | None = None
+    previous_state: str | None = None
+    extended_next_hop_encoding: str | None = None
+    retry_in: str | None = None
+    last_update_rcvd: str | None = None
+    last_update_sent: str | None = None
+    logging_neighbor_events: bool | None = None
+    bytes_in_queue_sent_parenthetical: Annotated[
+        int | None,
+        SchemaDoc(text="Second value printed in parentheses after sent queue bytes."),
+    ] = None
+    enhanced_error_processing: str | None = None
+    discarded_attributes: int | None = None
+    last_error_length_sent: int | None = None
+    last_error_length_rcvd: int | None = None
+    reset_error_value_sent: int | None = None
+    reset_error_value_rcvd: int | None = None
+    reset_error_major_sent: int | None = None
+    reset_error_minor_sent: int | None = None
+    reset_error_major_rcvd: int | None = None
+    reset_error_minor_rcvd: int | None = None
+    receive_ipv6_next_hop_encoding: list[str] | None = None
 
 
 class ShowBgpVrfAllAllNeighborsModel(MuninnModel):
-    """Schema for 'show bgp vrf all all neighbors' parsed output on NX-OS."""
+    """Neighbors scoped by VRF when the CLI identifies one."""
 
-    vrfs: dict[
-        Annotated[str, SchemaDoc(text="VRF name.")],
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                NeighborEntryModel,
+            ],
+        ]
+        | None
+    ) = None
+    neighbors: (
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")], NeighborEntryModel
-        ],
-    ]
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

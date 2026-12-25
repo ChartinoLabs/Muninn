@@ -16,7 +16,7 @@ class PathEntryWithNulls(TypedDict):
     next_hop: str
     metric: int | None
     locprf: int | None
-    weight: int
+    weight: int | None
     as_path: str | None
     origin: str | None
 
@@ -33,7 +33,7 @@ class RouteDistinguisherEntryWithNulls(TypedDict):
     rd_vrf: str | None
     l2vni: int | None
     routes: dict[
-        Annotated[str, SchemaDoc(text="IPv4, IPv6 or EVPN prefix.")],
+        Annotated[str, SchemaDoc(text="IPv4, IPv6, EVPN, or Link-State prefix.")],
         RouteEntryWithNulls,
     ]
 
@@ -41,11 +41,11 @@ class RouteDistinguisherEntryWithNulls(TypedDict):
 class AddressFamilyEntryWithNulls(TypedDict):
     """Schema for a single address family."""
 
-    table_version: int
-    router_id: str
+    table_version: int | None
+    router_id: str | None
     routes: (
         dict[
-            Annotated[str, SchemaDoc(text="IPv4, IPv6 or EVPN prefix.")],
+            Annotated[str, SchemaDoc(text="IPv4, IPv6, EVPN, or Link-State prefix.")],
             RouteEntryWithNulls,
         ]
         | None

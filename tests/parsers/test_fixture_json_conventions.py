@@ -310,6 +310,18 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "nxos/show_bgp_all_dampening_flap-statistics/002_best_paths/expected.json",
         # Both paths for 10.13.13.0/22 share the same next hop and source.
         "nxos/show_bgp_vrf_all_ipv4_unicast_detail/002_multiple_paths/expected.json",
+        # BGP paths have no unique key, even when the next hop is printed.
+        "nxos/show_bgp_ipv4_unicast_labels/001_multiple_paths/expected.json",
+        "nxos/show_bgp_ipv4_unicast_labels_vrf_all/001_mixed/expected.json",
+        "nxos/show_bgp_ipv6_unicast_labels_vrf_all/001_wrapped/expected.json",
+        "nxos/show_bgp_vrf_VRF1_all_neighbors_10.4.6.6_advertised-routes/001_as_sets/expected.json",
+        "nxos/show_bgp_vrf_all_all/003_multicast/expected.json",
+        "nxos/show_bgp_vrf_all_all_neighbors_10.106.101.1_routes/001_vpnv6/expected.json",
+        "nxos/show_bgp_vrf_all_ipv4_unicast_neighbors_10.1.1.1_routes/001_missing_vrf/expected.json",
+        "nxos/show_bgp_vrf_all_ipv4_unicast_neighbors_10.2.56.11_routes/001_multipath/expected.json",
+        "nxos/show_bgp_vrf_default_all_neighbors_10.106.102.3_advertised-routes/001_link_state/expected.json",
+        "nxos/show_bgp_vrf_default_all_neighbors_10.186.0.2_routes/001_vpn/expected.json",
+        "nxos/show_bgp_vrf_default_ipv6_unicast/001_wrapped/expected.json",
         # Both BGP commands report paths that can share a next hop and AS path.
         "nxos/show_bgp_vrf_all_all/001_basic/expected.json",
         "nxos/show_bgp_vrf_all_all/002_evpn/expected.json",

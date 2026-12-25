@@ -18,7 +18,7 @@ class PathEntryModel(MuninnModel):
     next_hop: str
     metric: int | None = None
     locprf: int | None = None
-    weight: int
+    weight: int | None = None
     as_path: str | None = None
     origin: str | None = None
 
@@ -35,18 +35,19 @@ class RouteDistinguisherEntryModel(MuninnModel):
     rd_vrf: str | None = None
     l2vni: int | None = None
     routes: dict[
-        Annotated[str, SchemaDoc(text="IPv4, IPv6 or EVPN prefix.")], RouteEntryModel
+        Annotated[str, SchemaDoc(text="IPv4, IPv6, EVPN, or Link-State prefix.")],
+        RouteEntryModel,
     ]
 
 
 class AddressFamilyEntryModel(MuninnModel):
     """Schema for a single address family."""
 
-    table_version: int
-    router_id: str
+    table_version: int | None = None
+    router_id: str | None = None
     routes: (
         dict[
-            Annotated[str, SchemaDoc(text="IPv4, IPv6 or EVPN prefix.")],
+            Annotated[str, SchemaDoc(text="IPv4, IPv6, EVPN, or Link-State prefix.")],
             RouteEntryModel,
         ]
         | None
