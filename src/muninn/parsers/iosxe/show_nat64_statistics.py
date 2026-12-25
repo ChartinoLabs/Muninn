@@ -2,6 +2,7 @@
 
 import re
 from collections.abc import Iterator
+from ipaddress import IPv6Interface
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
@@ -43,7 +44,7 @@ class PacketCounts(TypedDict):
 
 
 class PrefixStats(PacketCounts):
-    """Counters for one global prefix."""
+    """Counters for one NAT64 prefix."""
 
     packets_dropped: NotRequired[int]
 
@@ -102,6 +103,7 @@ class ShowNat64StatisticsResult(TypedDict):
     nat64_enabled_interfaces: NotRequired[int]
     stateful_nat64: NotRequired[PacketCounts]
     global_statistics: NotRequired[GlobalStats]
+    prefix_statistics: NotRequired[dict[Prefix, PrefixStats]]
     interfaces: NotRequired[dict[InterfaceName, InterfaceStats]]
     total_active_translations: NotRequired[int]
     static_translations: NotRequired[int]
@@ -118,6 +120,7 @@ class ShowNat64StatisticsResult(TypedDict):
 _HEADERS = {
     "Number of packets translated by stateful NAT64:": "stateful_nat64",
     "Global Statistics": "global_statistics",
+    "NAT64 Prefix Statistics": "prefix_statistics",
     "NAT64 Interface Statistics": "interfaces",
     "Interface Statistics": "interfaces",
     "Dynamic Mapping Statistics": "dynamic_mappings",
@@ -233,6 +236,27 @@ def _global_statistics(lines: list[str]) -> dict:
     return result
 
 
+def _prefix_statistics(lines: list[str]) -> dict:
+    prefixes: dict = {}
+    for match, details in _blocks(lines, _STATEFUL):
+        try:
+            IPv6Interface(match[1])
+        except ValueError as exc:
+            raise ValueError(f"Invalid stateful prefix: {match[0]}") from exc
+        if not details:
+            raise ValueError(f"Missing counters for {match[0]}")
+        counts: dict = {}
+        insert(prefixes, match[1], counts, match[0])
+        seen: set[str] = set()
+        for line in details:
+            label = line.partition(":")[0]
+            if label in seen:
+                raise ValueError(f"Duplicate NAT64 counter: {line}")
+            seen.add(label)
+            _counters(counts, line, (*_TRANSLATED, _DROPPED))
+    return prefixes
+
+
 def _interfaces(lines: list[str]) -> dict:
     interfaces: dict = {}
     for header, details in _blocks(lines, _INTERFACE):
@@ -306,11 +330,17 @@ def _sections(output: str) -> Iterator[tuple[str, list[str]]]:
 
 _READERS = {
     "global_statistics": _global_statistics,
+    "prefix_statistics": _prefix_statistics,
     "interfaces": _interfaces,
     "dynamic_mappings": _mappings,
 }
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show nat64 statistics prefix stateful (?P<prefix>{IPV6_PREFIX})",
+    doc_template="show nat64 statistics prefix stateful <prefix>",
+)
 @register(OS.CISCO_IOSXE, "show nat64 statistics global")
 @register(OS.CISCO_IOSXE, "show nat64 statistics mapping dynamic")
 @register(
