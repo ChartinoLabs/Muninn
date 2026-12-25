@@ -1,0 +1,152 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show vrrp statistics",
+  "schema": {
+    "name": "ShowVrrpStatisticsResult",
+    "fields": {
+      "invalid_packets": {
+        "type": {
+          "name": "InvalidPackets",
+          "fields": {
+            "invalid_checksum": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unknown_unsupported_versions": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "invalid_vrid": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "too_short": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "protocol": {
+        "type": {
+          "name": "Protocol",
+          "fields": {
+            "transitions_to_master": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "packets": {
+        "type": {
+          "name": "Packets",
+          "fields": {
+            "total_received": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "adverts_sent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "bad_ttl": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "short_packets": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "failed_authentication": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unknown_authentication": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "conflicting_authentication": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unknown_type_field": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "conflicting_advertise_time": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "conflicting_addresses": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "received_with_zero_priority": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "sent_with_zero_priority": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Invalid packets, master transitions, and advertisement counters",
+      "input": "Tue Apr  5 14:30:43.404 UTC                                                                                             \nInvalid packets:                                                                                                        \n  Invalid checksum:                     0                                                                               \n  Unknown/unsupported versions:         0                                                                               \n  Invalid vrID:                         0                                                                               \n  Too short:                            0                                                                               \nProtocol:                                                                                                               \n  Transitions to Master                 1\nPackets:\n  Total received:                 1671706\n  Adverts sent:                    108482\n  Bad TTL:                              0\n  Short Packets:                        0\n  Failed authentication:                0\n  Unknown authentication:               0\n  Conflicting authentication:           0\n  Unknown Type field:                   0\n  Conflicting Advertise time:           0\n  Conflicting Addresses:                0\n  Received with zero priority:          0\n  Sent with zero priority:              0\n\n",
+      "expected": {
+        "invalid_packets": {
+          "invalid_checksum": 0,
+          "unknown_unsupported_versions": 0,
+          "invalid_vrid": 0,
+          "too_short": 0
+        },
+        "protocol": {
+          "transitions_to_master": 1
+        },
+        "packets": {
+          "total_received": 1671706,
+          "adverts_sent": 108482,
+          "bad_ttl": 0,
+          "short_packets": 0,
+          "failed_authentication": 0,
+          "unknown_authentication": 0,
+          "conflicting_authentication": 0,
+          "unknown_type_field": 0,
+          "conflicting_advertise_time": 0,
+          "conflicting_addresses": 0,
+          "received_with_zero_priority": 0,
+          "sent_with_zero_priority": 0
+        }
+      }
+    }
+  ]
+}

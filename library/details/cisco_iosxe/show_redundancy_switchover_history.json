@@ -1,0 +1,70 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show redundancy switchover history",
+  "schema": {
+    "name": "ShowRedundancySwitchoverHistoryResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "SwitchoverEntry",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "previous_active": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_active": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Gateway loss and user-forced switchovers",
+      "input": "Index  Previous  Current  Switchover             Switchover\n       active    active   reason                 time\n-----  --------  -------  ----------             ----------\n   1       1        2     Active lost GW         03:26:09 UTC Wed Sep 23 2020\n   2       2        1     user forced            05:40:13 UTC Thu Oct 1 2020",
+      "expected": {
+        "entries": [
+          {
+            "index": 1,
+            "previous_active": "1",
+            "current_active": "2",
+            "reason": "Active lost GW",
+            "time": "03:26:09 UTC Wed Sep 23 2020"
+          },
+          {
+            "index": 2,
+            "previous_active": "2",
+            "current_active": "1",
+            "reason": "user forced",
+            "time": "05:40:13 UTC Thu Oct 1 2020"
+          }
+        ]
+      }
+    }
+  ]
+}

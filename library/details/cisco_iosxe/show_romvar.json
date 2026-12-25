@@ -1,0 +1,118 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show romvar",
+  "schema": {
+    "name": "ShowRomvarResult",
+    "fields": {
+      "switch_role": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "variables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "ROMMON variable name, including the special key '?'.",
+          "value": {
+            "type": "union",
+            "options": [
+              "str",
+              "int"
+            ]
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Router prompt, boot alternatives, and crash information",
+      "input": "COL-B-ASR1001-X-1#show romvar\nROMMON variables:\n PS1 = rommon ! >\n LICENSE_BOOT_LEVEL =\n CRYPTO_BI_THPUT = 10000000\n MCP_STARTUP_TRACEFLAGS = 00000000:00000000\n RET_2_RTS =\n DEVICE_MANAGED_MODE = controller\n EULA_ACCEPTED = TRUE\n BOOT = bootflash:packages.conf,1;bootflash:prev_packages.conf,1;\n ? = 1\n CRASHINFO = bootflash:GD_crashinfo_RP_00_00_20211029-173344-UTC\n BSI = 0\n RET_2_RCALTS =\n RANDOM_NUM = 2137168332\n",
+      "expected": {
+        "variables": {
+          "PS1": "rommon ! >",
+          "CRYPTO_BI_THPUT": "10000000",
+          "MCP_STARTUP_TRACEFLAGS": "00000000:00000000",
+          "DEVICE_MANAGED_MODE": "controller",
+          "EULA_ACCEPTED": "TRUE",
+          "BOOT": "bootflash:packages.conf,1;bootflash:prev_packages.conf,1;",
+          "?": "1",
+          "CRASHINFO": "bootflash:GD_crashinfo_RP_00_00_20211029-173344-UTC",
+          "BSI": "0",
+          "RANDOM_NUM": "2137168332"
+        }
+      }
+    },
+    {
+      "name": "Quoted ROMMON variables with embedded equals signs",
+      "input": "ROMMON variables:\n PS1=\"switch: \"\n SWITCH_NUMBER=\"1\"\n MOTHERBOARD_SERIAL_NUM=\"FDO25200FU2\"\n MODEL_NUM=\"C9500X-28C8D\"\n MAC_ADDR=\"F8:7A:41:37:C8:00\"\n ETHER_PORT=\"0\"\n SYSTEM_SERIAL_NUM=\"FDO25200FU2\"\n IMAGE_UPGRADE=\"no\"\n IP_SUBNET_MASK=\"255.255.255.0\"\n TFTP_BLKSIZE=\"8192\"\n DEFAULT_GATEWAY=\"172.23.190.1\"\n TFTP_SERVER=\"172.27.74.9\"\n IP_ADDRESS=\"172.23.190.31\"\n USER_BOOT_PARAM=\"ip=172.23.190.31:172.27.74.9:172.23.190.1:255.255.255.0::macallan:eth0:on\"\n BP_TEMPLATE=\"core\"\n TEMPLATE=\"core\"\n AUTO_SWITCH_CONSOLE_DISABLE=\"0\"\n CONSOLE_MIRRORING_DISABLE=\"0\"\n LICENSE_BOOT_LEVEL=\"network-advantage+dna-advantage,all:C9500X-28C8D;\"\n D_STACK_DISTR_STACK_LINK2=\"\"\n CONFIG_FILE=\"\"\n BOOTLDR=\"\"\n BAUD=\"9600\"\n BOOT_PARAM=\"root=/dev/ram console=ttyS0,9600\"\n BP_MANUAL_BOOT=\"no\"\n BP_BOOT=\"\"\n BP_BAUD=\"9600\"\n BP_AUTO_SWITCH_CONSOLE_DISABLE=\"0\"\n BP_CONSOLE_MIRRORING_DISABLE=\"0\"\n BP_D_STACK_DISTR_STACK_LINK1=\"\"\n BP_D_STACK_DISTR_STACK_LINK2=\"\"\n BP_D_STACK_DOMAIN_NUM=\"\"\n BP_D_STACK_MODE=\"none\"\n MANUAL_BOOT=\"no\"\n RET_2_RTS=\"\"\n CRASHINFO=\"bootflash:Startrek-Farscape-PD-7_crashinfo_RP_00_00_20210903-013808-UTC\"\n LINUX_CMDLINE=\"ROMMON_PACKAGES_OVERRIDE /flash/packages.conf yesudev wdt=0 octeon-wdt.disable=1 enforcing=0\"\n BOOT=\"bootflash:/cat9k_iosxe.2021-09-22_12.23_gclendon.SSA.CSCvz71998.polaris_dev.bin;\"\n D_STACK_DOMAIN_NUM=\"\"\n D_STACK_MODE=\"none\"\n D_STACK_DISTR_STACK_LINK1=\"\"\n ROMMON_AUTOBOOT_ATTEMPT=\"3\"\n BSI=\"0\"\n RET_2_RCALTS=\"\"\n BP_BSI=\"0\"\n BP_RET_2_RCALTS=\"\"\n BP_RANDOM_NUM=\"1071047010\"\n RANDOM_NUM=\"456857737\"\n",
+      "expected": {
+        "variables": {
+          "PS1": "switch: ",
+          "SWITCH_NUMBER": "1",
+          "MOTHERBOARD_SERIAL_NUM": "FDO25200FU2",
+          "MODEL_NUM": "C9500X-28C8D",
+          "MAC_ADDR": "F8:7A:41:37:C8:00",
+          "ETHER_PORT": "0",
+          "SYSTEM_SERIAL_NUM": "FDO25200FU2",
+          "IMAGE_UPGRADE": "no",
+          "IP_SUBNET_MASK": "255.255.255.0",
+          "TFTP_BLKSIZE": "8192",
+          "DEFAULT_GATEWAY": "172.23.190.1",
+          "TFTP_SERVER": "172.27.74.9",
+          "IP_ADDRESS": "172.23.190.31",
+          "USER_BOOT_PARAM": "ip=172.23.190.31:172.27.74.9:172.23.190.1:255.255.255.0::macallan:eth0:on",
+          "BP_TEMPLATE": "core",
+          "TEMPLATE": "core",
+          "AUTO_SWITCH_CONSOLE_DISABLE": "0",
+          "CONSOLE_MIRRORING_DISABLE": "0",
+          "LICENSE_BOOT_LEVEL": "network-advantage+dna-advantage,all:C9500X-28C8D;",
+          "BAUD": "9600",
+          "BOOT_PARAM": "root=/dev/ram console=ttyS0,9600",
+          "BP_MANUAL_BOOT": "no",
+          "BP_BAUD": "9600",
+          "BP_AUTO_SWITCH_CONSOLE_DISABLE": "0",
+          "BP_CONSOLE_MIRRORING_DISABLE": "0",
+          "MANUAL_BOOT": "no",
+          "CRASHINFO": "bootflash:Startrek-Farscape-PD-7_crashinfo_RP_00_00_20210903-013808-UTC",
+          "LINUX_CMDLINE": "ROMMON_PACKAGES_OVERRIDE /flash/packages.conf yesudev wdt=0 octeon-wdt.disable=1 enforcing=0",
+          "BOOT": "bootflash:/cat9k_iosxe.2021-09-22_12.23_gclendon.SSA.CSCvz71998.polaris_dev.bin;",
+          "ROMMON_AUTOBOOT_ATTEMPT": 3,
+          "BSI": "0",
+          "BP_BSI": "0",
+          "BP_RANDOM_NUM": "1071047010",
+          "RANDOM_NUM": "456857737"
+        }
+      }
+    },
+    {
+      "name": "Spaced assignments with RMI settings and HA addresses",
+      "input": "ROMMON variables:\n\nPS1 = rommon ! > \n\n? = 0\n\nSWITCH_NUMBER = 1\n\nTHRPUT = \n\nMCP_STARTUP_TRACEFLAGS = 00000000:00000000\n\nLICENSE_ACTIVE_LEVEL = adventerprise,all:c980080k9;\n\nLICENSE_BOOT_LEVEL = adventerprise,all:c980080k9;\n\nCONFIG_FILE = \n\nBOOTLDR = \n\nSTACK_1_1 = 0_0\n\nBOOT = bootflash:packages.conf,12;\n\nSWITCH_PRIORITY = 2\n\nCHASSIS_HA_LOCAL_IP = 10.10.30.6\n\nCHASSIS_HA_REMOTE_IP = 10.10.30.7\n\nCHASSIS_HA_LOCAL_MASK = 255.255.255.0\n\nRET_2_RTS = 15:45:35 UTC Wed Jul 29 2020\n\nRMI_INTERFACE_NAME = Vlan10\n\nRMI_CHASSIS_LOCAL_IP = 10.10.30.6\n\nRMI_CHASSIS_REMOTE_IP = 10.10.30.7\n\nBSI = 0\n\nRET_2_RCALTS = \n\nRANDOM_NUM = 2143851718",
+      "expected": {
+        "variables": {
+          "PS1": "rommon ! >",
+          "?": "0",
+          "SWITCH_NUMBER": "1",
+          "MCP_STARTUP_TRACEFLAGS": "00000000:00000000",
+          "LICENSE_ACTIVE_LEVEL": "adventerprise,all:c980080k9;",
+          "LICENSE_BOOT_LEVEL": "adventerprise,all:c980080k9;",
+          "STACK_1_1": "0_0",
+          "BOOT": "bootflash:packages.conf,12;",
+          "SWITCH_PRIORITY": "2",
+          "CHASSIS_HA_LOCAL_IP": "10.10.30.6",
+          "CHASSIS_HA_REMOTE_IP": "10.10.30.7",
+          "CHASSIS_HA_LOCAL_MASK": "255.255.255.0",
+          "RET_2_RTS": "15:45:35 UTC Wed Jul 29 2020",
+          "RMI_INTERFACE_NAME": "Vlan10",
+          "RMI_CHASSIS_LOCAL_IP": "10.10.30.6",
+          "RMI_CHASSIS_REMOTE_IP": "10.10.30.7",
+          "BSI": "0",
+          "RANDOM_NUM": "2143851718"
+        }
+      }
+    }
+  ]
+}

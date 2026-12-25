@@ -1,0 +1,126 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show redundancy rpr",
+  "schema": {
+    "name": "ShowRedundancyRprResult",
+    "fields": {
+      "my_switch_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_switch_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_switchover_reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "configured_redundancy_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "operating_redundancy_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Processor slot number.",
+            "value": {
+              "name": "ProcessorEntry",
+              "fields": {
+                "software_state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "uptime_in_current_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "image_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "copyright": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "compiled": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "boot": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two switches with active, standby, and unreachable processors",
+      "input": "show redundancy rpr\nMy Switch Id = 2\nPeer Switch Id = 1\nLast switchover reason = active unit removed\nConfigured Redundancy Mode = sso\nOperating Redundancy Mode = sso\nSwitch 2 Slot 3 Processor Information:\n---------------------------------------------\nCurrent Software State = ACTIVE\nUptime in current state = 6 days, 20 hours, 57 minutes\nImage Version = Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Experimental Version 17.8.20220206:163218 [BLD_V178_THROTTLE_LATEST_20220206_153121:/nobackup/mcpre/s2c-build-ws 101]\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Sun 06-Feb-22 08:32 by mcpre\nBOOT = bootflash:packages.conf;\n\nSwitch 2 Slot 4 Processor Information:\n---------------------------------------------\nCurrent Software State = Not_Reachable\nUptime in current state = 6 days, 20 hours, 57 minutes\nImage Version =\nBOOT = \n\nSwitch 1 Slot 3 Processor Information:\n---------------------------------------------\nCurrent Software State = STANDBY HOT\nUptime in current state = 6 days, 20 hours, 45 minutes\nImage Version = Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Experimental Version 17.8.20220206:163218 [BLD_V178_THROTTLE_LATEST_20220206_153121:/nobackup/mcpre/s2c-build-ws 101]\nCopyright (c) 1986-2022 by Cisco Systems, Inc.\nCompiled Sun 06-Feb-22 08:32 by mcpre\nBOOT = bootflash:packages.conf;\n\nSwitch 1 Slot 4 Processor Information:\n---------------------------------------------\nCurrent Software State = Not_Reachable\nUptime in current state = 6 days, 20 hours, 45 minutes\nImage Version = \nBOOT = \n",
+      "expected": {
+        "my_switch_id": "2",
+        "peer_switch_id": "1",
+        "last_switchover_reason": "active unit removed",
+        "configured_redundancy_mode": "sso",
+        "operating_redundancy_mode": "sso",
+        "switches": {
+          "2": {
+            "3": {
+              "software_state": "ACTIVE",
+              "uptime_in_current_state": "6 days, 20 hours, 57 minutes",
+              "image_version": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Experimental Version 17.8.20220206:163218 [BLD_V178_THROTTLE_LATEST_20220206_153121:/nobackup/mcpre/s2c-build-ws 101]",
+              "copyright": "Copyright (c) 1986-2022 by Cisco Systems, Inc.",
+              "compiled": "Sun 06-Feb-22 08:32 by mcpre",
+              "boot": "bootflash:packages.conf;"
+            },
+            "4": {
+              "software_state": "Not_Reachable",
+              "uptime_in_current_state": "6 days, 20 hours, 57 minutes"
+            }
+          },
+          "1": {
+            "3": {
+              "software_state": "STANDBY HOT",
+              "uptime_in_current_state": "6 days, 20 hours, 45 minutes",
+              "image_version": "Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Experimental Version 17.8.20220206:163218 [BLD_V178_THROTTLE_LATEST_20220206_153121:/nobackup/mcpre/s2c-build-ws 101]",
+              "copyright": "Copyright (c) 1986-2022 by Cisco Systems, Inc.",
+              "compiled": "Sun 06-Feb-22 08:32 by mcpre",
+              "boot": "bootflash:packages.conf;"
+            },
+            "4": {
+              "software_state": "Not_Reachable",
+              "uptime_in_current_state": "6 days, 20 hours, 45 minutes"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

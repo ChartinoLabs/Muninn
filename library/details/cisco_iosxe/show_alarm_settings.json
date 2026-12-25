@@ -1,0 +1,218 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show alarm settings",
+  "schema": {
+    "name": "ShowAlarmSettingsResult",
+    "fields": {
+      "relay_mode": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "logger_level": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "alarms": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Alarm name, including the input number when shown.",
+          "value": {
+            "name": "AlarmSettings",
+            "fields": {
+              "alarm": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "relay": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "notifies": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "syslog": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "max_celsius": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "min_celsius": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "De-energized relay with REP and license alarms",
+      "input": "show alarm settings\nAlarm relay mode: De-energized \nPower Supply\n         Alarm                   Enabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Enabled\nTemperature-Primary\n         Alarm                   Enabled\n         Thresholds              MAX: 95C                MIN: -30C\n         Relay                   MAJ\n         Notifies                Enabled\n         Syslog                  Enabled\nTemperature-Secondary\n         Alarm                   Disabled\n         Threshold  \n         Relay \n         Notifies                Disabled\n         Syslog                  Disabled\nSD-Card\n         Alarm                   Disabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Disabled\nREP\n         Alarm                   Disabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Disabled\nLicense-File-Corrupt\n         Alarm                   Enabled\n         Relay                   MAJ\n         Notifies                Enabled\n         Syslog                  Enabled\nInput-Alarm 1\n         Alarm                   Enabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Enabled\nInput-Alarm 2\n         Alarm                   Enabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Enabled\n\n",
+      "expected": {
+        "relay_mode": "De-energized",
+        "alarms": {
+          "Power Supply": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Temperature-Primary": {
+            "alarm": "Enabled",
+            "max_celsius": 95,
+            "min_celsius": -30,
+            "relay": "MAJ",
+            "notifies": "Enabled",
+            "syslog": "Enabled"
+          },
+          "Temperature-Secondary": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          },
+          "SD-Card": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          },
+          "REP": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          },
+          "License-File-Corrupt": {
+            "alarm": "Enabled",
+            "relay": "MAJ",
+            "notifies": "Enabled",
+            "syslog": "Enabled"
+          },
+          "Input-Alarm 1": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Input-Alarm 2": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          }
+        }
+      }
+    },
+    {
+      "name": "Logger level and negative temperature threshold",
+      "input": "show alarm settings\nAlarm relay mode: Positive \nAlarm logger level: Disabled \nPower Supply\n         Alarm                   Enabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Enabled\nTemperature-Primary\n         Alarm                   Enabled\n         Thresholds              MAX: 90C                MIN:  -40C\n         Relay                   MAJ\n         Notifies                Enabled\n         Syslog                  Enabled\nTemperature-Secondary\n         Alarm                   Disabled\n         Threshold  \n         Relay \n         Notifies                Disabled\n         Syslog                  Disabled\nSD-Card\n         Alarm                   Disabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Disabled\nInput-Alarm 1\n         Alarm                   Enabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Enabled\nInput-Alarm 2\n         Alarm                   Enabled\n         Relay \n         Notifies                Disabled\n         Syslog                  Enabled\n\n",
+      "expected": {
+        "relay_mode": "Positive",
+        "alarms": {
+          "Power Supply": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Temperature-Primary": {
+            "alarm": "Enabled",
+            "max_celsius": 90,
+            "min_celsius": -40,
+            "relay": "MAJ",
+            "notifies": "Enabled",
+            "syslog": "Enabled"
+          },
+          "Temperature-Secondary": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          },
+          "SD-Card": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          },
+          "Input-Alarm 1": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Input-Alarm 2": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          }
+        },
+        "logger_level": "Disabled"
+      }
+    },
+    {
+      "name": "Four alarm inputs, a zero minimum temperature, and PTP",
+      "input": "\nshow alarm settings\n\nAlarm relay mode: Positive\nPower Supply\n         Alarm                   Enabled\n         Relay\n         Notifies                Disabled\n         Syslog                  Enabled\nTemperature-Primary\n         Alarm                   Enabled\n         Thresholds              MAX: 80C                MIN:  0C\n         Relay                   MAJ\n         Notifies                Enabled\n         Syslog                  Enabled\nTemperature-Secondary\n         Alarm                   Disabled\n         Threshold\n         Relay\n         Notifies                Disabled\n         Syslog                  Disabled\nSD-Card\n         Alarm                   Disabled\n         Relay\n         Notifies                Disabled\n         Syslog                  Disabled\nInput-Alarm 1\n         Alarm                   Enabled\n         Relay\n         Notifies                Disabled\n         Syslog                  Enabled\nInput-Alarm 2\n         Alarm                   Enabled\n         Relay\n         Notifies                Disabled\n         Syslog                  Enabled\nInput-Alarm 3\n         Alarm                   Enabled\n         Relay\n         Notifies                Disabled\n         Syslog                  Enabled\nInput-Alarm 4\n         Alarm                   Enabled\n         Relay\n         Notifies                Disabled\n         Syslog                  Enabled\nPTP\n         Alarm                   Disabled\n         Relay\n         Notifies                Disabled\n         Syslog                  Disabled\n\n",
+      "expected": {
+        "relay_mode": "Positive",
+        "alarms": {
+          "Power Supply": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Temperature-Primary": {
+            "alarm": "Enabled",
+            "max_celsius": 80,
+            "min_celsius": 0,
+            "relay": "MAJ",
+            "notifies": "Enabled",
+            "syslog": "Enabled"
+          },
+          "Temperature-Secondary": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          },
+          "SD-Card": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          },
+          "Input-Alarm 1": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Input-Alarm 2": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Input-Alarm 3": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "Input-Alarm 4": {
+            "alarm": "Enabled",
+            "notifies": "Disabled",
+            "syslog": "Enabled"
+          },
+          "PTP": {
+            "alarm": "Disabled",
+            "notifies": "Disabled",
+            "syslog": "Disabled"
+          }
+        }
+      }
+    }
+  ]
+}

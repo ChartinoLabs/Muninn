@@ -1,0 +1,154 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show subscriber session all summary",
+  "schema": {
+    "name": "ShowSubscriberSessionAllSummaryResult",
+    "fields": {
+      "by_state": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Subscriber session state.",
+          "value": {
+            "name": "SessionCounts",
+            "fields": {
+              "pppoe": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ipsub_dhcp": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ipsub_pkt": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "state_total": {
+        "type": {
+          "type": "ref",
+          "name": "SessionCounts"
+        },
+        "required": true,
+        "description": null
+      },
+      "by_address_family_lac": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family or LAC category.",
+          "value": {
+            "type": "ref",
+            "name": "SessionCounts"
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "address_family_lac_total": {
+        "type": {
+          "type": "ref",
+          "name": "SessionCounts"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPSub DHCP counts by session state and address family",
+      "input": "RP/0/RSP0/CPU0:Router#show subscriber session all summary\nThu Jan 01 00:00:00.000 UTC\n\nSession Summary Information for all nodes\n\n                Type            PPPoE           IPSub           IPSub\n                                                (DHCP)          (PKT)\n                ====            =====           ======          =====\n\nSession Counts by State:\n        initializing            0               0               0\n          connecting            0               0               0\n           connected            0               0               0\n           activated            0               8777            0\n                idle            0               0               0\n       disconnecting            0               0               0\n                 end            0               0               0\n              Total:            0               8777            0\n\n\nSession Counts by Address-Family/LAC:\n         in progress            0               0               0\n           ipv4-only            0               0               0\n           ipv6-only            0               8777            0\n     dual-partial-up            0               0               0\n             dual-up            0               0               0\n                 lac            0               0               0\n              Total:            0               8777            0\n",
+      "expected": {
+        "by_state": {
+          "initializing": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "connecting": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "connected": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "activated": {
+            "pppoe": 0,
+            "ipsub_dhcp": 8777,
+            "ipsub_pkt": 0
+          },
+          "idle": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "disconnecting": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "end": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          }
+        },
+        "state_total": {
+          "pppoe": 0,
+          "ipsub_dhcp": 8777,
+          "ipsub_pkt": 0
+        },
+        "by_address_family_lac": {
+          "in progress": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "ipv4-only": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "ipv6-only": {
+            "pppoe": 0,
+            "ipsub_dhcp": 8777,
+            "ipsub_pkt": 0
+          },
+          "dual-partial-up": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "dual-up": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          },
+          "lac": {
+            "pppoe": 0,
+            "ipsub_dhcp": 0,
+            "ipsub_pkt": 0
+          }
+        },
+        "address_family_lac_total": {
+          "pppoe": 0,
+          "ipsub_dhcp": 8777,
+          "ipsub_pkt": 0
+        }
+      }
+    }
+  ]
+}

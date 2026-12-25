@@ -30,6 +30,14 @@
                         "required": false,
                         "description": null
                       },
+                      "local_as_options": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
                       "link_type": {
                         "type": "str",
                         "required": true,
@@ -41,6 +49,31 @@
                         "description": null
                       },
                       "peer_group": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "administratively_shut_down": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "fall_over_configured_for": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_configured": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bfd_fast_fallover": {
                         "type": "str",
                         "required": false,
                         "description": null
@@ -60,7 +93,17 @@
                         "required": false,
                         "description": null
                       },
+                      "state_direction": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "state_duration": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_state": {
                         "type": "str",
                         "required": false,
                         "description": null
@@ -75,6 +118,21 @@
                         "required": false,
                         "description": null
                       },
+                      "configured_hold_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "configured_keepalive_interval_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "minimum_holdtime_from_neighbor_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
                       "last_read": {
                         "type": "str",
                         "required": false,
@@ -85,10 +143,130 @@
                         "required": false,
                         "description": null
                       },
+                      "last_update_received": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bgp_multisession_sessions": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "active_sessions": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "multisession_capable": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "multisession_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbor_capabilities": {
+                        "type": {
+                          "name": "NeighborCapabilities",
+                          "fields": {
+                            "route_refresh": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "four_octets_asn": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "new_asn": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "address_families": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Address family, such as `IPv4 Unicast`.",
+                                "value": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "graceful_restart": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "remote_restart_timer_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "address_families_advertised_by_peer": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Address family, such as `IPv4 Unicast`.",
+                                "value": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "address_families_before_restart": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "enhanced_refresh": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "multisession": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "stateful_switchover_support_enabled": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "stateful_switchover_sessions": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
                       "message_stats": {
                         "type": {
                           "name": "MessageStats",
                           "fields": {
+                            "inq_depth": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "outq_depth": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
                             "opens_sent": {
                               "type": "int",
                               "required": false,
@@ -154,18 +332,31 @@
                         "required": false,
                         "description": null
                       },
-                      "connections_established": {
-                        "type": "int",
+                      "message_stats_by_session": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Session role, such as active or passive.",
+                          "value": {
+                            "type": "ref",
+                            "name": "MessageStats"
+                          }
+                        },
                         "required": false,
                         "description": null
                       },
-                      "connections_dropped": {
-                        "type": "int",
+                      "log_neighbor_state_changes": {
+                        "type": "bool",
                         "required": false,
                         "description": null
                       },
-                      "last_reset": {
+                      "log_neighbor_state_changes_via": {
                         "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "default_minimum_advertisement_interval_seconds": {
+                        "type": "int",
                         "required": false,
                         "description": null
                       },
@@ -177,6 +368,26 @@
                           "value": {
                             "name": "AddressFamilyInfo",
                             "fields": {
+                              "translates_address_family": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "translates_for_vrf": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "session": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "session_role": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
                               "table_version": {
                                 "type": "int",
                                 "required": false,
@@ -187,8 +398,53 @@
                                 "required": false,
                                 "description": null
                               },
+                              "neighbor_version_suffix": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "output_queue_size": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "index": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "advertise_bit": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "offset": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "mask": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "update_group": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "session_member": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
                               "peer_group": {
                                 "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "route_reflector_client": {
+                                "type": "bool",
                                 "required": false,
                                 "description": null
                               },
@@ -199,6 +455,71 @@
                               },
                               "community_attr_sent": {
                                 "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "extended_community_attr_sent": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "suppress_ldp_signaling": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "override_neighbor_as": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop_self_ebgp": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "my_as_allowed_times": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "default_weight": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "inbound_path_policy_configured": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "outbound_path_policy_configured": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "incoming_route_map": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "outgoing_route_map": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "slow_peer_detection": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "slow_peer_split_update_group_dynamic": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface_associated": {
+                                "type": "str",
                                 "required": false,
                                 "description": null
                               },
@@ -255,6 +576,171 @@
                                       "type": "int",
                                       "required": false,
                                       "description": null
+                                    },
+                                    "used_as_secondary": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "prefixes_current_bytes": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "saved_soft_reconfig": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "saved_soft_reconfig_bytes": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "local_policy_denied_prefixes": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Local policy denial reason or Total.",
+                                  "value": {
+                                    "name": "PolicyDenials",
+                                    "fields": {
+                                      "outbound": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "inbound": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "max_nlris_in_update_sent": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "min_nlris_in_update_sent": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "current_session_network_count_peak": {
+                                "type": {
+                                  "name": "NetworkCount",
+                                  "fields": {
+                                    "entries": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "timestamp": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "ago": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "highest_network_count": {
+                                "type": {
+                                  "type": "ref",
+                                  "name": "NetworkCount"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "last_detected_as_dynamic_slow_peer": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "dynamic_slow_peer_recovered": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "minimum_advertisement_interval_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "refresh_epoch": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_sent_refresh_start_of_rib": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_sent_refresh_end_of_rib": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_received_refresh_start_of_rib": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "last_received_refresh_end_of_rib": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "refresh_out_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "refresh_in_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "refresh_activity": {
+                                "type": {
+                                  "name": "RefreshActivity",
+                                  "fields": {
+                                    "start_of_rib_sent": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "start_of_rib_rcvd": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "end_of_rib_sent": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "end_of_rib_rcvd": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
                                     }
                                   }
                                 },
@@ -264,6 +750,111 @@
                             }
                           }
                         },
+                        "required": false,
+                        "description": null
+                      },
+                      "address_tracking": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rib_has_route": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "rib_route_to": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "reachability_up": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "reachability_down": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_notification": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "connections_established": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "connections_dropped": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_reset": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "directly_connected": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_hops_away": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "connected_checks_configured": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "connected_checks": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_associated": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "peering_address_in_same_link": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "tcp_path_mtu_discovery": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "graceful_restart": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "restart_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "stalepath_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sso": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "active_tcp_connection": {
+                        "type": "bool",
                         "required": false,
                         "description": null
                       },
@@ -286,6 +877,354 @@
                         "type": "int",
                         "required": false,
                         "description": null
+                      },
+                      "tcp": {
+                        "type": {
+                          "name": "TcpInfo",
+                          "fields": {
+                            "connection_state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "io_status": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "unread_input_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ecn": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "minimum_incoming_ttl": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "outgoing_ttl": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "connection_table_id": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "maximum_output_segment_queue_size": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "enqueued_for_retransmit": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "enqueued_input": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "mis_ordered": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "mis_ordered_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "current_time": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "event_timers": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "TCP event timer name.",
+                                "value": {
+                                  "name": "EventTimer",
+                                  "fields": {
+                                    "starts": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "wakeups": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "next": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "iss": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "snduna": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sndnxt": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "irs": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rcvnxt": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sndwnd": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sndwnd_scale": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "maxrcvwnd": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rcvwnd": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rcvwnd_scale": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "delrcvwnd": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "srtt_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rtto_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rtv_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "krtt_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "min_rtt_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "max_rtt_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ack_hold_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "uptime_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sent_idletime_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "receive_idletime_ms": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "status_flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "option_flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "ip_precedence": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "window_update_optimisation": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "ack_optimisation": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "datagrams": {
+                              "type": {
+                                "name": "Datagrams",
+                                "fields": {
+                                  "max_data_segment_bytes": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "peer_mss": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "rcvd": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "out_of_order": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "rcvd_with_data": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "rcvd_total_data_bytes": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "sent": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "retransmit": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "fast_retransmit": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "partial_ack": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "second_congestion": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "sent_with_data": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "sent_total_data_bytes": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "packets_received_in_fast_path": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "fast_processed": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "slow_path": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "fast_lock_acquisition_failures": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "slow_path_lock_acquisition_failures": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "semaphore": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "semaphore_state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
@@ -297,6 +1236,19 @@
           }
         },
         "required": true,
+        "description": null
+      },
+      "address_family_headings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": false,
         "description": null
       }
     }

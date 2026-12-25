@@ -22,6 +22,14 @@
                 "required": false,
                 "description": null
               },
+              "local_as_options": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
               "link_type": {
                 "type": "str",
                 "required": true,
@@ -33,6 +41,31 @@
                 "description": null
               },
               "peer_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "administratively_shut_down": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "fall_over_configured_for": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bfd_configured": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "bfd_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bfd_fast_fallover": {
                 "type": "str",
                 "required": false,
                 "description": null
@@ -52,7 +85,17 @@
                 "required": false,
                 "description": null
               },
+              "state_direction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "state_duration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_state": {
                 "type": "str",
                 "required": false,
                 "description": null
@@ -67,6 +110,21 @@
                 "required": false,
                 "description": null
               },
+              "configured_hold_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "configured_keepalive_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "minimum_holdtime_from_neighbor_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
               "last_read": {
                 "type": "str",
                 "required": false,
@@ -77,10 +135,130 @@
                 "required": false,
                 "description": null
               },
+              "last_update_received": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bgp_multisession_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "multisession_capable": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "multisession_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbor_capabilities": {
+                "type": {
+                  "name": "NeighborCapabilities",
+                  "fields": {
+                    "route_refresh": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "four_octets_asn": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "new_asn": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "address_families": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Address family, such as `IPv4 Unicast`.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "graceful_restart": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "remote_restart_timer_seconds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "address_families_advertised_by_peer": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Address family, such as `IPv4 Unicast`.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "address_families_before_restart": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "enhanced_refresh": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "multisession": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "stateful_switchover_support_enabled": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stateful_switchover_sessions": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
               "message_stats": {
                 "type": {
                   "name": "MessageStats",
                   "fields": {
+                    "inq_depth": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "outq_depth": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
                     "opens_sent": {
                       "type": "int",
                       "required": false,
@@ -146,18 +324,31 @@
                 "required": false,
                 "description": null
               },
-              "connections_established": {
-                "type": "int",
+              "message_stats_by_session": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Session role, such as active or passive.",
+                  "value": {
+                    "type": "ref",
+                    "name": "MessageStats"
+                  }
+                },
                 "required": false,
                 "description": null
               },
-              "connections_dropped": {
-                "type": "int",
+              "log_neighbor_state_changes": {
+                "type": "bool",
                 "required": false,
                 "description": null
               },
-              "last_reset": {
+              "log_neighbor_state_changes_via": {
                 "type": "str",
+                "required": false,
+                "description": null
+              },
+              "default_minimum_advertisement_interval_seconds": {
+                "type": "int",
                 "required": false,
                 "description": null
               },
@@ -169,6 +360,26 @@
                   "value": {
                     "name": "AddressFamilyInfo",
                     "fields": {
+                      "translates_address_family": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "translates_for_vrf": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "session": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "table_version": {
                         "type": "int",
                         "required": false,
@@ -179,8 +390,53 @@
                         "required": false,
                         "description": null
                       },
+                      "neighbor_version_suffix": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "output_queue_size": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "index": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "advertise_bit": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "offset": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mask": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "update_group": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_member": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "peer_group": {
                         "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "route_reflector_client": {
+                        "type": "bool",
                         "required": false,
                         "description": null
                       },
@@ -191,6 +447,71 @@
                       },
                       "community_attr_sent": {
                         "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "extended_community_attr_sent": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "suppress_ldp_signaling": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "override_neighbor_as": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hop_self_ebgp": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "my_as_allowed_times": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "default_weight": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "inbound_path_policy_configured": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "outbound_path_policy_configured": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "incoming_route_map": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_route_map": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "slow_peer_detection": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "slow_peer_split_update_group_dynamic": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_associated": {
+                        "type": "str",
                         "required": false,
                         "description": null
                       },
@@ -247,6 +568,171 @@
                               "type": "int",
                               "required": false,
                               "description": null
+                            },
+                            "used_as_secondary": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "prefixes_current_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "saved_soft_reconfig": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "saved_soft_reconfig_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "local_policy_denied_prefixes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Local policy denial reason or Total.",
+                          "value": {
+                            "name": "PolicyDenials",
+                            "fields": {
+                              "outbound": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "inbound": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "max_nlris_in_update_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "min_nlris_in_update_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_session_network_count_peak": {
+                        "type": {
+                          "name": "NetworkCount",
+                          "fields": {
+                            "entries": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "timestamp": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "ago": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "highest_network_count": {
+                        "type": {
+                          "type": "ref",
+                          "name": "NetworkCount"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "last_detected_as_dynamic_slow_peer": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "dynamic_slow_peer_recovered": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "minimum_advertisement_interval_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "refresh_epoch": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_sent_refresh_start_of_rib": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_sent_refresh_end_of_rib": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_received_refresh_start_of_rib": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_received_refresh_end_of_rib": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "refresh_out_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "refresh_in_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "refresh_activity": {
+                        "type": {
+                          "name": "RefreshActivity",
+                          "fields": {
+                            "start_of_rib_sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "start_of_rib_rcvd": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "end_of_rib_sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "end_of_rib_rcvd": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
                             }
                           }
                         },
@@ -256,6 +742,111 @@
                     }
                   }
                 },
+                "required": false,
+                "description": null
+              },
+              "address_tracking": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rib_has_route": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "rib_route_to": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reachability_up": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reachability_down": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_notification": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "connections_established": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "connections_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_reset": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "directly_connected": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "max_hops_away": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "connected_checks_configured": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "connected_checks": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface_associated": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peering_address_in_same_link": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "tcp_path_mtu_discovery": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "graceful_restart": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "restart_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stalepath_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sso": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_tcp_connection": {
+                "type": "bool",
                 "required": false,
                 "description": null
               },
@@ -276,6 +867,354 @@
               },
               "foreign_port": {
                 "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp": {
+                "type": {
+                  "name": "TcpInfo",
+                  "fields": {
+                    "connection_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "io_status": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "unread_input_bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "ecn": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "minimum_incoming_ttl": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "outgoing_ttl": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "connection_table_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "maximum_output_segment_queue_size": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "enqueued_for_retransmit": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "enqueued_input": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "mis_ordered": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "mis_ordered_bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "current_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "event_timers": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "TCP event timer name.",
+                        "value": {
+                          "name": "EventTimer",
+                          "fields": {
+                            "starts": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "wakeups": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "next": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "iss": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "snduna": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sndnxt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "irs": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rcvnxt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sndwnd": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sndwnd_scale": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "maxrcvwnd": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rcvwnd": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rcvwnd_scale": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "delrcvwnd": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "srtt_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rtto_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rtv_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "krtt_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "min_rtt_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "max_rtt_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "ack_hold_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "uptime_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sent_idletime_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "receive_idletime_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "status_flags": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "option_flags": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "ip_precedence": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "window_update_optimisation": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ack_optimisation": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "datagrams": {
+                      "type": {
+                        "name": "Datagrams",
+                        "fields": {
+                          "max_data_segment_bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "peer_mss": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "rcvd": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "out_of_order": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "rcvd_with_data": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "rcvd_total_data_bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "sent": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "retransmit": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "fast_retransmit": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "partial_ack": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "second_congestion": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "sent_with_data": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "sent_total_data_bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "packets_received_in_fast_path": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "fast_processed": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "slow_path": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "fast_lock_acquisition_failures": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "slow_path_lock_acquisition_failures": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "semaphore": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "semaphore_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
                 "required": false,
                 "description": null
               },
@@ -304,9 +1243,31 @@
             "bgp_version": 4,
             "router_id": "192.0.2.2",
             "bgp_state": "Established",
+            "state_direction": "up",
+            "state_duration": "00:01:17",
             "hold_time": 180,
             "keepalive_interval": 60,
+            "last_read": "00:00:07",
+            "last_write": "00:00:07",
+            "last_update_received": "00:00:07",
+            "active_sessions": 1,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "neighbor_capabilities": {
+              "route_refresh": "advertised and received(new)",
+              "four_octets_asn": "advertised and received",
+              "address_families": {
+                "IPv6 Unicast": "advertised and received"
+              },
+              "enhanced_refresh": "advertised and received"
+            },
+            "stateful_switchover_support_enabled": "NO",
+            "stateful_switchover_sessions": [
+              "1"
+            ],
             "message_stats": {
+              "inq_depth": 0,
+              "outq_depth": 0,
               "opens_sent": 1,
               "opens_rcvd": 1,
               "notifications_sent": 0,
@@ -320,15 +1281,25 @@
               "total_sent": 8,
               "total_rcvd": 6
             },
-            "connections_established": 1,
-            "connections_dropped": 0,
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 30,
             "address_families": {
               "IPv6 Unicast": {
+                "session": "2001:DB8::2",
                 "table_version": 7,
                 "neighbor_version": 7,
+                "neighbor_version_suffix": 0,
+                "output_queue_size": 0,
+                "index": 1,
+                "advertise_bit": 0,
+                "update_group": 1,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 6,
                   "prefixes_current_rcvd": 3,
+                  "prefixes_current_bytes": 480,
                   "prefixes_total_sent": 6,
                   "prefixes_total_rcvd": 3,
                   "implicit_withdraw_sent": 0,
@@ -336,27 +1307,218 @@
                   "explicit_withdraw_sent": 0,
                   "explicit_withdraw_rcvd": 0,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Total": {
+                    "outbound": 0,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 2,
+                "min_nlris_in_update_sent": 0,
+                "current_session_network_count_peak": {
+                  "entries": 3,
+                  "timestamp": "02:08:58 Dec 14 2026 UTC",
+                  "ago": "00:00:07.402"
+                },
+                "highest_network_count": {
+                  "entries": 3,
+                  "timestamp": "02:08:58 Dec 14 2026 UTC",
+                  "ago": "00:00:07.402"
+                },
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "state_duration": "00:01:17",
-            "last_read": "00:00:07",
-            "last_write": "00:00:07",
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8::2",
+            "reachability_up": 2,
+            "reachability_down": 1,
+            "last_notification": "00:00:46",
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "max_hops_away": 3,
+            "connected_checks_configured": false,
+            "connected_checks": "multi-hop no-disable-connected-check",
+            "peering_address_in_same_link": false,
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
             "local_host": "2001:DB8::1",
             "local_port": 179,
             "foreign_host": "2001:DB8::2",
-            "foreign_port": 27725
+            "foreign_port": 27725,
+            "tcp": {
+              "connection_state": "ESTAB",
+              "io_status": 1,
+              "unread_input_bytes": 0,
+              "ecn": "Disabled",
+              "minimum_incoming_ttl": 0,
+              "outgoing_ttl": 3,
+              "connection_table_id": 0,
+              "maximum_output_segment_queue_size": 50,
+              "enqueued_for_retransmit": 0,
+              "enqueued_input": 0,
+              "mis_ordered": 0,
+              "mis_ordered_bytes": 0,
+              "current_time": "0x265F6",
+              "event_timers": {
+                "Retrans": {
+                  "starts": 4,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "TimeWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "AckHold": {
+                  "starts": 4,
+                  "wakeups": 2,
+                  "next": "0x0"
+                },
+                "SendWnd": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "KeepAlive": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "GiveUp": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "PmtuAger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "DeadWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "Linger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "ProcessQ": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                }
+              },
+              "iss": 2783288770,
+              "snduna": 2783289251,
+              "sndnxt": 2783289251,
+              "irs": 2651548779,
+              "rcvnxt": 2651549085,
+              "sndwnd": 15904,
+              "sndwnd_scale": 0,
+              "maxrcvwnd": 16384,
+              "rcvwnd": 16079,
+              "rcvwnd_scale": 0,
+              "delrcvwnd": 305,
+              "srtt_ms": 413,
+              "rtto_ms": 3205,
+              "rtv_ms": 2792,
+              "krtt_ms": 0,
+              "min_rtt_ms": 0,
+              "max_rtt_ms": 1000,
+              "ack_hold_ms": 120,
+              "uptime_ms": 77880,
+              "sent_idletime_ms": 7139,
+              "receive_idletime_ms": 7018,
+              "status_flags": [
+                "passive open",
+                "gen tcbs"
+              ],
+              "option_flags": [
+                "nagle",
+                "path mtu capable",
+                "SACK option permitted",
+                "win-scale"
+              ],
+              "ip_precedence": 6,
+              "window_update_optimisation": "Enabled",
+              "ack_optimisation": "Dynamic ACK Tuning Enabled",
+              "datagrams": {
+                "max_data_segment_bytes": 1440,
+                "peer_mss": 1440,
+                "rcvd": 9,
+                "out_of_order": 0,
+                "rcvd_with_data": 4,
+                "rcvd_total_data_bytes": 305,
+                "sent": 8,
+                "retransmit": 0,
+                "fast_retransmit": 0,
+                "partial_ack": 0,
+                "second_congestion": 0,
+                "sent_with_data": 8,
+                "sent_total_data_bytes": 824,
+                "packets_received_in_fast_path": 0,
+                "fast_processed": 0,
+                "slow_path": 0,
+                "fast_lock_acquisition_failures": 0,
+                "slow_path_lock_acquisition_failures": 0
+              },
+              "semaphore": "0x7C360702B6A8",
+              "semaphore_state": "FREE"
+            }
           },
           "2001:DB8:12::2": {
             "remote_as": "65002",
             "link_type": "external",
+            "description": "eBGP on link A",
             "bgp_version": 4,
             "router_id": "192.0.2.2",
             "bgp_state": "Established",
+            "state_direction": "up",
+            "state_duration": "00:01:17",
             "hold_time": 180,
             "keepalive_interval": 60,
+            "last_read": "00:00:07",
+            "last_write": "00:00:07",
+            "last_update_received": "00:00:07",
+            "active_sessions": 1,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "neighbor_capabilities": {
+              "route_refresh": "advertised and received(new)",
+              "four_octets_asn": "advertised and received",
+              "address_families": {
+                "IPv6 Unicast": "advertised and received"
+              },
+              "enhanced_refresh": "advertised and received"
+            },
+            "stateful_switchover_support_enabled": "NO",
+            "stateful_switchover_sessions": [
+              "1"
+            ],
             "message_stats": {
+              "inq_depth": 0,
+              "outq_depth": 0,
               "opens_sent": 1,
               "opens_rcvd": 1,
               "notifications_sent": 0,
@@ -370,16 +1532,26 @@
               "total_sent": 6,
               "total_rcvd": 6
             },
-            "connections_established": 1,
-            "connections_dropped": 0,
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 30,
             "address_families": {
               "IPv6 Unicast": {
+                "session": "2001:DB8:12::2",
                 "table_version": 7,
                 "neighbor_version": 7,
+                "neighbor_version_suffix": 0,
+                "output_queue_size": 0,
+                "index": 2,
+                "advertise_bit": 1,
+                "update_group": 2,
                 "inbound_soft_reconfig": true,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 3,
                   "prefixes_current_rcvd": 3,
+                  "prefixes_current_bytes": 480,
                   "prefixes_total_sent": 3,
                   "prefixes_total_rcvd": 3,
                   "implicit_withdraw_sent": 0,
@@ -387,31 +1559,215 @@
                   "explicit_withdraw_sent": 0,
                   "explicit_withdraw_rcvd": 0,
                   "used_as_bestpath": 3,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Bestpath from this peer": {
+                    "outbound": 3
+                  },
+                  "Total": {
+                    "outbound": 3,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 2,
+                "min_nlris_in_update_sent": 0,
+                "current_session_network_count_peak": {
+                  "entries": 3,
+                  "timestamp": "02:08:58 Dec 14 2026 UTC",
+                  "ago": "00:00:07.403"
+                },
+                "highest_network_count": {
+                  "entries": 3,
+                  "timestamp": "02:08:58 Dec 14 2026 UTC",
+                  "ago": "00:00:07.403"
+                },
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "description": "eBGP on link A",
-            "state_duration": "00:01:17",
-            "last_read": "00:00:07",
-            "last_write": "00:00:07",
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8:12::2",
+            "reachability_up": 1,
+            "reachability_down": 0,
+            "last_notification": "00:01:26",
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "connected_checks_configured": true,
+            "connected_checks": "single-hop no-disable-connected-check",
+            "peering_address_in_same_link": true,
+            "interface_associated": "Ethernet0/1",
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
             "local_host": "2001:DB8:12::1",
             "local_port": 179,
             "foreign_host": "2001:DB8:12::2",
-            "foreign_port": 39971
+            "foreign_port": 39971,
+            "tcp": {
+              "connection_state": "ESTAB",
+              "io_status": 1,
+              "unread_input_bytes": 0,
+              "ecn": "Disabled",
+              "minimum_incoming_ttl": 0,
+              "outgoing_ttl": 1,
+              "connection_table_id": 0,
+              "maximum_output_segment_queue_size": 50,
+              "enqueued_for_retransmit": 0,
+              "enqueued_input": 0,
+              "mis_ordered": 0,
+              "mis_ordered_bytes": 0,
+              "current_time": "0x265F6",
+              "event_timers": {
+                "Retrans": {
+                  "starts": 4,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "TimeWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "AckHold": {
+                  "starts": 4,
+                  "wakeups": 1,
+                  "next": "0x0"
+                },
+                "SendWnd": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "KeepAlive": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "GiveUp": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "PmtuAger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "DeadWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "Linger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "ProcessQ": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                }
+              },
+              "iss": 1960961034,
+              "snduna": 1960961372,
+              "sndnxt": 1960961372,
+              "irs": 4073735388,
+              "rcvnxt": 4073735726,
+              "sndwnd": 16047,
+              "sndwnd_scale": 0,
+              "maxrcvwnd": 16384,
+              "rcvwnd": 16047,
+              "rcvwnd_scale": 0,
+              "delrcvwnd": 337,
+              "srtt_ms": 413,
+              "rtto_ms": 3205,
+              "rtv_ms": 2792,
+              "krtt_ms": 0,
+              "min_rtt_ms": 0,
+              "max_rtt_ms": 1000,
+              "ack_hold_ms": 120,
+              "uptime_ms": 77878,
+              "sent_idletime_ms": 7139,
+              "receive_idletime_ms": 7018,
+              "status_flags": [
+                "passive open",
+                "gen tcbs"
+              ],
+              "option_flags": [
+                "nagle",
+                "path mtu capable",
+                "SACK option permitted",
+                "win-scale"
+              ],
+              "ip_precedence": 6,
+              "window_update_optimisation": "Enabled",
+              "ack_optimisation": "Dynamic ACK Tuning Enabled",
+              "datagrams": {
+                "max_data_segment_bytes": 1440,
+                "peer_mss": 1440,
+                "rcvd": 9,
+                "out_of_order": 0,
+                "rcvd_with_data": 4,
+                "rcvd_total_data_bytes": 337,
+                "sent": 7,
+                "retransmit": 0,
+                "fast_retransmit": 0,
+                "partial_ack": 0,
+                "second_congestion": 0,
+                "sent_with_data": 7,
+                "sent_total_data_bytes": 641,
+                "packets_received_in_fast_path": 0,
+                "fast_processed": 0,
+                "slow_path": 0,
+                "fast_lock_acquisition_failures": 0,
+                "slow_path_lock_acquisition_failures": 0
+              },
+              "semaphore": "0x7C360702B5D8",
+              "semaphore_state": "FREE"
+            }
           },
           "2001:DB8:EEEE::1": {
             "remote_as": "65010",
             "link_type": "external",
+            "administratively_shut_down": true,
             "bgp_version": 4,
             "router_id": "0.0.0.0",
             "bgp_state": "Idle",
-            "connections_established": 0,
-            "connections_dropped": 0,
+            "state_direction": "down",
+            "state_duration": "never",
+            "active_sessions": 0,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "stateful_switchover_support_enabled": "NO",
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 30,
             "address_families": {
               "IPv6 Unicast": {
                 "table_version": 7,
                 "neighbor_version": 1,
+                "neighbor_version_suffix": 7,
+                "output_queue_size": 0,
+                "index": 0,
+                "advertise_bit": 0,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 0,
                   "prefixes_current_rcvd": 0,
@@ -422,11 +1778,49 @@
                   "explicit_withdraw_sent": 0,
                   "explicit_withdraw_rcvd": 0,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Total": {
+                    "outbound": 0,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 0,
+                "min_nlris_in_update_sent": 0,
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "state_duration": "never"
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8:EEEE::1",
+            "reachability_up": 0,
+            "reachability_down": 0,
+            "last_notification": "never",
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "directly_connected": false,
+            "connected_checks_configured": true,
+            "connected_checks": "single-hop no-disable-connected-check",
+            "peering_address_in_same_link": false,
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
+            "active_tcp_connection": false
           },
           "2001:DB8:FFFF:FFFF:FFFF:FFFF:FFFF:1": {
             "remote_as": "65001",
@@ -434,12 +1828,25 @@
             "bgp_version": 4,
             "router_id": "0.0.0.0",
             "bgp_state": "Idle",
-            "connections_established": 0,
-            "connections_dropped": 0,
+            "state_direction": "down",
+            "state_duration": "never",
+            "active_sessions": 0,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "stateful_switchover_support_enabled": "NO",
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 0,
             "address_families": {
               "IPv6 Unicast": {
                 "table_version": 7,
                 "neighbor_version": 1,
+                "neighbor_version_suffix": 7,
+                "output_queue_size": 0,
+                "index": 0,
+                "advertise_bit": 0,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 0,
                   "prefixes_current_rcvd": 0,
@@ -450,11 +1857,46 @@
                   "explicit_withdraw_sent": 0,
                   "explicit_withdraw_rcvd": 0,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Total": {
+                    "outbound": 0,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 0,
+                "min_nlris_in_update_sent": 0,
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "state_duration": "never"
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8:FFFF:FFFF:FFFF:FFFF:FFFF:1",
+            "reachability_up": 0,
+            "reachability_down": 0,
+            "last_notification": "never",
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "peering_address_in_same_link": false,
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
+            "active_tcp_connection": false
           }
         }
       }
@@ -467,12 +1909,44 @@
           "2001:DB8::2": {
             "remote_as": "65002",
             "link_type": "external",
+            "local_as": "65001",
+            "local_as_options": [
+              "no-prepend",
+              "replace-as"
+            ],
+            "description": "Direct external",
+            "peer_group": "EDGE",
             "bgp_version": 4,
             "router_id": "192.0.2.2",
             "bgp_state": "Established",
+            "state_direction": "up",
+            "state_duration": "00:00:41",
             "hold_time": 30,
             "keepalive_interval": 10,
+            "last_read": "00:00:01",
+            "last_write": "00:00:01",
+            "configured_hold_time_seconds": 30,
+            "configured_keepalive_interval_seconds": 10,
+            "minimum_holdtime_from_neighbor_seconds": 0,
+            "last_update_received": "00:00:11",
+            "active_sessions": 1,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "neighbor_capabilities": {
+              "route_refresh": "advertised and received(new)",
+              "four_octets_asn": "advertised and received",
+              "address_families": {
+                "IPv6 Unicast": "advertised and received"
+              },
+              "enhanced_refresh": "advertised and received"
+            },
+            "stateful_switchover_support_enabled": "NO",
+            "stateful_switchover_sessions": [
+              "1"
+            ],
             "message_stats": {
+              "inq_depth": 0,
+              "outq_depth": 0,
               "opens_sent": 1,
               "opens_rcvd": 1,
               "notifications_sent": 0,
@@ -486,18 +1960,31 @@
               "total_sent": 14,
               "total_rcvd": 14
             },
-            "connections_established": 2,
-            "connections_dropped": 1,
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 30,
             "address_families": {
               "IPv6 Unicast": {
+                "session": "2001:DB8::2",
                 "table_version": 16,
                 "neighbor_version": 16,
+                "neighbor_version_suffix": 0,
+                "output_queue_size": 0,
+                "index": 5,
+                "advertise_bit": 0,
+                "update_group": 5,
                 "peer_group": "EDGE",
                 "inbound_soft_reconfig": true,
+                "my_as_allowed_times": 1,
                 "community_attr_sent": true,
+                "extended_community_attr_sent": true,
+                "default_weight": 100,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 6,
                   "prefixes_current_rcvd": 3,
+                  "prefixes_current_bytes": 960,
                   "prefixes_total_sent": 9,
                   "prefixes_total_rcvd": 6,
                   "implicit_withdraw_sent": 3,
@@ -505,34 +1992,216 @@
                   "explicit_withdraw_sent": 0,
                   "explicit_withdraw_rcvd": 3,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0,
+                  "saved_soft_reconfig": 3,
+                  "saved_soft_reconfig_bytes": 480
+                },
+                "local_policy_denied_prefixes": {
+                  "AS_PATH loop": {
+                    "inbound": 3
+                  },
+                  "Total": {
+                    "outbound": 0,
+                    "inbound": 3
+                  }
+                },
+                "max_nlris_in_update_sent": 2,
+                "min_nlris_in_update_sent": 0,
+                "current_session_network_count_peak": {
+                  "entries": 6,
+                  "timestamp": "02:44:50 Dec 14 2026 UTC",
+                  "ago": "00:00:42.034"
+                },
+                "highest_network_count": {
+                  "entries": 6,
+                  "timestamp": "02:44:50 Dec 14 2026 UTC",
+                  "ago": "00:00:42.034"
+                },
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "local_as": "65001",
-            "description": "Direct external",
-            "peer_group": "EDGE",
-            "state_duration": "00:00:41",
-            "last_read": "00:00:01",
-            "last_write": "00:00:01",
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8::2",
+            "reachability_up": 1,
+            "reachability_down": 0,
+            "last_notification": "00:03:26",
+            "connections_established": 2,
+            "connections_dropped": 1,
             "last_reset": "00:00:42, due to Local AS change of session 1",
+            "connected_checks_configured": true,
+            "connected_checks": "single-hop no-disable-connected-check",
+            "peering_address_in_same_link": true,
+            "interface_associated": "Ethernet0/1",
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
             "local_host": "2001:DB8::1",
             "local_port": 22646,
             "foreign_host": "2001:DB8::2",
-            "foreign_port": 179
+            "foreign_port": 179,
+            "tcp": {
+              "connection_state": "ESTAB",
+              "io_status": 1,
+              "unread_input_bytes": 0,
+              "ecn": "Disabled",
+              "minimum_incoming_ttl": 0,
+              "outgoing_ttl": 1,
+              "connection_table_id": 0,
+              "maximum_output_segment_queue_size": 50,
+              "enqueued_for_retransmit": 0,
+              "enqueued_input": 0,
+              "mis_ordered": 0,
+              "mis_ordered_bytes": 0,
+              "current_time": "0x113503",
+              "event_timers": {
+                "Retrans": {
+                  "starts": 9,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "TimeWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "AckHold": {
+                  "starts": 9,
+                  "wakeups": 6,
+                  "next": "0x0"
+                },
+                "SendWnd": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "KeepAlive": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "GiveUp": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "PmtuAger": {
+                  "starts": 1,
+                  "wakeups": 0,
+                  "next": "0x19B9CE"
+                },
+                "DeadWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "Linger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "ProcessQ": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                }
+              },
+              "iss": 1397045212,
+              "snduna": 1397046040,
+              "sndnxt": 1397046040,
+              "irs": 788965987,
+              "rcvnxt": 788966847,
+              "sndwnd": 15557,
+              "sndwnd_scale": 0,
+              "maxrcvwnd": 16384,
+              "rcvwnd": 15525,
+              "rcvwnd_scale": 0,
+              "delrcvwnd": 859,
+              "srtt_ms": 699,
+              "rtto_ms": 2656,
+              "rtv_ms": 1957,
+              "krtt_ms": 0,
+              "min_rtt_ms": 0,
+              "max_rtt_ms": 1000,
+              "ack_hold_ms": 120,
+              "uptime_ms": 41717,
+              "sent_idletime_ms": 1074,
+              "receive_idletime_ms": 1194,
+              "status_flags": [
+                "active open"
+              ],
+              "option_flags": [
+                "nagle",
+                "path mtu capable",
+                "SACK option permitted",
+                "win-scale"
+              ],
+              "ip_precedence": 6,
+              "window_update_optimisation": "Enabled",
+              "ack_optimisation": "Dynamic ACK Tuning Enabled",
+              "datagrams": {
+                "max_data_segment_bytes": 1440,
+                "peer_mss": 1440,
+                "rcvd": 17,
+                "out_of_order": 0,
+                "rcvd_with_data": 9,
+                "rcvd_total_data_bytes": 859,
+                "sent": 18,
+                "retransmit": 0,
+                "fast_retransmit": 0,
+                "partial_ack": 0,
+                "second_congestion": 0,
+                "sent_with_data": 18,
+                "sent_total_data_bytes": 1571,
+                "packets_received_in_fast_path": 0,
+                "fast_processed": 0,
+                "slow_path": 0,
+                "fast_lock_acquisition_failures": 0,
+                "slow_path_lock_acquisition_failures": 0
+              },
+              "semaphore": "0x712114924D10",
+              "semaphore_state": "FREE"
+            }
           },
           "2001:DB8::99": {
             "remote_as": "65199",
             "link_type": "external",
+            "administratively_shut_down": true,
             "bgp_version": 4,
             "router_id": "0.0.0.0",
             "bgp_state": "Idle",
-            "connections_established": 0,
-            "connections_dropped": 0,
+            "state_direction": "down",
+            "state_duration": "never",
+            "active_sessions": 0,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "stateful_switchover_support_enabled": "NO",
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 30,
             "address_families": {
               "IPv6 Unicast": {
                 "table_version": 16,
                 "neighbor_version": 1,
+                "neighbor_version_suffix": 16,
+                "output_queue_size": 0,
+                "index": 0,
+                "advertise_bit": 0,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 0,
                   "prefixes_current_rcvd": 0,
@@ -543,21 +2212,81 @@
                   "explicit_withdraw_sent": 0,
                   "explicit_withdraw_rcvd": 0,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Total": {
+                    "outbound": 0,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 0,
+                "min_nlris_in_update_sent": 0,
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "state_duration": "never"
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8::99",
+            "reachability_up": 1,
+            "reachability_down": 0,
+            "last_notification": "00:03:25",
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "connected_checks_configured": true,
+            "connected_checks": "single-hop no-disable-connected-check",
+            "peering_address_in_same_link": false,
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
+            "active_tcp_connection": false
           },
           "2001:DB8:2::2": {
             "remote_as": "65000",
             "link_type": "internal",
+            "description": "Internal",
             "bgp_version": 4,
             "router_id": "192.0.2.2",
             "bgp_state": "Established",
+            "state_direction": "up",
+            "state_duration": "00:03:13",
             "hold_time": 180,
             "keepalive_interval": 60,
+            "last_read": "00:00:41",
+            "last_write": "00:00:41",
+            "last_update_received": "00:00:41",
+            "active_sessions": 1,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "neighbor_capabilities": {
+              "route_refresh": "advertised and received(new)",
+              "four_octets_asn": "advertised and received",
+              "address_families": {
+                "IPv6 Unicast": "advertised and received"
+              },
+              "enhanced_refresh": "advertised and received"
+            },
+            "stateful_switchover_support_enabled": "NO",
+            "stateful_switchover_sessions": [
+              "1"
+            ],
             "message_stats": {
+              "inq_depth": 0,
+              "outq_depth": 0,
               "opens_sent": 1,
               "opens_rcvd": 1,
               "notifications_sent": 0,
@@ -571,15 +2300,25 @@
               "total_sent": 13,
               "total_rcvd": 13
             },
-            "connections_established": 1,
-            "connections_dropped": 0,
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 0,
             "address_families": {
               "IPv6 Unicast": {
+                "session": "2001:DB8:2::2",
                 "table_version": 16,
                 "neighbor_version": 16,
+                "neighbor_version_suffix": 0,
+                "output_queue_size": 0,
+                "index": 3,
+                "advertise_bit": 2,
+                "update_group": 3,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 6,
                   "prefixes_current_rcvd": 3,
+                  "prefixes_current_bytes": 480,
                   "prefixes_total_sent": 9,
                   "prefixes_total_rcvd": 3,
                   "implicit_withdraw_sent": 0,
@@ -587,28 +2326,224 @@
                   "explicit_withdraw_sent": 3,
                   "explicit_withdraw_rcvd": 0,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "MP_REACH NEXT_HOP is us": {
+                    "inbound": 6
+                  },
+                  "Bestpath from this peer": {
+                    "outbound": 3
+                  },
+                  "Total": {
+                    "outbound": 3,
+                    "inbound": 6
+                  }
+                },
+                "max_nlris_in_update_sent": 2,
+                "min_nlris_in_update_sent": 0,
+                "current_session_network_count_peak": {
+                  "entries": 3,
+                  "timestamp": "02:43:26 Dec 14 2026 UTC",
+                  "ago": "00:02:06.037"
+                },
+                "highest_network_count": {
+                  "entries": 3,
+                  "timestamp": "02:43:26 Dec 14 2026 UTC",
+                  "ago": "00:02:06.037"
+                },
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "description": "Internal",
-            "state_duration": "00:03:13",
-            "last_read": "00:00:41",
-            "last_write": "00:00:41",
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8:2::2",
+            "reachability_up": 1,
+            "reachability_down": 0,
+            "last_notification": "00:03:26",
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "peering_address_in_same_link": true,
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
             "local_host": "2001:DB8:2::1",
             "local_port": 17092,
             "foreign_host": "2001:DB8:2::2",
-            "foreign_port": 179
+            "foreign_port": 179,
+            "tcp": {
+              "connection_state": "ESTAB",
+              "io_status": 1,
+              "unread_input_bytes": 0,
+              "ecn": "Disabled",
+              "minimum_incoming_ttl": 0,
+              "outgoing_ttl": 255,
+              "connection_table_id": 0,
+              "maximum_output_segment_queue_size": 50,
+              "enqueued_for_retransmit": 0,
+              "enqueued_input": 0,
+              "mis_ordered": 0,
+              "mis_ordered_bytes": 0,
+              "current_time": "0x113506",
+              "event_timers": {
+                "Retrans": {
+                  "starts": 8,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "TimeWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "AckHold": {
+                  "starts": 8,
+                  "wakeups": 6,
+                  "next": "0x0"
+                },
+                "SendWnd": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "KeepAlive": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "GiveUp": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "PmtuAger": {
+                  "starts": 1,
+                  "wakeups": 0,
+                  "next": "0x1769C3"
+                },
+                "DeadWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "Linger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "ProcessQ": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                }
+              },
+              "iss": 3928892319,
+              "snduna": 3928893151,
+              "sndnxt": 3928893151,
+              "irs": 231289734,
+              "rcvnxt": 231290574,
+              "sndwnd": 15553,
+              "sndwnd_scale": 0,
+              "maxrcvwnd": 16384,
+              "rcvwnd": 15545,
+              "rcvwnd_scale": 0,
+              "delrcvwnd": 839,
+              "srtt_ms": 656,
+              "rtto_ms": 2806,
+              "rtv_ms": 2150,
+              "krtt_ms": 0,
+              "min_rtt_ms": 1,
+              "max_rtt_ms": 1000,
+              "ack_hold_ms": 120,
+              "uptime_ms": 193295,
+              "sent_idletime_ms": 41595,
+              "receive_idletime_ms": 41595,
+              "status_flags": [
+                "active open"
+              ],
+              "option_flags": [
+                "nagle",
+                "path mtu capable",
+                "SACK option permitted",
+                "win-scale"
+              ],
+              "ip_precedence": 6,
+              "window_update_optimisation": "Enabled",
+              "ack_optimisation": "Dynamic ACK Tuning Enabled",
+              "datagrams": {
+                "max_data_segment_bytes": 1440,
+                "peer_mss": 1440,
+                "rcvd": 15,
+                "out_of_order": 0,
+                "rcvd_with_data": 8,
+                "rcvd_total_data_bytes": 839,
+                "sent": 16,
+                "retransmit": 0,
+                "fast_retransmit": 0,
+                "partial_ack": 0,
+                "second_congestion": 0,
+                "sent_with_data": 16,
+                "sent_total_data_bytes": 1495,
+                "packets_received_in_fast_path": 0,
+                "fast_processed": 0,
+                "slow_path": 0,
+                "fast_lock_acquisition_failures": 0,
+                "slow_path_lock_acquisition_failures": 0
+              },
+              "semaphore": "0x712113C365B0",
+              "semaphore_state": "FREE"
+            }
           },
           "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2": {
             "remote_as": "65002",
             "link_type": "external",
+            "local_as": "65001",
+            "local_as_options": [
+              "no-prepend"
+            ],
+            "description": "External loopback",
             "bgp_version": 4,
             "router_id": "192.0.2.2",
             "bgp_state": "Established",
+            "state_direction": "up",
+            "state_duration": "00:00:41",
             "hold_time": 180,
             "keepalive_interval": 60,
+            "last_read": "00:00:11",
+            "last_write": "00:00:10",
+            "last_update_received": "00:00:11",
+            "active_sessions": 1,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "neighbor_capabilities": {
+              "route_refresh": "advertised and received(new)",
+              "four_octets_asn": "advertised and received",
+              "address_families": {
+                "IPv6 Unicast": "advertised and received"
+              },
+              "enhanced_refresh": "advertised and received"
+            },
+            "stateful_switchover_support_enabled": "NO",
+            "stateful_switchover_sessions": [
+              "1"
+            ],
             "message_stats": {
+              "inq_depth": 0,
+              "outq_depth": 0,
               "opens_sent": 1,
               "opens_rcvd": 1,
               "notifications_sent": 0,
@@ -622,15 +2557,27 @@
               "total_sent": 10,
               "total_rcvd": 10
             },
-            "connections_established": 2,
-            "connections_dropped": 1,
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 30,
             "address_families": {
               "IPv6 Unicast": {
+                "session": "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2",
                 "table_version": 16,
                 "neighbor_version": 16,
+                "neighbor_version_suffix": 0,
+                "output_queue_size": 0,
+                "index": 6,
+                "advertise_bit": 1,
+                "update_group": 6,
+                "my_as_allowed_times": 1,
+                "default_weight": 150,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 3,
                   "prefixes_current_rcvd": 3,
+                  "prefixes_current_bytes": 480,
                   "prefixes_total_sent": 6,
                   "prefixes_total_rcvd": 6,
                   "implicit_withdraw_sent": 0,
@@ -638,33 +2585,219 @@
                   "explicit_withdraw_sent": 3,
                   "explicit_withdraw_rcvd": 3,
                   "used_as_bestpath": 3,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Bestpath from this peer": {
+                    "outbound": 3
+                  },
+                  "Total": {
+                    "outbound": 3,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 2,
+                "min_nlris_in_update_sent": 0,
+                "current_session_network_count_peak": {
+                  "entries": 6,
+                  "timestamp": "02:44:50 Dec 14 2026 UTC",
+                  "ago": "00:00:42.037"
+                },
+                "highest_network_count": {
+                  "entries": 6,
+                  "timestamp": "02:44:50 Dec 14 2026 UTC",
+                  "ago": "00:00:42.037"
+                },
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "local_as": "65001",
-            "description": "External loopback",
-            "state_duration": "00:00:41",
-            "last_read": "00:00:11",
-            "last_write": "00:00:10",
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2",
+            "reachability_up": 1,
+            "reachability_down": 0,
+            "last_notification": "00:03:26",
+            "connections_established": 2,
+            "connections_dropped": 1,
             "last_reset": "00:00:42, due to Local AS change of session 1",
+            "max_hops_away": 3,
+            "connected_checks_configured": false,
+            "connected_checks": "multi-hop no-disable-connected-check",
+            "peering_address_in_same_link": false,
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
             "local_host": "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:1",
             "local_port": 60269,
             "foreign_host": "2001:DB8:12:ABCD:AAAA:BBBB:CCCC:2",
-            "foreign_port": 179
+            "foreign_port": 179,
+            "tcp": {
+              "connection_state": "ESTAB",
+              "io_status": 1,
+              "unread_input_bytes": 0,
+              "ecn": "Disabled",
+              "minimum_incoming_ttl": 0,
+              "outgoing_ttl": 3,
+              "connection_table_id": 0,
+              "maximum_output_segment_queue_size": 50,
+              "enqueued_for_retransmit": 0,
+              "enqueued_input": 0,
+              "mis_ordered": 0,
+              "mis_ordered_bytes": 0,
+              "current_time": "0x113507",
+              "event_timers": {
+                "Retrans": {
+                  "starts": 5,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "TimeWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "AckHold": {
+                  "starts": 5,
+                  "wakeups": 2,
+                  "next": "0x0"
+                },
+                "SendWnd": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "KeepAlive": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "GiveUp": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "PmtuAger": {
+                  "starts": 1,
+                  "wakeups": 0,
+                  "next": "0x19B9CE"
+                },
+                "DeadWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "Linger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "ProcessQ": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                }
+              },
+              "iss": 1832670543,
+              "snduna": 1832671123,
+              "sndnxt": 1832671123,
+              "irs": 1012649149,
+              "rcvnxt": 1012649729,
+              "sndwnd": 15805,
+              "sndwnd_scale": 0,
+              "maxrcvwnd": 16384,
+              "rcvwnd": 15805,
+              "rcvwnd_scale": 0,
+              "delrcvwnd": 579,
+              "srtt_ms": 487,
+              "rtto_ms": 3168,
+              "rtv_ms": 2681,
+              "krtt_ms": 0,
+              "min_rtt_ms": 0,
+              "max_rtt_ms": 1000,
+              "ack_hold_ms": 120,
+              "uptime_ms": 41721,
+              "sent_idletime_ms": 10999,
+              "receive_idletime_ms": 10878,
+              "status_flags": [
+                "active open"
+              ],
+              "option_flags": [
+                "nagle",
+                "path mtu capable",
+                "SACK option permitted",
+                "win-scale"
+              ],
+              "ip_precedence": 6,
+              "window_update_optimisation": "Enabled",
+              "ack_optimisation": "Dynamic ACK Tuning Enabled",
+              "datagrams": {
+                "max_data_segment_bytes": 1440,
+                "peer_mss": 1440,
+                "rcvd": 9,
+                "out_of_order": 0,
+                "rcvd_with_data": 5,
+                "rcvd_total_data_bytes": 579,
+                "sent": 10,
+                "retransmit": 0,
+                "fast_retransmit": 0,
+                "partial_ack": 0,
+                "second_congestion": 0,
+                "sent_with_data": 10,
+                "sent_total_data_bytes": 1003,
+                "packets_received_in_fast_path": 0,
+                "fast_processed": 0,
+                "slow_path": 0,
+                "fast_lock_acquisition_failures": 0,
+                "slow_path_lock_acquisition_failures": 0
+              },
+              "semaphore": "0x712114924C40",
+              "semaphore_state": "FREE"
+            }
           },
           "2001:DB8:DEAD::99": {
             "remote_as": "65198",
             "link_type": "external",
+            "local_as": "65003",
+            "local_as_options": [
+              "no-prepend",
+              "replace-as",
+              "dual-as"
+            ],
             "bgp_version": 4,
             "router_id": "0.0.0.0",
             "bgp_state": "Idle",
-            "connections_established": 0,
-            "connections_dropped": 0,
+            "state_direction": "down",
+            "state_duration": "never",
+            "active_sessions": 0,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "stateful_switchover_support_enabled": "NO",
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 30,
             "address_families": {
               "IPv6 Unicast": {
                 "table_version": 16,
                 "neighbor_version": 1,
+                "neighbor_version_suffix": 16,
+                "output_queue_size": 0,
+                "index": 0,
+                "advertise_bit": 0,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 0,
                   "prefixes_current_rcvd": 0,
@@ -675,22 +2808,82 @@
                   "explicit_withdraw_sent": 0,
                   "explicit_withdraw_rcvd": 0,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Total": {
+                    "outbound": 0,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 0,
+                "min_nlris_in_update_sent": 0,
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "local_as": "65003",
-            "state_duration": "never"
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "2001:DB8:DEAD::99",
+            "reachability_up": 0,
+            "reachability_down": 0,
+            "last_notification": "never",
+            "connections_established": 0,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "directly_connected": false,
+            "connected_checks_configured": true,
+            "connected_checks": "single-hop no-disable-connected-check",
+            "peering_address_in_same_link": false,
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
+            "active_tcp_connection": false
           },
           "FE80::2%Ethernet0/1": {
             "remote_as": "65000",
             "link_type": "internal",
+            "description": "Link local",
             "bgp_version": 4,
             "router_id": "192.0.2.2",
             "bgp_state": "Established",
+            "state_direction": "up",
+            "state_duration": "00:03:11",
             "hold_time": 180,
             "keepalive_interval": 60,
+            "last_read": "00:00:41",
+            "last_write": "00:00:41",
+            "last_update_received": "00:00:41",
+            "active_sessions": 1,
+            "multisession_capable": false,
+            "multisession_state": "disabled",
+            "neighbor_capabilities": {
+              "route_refresh": "advertised and received(new)",
+              "four_octets_asn": "advertised and received",
+              "address_families": {
+                "IPv6 Unicast": "advertised and received"
+              },
+              "enhanced_refresh": "advertised and received"
+            },
+            "stateful_switchover_support_enabled": "NO",
+            "stateful_switchover_sessions": [
+              "1"
+            ],
             "message_stats": {
+              "inq_depth": 0,
+              "outq_depth": 0,
               "opens_sent": 1,
               "opens_rcvd": 1,
               "notifications_sent": 0,
@@ -704,15 +2897,25 @@
               "total_sent": 13,
               "total_rcvd": 13
             },
-            "connections_established": 1,
-            "connections_dropped": 0,
+            "log_neighbor_state_changes": true,
+            "log_neighbor_state_changes_via": "global configuration",
+            "default_minimum_advertisement_interval_seconds": 0,
             "address_families": {
               "IPv6 Unicast": {
+                "session": "FE80::2%Ethernet0/1",
                 "table_version": 16,
                 "neighbor_version": 16,
+                "neighbor_version_suffix": 0,
+                "output_queue_size": 0,
+                "index": 4,
+                "advertise_bit": 3,
+                "update_group": 4,
+                "slow_peer_detection": "disabled",
+                "slow_peer_split_update_group_dynamic": "disabled",
                 "prefix_activity": {
                   "prefixes_current_sent": 6,
                   "prefixes_current_rcvd": 6,
+                  "prefixes_current_bytes": 960,
                   "prefixes_total_sent": 9,
                   "prefixes_total_rcvd": 9,
                   "implicit_withdraw_sent": 0,
@@ -720,18 +2923,186 @@
                   "explicit_withdraw_sent": 3,
                   "explicit_withdraw_rcvd": 3,
                   "used_as_bestpath": 0,
-                  "used_as_multipath": 0
+                  "used_as_multipath": 0,
+                  "used_as_secondary": 0
+                },
+                "local_policy_denied_prefixes": {
+                  "Bestpath from iBGP peer": {
+                    "outbound": 3
+                  },
+                  "Total": {
+                    "outbound": 3,
+                    "inbound": 0
+                  }
+                },
+                "max_nlris_in_update_sent": 2,
+                "min_nlris_in_update_sent": 0,
+                "current_session_network_count_peak": {
+                  "entries": 6,
+                  "timestamp": "02:43:27 Dec 14 2026 UTC",
+                  "ago": "00:02:05.039"
+                },
+                "highest_network_count": {
+                  "entries": 6,
+                  "timestamp": "02:43:27 Dec 14 2026 UTC",
+                  "ago": "00:02:05.039"
+                },
+                "last_detected_as_dynamic_slow_peer": "never",
+                "dynamic_slow_peer_recovered": "never",
+                "refresh_epoch": 1,
+                "last_sent_refresh_start_of_rib": "never",
+                "last_sent_refresh_end_of_rib": "never",
+                "last_received_refresh_start_of_rib": "never",
+                "last_received_refresh_end_of_rib": "never",
+                "refresh_activity": {
+                  "start_of_rib_sent": 0,
+                  "start_of_rib_rcvd": 0,
+                  "end_of_rib_sent": 0,
+                  "end_of_rib_rcvd": 0
                 }
               }
             },
-            "description": "Link local",
-            "state_duration": "00:03:11",
-            "last_read": "00:00:41",
-            "last_write": "00:00:41",
+            "address_tracking": "enabled",
+            "rib_has_route": true,
+            "rib_route_to": "FE80::2%Ethernet0/1",
+            "reachability_up": 1,
+            "reachability_down": 0,
+            "last_notification": "00:03:26",
+            "connections_established": 1,
+            "connections_dropped": 0,
+            "last_reset": "never",
+            "peering_address_in_same_link": true,
+            "interface_associated": "Ethernet0/1",
+            "tcp_path_mtu_discovery": "enabled",
+            "graceful_restart": "disabled",
+            "sso": "disabled",
             "local_host": "FE80::1",
             "local_port": 49508,
             "foreign_host": "FE80::2",
-            "foreign_port": 179
+            "foreign_port": 179,
+            "tcp": {
+              "connection_state": "ESTAB",
+              "io_status": 1,
+              "unread_input_bytes": 0,
+              "ecn": "Disabled",
+              "minimum_incoming_ttl": 0,
+              "outgoing_ttl": 255,
+              "connection_table_id": 301989891,
+              "maximum_output_segment_queue_size": 50,
+              "enqueued_for_retransmit": 0,
+              "enqueued_input": 0,
+              "mis_ordered": 0,
+              "mis_ordered_bytes": 0,
+              "current_time": "0x113508",
+              "event_timers": {
+                "Retrans": {
+                  "starts": 8,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "TimeWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "AckHold": {
+                  "starts": 8,
+                  "wakeups": 6,
+                  "next": "0x0"
+                },
+                "SendWnd": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "KeepAlive": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "GiveUp": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "PmtuAger": {
+                  "starts": 1,
+                  "wakeups": 0,
+                  "next": "0x1771B8"
+                },
+                "DeadWait": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "Linger": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                },
+                "ProcessQ": {
+                  "starts": 0,
+                  "wakeups": 0,
+                  "next": "0x0"
+                }
+              },
+              "iss": 2854076069,
+              "snduna": 2854076933,
+              "sndnxt": 2854076933,
+              "irs": 567075683,
+              "rcvnxt": 567076555,
+              "sndwnd": 15521,
+              "sndwnd_scale": 0,
+              "maxrcvwnd": 16384,
+              "rcvwnd": 15513,
+              "rcvwnd_scale": 0,
+              "delrcvwnd": 871,
+              "srtt_ms": 656,
+              "rtto_ms": 2806,
+              "rtv_ms": 2150,
+              "krtt_ms": 0,
+              "min_rtt_ms": 1,
+              "max_rtt_ms": 1000,
+              "ack_hold_ms": 120,
+              "uptime_ms": 191250,
+              "sent_idletime_ms": 41598,
+              "receive_idletime_ms": 41598,
+              "status_flags": [
+                "active open"
+              ],
+              "option_flags": [
+                "VRF id set",
+                "nagle",
+                "path mtu capable",
+                "SACK option permitted",
+                "win-scale"
+              ],
+              "ip_precedence": 6,
+              "window_update_optimisation": "Enabled",
+              "ack_optimisation": "Dynamic ACK Tuning Enabled",
+              "datagrams": {
+                "max_data_segment_bytes": 1440,
+                "peer_mss": 1440,
+                "rcvd": 15,
+                "out_of_order": 0,
+                "rcvd_with_data": 8,
+                "rcvd_total_data_bytes": 871,
+                "sent": 16,
+                "retransmit": 0,
+                "fast_retransmit": 0,
+                "partial_ack": 0,
+                "second_congestion": 0,
+                "sent_with_data": 16,
+                "sent_total_data_bytes": 1527,
+                "packets_received_in_fast_path": 0,
+                "fast_processed": 0,
+                "slow_path": 0,
+                "fast_lock_acquisition_failures": 0,
+                "slow_path_lock_acquisition_failures": 0
+              },
+              "semaphore": "0x712114924F80",
+              "semaphore_state": "FREE"
+            }
           }
         }
       }

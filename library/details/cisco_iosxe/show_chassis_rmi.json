@@ -1,0 +1,111 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show chassis rmi",
+  "schema": {
+    "name": "ShowChassisResult",
+    "fields": {
+      "stack_mac_address": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "mac_persistency_wait_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "local_redundancy_port_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "chassis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis number.",
+          "value": {
+            "name": "ChassisEntry",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hw_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "is_active": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rmi_ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Fibre redundancy port and RMI addresses",
+      "input": "Chassis/Stack Mac Address : 4ce1.75ff.3a92 - Local Mac Address\nMac persistency wait time: Indefinite\nLocal Redundancy Port Type: FIBRE\n                                            H/W   Current\nChassis#   Role    Mac Address     Priority Version  State                 IP                RMI-IP\n--------------------------------------------------------------------------------------------------------\n*1       Active   4ce1.75ff.3a92     2      V02     Ready                169.254.138.6      10.8.138.6\n2       Standby  4ce1.75ff.2392     1      V02     Ready                169.254.138.7      10.8.138.7",
+      "expected": {
+        "stack_mac_address": "4ce1.75ff.3a92",
+        "chassis": {
+          "1": {
+            "role": "Active",
+            "mac_address": "4ce1.75ff.3a92",
+            "priority": 2,
+            "state": "Ready",
+            "is_active": true,
+            "hw_version": "V02",
+            "ip_address": "169.254.138.6",
+            "rmi_ip_address": "10.8.138.6"
+          },
+          "2": {
+            "role": "Standby",
+            "mac_address": "4ce1.75ff.2392",
+            "priority": 1,
+            "state": "Ready",
+            "is_active": false,
+            "hw_version": "V02",
+            "ip_address": "169.254.138.7",
+            "rmi_ip_address": "10.8.138.7"
+          }
+        },
+        "mac_persistency_wait_time": "Indefinite",
+        "local_redundancy_port_type": "FIBRE"
+      }
+    }
+  ]
+}

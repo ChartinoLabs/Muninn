@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show switch stack-bandwidth",
+  "schema": {
+    "name": "ShowSwitchStackBandwidthResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "SwitchEntry",
+            "fields": {
+              "is_active": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "bandwidth_gbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bandwidth of the active and standby switches",
+      "input": "*1       Active    160G        Ready\n 2       Standby   160G        Ready\n\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "is_active": true,
+            "role": "Active",
+            "state": "Ready",
+            "bandwidth_gbps": 160
+          },
+          "2": {
+            "is_active": false,
+            "role": "Standby",
+            "state": "Ready",
+            "bandwidth_gbps": 160
+          }
+        }
+      }
+    }
+  ]
+}

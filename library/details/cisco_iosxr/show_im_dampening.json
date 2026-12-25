@@ -1,0 +1,98 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show im dampening",
+  "schema": {
+    "name": "ShowImDampeningResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceDampening",
+            "fields": {
+              "penalty": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "suppression": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol shown for the interface.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Capsulation shown for the protocol.",
+                    "value": {
+                      "name": "DampeningState",
+                      "fields": {
+                        "penalty": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "suppression": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface penalties and protocol rows on a POS interface",
+      "input": "RP/0/0/CPU0:router# show im dampening\n\nInterface                   Protocol           Capsulation          Pen   Sup\n--------------------------- ------------------ -------------------- ----- ---\nGigabitEthernet0/0/0/0                                                629 NO \nGigabitEthernet0/0/0/1                                               2389 YES\nPOS0/2/0/0                                                              0 NO \nPOS0/2/0/0                  <base>             ppp                      0 NO \nPOS0/2/0/0                  ipv4               ipcp                     0 NO \n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/0/0": {
+            "penalty": 629,
+            "suppression": "NO"
+          },
+          "GigabitEthernet0/0/0/1": {
+            "penalty": 2389,
+            "suppression": "YES"
+          },
+          "POS0/2/0/0": {
+            "penalty": 0,
+            "suppression": "NO",
+            "protocols": {
+              "<base>": {
+                "ppp": {
+                  "penalty": 0,
+                  "suppression": "NO"
+                }
+              },
+              "ipv4": {
+                "ipcp": {
+                  "penalty": 0,
+                  "suppression": "NO"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

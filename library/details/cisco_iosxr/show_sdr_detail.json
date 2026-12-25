@@ -1,0 +1,190 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show sdr detail",
+  "schema": {
+    "name": "ShowSdrDetailResult",
+    "fields": {
+      "sdrs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Secure domain router name.",
+          "value": {
+            "name": "SdrEntry",
+            "fields": {
+              "sdr_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dsdrsc_node": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dsdrsc_partner_node": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "primary_node1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "primary_node2": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lead_primary": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lead_backup": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inventory": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Node location.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Inventory type at this node location.",
+                    "value": {
+                      "name": "InventoryEntry",
+                      "fields": {
+                        "node_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "red_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "partner_name": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Owner SDR with primary and backup route processors",
+      "input": "\nSDR Information:\n__________________________________________________\n\tSDR_id               : 0\n\tSDR_name             : Owner\n\tdSDRsc node          : 0/RSP0/CPU0\n\tdSDRsc partner node  : 0/RSP1/CPU0\n\tprimary node1        : 0/RSP0/CPU0\n\tprimary node2        : 0/RSP1/CPU0\n\tmac addr             : a80c.0dff.0b76\n\n\n\nSDR Inventory\n--------------\n\nType       NodeName    NodeState         RedState   PartnerName\n---------------------------------------------------------------\nRP         0/RSP0/CPU0 IOS XR RUN        Primary    0/RSP1/CPU0 \nRP         0/RSP1/CPU0 IOS XR RUN        Backup     0/RSP0/CPU0 \nLC         0/0/CPU0    IOS XR RUN        Not-known  NONE    \n",
+      "expected": {
+        "sdrs": {
+          "Owner": {
+            "sdr_id": 0,
+            "dsdrsc_node": "0/RSP0/CPU0",
+            "dsdrsc_partner_node": "0/RSP1/CPU0",
+            "primary_node1": "0/RSP0/CPU0",
+            "primary_node2": "0/RSP1/CPU0",
+            "mac_address": "a80c.0dff.0b76",
+            "inventory": {
+              "0/RSP0/CPU0": {
+                "RP": {
+                  "node_state": "IOS XR RUN",
+                  "red_state": "Primary",
+                  "partner_name": "0/RSP1/CPU0"
+                }
+              },
+              "0/RSP1/CPU0": {
+                "RP": {
+                  "node_state": "IOS XR RUN",
+                  "red_state": "Backup",
+                  "partner_name": "0/RSP0/CPU0"
+                }
+              },
+              "0/0/CPU0": {
+                "LC": {
+                  "node_state": "IOS XR RUN"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Owner SDR without a partner node",
+      "input": "\n    SDR Information:\n__________________________________________________\n\tSDR_id               : 0\n\tSDR_name             : Owner\n\tdSDRsc node          : 0/0/CPU0\n\tdSDRsc partner node  : NONE\n\tprimary node1        : 0/0/CPU0\n\tprimary node2        : NONE\n\tmac addr             : 025e.eaff.fb57\n\n\n\nSDR Inventory\n--------------\n\nType       NodeName    NodeState         RedState   PartnerName\n---------------------------------------------------------------\nRP         0/0/CPU0    IOS XR RUN        Primary    NONE\n",
+      "expected": {
+        "sdrs": {
+          "Owner": {
+            "sdr_id": 0,
+            "dsdrsc_node": "0/0/CPU0",
+            "primary_node1": "0/0/CPU0",
+            "mac_address": "025e.eaff.fb57",
+            "inventory": {
+              "0/0/CPU0": {
+                "RP": {
+                  "node_state": "IOS XR RUN",
+                  "red_state": "Primary"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Primary and backup leads with several types per node",
+      "input": "\nSDR information\n---------------\nSDR ID             : 2\nSDR name           : default-sdr\nSDR lead (Primary) : 0x1000\nSDR lead (Backup)  : 0xffffffff\n\nType                  NodeName       NodeState      RedState       PartnerName\n--------------------------------------------------------------------------------\nR-IOSXRV9000-LC-C     0/0/CPU0       OPERATIONAL                   N/A           \nRP                    0/RP0/CPU0     IOS XR RUN     ACTIVE         NONE          \nLC                    0/0/CPU0       IOS XR RUN     N/A            N/A           \nR-IOSXRV9000-RP-C     0/RP0/CPU0     OPERATIONAL                   N/A\n",
+      "expected": {
+        "sdrs": {
+          "default-sdr": {
+            "sdr_id": 2,
+            "lead_primary": "0x1000",
+            "lead_backup": "0xffffffff",
+            "inventory": {
+              "0/0/CPU0": {
+                "R-IOSXRV9000-LC-C": {
+                  "node_state": "OPERATIONAL"
+                },
+                "LC": {
+                  "node_state": "IOS XR RUN"
+                }
+              },
+              "0/RP0/CPU0": {
+                "RP": {
+                  "node_state": "IOS XR RUN",
+                  "red_state": "ACTIVE"
+                },
+                "R-IOSXRV9000-RP-C": {
+                  "node_state": "OPERATIONAL"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

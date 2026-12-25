@@ -1,0 +1,67 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show event manager environment",
+  "schema": {
+    "name": "ShowEventManagerEnvironmentResult",
+    "fields": {
+      "variables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Event manager environment variable name.",
+          "value": {
+            "name": "EnvironmentEntry",
+            "fields": {
+              "number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "value": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Environment variables with a command and a cron expression",
+      "input": "RP/0/RSP0/CPU0:ios#show event manager environment\nThu Dec  2 16:49:53.518 UTC\n\nNo. Name                          Value\n1   _eem_show_platform            EEM script test message 1\n2   _wdtimer                      180\n3   _log_file                     /tmp/wdtimer_file.log\n4   _watchdog_time                100\n5   _show_cmd                     show event manager policy available\n6   _cron_entry                   0-59/2 0-23/1 * * 0-7\n\n",
+      "expected": {
+        "variables": {
+          "_eem_show_platform": {
+            "number": 1,
+            "value": "EEM script test message 1"
+          },
+          "_wdtimer": {
+            "number": 2,
+            "value": "180"
+          },
+          "_log_file": {
+            "number": 3,
+            "value": "/tmp/wdtimer_file.log"
+          },
+          "_watchdog_time": {
+            "number": 4,
+            "value": "100"
+          },
+          "_show_cmd": {
+            "number": 5,
+            "value": "show event manager policy available"
+          },
+          "_cron_entry": {
+            "number": 6,
+            "value": "0-59/2 0-23/1 * * 0-7"
+          }
+        }
+      }
+    }
+  ]
+}

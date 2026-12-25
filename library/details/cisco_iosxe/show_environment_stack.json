@@ -1,0 +1,514 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show environment stack",
+  "schema": {
+    "name": "ShowEnvironmentAllResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number or sensor location, such as `P7` or `6/4`.",
+          "value": {
+            "name": "SwitchEntry",
+            "fields": {
+              "system_temperature_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sensors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sensor name.",
+                  "value": {
+                    "name": "SensorEntry",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "reading": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "unit": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "minimum": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "maximum": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "fans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan number.",
+                  "value": {
+                    "name": "FanEntry",
+                    "fields": {
+                      "speed": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "airflow": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "fan_power_supplies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply number.",
+                  "value": {
+                    "name": "FanPsEntry",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "airflow": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "system_temperature": {
+                "type": {
+                  "name": "TemperatureEntry",
+                  "fields": {
+                    "value": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "yellow_threshold": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "red_threshold": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "power_supply_temperature": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply slot letter.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "rps_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureEntry"
+                },
+                "required": false,
+                "description": null
+              },
+              "inlet_temperature": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureEntry"
+                },
+                "required": false,
+                "description": null
+              },
+              "outlet_temperature": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureEntry"
+                },
+                "required": false,
+                "description": null
+              },
+              "hotspot_temperature": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureEntry"
+                },
+                "required": false,
+                "description": null
+              },
+              "power_supplies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply slot letter.",
+                  "value": {
+                    "name": "PowerSupplyEntry",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "pid": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "serial_number": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "system_power": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "poe_power": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "watts": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "watts_pair": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false,
+                        "description": "Slash-separated wattages in printed order."
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two members with inlet, outlet, and hotspot temperatures",
+      "input": "SWITCH: 1\n\nSwitch   FAN     Speed   State   Airflow direction\n---------------------------------------------------\n  1       1     14240     OK     Front to Back\n  1       2     14240     OK     Front to Back\n  1       3     14240     OK     Front to Back\nFAN PS-1 is NOT PRESENT\nFAN PS-2 is OK\nSwitch 1: SYSTEM TEMPERATURE is OK\nInlet Temperature Value: 37 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 46 Degree Celsius\nRed Threshold    : 56 Degree Celsius\n\nOutlet Temperature Value: 47 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\n\nHotspot Temperature Value: 58 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\nSWITCH: 2\n\nSwitch   FAN     Speed   State   Airflow direction\n---------------------------------------------------\n  2       1     14240     OK     Front to Back\n  2       2     14240     OK     Front to Back\n  2       3     14240     OK     Front to Back\nFAN PS-1 is NOT PRESENT\nFAN PS-2 is OK\nSwitch 2: SYSTEM TEMPERATURE is OK\nInlet Temperature Value: 35 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 46 Degree Celsius\nRed Threshold    : 56 Degree Celsius\n\nOutlet Temperature Value: 45 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\n\nHotspot Temperature Value: 56 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius",
+      "expected": {
+        "switches": {
+          "1": {
+            "fans": {
+              "1": {
+                "state": "ok",
+                "speed": 14240,
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "ok",
+                "speed": 14240,
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "ok",
+                "speed": 14240,
+                "airflow": "front to back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "not present"
+              },
+              "2": {
+                "state": "ok"
+              }
+            },
+            "system_temperature_state": "ok",
+            "inlet_temperature": {
+              "value": 37,
+              "state": "green",
+              "yellow_threshold": 46,
+              "red_threshold": 56
+            },
+            "outlet_temperature": {
+              "value": 47,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            },
+            "hotspot_temperature": {
+              "value": 58,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            }
+          },
+          "2": {
+            "fans": {
+              "1": {
+                "state": "ok",
+                "speed": 14240,
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "ok",
+                "speed": 14240,
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "ok",
+                "speed": 14240,
+                "airflow": "front to back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "not present"
+              },
+              "2": {
+                "state": "ok"
+              }
+            },
+            "system_temperature_state": "ok",
+            "inlet_temperature": {
+              "value": 35,
+              "state": "green",
+              "yellow_threshold": 46,
+              "red_threshold": 56
+            },
+            "outlet_temperature": {
+              "value": 45,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            },
+            "hotspot_temperature": {
+              "value": 56,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Supply fan airflow and faulty chassis fans on a three-member stack",
+      "input": "SWITCH: 1\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  1  \t  1\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  1  \t  2\t0\t  NOT PRESENT or FAULTY\t Front to Back\n  1  \t  3\t0\t  NOT PRESENT or FAULTY\t Front to Back\nFAN PS-1 is OK, Airflow is Front to Back\nFAN PS-2 is OK, Airflow is Front to Back\nFAN PS-3 is NOT PRESENT, Airflow is Invalid\nSwitch 1: SYSTEM TEMPERATURE is OK\nInlet Temperature Value: 46 Degree Celsius\nTemperature State: YELLOW\nYellow Threshold : 46 Degree Celsius\nRed Threshold    : 56 Degree Celsius\n\nOutlet Temperature Value: 48 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\n\nHotspot Temperature Value: 69 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\nSWITCH: 2\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  2  \t  1\t11499 \t  OK\t Front to Back\n  2  \t  2\t11499 \t  OK\t Front to Back\n  2  \t  3\t11499 \t  OK\t Front to Back\nFAN PS-1 is OK, Airflow is Front to Back\nFAN PS-2 is OK, Airflow is Front to Back\nFAN PS-3 is OK, Airflow is Front to Back\nSwitch 2: SYSTEM TEMPERATURE is OK\nInlet Temperature Value: 35 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 46 Degree Celsius\nRed Threshold    : 56 Degree Celsius\n\nOutlet Temperature Value: 55 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\n\nHotspot Temperature Value: 60 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\nSWITCH: 3\n\nSwitch\t FAN\t Speed\t State\t Airflow direction\n---------------------------------------------------\n  3  \t  1\t11499 \t  OK\t Front to Back\n  3  \t  2\t11499 \t  OK\t Front to Back\n  3  \t  3\t11499 \t  OK\t Front to Back\nFAN PS-1 is OK, Airflow is Front to Back\nFAN PS-2 is OK, Airflow is Front to Back\nFAN PS-3 is OK, Airflow is Front to Back\nSwitch 3: SYSTEM TEMPERATURE is OK\nInlet Temperature Value: 35 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 46 Degree Celsius\nRed Threshold    : 56 Degree Celsius\n\nOutlet Temperature Value: 55 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius\n\nHotspot Temperature Value: 62 Degree Celsius\nTemperature State: GREEN\nYellow Threshold : 105 Degree Celsius\nRed Threshold    : 125 Degree Celsius",
+      "expected": {
+        "switches": {
+          "1": {
+            "fans": {
+              "1": {
+                "state": "not present or faulty",
+                "speed": 0,
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "not present or faulty",
+                "speed": 0,
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "not present or faulty",
+                "speed": 0,
+                "airflow": "front to back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "ok",
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "ok",
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "not present",
+                "airflow": "invalid"
+              }
+            },
+            "system_temperature_state": "ok",
+            "inlet_temperature": {
+              "value": 46,
+              "state": "yellow",
+              "yellow_threshold": 46,
+              "red_threshold": 56
+            },
+            "outlet_temperature": {
+              "value": 48,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            },
+            "hotspot_temperature": {
+              "value": 69,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            }
+          },
+          "2": {
+            "fans": {
+              "1": {
+                "state": "ok",
+                "speed": 11499,
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "ok",
+                "speed": 11499,
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "ok",
+                "speed": 11499,
+                "airflow": "front to back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "ok",
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "ok",
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "ok",
+                "airflow": "front to back"
+              }
+            },
+            "system_temperature_state": "ok",
+            "inlet_temperature": {
+              "value": 35,
+              "state": "green",
+              "yellow_threshold": 46,
+              "red_threshold": 56
+            },
+            "outlet_temperature": {
+              "value": 55,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            },
+            "hotspot_temperature": {
+              "value": 60,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            }
+          },
+          "3": {
+            "fans": {
+              "1": {
+                "state": "ok",
+                "speed": 11499,
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "ok",
+                "speed": 11499,
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "ok",
+                "speed": 11499,
+                "airflow": "front to back"
+              }
+            },
+            "fan_power_supplies": {
+              "1": {
+                "state": "ok",
+                "airflow": "front to back"
+              },
+              "2": {
+                "state": "ok",
+                "airflow": "front to back"
+              },
+              "3": {
+                "state": "ok",
+                "airflow": "front to back"
+              }
+            },
+            "system_temperature_state": "ok",
+            "inlet_temperature": {
+              "value": 35,
+              "state": "green",
+              "yellow_threshold": 46,
+              "red_threshold": 56
+            },
+            "outlet_temperature": {
+              "value": 55,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            },
+            "hotspot_temperature": {
+              "value": 62,
+              "state": "green",
+              "yellow_threshold": 105,
+              "red_threshold": 125
+            }
+          }
+        }
+      }
+    }
+  ]
+}

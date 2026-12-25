@@ -1,0 +1,749 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show placement program all",
+  "schema": {
+    "name": "ShowPlacementProgramAllResult",
+    "fields": {
+      "programs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Program name.",
+          "value": {
+            "name": "Program",
+            "fields": {
+              "placement": {
+                "type": {
+                  "name": "Placement",
+                  "fields": {
+                    "group": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "jid": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "active": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "active_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "standby": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "standby_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "instances": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Program instance in parentheses.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Placement"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Process placements without a standby node",
+      "input": "\n\nDisplay program related information. This is the program information corresponding to this LR as\nperceived by the placement daemon.\n------------------------------------------------------------------------------------------------------------------------------------------\n\t       Process Information\n------------------------------------------------------------------------------------------------------------------------------------------\nProgram                                 Group               jid  Active         Active-state             Standby        Standby-state\n------------------------------------------------------------------------------------------------------------------------------------------\nrcp_fs                                  central-services    1168 0/0/CPU0       RUNNING                  NONE           NOT_SPAWNED\nospf(1)                                 v4-routing          1018 0/0/CPU0       RUNNING                  NONE           NOT_SPAWNED\nbgp(default)                            v4-routing          1018 0/0/CPU0       RUNNING                  NONE           NOT_SPAWNED\nstatsd_manager_g                        netmgmt             1141 0/0/CPU0       RUNNING                  NONE           NOT_SPAWNED\npim                                     mcast-routing       1158 0/0/CPU0       RUNNING                  NONE           NOT_SPAWNED\nipv6_local                              v6-routing          1156 0/0/CPU0       RUNNING                  NONE           NOT_SPAWNED\n",
+      "expected": {
+        "programs": {
+          "rcp_fs": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1168,
+              "active_state": "RUNNING",
+              "standby_state": "NOT_SPAWNED",
+              "active": "0/0/CPU0"
+            }
+          },
+          "ospf": {
+            "instances": {
+              "1": {
+                "group": "v4-routing",
+                "jid": 1018,
+                "active_state": "RUNNING",
+                "standby_state": "NOT_SPAWNED",
+                "active": "0/0/CPU0"
+              }
+            }
+          },
+          "bgp": {
+            "instances": {
+              "default": {
+                "group": "v4-routing",
+                "jid": 1018,
+                "active_state": "RUNNING",
+                "standby_state": "NOT_SPAWNED",
+                "active": "0/0/CPU0"
+              }
+            }
+          },
+          "statsd_manager_g": {
+            "placement": {
+              "group": "netmgmt",
+              "jid": 1141,
+              "active_state": "RUNNING",
+              "standby_state": "NOT_SPAWNED",
+              "active": "0/0/CPU0"
+            }
+          },
+          "pim": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1158,
+              "active_state": "RUNNING",
+              "standby_state": "NOT_SPAWNED",
+              "active": "0/0/CPU0"
+            }
+          },
+          "ipv6_local": {
+            "placement": {
+              "group": "v6-routing",
+              "jid": 1156,
+              "active_state": "RUNNING",
+              "standby_state": "NOT_SPAWNED",
+              "active": "0/0/CPU0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Active and standby placements with multiple BGP instances",
+      "input": "\n\nMon Jul 17 18:58:33.074 PDT\nDisplay program related information. This is the program information corresponding to this LR as\nperceived by the placement daemon.\n------------------------------------------------------------------------------------------------------------------------------------------\n\t\t   Process Information\n------------------------------------------------------------------------------------------------------------------------------------------\nProgram                                 Group               jid  Active         Active-state             Standby        Standby-state\n------------------------------------------------------------------------------------------------------------------------------------------\nschema_server                           central-services    1177 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nvservice_mgr                            central-services    1173 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv4_mpa                                central-services    1149 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nqos_ma                                  central-services    1172 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nicpe_satmgr                             central-services    1163 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\neth_gl_cfg                              central-services    1151 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nrcp_fs                                  central-services    1165 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nssh_server                              central-services    1184 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nes_acl_mgr                              central-services    1169 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nsnmppingd                               central-services    1195 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nxtc_agent                               central-services    1174 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nftp_fs                                  central-services    1162 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv6_mpa                                central-services    1150 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\ntelemetry_encoder                       central-services    1194 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbfd                                     central-services    1158 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nethernet_stats_controller_edm           central-services    1161 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\ntty_verifyd                             central-services    1166 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nspa_cfg_hlpr                            central-services    1130 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nauto_ip_ring                            central-services    1156 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nnfmgr                                   central-services    1145 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbundlemgr_distrib                       central-services    1157 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nnetconf                                 central-services    1189 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nintf_mgbl                               central-services    1143 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\ndomain_services                         central-services    1160 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\npython_process_manager                  central-services    1164 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nwanphy_proc                             central-services    1178 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nssh_conf_verifier                       central-services    1183 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\npbr_ma                                  central-services    1171 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nrt_check_mgr                            v4-routing          1170 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv4_rib                                v4-routing          1146 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nl2vpn_mgr                               v4-routing          1175 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv4_connected                          v4-routing          1152 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nospf(1)                                 v4-routing          1018 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nl2tp_mgr                                v4-routing          1176 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbgp_epe                                 v4-routing          1159 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nospf_uv                                 v4-routing          1114 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbpm                                     v4-routing          1066 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv4_rump                               v4-routing          1167 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv4_static                             v4-routing          1043 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nmpls_ldp                                v4-routing          1199 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbgp(default)                            v4-routing          1051 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\npolicy_repository                       v4-routing          1148 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nmpls_static                             v4-routing          1142 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv4_local                              v4-routing          1153 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nstatsd_manager_g                        netmgmt             1144 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nigmp                                    mcast-routing       1208 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nmrib                                    mcast-routing       1206 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv4_mfwd_ma                            mcast-routing       1204 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\npim6                                    mcast-routing       1211 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv6_mfwd_ma                            mcast-routing       1205 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nmld                                     mcast-routing       1209 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\npim                                     mcast-routing       1210 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nmrib6                                   mcast-routing       1207 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv6_rib                                v6-routing          1147 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv6_connected                          v6-routing          1154 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv6_local                              v6-routing          1155 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nipv6_rump                               v6-routing          1168 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbgp(test)                               Group_10_bgp2       1052 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbgp(test1)                              Group_5_bgp3        1053 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\nbgp(test2)                              Group_5_bgp4        1054 0/RSP1/CPU0    RUNNING                  0/RSP0/CPU0    RUNNING\n------------------------------------------------------------------------------------------------------------------------------------------\n",
+      "expected": {
+        "programs": {
+          "schema_server": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1177,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "vservice_mgr": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1173,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv4_mpa": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1149,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "qos_ma": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1172,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "icpe_satmgr": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1163,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "eth_gl_cfg": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1151,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "rcp_fs": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1165,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ssh_server": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1184,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "es_acl_mgr": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1169,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "snmppingd": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1195,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "xtc_agent": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1174,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ftp_fs": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1162,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv6_mpa": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1150,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "telemetry_encoder": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1194,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "bfd": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1158,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ethernet_stats_controller_edm": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1161,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "tty_verifyd": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1166,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "spa_cfg_hlpr": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1130,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "auto_ip_ring": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1156,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "nfmgr": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1145,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "bundlemgr_distrib": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1157,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "netconf": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1189,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "intf_mgbl": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1143,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "domain_services": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1160,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "python_process_manager": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1164,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "wanphy_proc": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1178,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ssh_conf_verifier": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1183,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "pbr_ma": {
+            "placement": {
+              "group": "central-services",
+              "jid": 1171,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "rt_check_mgr": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1170,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv4_rib": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1146,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "l2vpn_mgr": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1175,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv4_connected": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1152,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ospf": {
+            "instances": {
+              "1": {
+                "group": "v4-routing",
+                "jid": 1018,
+                "active_state": "RUNNING",
+                "standby_state": "RUNNING",
+                "active": "0/RSP1/CPU0",
+                "standby": "0/RSP0/CPU0"
+              }
+            }
+          },
+          "l2tp_mgr": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1176,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "bgp_epe": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1159,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ospf_uv": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1114,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "bpm": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1066,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv4_rump": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1167,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv4_static": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1043,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "mpls_ldp": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1199,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "bgp": {
+            "instances": {
+              "default": {
+                "group": "v4-routing",
+                "jid": 1051,
+                "active_state": "RUNNING",
+                "standby_state": "RUNNING",
+                "active": "0/RSP1/CPU0",
+                "standby": "0/RSP0/CPU0"
+              },
+              "test": {
+                "group": "Group_10_bgp2",
+                "jid": 1052,
+                "active_state": "RUNNING",
+                "standby_state": "RUNNING",
+                "active": "0/RSP1/CPU0",
+                "standby": "0/RSP0/CPU0"
+              },
+              "test1": {
+                "group": "Group_5_bgp3",
+                "jid": 1053,
+                "active_state": "RUNNING",
+                "standby_state": "RUNNING",
+                "active": "0/RSP1/CPU0",
+                "standby": "0/RSP0/CPU0"
+              },
+              "test2": {
+                "group": "Group_5_bgp4",
+                "jid": 1054,
+                "active_state": "RUNNING",
+                "standby_state": "RUNNING",
+                "active": "0/RSP1/CPU0",
+                "standby": "0/RSP0/CPU0"
+              }
+            }
+          },
+          "policy_repository": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1148,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "mpls_static": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1142,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv4_local": {
+            "placement": {
+              "group": "v4-routing",
+              "jid": 1153,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "statsd_manager_g": {
+            "placement": {
+              "group": "netmgmt",
+              "jid": 1144,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "igmp": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1208,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "mrib": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1206,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv4_mfwd_ma": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1204,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "pim6": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1211,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv6_mfwd_ma": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1205,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "mld": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1209,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "pim": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1210,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "mrib6": {
+            "placement": {
+              "group": "mcast-routing",
+              "jid": 1207,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv6_rib": {
+            "placement": {
+              "group": "v6-routing",
+              "jid": 1147,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv6_connected": {
+            "placement": {
+              "group": "v6-routing",
+              "jid": 1154,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv6_local": {
+            "placement": {
+              "group": "v6-routing",
+              "jid": 1155,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          },
+          "ipv6_rump": {
+            "placement": {
+              "group": "v6-routing",
+              "jid": 1168,
+              "active_state": "RUNNING",
+              "standby_state": "RUNNING",
+              "active": "0/RSP1/CPU0",
+              "standby": "0/RSP0/CPU0"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

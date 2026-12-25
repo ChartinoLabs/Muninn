@@ -1,0 +1,516 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show lpts pfib hardware police",
+  "schema": {
+    "name": "ShowLptsPfibHardwarePoliceResult",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Node location.",
+          "value": {
+            "name": "PoliceNode",
+            "fields": {
+              "flow_types": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LPTS flow type.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Network processing unit number.",
+                    "value": {
+                      "name": "Policer",
+                      "fields": {
+                        "policer": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "current_rate": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "burst": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "accepted": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "dropped": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Flow policers with burst and NPU columns",
+      "input": "Thu Sep 30 14:07:40.095 UTC\n\n-------------------------------------------------------------\n                Node 0/RP0/CPU0:\n-------------------------------------------------------------\nFlowType               Policer Type    Cur. Rate Burst     Accepted     Dropped      npu\n---------------------- ------- ------- --------- --------- ------------ ------------ ---------\nFragment               2       np      474       1000      2            0            0\nOSPF-mc-known          3       np      1559      1000      0            0            0\nOSPF-mc-default        4       np      1017      1000      0            0            0\nOSPF-uc-known          5       np      474       1000      0            0            0\nOSPF-uc-default        6       np      474       1000      0            0            0\nBFD-default            10      np      7864      1000      75           0            0\nBFD-MP-known           11      np      7864      1000      0            0            0\nBGP-known              16      np      16272     1000      120267993    0            0\nBGP-cfg-peer           17      np      1559      1000      294          0            0\nBGP-default            18      np      1017      1000      553          0            0\nPIM-mcast-default      19      np      474       1000      0            0            0\nPIM-mcast-known        20      np      1559      1000      0            0            0\nPIM-ucast              21      np      474       1000      135624       0            0\nIGMP                   22      np      1559      1000      0            0            0\nICMP-local             23      np      474       1000      1165931      0            0\nICMP-control           25      np      2101      1000      145677506    0            0\nLDP-TCP-known          28      np      2101      1000      186297       0            0\nLDP-TCP-cfg-peer       29      np      1017      1000      8            0            0\nLDP-TCP-default        30      np      474       1000      0            0            0\nLDP-UDP                31      np      474       1000      520734       0            0\nAll-routers            32      np      474       1000      0            0            0\nRSVP-default           38      np      474       1000      0            0            0\nRSVP-known             39      np      1559      1000      0            0            0\nSNMP                   47      np      474       1000      87256864     0            0\nSSH-known              48      np      474       1000      4775896      0            0\nSSH-default            49      np      474       1000      0            0            0\nHTTP-known             50      np      474       1000      0            0            0\nSHTTP-known            52      np      474       1000      0            0            0\nTELNET-known           54      np      474       1000      0            0            0\nTELNET-default         55      np      474       1000      0            0            0\nUDP-known              60      np      23865     1000      0            0            0\nUDP-default            63      np      474       1000      443643       0            0\nTCP-known              64      np      23865     1000      1902746      0            0\nTCP-default            67      np      474       1000      2132524      0            0\nRaw-default            71      np      474       1000      1235342      0            0\nGRE                    77      np      474       1000      0            0            0\nVRRP                   78      np      474       1000      0            0            0\nDNS                    83      np      474       1000      0            0            0\nNTP-known              87      np      474       1000      93812        0            0\nDHCPv4                 93      np      3661      1000      0            0            0\nDHCPv6                 94      np      3661      1000      0            0            0\nTPA                    96      np      1559      1000      0            0            0\nPM-TWAMP               99      np      1559      1000      0            0            0",
+      "expected": {
+        "nodes": {
+          "0/RP0/CPU0": {
+            "flow_types": {
+              "Fragment": {
+                "0": {
+                  "policer": 2,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 2,
+                  "dropped": 0
+                }
+              },
+              "OSPF-mc-known": {
+                "0": {
+                  "policer": 3,
+                  "type": "np",
+                  "current_rate": 1559,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "OSPF-mc-default": {
+                "0": {
+                  "policer": 4,
+                  "type": "np",
+                  "current_rate": 1017,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "OSPF-uc-known": {
+                "0": {
+                  "policer": 5,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "OSPF-uc-default": {
+                "0": {
+                  "policer": 6,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "BFD-default": {
+                "0": {
+                  "policer": 10,
+                  "type": "np",
+                  "current_rate": 7864,
+                  "burst": 1000,
+                  "accepted": 75,
+                  "dropped": 0
+                }
+              },
+              "BFD-MP-known": {
+                "0": {
+                  "policer": 11,
+                  "type": "np",
+                  "current_rate": 7864,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "BGP-known": {
+                "0": {
+                  "policer": 16,
+                  "type": "np",
+                  "current_rate": 16272,
+                  "burst": 1000,
+                  "accepted": 120267993,
+                  "dropped": 0
+                }
+              },
+              "BGP-cfg-peer": {
+                "0": {
+                  "policer": 17,
+                  "type": "np",
+                  "current_rate": 1559,
+                  "burst": 1000,
+                  "accepted": 294,
+                  "dropped": 0
+                }
+              },
+              "BGP-default": {
+                "0": {
+                  "policer": 18,
+                  "type": "np",
+                  "current_rate": 1017,
+                  "burst": 1000,
+                  "accepted": 553,
+                  "dropped": 0
+                }
+              },
+              "PIM-mcast-default": {
+                "0": {
+                  "policer": 19,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "PIM-mcast-known": {
+                "0": {
+                  "policer": 20,
+                  "type": "np",
+                  "current_rate": 1559,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "PIM-ucast": {
+                "0": {
+                  "policer": 21,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 135624,
+                  "dropped": 0
+                }
+              },
+              "IGMP": {
+                "0": {
+                  "policer": 22,
+                  "type": "np",
+                  "current_rate": 1559,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "ICMP-local": {
+                "0": {
+                  "policer": 23,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 1165931,
+                  "dropped": 0
+                }
+              },
+              "ICMP-control": {
+                "0": {
+                  "policer": 25,
+                  "type": "np",
+                  "current_rate": 2101,
+                  "burst": 1000,
+                  "accepted": 145677506,
+                  "dropped": 0
+                }
+              },
+              "LDP-TCP-known": {
+                "0": {
+                  "policer": 28,
+                  "type": "np",
+                  "current_rate": 2101,
+                  "burst": 1000,
+                  "accepted": 186297,
+                  "dropped": 0
+                }
+              },
+              "LDP-TCP-cfg-peer": {
+                "0": {
+                  "policer": 29,
+                  "type": "np",
+                  "current_rate": 1017,
+                  "burst": 1000,
+                  "accepted": 8,
+                  "dropped": 0
+                }
+              },
+              "LDP-TCP-default": {
+                "0": {
+                  "policer": 30,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "LDP-UDP": {
+                "0": {
+                  "policer": 31,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 520734,
+                  "dropped": 0
+                }
+              },
+              "All-routers": {
+                "0": {
+                  "policer": 32,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "RSVP-default": {
+                "0": {
+                  "policer": 38,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "RSVP-known": {
+                "0": {
+                  "policer": 39,
+                  "type": "np",
+                  "current_rate": 1559,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "SNMP": {
+                "0": {
+                  "policer": 47,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 87256864,
+                  "dropped": 0
+                }
+              },
+              "SSH-known": {
+                "0": {
+                  "policer": 48,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 4775896,
+                  "dropped": 0
+                }
+              },
+              "SSH-default": {
+                "0": {
+                  "policer": 49,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "HTTP-known": {
+                "0": {
+                  "policer": 50,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "SHTTP-known": {
+                "0": {
+                  "policer": 52,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "TELNET-known": {
+                "0": {
+                  "policer": 54,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "TELNET-default": {
+                "0": {
+                  "policer": 55,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "UDP-known": {
+                "0": {
+                  "policer": 60,
+                  "type": "np",
+                  "current_rate": 23865,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "UDP-default": {
+                "0": {
+                  "policer": 63,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 443643,
+                  "dropped": 0
+                }
+              },
+              "TCP-known": {
+                "0": {
+                  "policer": 64,
+                  "type": "np",
+                  "current_rate": 23865,
+                  "burst": 1000,
+                  "accepted": 1902746,
+                  "dropped": 0
+                }
+              },
+              "TCP-default": {
+                "0": {
+                  "policer": 67,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 2132524,
+                  "dropped": 0
+                }
+              },
+              "Raw-default": {
+                "0": {
+                  "policer": 71,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 1235342,
+                  "dropped": 0
+                }
+              },
+              "GRE": {
+                "0": {
+                  "policer": 77,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "VRRP": {
+                "0": {
+                  "policer": 78,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "DNS": {
+                "0": {
+                  "policer": 83,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "NTP-known": {
+                "0": {
+                  "policer": 87,
+                  "type": "np",
+                  "current_rate": 474,
+                  "burst": 1000,
+                  "accepted": 93812,
+                  "dropped": 0
+                }
+              },
+              "DHCPv4": {
+                "0": {
+                  "policer": 93,
+                  "type": "np",
+                  "current_rate": 3661,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "DHCPv6": {
+                "0": {
+                  "policer": 94,
+                  "type": "np",
+                  "current_rate": 3661,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "TPA": {
+                "0": {
+                  "policer": 96,
+                  "type": "np",
+                  "current_rate": 1559,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              },
+              "PM-TWAMP": {
+                "0": {
+                  "policer": 99,
+                  "type": "np",
+                  "current_rate": 1559,
+                  "burst": 1000,
+                  "accepted": 0,
+                  "dropped": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

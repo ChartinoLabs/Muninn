@@ -32,12 +32,12 @@
                       },
                       "reading": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "unit": {
                         "type": "str",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "minimum": {
@@ -66,12 +66,12 @@
                     "fields": {
                       "speed": {
                         "type": "int",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "state": {
                         "type": "str",
-                        "required": true,
+                        "required": false,
                         "description": null
                       },
                       "airflow": {
@@ -97,6 +97,11 @@
                         "type": "str",
                         "required": true,
                         "description": null
+                      },
+                      "airflow": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
@@ -104,31 +109,62 @@
                 "required": false,
                 "description": null
               },
-              "inlet_temperature": {
+              "system_temperature": {
                 "type": {
                   "name": "TemperatureEntry",
                   "fields": {
                     "value": {
                       "type": "int",
-                      "required": true,
+                      "required": false,
                       "description": null
                     },
                     "state": {
                       "type": "str",
-                      "required": true,
+                      "required": false,
                       "description": null
                     },
                     "yellow_threshold": {
                       "type": "int",
-                      "required": true,
+                      "required": false,
                       "description": null
                     },
                     "red_threshold": {
                       "type": "int",
-                      "required": true,
+                      "required": false,
                       "description": null
                     }
                   }
+                },
+                "required": false,
+                "description": null
+              },
+              "power_supply_temperature": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply slot letter.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "rps_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureEntry"
+                },
+                "required": false,
+                "description": null
+              },
+              "inlet_temperature": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureEntry"
                 },
                 "required": false,
                 "description": null
@@ -186,6 +222,14 @@
                         "type": "int",
                         "required": false,
                         "description": null
+                      },
+                      "watts_pair": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false,
+                        "description": "Slash-separated wattages in printed order."
                       }
                     }
                   }

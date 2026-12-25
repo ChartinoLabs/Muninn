@@ -1,0 +1,167 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show switch stack-mode",
+  "schema": {
+    "name": "ShowSwitchStackModeResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "SwitchEntry",
+            "fields": {
+              "is_active": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "hw_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "configured": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Stack with no configured roles",
+      "input": "Switch#  Role    Mac Address     Version   Mode  Configured  State \n --------------------------------------------------------------------------------------------------------------------\n *1      Active   4cbc.4897.ec80    V00     N+1     None       Ready               \n  2      Member   f8b7.e24e.a400    P2B     N+1     None       Ready               \n  3      Standby  046c.9d1f.0500    P1B     N+1     None       Ready               \n  4      Member   34f8.e78e.b080    P1B     N+1     None       Ready               \n  5      Member   6c41.0ed9.6480    V02     N+1     None       Ready               \n  6      Member   6c71.0d44.ab80    V02     N+1     None       Ready               \n  7      Member   f87b.2077.f600    P2A     N+1     None       Ready               \n  8      Member   10b3.c62f.9a00    V02     N+1     None       Ready",
+      "expected": {
+        "switches": {
+          "1": {
+            "is_active": true,
+            "role": "Active",
+            "mac_address": "4cbc.4897.ec80",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "V00"
+          },
+          "2": {
+            "is_active": false,
+            "role": "Member",
+            "mac_address": "f8b7.e24e.a400",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "P2B"
+          },
+          "3": {
+            "is_active": false,
+            "role": "Standby",
+            "mac_address": "046c.9d1f.0500",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "P1B"
+          },
+          "4": {
+            "is_active": false,
+            "role": "Member",
+            "mac_address": "34f8.e78e.b080",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "P1B"
+          },
+          "5": {
+            "is_active": false,
+            "role": "Member",
+            "mac_address": "6c41.0ed9.6480",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "V02"
+          },
+          "6": {
+            "is_active": false,
+            "role": "Member",
+            "mac_address": "6c71.0d44.ab80",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "V02"
+          },
+          "7": {
+            "is_active": false,
+            "role": "Member",
+            "mac_address": "f87b.2077.f600",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "P2A"
+          },
+          "8": {
+            "is_active": false,
+            "role": "Member",
+            "mac_address": "10b3.c62f.9a00",
+            "mode": "N+1",
+            "state": "Ready",
+            "hw_version": "V02"
+          }
+        }
+      }
+    },
+    {
+      "name": "Stack with marked modes and configured roles",
+      "input": "Switch#  Role    Mac Address     Version   Mode  Configured  State \n--------------------------------------------------------------------------------------------------------------------\n*1      Active   00a5.bf53.d400    V02     N+1'    Active'    Ready               \n 2      Standby  0c75.bd3a.7000    V00     N+1'    Standby'   Ready               \n 3      Member   b090.7e1b.cb80    V02     N+1'    Member'    Ready ",
+      "expected": {
+        "switches": {
+          "1": {
+            "is_active": true,
+            "role": "Active",
+            "mac_address": "00a5.bf53.d400",
+            "mode": "N+1'",
+            "state": "Ready",
+            "hw_version": "V02",
+            "configured": "Active'"
+          },
+          "2": {
+            "is_active": false,
+            "role": "Standby",
+            "mac_address": "0c75.bd3a.7000",
+            "mode": "N+1'",
+            "state": "Ready",
+            "hw_version": "V00",
+            "configured": "Standby'"
+          },
+          "3": {
+            "is_active": false,
+            "role": "Member",
+            "mac_address": "b090.7e1b.cb80",
+            "mode": "N+1'",
+            "state": "Ready",
+            "hw_version": "V02",
+            "configured": "Member'"
+          }
+        }
+      }
+    }
+  ]
+}
