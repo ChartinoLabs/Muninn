@@ -47,14 +47,35 @@ class AddressFamilyInfoWithNulls(TypedDict):
     max_prefixes: int | None
     max_prefix_warning_threshold: int | None
     route_reflector_client: bool | None
+    accepted_prefixes: int | None
+    sent_prefixes: int | None
+    received_prefixes_treated_as_withdrawn: int | None
+    paths_flushed: int | None
+    last_end_of_rib_received: str | None
+    last_end_of_rib_sent: str | None
+    first_convergence: str | None
+    first_convergence_routes_sent: int | None
+    allow_my_asn_times: int | None
+    asn_override: str | None
+    inbound_soft_reconfig_mode: str | None
+    default_information_originate: bool | None
+    default_route_map: str | None
+    default_sent: bool | None
+    soo_extcommunity: str | None
+    policy_templates: (
+        dict[
+            Annotated[str, SchemaDoc(text="Inherited policy template preference.")], str
+        ]
+        | None
+    )
 
 
 class NeighborEntryWithNulls(TypedDict):
     """Schema for a single BGP neighbor."""
 
-    remote_as: int
+    remote_as: int | str | None
     link_type: str
-    peer_index: int
+    peer_index: int | None
     description: str | None
     peer_template: str | None
     bgp_version: int | None
@@ -64,7 +85,7 @@ class NeighborEntryWithNulls(TypedDict):
     state_duration: str | None
     update_source: str | None
     attached_interface: str | None
-    local_as: int | None
+    local_as: int | str | None
     bfd_enabled: bool | None
     bfd_state: str | None
     hold_time: int | None
@@ -97,15 +118,47 @@ class NeighborEntryWithNulls(TypedDict):
     foreign_host: str | None
     foreign_port: int | None
     fd: int | None
+    link_attribute: str | None
+    previous_state: str | None
+    extended_next_hop_encoding: str | None
+    retry_in: str | None
+    last_update_rcvd: str | None
+    last_update_sent: str | None
+    logging_neighbor_events: bool | None
+    bytes_in_queue_sent_parenthetical: Annotated[
+        int | None,
+        SchemaDoc(text="Second value printed in parentheses after sent queue bytes."),
+    ]
+    enhanced_error_processing: str | None
+    discarded_attributes: int | None
+    last_error_length_sent: int | None
+    last_error_length_rcvd: int | None
+    reset_error_value_sent: int | None
+    reset_error_value_rcvd: int | None
+    reset_error_major_sent: int | None
+    reset_error_minor_sent: int | None
+    reset_error_major_rcvd: int | None
+    reset_error_minor_rcvd: int | None
+    receive_ipv6_next_hop_encoding: list[str] | None
 
 
 class ShowBgpVrfAllAllNeighborsResultWithNulls(TypedDict):
-    """Schema for 'show bgp vrf all all neighbors' parsed output on NX-OS."""
+    """Neighbors scoped by VRF when the CLI identifies one."""
 
-    vrfs: dict[
-        Annotated[str, SchemaDoc(text="VRF name.")],
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                NeighborEntryWithNulls,
+            ],
+        ]
+        | None
+    )
+    neighbors: (
         dict[
             Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
             NeighborEntryWithNulls,
-        ],
-    ]
+        ]
+        | None
+    )

@@ -1,10 +1,13 @@
 """Parser for 'show ip bgp' and 'show bgp vrf all all' on NX-OS."""
 
 import re
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nxos._bgp import TABLE_VERSION, VRF_FAMILY, table_header
+from muninn.parsers.nxos._cli import insert, placeholder
 from muninn.registry import register
 from muninn.schema import AddressFamily, SchemaDoc, VrfName
 from muninn.tags import ParserTag
@@ -23,7 +26,7 @@ class PathEntry(TypedDict):
     next_hop: str
     metric: NotRequired[int]
     locprf: NotRequired[int]
-    weight: int
+    weight: NotRequired[int]
     as_path: NotRequired[str]
     origin: NotRequired[str]
 
@@ -34,7 +37,7 @@ class RouteEntry(TypedDict):
     paths: list[PathEntry]
 
 
-Network = Annotated[str, SchemaDoc("IPv4, IPv6 or EVPN prefix.")]
+Network = Annotated[str, SchemaDoc("IPv4, IPv6, EVPN, or Link-State prefix.")]
 
 
 class RouteDistinguisherEntry(TypedDict):
@@ -48,8 +51,8 @@ class RouteDistinguisherEntry(TypedDict):
 class AddressFamilyEntry(TypedDict):
     """Schema for a single address family."""
 
-    table_version: int
-    router_id: str
+    table_version: NotRequired[int]
+    router_id: NotRequired[str]
     routes: NotRequired[dict[Network, RouteEntry]]
     route_distinguishers: NotRequired[dict[RouteDistinguisher, RouteDistinguisherEntry]]
 
@@ -69,9 +72,6 @@ class ShowIpBgpResult(TypedDict):
 # --- Section and header patterns ---
 _VRF_AF_RE = re.compile(
     r"^BGP routing table information for VRF (\S+),\s*address family (.+?)\s*$"
-)
-_TABLE_VERSION_RE = re.compile(
-    r"^BGP table version is (\d+),\s*[Ll]ocal\s+[Rr]outer\s+ID\s+is\s+(\S+)\s*$",
 )
 _COLUMN_HEADER_RE = re.compile(
     r"^\s*Network\s+Next\s+Hop\s+Metric\s+LocPrf\s+Weight\s+Path"
@@ -168,7 +168,7 @@ def _column_shift(tokens: list[re.Match[str]], cols: _Columns) -> int:
             left.end() < weight < right.end()
             and right.end() - left.end() == weight - locprf
             and right.start() > left.end() + 1
-            and right.group().isdigit()
+            and (right.group().isdigit() or placeholder(right.group()))
         ):
             return right.end() - weight
     return 0
@@ -180,30 +180,41 @@ def _build_path_entry(
     """Assign whole tokens to right-aligned columns until Weight."""
     metric, locprf, weight = cols
     shift = _column_shift(tokens, cols)
-    values: dict[int, int] = {}
+    entry = PathEntry(next_hop=next_hop)
+    seen: set[int] = set()
     for index, token in enumerate(tokens):
         edge = min(cols, key=lambda col: abs(col + shift - token.end()))
-        if edge in values or not token.group().isdigit():
+        if edge in seen:
             return None
-        values[edge] = int(token.group())
+        seen.add(edge)
+        if not placeholder(token[0]):
+            if not token[0].isdecimal():
+                return None
+            if edge == metric:
+                entry["metric"] = int(token[0])
+            elif edge == locprf:
+                entry["locprf"] = int(token[0])
+            else:
+                entry["weight"] = int(token[0])
         if edge == weight:
-            entry: PathEntry = {"next_hop": next_hop, "weight": values[weight]}
-            if metric in values:
-                entry["metric"] = values[metric]
-            if locprf in values:
-                entry["locprf"] = values[locprf]
-            path = tokens[index + 1 :]
-            if path:
-                entry["origin"] = path[-1].group()
-            if len(path) > 1:
-                entry["as_path"] = " ".join(t.group() for t in path[:-1])
+            _path_attributes(entry, tokens[index + 1 :])
             return entry
     return None
+
+
+def _path_attributes(entry: PathEntry, path: list[re.Match[str]]) -> None:
+    if path and not placeholder(path[-1][0]):
+        entry["origin"] = path[-1][0]
+    if len(path) > 1:
+        as_path = " ".join(t[0] for t in path[:-1])
+        if not placeholder(as_path):
+            entry["as_path"] = as_path
 
 
 def _parse_route_line(
     line: str,
     cols: _Columns,
+    rows: Iterator[str],
 ) -> tuple[str, str, str, PathEntry | None]:
     """Read the three flag positions, then a prefix and/or path tokens."""
     status_codes = line[:2].rstrip()
@@ -216,7 +227,17 @@ def _parse_route_line(
         return status_codes, path_type, network, None
 
     next_hop = tokens.pop(0).group()
+    # On wrapped VPNv6 rows the counters retain their column positions
+    # on the next line, independent of the width of the mapped next hop.
+    continuation = ""
+    if not tokens:
+        continuation = next(rows, "")
+        tokens = list(_TOKEN.finditer(continuation))
+        if not continuation.startswith(" ") or not tokens:
+            raise ValueError(f"Unreadable BGP route row: {line} {continuation}")
     entry = _build_path_entry(next_hop, tokens, cols)
+    if continuation and not entry:
+        raise ValueError(f"Unreadable BGP route row: {line} {continuation}")
     if entry and status_codes:
         entry["status_codes"] = status_codes
     if entry and path_type:
@@ -287,9 +308,10 @@ def _handle_route_line(
     cols: _Columns,
     target: dict[str, RouteEntry],
     state: _RouteState,
+    rows: Iterator[str],
 ) -> None:
     """Process a single BGP route line, updating state and target."""
-    status, ptype, network, path_entry = _parse_route_line(line, cols)
+    status, ptype, network, path_entry = _parse_route_line(line, cols, rows)
 
     if (
         (state.awaiting_data and network)
@@ -327,6 +349,8 @@ def _check_complete(state: _RouteState) -> None:
 def _parse_routes(
     lines: list[str],
     cols: _Columns,
+    *,
+    peer_table: bool = False,
 ) -> tuple[dict[str, RouteEntry], dict[str, RouteDistinguisherEntry]]:
     """Parse all route entries from section lines.
 
@@ -337,30 +361,37 @@ def _parse_routes(
     target = direct_routes
     state = _RouteState()
 
-    for line in lines:
+    rows = iter(lines)
+    for line in rows:
         if m := _RD_RE.match(line):
+            if peer_table and m[1] in rd_entries:
+                raise ValueError(f"Duplicate route distinguisher: {line}")
             _check_complete(state)
             state = _RouteState()
             rd = _handle_rd_line(m, rd_entries)
             target = rd_entries[rd]["routes"]
-        elif _looks_like_route(line):
+        elif peer_table or _looks_like_route(line):
             if not _is_route_line(line):
                 msg = f"Unreadable BGP route row: {line}"
                 raise ValueError(msg)
-            _handle_route_line(line, cols, target, state)
+            _handle_route_line(line, cols, target, state, rows)
 
     _check_complete(state)
     return (direct_routes, rd_entries)
 
 
-def _parse_section_header(
-    lines: list[str],
-) -> tuple[int, str] | None:
-    """Extract table version and router ID from section lines."""
+def _parse_section_header(lines: list[str]) -> AddressFamilyEntry | None:
+    """Extract reported table fields, tolerating a missing version or ID."""
     for line in lines:
-        m = _TABLE_VERSION_RE.match(line)
-        if m:
-            return (int(m.group(1)), m.group(2))
+        if match := TABLE_VERSION.fullmatch(line):
+            entry = AddressFamilyEntry()
+            if match[1].isdecimal():
+                entry["table_version"] = int(match[1])
+            elif not placeholder(match[1]):
+                continue
+            if not placeholder(match[2]):
+                entry["router_id"] = match[2]
+            return entry
     return None
 
 
@@ -374,17 +405,33 @@ def _parse_section(lines: list[str]) -> AddressFamilyEntry | None:
             raise ValueError(msg)
         return None
 
-    table_version, router_id = header
-    direct_routes, rd_entries = _parse_routes(lines, cols)
+    return _populate(header, lines, cols, peer_table=False)
 
-    entry: AddressFamilyEntry = {
-        "table_version": table_version,
-        "router_id": router_id,
-    }
+
+def parse_peer_table(lines: list[str]) -> AddressFamilyEntry:
+    """Peer headings can be empty. Validate every row of a reported table."""
+    if not lines:
+        return {}
+    version, router, index = table_header(lines, _COLUMN_HEADER_RE)
+    cols = _column_edges([lines[index]])
+    if cols is None:
+        raise ValueError(f"Invalid BGP table heading: {lines[index]}")
+    entry = AddressFamilyEntry()
+    if version is not None:
+        entry["table_version"] = version
+    if router is not None:
+        entry["router_id"] = router
+    return _populate(entry, lines[index + 1 :], cols, peer_table=True)
+
+
+def _populate(
+    entry: AddressFamilyEntry, lines: list[str], cols: _Columns, *, peer_table: bool
+) -> AddressFamilyEntry:
+    direct_routes, rd_entries = _parse_routes(lines, cols, peer_table=peer_table)
 
     if rd_entries:
         entry["route_distinguishers"] = rd_entries
-    if direct_routes:
+    if direct_routes or (peer_table and not rd_entries):
         entry["routes"] = direct_routes
 
     return entry
@@ -404,11 +451,14 @@ def _parse_table(output: str) -> ShowIpBgpResult:
 
         if vrf_name not in vrfs:
             vrfs[vrf_name] = {"address_families": {}}
-        vrfs[vrf_name]["address_families"][af_name] = parsed
+        insert(
+            vrfs[vrf_name]["address_families"], af_name, parsed, f"{vrf_name} {af_name}"
+        )
 
     return {"vrfs": vrfs}
 
 
+@register(OS.CISCO_NXOS, VRF_FAMILY, doc_template="show bgp vrf <vrf> <address-family>")
 @register(OS.CISCO_NXOS, "show bgp vrf all all")
 @register(OS.CISCO_NXOS, "show ip bgp")
 class ShowIpBgpParser(BaseParser["ShowIpBgpResult", "ShowIpBgpResultWithNulls"]):

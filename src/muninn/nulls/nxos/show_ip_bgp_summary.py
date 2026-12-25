@@ -37,16 +37,16 @@ class DampeningInfoWithNulls(TypedDict):
 class NeighborEntryWithNulls(TypedDict):
     """Schema for a single BGP neighbor."""
 
-    version: int
-    remote_as: str
-    msg_rcvd: int
-    msg_sent: int
-    tbl_ver: int
-    in_queue: int
-    out_queue: int
-    up_down: str
+    version: int | None
+    remote_as: str | None
+    msg_rcvd: int | None
+    msg_sent: int | None
+    tbl_ver: int | None
+    in_queue: int | None
+    out_queue: int | None
+    up_down: str | None
     state_pfxrcd: Annotated[
-        str, SchemaDoc(text="BGP session state or number of prefixes received.")
+        str | None, SchemaDoc(text="BGP session state or number of prefixes received.")
     ]
 
 
@@ -55,9 +55,9 @@ class AddressFamilyEntryWithNulls(TypedDict):
 
     router_id: str
     local_as: str
-    table_version: int
-    config_peers: int
-    capable_peers: int
+    table_version: int | None
+    config_peers: int | None
+    capable_peers: int | None
     memory: MemoryInfoWithNulls | None
     dampening: DampeningInfoWithNulls | None
     received_paths: int | None
