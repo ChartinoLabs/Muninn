@@ -1,0 +1,118 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ngoam loop-detection summary",
+  "schema": {
+    "name": "ShowNgoamLoopDetectionSummaryResult",
+    "fields": {
+      "loop_detection": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "periodic_probe_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "port_recovery_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_vlans": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_ports": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_loops": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_ports_blocked": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_vlans_disabled": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_ports_disabled": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_probes_sent": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_probes_received": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "next_probe_window": {
+        "type": {
+          "name": "Window",
+          "fields": {
+            "start": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "remaining_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "next_recovery_window": {
+        "type": {
+          "type": "ref",
+          "name": "Window"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Probe counters and scheduled probe and recovery windows",
+      "input": "Loop detection:enabled\nPeriodic probe interval: 60\nPort recovery interval: 300\nNumber of vlans: 0\nNumber of ports: 0\nNumber of loops: 0\nNumber of ports blocked: 0\nNumber of vlans disabled: 0\nNumber of ports disabled: 0\nTotal number of probes sent: 133200\nTotal number of probes received: 0\nNext probe window start: Tue Jun 11 22:55:31 2024 (58 seconds)\nNext recovery window start: Tue Jun 11 22:56:24 2024 (111 seconds)\n",
+      "expected": {
+        "loop_detection": "enabled",
+        "periodic_probe_interval": 60,
+        "port_recovery_interval": 300,
+        "number_of_vlans": 0,
+        "number_of_ports": 0,
+        "number_of_loops": 0,
+        "number_of_ports_blocked": 0,
+        "number_of_vlans_disabled": 0,
+        "number_of_ports_disabled": 0,
+        "total_probes_sent": 133200,
+        "total_probes_received": 0,
+        "next_probe_window": {
+          "start": "Tue Jun 11 22:55:31 2024",
+          "remaining_seconds": 58
+        },
+        "next_recovery_window": {
+          "start": "Tue Jun 11 22:56:24 2024",
+          "remaining_seconds": 111
+        }
+      }
+    }
+  ]
+}

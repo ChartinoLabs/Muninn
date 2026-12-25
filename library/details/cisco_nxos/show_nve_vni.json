@@ -1,0 +1,207 @@
+{
+  "os": "cisco_nxos",
+  "command": "show nve vni",
+  "schema": {
+    "name": "ShowNveVniResult",
+    "fields": {
+      "vnis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VXLAN network identifier.",
+            "value": {
+              "name": "VniEntry",
+              "fields": {
+                "multicast_group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bridge_domain": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "VXLAN network identifier.",
+              "value": {
+                "type": "ref",
+                "name": "VniEntry"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Layer 2 VNIs with suppression flags and Layer 3 VRFs",
+      "input": "Codes: CP - Control Plane        DP - Data Plane         \n       UC - Unconfigured         SA - Suppress ARP       \n       SU - Suppress Unknown Unicast\n       Xconn - Crossconnect     \n       MS-IR - Multisite Ingress Replication\nInterface VNI      Multicast-group   State Mode Type [BD/VRF]      Flags\n--------- -------- ----------------- ----- ---- ------------------ -----\nnve1      1006    UnicastBGP          Up    CP   L2 [6]             SA   \nnve1      1105    UnicastBGP          Up    CP   L2 [1105]          SA  \nnve1      2111    UnicastBGP          Up    CP   L2 [111]           SA  \nnve1      3098    UnicastBGP          Up    CP   L2 [98]            SA  \nnve1      10301 n/a                   Up    CP   L3 [BLU]               \nnve1      10302 n/a                   Up    CP   L3 [GRN]               \nnve1      10303 n/a                   Up    CP   L3 [AMB]                              \nnve1      10306 n/a                   Up    CP   L3 [GRY]               \n",
+      "expected": {
+        "vnis": {
+          "nve1": {
+            "1006": {
+              "state": "Up",
+              "mode": "CP",
+              "multicast_group": "UnicastBGP",
+              "flags": "SA",
+              "type": "L2",
+              "bridge_domain": "6"
+            },
+            "1105": {
+              "state": "Up",
+              "mode": "CP",
+              "multicast_group": "UnicastBGP",
+              "flags": "SA",
+              "type": "L2",
+              "bridge_domain": "1105"
+            },
+            "2111": {
+              "state": "Up",
+              "mode": "CP",
+              "multicast_group": "UnicastBGP",
+              "flags": "SA",
+              "type": "L2",
+              "bridge_domain": "111"
+            },
+            "3098": {
+              "state": "Up",
+              "mode": "CP",
+              "multicast_group": "UnicastBGP",
+              "flags": "SA",
+              "type": "L2",
+              "bridge_domain": "98"
+            }
+          }
+        },
+        "vrfs": {
+          "BLU": {
+            "nve1": {
+              "10301": {
+                "state": "Up",
+                "mode": "CP",
+                "type": "L3"
+              }
+            }
+          },
+          "GRN": {
+            "nve1": {
+              "10302": {
+                "state": "Up",
+                "mode": "CP",
+                "type": "L3"
+              }
+            }
+          },
+          "AMB": {
+            "nve1": {
+              "10303": {
+                "state": "Up",
+                "mode": "CP",
+                "type": "L3"
+              }
+            }
+          },
+          "GRY": {
+            "nve1": {
+              "10306": {
+                "state": "Up",
+                "mode": "CP",
+                "type": "L3"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VNIs with no flags and the suppress ND legend",
+      "input": "Codes: CP - Control Plane        DP - Data Plane\n       UC - Unconfigured         SA - Suppress ARP\n       S-ND - Suppress ND\n       SU - Suppress Unknown Unicast\n       Xconn - Crossconnect\n       MS-IR - Multisite Ingress Replication\n       HYB - Hybrid IRB mode\n\nInterface VNI      Multicast-group   State Mode Type [BD/VRF]      Flags\n--------- -------- ----------------- ----- ---- ------------------ -----\nnve1      10010    UnicastBGP        Up    CP   L2 [10]\nnve1      10011    UnicastBGP        Up    CP   L2 [11]\nnve1      53001    n/a               Up    CP   L3 [LAN]\nnve1      53002    n/a               Up    CP   L3 [STORAGE]\n       \n",
+      "expected": {
+        "vnis": {
+          "nve1": {
+            "10010": {
+              "state": "Up",
+              "mode": "CP",
+              "multicast_group": "UnicastBGP",
+              "type": "L2",
+              "bridge_domain": "10"
+            },
+            "10011": {
+              "state": "Up",
+              "mode": "CP",
+              "multicast_group": "UnicastBGP",
+              "type": "L2",
+              "bridge_domain": "11"
+            }
+          }
+        },
+        "vrfs": {
+          "LAN": {
+            "nve1": {
+              "53001": {
+                "state": "Up",
+                "mode": "CP",
+                "type": "L3"
+              }
+            }
+          },
+          "STORAGE": {
+            "nve1": {
+              "53002": {
+                "state": "Up",
+                "mode": "CP",
+                "type": "L3"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

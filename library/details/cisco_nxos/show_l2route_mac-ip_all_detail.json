@@ -1,0 +1,115 @@
+{
+  "os": "cisco_nxos",
+  "command": "show l2route mac-ip all detail",
+  "schema": {
+    "name": "ShowL2routeMacIpAllDetailResult",
+    "fields": {
+      "topologies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2RIB topology ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Host IP address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Next-hop address, interface, or local disposition.",
+                "value": {
+                  "name": "MacIpRoute",
+                  "fields": {
+                    "producer": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "flags": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sequence_number": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sent_to": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "soo": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "l3_info": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and IPv6 MAC routes with per-route details",
+      "input": "BL1# show l2route mac-ip all detail\nFlags -(Rmac):Router MAC (Stt):Static (L):Local (R):Remote (V):vPC link\n(Dup):Duplicate (Spl):Split (Rcv):Recv(D):Del Pending (S):Stale (C):Clear\n(Ps):Peer Sync (Ro):Re-Originated\nTopology    Mac Address    Prod   Flags         Seq No     Host IP         Next-Hops\n----------- -------------- ------ ---------- --------------- ---------------\n1001        0011.01ff.0001 HMM    --            0          2001:db8:646::1   Local\n1001        0011.01ff.0002 BGP    --            0          2001:1:1::1      2001:1:4::1\n1001        fa16.3eff.f6c1 BGP    --            0          10.36.10.11      192.168.106.1\n1001        fa16.3eff.9f0a HMM    --            0          10.36.10.55      Local\n            Sent To: BGP\n            SOO: 774975538\n            L3-Info: 10001\n\n",
+      "expected": {
+        "topologies": {
+          "1001": {
+            "0011.01ff.0001": {
+              "2001:db8:646::1": {
+                "Local": {
+                  "producer": "HMM",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0011.01ff.0002": {
+              "2001:1:1::1": {
+                "2001:1:4::1": {
+                  "producer": "BGP",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "fa16.3eff.f6c1": {
+              "10.36.10.11": {
+                "192.168.106.1": {
+                  "producer": "BGP",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "fa16.3eff.9f0a": {
+              "10.36.10.55": {
+                "Local": {
+                  "sent_to": "BGP",
+                  "soo": "774975538",
+                  "l3_info": "10001",
+                  "producer": "HMM",
+                  "sequence_number": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

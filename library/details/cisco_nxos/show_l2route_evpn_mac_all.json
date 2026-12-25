@@ -1,0 +1,98 @@
+{
+  "os": "cisco_nxos",
+  "command": "show l2route evpn mac all",
+  "schema": {
+    "name": "ShowL2routeEvpnMacResult",
+    "fields": {
+      "topologies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2RIB topology ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Next-hop address, interface, or local disposition.",
+              "value": {
+                "name": "MacRoute",
+                "fields": {
+                  "producer": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "flags": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "sequence_number": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "label": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and remote MAC routes including a labeled next hop",
+      "input": "        Flags -(Rmac):Router MAC (Stt):Static (L):Local (R):Remote (V):vPC link \n        (Dup):Duplicate (Spl):Split (Rcv):Recv (AD):Auto-Delete (D):Del Pending\n        (S):Stale (C):Clear, (Ps):Peer Sync (O):Re-Originated (Nho):NH-Override\n        (Pf):Permanently-Frozen\n\n        Topology    Mac Address    Prod   Flags         Seq No     Next-Hops      \n        ----------- -------------- ------ ------------- ---------- ----------------\n        100         fa16.3eff.2a0c BGP    SplRcv        0          10.166.1.1       \n        100         fa16.3eff.6b31 Local  L,            0          Eth1/4         \n        1000        5e01.80ff.0209 VXLAN  Rmac          0          10.166.1.1\n        20          aabb.000b.0021 BGP    Rcv           0          2.2.2.2 (Label: 200020)\n",
+      "expected": {
+        "topologies": {
+          "100": {
+            "fa16.3eff.2a0c": {
+              "10.166.1.1": {
+                "producer": "BGP",
+                "flags": "SplRcv",
+                "sequence_number": 0
+              }
+            },
+            "fa16.3eff.6b31": {
+              "Ethernet1/4": {
+                "producer": "Local",
+                "flags": "L",
+                "sequence_number": 0
+              }
+            }
+          },
+          "1000": {
+            "5e01.80ff.0209": {
+              "10.166.1.1": {
+                "producer": "VXLAN",
+                "flags": "Rmac",
+                "sequence_number": 0
+              }
+            }
+          },
+          "20": {
+            "aabb.000b.0021": {
+              "2.2.2.2": {
+                "producer": "BGP",
+                "flags": "Rcv",
+                "sequence_number": 0,
+                "label": 200020
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

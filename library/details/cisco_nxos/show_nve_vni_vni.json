@@ -1,0 +1,82 @@
+{
+  "os": "cisco_nxos",
+  "command": "show nve vni <vni>",
+  "schema": {
+    "name": "ShowNveVniResult",
+    "fields": {
+      "vnis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VXLAN network identifier.",
+            "value": {
+              "name": "VniEntry",
+              "fields": {
+                "multicast_group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bridge_domain": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "VXLAN network identifier.",
+              "value": {
+                "type": "ref",
+                "name": "VniEntry"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

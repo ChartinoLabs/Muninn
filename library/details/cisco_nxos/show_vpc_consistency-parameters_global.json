@@ -1,0 +1,138 @@
+{
+  "os": "cisco_nxos",
+  "command": "show vpc consistency-parameters global",
+  "schema": {
+    "name": "ShowVpcConsistencyParametersGlobalResult",
+    "fields": {
+      "parameters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Global vPC consistency parameter name.",
+          "value": {
+            "name": "Parameter",
+            "fields": {
+              "type": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_value": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_value": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped consistency parameters with blank and multiline values",
+      "input": "    Legend:\n        Type 1 : vPC will be suspended in case of mismatch\n\nName                        Type  Local Value            Peer Value\n-------------               ----  ---------------------- -----------------------\nSTP MST Simulate PVST       1     Enabled                Enabled\nSTP Port Type, Edge         1     Normal, Disabled,      Normal, Disabled,\nBPDUFilter, Edge BPDUGuard        Disabled               Disabled\nSTP MST Region Name         1     \"\"                     \"\"\nSTP Disabled                1     None                   None\nSTP Mode                    1     Rapid-PVST             Rapid-PVST\nSTP Bridge Assurance        1     Enabled                Enabled\nSTP Loopguard               1     Disabled               Disabled\nSTP MST Region Instance to  1\n VLAN Mapping\nSTP MST Region Revision     1     0                      0\nInterface-vlan admin up     2\nInterface-vlan routing      2     1                      1\ncapability\nXconnect Vlans              1\nQoS (Cos)                   2     ([0-7], [], [], [],    ([0-7], [], [], [],\n                                  [], [], [], [])        [], [], [], [])\nNetwork QoS (MTU)           2     (1500, 1500, 1500,     (1500, 1500, 1500,\n                                  1500, 1500, 1500,      1500, 1500, 1500,\n                                  1500, 1500)            1500, 1500)\nNetwork Qos (Pause:         2     (F, F, F, F, F, F, F,  (F, F, F, F, F, F, F,\nT->Enabled, F->Disabled)          F)                     F)\nInput Queuing (Bandwidth)   2     (0, 0, 0, 0, 0, 0, 0,  (0, 0, 0, 0, 0, 0, 0,\n                                  0)                     0)\nInput Queuing (Absolute     2     (F, F, F, F, F, F, F,  (F, F, F, F, F, F, F,\nPriority: T->Enabled,             F)                     F)\nF->Disabled)\nOutput Queuing (Bandwidth   2     (100, 0, 0, 0, 0, 0,   (100, 0, 0, 0, 0, 0,\nRemaining)                        0, 0)                  0, 0)\nOutput Queuing (Absolute    2     (F, F, F, F, F, F, F,  (F, F, F, F, F, F, F,\nPriority: T->Enabled,             T)                     T)\nF->Disabled)\nAllowed VLANs               -     1,100-131,200-201      1,100-131,200-201\nLocal suspended VLANs       -     -                      -\n",
+      "expected": {
+        "parameters": {
+          "STP MST Simulate PVST": {
+            "type": 1,
+            "local_value": "Enabled",
+            "peer_value": "Enabled"
+          },
+          "STP Port Type, Edge BPDUFilter, Edge BPDUGuard": {
+            "type": 1,
+            "local_value": "Normal, Disabled, Disabled",
+            "peer_value": "Normal, Disabled, Disabled"
+          },
+          "STP MST Region Name": {
+            "type": 1
+          },
+          "STP Disabled": {
+            "type": 1
+          },
+          "STP Mode": {
+            "type": 1,
+            "local_value": "Rapid-PVST",
+            "peer_value": "Rapid-PVST"
+          },
+          "STP Bridge Assurance": {
+            "type": 1,
+            "local_value": "Enabled",
+            "peer_value": "Enabled"
+          },
+          "STP Loopguard": {
+            "type": 1,
+            "local_value": "Disabled",
+            "peer_value": "Disabled"
+          },
+          "STP MST Region Instance to VLAN Mapping": {
+            "type": 1
+          },
+          "STP MST Region Revision": {
+            "type": 1,
+            "local_value": "0",
+            "peer_value": "0"
+          },
+          "Interface-vlan admin up": {
+            "type": 2
+          },
+          "Interface-vlan routing capability": {
+            "type": 2,
+            "local_value": "1",
+            "peer_value": "1"
+          },
+          "Xconnect Vlans": {
+            "type": 1
+          },
+          "QoS (Cos)": {
+            "type": 2,
+            "local_value": "([0-7], [], [], [], [], [], [], [])",
+            "peer_value": "([0-7], [], [], [], [], [], [], [])"
+          },
+          "Network QoS (MTU)": {
+            "type": 2,
+            "local_value": "(1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500)",
+            "peer_value": "(1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500)"
+          },
+          "Network Qos (Pause: T->Enabled, F->Disabled)": {
+            "type": 2,
+            "local_value": "(F, F, F, F, F, F, F, F)",
+            "peer_value": "(F, F, F, F, F, F, F, F)"
+          },
+          "Input Queuing (Bandwidth)": {
+            "type": 2,
+            "local_value": "(0, 0, 0, 0, 0, 0, 0, 0)",
+            "peer_value": "(0, 0, 0, 0, 0, 0, 0, 0)"
+          },
+          "Input Queuing (Absolute Priority: T->Enabled, F->Disabled)": {
+            "type": 2,
+            "local_value": "(F, F, F, F, F, F, F, F)",
+            "peer_value": "(F, F, F, F, F, F, F, F)"
+          },
+          "Output Queuing (Bandwidth Remaining)": {
+            "type": 2,
+            "local_value": "(100, 0, 0, 0, 0, 0, 0, 0)",
+            "peer_value": "(100, 0, 0, 0, 0, 0, 0, 0)"
+          },
+          "Output Queuing (Absolute Priority: T->Enabled, F->Disabled)": {
+            "type": 2,
+            "local_value": "(F, F, F, F, F, F, F, T)",
+            "peer_value": "(F, F, F, F, F, F, F, T)"
+          },
+          "Allowed VLANs": {
+            "local_value": "1,100-131,200-201",
+            "peer_value": "1,100-131,200-201"
+          },
+          "Local suspended VLANs": {}
+        }
+      }
+    }
+  ]
+}

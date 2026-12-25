@@ -1,0 +1,90 @@
+{
+  "os": "cisco_nxos",
+  "command": "show nve peers",
+  "schema": {
+    "name": "ShowNvePeersResult",
+    "fields": {
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "NvePeer",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "learn_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "uptime": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "router_mac": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Control plane peers and router MACs",
+      "input": "Interface Peer-IP                                 State LearnType Uptime   Router-Mac      \n--------- --------------------------------------  ----- --------- -------- -----------------\nnve1      192.168.111.41                          Up    CP        2y11w    0200.c0a8.5422   \nnve1      192.168.111.47                          Up    CP        2y11w    2416.9dd1.4117  \nnve1      192.168.111.48                          Up    CP        2y11w    cc7f.76a5.3a77  \nnve1      192.168.111.52                          Up    CP        2y11w    2416.9dd1.8137  \nnve1      192.168.111.81                          Up    CP        2y11w    0200.c0a8.545b  \n",
+      "expected": {
+        "peers": {
+          "nve1": {
+            "192.168.111.41": {
+              "state": "Up",
+              "learn_type": "CP",
+              "uptime": "2y11w",
+              "router_mac": "0200.c0a8.5422"
+            },
+            "192.168.111.47": {
+              "state": "Up",
+              "learn_type": "CP",
+              "uptime": "2y11w",
+              "router_mac": "2416.9dd1.4117"
+            },
+            "192.168.111.48": {
+              "state": "Up",
+              "learn_type": "CP",
+              "uptime": "2y11w",
+              "router_mac": "cc7f.76a5.3a77"
+            },
+            "192.168.111.52": {
+              "state": "Up",
+              "learn_type": "CP",
+              "uptime": "2y11w",
+              "router_mac": "2416.9dd1.8137"
+            },
+            "192.168.111.81": {
+              "state": "Up",
+              "learn_type": "CP",
+              "uptime": "2y11w",
+              "router_mac": "0200.c0a8.545b"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

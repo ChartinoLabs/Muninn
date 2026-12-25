@@ -1,0 +1,48 @@
+{
+  "os": "cisco_nxos",
+  "command": "show vpc orphan-ports",
+  "schema": {
+    "name": "ShowVpcOrphanPortsResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Orphan ports repeated across VLANs",
+      "input": "VLAN           Orphan Ports\n-------        -------------------------\n1              Eth1/18, Eth3/23\n2              Eth3/23\n3              Eth3/24\n4              Eth3/25\n5              Eth3/27",
+      "expected": {
+        "vlans": {
+          "1": [
+            "Ethernet1/18",
+            "Ethernet3/23"
+          ],
+          "2": [
+            "Ethernet3/23"
+          ],
+          "3": [
+            "Ethernet3/24"
+          ],
+          "4": [
+            "Ethernet3/25"
+          ],
+          "5": [
+            "Ethernet3/27"
+          ]
+        }
+      }
+    }
+  ]
+}

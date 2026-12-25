@@ -1,0 +1,121 @@
+{
+  "os": "cisco_nxos",
+  "command": "show fex",
+  "schema": {
+    "name": "ShowFexResult",
+    "fields": {
+      "fexes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fabric extender number.",
+          "value": {
+            "name": "FabricExtender",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Online fabric extenders with spaces in descriptions",
+      "input": "\n  FEX         FEX           FEX              FEX              Fex\nNumber    Description      State            Model            Serial\n------------------------------------------------------------------------\n102      ATL1-AS3P                Online   N2K-C2248TP-E-1GE   SSI16340AR0\n103      ATL1-AS5P                Online   N2K-C2248TP-E-1GE   SSI16350CPC\n104      ATL1-AS7P                Online   N2K-C2248TP-E-1GE   SSI16340AKE\n105      ATL1-AS9P                Online   N2K-C2248TP-E-1GE   SSI16350BJ9\n121    ATL1-AS1PR2                Online   N2K-C2248TP-E-1GE   SSI165102M7\n122    ATL1-AS3PR2 test           Online   N2K-C2248TP-E-1GE   SSI16460ARS\n123    ATL1-AS3PR2 test test      Online   N2K-C2248TP-E-1GE   SSI16460AR1\n124    ATL1-AS3PR2  Test          Online   N2K-C2248TP-E-1GE   SSI16460AR2\n125    ATL1-AS3PR2 Test  test     Online   N2K-C2248TP-E-1GE   SSI16460AR3\n\n",
+      "expected": {
+        "fexes": {
+          "102": {
+            "description": "ATL1-AS3P",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16340AR0"
+          },
+          "103": {
+            "description": "ATL1-AS5P",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16350CPC"
+          },
+          "104": {
+            "description": "ATL1-AS7P",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16340AKE"
+          },
+          "105": {
+            "description": "ATL1-AS9P",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16350BJ9"
+          },
+          "121": {
+            "description": "ATL1-AS1PR2",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI165102M7"
+          },
+          "122": {
+            "description": "ATL1-AS3PR2 test",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16460ARS"
+          },
+          "123": {
+            "description": "ATL1-AS3PR2 test test",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16460AR1"
+          },
+          "124": {
+            "description": "ATL1-AS3PR2  Test",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16460AR2"
+          },
+          "125": {
+            "description": "ATL1-AS3PR2 Test  test",
+            "state": "Online",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "SSI16460AR3"
+          }
+        }
+      }
+    },
+    {
+      "name": "Fabric extender downloading an image",
+      "input": "  FEX         FEX                         FEX                    FEX                \nNumber    Description                    State          Model            Serial     \n------------------------------------------------------------------------------------\n101               FEX0101        Image Download   N2K-C2248TP-E-1GE   FOX2511PD8M",
+      "expected": {
+        "fexes": {
+          "101": {
+            "description": "FEX0101",
+            "state": "Image Download",
+            "model": "N2K-C2248TP-E-1GE",
+            "serial_number": "FOX2511PD8M"
+          }
+        }
+      }
+    }
+  ]
+}

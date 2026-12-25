@@ -1,0 +1,440 @@
+{
+  "os": "cisco_nxos",
+  "command": "show l2route fhs all",
+  "schema": {
+    "name": "ShowL2routeFhsResult",
+    "fields": {
+      "topologies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2RIB topology ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Host IP address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Next-hop address, interface, or local disposition.",
+                "value": {
+                  "name": "FhsRoute",
+                  "fields": {
+                    "producer": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "flags": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sequence_number": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_hop_flags": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static and dynamic hosts and remote BGP next hops in two topologies",
+      "input": "Flags - (Stt):Static (Dyn):Dynamic (R):Remote\nTopo ID  Mac Address     Host IP                                 Prod          Flags      Seq No     Next-Hops\n-------- --------------- --------------------------------------- ------------- ---------- ---------- --------------------------------------------\n1001     0010.0101.0201  100.10.1.104                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1001     0010.0101.0202  100.10.1.108                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1001     0010.0101.0203  100.10.1.235                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1001     0010.0101.0204  100.10.1.148                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1001     0010.0103.0201  100.10.1.229                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1001     0010.0103.0202  100.10.1.244                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1001     0010.0103.0203  100.10.1.199                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1001     0010.0103.0204  100.10.1.126                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1001     0010.0104.0201  100.10.1.109                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1001     0010.0104.0202  100.10.1.155                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1001     0010.0104.0203  100.10.1.162                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1001     0010.0104.0204  100.10.1.197                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1001     0010.0113.0101  100.10.1.30                             DHCP_STATIC   Stt,       0          Po11\n\n1001     0010.0113.0102  100.10.1.31                             DHCP_STATIC   Stt,       0          Po11\n\n1001     0010.0113.0103  100.10.1.32                             DHCP_STATIC   Stt,       0          Po11\n\n1001     0010.0113.0104  100.10.1.33                             DHCP_STATIC   Stt,       0          Po11\n\n1001     0010.0115.0101  100.10.1.50                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)\n\n1001     0010.0115.0102  100.10.1.51                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)\n\n1001     0010.0115.0103  100.10.1.52                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)\n\n1001     0010.0115.0104  100.10.1.53                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)\n\n1002     0010.0101.0205  100.11.1.100                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1002     0010.0101.0206  100.11.1.101                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1002     0010.0101.0207  100.11.1.102                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1002     0010.0101.0208  100.11.1.103                            DHCP_DYNAMIC  Dyn,       0          Eth1/15/1\n\n1002     0010.0103.0205  100.11.1.157                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1002     0010.0103.0206  100.11.1.250                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1002     0010.0103.0207  100.11.1.122                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1002     0010.0103.0208  100.11.1.194                            DHCP_DYNAMIC  Dyn,       0          Po11\n\n1002     0010.0104.0205  100.11.1.106                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1002     0010.0104.0206  100.11.1.104                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1002     0010.0104.0207  100.11.1.105                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1002     0010.0104.0208  100.11.1.107                            DHCP_DYNAMIC  Dyn,       0          Po10\n\n1002     0010.0113.0105  100.11.1.30                             DHCP_STATIC   Stt,       0          Po11\n\n1002     0010.0113.0106  100.11.1.31                             DHCP_STATIC   Stt,       0          Po11\n\n1002     0010.0113.0107  100.11.1.32                             DHCP_STATIC   Stt,       0          Po11\n\n1002     0010.0113.0108  100.11.1.33                             DHCP_STATIC   Stt,       0          Po11\n\n1002     0010.0115.0105  100.11.1.50                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)\n\n1002     0010.0115.0106  100.11.1.51                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)\n\n1002     0010.0115.0107  100.11.1.52                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)\n\n1002     0010.0115.0108  100.11.1.53                             BGP           Stt,R,     0          100.100.100.5 (Flags: Asy)",
+      "expected": {
+        "topologies": {
+          "1001": {
+            "0010.0101.0201": {
+              "100.10.1.104": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0101.0202": {
+              "100.10.1.108": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0101.0203": {
+              "100.10.1.235": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0101.0204": {
+              "100.10.1.148": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0201": {
+              "100.10.1.229": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0202": {
+              "100.10.1.244": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0203": {
+              "100.10.1.199": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0204": {
+              "100.10.1.126": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0201": {
+              "100.10.1.109": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0202": {
+              "100.10.1.155": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0203": {
+              "100.10.1.162": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0204": {
+              "100.10.1.197": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0101": {
+              "100.10.1.30": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0102": {
+              "100.10.1.31": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0103": {
+              "100.10.1.32": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0104": {
+              "100.10.1.33": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0115.0101": {
+              "100.10.1.50": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            },
+            "0010.0115.0102": {
+              "100.10.1.51": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            },
+            "0010.0115.0103": {
+              "100.10.1.52": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            },
+            "0010.0115.0104": {
+              "100.10.1.53": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            }
+          },
+          "1002": {
+            "0010.0101.0205": {
+              "100.11.1.100": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0101.0206": {
+              "100.11.1.101": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0101.0207": {
+              "100.11.1.102": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0101.0208": {
+              "100.11.1.103": {
+                "Ethernet1/15/1": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0205": {
+              "100.11.1.157": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0206": {
+              "100.11.1.250": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0207": {
+              "100.11.1.122": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0103.0208": {
+              "100.11.1.194": {
+                "Port-channel11": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0205": {
+              "100.11.1.106": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0206": {
+              "100.11.1.104": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0207": {
+              "100.11.1.105": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0104.0208": {
+              "100.11.1.107": {
+                "Port-channel10": {
+                  "producer": "DHCP_DYNAMIC",
+                  "flags": "Dyn",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0105": {
+              "100.11.1.30": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0106": {
+              "100.11.1.31": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0107": {
+              "100.11.1.32": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0113.0108": {
+              "100.11.1.33": {
+                "Port-channel11": {
+                  "producer": "DHCP_STATIC",
+                  "flags": "Stt",
+                  "sequence_number": 0
+                }
+              }
+            },
+            "0010.0115.0105": {
+              "100.11.1.50": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            },
+            "0010.0115.0106": {
+              "100.11.1.51": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            },
+            "0010.0115.0107": {
+              "100.11.1.52": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            },
+            "0010.0115.0108": {
+              "100.11.1.53": {
+                "100.100.100.5": {
+                  "producer": "BGP",
+                  "flags": "Stt,R",
+                  "sequence_number": 0,
+                  "next_hop_flags": "Asy"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

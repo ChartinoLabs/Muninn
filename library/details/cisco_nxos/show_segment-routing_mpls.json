@@ -1,0 +1,88 @@
+{
+  "os": "cisco_nxos",
+  "command": "show segment-routing mpls",
+  "schema": {
+    "name": "ShowSegmentRoutingMplsResult",
+    "fields": {
+      "service_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "process_id": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "configured_srgb": {
+        "type": {
+          "name": "Srgb",
+          "fields": {
+            "start": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "end": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "srgb_allocation_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_srgb": {
+        "type": {
+          "type": "ref",
+          "name": "Srgb"
+        },
+        "required": false,
+        "description": null
+      },
+      "cleanup_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "retry_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured and current segment routing global blocks",
+      "input": "            Segment-Routing Mpls Global info\nService Name: segment-routing\nState: Enabled\nProcess Id: 27015\nConfigured SRGB: 16000 - 40000\nSRGB Allocation status: Alloc-Successful\nCurrent SRGB: 16000 - 40000\nCleanup Interval: 60\nRetry Interval: 180",
+      "expected": {
+        "service_name": "segment-routing",
+        "state": "Enabled",
+        "process_id": 27015,
+        "configured_srgb": {
+          "start": 16000,
+          "end": 40000
+        },
+        "srgb_allocation_status": "Alloc-Successful",
+        "current_srgb": {
+          "start": 16000,
+          "end": 40000
+        },
+        "cleanup_interval": 60,
+        "retry_interval": 180
+      }
+    }
+  ]
+}

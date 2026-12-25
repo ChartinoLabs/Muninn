@@ -1,0 +1,51 @@
+{
+  "os": "cisco_nxos",
+  "command": "show nve ethernet-segment summary",
+  "schema": {
+    "name": "ShowNveEthernetSegmentSummaryResult",
+    "fields": {
+      "ethernet_segments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Ethernet segment identifier.",
+          "value": {
+            "name": "SegmentSummary",
+            "fields": {
+              "parent_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "es_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ethernet segments with port-channel parents",
+      "input": "ESI                              Parent interface   ES State\n------------------------------   ------------------ ----------\n0300.0a00.0b00.0c00.0066         port-channel102    Up\n0300.0a00.0b00.0c00.0067         port-channel103    Up\n",
+      "expected": {
+        "ethernet_segments": {
+          "0300.0a00.0b00.0c00.0066": {
+            "parent_interface": "Port-channel102",
+            "es_state": "Up"
+          },
+          "0300.0a00.0b00.0c00.0067": {
+            "parent_interface": "Port-channel103",
+            "es_state": "Up"
+          }
+        }
+      }
+    }
+  ]
+}
