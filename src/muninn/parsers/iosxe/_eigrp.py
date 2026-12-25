@@ -11,8 +11,8 @@ AsNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 _HEADER = re.compile(
     r"(?:IP-EIGRP|EIGRP-IPv[46](?::\(\d+\))?)"
     r"(?:\s+VR\(\S+\)\s+Address-Family)?"
-    r"\s+Neighbors for (?:AS\(\s*(?P<asn>\d+)\s*\)|process (?P<process>\d+))"
-    r"(?:\s+VRF\((?P<vrf>[^)]+)\))?",
+    r"\s+Neighbors for (?:AS\(\s*(?P<asn>\d+(?:\.\d+)?)\s*\)|process (?P<process>\d+))"
+    r"(?:\s+VRF\((?P<vrf>[^)]*)\))?",
     re.IGNORECASE,
 )
 

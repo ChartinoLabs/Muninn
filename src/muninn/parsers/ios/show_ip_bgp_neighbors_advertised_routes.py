@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._mpls import has_value
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc
@@ -59,7 +60,7 @@ _TOTAL_PREFIXES_RE = re.compile(r"^Total number of prefixes (\d+)\s*$")
 
 _RD_RE = re.compile(
     r"Route Distinguisher: (\S+) \(default for vrf (\S+)\)"
-    rf" VRF Router ID ({IPV4_ADDRESS})"
+    rf" VRF Router ID ({IPV4_ADDRESS}|[A-Z][A-Z_-]+)"
 )
 _PREFIX_RE = re.compile(rf"\s*({IPV4_ADDRESS}(?:/\d+)?)(?=\s|$)")
 
@@ -88,7 +89,7 @@ def _parse_path(status: str, line: str, header: str, hop_start: int) -> RoutePat
     # The AS path can start before the Path heading.
     fields = line[weight:].split(maxsplit=1)
     tail = fields[1] if len(fields) == 2 else ""
-    if not fields or not re.fullmatch(IPV4_ADDRESS, hop):
+    if not fields or not re.fullmatch(rf"{IPV4_ADDRESS}|[A-Z][A-Z_-]+", hop):
         msg = f"Invalid advertised route: {line}"
         raise ValueError(msg)
     origin = tail[-1:] if tail.endswith(("i", "e", "?")) else ""
@@ -99,9 +100,9 @@ def _parse_path(status: str, line: str, header: str, hop_start: int) -> RoutePat
     )
     if origin:
         entry["origin"] = origin
-    if value := line[metric:pref].strip():
+    if has_value(value := line[metric:pref].strip()):
         entry["metric"] = int(value)
-    if value := line[pref:weight].strip():
+    if has_value(value := line[pref:weight].strip()):
         entry["local_pref"] = int(value)
     if value := tail.removesuffix(origin).strip():
         entry["path"] = value
@@ -147,6 +148,12 @@ def _parse_table(
         raise ValueError(msg)
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show bgp(?: (?P<address_family>ipv4(?: unicast)?|vpnv4 unicast vrf [^\s|]+))?"
+    rf" neighbors (?P<neighbor>{IPV4_ADDRESS}) advertised-routes",
+    doc_template="show bgp [<address-family>] neighbors <neighbor> advertised-routes",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show ip bgp(?: (?P<address_family>ipv4(?: unicast)?|vpnv4(?: vrf \S+)?))?"

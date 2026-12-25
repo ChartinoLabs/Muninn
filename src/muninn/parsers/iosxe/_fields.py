@@ -73,6 +73,36 @@ def counter_value(value: str, line: str) -> int | None:
     return int(value)
 
 
+class ReportHeader(TypedDict, total=False):
+    """Optional CPU load and time source printed before a report."""
+
+    load: CpuLoad
+    time_source: str
+
+
+def report_header(lines: list[str]) -> ReportHeader:
+    """Consume load and clock rows at the start of a report."""
+    header = ReportHeader()
+    if lines and lines[0].startswith("Load for "):
+        row = lines.pop(0)
+        load = cpu_load(row.removeprefix("Load for "))
+        if not load:
+            raise ValueError(f"Invalid CPU load: {row}")
+        header["load"] = load
+    if lines and lines[0].startswith("Time source is "):
+        header["time_source"] = lines.pop(0).removeprefix("Time source is ")
+    return header
+
+
+def number_fields(row: re.Match[str], *keys: str) -> dict[str, int]:
+    """Map NUMBER groups to fields, omitting placeholders without shifting columns."""
+    return {
+        key: int(value)
+        for key, value in zip(keys, row.groups(), strict=True)
+        if value is not None
+    }
+
+
 def read_fields(
     lines: list[str],
     labels: dict[str, str],
