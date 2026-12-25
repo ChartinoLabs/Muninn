@@ -1,0 +1,112 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip static route",
+  "schema": {
+    "name": "ShowIpStaticRouteResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "StaticTable",
+            "fields": {
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "list",
+                    "items": {
+                      "name": "StaticPath",
+                      "fields": {
+                        "code": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "admin_distance": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interface": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "status": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple distances for a destination in the default RIB",
+      "input": "\nCodes: M - Manual static, A - AAA download, N - IP NAT, D - DHCP,\n   G - GPRS, V - Crypto VPN, C - CASA, P - Channel interface processor,\n   B - BootP, S - Service selection gateway\n   DN - Default Network, T - Tracking object\n   L - TL1, E - OER, I - iEdge\n   D1 - Dot1x Vlan Network, K - MWAM Route\n   PP - PPP default route, MR - MRIPv6, SS - SSLVPN\n   H - IPe Host, ID - IPe Domain Broadcast\n   U - User GPRS, TE - MPLS Traffic-eng, LI - LIIN\n   IR - ICMP Redirect\nCodes in []: A - active, N - non-active, B - BFD-tracked, D - Not Tracked, P - permanent\nStatic local RIB for default\nM  10.1.1.0/24 [1/0] via GigabitEthernet2.2 10.16.0.2 [A]\nM              [3/0] via GigabitEthernet1 192.168.1.1 [N]\nM  10.186.1.0/24 [3/0] via GigabitEthernet1 192.168.1.1 [A]\n\n    ",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "routes": {
+              "10.1.1.0/24": [
+                {
+                  "code": "M",
+                  "admin_distance": 1,
+                  "metric": 0,
+                  "status": "A",
+                  "outgoing_interface": "GigabitEthernet2.2",
+                  "next_hop": "10.16.0.2"
+                },
+                {
+                  "code": "M",
+                  "admin_distance": 3,
+                  "metric": 0,
+                  "status": "N",
+                  "outgoing_interface": "GigabitEthernet1",
+                  "next_hop": "192.168.1.1"
+                }
+              ],
+              "10.186.1.0/24": [
+                {
+                  "code": "M",
+                  "admin_distance": 3,
+                  "metric": 0,
+                  "status": "A",
+                  "outgoing_interface": "GigabitEthernet1",
+                  "next_hop": "192.168.1.1"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

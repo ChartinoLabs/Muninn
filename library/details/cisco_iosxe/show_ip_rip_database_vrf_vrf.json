@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip rip database vrf <vrf>",
+  "schema": {
+    "name": "ShowIpRipDatabaseResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "RipRoute",
+            "fields": {
+              "types": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "outgoing_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_hops": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "NextHop",
+                    "fields": {
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "from_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "age": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

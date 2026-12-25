@@ -1,0 +1,441 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 traffic",
+  "schema": {
+    "name": "ShowIpv6TrafficResult",
+    "fields": {
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name, such as `IP`.",
+          "value": {
+            "name": "TrafficStats",
+            "fields": {
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter group label in lowercase with words separated by underscores.",
+                  "value": {
+                    "name": "TrafficGroup",
+                    "fields": {
+                      "counters": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Traffic counter name in lowercase with words separated by underscores.",
+                          "value": {
+                            "type": "list",
+                            "items": "int"
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "unreach": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Traffic counter name in lowercase with words separated by underscores.",
+                          "value": {
+                            "type": "list",
+                            "items": "int"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "parameter": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Traffic counter name in lowercase with words separated by underscores.",
+                          "value": {
+                            "type": "list",
+                            "items": "int"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped counters and repeated ICMP receive statistics",
+      "input": "show ipv6 traffic\nIPv6 statistics:\n        Rcvd:  2 total, 112 total_bytes, 2 local destination\n               0 source-routed, 0 truncated, 0 no route\n               0 format errors, 0 hop count exceeded\n               0 bad header, 0 unknown option, 0 bad source\n               0 unknown protocol, 0 not a router\n               0 fragments, 0 total reassembled\n               0 reassembly timeouts, 0 reassembly failures\n        Sent:  161 total, 18670 total_bytes\n               162 generated, 161 forwarded\n               0 fragmented into 0 fragments, 0 failed\n               0 encapsulation failed, 0 no route, 0 too big\n               0 RPF drops, 0 RPF suppressed drops\n        Mcast: 2 received, 112 received bytes\n               0 sent, 0 sent bytes\n\nICMP statistics:\n        Rcvd: 2 input, 0 checksum errors, 0 too short\n              0 unknown info type, 0 unknown error type\n              unreach: 0 routing, 0 admin, 0 neighbor, 0 address, 0 port\n                       0 sa policy, 0 reject route\n              parameter: 0 error, 0 header, 0 option\n              0 hopcount expired, 0 reassembly timeout,0 too big\n              0 bad embedded ipv6\n              0 hopcount expired, 0 reassembly timeout,0 too big\n              0 bad embedded ipv6\n              0 echo request, 0 echo reply\n              0 group query, 0 group report, 0 group reduce\n              2 router solicit, 0 router advert, 0 redirects\n              0 neighbor solicit, 0 neighbor advert\n        Sent: 162 output, 0 rate-limited\n              unreach: 0 routing, 0 admin, 0 neighbor, 0 address, 0 port\n                       0 sa policy, 0 reject route\n              parameter: 0 error, 0 header, 0 option\n              0 hopcount expired, 0 reassembly timeout,0 too big\n              0 echo request, 0 echo reply\n              0 group query, 0 group report, 0 group reduce\n              0 router solicit, 162 router advert, 0 redirects\n              0 neighbor solicit, 0 neighbor advert\n\nUDP statistics:\n  Rcvd: 0 input, 0 checksum errors, 0 length errors\n        0 no port, 0 dropped\n  Sent: 0 output\n\nTCP statistics:\n  Rcvd: 0 input, 0 checksum errors\n  Sent: 0 output, 0 retransmitted ",
+      "expected": {
+        "protocols": {
+          "IPv6": {
+            "groups": {
+              "rcvd": {
+                "counters": {
+                  "total": [
+                    2
+                  ],
+                  "total_bytes": [
+                    112
+                  ],
+                  "local_destination": [
+                    2
+                  ],
+                  "source_routed": [
+                    0
+                  ],
+                  "truncated": [
+                    0
+                  ],
+                  "no_route": [
+                    0
+                  ],
+                  "format_errors": [
+                    0
+                  ],
+                  "hop_count_exceeded": [
+                    0
+                  ],
+                  "bad_header": [
+                    0
+                  ],
+                  "unknown_option": [
+                    0
+                  ],
+                  "bad_source": [
+                    0
+                  ],
+                  "unknown_protocol": [
+                    0
+                  ],
+                  "not_a_router": [
+                    0
+                  ],
+                  "fragments": [
+                    0
+                  ],
+                  "total_reassembled": [
+                    0
+                  ],
+                  "reassembly_timeouts": [
+                    0
+                  ],
+                  "reassembly_failures": [
+                    0
+                  ]
+                }
+              },
+              "sent": {
+                "counters": {
+                  "total": [
+                    161
+                  ],
+                  "total_bytes": [
+                    18670
+                  ],
+                  "generated": [
+                    162
+                  ],
+                  "forwarded": [
+                    161
+                  ],
+                  "fragmented": [
+                    0
+                  ],
+                  "fragments": [
+                    0
+                  ],
+                  "failed": [
+                    0
+                  ],
+                  "encapsulation_failed": [
+                    0
+                  ],
+                  "no_route": [
+                    0
+                  ],
+                  "too_big": [
+                    0
+                  ],
+                  "rpf_drops": [
+                    0
+                  ],
+                  "rpf_suppressed_drops": [
+                    0
+                  ]
+                }
+              },
+              "mcast": {
+                "counters": {
+                  "received": [
+                    2
+                  ],
+                  "received_bytes": [
+                    112
+                  ],
+                  "sent": [
+                    0
+                  ],
+                  "sent_bytes": [
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "ICMP": {
+            "groups": {
+              "rcvd": {
+                "counters": {
+                  "input": [
+                    2
+                  ],
+                  "checksum_errors": [
+                    0
+                  ],
+                  "too_short": [
+                    0
+                  ],
+                  "unknown_info_type": [
+                    0
+                  ],
+                  "unknown_error_type": [
+                    0
+                  ],
+                  "hopcount_expired": [
+                    0,
+                    0
+                  ],
+                  "reassembly_timeout": [
+                    0,
+                    0
+                  ],
+                  "too_big": [
+                    0,
+                    0
+                  ],
+                  "bad_embedded_ipv6": [
+                    0,
+                    0
+                  ],
+                  "echo_request": [
+                    0
+                  ],
+                  "echo_reply": [
+                    0
+                  ],
+                  "group_query": [
+                    0
+                  ],
+                  "group_report": [
+                    0
+                  ],
+                  "group_reduce": [
+                    0
+                  ],
+                  "router_solicit": [
+                    2
+                  ],
+                  "router_advert": [
+                    0
+                  ],
+                  "redirects": [
+                    0
+                  ],
+                  "neighbor_solicit": [
+                    0
+                  ],
+                  "neighbor_advert": [
+                    0
+                  ]
+                },
+                "unreach": {
+                  "routing": [
+                    0
+                  ],
+                  "admin": [
+                    0
+                  ],
+                  "neighbor": [
+                    0
+                  ],
+                  "address": [
+                    0
+                  ],
+                  "port": [
+                    0
+                  ],
+                  "sa_policy": [
+                    0
+                  ],
+                  "reject_route": [
+                    0
+                  ]
+                },
+                "parameter": {
+                  "error": [
+                    0
+                  ],
+                  "header": [
+                    0
+                  ],
+                  "option": [
+                    0
+                  ]
+                }
+              },
+              "sent": {
+                "counters": {
+                  "output": [
+                    162
+                  ],
+                  "rate_limited": [
+                    0
+                  ],
+                  "hopcount_expired": [
+                    0
+                  ],
+                  "reassembly_timeout": [
+                    0
+                  ],
+                  "too_big": [
+                    0
+                  ],
+                  "echo_request": [
+                    0
+                  ],
+                  "echo_reply": [
+                    0
+                  ],
+                  "group_query": [
+                    0
+                  ],
+                  "group_report": [
+                    0
+                  ],
+                  "group_reduce": [
+                    0
+                  ],
+                  "router_solicit": [
+                    0
+                  ],
+                  "router_advert": [
+                    162
+                  ],
+                  "redirects": [
+                    0
+                  ],
+                  "neighbor_solicit": [
+                    0
+                  ],
+                  "neighbor_advert": [
+                    0
+                  ]
+                },
+                "unreach": {
+                  "routing": [
+                    0
+                  ],
+                  "admin": [
+                    0
+                  ],
+                  "neighbor": [
+                    0
+                  ],
+                  "address": [
+                    0
+                  ],
+                  "port": [
+                    0
+                  ],
+                  "sa_policy": [
+                    0
+                  ],
+                  "reject_route": [
+                    0
+                  ]
+                },
+                "parameter": {
+                  "error": [
+                    0
+                  ],
+                  "header": [
+                    0
+                  ],
+                  "option": [
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "UDP": {
+            "groups": {
+              "rcvd": {
+                "counters": {
+                  "input": [
+                    0
+                  ],
+                  "checksum_errors": [
+                    0
+                  ],
+                  "length_errors": [
+                    0
+                  ],
+                  "no_port": [
+                    0
+                  ],
+                  "dropped": [
+                    0
+                  ]
+                }
+              },
+              "sent": {
+                "counters": {
+                  "output": [
+                    0
+                  ]
+                }
+              }
+            }
+          },
+          "TCP": {
+            "groups": {
+              "rcvd": {
+                "counters": {
+                  "input": [
+                    0
+                  ],
+                  "checksum_errors": [
+                    0
+                  ]
+                }
+              },
+              "sent": {
+                "counters": {
+                  "output": [
+                    0
+                  ],
+                  "retransmitted": [
+                    0
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

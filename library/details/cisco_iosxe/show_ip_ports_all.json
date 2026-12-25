@@ -1,0 +1,243 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ports all",
+  "schema": {
+    "name": "ShowIpPortsAllResult",
+    "fields": {
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Transport protocol as printed.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local address and port as printed.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Foreign address and port as printed.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Program name, including any IOS prefix.",
+                "value": {
+                  "name": "PortEntry",
+                  "fields": {
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "pid": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Shared listeners, UDP bindings, and TCP connections",
+      "input": "show ip ports all\nProto Local Address               Foreign Address             State       PID/Program Name\n\nTCB       Local Address               Foreign Address             (state)\ntcp   192.168.1.3:646            192.168.1.10:48733          ESTAB      0/[IOS] Unknown\ntcp   192.168.1.3:37048          192.168.1.4:179             SYNSENT      0/[IOS] Unknown\ntcp   :::443                     :::*                        LISTEN      324/[IOS]HTTP CORE\ntcp   *:443                      *:*                         LISTEN      324/[IOS]HTTP CORE\ntcp   :::80                      :::*                        LISTEN      324/[IOS]HTTP CORE\ntcp   *:80                       *:*                         LISTEN      324/[IOS]HTTP CORE\ntcp   *:179                      192.168.1.9:*               LISTEN      625/[IOS]TCP Listener\ntcp   *:179                      192.168.1.8:*               LISTEN      625/[IOS]TCP Listener\ntcp   *:179                      192.168.1.7:*               LISTEN      625/[IOS]TCP Listener\ntcp   *:179                      192.168.1.4:*               LISTEN      625/[IOS]TCP Listener\ntcp   *:179                      192.168.1.1:*               LISTEN      625/[IOS]TCP Listener\ntcp   :::21111                   :::*                        LISTEN      324/[IOS]HTTP CORE\ntcp   *:21111                    *:*                         LISTEN      324/[IOS]HTTP CORE\ntcp   *:22                       *:*                         LISTEN      [IOS]SSH\ntcp   :::22                      :::*                        LISTEN      [IOS]SSH\nudp   FE80::1:547                 :::*                        \t \t  616/[IOS]DHCPv6 Listener\nudp   1.7.1.1:646                 *:*                         \t \t  624/[IOS]LDP Hello\nudp   1.7.1.1:3503                *:*                         \t \t  609/[IOS]LSP Verification Manager\n\ntcp   0.0.0.0:80                 0.0.0.0:*                   LISTEN    10730/nginx:\ntcp   0.0.0.0:443                0.0.0.0:*                   LISTEN    10730/nginx:\ntcp6  :::80                      :::*                        LISTEN    10730/nginx:\ntcp6  :::443                     :::*                        LISTEN    10730/nginx:\ntcp   0.0.0.0:443                0.0.0.0:*                   LISTEN      915/sessmgrd\ntcp   0.0.0.0:80                 0.0.0.0:*                   LISTEN      915/sessmgrd\ntcp6  :::443                     :::*                        LISTEN      915/sessmgrd\ntcp6  :::80                      :::*                        LISTEN      915/sessmgrd\n\n\ninterpid-9600X-SVL#\n",
+      "expected": {
+        "protocols": {
+          "tcp": {
+            "192.168.1.3:646": {
+              "192.168.1.10:48733": {
+                "[IOS] Unknown": {
+                  "state": "ESTAB",
+                  "pid": 0
+                }
+              }
+            },
+            "192.168.1.3:37048": {
+              "192.168.1.4:179": {
+                "[IOS] Unknown": {
+                  "state": "SYNSENT",
+                  "pid": 0
+                }
+              }
+            },
+            ":::443": {
+              ":::*": {
+                "[IOS]HTTP CORE": {
+                  "state": "LISTEN",
+                  "pid": 324
+                }
+              }
+            },
+            "*:443": {
+              "*:*": {
+                "[IOS]HTTP CORE": {
+                  "state": "LISTEN",
+                  "pid": 324
+                }
+              }
+            },
+            ":::80": {
+              ":::*": {
+                "[IOS]HTTP CORE": {
+                  "state": "LISTEN",
+                  "pid": 324
+                }
+              }
+            },
+            "*:80": {
+              "*:*": {
+                "[IOS]HTTP CORE": {
+                  "state": "LISTEN",
+                  "pid": 324
+                }
+              }
+            },
+            "*:179": {
+              "192.168.1.9:*": {
+                "[IOS]TCP Listener": {
+                  "state": "LISTEN",
+                  "pid": 625
+                }
+              },
+              "192.168.1.8:*": {
+                "[IOS]TCP Listener": {
+                  "state": "LISTEN",
+                  "pid": 625
+                }
+              },
+              "192.168.1.7:*": {
+                "[IOS]TCP Listener": {
+                  "state": "LISTEN",
+                  "pid": 625
+                }
+              },
+              "192.168.1.4:*": {
+                "[IOS]TCP Listener": {
+                  "state": "LISTEN",
+                  "pid": 625
+                }
+              },
+              "192.168.1.1:*": {
+                "[IOS]TCP Listener": {
+                  "state": "LISTEN",
+                  "pid": 625
+                }
+              }
+            },
+            ":::21111": {
+              ":::*": {
+                "[IOS]HTTP CORE": {
+                  "state": "LISTEN",
+                  "pid": 324
+                }
+              }
+            },
+            "*:21111": {
+              "*:*": {
+                "[IOS]HTTP CORE": {
+                  "state": "LISTEN",
+                  "pid": 324
+                }
+              }
+            },
+            "*:22": {
+              "*:*": {
+                "[IOS]SSH": {
+                  "state": "LISTEN"
+                }
+              }
+            },
+            ":::22": {
+              ":::*": {
+                "[IOS]SSH": {
+                  "state": "LISTEN"
+                }
+              }
+            },
+            "0.0.0.0:80": {
+              "0.0.0.0:*": {
+                "nginx:": {
+                  "state": "LISTEN",
+                  "pid": 10730
+                },
+                "sessmgrd": {
+                  "state": "LISTEN",
+                  "pid": 915
+                }
+              }
+            },
+            "0.0.0.0:443": {
+              "0.0.0.0:*": {
+                "nginx:": {
+                  "state": "LISTEN",
+                  "pid": 10730
+                },
+                "sessmgrd": {
+                  "state": "LISTEN",
+                  "pid": 915
+                }
+              }
+            }
+          },
+          "udp": {
+            "FE80::1:547": {
+              ":::*": {
+                "[IOS]DHCPv6 Listener": {
+                  "pid": 616
+                }
+              }
+            },
+            "1.7.1.1:646": {
+              "*:*": {
+                "[IOS]LDP Hello": {
+                  "pid": 624
+                }
+              }
+            },
+            "1.7.1.1:3503": {
+              "*:*": {
+                "[IOS]LSP Verification Manager": {
+                  "pid": 609
+                }
+              }
+            }
+          },
+          "tcp6": {
+            ":::80": {
+              ":::*": {
+                "nginx:": {
+                  "state": "LISTEN",
+                  "pid": 10730
+                },
+                "sessmgrd": {
+                  "state": "LISTEN",
+                  "pid": 915
+                }
+              }
+            },
+            ":::443": {
+              ":::*": {
+                "nginx:": {
+                  "state": "LISTEN",
+                  "pid": 10730
+                },
+                "sessmgrd": {
+                  "state": "LISTEN",
+                  "pid": 915
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

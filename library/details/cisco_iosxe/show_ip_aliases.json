@@ -1,0 +1,43 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip aliases",
+  "schema": {
+    "name": "ShowIpAliasesResult",
+    "fields": {
+      "aliases": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Alias address type.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated interface aliases without port numbers",
+      "input": "\nshow ip aliases\nAddress Type             IP Address      Port\nInterface                10.169.197.94\nInterface                10.169.197.254\nInterface                172.16.1.56\nInterface                192.168.10.254\nInterface                192.168.10.254\nInterface                192.168.10.254\nInterface                192.168.10.254\nInterface                192.168.10.254\nInterface                192.168.144.254\n        ",
+      "expected": {
+        "aliases": {
+          "Interface": [
+            "10.169.197.94",
+            "10.169.197.254",
+            "172.16.1.56",
+            "192.168.10.254",
+            "192.168.10.254",
+            "192.168.10.254",
+            "192.168.10.254",
+            "192.168.10.254",
+            "192.168.144.254"
+          ]
+        }
+      }
+    }
+  ]
+}

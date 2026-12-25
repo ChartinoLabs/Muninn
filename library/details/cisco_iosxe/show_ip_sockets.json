@@ -1,0 +1,87 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip sockets",
+  "schema": {
+    "name": "ShowIpSocketsResult",
+    "fields": {
+      "sockets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IP protocol number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local IP address or wildcard binding.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Socket port number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Remote IP address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Socket port number.",
+                  "value": {
+                    "name": "Socket",
+                    "fields": {
+                      "in_queue": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "out_queue": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "stat": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "tty": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wildcard local binding with an empty output interface",
+      "input": "Proto        Remote      Port      Local       Port  In Out  Stat TTY OutputIF\n 17     0.0.0.0             0 --any--          2228   0   0   211   0 ",
+      "expected": {
+        "sockets": {
+          "17": {
+            "--any--": {
+              "2228": {
+                "0.0.0.0": {
+                  "0": {
+                    "in_queue": 0,
+                    "out_queue": 0,
+                    "stat": "211",
+                    "tty": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

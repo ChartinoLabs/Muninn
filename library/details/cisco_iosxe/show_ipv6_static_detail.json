@@ -1,0 +1,162 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 static detail",
+  "schema": {
+    "name": "ShowIpv6StaticDetailResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "StaticTable",
+            "fields": {
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "list",
+                    "items": {
+                      "name": "StaticPath",
+                      "fields": {
+                        "installed": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interface": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "distance": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tag": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "resolved_paths": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "max_depth": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "resolved_interfaces": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "rejected_by": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "tracked_objects": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Tracked object number.",
+                            "value": {
+                              "name": "TrackedObject",
+                              "fields": {
+                                "state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Resolved, rejected, tracked, and installed paths",
+      "input": "\nR1_iosv#show ipv6 static detail\nIPv6 Static routes Table - default\nCodes: * - installed in RIB, u/m - Unicast/Multicast only\n       U - Per-user Static route\n       N - ND Static route\n       M - MIP Static route\n       P - DHCP-PD Static route\n       R - RHI Static route\n    2001:2:2:2::2/128 via 2001:10:1:2::2, distance 3\n     Resolves to 1 paths (max depth 1)\n     via GigabitEthernet0/0\n*   2001:2:2:2::2/128 via 2001:20:1:2::2, GigabitEthernet0/1, distance 1\n    2001:2:2:2::2/128 via 2001:10:1:2::2, GigabitEthernet0/0, distance 11, tag 100\n     Rejected by routing table\n     Tracked object 1 is Up\n*   2001:3:3:3::3/128 via GigabitEthernet0/3, distance 1\n*   2001:3:3:3::3/128 via GigabitEthernet0/2, distance 1\n    ",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "routes": {
+              "2001:2:2:2::2/128": [
+                {
+                  "distance": 3,
+                  "next_hop": "2001:10:1:2::2",
+                  "resolved_paths": 1,
+                  "max_depth": 1,
+                  "resolved_interfaces": [
+                    "GigabitEthernet0/0"
+                  ]
+                },
+                {
+                  "distance": 1,
+                  "installed": true,
+                  "outgoing_interface": "GigabitEthernet0/1",
+                  "next_hop": "2001:20:1:2::2"
+                },
+                {
+                  "distance": 11,
+                  "outgoing_interface": "GigabitEthernet0/0",
+                  "next_hop": "2001:10:1:2::2",
+                  "tag": 100,
+                  "rejected_by": "routing table",
+                  "tracked_objects": {
+                    "1": {
+                      "state": "Up"
+                    }
+                  }
+                }
+              ],
+              "2001:3:3:3::3/128": [
+                {
+                  "distance": 1,
+                  "installed": true,
+                  "outgoing_interface": "GigabitEthernet0/3"
+                },
+                {
+                  "distance": 1,
+                  "installed": true,
+                  "outgoing_interface": "GigabitEthernet0/2"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

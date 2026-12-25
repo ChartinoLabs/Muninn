@@ -1,0 +1,41 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip policy",
+  "schema": {
+    "name": "ShowIpPolicyResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Policy",
+            "fields": {
+              "route_map": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Route map on an abbreviated interface",
+      "input": "show ip policy\nInterface      Route map\nGi5            AAA",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet5": {
+            "route_map": "AAA"
+          }
+        }
+      }
+    }
+  ]
+}

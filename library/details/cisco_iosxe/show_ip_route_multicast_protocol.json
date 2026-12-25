@@ -1,0 +1,174 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip route multicast <protocol>",
+  "schema": {
+    "name": "ShowIpRouteResult",
+    "fields": {
+      "vrf": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "gateway_of_last_resort": {
+        "type": {
+          "name": "GatewayOfLastResortEntry",
+          "fields": {
+            "next_hop": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "destination": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "RouteEntry",
+            "fields": {
+              "network": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "protocol_code": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "candidate_default": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "replicated": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "next_hop_override": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "pfr_override": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "replicated_local_override": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "next_hops": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "NextHopEntry",
+                    "fields": {
+                      "outgoing_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "admin_distance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "age": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "vrf_leak": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "subnet_summaries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "SubnetSummary",
+            "fields": {
+              "subnets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "masks": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "variably_subnetted": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

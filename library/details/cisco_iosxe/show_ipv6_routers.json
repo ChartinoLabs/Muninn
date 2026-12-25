@@ -1,0 +1,214 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 routers",
+  "schema": {
+    "name": "ShowIpv6RoutersResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "Router",
+              "fields": {
+                "last_update_minutes": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "str",
+                      "int"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hops": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "lifetime_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "addr_flag": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "other_flag": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "mtu": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "home_agent_flag": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "preference": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "reachable_time": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "reachable_time_description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "retransmit_time": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "retransmit_time_description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "prefixes": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "name": "PrefixInfo",
+                      "fields": {
+                        "flags": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "valid_lifetime": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "str",
+                              "int"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "preferred_lifetime": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "str",
+                              "int"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Router with an advertised autoconfiguration prefix",
+      "input": "Router FE80::A653:EFF:FE46:CC5 on Vlan100, last update 0 min\n  Hops 64, Lifetime 1800 sec, AddrFlag=0, OtherFlag=0, MTU=1500\n  HomeAgentFlag=0, Preference=Medium\n  Reachable time 0 (unspecified), Retransmit time 0 (unspecified)\n  Prefix 2020:1::/64 onlink autoconfig\n    Valid lifetime 2592000, preferred lifetime 604800\n",
+      "expected": {
+        "interfaces": {
+          "Vlan100": {
+            "FE80::A653:EFF:FE46:CC5": {
+              "last_update_minutes": 0,
+              "hops": 64,
+              "lifetime_seconds": 1800,
+              "addr_flag": 0,
+              "other_flag": 0,
+              "mtu": 1500,
+              "home_agent_flag": 0,
+              "preference": "Medium",
+              "reachable_time": 0,
+              "reachable_time_description": "unspecified",
+              "retransmit_time": 0,
+              "retransmit_time_description": "unspecified",
+              "prefixes": {
+                "2020:1::/64": {
+                  "flags": [
+                    "onlink",
+                    "autoconfig"
+                  ],
+                  "valid_lifetime": 2592000,
+                  "preferred_lifetime": 604800
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Router conflict and short prefix lifetimes",
+      "input": "Router FE80::FA7A:41FF:FE25:2502 on Vlan100, last update 0 min, CONFLICT\n  Hops 64, Lifetime 200 sec, AddrFlag=0, OtherFlag=0, MTU=1500\n  HomeAgentFlag=0, Preference=Low\n  Reachable time 0 (unspecified), Retransmit time 0 (unspecified)\n  Prefix 111::/64 onlink autoconfig\n    Valid lifetime 12, preferred lifetime 8\n",
+      "expected": {
+        "interfaces": {
+          "Vlan100": {
+            "FE80::FA7A:41FF:FE25:2502": {
+              "last_update_minutes": 0,
+              "status": "CONFLICT",
+              "hops": 64,
+              "lifetime_seconds": 200,
+              "addr_flag": 0,
+              "other_flag": 0,
+              "mtu": 1500,
+              "home_agent_flag": 0,
+              "preference": "Low",
+              "reachable_time": 0,
+              "reachable_time_description": "unspecified",
+              "retransmit_time": 0,
+              "retransmit_time_description": "unspecified",
+              "prefixes": {
+                "111::/64": {
+                  "flags": [
+                    "onlink",
+                    "autoconfig"
+                  ],
+                  "valid_lifetime": 12,
+                  "preferred_lifetime": 8
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
