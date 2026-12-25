@@ -69,9 +69,9 @@ class TunnelEntryWithNulls(TypedDict):
 ShowInterfaceBriefResultWithNulls = dict[
     Annotated[str, SchemaDoc(text="Interface name.")],
     EthernetEntryWithNulls
-    | PortChannelEntryWithNulls
-    | ManagementEntryWithNulls
     | LoopbackEntryWithNulls
-    | VlanEntryWithNulls
-    | TunnelEntryWithNulls,
+    | ManagementEntryWithNulls
+    | PortChannelEntryWithNulls
+    | TunnelEntryWithNulls
+    | VlanEntryWithNulls,
 ]

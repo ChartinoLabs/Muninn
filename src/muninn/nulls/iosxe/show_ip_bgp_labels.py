@@ -11,8 +11,8 @@ from muninn.schema import SchemaDoc
 class LabelEntryWithNulls(TypedDict):
     """Schema for a single next-hop label binding."""
 
-    in_label: str | int | None
-    out_label: str | int | None
+    in_label: int | str | None
+    out_label: int | str | None
 
 
 class PrefixEntryWithNulls(TypedDict):

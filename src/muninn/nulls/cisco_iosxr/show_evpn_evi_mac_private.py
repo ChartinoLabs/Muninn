@@ -26,7 +26,7 @@ class PrivateEntryWithNulls(TypedDict):
     label: int | str | None
     sid: str | None
     attributes: (
-        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], str | int]
+        dict[Annotated[str, SchemaDoc(text="MAC entry attribute name.")], int | str]
         | None
     )
     base_info: (
@@ -34,7 +34,7 @@ class PrivateEntryWithNulls(TypedDict):
             Annotated[
                 str, SchemaDoc(text="Field name from the base information line.")
             ],
-            str | int,
+            int | str,
         ]
         | None
     )

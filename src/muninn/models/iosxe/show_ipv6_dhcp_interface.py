@@ -85,8 +85,8 @@ class ShowIpv6DhcpInterfaceModel(MuninnModel):
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")],
         ClientInterfaceEntryModel
-        | ServerInterfaceEntryModel
-        | RelayInterfaceEntryModel,
+        | RelayInterfaceEntryModel
+        | ServerInterfaceEntryModel,
     ]
 
     @classmethod

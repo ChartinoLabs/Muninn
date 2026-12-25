@@ -11,7 +11,7 @@ from muninn.schema import SchemaDoc
 class RouteEntryWithNulls(TypedDict):
     """Redistributed route and its source protocol."""
 
-    type: str | int | None
+    type: int | str | None
     metric: int | None
     tag: int | None
     source: str | None

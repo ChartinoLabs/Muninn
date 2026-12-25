@@ -23,7 +23,7 @@ class SegmentDetailWithNulls(TypedDict):
     attributes: (
         dict[
             Annotated[str, SchemaDoc(text="Ethernet segment attribute name.")],
-            str | int,
+            int | str,
         ]
         | None
     )

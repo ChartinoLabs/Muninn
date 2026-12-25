@@ -232,7 +232,7 @@ class ShowLicenseAllResultWithNulls(TypedDict):
                     text="Licensing field label in lowercase with words separated by underscores."
                 ),
             ],
-            str | int,
+            int | str,
         ]
         | None
     )

@@ -71,7 +71,10 @@ class ModelsWriter:
         if hint is type(None):
             return "None"
         if origin in (Union, UnionType):
-            return " | ".join(self._type_name(arg) for arg in args)
+            # Python caches `int | str` and `str | int` as one type, so the order
+            # of args depends on which parser module was imported first.
+            names = sorted(self._type_name(arg) for arg in args)
+            return " | ".join(sorted(names, key="None".__eq__))
         if origin is Literal:
             self.typing_imports.add("Literal")
             return f"Literal[{', '.join(map(repr, args))}]"

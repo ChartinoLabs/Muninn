@@ -14,7 +14,7 @@ class SourceBindingEntryModel(MuninnModel):
     """An IP source binding with its lease in seconds or an infinite lease."""
 
     type: str
-    lease: int | Literal["infinite"]
+    lease: Literal["infinite"] | int
 
 
 class SourceBindingInterfaceModel(MuninnModel):

@@ -36,7 +36,7 @@ class ProtocolMatchesModel(MuninnModel):
     range: (
         dict[
             Annotated[str, SchemaDoc(text="Port name or number.")],
-            RangeEndModel | MatchModel,
+            MatchModel | RangeEndModel,
         ]
         | None
     ) = None

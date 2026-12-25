@@ -56,10 +56,7 @@ class TransceiverWithNulls(TypedDict):
     idprom: (
         dict[
             Annotated[str, SchemaDoc(text="Field label in the transceiver IDPROM.")],
-            str
-            | int
-            | float
-            | dict[
+            dict[
                 Annotated[
                     str,
                     SchemaDoc(
@@ -67,7 +64,10 @@ class TransceiverWithNulls(TypedDict):
                     ),
                 ],
                 LinkReachWithNulls,
-            ],
+            ]
+            | float
+            | int
+            | str,
         ]
         | None
     )

@@ -281,7 +281,7 @@ class ShowProtocolsAfiAllAllModel(MuninnModel):
                     str,
                     SchemaDoc(text="Routing process ID or autonomous system number."),
                 ],
-                BgpModel | OspfModel | IsisModel | EigrpModel,
+                BgpModel | EigrpModel | IsisModel | OspfModel,
             ],
         ]
         | None

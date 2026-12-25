@@ -60,10 +60,7 @@ class TransceiverModel(MuninnModel):
     idprom: (
         dict[
             Annotated[str, SchemaDoc(text="Field label in the transceiver IDPROM.")],
-            str
-            | int
-            | float
-            | dict[
+            dict[
                 Annotated[
                     str,
                     SchemaDoc(
@@ -71,7 +68,10 @@ class TransceiverModel(MuninnModel):
                     ),
                 ],
                 LinkReachModel,
-            ],
+            ]
+            | float
+            | int
+            | str,
         ]
         | None
     ) = None
