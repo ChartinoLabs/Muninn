@@ -1,0 +1,51 @@
+{
+    "zone_pairs": {
+        "private-public-zp": {
+            "service_policy": "smtp_policy",
+            "classes": {
+                "smtp_policy_smtp": {
+                    "match_type": "match-any",
+                    "match": [
+                        "protocol smtp"
+                    ],
+                    "action": "Inspect",
+                    "child_protocol": "smtp",
+                    "child_policy": "smtp_policy_smtp",
+                    "child_classes": {
+                        "smtp_policy_smtp_l7": {
+                            "match_type": "match-any",
+                            "packets": 22,
+                            "bytes": 1000,
+                            "interval_seconds": 30,
+                            "offered_rate_bps": 0,
+                            "drop_rate_bps": 0,
+                            "match": [
+                                "recipient invalid count gt 1"
+                            ]
+                        },
+                        "class-default": {
+                            "match_type": "match-any",
+                            "packets": 28,
+                            "bytes": 970,
+                            "interval_seconds": 30,
+                            "offered_rate_bps": 0,
+                            "drop_rate_bps": 0,
+                            "match": [
+                                "any"
+                            ]
+                        }
+                    }
+                },
+                "class-default": {
+                    "match_type": "match-any",
+                    "match": [
+                        "any"
+                    ],
+                    "action": "Pass",
+                    "packets": 0,
+                    "bytes": 0
+                }
+            }
+        }
+    }
+}

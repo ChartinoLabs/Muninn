@@ -1,0 +1,68 @@
+{
+    "zone_pairs": {
+        "in-out": {
+            "service_policy": "pmap1",
+            "classes": {
+                "cmap1": {
+                    "match_type": "match-any",
+                    "match": [
+                        "protocol udp",
+                        "protocol icmp",
+                        "protocol ftp",
+                        "protocol tcp"
+                    ],
+                    "action": "Inspect",
+                    "sessions": {
+                        "Terminating": {
+                            "0x00000001": {
+                                "initiator_address": "2.2.2.1",
+                                "initiator_port": 20,
+                                "responder_address": "1.1.1.1",
+                                "responder_port": 11001,
+                                "protocol": "ftp-data",
+                                "state": "SIS_CLOSED",
+                                "created": "00:00:02",
+                                "last_heard": "00:00:02",
+                                "initiator_bytes_sent": 0,
+                                "responder_bytes_sent": 12345
+                            },
+                            "0x00000002": {
+                                "initiator_address": "2.2.2.1",
+                                "initiator_port": 20,
+                                "responder_address": "1.1.1.1",
+                                "responder_port": 11002,
+                                "protocol": "ftp-data",
+                                "state": "SIS_CLOSED",
+                                "created": "00:00:02",
+                                "last_heard": "00:00:01",
+                                "initiator_bytes_sent": 4321,
+                                "responder_bytes_sent": 0
+                            },
+                            "0x00000000": {
+                                "initiator_address": "1.1.1.1",
+                                "initiator_port": 11001,
+                                "responder_address": "2.2.2.1",
+                                "responder_port": 21,
+                                "protocol": "ftp",
+                                "state": "SIS_CLOSED",
+                                "created": "00:00:02",
+                                "last_heard": "00:00:01",
+                                "initiator_bytes_sent": 90,
+                                "responder_bytes_sent": 332
+                            }
+                        }
+                    }
+                },
+                "class-default": {
+                    "match_type": "match-any",
+                    "match": [
+                        "any"
+                    ],
+                    "action": "Drop",
+                    "packets": 0,
+                    "bytes": 0
+                }
+            }
+        }
+    }
+}
