@@ -19,6 +19,7 @@ class BfdNeighborEntry(TypedDict):
     """Schema for a single BFD neighbor session."""
 
     our_address: str
+    marker: NotRequired[str]
     local_discriminator: int
     remote_discriminator: int
     rh_rs: str
@@ -43,12 +44,12 @@ class ShowBfdNeighborsResult(TypedDict):
 
 # Tabular data line — starts with optional * then an IP address
 _DATA_LINE_RE = re.compile(
-    r"^\*?"
+    r"^(?P<marker>\*)?"
     rf"(?P<our_addr>{IPV4_ADDRESS})\s+"
     rf"(?P<neigh_addr>{IPV4_ADDRESS})\s+"
     r"(?P<ld>\d+)/(?P<rd>\d+)\s+"
     r"(?P<rh_rs>\S+)\s+"
-    r"(?P<holddown>\d+|N/A)\((?P<multiplier>\d+)\)\s+"
+    r"(?P<holddown>\d+|N/A|--?)\((?P<multiplier>\d+)\)\s+"
     r"(?P<state>\S+)\s+"
     r"(?P<intf>\S+)\s+"
     r"(?P<vrf>\S+)\s+"
@@ -56,6 +57,7 @@ _DATA_LINE_RE = re.compile(
 )
 
 
+@register(OS.CISCO_NXOS, "show bfd neighbor")
 @register(OS.CISCO_NXOS, "show bfd neighbors")
 class ShowBfdNeighborsParser(
     BaseParser["ShowBfdNeighborsResult", "ShowBfdNeighborsResultWithNulls"]
@@ -101,7 +103,9 @@ class ShowBfdNeighborsParser(
                 "session_type": m.group("type"),
             }
 
-            if m["holddown"] != "N/A":
+            if m["marker"]:
+                entry["marker"] = m["marker"]
+            if m["holddown"].isdecimal():
                 entry["holddown"] = int(m["holddown"])
             if interface in neighbors.get(neigh_addr, {}):
                 raise ValueError(

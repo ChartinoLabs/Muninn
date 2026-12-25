@@ -14,6 +14,7 @@ class BfdNeighborEntryModel(MuninnModel):
     """Schema for a single BFD neighbor session."""
 
     our_address: str
+    marker: str | None = None
     local_discriminator: int
     remote_discriminator: int
     rh_rs: str
