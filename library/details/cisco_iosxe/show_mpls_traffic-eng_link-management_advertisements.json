@@ -1,0 +1,162 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls traffic-eng link-management advertisements",
+  "schema": {
+    "name": "ShowMplsTrafficEngLinkManagementAdvertisementsResult",
+    "fields": {
+      "links": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Link index printed in the node block.",
+          "value": {
+            "name": "Link",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "subnet_type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "designated_router": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "te_metric": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "igp_metric": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "srlgs": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "physical_bandwidth_kbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "res_global_bw_kbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "res_sub_bw_kbps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "downstream": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Bandwidth priority index.",
+                  "value": {
+                    "name": "Bandwidth",
+                    "fields": {
+                      "global_pool_kbps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sub_pool_kbps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "attribute_flags": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bandwidth by priority and pool",
+      "input": "  Link ID::  2 (Port-channel60)\n    Link Subnet Type:     Broadcast\n    Link IP Address:      195.1.1.1\n    Designated Router:    195.1.1.1\n    TE metric:            1\n    IGP metric:           1\n    SRLGs:                None\n    Physical Bandwidth:   80000000 kbits/sec\n    Res. Global BW:       50000 kbits/sec\n    Res. Sub BW:          0 kbits/sec\n    Downstream::\n                                Global Pool   Sub Pool\n                                -----------   ----------\n      Reservable Bandwidth[0]:        50000            0 kbits/sec\n      Reservable Bandwidth[1]:        50000            0 kbits/sec\n      Reservable Bandwidth[2]:        50000            0 kbits/sec\n      Reservable Bandwidth[3]:        50000            0 kbits/sec\n      Reservable Bandwidth[4]:        50000            0 kbits/sec\n      Reservable Bandwidth[5]:        50000            0 kbits/sec\n      Reservable Bandwidth[6]:        50000            0 kbits/sec\n      Reservable Bandwidth[7]:        40000            0 kbits/sec\n    Attribute Flags:      0x00000000\n",
+      "expected": {
+        "links": {
+          "2": {
+            "interface": "Port-channel60",
+            "subnet_type": "Broadcast",
+            "address": "195.1.1.1",
+            "designated_router": "195.1.1.1",
+            "te_metric": 1,
+            "igp_metric": 1,
+            "srlgs": [],
+            "physical_bandwidth_kbps": 80000000,
+            "res_global_bw_kbps": 50000,
+            "res_sub_bw_kbps": 0,
+            "downstream": {
+              "0": {
+                "global_pool_kbps": 50000,
+                "sub_pool_kbps": 0
+              },
+              "1": {
+                "global_pool_kbps": 50000,
+                "sub_pool_kbps": 0
+              },
+              "2": {
+                "global_pool_kbps": 50000,
+                "sub_pool_kbps": 0
+              },
+              "3": {
+                "global_pool_kbps": 50000,
+                "sub_pool_kbps": 0
+              },
+              "4": {
+                "global_pool_kbps": 50000,
+                "sub_pool_kbps": 0
+              },
+              "5": {
+                "global_pool_kbps": 50000,
+                "sub_pool_kbps": 0
+              },
+              "6": {
+                "global_pool_kbps": 50000,
+                "sub_pool_kbps": 0
+              },
+              "7": {
+                "global_pool_kbps": 40000,
+                "sub_pool_kbps": 0
+              }
+            },
+            "attribute_flags": "0x00000000"
+          }
+        }
+      }
+    }
+  ]
+}

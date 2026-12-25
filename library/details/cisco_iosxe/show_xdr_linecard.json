@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show xdr linecard",
+  "schema": {
+    "name": "ShowXdrLinecardResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "XDR line card slot number.",
+          "value": {
+            "name": "Linecard",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ipc_messages_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "next_sequence_number_to_send": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "maximum_sequence_number_expected": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "XDR sequence numbers by slot",
+      "input": "XDR slot number 1, status  PEER UP\n    IPC messages sent 48\n    Next sequence number to send     21\n    Maximum sequence number expected 36\n\nXDR slot number 2, status  PEER UP\n    IPC messages sent 52\n    Next sequence number to send     31\n    Maximum sequence number expected 46\n\nXDR slot number 3, status  PEER UP\n    IPC messages sent 55\n    Next sequence number to send     17\n    Maximum sequence number expected 32\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "status": "PEER UP",
+            "ipc_messages_sent": 48,
+            "next_sequence_number_to_send": 21,
+            "maximum_sequence_number_expected": 36
+          },
+          "2": {
+            "status": "PEER UP",
+            "ipc_messages_sent": 52,
+            "next_sequence_number_to_send": 31,
+            "maximum_sequence_number_expected": 46
+          },
+          "3": {
+            "status": "PEER UP",
+            "ipc_messages_sent": 55,
+            "next_sequence_number_to_send": 17,
+            "maximum_sequence_number_expected": 32
+          }
+        }
+      }
+    }
+  ]
+}

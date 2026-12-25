@@ -1,0 +1,134 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cef uid",
+  "schema": {
+    "name": "ShowCefUidResult",
+    "fields": {
+      "space": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "ids": {
+        "type": {
+          "name": "IdStats",
+          "fields": {
+            "maximum": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pending_reuse_to": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_generated": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_reserved": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_deleted": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "groups": {
+        "type": {
+          "name": "GroupStats",
+          "fields": {
+            "maximum": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "client_key": {
+        "type": {
+          "name": "ClientKeyStats",
+          "fields": {
+            "client_key_nodes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "uid_table_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "uid_table_config_size": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global UID space and client key statistics",
+      "input": "PRABS_Prom_PE1#sh cef uid\nCEF Unique IDs Stats: global space\nIDs Maximum : 16777216\nIDs Free : 16777212\nIDs Active : 4\nIDs Pending re-use TO : 0\nIDs Total Generated : 4\nIDs Total Reserved : 0\nIDs Total Deleted : 0\nGroups Maximum : 2048\nGroups Free : 2047\nGroups Active : 1\nCEF UID Client Key Stats\nClient Key nodes : 4\nUID Table Entries : 4\nUID Table config size: 16777216\n",
+      "expected": {
+        "space": "global space",
+        "ids": {
+          "maximum": 16777216,
+          "free": 16777212,
+          "active": 4,
+          "pending_reuse_to": 0,
+          "total_generated": 4,
+          "total_reserved": 0,
+          "total_deleted": 0
+        },
+        "groups": {
+          "maximum": 2048,
+          "free": 2047,
+          "active": 1
+        },
+        "client_key": {
+          "client_key_nodes": 4,
+          "uid_table_entries": 4,
+          "uid_table_config_size": 16777216
+        }
+      }
+    }
+  ]
+}

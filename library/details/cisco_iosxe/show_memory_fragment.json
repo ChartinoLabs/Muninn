@@ -1,0 +1,85 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show memory fragment",
+  "schema": {
+    "name": "ShowMemoryFragmentResult",
+    "fields": {
+      "tracekey": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "free_memory_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "free_blocks": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "allocator_pc_summary": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory pool name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Allocation name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Allocator program counter and offset.",
+              "value": {
+                "name": "Allocation",
+                "fields": {
+                  "total": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "count": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Free blocks and allocator program counters",
+      "input": "show memory fragment\nTracekey : 1#6c06291ef95aa75b33020682f1877a34\nFree memory size : 1869340506 Number of free blocks:      199\nAllocator PC Summary for allocated blocks in pool: Processor\n   Total      Count     Name               PC\n   525056       8  ACE command con        :5AAC619E5000+13D50888\n   295104       2  Exec                   :5AAC619E5000+BD0CDA8\n",
+      "expected": {
+        "tracekey": "1#6c06291ef95aa75b33020682f1877a34",
+        "free_memory_size": 1869340506,
+        "free_blocks": 199,
+        "allocator_pc_summary": {
+          "Processor": {
+            "ACE command con": {
+              "5AAC619E5000+13D50888": {
+                "total": 525056,
+                "count": 8
+              }
+            },
+            "Exec": {
+              "5AAC619E5000+BD0CDA8": {
+                "total": 295104,
+                "count": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls traffic-eng fast-reroute database detail",
+  "schema": {
+    "name": "ShowMplsTrafficEngFastRerouteDatabaseDetailResult",
+    "fields": {
+      "summary": {
+        "type": {
+          "name": "Summary",
+          "fields": {
+            "protected_interfaces": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "protected_lsps_sub_lsps": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "backup_tunnels": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active_interfaces": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "frr_active_tunnels": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "p2p_lsps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Traffic engineering tunnel ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Label switched path ID.",
+              "value": {
+                "name": "Lsp",
+                "fields": {
+                  "destination": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "in_label": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "out_interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "out_label": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "frr_interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "frr_label": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "p2mp_sub_lsps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Traffic engineering tunnel ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Label switched path ID.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Sub-LSP destination address.",
+                "value": {
+                  "type": "ref",
+                  "name": "Lsp"
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Zero protected LSPs and empty tables",
+      "input": "FRR Database Summary:\n  Protected interfaces    : 0\n  Protected LSPs/Sub-LSPs : 0\n  Backup tunnels          : 0\n  Active interfaces       : 0\n  FRR Active tunnels      : 0\n\nP2P LSPs:\n\nP2MP Sub-LSPs:",
+      "expected": {
+        "summary": {
+          "protected_interfaces": 0,
+          "protected_lsps_sub_lsps": 0,
+          "backup_tunnels": 0,
+          "active_interfaces": 0,
+          "frr_active_tunnels": 0
+        },
+        "p2p_lsps": {},
+        "p2mp_sub_lsps": {}
+      }
+    },
+    {
+      "name": "Point-to-point protected paths and an empty multipoint table",
+      "input": "FRR Database Summary:\n  Protected interfaces    : 3\n  Protected LSPs/Sub-LSPs : 3\n  Backup tunnels          : 3\n  Active interfaces       : 0\n  FRR Active tunnels      : 0\n\nP2P LSPs:\n\n Tun ID: 13, LSP ID: 2, Source: 1.1.1.1\n Destination: 3.3.3.3\n  State        : ready\n  InLabel      : 29\n  OutLabel     : Te0/0/8:implicit-null\n  FRR OutLabel : Tu232:implicit-null\n\n Tun ID: 14, LSP ID: 10, Source: 1.1.1.1\n Destination: 4.4.4.4\n  State        : ready\n  InLabel      : 30\n  OutLabel     : Gi0/0/5:23\n  FRR OutLabel : Tu23:23\n\n Tun ID: 141, LSP ID: 10, Source: 1.1.1.1\n Destination: 4.4.4.4\n  State        : ready\n  InLabel      : 19\n  OutLabel     : Twe0/0/16:22\n  FRR OutLabel : Tu231:22\n\nP2MP Sub-LSPs:",
+      "expected": {
+        "summary": {
+          "protected_interfaces": 3,
+          "protected_lsps_sub_lsps": 3,
+          "backup_tunnels": 3,
+          "active_interfaces": 0,
+          "frr_active_tunnels": 0
+        },
+        "p2p_lsps": {
+          "1.1.1.1": {
+            "13": {
+              "2": {
+                "destination": "3.3.3.3",
+                "state": "ready",
+                "in_label": "29",
+                "out_interface": "TenGigabitEthernet0/0/8",
+                "out_label": "implicit-null",
+                "frr_interface": "Tunnel232",
+                "frr_label": "implicit-null"
+              }
+            },
+            "14": {
+              "10": {
+                "destination": "4.4.4.4",
+                "state": "ready",
+                "in_label": "30",
+                "out_interface": "GigabitEthernet0/0/5",
+                "out_label": "23",
+                "frr_interface": "Tunnel23",
+                "frr_label": "23"
+              }
+            },
+            "141": {
+              "10": {
+                "destination": "4.4.4.4",
+                "state": "ready",
+                "in_label": "19",
+                "out_interface": "TwentyFiveGigE0/0/16",
+                "out_label": "22",
+                "frr_interface": "Tunnel231",
+                "frr_label": "22"
+              }
+            }
+          }
+        },
+        "p2mp_sub_lsps": {}
+      }
+    }
+  ]
+}

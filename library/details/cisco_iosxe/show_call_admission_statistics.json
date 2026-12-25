@@ -1,0 +1,121 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show call admission statistics",
+  "schema": {
+    "name": "ShowCallAdmissionStatisticsResult",
+    "fields": {
+      "model": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "duration_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "calls_rejected": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "calls_accepted": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "hardware_cac_status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "session_charges": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "session_limit": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_utilization": {
+        "type": {
+          "name": "CpuUtilization",
+          "fields": {
+            "measure": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "current_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "limit_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Reason for call rejection.",
+          "value": {
+            "name": "Event",
+            "fields": {
+              "times_of_activation": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "duration_of_activation_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rejected_calls": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "dropped_fsol_packets_at_data_plane": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active call admission control",
+      "input": "CAC New Model (SRSM) is ACTIVE\nCAC statistics duration:  2(seconds)\nTotal calls rejected 0, accepted 0\nCurrent hardware CAC status is: Not Dropping\n\n",
+      "expected": {
+        "model": "SRSM",
+        "state": "ACTIVE",
+        "duration_seconds": 2,
+        "calls_rejected": 0,
+        "calls_accepted": 0,
+        "hardware_cac_status": "Not Dropping"
+      }
+    }
+  ]
+}

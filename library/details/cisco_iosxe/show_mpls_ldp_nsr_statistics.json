@@ -1,0 +1,350 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mpls ldp nsr statistics",
+  "schema": {
+    "name": "ShowMplsLdpNsrStatisticsResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+          "value": {
+            "name": "Peer",
+            "fields": {
+              "in_label_request": {
+                "type": {
+                  "name": "Records",
+                  "fields": {
+                    "created": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "freed": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "in_label_withdraw": {
+                "type": {
+                  "type": "ref",
+                  "name": "Records"
+                },
+                "required": false,
+                "description": null
+              },
+              "local_address_withdraw_set": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_address_withdraw_cleared": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "transmit_contexts_enqueued": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "transmit_contexts_dequeued": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "totals": {
+        "type": {
+          "name": "Totals",
+          "fields": {
+            "in_label_request": {
+              "type": {
+                "type": "ref",
+                "name": "Records"
+              },
+              "required": true,
+              "description": null
+            },
+            "in_label_withdraw": {
+              "type": {
+                "type": "ref",
+                "name": "Records"
+              },
+              "required": true,
+              "description": null
+            },
+            "local_address_withdraw": {
+              "type": {
+                "type": "ref",
+                "name": "Records"
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "acknowledgments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Acknowledgment type.",
+          "value": {
+            "name": "Checkpoints",
+            "fields": {
+              "sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "in_queue": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "states": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Checkpoint or synchronization message state.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "session_sync": {
+        "type": {
+          "name": "SessionSync",
+          "fields": {
+            "session_sync_messages_sent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "records": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Session synchronization record type.",
+                "value": {
+                  "type": "ref",
+                  "name": "Records"
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "message_states": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Session synchronization message type.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Checkpoint or synchronization message state.",
+                  "value": "int"
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "sync_done_messages_sent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Peer records and session synchronization counters",
+      "input": "Router#show mpls ldp nsr statistics\nLoad for five secs: 2%/0%; one minute: 5%; five minutes: 5%\nTime source is NTP, 16:10:12.625 EST Tue Nov 8 2016\n\nPeer: 10.169.197.252:0\n  In label Request Records created: 0, freed: 0\n  In label Withdraw Records created: 0, freed: 0\n  Local Address Withdraw Set: 0, Cleared: 0\n  Transmit contexts enqueued: 0, dequeued: 0\nPeer: 10.169.197.253:0\n  In label Request Records created: 0, freed: 0\n  In label Withdraw Records created: 0, freed: 0\n  Local Address Withdraw Set: 0, Cleared: 0\n  Transmit contexts enqueued: 0, dequeued: 0\nTotal In label Request Records created: 0, freed: 0\nTotal In label Withdraw Records created: 0, freed: 0\nTotal Local Address Withdraw Records created: 0, freed: 0\nLabel Request Acks:\n  Number of chkpt msg sent: 0\n  Number of chkpt msg in queue: 0\n  Number of chkpt msg in state none: 0\n  Number of chkpt msg in state send: 0\n  Number of chkpt msg in state wait: 0\nLabel Withdraw Acks:\n  Number of chkpt msg sent: 0\n  Number of chkpt msg in queue: 0\n  Number of chkpt msg in state none: 0\n  Number of chkpt msg in state send: 0\n  Number of chkpt msg in state wait: 0\nAddress Withdraw Acks:\n  Number of chkpt msg sent: 0\n  Number of chkpt msg in queue: 0\n  Number of chkpt msg in state none: 0\n  Number of chkpt msg in state send: 0\n  Number of chkpt msg in state wait: 0\nSession Sync:\n  Number of session-sync msg sent: 0\n  Number of address records created: 0\n  Number of address records freed: 0\n  Number of dup-address records created: 0\n  Number of dup-address records freed: 0\n  Number of remote binding records created: 0\n  Number of remote binding records freed: 0\n  Number of capability records created: 0\n  Number of capability records freed: 0\n  Number of addr msg in state none: 0\n  Number of dup-addr msg in state none: 0\n  Number of remote binding msg in state none: 0\n  Number of capability msg in state none: 0\n  Number of addr msg in state send: 0\n  Number of dup-addr msg in state send: 0\n  Number of remote binding msg in state send: 0\n  Number of capability msg in state send: 0\n  Number of addr msg in state wait: 0\n  Number of dup-addr msg in state wait: 0\n  Number of remote binding msg in state wait: 0\n  Number of capability msg in state wait: 0\n  Number of sync-done msg sent: 0\n\n    ",
+      "expected": {
+        "load": {
+          "five_seconds_percent": 2,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 5,
+          "five_minutes_percent": 5
+        },
+        "time_source": "NTP, 16:10:12.625 EST Tue Nov 8 2016",
+        "peers": {
+          "10.169.197.252:0": {
+            "in_label_request": {
+              "created": 0,
+              "freed": 0
+            },
+            "in_label_withdraw": {
+              "created": 0,
+              "freed": 0
+            },
+            "local_address_withdraw_set": 0,
+            "local_address_withdraw_cleared": 0,
+            "transmit_contexts_enqueued": 0,
+            "transmit_contexts_dequeued": 0
+          },
+          "10.169.197.253:0": {
+            "in_label_request": {
+              "created": 0,
+              "freed": 0
+            },
+            "in_label_withdraw": {
+              "created": 0,
+              "freed": 0
+            },
+            "local_address_withdraw_set": 0,
+            "local_address_withdraw_cleared": 0,
+            "transmit_contexts_enqueued": 0,
+            "transmit_contexts_dequeued": 0
+          }
+        },
+        "totals": {
+          "in_label_request": {
+            "created": 0,
+            "freed": 0
+          },
+          "in_label_withdraw": {
+            "created": 0,
+            "freed": 0
+          },
+          "local_address_withdraw": {
+            "created": 0,
+            "freed": 0
+          }
+        },
+        "acknowledgments": {
+          "Label Request": {
+            "sent": 0,
+            "in_queue": 0,
+            "states": {
+              "none": 0,
+              "send": 0,
+              "wait": 0
+            }
+          },
+          "Label Withdraw": {
+            "sent": 0,
+            "in_queue": 0,
+            "states": {
+              "none": 0,
+              "send": 0,
+              "wait": 0
+            }
+          },
+          "Address Withdraw": {
+            "sent": 0,
+            "in_queue": 0,
+            "states": {
+              "none": 0,
+              "send": 0,
+              "wait": 0
+            }
+          }
+        },
+        "session_sync": {
+          "session_sync_messages_sent": 0,
+          "records": {
+            "address": {
+              "created": 0,
+              "freed": 0
+            },
+            "dup-address": {
+              "created": 0,
+              "freed": 0
+            },
+            "remote binding": {
+              "created": 0,
+              "freed": 0
+            },
+            "capability": {
+              "created": 0,
+              "freed": 0
+            }
+          },
+          "message_states": {
+            "addr": {
+              "none": 0,
+              "send": 0,
+              "wait": 0
+            },
+            "dup-addr": {
+              "none": 0,
+              "send": 0,
+              "wait": 0
+            },
+            "remote binding": {
+              "none": 0,
+              "send": 0,
+              "wait": 0
+            },
+            "capability": {
+              "none": 0,
+              "send": 0,
+              "wait": 0
+            }
+          },
+          "sync_done_messages_sent": 0
+        }
+      }
+    }
+  ]
+}
