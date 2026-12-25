@@ -16,7 +16,7 @@ class PacketCountsWithNulls(TypedDict):
 
 
 class PrefixStatsWithNulls(TypedDict):
-    """Counters for one global prefix."""
+    """Counters for one NAT64 prefix."""
 
     packets_translated_ipv4_to_ipv6: int | None
     packets_translated_ipv6_to_ipv4: int | None
@@ -118,6 +118,15 @@ class ShowNat64StatisticsResultWithNulls(TypedDict):
     nat64_enabled_interfaces: int | None
     stateful_nat64: PacketCountsWithNulls | None
     global_statistics: GlobalStatsWithNulls | None
+    prefix_statistics: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
+            ],
+            PrefixStatsWithNulls,
+        ]
+        | None
+    )
     interfaces: (
         dict[Annotated[str, SchemaDoc(text="Interface name.")], InterfaceStatsWithNulls]
         | None

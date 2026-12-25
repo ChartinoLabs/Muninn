@@ -336,6 +336,61 @@ class ShowTrackRouteParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls
         return {"tracks": tracks}
 
 
+def _dynamic_maps(entry: TrackEntry, rows: list[str]) -> None:
+    """Only route map names follow the dynamic tracking client heading."""
+    for line in rows:
+        match = re.fullmatch(r"Route Map ((?i:not set)|\S+)", line)
+        if not match or match[1] in entry.get("tracked_by_route_maps", []):
+            raise ValueError(f"Invalid or duplicate route map: {line}")
+        if present(match[1]):
+            entry.setdefault("tracked_by_route_maps", []).append(match[1])
+
+
+def _dynamic_details(entry: TrackEntry, rows: list[str]) -> None:
+    """Detect repeated details even when one occurrence contains placeholders."""
+    seen: set[str] = set()
+    for index, line in enumerate(rows):
+        if line == "Tracked by:":
+            _dynamic_maps(entry, rows[index + 1 :])
+            return
+        if re.match(r"State\s+is\s+", line):
+            field = "state"
+            detail = line
+        else:
+            # The shared change reader expects a single token for the time.
+            detail = re.sub(r"(?i)(?<=last change )not set$", "-", line)
+            if not _CHANGE_LINE.fullmatch(detail):
+                raise ValueError(f"Invalid dynamic track detail: {line}")
+            field = "changes"
+        if field in seen:
+            raise ValueError(f"Duplicate dynamic track detail: {line}")
+        seen.add(field)
+        _route_entry_line(detail, entry, in_tracked_by=False)
+
+
+@register(OS.CISCO_IOSXE, "show track dynamic")
+class ShowTrackDynamicParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls"]):
+    """Parse dynamic objects with a standalone track type."""
+
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.TRACKING})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowTrackResult:
+        """Read the type and optional state, changes, and route map references."""
+        tracks: dict[str, TrackEntry] = {}
+        for header, rows in blocks(lines(output), _TRACK_HEADER):
+            if not rows:
+                raise ValueError(f"Missing dynamic details under {header[0]}")
+            entry = TrackEntry()
+            if re.fullmatch(r"(?i:not set)|\S+", rows[0]):
+                track_type = rows.pop(0)
+                if present(track_type):
+                    entry["track_type"] = track_type
+            _dynamic_details(entry, rows)
+            add(tracks, header[1], entry, header[0])
+        return {"tracks": tracks}
+
+
 def _parse_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool:
     """Dispatch a single line to the appropriate entry-level parser.
 

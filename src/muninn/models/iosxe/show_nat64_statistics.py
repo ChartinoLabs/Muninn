@@ -18,7 +18,7 @@ class PacketCountsModel(MuninnModel):
 
 
 class PrefixStatsModel(MuninnModel):
-    """Counters for one global prefix."""
+    """Counters for one NAT64 prefix."""
 
     packets_translated_ipv4_to_ipv6: int | None = None
     packets_translated_ipv6_to_ipv4: int | None = None
@@ -120,6 +120,15 @@ class ShowNat64StatisticsModel(MuninnModel):
     nat64_enabled_interfaces: int | None = None
     stateful_nat64: PacketCountsModel | None = None
     global_statistics: GlobalStatsModel | None = None
+    prefix_statistics: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
+            ],
+            PrefixStatsModel,
+        ]
+        | None
+    ) = None
     interfaces: (
         dict[Annotated[str, SchemaDoc(text="Interface name.")], InterfaceStatsModel]
         | None
