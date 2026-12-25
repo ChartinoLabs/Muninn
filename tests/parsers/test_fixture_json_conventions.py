@@ -235,9 +235,18 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_device-tracking_database/005_dhcp_lease/expected.json",
         "iosxe/show_device-tracking_database_interface_Gi2_0_46_details/001_dhcp/expected.json",
         "iosxe/show_device-tracking_database_vlan_70_details/001_mixed/expected.json",
+        # MAC-filtered bindings retain observations that can share an IP.
+        "iosxe/show_device-tracking_database_mac_d4e8.801f.4875/001_multiple_vlans/expected.json",
+        "iosxe/show_device-tracking_database_mac_dead.beef.0001/001_static/expected.json",
+        "iosxe/show_device-tracking_database_mac_b811.4b0e.2630_details/001_transactions/expected.json",
         # History order matters and several events and messages share a timestamp.
         "iosxe/show_device-tracking_events/001_transitions/expected.json",
         "iosxe/show_device-tracking_messages/001_mixed/expected.json",
+        # Detailed events may share a timestamp, interface and message type.
+        "iosxe/show_device-tracking_messages_detailed_4/001_dhcpv6/expected.json",
+        # A server can repeat with the same VLAN, MAC, address, DUID and port.
+        "iosxe/show_dhcp-server-tracking_database/001_servers/expected.json",
+        "iosxe/show_dhcp-server-tracking_database_detail/001_replies/expected.json",
         # A tunnel address can repeat with only its attribute differing.
         "iosxe/show_dmvpn/001_basic/expected.json",
         "iosxe/show_dmvpn/002_multiple_interfaces/expected.json",
@@ -284,6 +293,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ipv6_route_bgp/001_two_routers/expected.json",
         "iosxe/show_ipv6_route_vrf_Red/001_genie/expected.json",
         "iosxe/show_ipv6_route_ospf/001_two_routers/expected.json",
+        # Connected paths lack next-hop addresses and indirect paths lack ports.
+        "iosxe/show_ipv6_route_multicast/001_static/expected.json",
+        "iosxe/show_ipv6_route_updated/001_multipath/expected.json",
+        "iosxe/show_ipv6_route_vrf_VRF1_updated/001_ospf/expected.json",
         # paths is a list-of-dicts; a local label can print identical path rows
         # (same outgoing label/interface/next hop), so no natural unique key.
         "iosxe/show_mpls_forwarding-table/001_te_tunnels_sr_merged/expected.json",

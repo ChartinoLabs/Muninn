@@ -8,6 +8,22 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class MacSummaryWithNulls(TypedDict):
+    """Binding counts for the requested MAC on one VLAN."""
+
+    mac_address: str
+    entries: int | None
+    dynamic: int | None
+
+
+class TransactionWithNulls(TypedDict):
+    """MAC and port associated with one TID."""
+
+    vlan: int | None
+    mac_address: str
+    interface: str
+
+
 class DetailedBindingWithNulls(TypedDict):
     """A binding with port mode, primary VLAN, and policy details."""
 
@@ -32,6 +48,21 @@ class DetailedBindingWithNulls(TypedDict):
 class ShowDeviceTrackingDatabaseDetailsResultWithNulls(TypedDict):
     """Binding table settings, counters, and VLAN observations."""
 
+    mac_summaries: (
+        dict[Annotated[str, SchemaDoc(text="VLAN ID.")], MacSummaryWithNulls] | None
+    )
+    codes: (
+        dict[
+            Annotated[str, SchemaDoc(text="Binding source code from the legend.")], str
+        ]
+        | None
+    )
+    preference_flags: (
+        dict[
+            Annotated[str, SchemaDoc(text="Preference level flag in hexadecimal.")], str
+        ]
+        | None
+    )
     interface: str | None
     vlan: int | None
     entries: int | None
@@ -51,15 +82,10 @@ class ShowDeviceTrackingDatabaseDetailsResultWithNulls(TypedDict):
         dict[Annotated[str, SchemaDoc(text="Binding state or the printed total.")], int]
         | None
     )
-    codes: (
+    transactions: (
         dict[
-            Annotated[str, SchemaDoc(text="Binding source code from the legend.")], str
-        ]
-        | None
-    )
-    preference_flags: (
-        dict[
-            Annotated[str, SchemaDoc(text="Preference level flag in hexadecimal.")], str
+            Annotated[str, SchemaDoc(text="Transaction ID from the TID column.")],
+            TransactionWithNulls,
         ]
         | None
     )

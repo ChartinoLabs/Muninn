@@ -16,6 +16,7 @@ from muninn.parsers.ios.show_ip_ospf_interface import (
     _parse_block,
     _split_blocks,
 )
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, NeighborRouterId
 from muninn.tags import ParserTag
@@ -162,6 +163,11 @@ def _parse_interface(lines: list[str]) -> Ospfv3InterfaceEntry:
     return cast(Ospfv3InterfaceEntry, entry)
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 ospf interface (?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show ipv6 ospf interface <interface>",
+)
 @register(OS.CISCO_IOSXE, "show ipv6 ospf interface")
 class ShowIpv6OspfInterfaceParser(
     BaseParser[ShowIpv6OspfInterfaceResult, "ShowIpv6OspfInterfaceResultWithNulls"]

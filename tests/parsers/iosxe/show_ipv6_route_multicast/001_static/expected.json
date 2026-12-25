@@ -1,0 +1,86 @@
+{
+    "vrfs": {
+        "default": {
+            "entry_count": 3,
+            "codes": {
+                "C": "Connected",
+                "L": "Local",
+                "S": "Static",
+                "U": "Per-user Static route",
+                "B": "BGP",
+                "R": "RIP",
+                "H": "NHRP",
+                "HG": "NHRP registered",
+                "Hg": "NHRP registration summary",
+                "HE": "NHRP External",
+                "I1": "ISIS L1",
+                "I2": "ISIS L2",
+                "IA": "ISIS interarea",
+                "IS": "ISIS summary",
+                "D": "EIGRP",
+                "EX": "EIGRP external",
+                "ND": "ND Default",
+                "NDp": "ND Prefix",
+                "DCE": "Destination",
+                "NDr": "Redirect",
+                "RL": "RPL",
+                "O": "OSPF Intra",
+                "OI": "OSPF Inter",
+                "OE1": "OSPF ext 1",
+                "OE2": "OSPF ext 2",
+                "ON1": "OSPF NSSA ext 1",
+                "ON2": "OSPF NSSA ext 2",
+                "la": "LISP alt",
+                "lr": "LISP site-registrations",
+                "ld": "LISP dyn-eid",
+                "lA": "LISP away",
+                "le": "LISP extranet-policy",
+                "lp": "LISP publications",
+                "ls": "LISP destinations-summary",
+                "a": "Application",
+                "m": "OMP"
+            },
+            "routes": {
+                "1:2:3::/64": {
+                    "protocol": "C",
+                    "network": "1:2:3::/64",
+                    "admin_distance": 0,
+                    "metric": 0,
+                    "next_hops": [
+                        {
+                            "type": "directly connected",
+                            "interface": "Ethernet0/0"
+                        }
+                    ]
+                },
+                "1:2:3::4/128": {
+                    "protocol": "L",
+                    "network": "1:2:3::4/128",
+                    "admin_distance": 0,
+                    "metric": 0,
+                    "next_hops": [
+                        {
+                            "type": "receive",
+                            "interface": "Ethernet0/0"
+                        }
+                    ]
+                },
+                "10:1:1::/64": {
+                    "protocol": "S",
+                    "network": "10:1:1::/64",
+                    "admin_distance": 1,
+                    "metric": 0,
+                    "next_hops": [
+                        {
+                            "type": "via",
+                            "next_hop": "1:2:3::5",
+                            "next_hop_vrf": "default",
+                            "interface": "Ethernet0/0",
+                            "interface_vrf": "default"
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

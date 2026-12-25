@@ -8,13 +8,21 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class MacSummaryWithNulls(TypedDict):
+    """Binding counts for the requested MAC on one VLAN."""
+
+    mac_address: str
+    entries: int | None
+    dynamic: int | None
+
+
 class BindingWithNulls(TypedDict):
     """One observation of a network layer address."""
 
     code: str
     link_layer_address: str
     interface: str
-    age: str
+    age: str | None
     preference_level: str | None
     state: str | None
     time_left: str | None
@@ -23,6 +31,9 @@ class BindingWithNulls(TypedDict):
 class ShowDeviceTrackingDatabaseResultWithNulls(TypedDict):
     """Table totals and ordered observations by VLAN and address."""
 
+    mac_summaries: (
+        dict[Annotated[str, SchemaDoc(text="VLAN ID.")], MacSummaryWithNulls] | None
+    )
     codes: (
         dict[
             Annotated[str, SchemaDoc(text="Binding source code from the legend.")], str
