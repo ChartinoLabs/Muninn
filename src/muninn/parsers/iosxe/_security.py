@@ -85,6 +85,35 @@ def table_fields(row: str, header: str) -> list[str]:
     return values
 
 
+# Keep multiword placeholders together when scanning table cells.
+CELL = re.compile(r"(?i:not (?:set|applicable)\b)|\S+")
+
+
+def is_unset(value: str) -> bool:
+    """Recognize no-value markers in security report fields and table columns."""
+    return value.casefold() in {
+        "-",
+        "--",
+        "none",
+        "not set",
+        "not applicable",
+        "n/a",
+        "unknown",
+    }
+
+
+def counters(row: str, **values: str) -> dict[str, int]:
+    """Read numeric fields independently when a row contains placeholders."""
+    result = {}
+    for name, value in values.items():
+        if is_unset(value):
+            continue
+        if not value.isdecimal():
+            raise ValueError(f"Expected a number: {row}")
+        result[name] = int(value)
+    return result
+
+
 class Lines:
     """Consume nonblank lines, reporting the first unexpected row."""
 

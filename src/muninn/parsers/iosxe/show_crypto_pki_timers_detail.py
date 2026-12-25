@@ -24,7 +24,7 @@ _SECTION_RE = re.compile(r"^(?P<section>\S.*Timers)\s*$")
 # Sub-timer line:   |<countdown>  (<absolute>) <NAME>
 _TIMER_RE = re.compile(
     r"^\s*\|\s*"
-    r"(?P<countdown>\S+)"
+    r"(?P<countdown>(?:\d+d\s+)?\S+)"
     r"\s+\((?P<absolute>[^)]+)\)"
     r"(?:\s+(?P<name>\S.*))?$"
 )
@@ -90,6 +90,7 @@ def _parse_sections(
     return result, section_timers
 
 
+@register(OS.CISCO_IOSXE, "show crypto pki timer detail")
 @register(OS.CISCO_IOSXE, "show crypto pki timers detail")
 class ShowCryptoPkiTimersDetailParser(
     BaseParser[
