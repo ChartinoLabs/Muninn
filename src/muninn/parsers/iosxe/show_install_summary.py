@@ -36,9 +36,7 @@ class ShowInstallSummaryResult(TypedDict):
 
 
 _GROUP = re.compile(r"\[([^\]]+)\] Installed Package\(s\) Information:")
-_FILTERED_GROUP = re.compile(
-    r"\[([^\]]+)\] (?:Installed|Inactive|Uncommitted) Package\(s\) Information:"
-)
+_FILTERED_GROUP = re.compile(r"\[([^\]]+)\] \S+ Package\(s\) Information:")
 _TIMER = re.compile(r"Auto abort timer: (.+?)(?:, time before rollback - (\S+))?")
 
 
@@ -57,9 +55,10 @@ _LEGEND = {
 }
 
 
-def _package(
+def add_package(
     line: str, current: dict[str, dict[str, list[str]]] | None, *, strict: bool
 ) -> None:
+    """Add a package row from a summary, filtered report, or rollback table."""
     # The released summary ignores unrelated lines and preserves repeated states.
     if not strict and not re.match(r"[\w./-]+\s{2,}|[A-Z0-9./-]+\s+\S(?:\s|$)", line):
         return
@@ -129,12 +128,14 @@ class ShowInstallSummaryParser(
                 in_table = False
                 _timer(line, result)
             elif in_table:
-                _package(line, current, strict=strict)
+                add_package(line, current, strict=strict)
             elif strict:
                 raise ValueError(f"Invalid installation row: {line}")
         return _validated(result, strict=strict)
 
 
+@register(OS.CISCO_IOSXE, "show install active")
+@register(OS.CISCO_IOSXE, "show install committed")
 @register(OS.CISCO_IOSXE, "show install inactive")
 @register(OS.CISCO_IOSXE, "show install uncommitted")
 class ShowInstallFilteredParser(
@@ -148,6 +149,10 @@ class ShowInstallFilteredParser(
     def parse(cls, output: str) -> ShowInstallSummaryResult:
         """Only the filtered commands require every package row to be recognized."""
         lines = system_lines(
-            output, "show install uncommitted", "show install inactive"
+            output,
+            "show install uncommitted",
+            "show install inactive",
+            "show install active",
+            "show install committed",
         )
         return ShowInstallSummaryParser.parse_packages(lines, strict=True)

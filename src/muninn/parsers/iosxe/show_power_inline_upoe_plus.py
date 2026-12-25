@@ -5,8 +5,11 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import add, cli_lines
+from muninn.parsers.iosxe._switching import interface_key, reported
+from muninn.patterns import INTERFACE_NAME, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
-from muninn.schema import InterfaceName
+from muninn.schema import InterfaceName, ModuleNumber
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
@@ -15,8 +18,26 @@ if TYPE_CHECKING:
         ShowPowerInlineUpoePlusResultWithNulls,
     )
 
+
 # Null-equivalent values for type, class, and device fields
 _NULL_VALUES = frozenset({"n/a", "none", ""})
+
+
+class ModulePower(TypedDict):
+    """Module budget in watts."""
+
+    available_w: float
+    used_w: float
+    remaining_w: float
+
+
+class PowerTotals(TypedDict):
+    """Reported port count and power totals."""
+
+    count: int
+    oper_state: str
+    allocated_power_w: float
+    utilized_power_w: float
 
 
 class InterfaceEntry(TypedDict):
@@ -35,6 +56,12 @@ class ShowPowerInlineUpoePlusResult(TypedDict):
     """Schema for 'show power inline upoe-plus' parsed output."""
 
     interfaces: dict[InterfaceName, InterfaceEntry]
+    modules: NotRequired[dict[ModuleNumber, ModulePower]]
+    watts_available: NotRequired[float]
+    watts_used: NotRequired[float]
+    watts_remaining: NotRequired[float]
+    device_ieee_mode: NotRequired[str]
+    totals: NotRequired[PowerTotals]
 
 
 def _normalize_null(value: str) -> str | None:
@@ -105,6 +132,79 @@ def _build_entry(match: re.Match[str]) -> InterfaceEntry:
     return entry
 
 
+_POWER = r"(\d+(?:\.\d+)?)"
+_MODULE = re.compile(rf"(\d+)\s+{_POWER}\s+{_POWER}\s+{_POWER}")
+_BUDGET = re.compile(
+    rf"Available:\s*{_POWER}\(w\)\s+Used:\s*{_POWER}\(w\)\s+Remaining:\s*{_POWER}\(w\)"
+)
+_TOTALS = re.compile(rf"Totals:\s+(\d+)\s+(\S+)\s+{_POWER}\s+{_POWER}")
+_ROW = re.compile(
+    rf"({INTERFACE_NAME})\s+(\S+)\s+(?:(\S+)\s+)?(\S+)\s+{_POWER}\s+{_POWER}"
+    r"(?:\s+(\S+)(?:\s+(.+))?)?"
+)
+_HEADINGS = {
+    "Module Available Used Remaining",
+    "(Watts) (Watts) (Watts)",
+    "Codes: DS - Dual Signature device, SS - Single Signature device",
+    "SP - Single Pairset device",
+    "Interface Admin Type Oper-State Power(Watts) Class Device Name",
+    "State Alt-A,B Allocated Utilized Alt-A,B",
+}
+
+
+def _interface(row: re.Match[str], header: str) -> InterfaceEntry:
+    entry = InterfaceEntry(
+        admin_state=row[2].lower(),
+        oper_state=row[4],
+        allocated_power=float(row[5]),
+        utilized_power=float(row[6]),
+    )
+    if row[3] and reported(row[3]):
+        entry["type"] = row[3]
+    class_, device = row[7], row[8]
+    # A blank class leaves the device name as the first token after utilized power.
+    shift = max(0, row.end(1) + 1 - header.index("Admin"))
+    if class_ and row.start(7) >= header.index("Device Name") + shift:
+        class_, device = None, row[0][row.start(7) :]
+    if class_ and reported(class_):
+        entry["class_"] = class_
+    if device and reported(device):
+        entry["device"] = device
+    return entry
+
+
+def _summary(result: ShowPowerInlineUpoePlusResult, line: str) -> None:
+    if row := _MODULE.fullmatch(line):
+        module = ModulePower(
+            available_w=float(row[2]), used_w=float(row[3]), remaining_w=float(row[4])
+        )
+        add(result.setdefault("modules", {}), row[1], module, line)
+    elif (row := _BUDGET.fullmatch(line)) and "watts_available" not in result:
+        result.update(
+            watts_available=float(row[1]),
+            watts_used=float(row[2]),
+            watts_remaining=float(row[3]),
+        )
+    elif (
+        row := re.fullmatch(r"Device IEEE Mode - (.+)", line)
+    ) and "device_ieee_mode" not in result:
+        result["device_ieee_mode"] = row[1]
+    elif (row := _TOTALS.fullmatch(line)) and "totals" not in result:
+        result["totals"] = PowerTotals(
+            count=int(row[1]),
+            oper_state=row[2],
+            allocated_power_w=float(row[3]),
+            utilized_power_w=float(row[4]),
+        )
+    else:
+        raise ValueError(f"Unexpected UPoE+ row: {line}")
+
+
+@register(
+    OS.CISCO_IOSXE,
+    r"show power inline upoe-plus module (?P<module>\d+)",
+    doc_template="show power inline upoe-plus module <module>",
+)
 @register(OS.CISCO_IOSXE, "show power inline upoe-plus")
 class ShowPowerInlineUpoePlusParser(
     BaseParser[ShowPowerInlineUpoePlusResult, "ShowPowerInlineUpoePlusResultWithNulls"],
@@ -132,6 +232,34 @@ class ShowPowerInlineUpoePlusParser(
         Raises:
             ValueError: If no interface entries are found in the output.
         """
+        header = re.search(
+            r"(?m)^[ \t]*Interface\s+Admin\s+Type\s+Oper-State.*Device Name", output
+        )
+        if not header:
+            return cls._legacy(output)
+        result = ShowPowerInlineUpoePlusResult(interfaces={})
+        interfaces = result["interfaces"]
+        output = re.sub(
+            rf"(?m)^({INTERFACE_NAME})[ \t]*\r?\n[ \t]{{10,}}", r"\1 ", output
+        )
+        for line in cli_lines(output):
+            if (
+                SEPARATOR_DASH_SPACE_RE.fullmatch(line)
+                or " ".join(line.split()) in _HEADINGS
+            ):
+                continue
+            if row := _ROW.fullmatch(line):
+                interfaces[interface_key(row, interfaces)] = _interface(
+                    row, header[0].strip()
+                )
+            else:
+                _summary(result, line)
+        if not interfaces:
+            raise ValueError("No interface entries found in output")
+        return result
+
+    @staticmethod
+    def _legacy(output: str) -> ShowPowerInlineUpoePlusResult:
         interfaces: dict[str, InterfaceEntry] = {}
 
         for line in output.splitlines():

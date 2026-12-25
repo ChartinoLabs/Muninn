@@ -195,6 +195,13 @@ class Lines:
             first += " " + self.expect(r"[^:]+")[0]
         return first
 
+    @classmethod
+    def from_rows(cls, rows: list[str]) -> "Lines":
+        """Preserve column positions in preprocessed CLI rows."""
+        lines = cls("")
+        lines.rows.extend(rows)
+        return lines
+
     def finish(self) -> None:
         if self.rows:
             raise ValueError(f"Unexpected row: {self.next_line}")

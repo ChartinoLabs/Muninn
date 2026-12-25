@@ -111,6 +111,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_pm_port_interface_Gi1_0_24/001_access/expected.json",
         # The installed server list repeats an identical address, port, and A-ID.
         "iosxe/show_cts_environment-data/001_installed_list/expected.json",
+        # POST history can repeat the same test and module without a timestamp.
+        # Preserve the order of begin and end messages, including repeated failures.
+        "iosxe/show_post/001_switches/expected.json",
+        "iosxe/show_post/002_modules/expected.json",
+        "iosxe/show_post/003_mixed/expected.json",
+        "iosxe/show_post/004_chassis/expected.json",
         # --- Arista EOS ---
         # paths is a list-of-dicts; no natural unique key for multiple BGP paths
         # (locally originated routes have no next_hop to key on).

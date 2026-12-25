@@ -13,6 +13,7 @@ class StackPowerBudgetingSwitchEntryWithNulls(TypedDict):
 
     power_supply_a_w: int
     power_supply_b_w: int
+    power_supply_c_w: int | None
     power_budget_w: int
     allocated_power_w: float
     poe_available_power_w: float

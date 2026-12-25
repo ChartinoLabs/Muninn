@@ -24,12 +24,37 @@ class InterfaceEntryModel(MuninnModel):
     device: str | None = None
 
 
+class ModulePowerModel(MuninnModel):
+    """Module budget in watts."""
+
+    available_w: float
+    used_w: float
+    remaining_w: float
+
+
+class PowerTotalsModel(MuninnModel):
+    """Reported port count and power totals."""
+
+    count: int
+    oper_state: str
+    allocated_power_w: float
+    utilized_power_w: float
+
+
 class ShowPowerInlineUpoePlusModel(MuninnModel):
     """Schema for 'show power inline upoe-plus' parsed output."""
 
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], InterfaceEntryModel
     ]
+    modules: (
+        dict[Annotated[str, SchemaDoc(text="Module number.")], ModulePowerModel] | None
+    ) = None
+    watts_available: float | None = None
+    watts_used: float | None = None
+    watts_remaining: float | None = None
+    device_ieee_mode: str | None = None
+    totals: PowerTotalsModel | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

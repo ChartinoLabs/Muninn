@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import cli_lines
+from muninn.parsers.iosxe._security import PLACEHOLDER
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SwitchNumber
 from muninn.tags import ParserTag
@@ -22,6 +24,7 @@ class StackPowerBudgetingSwitchEntry(TypedDict):
 
     power_supply_a_w: int
     power_supply_b_w: int
+    power_supply_c_w: NotRequired[int]
     power_budget_w: int
     allocated_power_w: float
     poe_available_power_w: float
@@ -76,16 +79,17 @@ _SWITCH_PATTERN = re.compile(
     r"(?P<name>\S+)\s+"
     r"(?P<ps_a>\d+)\s+"
     r"(?P<ps_b>\d+)\s+"
+    rf"(?:(?P<ps_c>\d+|{PLACEHOLDER})\s+)?"
     r"(?P<budget>\d+)\s+"
     r"(?P<alloc>\d+(?:\.\d+)?)\s+"
     r"(?P<poe_avail>\d+(?:\.\d+)?)\s+"
-    r"(?P<sys>\d+)\s*/\s*(?P<poe>\d+(?:\.\d+)?)\s*$"
+    r"(?P<sys>\d+)(?:\.0+)?\s*/\s*(?P<poe>\d+(?:\.\d+)?)\s*$"
 )
 
 _TOTALS_PATTERN = re.compile(
     r"^Totals:\s+(?P<alloc>\d+(?:\.\d+)?)\s+"
     r"(?P<poe_avail>\d+(?:\.\d+)?)\s+"
-    r"(?P<sys>\d+)\s*/\s*(?P<poe>\d+(?:\.\d+)?)\s*$"
+    r"(?P<sys>\d+)(?:\.0+)?\s*/\s*(?P<poe>\d+(?:\.\d+)?)\s*$"
 )
 
 _SKIP_PATTERN = re.compile(
@@ -98,17 +102,25 @@ _SKIP_PATTERN = re.compile(
 )
 
 
-def _is_skip_line(line: str) -> bool:
-    if not line:
-        return True
+def _is_skip_line(line: str, third_supply: bool) -> bool:
+    if third_supply:
+        return bool(re.fullmatch(r"[- ]+", line)) or " ".join(line.split()) in {
+            "Power Stack Stack Stack Total Rsvd Alloc Sw_Avail Num Num",
+            "Name Mode Topolgy Pwr(W) Pwr(W) Pwr(W) Pwr(W) SW PS",
+            "Power Stack PS-A PS-B PS-C Power Alloc Poe_Avail Consumd Pwr",
+            "SW Name (W) (W) (W) Budgt(W) Power(W) Pwr(W) Sys/PoE(W)",
+        }
     return _SKIP_PATTERN.match(line) is not None
 
 
 def _apply_summary(
     match: re.Match[str],
     power_stacks: dict[str, StackPowerBudgetingEntry],
+    third_supply: bool,
 ) -> None:
     name = match.group("name")
+    if third_supply and name in power_stacks:
+        raise ValueError(f"Repeated stack: {match[0]}")
     power_stacks[name] = StackPowerBudgetingEntry(
         mode=match.group("mode"),
         topology=match.group("topology"),
@@ -141,15 +153,35 @@ def _apply_switch_row(
         consumed_poe_w=float(match.group("poe")),
     )
 
+    if match["ps_c"] and match["ps_c"].isdecimal():
+        power_stacks[name]["switches"][sw_num]["power_supply_c_w"] = int(match["ps_c"])
+
+
+def _validate_three_supplies(
+    row: re.Match[str] | None,
+    stacks: dict[str, StackPowerBudgetingEntry],
+    line: str,
+) -> None:
+    if not row or row["name"] not in stacks:
+        raise ValueError(f"Invalid power budgeting row: {line}")
+    if not row["ps_c"] and row.start("budget") - row.end("ps_b") < 8:
+        raise ValueError(f"Invalid power budgeting row: {line}")
+    if row["sw"] in stacks[row["name"]].get("switches", {}):
+        raise ValueError(f"Repeated switch: {line}")
+
 
 def _parse_budgeting_output(output: str) -> ShowStackPowerBudgetingResult:
     power_stacks: dict[str, StackPowerBudgetingEntry] = {}
     aggregate_totals: StackPowerBudgetingTotals | None = None
 
-    for raw in output.splitlines():
-        line = raw.strip()
+    third_supply = bool(re.search(r"PS-A\s+PS-B\s+PS-C", output))
+    for line in cli_lines(output):
+        if _is_skip_line(line, third_supply):
+            continue
         totals_match = _TOTALS_PATTERN.match(line)
         if totals_match:
+            if third_supply and aggregate_totals is not None:
+                raise ValueError(f"Repeated totals: {line}")
             aggregate_totals = StackPowerBudgetingTotals(
                 allocated_power_w=float(totals_match.group("alloc")),
                 poe_available_power_w=float(totals_match.group("poe_avail")),
@@ -158,15 +190,14 @@ def _parse_budgeting_output(output: str) -> ShowStackPowerBudgetingResult:
             )
             continue
 
-        if _is_skip_line(line):
-            continue
-
         summary_match = _SUMMARY_PATTERN.match(line)
         if summary_match:
-            _apply_summary(summary_match, power_stacks)
+            _apply_summary(summary_match, power_stacks, third_supply)
             continue
 
         switch_match = _SWITCH_PATTERN.match(line)
+        if third_supply:
+            _validate_three_supplies(switch_match, power_stacks, line)
         if switch_match:
             _apply_switch_row(switch_match, power_stacks)
 
