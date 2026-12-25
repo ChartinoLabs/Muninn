@@ -1,0 +1,401 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow monitor <name> cache format table",
+  "schema": {
+    "name": "ShowFlowMonitorCacheResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cache_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "event_aged": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "watermark_aged": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "emergency_aged": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cache_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "high_watermark": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "flows_added": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "flows_aged": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_timeout_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_timeout_flows": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "inactive_timeout_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "inactive_timeout_flows": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "update_interval_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "updates_sent": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Vrf",
+            "fields": {
+              "vrf_id_input": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "flows": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Destination IPv4 address.",
+                    "value": {
+                      "name": "VrfFlow",
+                      "fields": {
+                        "interface_input": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "interface_output": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "packets": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "mac_flows": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Input MAC address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Input MAC address.",
+            "value": {
+              "name": "TableCounters",
+              "fields": {
+                "long_bytes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "long_packets": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "timestamp_abs_first": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "timestamp_abs_last": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "layer2_long_bytes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "flows": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination IPv4 address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source port number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Destination port number.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IP protocol number.",
+                  "value": {
+                    "name": "Flow",
+                    "fields": {
+                      "by_ip_tos": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IP type of service.",
+                          "value": {
+                            "type": "ref",
+                            "name": "TableCounters"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "by_interface_input": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "type": "ref",
+                            "name": "TableCounters"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "vlan_input": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "direction": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "vnid": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "vtep_input": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "vtep_output": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_hop": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "source_mask": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination_mask": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "tcp_flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "long_bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "long_packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "timestamp_abs_first": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "timestamp_abs_last": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "udp_destination_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_input": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_output": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "timestamp_first": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "timestamp_last": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ip_tos": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ip_version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "firewall_event": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac_source_input": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac_destination_output": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow exporter <name> statistics",
+  "schema": {
+    "name": "ShowFlowExporterStatisticsResult",
+    "fields": {
+      "exporters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Flow exporter name.",
+          "value": {
+            "name": "Exporter",
+            "fields": {
+              "last_cleared": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "packet_send_statistics": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Packet send outcome or failure reason.",
+                  "value": {
+                    "name": "PacketCounts",
+                    "fields": {
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "clients": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Exporter client name including its type.",
+                  "value": {
+                    "name": "Client",
+                    "fields": {
+                      "records": {
+                        "type": {
+                          "name": "ClientCounts",
+                          "fields": {
+                            "added": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "failed_to_send": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": {
+                          "type": "ref",
+                          "name": "ClientCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

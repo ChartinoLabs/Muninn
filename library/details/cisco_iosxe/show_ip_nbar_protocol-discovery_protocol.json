@@ -1,0 +1,294 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nbar protocol-discovery protocol",
+  "schema": {
+    "name": "ShowIpNbarProtocolDiscoveryProtocolResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "last_clearing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rate_interval": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "NBAR protocol classification.",
+                  "value": {
+                    "name": "Traffic",
+                    "fields": {
+                      "input": {
+                        "type": {
+                          "name": "Counters",
+                          "fields": {
+                            "packet_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "byte_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bit_rate_bps": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "max_bit_rate_bps": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "output": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Counters"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "total": {
+                "type": {
+                  "type": "ref",
+                  "name": "Traffic"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Five-minute rates and totals on a VLAN",
+      "input": "show ip nbar protocol-discovery protocol\n\n Vlan150\n\n Last clearing of \"show ip nbar protocol-discovery\" counters 00:00:31\n\n\n                                  Input                    Output\n                                  -----                    ------\n Protocol                         Packet Count             Packet Count\n                                  Byte Count               Byte Count\n                                  5min Bit Rate (bps)      5min Bit Rate (bps)\n                                  5min Max Bit Rate (bps)  5min Max Bit Rate (bps)\n -------------------------------- ------------------------ ------------------------\n ipv6-icmp                        1011                     1005\n                                  115034                   114458\n                                  6000                     6000\n                                  6000                     6000\n ping                             999                      999\n                                  113886                   113886\n                                  3000                     3000\n                                  6000                     6000\n Total                            2010                     2004\n                                  228920                   228344\n                                  9000                     9000\n                                  12000                    12000",
+      "expected": {
+        "interfaces": {
+          "Vlan150": {
+            "last_clearing": "00:00:31",
+            "rate_interval": "5min",
+            "protocols": {
+              "ipv6-icmp": {
+                "input": {
+                  "packet_count": 1011,
+                  "byte_count": 115034,
+                  "bit_rate_bps": 6000,
+                  "max_bit_rate_bps": 6000
+                },
+                "output": {
+                  "packet_count": 1005,
+                  "byte_count": 114458,
+                  "bit_rate_bps": 6000,
+                  "max_bit_rate_bps": 6000
+                }
+              },
+              "ping": {
+                "input": {
+                  "packet_count": 999,
+                  "byte_count": 113886,
+                  "bit_rate_bps": 3000,
+                  "max_bit_rate_bps": 6000
+                },
+                "output": {
+                  "packet_count": 999,
+                  "byte_count": 113886,
+                  "bit_rate_bps": 3000,
+                  "max_bit_rate_bps": 6000
+                }
+              }
+            },
+            "total": {
+              "input": {
+                "packet_count": 2010,
+                "byte_count": 228920,
+                "bit_rate_bps": 9000,
+                "max_bit_rate_bps": 12000
+              },
+              "output": {
+                "packet_count": 2004,
+                "byte_count": 228344,
+                "bit_rate_bps": 9000,
+                "max_bit_rate_bps": 12000
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Thirty-second rates on two interfaces",
+      "input": "show ip nbar protocol-discovery protocol\n FiveGigabitEthernet1/0/6 \n Last clearing of \"show ip nbar protocol-discovery\" counters 00:01:31\n                                                                                 Input                    Output                  \n                                                                                 -----                    ------                  \n Protocol                                                                        Packet Count             Packet Count            \n                                                                                 Byte Count               Byte Count              \n                                                                                 30sec Bit Rate (bps)     30sec Bit Rate (bps)    \n                                                                                 30sec Max Bit Rate (bps) 30sec Max Bit Rate (bps)\n ------------------------------------------------------------------------------- ------------------------ ------------------------\n http                                                                            282                      0                       \n                                                                                 303136                   0                       \n                                                                                 25000                    0                       \n                                                                                 39000                    0                       \n facebook                                                                        246                      0                       \n                                                                                 20696                    0                       \n                                                                                 1000                     0                       \n                                                                                 3000                     0                       \n Total                                                                           528                      0                       \n                                                                                 323832                   0                       \n                                                                                 26000                    0                       \n                                                                                 42000                    0                       \n TenGigabitEthernet1/0/41 \n Last clearing of \"show ip nbar protocol-discovery\" counters 00:01:30\n                                                                                 Input                    Output                  \n                                                                                 -----                    ------                  \n Protocol                                                                        Packet Count             Packet Count            \n                                                                                 Byte Count               Byte Count              \n                                                                                 30sec Bit Rate (bps)     30sec Bit Rate (bps)    \n                                                                                 30sec Max Bit Rate (bps) 30sec Max Bit Rate (bps)\n ------------------------------------------------------------------------------- ------------------------ ------------------------\n http                                                                            0                        282                     \n                                                                                 0                        303136                  \n                                                                                 0                        25000                   \n                                                                                 0                        39000                   \n facebook                                                                        0                        246                     \n                                                                                 0                        20696                   \n                                                                                 0                        1000                    \n                                                                                 0                        3000                    \n Total                                                                           0                        528                     \n                                                                                 0                        323832                  \n                                                                                 0                        26000                   \n                                                                                 0                        42000                   \n",
+      "expected": {
+        "interfaces": {
+          "FiveGigabitEthernet1/0/6": {
+            "last_clearing": "00:01:31",
+            "rate_interval": "30sec",
+            "protocols": {
+              "http": {
+                "input": {
+                  "packet_count": 282,
+                  "byte_count": 303136,
+                  "bit_rate_bps": 25000,
+                  "max_bit_rate_bps": 39000
+                },
+                "output": {
+                  "packet_count": 0,
+                  "byte_count": 0,
+                  "bit_rate_bps": 0,
+                  "max_bit_rate_bps": 0
+                }
+              },
+              "facebook": {
+                "input": {
+                  "packet_count": 246,
+                  "byte_count": 20696,
+                  "bit_rate_bps": 1000,
+                  "max_bit_rate_bps": 3000
+                },
+                "output": {
+                  "packet_count": 0,
+                  "byte_count": 0,
+                  "bit_rate_bps": 0,
+                  "max_bit_rate_bps": 0
+                }
+              }
+            },
+            "total": {
+              "input": {
+                "packet_count": 528,
+                "byte_count": 323832,
+                "bit_rate_bps": 26000,
+                "max_bit_rate_bps": 42000
+              },
+              "output": {
+                "packet_count": 0,
+                "byte_count": 0,
+                "bit_rate_bps": 0,
+                "max_bit_rate_bps": 0
+              }
+            }
+          },
+          "TenGigabitEthernet1/0/41": {
+            "last_clearing": "00:01:30",
+            "rate_interval": "30sec",
+            "protocols": {
+              "http": {
+                "input": {
+                  "packet_count": 0,
+                  "byte_count": 0,
+                  "bit_rate_bps": 0,
+                  "max_bit_rate_bps": 0
+                },
+                "output": {
+                  "packet_count": 282,
+                  "byte_count": 303136,
+                  "bit_rate_bps": 25000,
+                  "max_bit_rate_bps": 39000
+                }
+              },
+              "facebook": {
+                "input": {
+                  "packet_count": 0,
+                  "byte_count": 0,
+                  "bit_rate_bps": 0,
+                  "max_bit_rate_bps": 0
+                },
+                "output": {
+                  "packet_count": 246,
+                  "byte_count": 20696,
+                  "bit_rate_bps": 1000,
+                  "max_bit_rate_bps": 3000
+                }
+              }
+            },
+            "total": {
+              "input": {
+                "packet_count": 0,
+                "byte_count": 0,
+                "bit_rate_bps": 0,
+                "max_bit_rate_bps": 0
+              },
+              "output": {
+                "packet_count": 528,
+                "byte_count": 323832,
+                "bit_rate_bps": 26000,
+                "max_bit_rate_bps": 42000
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Only input and output totals on two interfaces",
+      "input": "show ip nbar protocol-discovery protocol\n\n TwoGigabitEthernet1/0/6\n Total                            461                      0\n                                  46100                    0\n                                  1000                     0\n                                  2000                     0\n\n GigabitEthernet2/0/29\n Total                            471                      0\n                                  47100                    0\n                                  1000                     0\n                                  2000                     0\n",
+      "expected": {
+        "interfaces": {
+          "TwoGigabitEthernet1/0/6": {
+            "total": {
+              "input": {
+                "packet_count": 461,
+                "byte_count": 46100,
+                "bit_rate_bps": 1000,
+                "max_bit_rate_bps": 2000
+              },
+              "output": {
+                "packet_count": 0,
+                "byte_count": 0,
+                "bit_rate_bps": 0,
+                "max_bit_rate_bps": 0
+              }
+            }
+          },
+          "GigabitEthernet2/0/29": {
+            "total": {
+              "input": {
+                "packet_count": 471,
+                "byte_count": 47100,
+                "bit_rate_bps": 1000,
+                "max_bit_rate_bps": 2000
+              },
+              "output": {
+                "packet_count": 0,
+                "byte_count": 0,
+                "bit_rate_bps": 0,
+                "max_bit_rate_bps": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

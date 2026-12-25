@@ -1,0 +1,414 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow record",
+  "schema": {
+    "name": "ShowFlowRecordResult",
+    "fields": {
+      "records": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Flow record name.",
+          "value": {
+            "name": "FlowRecord",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "number_of_users": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_field_space_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fields": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wireless and user records including an empty field list",
+      "input": "flow record wireless avc basic:\n  Description:        Basic IPv4 Wireless AVC template\n  No. of users:       0\n  Total field space:  78 bytes\n  Fields:\n    match ipv4 protocol\n    match ipv4 source address\n    match ipv4 destination address\n    match transport source-port\n    match transport destination-port\n    match flow direction\n    match application name\n    match wireless ssid\n    collect counter bytes long\n    collect counter packets long\n    collect wireless ap mac address\n    collect wireless client mac address\n\nflow record wireless avc ipv6 basic:\n  Description:        Basic IPv6 Wireless AVC template\n  No. of users:       0\n  Total field space:  102 bytes\n  Fields:\n    match ipv6 protocol\n    match ipv6 source address\n    match ipv6 destination address\n    match transport source-port\n    match transport destination-port\n    match flow direction\n    match wireless ssid\n    collect counter bytes long\n    collect counter packets long\n    collect application name\n    collect wireless ap mac address\n    collect wireless client mac address\n\nflow record netflow ipv6 app-client-server-stats:\n  Description:        Application client server statistics\n  No. of users:       0\n  Total field space:  102 bytes\n  Fields:\n    match ipv6 version\n    match ipv6 protocol\n    match application name\n    match connection client ipv6 address\n    match connection server transport port\n    match connection server ipv6 address\n    match flow observation point\n    collect flow direction\n    collect timestamp absolute first\n    collect timestamp absolute last\n    collect connection initiator\n    collect connection new-connections\n    collect connection server counter packets long\n    collect connection client counter packets long\n    collect connection server counter bytes network long\n    collect connection client counter bytes network long\n\nflow record netflow ipv6 app-client-server-trans-stats:\n  Description:        Application client-server transaction statistics\n  No. of users:       0\n  Total field space:  104 bytes\n  Fields:\n    match ipv6 version\n    match ipv6 protocol\n    match application name\n    match connection client transport port\n    match connection client ipv6 address\n    match connection server transport port\n    match connection server ipv6 address\n    match flow observation point\n    collect flow direction\n    collect timestamp absolute first\n    collect timestamp absolute last\n    collect connection initiator\n    collect connection new-connections\n    collect connection server counter packets long\n    collect connection client counter packets long\n    collect connection server counter bytes network long\n    collect connection client counter bytes network long\n\nflow record netflow ipv6 app-stats-input:\n  Description:        Application statistics - input\n  No. of users:       0\n  Total field space:  97 bytes\n  Fields:\n    match ipv6 version\n    match ipv6 protocol\n    match ipv6 source address\n    match ipv6 destination address\n    match transport source-port\n    match transport destination-port\n    match interface input\n    match application name\n    collect datalink dot1q vlan input\n    collect datalink mac source address input\n    collect datalink mac destination address input\n    collect transport tcp flags\n    collect interface output\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record netflow ipv6 app-stats-output:\n  Description:        Application statistics - output\n  No. of users:       0\n  Total field space:  97 bytes\n  Fields:\n    match ipv6 version\n    match ipv6 protocol\n    match ipv6 source address\n    match ipv6 destination address\n    match transport source-port\n    match transport destination-port\n    match interface output\n    match application name\n    collect datalink dot1q vlan output\n    collect datalink mac source address output\n    collect datalink mac destination address output\n    collect transport tcp flags\n    collect interface input\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record netflow ipv4 app-client-server-stats:\n  Description:        Application client server statistics\n  No. of users:       0\n  Total field space:  78 bytes\n  Fields:\n    match ipv4 version\n    match ipv4 protocol\n    match application name\n    match connection client ipv4 address\n    match connection server ipv4 address\n    match connection server transport port\n    match flow observation point\n    collect flow direction\n    collect timestamp absolute first\n    collect timestamp absolute last\n    collect connection initiator\n    collect connection new-connections\n    collect connection server counter packets long\n    collect connection client counter packets long\n    collect connection server counter bytes network long\n    collect connection client counter bytes network long\n\nflow record netflow ipv4 app-client-server-trans-stats:\n  Description:        Application client-server transaction statistics\n  No. of users:       0\n  Total field space:  80 bytes\n  Fields:\n    match ipv4 version\n    match ipv4 protocol\n    match application name\n    match connection client ipv4 address\n    match connection client transport port\n    match connection server ipv4 address\n    match connection server transport port\n    match flow observation point\n    collect flow direction\n    collect timestamp absolute first\n    collect timestamp absolute last\n    collect connection initiator\n    collect connection new-connections\n    collect connection server counter packets long\n    collect connection client counter packets long\n    collect connection server counter bytes network long\n    collect connection client counter bytes network long\n\nflow record netflow ipv4 app-stats-input:\n  Description:        Application statistics - input\n  No. of users:       0\n  Total field space:  73 bytes\n  Fields:\n    match ipv4 version\n    match ipv4 protocol\n    match ipv4 source address\n    match ipv4 destination address\n    match transport source-port\n    match transport destination-port\n    match interface input\n    match application name\n    collect datalink dot1q vlan input\n    collect datalink mac source address input\n    collect datalink mac destination address input\n    collect transport tcp flags\n    collect interface output\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record netflow ipv4 app-stats-output:\n  Description:        Application statistics - output\n  No. of users:       0\n  Total field space:  73 bytes\n  Fields:\n    match ipv4 version\n    match ipv4 protocol\n    match ipv4 source address\n    match ipv4 destination address\n    match transport source-port\n    match transport destination-port\n    match interface output\n    match application name\n    collect datalink dot1q vlan output\n    collect datalink mac source address output\n    collect datalink mac destination address output\n    collect transport tcp flags\n    collect interface input\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record record_l2_in:\n  Description:        User defined\n  No. of users:       1\n  Total field space:  48 bytes\n  Fields:\n    match datalink ethertype\n    match datalink vlan input\n    match datalink mac source address input\n    match datalink mac destination address input\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record record_l2_out:\n  Description:        User defined\n  No. of users:       1\n  Total field space:  48 bytes\n  Fields:\n    match datalink ethertype\n    match datalink mac source address input\n    match datalink mac destination address output\n    match datalink vlan output\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record record_ipv4_in:\n  Description:        User defined\n  No. of users:       1\n  Total field space:  49 bytes\n  Fields:\n    match ipv4 protocol\n    match ipv4 source address\n    match ipv4 destination address\n    match transport source-port\n    match transport destination-port\n    match interface input\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record record_ipv4_out:\n  Description:        User defined\n  No. of users:       1\n  Total field space:  49 bytes\n  Fields:\n    match ipv4 protocol\n    match ipv4 source address\n    match ipv4 destination address\n    match transport source-port\n    match transport destination-port\n    match interface output\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record record_ipv6_in:\n  Description:        User defined\n  No. of users:       1\n  Total field space:  72 bytes\n  Fields:\n    match ipv6 version\n    match ipv6 traffic-class\n    match ipv6 protocol\n    match ipv6 hop-limit\n    match ipv6 source address\n    match ipv6 destination address\n    match interface input\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record record_ipv6_out:\n  Description:        User defined\n  No. of users:       1\n  Total field space:  72 bytes\n  Fields:\n    match ipv6 version\n    match ipv6 traffic-class\n    match ipv6 protocol\n    match ipv6 hop-limit\n    match ipv6 source address\n    match ipv6 destination address\n    match interface output\n    collect counter bytes long\n    collect counter packets long\n    collect timestamp absolute first\n    collect timestamp absolute last\n\nflow record fr-wdavc-in:\n  Description:        User defined\n  No. of users:       1\n  Total field space:  80 bytes\n  Fields:\n    match ipv4 version\n    match ipv4 protocol\n    match application name\n    match connection client ipv4 address\n    match connection client transport port\n    match connection server ipv4 address\n    match connection server transport port\n    match flow observation point\n    collect flow direction\n    collect timestamp absolute first\n    collect timestamp absolute last\n    collect connection initiator\n    collect connection new-connections\n    collect connection server counter packets long\n    collect connection client counter packets long\n    collect connection server counter bytes network long\n    collect connection client counter bytes network long\n\nflow record test:\n  Description:        User defined\n  No. of users:       0\n  Total field space:  0 bytes\n  Fields:\n",
+      "expected": {
+        "records": {
+          "wireless avc basic": {
+            "description": "Basic IPv4 Wireless AVC template",
+            "number_of_users": 0,
+            "total_field_space_bytes": 78,
+            "fields": [
+              "match ipv4 protocol",
+              "match ipv4 source address",
+              "match ipv4 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match flow direction",
+              "match application name",
+              "match wireless ssid",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect wireless ap mac address",
+              "collect wireless client mac address"
+            ]
+          },
+          "wireless avc ipv6 basic": {
+            "description": "Basic IPv6 Wireless AVC template",
+            "number_of_users": 0,
+            "total_field_space_bytes": 102,
+            "fields": [
+              "match ipv6 protocol",
+              "match ipv6 source address",
+              "match ipv6 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match flow direction",
+              "match wireless ssid",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect application name",
+              "collect wireless ap mac address",
+              "collect wireless client mac address"
+            ]
+          },
+          "netflow ipv6 app-client-server-stats": {
+            "description": "Application client server statistics",
+            "number_of_users": 0,
+            "total_field_space_bytes": 102,
+            "fields": [
+              "match ipv6 version",
+              "match ipv6 protocol",
+              "match application name",
+              "match connection client ipv6 address",
+              "match connection server transport port",
+              "match connection server ipv6 address",
+              "match flow observation point",
+              "collect flow direction",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last",
+              "collect connection initiator",
+              "collect connection new-connections",
+              "collect connection server counter packets long",
+              "collect connection client counter packets long",
+              "collect connection server counter bytes network long",
+              "collect connection client counter bytes network long"
+            ]
+          },
+          "netflow ipv6 app-client-server-trans-stats": {
+            "description": "Application client-server transaction statistics",
+            "number_of_users": 0,
+            "total_field_space_bytes": 104,
+            "fields": [
+              "match ipv6 version",
+              "match ipv6 protocol",
+              "match application name",
+              "match connection client transport port",
+              "match connection client ipv6 address",
+              "match connection server transport port",
+              "match connection server ipv6 address",
+              "match flow observation point",
+              "collect flow direction",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last",
+              "collect connection initiator",
+              "collect connection new-connections",
+              "collect connection server counter packets long",
+              "collect connection client counter packets long",
+              "collect connection server counter bytes network long",
+              "collect connection client counter bytes network long"
+            ]
+          },
+          "netflow ipv6 app-stats-input": {
+            "description": "Application statistics - input",
+            "number_of_users": 0,
+            "total_field_space_bytes": 97,
+            "fields": [
+              "match ipv6 version",
+              "match ipv6 protocol",
+              "match ipv6 source address",
+              "match ipv6 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match interface input",
+              "match application name",
+              "collect datalink dot1q vlan input",
+              "collect datalink mac source address input",
+              "collect datalink mac destination address input",
+              "collect transport tcp flags",
+              "collect interface output",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "netflow ipv6 app-stats-output": {
+            "description": "Application statistics - output",
+            "number_of_users": 0,
+            "total_field_space_bytes": 97,
+            "fields": [
+              "match ipv6 version",
+              "match ipv6 protocol",
+              "match ipv6 source address",
+              "match ipv6 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match interface output",
+              "match application name",
+              "collect datalink dot1q vlan output",
+              "collect datalink mac source address output",
+              "collect datalink mac destination address output",
+              "collect transport tcp flags",
+              "collect interface input",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "netflow ipv4 app-client-server-stats": {
+            "description": "Application client server statistics",
+            "number_of_users": 0,
+            "total_field_space_bytes": 78,
+            "fields": [
+              "match ipv4 version",
+              "match ipv4 protocol",
+              "match application name",
+              "match connection client ipv4 address",
+              "match connection server ipv4 address",
+              "match connection server transport port",
+              "match flow observation point",
+              "collect flow direction",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last",
+              "collect connection initiator",
+              "collect connection new-connections",
+              "collect connection server counter packets long",
+              "collect connection client counter packets long",
+              "collect connection server counter bytes network long",
+              "collect connection client counter bytes network long"
+            ]
+          },
+          "netflow ipv4 app-client-server-trans-stats": {
+            "description": "Application client-server transaction statistics",
+            "number_of_users": 0,
+            "total_field_space_bytes": 80,
+            "fields": [
+              "match ipv4 version",
+              "match ipv4 protocol",
+              "match application name",
+              "match connection client ipv4 address",
+              "match connection client transport port",
+              "match connection server ipv4 address",
+              "match connection server transport port",
+              "match flow observation point",
+              "collect flow direction",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last",
+              "collect connection initiator",
+              "collect connection new-connections",
+              "collect connection server counter packets long",
+              "collect connection client counter packets long",
+              "collect connection server counter bytes network long",
+              "collect connection client counter bytes network long"
+            ]
+          },
+          "netflow ipv4 app-stats-input": {
+            "description": "Application statistics - input",
+            "number_of_users": 0,
+            "total_field_space_bytes": 73,
+            "fields": [
+              "match ipv4 version",
+              "match ipv4 protocol",
+              "match ipv4 source address",
+              "match ipv4 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match interface input",
+              "match application name",
+              "collect datalink dot1q vlan input",
+              "collect datalink mac source address input",
+              "collect datalink mac destination address input",
+              "collect transport tcp flags",
+              "collect interface output",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "netflow ipv4 app-stats-output": {
+            "description": "Application statistics - output",
+            "number_of_users": 0,
+            "total_field_space_bytes": 73,
+            "fields": [
+              "match ipv4 version",
+              "match ipv4 protocol",
+              "match ipv4 source address",
+              "match ipv4 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match interface output",
+              "match application name",
+              "collect datalink dot1q vlan output",
+              "collect datalink mac source address output",
+              "collect datalink mac destination address output",
+              "collect transport tcp flags",
+              "collect interface input",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "record_l2_in": {
+            "description": "User defined",
+            "number_of_users": 1,
+            "total_field_space_bytes": 48,
+            "fields": [
+              "match datalink ethertype",
+              "match datalink vlan input",
+              "match datalink mac source address input",
+              "match datalink mac destination address input",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "record_l2_out": {
+            "description": "User defined",
+            "number_of_users": 1,
+            "total_field_space_bytes": 48,
+            "fields": [
+              "match datalink ethertype",
+              "match datalink mac source address input",
+              "match datalink mac destination address output",
+              "match datalink vlan output",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "record_ipv4_in": {
+            "description": "User defined",
+            "number_of_users": 1,
+            "total_field_space_bytes": 49,
+            "fields": [
+              "match ipv4 protocol",
+              "match ipv4 source address",
+              "match ipv4 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match interface input",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "record_ipv4_out": {
+            "description": "User defined",
+            "number_of_users": 1,
+            "total_field_space_bytes": 49,
+            "fields": [
+              "match ipv4 protocol",
+              "match ipv4 source address",
+              "match ipv4 destination address",
+              "match transport source-port",
+              "match transport destination-port",
+              "match interface output",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "record_ipv6_in": {
+            "description": "User defined",
+            "number_of_users": 1,
+            "total_field_space_bytes": 72,
+            "fields": [
+              "match ipv6 version",
+              "match ipv6 traffic-class",
+              "match ipv6 protocol",
+              "match ipv6 hop-limit",
+              "match ipv6 source address",
+              "match ipv6 destination address",
+              "match interface input",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "record_ipv6_out": {
+            "description": "User defined",
+            "number_of_users": 1,
+            "total_field_space_bytes": 72,
+            "fields": [
+              "match ipv6 version",
+              "match ipv6 traffic-class",
+              "match ipv6 protocol",
+              "match ipv6 hop-limit",
+              "match ipv6 source address",
+              "match ipv6 destination address",
+              "match interface output",
+              "collect counter bytes long",
+              "collect counter packets long",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last"
+            ]
+          },
+          "fr-wdavc-in": {
+            "description": "User defined",
+            "number_of_users": 1,
+            "total_field_space_bytes": 80,
+            "fields": [
+              "match ipv4 version",
+              "match ipv4 protocol",
+              "match application name",
+              "match connection client ipv4 address",
+              "match connection client transport port",
+              "match connection server ipv4 address",
+              "match connection server transport port",
+              "match flow observation point",
+              "collect flow direction",
+              "collect timestamp absolute first",
+              "collect timestamp absolute last",
+              "collect connection initiator",
+              "collect connection new-connections",
+              "collect connection server counter packets long",
+              "collect connection client counter packets long",
+              "collect connection server counter bytes network long",
+              "collect connection client counter bytes network long"
+            ]
+          },
+          "test": {
+            "description": "User defined",
+            "number_of_users": 0,
+            "total_field_space_bytes": 0,
+            "fields": []
+          }
+        }
+      }
+    }
+  ]
+}

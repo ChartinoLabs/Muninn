@@ -1,0 +1,249 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip sla statistics details",
+  "schema": {
+    "name": "ShowIpSlaStatisticsDetailsResult",
+    "fields": {
+      "operations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IP SLA operation number.",
+          "value": {
+            "name": "Operation",
+            "fields": {
+              "type_of_operation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "number_of_successes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "number_of_failures": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "multicast_stats": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Multicast oper-id.",
+                  "value": {
+                    "name": "MulticastStats",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "loss_sd": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "delay": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "operation_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "latest_rtt_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "latest_rtt": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "latest_operation_start_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "latest_operation_return_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "over_thresholds_occurred": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operation_time_to_live": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_state_of_entry": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_time_this_entry_was_reset": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multicast statistics and successful and failed operations",
+      "input": "IPSLA operation id: 2\nType of operation: mcast\nLatest operation start time: 07:37:48 UTC Fri Oct 22 2021\nLatest operation return code: OK\n\noper-id        status               lossSD       delay                  destination                             \n60988531       OK                   0            3246997/3248457/3248998             10.50.10.100\n\nNumber of successes: 99\nNumber of failures: 0\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 3\nType of operation: mcast\nLatest operation start time: 07:37:19 UTC Fri Oct 22 2021\nLatest operation return code: OK\n\noper-id        status               lossSD       delay                  destination                             \n393146530      OK                   0            3247/3248/3248                10.50.10.100\n\nNumber of successes: 50\nNumber of failures: 0\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 50\n        Latest RTT: 2 milliseconds\nLatest operation start time: 07:37:19 UTC Fri Oct 22 2021\nLatest operation return code: OK\nOver thresholds occurred: FALSE\nNumber of successes: 50\nNumber of failures: 0\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 51\n        Latest RTT: 2 milliseconds\nLatest operation start time: 07:37:49 UTC Fri Oct 22 2021\nLatest operation return code: OK\nOver thresholds occurred: FALSE\nNumber of successes: 100\nNumber of failures: 0\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 52\n        Latest RTT: 8 milliseconds\nLatest operation start time: 07:37:19 UTC Fri Oct 22 2021\nLatest operation return code: OK\nOver thresholds occurred: FALSE\nNumber of successes: 50\nNumber of failures: 0\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 53\n        Latest RTT: NoConnection/Busy/Timeout\nLatest operation start time: 07:37:19 UTC Fri Oct 22 2021\nLatest operation return code: No connection\nOver thresholds occurred: FALSE\nNumber of successes: 0\nNumber of failures: 50\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 54\n        Latest RTT: 0 milliseconds\nLatest operation start time: 07:37:19 UTC Fri Oct 22 2021\nLatest operation return code: Socket connect error\nOver thresholds occurred: FALSE\nNumber of successes: 0\nNumber of failures: 50\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 100\n        Latest RTT: 2 milliseconds\nLatest operation start time: 07:37:34 UTC Fri Oct 22 2021\nLatest operation return code: OK\nOver thresholds occurred: FALSE\nNumber of successes: 49\nNumber of failures: 0\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never\n\n\n\nIPSLA operation id: 101\n        Latest RTT: 5 milliseconds\nLatest operation start time: 07:37:19 UTC Fri Oct 22 2021\nLatest operation return code: OK\nOver thresholds occurred: FALSE\nNumber of successes: 49\nNumber of failures: 0\nOperation time to live: Forever\nOperational state of entry: Active\nLast time this entry was reset: Never",
+      "expected": {
+        "operations": {
+          "2": {
+            "type_of_operation": "mcast",
+            "latest_operation_start_time": "07:37:48 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "OK",
+            "number_of_successes": 99,
+            "number_of_failures": 0,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "multicast_stats": {
+              "60988531": {
+                "status": "OK",
+                "loss_sd": 0,
+                "delay": "3246997/3248457/3248998",
+                "destination": "10.50.10.100"
+              }
+            },
+            "operation_id": 2
+          },
+          "3": {
+            "type_of_operation": "mcast",
+            "latest_operation_start_time": "07:37:19 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "OK",
+            "number_of_successes": 50,
+            "number_of_failures": 0,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "multicast_stats": {
+              "393146530": {
+                "status": "OK",
+                "loss_sd": 0,
+                "delay": "3247/3248/3248",
+                "destination": "10.50.10.100"
+              }
+            },
+            "operation_id": 3
+          },
+          "50": {
+            "latest_operation_start_time": "07:37:19 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "OK",
+            "over_thresholds_occurred": "FALSE",
+            "number_of_successes": 50,
+            "number_of_failures": 0,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "operation_id": 50,
+            "latest_rtt_ms": 2
+          },
+          "51": {
+            "latest_operation_start_time": "07:37:49 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "OK",
+            "over_thresholds_occurred": "FALSE",
+            "number_of_successes": 100,
+            "number_of_failures": 0,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "operation_id": 51,
+            "latest_rtt_ms": 2
+          },
+          "52": {
+            "latest_operation_start_time": "07:37:19 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "OK",
+            "over_thresholds_occurred": "FALSE",
+            "number_of_successes": 50,
+            "number_of_failures": 0,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "operation_id": 52,
+            "latest_rtt_ms": 8
+          },
+          "53": {
+            "latest_rtt": "NoConnection/Busy/Timeout",
+            "latest_operation_start_time": "07:37:19 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "No connection",
+            "over_thresholds_occurred": "FALSE",
+            "number_of_successes": 0,
+            "number_of_failures": 50,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "operation_id": 53
+          },
+          "54": {
+            "latest_operation_start_time": "07:37:19 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "Socket connect error",
+            "over_thresholds_occurred": "FALSE",
+            "number_of_successes": 0,
+            "number_of_failures": 50,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "operation_id": 54,
+            "latest_rtt_ms": 0
+          },
+          "100": {
+            "latest_operation_start_time": "07:37:34 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "OK",
+            "over_thresholds_occurred": "FALSE",
+            "number_of_successes": 49,
+            "number_of_failures": 0,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "operation_id": 100,
+            "latest_rtt_ms": 2
+          },
+          "101": {
+            "latest_operation_start_time": "07:37:19 UTC Fri Oct 22 2021",
+            "latest_operation_return_code": "OK",
+            "over_thresholds_occurred": "FALSE",
+            "number_of_successes": 49,
+            "number_of_failures": 0,
+            "operation_time_to_live": "Forever",
+            "operational_state_of_entry": "Active",
+            "last_time_this_entry_was_reset": "Never",
+            "operation_id": 101,
+            "latest_rtt_ms": 5
+          }
+        }
+      }
+    }
+  ]
+}

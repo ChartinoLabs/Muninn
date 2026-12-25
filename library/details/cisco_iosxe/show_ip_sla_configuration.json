@@ -1,0 +1,175 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip sla configuration",
+  "schema": {
+    "name": "ShowIpSlaConfigurationResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IP SLA configuration entry number.",
+          "value": {
+            "name": "Entry",
+            "fields": {
+              "owner": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tag": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type_of_operation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "target_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "request_size_arr_data_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "timeout_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "frequency_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "verify_data": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status_of_entry": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "threshold_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "distribution_statistics": {
+                "type": {
+                  "name": "DistributionStatistics",
+                  "fields": {
+                    "statistics_hours_kept": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "distribution_buckets_kept": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "distribution_interval_ms": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "enhanced_history": {
+                "type": {
+                  "name": "EnhancedHistory",
+                  "fields": {
+                    "history_lives_kept": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "history_buckets_kept": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "history_filter_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ICMP echo and UDP jitter configurations with history settings",
+      "input": "IP SLAs Configuration:\nEntry Number: 1\n   Owner: -\n   Tag: -\n   Type of operation to perform: icmp-echo\n   Target address: 192.168.1.1\n   Source address: 192.168.1.2\n   Request size (ARR data bytes): 28\n   Timeout (milliseconds): 5000\n   Frequency (seconds): 60\n   Verify data: No\n   Status of entry (SNMP RowStatus): Active\n   Threshold (milliseconds): 2000\n   Distribution Statistics:\n      Number of statistics hours kept: 2\n      Number of statistics distributions buckets kept: 1\n      Statistic distribution interval (milliseconds): 20\n   Enhanced History:\n      Number of history Lives kept: 0\n      Number of history Buckets kept: 15\n      History Filter Type: None\n\nEntry Number: 2\n   Owner: -\n   Tag: -\n   Type of operation to perform: udp-jitter\n   Target address: 192.168.2.1\n   Source address: 192.168.2.2\n   Request size (ARR data bytes): 32\n   Timeout (milliseconds): 3000\n   Frequency (seconds): 30\n   Status of entry (SNMP RowStatus): Active\n   Threshold (milliseconds): 1000\n   Distribution Statistics:\n      Number of statistics hours kept: 4\n      Number of statistics distributions buckets kept: 2\n      Statistic distribution interval (milliseconds): 10\n   Enhanced History:\n      Number of history Lives kept: 0\n      Number of history Buckets kept: 20\n      History Filter Type: None\n",
+      "expected": {
+        "entries": {
+          "1": {
+            "type_of_operation": "icmp-echo",
+            "target_address": "192.168.1.1",
+            "source_address": "192.168.1.2",
+            "request_size_arr_data_bytes": 28,
+            "timeout_ms": 5000,
+            "frequency_seconds": 60,
+            "verify_data": "No",
+            "status_of_entry": "Active",
+            "threshold_ms": 2000,
+            "distribution_statistics": {
+              "statistics_hours_kept": 2,
+              "distribution_buckets_kept": 1,
+              "distribution_interval_ms": 20
+            },
+            "enhanced_history": {
+              "history_lives_kept": 0,
+              "history_buckets_kept": 15
+            }
+          },
+          "2": {
+            "type_of_operation": "udp-jitter",
+            "target_address": "192.168.2.1",
+            "source_address": "192.168.2.2",
+            "request_size_arr_data_bytes": 32,
+            "timeout_ms": 3000,
+            "frequency_seconds": 30,
+            "status_of_entry": "Active",
+            "threshold_ms": 1000,
+            "distribution_statistics": {
+              "statistics_hours_kept": 4,
+              "distribution_buckets_kept": 2,
+              "distribution_interval_ms": 10
+            },
+            "enhanced_history": {
+              "history_lives_kept": 0,
+              "history_buckets_kept": 20
+            }
+          }
+        }
+      }
+    }
+  ]
+}

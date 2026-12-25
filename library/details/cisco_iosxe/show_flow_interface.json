@@ -1,0 +1,139 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow interface",
+  "schema": {
+    "name": "ShowFlowInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "monitors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Flow monitor name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Traffic direction.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Traffic type in the traffic label.",
+                      "value": {
+                        "name": "Traffic",
+                        "fields": {
+                          "state": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "sampler": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Different input and output monitors with an IP sampler",
+      "input": "Interface HundredGigE5/0/15\n  FNF:  monitor:          DreamLine-Monitor\n        direction:        Input\n        traffic(ip):      sampler Netflow-Sample\n  FNF:  monitor:          FlowMonitor-1\n        direction:        Output\n        traffic(ip):      sampler Netflow-Sample",
+      "expected": {
+        "interfaces": {
+          "HundredGigabitEthernet5/0/15": {
+            "monitors": {
+              "DreamLine-Monitor": {
+                "Input": {
+                  "ip": {
+                    "sampler": "Netflow-Sample"
+                  }
+                }
+              },
+              "FlowMonitor-1": {
+                "Output": {
+                  "ip": {
+                    "sampler": "Netflow-Sample"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "One monitor applied in both directions",
+      "input": "Interface Vlan300\n  FNF:  monitor:          FlowMonitor-1\n        direction:        Input\n        traffic(ip):      on\n  FNF:  monitor:          FlowMonitor-1\n        direction:        Output\n        traffic(ip):      on",
+      "expected": {
+        "interfaces": {
+          "Vlan300": {
+            "monitors": {
+              "FlowMonitor-1": {
+                "Input": {
+                  "ip": {
+                    "state": "on"
+                  }
+                },
+                "Output": {
+                  "ip": {
+                    "state": "on"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Datalink sampling on two interfaces",
+      "input": "Interface FiftyGigE1/0/36\n  FNF:  monitor:          datalink_monitor_in\n        direction:        Input\n        traffic(datalink):sampler sampler_random\nInterface Port-channel10\n  FNF:  monitor:          datalink_monitor_in\n        direction:        Input\n        traffic(datalink):sampler sampler_random",
+      "expected": {
+        "interfaces": {
+          "FiftyGigabitEthernet1/0/36": {
+            "monitors": {
+              "datalink_monitor_in": {
+                "Input": {
+                  "datalink": {
+                    "sampler": "sampler_random"
+                  }
+                }
+              }
+            }
+          },
+          "Port-channel10": {
+            "monitors": {
+              "datalink_monitor_in": {
+                "Input": {
+                  "datalink": {
+                    "sampler": "sampler_random"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

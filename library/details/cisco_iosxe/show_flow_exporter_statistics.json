@@ -1,0 +1,166 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow exporter statistics",
+  "schema": {
+    "name": "ShowFlowExporterStatisticsResult",
+    "fields": {
+      "exporters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Flow exporter name.",
+          "value": {
+            "name": "Exporter",
+            "fields": {
+              "last_cleared": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "packet_send_statistics": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Packet send outcome or failure reason.",
+                  "value": {
+                    "name": "PacketCounts",
+                    "fields": {
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "clients": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Exporter client name including its type.",
+                  "value": {
+                    "name": "Client",
+                    "fields": {
+                      "records": {
+                        "type": {
+                          "name": "ClientCounts",
+                          "fields": {
+                            "added": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "sent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "failed_to_send": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes": {
+                        "type": {
+                          "type": "ref",
+                          "name": "ClientCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Exporter with packet failure reasons and client counters",
+      "input": "\nshow flow exporter statistics\nFlow Exporter test:\n  Packet send statistics (last cleared 00:10:17 ago):\n    Successfully sent:         6                     (410 bytes)\n    Reason not given:          163                   (7820 bytes)\n    No destination address:     421                   (10423 bytes)\n         \n  Client send statistics:\n    Client: Flow Monitor Test\n      Records added:           21\n        - sent:                8\n        - failed to send:      13\n      Bytes added:             1260\n        - sent:                145\n        - failed to send:      1115\n    ",
+      "expected": {
+        "exporters": {
+          "test": {
+            "last_cleared": "00:10:17 ago",
+            "packet_send_statistics": {
+              "Successfully sent": {
+                "packets": 6,
+                "bytes": 410
+              },
+              "Reason not given": {
+                "packets": 163,
+                "bytes": 7820
+              },
+              "No destination address": {
+                "packets": 421,
+                "bytes": 10423
+              }
+            },
+            "clients": {
+              "Flow Monitor Test": {
+                "records": {
+                  "added": 21,
+                  "sent": 8,
+                  "failed_to_send": 13
+                },
+                "bytes": {
+                  "added": 1260,
+                  "sent": 145,
+                  "failed_to_send": 1115
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Zero records and bytes without delivery subtotals",
+      "input": "\nflow exporter statistics\nFlow Exporter test:\n  Packet send statistics (last cleared 00:12:12 ago):\n    Successfully sent:         0                     (0 bytes)\n         \n  Client send statistics:\n    Client: Flow Monitor Test\n      Records added:           0\n      Bytes added:             0\n    ",
+      "expected": {
+        "exporters": {
+          "test": {
+            "last_cleared": "00:12:12 ago",
+            "packet_send_statistics": {
+              "Successfully sent": {
+                "packets": 0,
+                "bytes": 0
+              }
+            },
+            "clients": {
+              "Flow Monitor Test": {
+                "records": {
+                  "added": 0
+                },
+                "bytes": {
+                  "added": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

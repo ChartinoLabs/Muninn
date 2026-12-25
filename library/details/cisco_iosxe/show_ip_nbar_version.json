@@ -1,0 +1,129 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nbar version",
+  "schema": {
+    "name": "ShowIpNbarVersionResult",
+    "fields": {
+      "software_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "minimum_backward_compatible_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "change_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "protocol_packs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol pack name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Protocol pack version.",
+            "value": {
+              "name": "ProtocolPack",
+              "fields": {
+                "publisher": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nbar_engine_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "creation_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nbar_pp_level": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "file": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two versions of the same protocol pack",
+      "input": "NBAR software version:  23\nNBAR minimum backward compatible version:  21\nName:                            Advanced Protocol Pack\nVersion:                         42.0\nPublisher:                       Cisco Systems Inc.\nNBAR Engine Version:             34\nCreation time:                   Thu Mar 28 10:40:34 UTC 2019\nFile:                            bootflash:sdavc/pp-adv-all-169.1-34-42.0.0.pack\nState:                           Inactive\n\nName:                            Advanced Protocol Pack\nVersion:                         41.0\nPublisher:                       Cisco Systems Inc.\nNBAR Engine Version:             31\nCreation time:                   Mon Feb 11 09:42:11 UTC 2019\nFile:                            bootflash:sdavc/pp-adv-all-166.2-31-41.0.0.pack\nState:                           Active",
+      "expected": {
+        "software_version": "23",
+        "minimum_backward_compatible_version": "21",
+        "protocol_packs": {
+          "Advanced Protocol Pack": {
+            "42.0": {
+              "publisher": "Cisco Systems Inc.",
+              "nbar_engine_version": "34",
+              "creation_time": "Thu Mar 28 10:40:34 UTC 2019",
+              "file": "bootflash:sdavc/pp-adv-all-169.1-34-42.0.0.pack",
+              "state": "Inactive"
+            },
+            "41.0": {
+              "publisher": "Cisco Systems Inc.",
+              "nbar_engine_version": "31",
+              "creation_time": "Mon Feb 11 09:42:11 UTC 2019",
+              "file": "bootflash:sdavc/pp-adv-all-166.2-31-41.0.0.pack",
+              "state": "Active"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Change ID and a secondary SD-AVC pack",
+      "input": "NBAR software version:  46\nNBAR minimum backward compatible version:  46\nNBAR change ID:  BLD_NBAR_XE179_20220909_122543\n\nLoaded Protocol Pack(s): \n  Name:                          Advanced Protocol Pack\n  Version:                       61.0\n  Publisher:                     Cisco Systems Inc.\n  NBAR Engine Version:           46\n  State:                         Active\n\n  Name:                          Secondary Protocol Pack\n  Version:                       00a72483da585b7aed3327475c8f00\n  Publisher:                     SD-AVC\n  NBAR Engine Version:           1001\n  Creation time:                 Wed Nov  6 13:07:53 UTC 2024\n  NBAR PP level:                 1\n  File:                          flash:/sdavc/PPDK_AppRecognition_00a72483da585b7aed3327475c8f00.pack\n  State:                         Active\n",
+      "expected": {
+        "software_version": "46",
+        "minimum_backward_compatible_version": "46",
+        "change_id": "BLD_NBAR_XE179_20220909_122543",
+        "protocol_packs": {
+          "Advanced Protocol Pack": {
+            "61.0": {
+              "publisher": "Cisco Systems Inc.",
+              "nbar_engine_version": "46",
+              "state": "Active"
+            }
+          },
+          "Secondary Protocol Pack": {
+            "00a72483da585b7aed3327475c8f00": {
+              "publisher": "SD-AVC",
+              "nbar_engine_version": "1001",
+              "creation_time": "Wed Nov  6 13:07:53 UTC 2024",
+              "nbar_pp_level": 1,
+              "file": "flash:/sdavc/PPDK_AppRecognition_00a72483da585b7aed3327475c8f00.pack",
+              "state": "Active"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

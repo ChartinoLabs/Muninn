@@ -1,0 +1,190 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show flow monitor all",
+  "schema": {
+    "name": "ShowFlowMonitorResult",
+    "fields": {
+      "monitors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Flow monitor name.",
+          "value": {
+            "name": "Monitor",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flow_record": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flow_exporter": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cache": {
+                "type": {
+                  "name": "Cache",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "size_entries": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "inactive_timeout_seconds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "active_timeout_seconds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "trans_end_aging": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Allocated and unallocated monitors with optional exporters",
+      "input": "Flow Monitor monitor_l2_in:\n  Description:       User defined\n  Flow Record:       record_l2_in\n  Flow Exporter:     StealthWatch_Exporter\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor monitor_l2_out:\n  Description:       User defined\n  Flow Record:       record_l2_out\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       180 secs\n\n\nFlow Monitor monitor_ipv4_in:\n  Description:       User defined\n  Flow Record:       record_ipv4_in\n  Flow Exporter:     StealthWatch_Exporter\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor monitor_ipv4_out:\n  Description:       User defined\n  Flow Record:       record_ipv4_out\n  Flow Exporter:     StealthWatch_Exporter\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor monitor_ipv6_in:\n  Description:       User defined\n  Flow Record:       record_ipv6_in\n  Flow Exporter:     StealthWatch_Exporter\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       60 secs\n\n\nFlow Monitor monitor_ipv6_out:\n  Description:       User defined\n  Flow Record:       record_ipv6_out\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       180 secs\n\n\nFlow Monitor v4_mon_sgt:\n  Description:       User defined\n  Flow Record:       v4-rec_sgt\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       1800 secs\n\n\nFlow Monitor v4_mon_sgt-input:\n  Description:       User defined\n  Flow Record:       v4-rec_sgt-input\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       1800 secs\n\n\nFlow Monitor v4_mon_sgt-output:\n  Description:       User defined\n  Flow Record:       v4-rec_sgt-output\n  Cache:\n    Type:                 normal (Platform cache)\n    Status:               not allocated\n    Size:                 10000 entries\n    Inactive Timeout:     15 secs\n    Active Timeout:       1800 secs\n",
+      "expected": {
+        "monitors": {
+          "monitor_l2_in": {
+            "description": "User defined",
+            "flow_record": "record_l2_in",
+            "flow_exporter": "StealthWatch_Exporter",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 60
+            }
+          },
+          "monitor_l2_out": {
+            "description": "User defined",
+            "flow_record": "record_l2_out",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 180
+            }
+          },
+          "monitor_ipv4_in": {
+            "description": "User defined",
+            "flow_record": "record_ipv4_in",
+            "flow_exporter": "StealthWatch_Exporter",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 60
+            }
+          },
+          "monitor_ipv4_out": {
+            "description": "User defined",
+            "flow_record": "record_ipv4_out",
+            "flow_exporter": "StealthWatch_Exporter",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 60
+            }
+          },
+          "monitor_ipv6_in": {
+            "description": "User defined",
+            "flow_record": "record_ipv6_in",
+            "flow_exporter": "StealthWatch_Exporter",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 60
+            }
+          },
+          "monitor_ipv6_out": {
+            "description": "User defined",
+            "flow_record": "record_ipv6_out",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 180
+            }
+          },
+          "v4_mon_sgt": {
+            "description": "User defined",
+            "flow_record": "v4-rec_sgt",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 1800
+            }
+          },
+          "v4_mon_sgt-input": {
+            "description": "User defined",
+            "flow_record": "v4-rec_sgt-input",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 1800
+            }
+          },
+          "v4_mon_sgt-output": {
+            "description": "User defined",
+            "flow_record": "v4-rec_sgt-output",
+            "cache": {
+              "type": "normal (Platform cache)",
+              "status": "not allocated",
+              "size_entries": 10000,
+              "inactive_timeout_seconds": 15,
+              "active_timeout_seconds": 1800
+            }
+          }
+        }
+      }
+    }
+  ]
+}

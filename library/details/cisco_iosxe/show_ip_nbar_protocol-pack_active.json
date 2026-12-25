@@ -1,0 +1,75 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nbar protocol-pack active",
+  "schema": {
+    "name": "ShowIpNbarProtocolPackActiveResult",
+    "fields": {
+      "protocol_packs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol pack name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Protocol pack version.",
+            "value": {
+              "name": "ProtocolPack",
+              "fields": {
+                "publisher": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nbar_engine_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "creation_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nbar_pp_level": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "file": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active advanced protocol pack",
+      "input": "Active Protocol Pack:\n  Name:                          Advanced Protocol Pack\n  Version:                       70.0\n  Publisher:                     Cisco Systems Inc.\n  NBAR Engine Version:           52\n  State:                         Active",
+      "expected": {
+        "protocol_packs": {
+          "Advanced Protocol Pack": {
+            "70.0": {
+              "publisher": "Cisco Systems Inc.",
+              "nbar_engine_version": "52",
+              "state": "Active"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

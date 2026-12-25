@@ -1,0 +1,358 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip sla statistics aggregated",
+  "schema": {
+    "name": "ShowIpSlaStatisticsAggregatedResult",
+    "fields": {
+      "operations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IP SLA operation number.",
+          "value": {
+            "name": "Operation",
+            "fields": {
+              "operation_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "type_of_operation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "intervals": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Start time index of the statistics interval.",
+                  "value": {
+                    "name": "Interval",
+                    "fields": {
+                      "type_of_operation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "number_of_successes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "number_of_failures": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "multicast_stats": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Multicast oper-id.",
+                          "value": {
+                            "name": "MulticastStats",
+                            "fields": {
+                              "status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "loss_sd": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "delay": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "destination": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "dns_rtt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tcp_connection_rtt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "http_transaction_rtt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HTTP, multicast, TCP, and DNS intervals across operations",
+      "input": "IPSLA operation id: 1\nType of operation: http\nStart Time Index: 04:21:11 UTC Mon Nov 22 2021\nDNS RTT: 0\nTCP Connection RTT: 19\nHTTP Transaction RTT: 160\nNumber of successes: 25\nNumber of failures: 0\n\nStart Time Index: 03:21:11 UTC Mon Nov 22 2021\nDNS RTT: 0\nTCP Connection RTT: 61\nHTTP Transaction RTT: 343\nNumber of successes: 60\nNumber of failures: 0\n          \n\n\n\nIPSLA operation id: 2\nStart Time Index: 00:13:17 UTC Mon Nov 22 2021\nType of operation: mcast\n\noper-id        status               lossSD       delay                  destination                             \n60988531       OK                   0            795993/902821/1057999             10.50.10.100\n\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 01:13:17 UTC Mon Nov 22 2021\nType of operation: mcast\n\noper-id        status               lossSD       delay                  destination                             \n60988531       OK                   0            795993/902821/1057999             10.50.10.100\n\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 02:13:17 UTC Mon Nov 22 2021\nType of operation: mcast\n\noper-id        status               lossSD       delay                  destination                             \n60988531       OK                   0            795993/902821/1057999             10.50.10.100\n\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 03:13:17 UTC Mon Nov 22 2021\nType of operation: mcast\n          \noper-id        status               lossSD       delay                  destination                             \n60988531       OK                   0            795993/902821/1057999             10.50.10.100\n\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 04:13:17 UTC Mon Nov 22 2021\nType of operation: mcast\n\noper-id        status               lossSD       delay                  destination                             \n60988531       OK                   0            795993/902821/1057999             10.50.10.100\n\nNumber of successes: 66\nNumber of failures: 0\n\n\n          \n\nIPSLA operation id: 3\nStart Time Index: 04:12:47 UTC Mon Nov 22 2021\nType of operation: mcast\n\noper-id        status               lossSD       delay                  destination                             \n393146530      OK                   0            796/901/1016                10.50.10.100\n\nNumber of successes: 34\nNumber of failures: 0\n\nStart Time Index: 03:12:47 UTC Mon Nov 22 2021\nType of operation: mcast\n\noper-id        status               lossSD       delay                  destination                             \n393146530      OK                   0            796/901/1016                10.50.10.100\n          \nNumber of successes: 60\nNumber of failures: 0\n\n\n\n\nIPSLA operation id: 50\nType of operation: tcp-connect\nStart Time Index: 04:12:47 UTC Mon Nov 22 2021\nNumber of successes: 34\nNumber of failures: 0\n\nStart Time Index: 03:12:47 UTC Mon Nov 22 2021\nNumber of successes: 60\nNumber of failures: 0\n\n          \n\n\nIPSLA operation id: 51\nType of operation: tcp-connect\nStart Time Index: 00:12:47 UTC Mon Nov 22 2021\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 01:12:47 UTC Mon Nov 22 2021\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 02:12:47 UTC Mon Nov 22 2021\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 03:12:47 UTC Mon Nov 22 2021\nNumber of successes: 120\nNumber of failures: 0\n\nStart Time Index: 04:12:47 UTC Mon Nov 22 2021\nNumber of successes: 67\nNumber of failures: 0\n\n\n\n\nIPSLA operation id: 52\nType of operation: tcp-connect\nStart Time Index: 04:12:47 UTC Mon Nov 22 2021\nNumber of successes: 34\nNumber of failures: 0\n\nStart Time Index: 03:12:47 UTC Mon Nov 22 2021\nNumber of successes: 60\nNumber of failures: 0\n\n\n\n\nIPSLA operation id: 53\nType of operation: tcp-connect\nStart Time Index: 04:12:47 UTC Mon Nov 22 2021\nNumber of successes: 0\nNumber of failures: 33\n\nStart Time Index: 03:12:47 UTC Mon Nov 22 2021\nNumber of successes: 0\nNumber of failures: 60\n\n          \n\n\nIPSLA operation id: 54\nType of operation: tcp-connect\nStart Time Index: 04:12:47 UTC Mon Nov 22 2021\nNumber of successes: 0\nNumber of failures: 34\n\nStart Time Index: 03:12:47 UTC Mon Nov 22 2021\nNumber of successes: 0\nNumber of failures: 60\n\n\n\n\nIPSLA operation id: 100\nType of operation: dns\nStart Time Index: 23:13:24 UTC Sun Nov 21 2021\nNumber of successes: 59\nNumber of failures: 0\n\nStart Time Index: 00:13:23 UTC Mon Nov 22 2021\nNumber of successes: 59\nNumber of failures: 0\n\nStart Time Index: 01:13:22 UTC Mon Nov 22 2021\nNumber of successes: 59\nNumber of failures: 0\n\nStart Time Index: 02:13:21 UTC Mon Nov 22 2021\nNumber of successes: 59\nNumber of failures: 0\n\nStart Time Index: 03:13:20 UTC Mon Nov 22 2021\nNumber of successes: 59\nNumber of failures: 0\n\nStart Time Index: 04:13:19 UTC Mon Nov 22 2021\nNumber of successes: 33\nNumber of failures: 0\n\nStart Time Index: 22:13:25 UTC Sun Nov 21 2021\nNumber of successes: 59\nNumber of failures: 0",
+      "expected": {
+        "operations": {
+          "1": {
+            "operation_id": 1,
+            "type_of_operation": "http",
+            "intervals": {
+              "04:21:11 UTC Mon Nov 22 2021": {
+                "dns_rtt": 0,
+                "tcp_connection_rtt": 19,
+                "http_transaction_rtt": 160,
+                "number_of_successes": 25,
+                "number_of_failures": 0
+              },
+              "03:21:11 UTC Mon Nov 22 2021": {
+                "dns_rtt": 0,
+                "tcp_connection_rtt": 61,
+                "http_transaction_rtt": 343,
+                "number_of_successes": 60,
+                "number_of_failures": 0
+              }
+            }
+          },
+          "2": {
+            "operation_id": 2,
+            "intervals": {
+              "00:13:17 UTC Mon Nov 22 2021": {
+                "type_of_operation": "mcast",
+                "number_of_successes": 120,
+                "number_of_failures": 0,
+                "multicast_stats": {
+                  "60988531": {
+                    "status": "OK",
+                    "loss_sd": 0,
+                    "delay": "795993/902821/1057999",
+                    "destination": "10.50.10.100"
+                  }
+                }
+              },
+              "01:13:17 UTC Mon Nov 22 2021": {
+                "type_of_operation": "mcast",
+                "number_of_successes": 120,
+                "number_of_failures": 0,
+                "multicast_stats": {
+                  "60988531": {
+                    "status": "OK",
+                    "loss_sd": 0,
+                    "delay": "795993/902821/1057999",
+                    "destination": "10.50.10.100"
+                  }
+                }
+              },
+              "02:13:17 UTC Mon Nov 22 2021": {
+                "type_of_operation": "mcast",
+                "number_of_successes": 120,
+                "number_of_failures": 0,
+                "multicast_stats": {
+                  "60988531": {
+                    "status": "OK",
+                    "loss_sd": 0,
+                    "delay": "795993/902821/1057999",
+                    "destination": "10.50.10.100"
+                  }
+                }
+              },
+              "03:13:17 UTC Mon Nov 22 2021": {
+                "type_of_operation": "mcast",
+                "number_of_successes": 120,
+                "number_of_failures": 0,
+                "multicast_stats": {
+                  "60988531": {
+                    "status": "OK",
+                    "loss_sd": 0,
+                    "delay": "795993/902821/1057999",
+                    "destination": "10.50.10.100"
+                  }
+                }
+              },
+              "04:13:17 UTC Mon Nov 22 2021": {
+                "type_of_operation": "mcast",
+                "number_of_successes": 66,
+                "number_of_failures": 0,
+                "multicast_stats": {
+                  "60988531": {
+                    "status": "OK",
+                    "loss_sd": 0,
+                    "delay": "795993/902821/1057999",
+                    "destination": "10.50.10.100"
+                  }
+                }
+              }
+            }
+          },
+          "3": {
+            "operation_id": 3,
+            "intervals": {
+              "04:12:47 UTC Mon Nov 22 2021": {
+                "type_of_operation": "mcast",
+                "number_of_successes": 34,
+                "number_of_failures": 0,
+                "multicast_stats": {
+                  "393146530": {
+                    "status": "OK",
+                    "loss_sd": 0,
+                    "delay": "796/901/1016",
+                    "destination": "10.50.10.100"
+                  }
+                }
+              },
+              "03:12:47 UTC Mon Nov 22 2021": {
+                "type_of_operation": "mcast",
+                "number_of_successes": 60,
+                "number_of_failures": 0,
+                "multicast_stats": {
+                  "393146530": {
+                    "status": "OK",
+                    "loss_sd": 0,
+                    "delay": "796/901/1016",
+                    "destination": "10.50.10.100"
+                  }
+                }
+              }
+            }
+          },
+          "50": {
+            "operation_id": 50,
+            "type_of_operation": "tcp-connect",
+            "intervals": {
+              "04:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 34,
+                "number_of_failures": 0
+              },
+              "03:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 60,
+                "number_of_failures": 0
+              }
+            }
+          },
+          "51": {
+            "operation_id": 51,
+            "type_of_operation": "tcp-connect",
+            "intervals": {
+              "00:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 120,
+                "number_of_failures": 0
+              },
+              "01:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 120,
+                "number_of_failures": 0
+              },
+              "02:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 120,
+                "number_of_failures": 0
+              },
+              "03:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 120,
+                "number_of_failures": 0
+              },
+              "04:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 67,
+                "number_of_failures": 0
+              }
+            }
+          },
+          "52": {
+            "operation_id": 52,
+            "type_of_operation": "tcp-connect",
+            "intervals": {
+              "04:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 34,
+                "number_of_failures": 0
+              },
+              "03:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 60,
+                "number_of_failures": 0
+              }
+            }
+          },
+          "53": {
+            "operation_id": 53,
+            "type_of_operation": "tcp-connect",
+            "intervals": {
+              "04:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 0,
+                "number_of_failures": 33
+              },
+              "03:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 0,
+                "number_of_failures": 60
+              }
+            }
+          },
+          "54": {
+            "operation_id": 54,
+            "type_of_operation": "tcp-connect",
+            "intervals": {
+              "04:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 0,
+                "number_of_failures": 34
+              },
+              "03:12:47 UTC Mon Nov 22 2021": {
+                "number_of_successes": 0,
+                "number_of_failures": 60
+              }
+            }
+          },
+          "100": {
+            "operation_id": 100,
+            "type_of_operation": "dns",
+            "intervals": {
+              "23:13:24 UTC Sun Nov 21 2021": {
+                "number_of_successes": 59,
+                "number_of_failures": 0
+              },
+              "00:13:23 UTC Mon Nov 22 2021": {
+                "number_of_successes": 59,
+                "number_of_failures": 0
+              },
+              "01:13:22 UTC Mon Nov 22 2021": {
+                "number_of_successes": 59,
+                "number_of_failures": 0
+              },
+              "02:13:21 UTC Mon Nov 22 2021": {
+                "number_of_successes": 59,
+                "number_of_failures": 0
+              },
+              "03:13:20 UTC Mon Nov 22 2021": {
+                "number_of_successes": 59,
+                "number_of_failures": 0
+              },
+              "04:13:19 UTC Mon Nov 22 2021": {
+                "number_of_successes": 33,
+                "number_of_failures": 0
+              },
+              "22:13:25 UTC Sun Nov 21 2021": {
+                "number_of_successes": 59,
+                "number_of_failures": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
