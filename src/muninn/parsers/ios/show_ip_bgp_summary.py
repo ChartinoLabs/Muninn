@@ -154,12 +154,6 @@ _NEIGHBOR_LINE_RE = re.compile(
     r"(\S+)\s+(.+?)\s*$"
 )
 
-# --- Continuation line for IPv6 neighbors that wrap ---
-_NEIGHBOR_CONTINUATION_RE = re.compile(
-    r"^\s+(\d+)\s+(\S+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)\s+"
-    r"(\S+)\s+(.+?)\s*$"
-)
-
 # Map from the entry type string to our field name
 _GENERIC_ENTRY_FIELDS: dict[str, str] = {
     "rrinfo": "rrinfo_entries",
@@ -269,6 +263,10 @@ def _parse_neighbors(lines: list[str], af_name: str, entry: AddressFamilyEntry) 
             pending_address = None
             continue
 
+        # A wrapped IPv6 row can start directly with the version column.
+        if pending_address and re.match(r"\s*\d+\s", line):
+            line = f"{pending_address} {line.lstrip()}"
+
         # Try full neighbor line (address + data on same line)
         m = _NEIGHBOR_LINE_RE.match(line)
         if m:
@@ -294,26 +292,6 @@ def _parse_neighbors(lines: list[str], af_name: str, entry: AddressFamilyEntry) 
         if stripped and ":" in stripped and " " not in stripped:
             pending_address = stripped
             continue
-
-        # Try continuation line (data columns only, for wrapped IPv6 addresses)
-        if pending_address:
-            m = _NEIGHBOR_CONTINUATION_RE.match(line)
-            if m:
-                wrapped: NeighborEntry = {
-                    "version": int(m.group(1)),
-                    "remote_as": m.group(2),
-                    "msg_rcvd": int(m.group(3)),
-                    "msg_sent": int(m.group(4)),
-                    "tbl_ver": int(m.group(5)),
-                    "in_queue": int(m.group(6)),
-                    "out_queue": int(m.group(7)),
-                    "up_down": m.group(8),
-                    "state": _session_state(m.group(9)),
-                    "state_pfxrcd": m.group(9),
-                }
-                _store_neighbor(neighbors, entry, pending_address, wrapped)
-                pending_address = None
-                continue
 
     # The IOS-XE VPNv6 VRF parser consumes this table even on partial output.
     if (

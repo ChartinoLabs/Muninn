@@ -11,6 +11,8 @@ from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._mpls import PLACEHOLDER, has_value
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_adjacency_detail import AdjacencyResultWithNulls
 
@@ -48,6 +50,14 @@ _HEADER = re.compile(rf"(\S+)\s+({INTERFACE_NAME})\s+(\S+)\((\d+)\)")
 _NEXT = re.compile(r"(\S+) adj out of (\S+), addr (\S+)")
 
 
+def _traffic(line: str, entry: AdjacencyDetail) -> None:
+    packets, byte_count = line.split(" packets, ")
+    if has_value(packets):
+        entry["packets"] = int(packets)
+    if has_value(value := byte_count.removesuffix(" bytes")):
+        entry["bytes"] = int(value)
+
+
 def _details(line: str, entry: AdjacencyDetail) -> None:
     if line.startswith("connectionid "):
         entry["connection_id"] = int(line.split()[-1])
@@ -68,7 +78,9 @@ def _details(line: str, entry: AdjacencyDetail) -> None:
     elif (
         "source" not in entry
         and "encapsulation" in entry
-        and re.fullmatch(r"(?:IPv6 ND|Tun endpt|[A-Za-z][\w-]*)", line)
+        and re.fullmatch(
+            r"(?:IPv6 ND|Tun endpt|VXLAN Transport tunnel|[A-Za-z][\w-]*)", line
+        )
         and line.lower() not in {"none", "n/a"}
     ):
         entry["source"] = line
@@ -82,6 +94,12 @@ def _validate(entry: AdjacencyDetail) -> None:
         raise ValueError("Incomplete adjacency encapsulation")
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show adjacency vlan (?P<vlan>\d+) (?P<prefix>[^\s|]+)"
+    r" link (?P<protocol>[^\s|]+) detail",
+    doc_template="show adjacency vlan <vlan> <prefix> link <protocol> detail",
+)
 @register(OS.CISCO_IOSXE, "show adjacency detail")
 class ShowAdjacencyDetailParser(
     BaseParser[AdjacencyResult, "AdjacencyResultWithNulls"]
@@ -114,10 +132,12 @@ class ShowAdjacencyDetailParser(
             ):
                 raise ValueError(f"Malformed adjacency: {line}")
             elif entry is not None and re.match(r"\S+ packets,", line):
-                packets, byte_count = line.split(" packets, ")
-                entry["packets"] = int(packets)
-                entry["bytes"] = int(byte_count.removesuffix(" bytes"))
-            elif entry is not None:
+                _traffic(line, entry)
+            elif entry is not None and not re.fullmatch(
+                rf"(?:connectionid|epoch|sourced in sev-epoch|Encap length|"
+                rf"L2 destination address byte (?:offset|length)) +{PLACEHOLDER}",
+                line,
+            ):
                 _details(line, entry)
         if entry is None:
             raise ValueError("No adjacency details")

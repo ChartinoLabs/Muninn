@@ -209,6 +209,15 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
         "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",
         "iosxe/show_ip_bgp_vpnv4_vrf_TEST-VPN_neighbors_10.169.197.252_advertised-routes/001_vrf/expected.json",
+        # BGP paths can share both an RD and a next hop. No path ID is printed.
+        "iosxe/show_bgp_ipv6_unicast/004_wrapped/expected.json",
+        "iosxe/show_bgp_l2vpn_evpn_evi_101/001_evpn/expected.json",
+        "iosxe/show_bgp_all_neighbors_10.186.0.2_advertised-routes/001_vpn/expected.json",
+        "iosxe/show_bgp_all_neighbors_10.106.102.3_advertised-routes/001_link_state/expected.json",
+        "iosxe/show_bgp_all_neighbors_10.4.6.6_advertised-routes/001_families/expected.json",
+        "iosxe/show_bgp_vpnv4_unicast_all_neighbors_192.168.36.119_advertised-routes/001_multiple_vrfs/expected.json",
+        "iosxe/show_bgp_neighbors_10.121.1.2_advertised-routes/001_wrapped/expected.json",
+        "iosxe/show_bgp_vpnv4_unicast_vrf_tel-189_neighbors_10.193.16.177_received-routes/001_vrf/expected.json",
         # Multiple BGP paths for a prefix can share a next hop.
         "iosxe/show_bgp_all_neighbors_10.186.0.2_routes/001_vpn/expected.json",
         "iosxe/show_bgp_all_neighbors_10.4.6.6_received-routes/001_vpn/expected.json",
