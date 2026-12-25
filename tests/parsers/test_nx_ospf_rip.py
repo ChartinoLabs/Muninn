@@ -17,7 +17,6 @@ def _capture(command: str) -> str:
     "command",
     [
         "show ip ospf",
-        "show ip ospf neighbors",
         "show ip ospf neighbors detail",
         "show ip ospf virtual-links",
         "show ip ospf sham-links",
@@ -57,12 +56,17 @@ def test_down_neighbor(runtime: Muninn) -> None:
     }
 
 
-def test_duplicate_neighbor(runtime: Muninn) -> None:
-    """Reject duplicate neighbors on the same local interface."""
-    command = "show ip ospf neighbors"
-    raw = _capture(command)
-    with pytest.raises(ParseError, match="Po9.9"):
-        runtime.parse("nxos", command, raw + raw.splitlines()[-1])
+@pytest.mark.parametrize("suffix", ["", " vrf blue", " vrf all"])
+def test_ospf_neighbor_aliases(runtime: Muninn, suffix: str) -> None:
+    """Both spellings preserve parallel links and tolerate extra lines."""
+    raw = _capture("show ip ospf neighbors").replace("FULL", "full") + "\nextra line"
+    result = runtime.parse("nxos", "show ip ospf neighbor", raw)
+    assert runtime.parse("nxos", "show ip ospf neighbors" + suffix, raw) == result
+    process = result["vrfs"]["blue"]["processes"]["100"]
+    assert process["total_neighbors"] == 5
+    assert len(process["neighbors"]) == 5
+    assert process["neighbors"]["Ethernet1/49"]["3.3.3.3"]["state"] == "FULL"
+    assert process["neighbors"]["Port-channel9.9"]["3.3.3.3"]["address"] == "44.1.1.2"
 
 
 def test_parallel_rip_paths(runtime: Muninn) -> None:
@@ -88,26 +92,28 @@ def test_parallel_rip_paths(runtime: Muninn) -> None:
         runtime.parse("nxos", command, raw.replace(row, f"{row}\n{row}", 1))
 
 
-def test_singular_compatibility(runtime: Muninn) -> None:
-    """Preserve the released command's tolerance and state normalization."""
-    raw = _capture("show ip ospf neighbors").replace("FULL", "full")
-    result = runtime.parse("nxos", "show ip ospf neighbor", raw + "\nextra line")
-    process = result["vrfs"]["blue"]["processes"]["100"]
-    assert "total_neighbors" not in process
-    assert process["neighbors"]["Ethernet1/49"]["3.3.3.3"]["state"] == "FULL"
-
-
-def test_blank_neighbor_columns(runtime: Muninn) -> None:
-    """A blank time or interface should leave the address in place."""
+@pytest.mark.parametrize("replacement", ["", "Total number of neighbors: --"])
+def test_ospf_neighbor_missing_total(runtime: Muninn, replacement: str) -> None:
+    """Do not infer a total from the number of interfaces."""
     cmd = "show ip ospf neighbors"
-    raw = _capture(cmd).replace("neighbors: 5", "neighbors: --")
-    raw = raw.replace("1 FULL/DR", "- IDLE/").replace("02:18:00", "        ")
-    raw = raw.replace("Eth1/49", "").replace("41.1.1.2", "        ")
+    raw = _capture(cmd).replace("Total number of neighbors: 5", replacement)
     process = runtime.parse("nxos", cmd, raw)["vrfs"]["blue"]["processes"]["100"]
     assert "total_neighbors" not in process
-    peers = process["neighbors"]["3.3.3.3"]
-    assert peers[0] == {"state": "IDLE", "address": "40.1.1.2"}
-    assert peers[1] == {"state": "IDLE", "up_time": "02:17:39", "interface": "Vlan13"}
+    assert len(process["neighbors"]) == 5
+
+
+def test_ospf_neighbor_zero_total(runtime: Muninn) -> None:
+    """An explicit zero establishes an empty table even without headings."""
+    cmd = "show ip ospf neighbor"
+    raw = (
+        _capture(cmd)
+        .partition("Neighbor ID")[0]
+        .replace("neighbors: 3", "neighbors: 0")
+    )
+    process = runtime.parse("nxos", cmd, raw)["vrfs"]["default"]["processes"][
+        "DC_UNDERLAY"
+    ]
+    assert process == {"total_neighbors": 0, "neighbors": {}}
 
 
 def test_wrapped_location(runtime: Muninn) -> None:

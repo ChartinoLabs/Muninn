@@ -82,7 +82,11 @@ def test_ospf_neighbor_table(runtime: Muninn) -> None:
     """Only the column headings establish a table after a positive count."""
     cmd = "show ip ospf neighbor"
     lines = _capture(cmd).splitlines()
-    for length in (2, 3):
+    for length, expected in (
+        (1, {}),
+        (2, {"total_neighbors": 3}),
+        (3, {"total_neighbors": 3, "neighbors": {}}),
+    ):
         result = runtime.parse("nxos", cmd, "\n".join(lines[:length]))
         process = result["vrfs"]["default"]["processes"]["DC_UNDERLAY"]
-        assert process == ({} if length == 2 else {"neighbors": {}})
+        assert process == expected

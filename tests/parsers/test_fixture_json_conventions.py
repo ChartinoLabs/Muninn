@@ -306,8 +306,6 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "nxos/show_ip_bgp/002_multi_vrf/expected.json",
         "nxos/show_ip_bgp/003_route_distinguisher/expected.json",
         "nxos/show_ip_bgp/004_ipv6_wrapped_networks/expected.json",
-        # A router ID can repeat on parallel links with a blank interface.
-        "nxos/show_ip_ospf_neighbors/001_parallel_links/expected.json",
         # A RIP next hop can repeat and redistributed paths lack an interface.
         "nxos/show_ip_rip_route/001_multiple_paths/expected.json",
         # IPv4 and IPv6 local and direct paths can have the same gateway and

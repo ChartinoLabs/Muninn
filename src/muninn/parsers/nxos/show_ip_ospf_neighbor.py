@@ -35,6 +35,7 @@ class OspfNeighborEntry(TypedDict):
 class OspfProcessEntry(TypedDict):
     """Schema for an OSPF process within a VRF."""
 
+    total_neighbors: NotRequired[int]
     neighbors: NotRequired[
         dict[LocalInterface, dict[NeighborRouterId, OspfNeighborEntry]]
     ]
@@ -69,8 +70,14 @@ _NEIGHBOR_PATTERN = re.compile(
 _SECTION_PATTERN = re.compile(
     r"^OSPF Process ID (?P<process_id>\S+) VRF (?P<vrf>\S+)\s*$"
 )
+_TOTAL_PATTERN = re.compile(r"Total number of neighbors:\s*(\d+)")
 
 
+@register(
+    OS.CISCO_NXOS,
+    r"show ip ospf neighbors(?: vrf (?P<vrf>[^|\s]+))?",
+    doc_template="show ip ospf neighbors [vrf <vrf>]",
+)
 @register(OS.CISCO_NXOS, "show ip ospf neighbor")
 class ShowIpOspfNeighborParser(
     BaseParser[ShowIpOspfNeighborResult, "ShowIpOspfNeighborResultWithNulls"]
@@ -102,8 +109,7 @@ class ShowIpOspfNeighborParser(
             ValueError: If no neighbors found in output.
         """
         vrfs: dict[str, OspfVrfEntry] = {}
-        current_vrf: str | None = None
-        current_process_id: str | None = None
+        process: OspfProcessEntry | None = None
 
         for line in output.splitlines():
             line = line.strip()
@@ -112,21 +118,19 @@ class ShowIpOspfNeighborParser(
 
             section = cls._parse_section(line, vrfs)
             if section is not None:
-                current_vrf, current_process_id = section
+                process = section
+                continue
+            if process is None:
                 continue
 
-            if (
-                current_vrf is not None
-                and current_process_id is not None
-                and (
-                    re.fullmatch(r"Total number of neighbors:\s*0", line)
-                    or re.match(r"Neighbor\s+ID\b", line)
-                )
-            ):
-                vrfs[current_vrf]["processes"][current_process_id].setdefault(
-                    "neighbors", {}
-                )
-            cls._parse_neighbor_line(line, vrfs, current_vrf, current_process_id)
+            if total := _TOTAL_PATTERN.fullmatch(line):
+                process["total_neighbors"] = int(total[1])
+                if process["total_neighbors"] == 0:
+                    process.setdefault("neighbors", {})
+            elif re.match(r"Neighbor\s+ID\b", line):
+                process.setdefault("neighbors", {})
+            else:
+                cls._parse_neighbor_line(line, process)
 
         if not vrfs:
             msg = "No OSPF neighbors found in output"
@@ -137,7 +141,7 @@ class ShowIpOspfNeighborParser(
     @staticmethod
     def _parse_section(
         line: str, vrfs: dict[str, OspfVrfEntry]
-    ) -> tuple[str, str] | None:
+    ) -> OspfProcessEntry | None:
         section_match = _SECTION_PATTERN.match(line)
         if section_match is None:
             return None
@@ -149,31 +153,17 @@ class ShowIpOspfNeighborParser(
             vrfs[vrf] = {"processes": {}}
 
         processes = vrfs[vrf]["processes"]
-        if process_id not in processes:
-            processes[process_id] = {}
-
-        return vrf, process_id
+        return processes.setdefault(process_id, {})
 
     @classmethod
-    def _parse_neighbor_line(
-        cls,
-        line: str,
-        vrfs: dict[str, OspfVrfEntry],
-        current_vrf: str | None,
-        current_process_id: str | None,
-    ) -> None:
-        if current_vrf is None or current_process_id is None:
-            return
-
+    def _parse_neighbor_line(cls, line: str, process: OspfProcessEntry) -> None:
         match = _NEIGHBOR_PATTERN.match(line)
         if match is None:
             return
 
         interface = canonical_interface_name(match.group("interface"), os=OS.CISCO_NXOS)
         neighbor_id = match.group("neighbor_id")
-        neighbors = vrfs[current_vrf]["processes"][current_process_id].setdefault(
-            "neighbors", {}
-        )
+        neighbors = process.setdefault("neighbors", {})
 
         if interface not in neighbors:
             neighbors[interface] = {}

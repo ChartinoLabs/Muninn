@@ -23,6 +23,7 @@ class OspfNeighborEntryModel(MuninnModel):
 class OspfProcessEntryModel(MuninnModel):
     """Schema for an OSPF process within a VRF."""
 
+    total_neighbors: int | None = None
     neighbors: (
         dict[
             Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
