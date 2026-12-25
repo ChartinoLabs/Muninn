@@ -250,6 +250,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_ip_route/002_mixed_protocols_ecmp/expected.json",
         # Syslog timestamps repeat and message order matters.
         "cisco_iosxr/show_logging/001_basic/expected.json",
+        # Events can share a timestamp; printed latest first.
+        "cisco_iosxr/show_pce_lsp_detail/002_event_history/expected.json",
         # event_trace_history uses list-of-dicts; no natural unique key for event
         # trace entries (same event can repeat at the same timestamp).
         "cisco_iosxr/show_l2vpn_forwarding_message_counters/001_basic/expected.json",
