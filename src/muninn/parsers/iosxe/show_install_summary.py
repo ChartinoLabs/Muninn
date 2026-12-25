@@ -5,9 +5,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+
+from ._fields import is_placeholder, system_lines
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_install_summary import (
@@ -33,6 +36,9 @@ class ShowInstallSummaryResult(TypedDict):
 
 
 _GROUP = re.compile(r"\[([^\]]+)\] Installed Package\(s\) Information:")
+_FILTERED_GROUP = re.compile(
+    r"\[([^\]]+)\] (?:Installed|Inactive|Uncommitted) Package\(s\) Information:"
+)
 _TIMER = re.compile(r"Auto abort timer: (.+?)(?:, time before rollback - (\S+))?")
 
 
@@ -45,7 +51,46 @@ def _timer(line: str, result: ShowInstallSummaryResult) -> None:
         result["time_before_rollback"] = match[2]
 
 
-@register(OS.CISCO_IOSXE, r"show install summary")
+_LEGEND = {
+    "State (St): I - Inactive, U - Activated & Uncommitted,",
+    "C - Activated & Committed, D - Deactivated & Uncommitted",
+}
+
+
+def _package(
+    line: str, current: dict[str, dict[str, list[str]]] | None, *, strict: bool
+) -> None:
+    # The released summary ignores unrelated lines and preserves repeated states.
+    if not strict and not re.match(r"[\w./-]+\s{2,}|[A-Z0-9./-]+\s+\S(?:\s|$)", line):
+        return
+    match = re.fullmatch(r"(\S+)\s+(\S+)\s+(\S+)", line)
+    if current is None or not match:
+        raise ValueError(f"Invalid package: {line}")
+    kind, state, filename = match.groups()
+    # A compact row uses a single state code. Longer states need the St column.
+    if strict and len(state) > 1 and (match.start(2) < 6 or match.start(3) < 11):
+        raise ValueError(f"Invalid package: {line}")
+    states = current.setdefault(kind, {}).setdefault(filename, [])
+    if strict and state in states:
+        raise ValueError(f"Duplicate package: {line}")
+    if not strict or not is_placeholder(state):
+        states.append(state)
+
+
+def _validated(
+    result: ShowInstallSummaryResult, *, strict: bool
+) -> ShowInstallSummaryResult:
+    if strict:
+        if is_placeholder(result.get("auto_abort_timer", "")):
+            result.pop("auto_abort_timer", None)
+        if is_placeholder(result.get("time_before_rollback", "")):
+            result.pop("time_before_rollback", None)
+    if not result["packages"] or not all(result["packages"].values()):
+        raise ValueError("Missing installed packages")
+    return result
+
+
+@register(OS.CISCO_IOSXE, "show install summary")
 class ShowInstallSummaryParser(
     BaseParser[ShowInstallSummaryResult, "ShowInstallSummaryResultWithNulls"]
 ):
@@ -56,16 +101,24 @@ class ShowInstallSummaryParser(
     @classmethod
     def parse(cls, output: str) -> ShowInstallSummaryResult:
         """Extract the reported values."""
+        return cls.parse_packages(output.splitlines(), strict=False)
+
+    @staticmethod
+    def parse_packages(lines: list[str], *, strict: bool) -> ShowInstallSummaryResult:
+        """Read the same table with command-specific row validation."""
         result = ShowInstallSummaryResult(packages={})
         groups = result["packages"]
         current = None
         in_table = False
-        for raw in output.splitlines():
+        heading = _FILTERED_GROUP if strict else _GROUP
+        for raw in lines:
             line = raw.strip()
-            if match := _GROUP.fullmatch(line):
+            if not line or SEPARATOR_DASH_RE.fullmatch(line) or line in _LEGEND:
+                continue
+            if match := heading.fullmatch(line):
                 group = match[1].strip()
                 if not group or group in groups:
-                    raise ValueError(f"Repeated group {group}")
+                    raise ValueError(f"Invalid installation group: {line}")
                 current = groups[group] = {}
                 in_table = False
             elif re.match(r"\[.*Installed Package", line):
@@ -75,13 +128,26 @@ class ShowInstallSummaryParser(
             elif line.startswith("Auto abort timer:"):
                 in_table = False
                 _timer(line, result)
-            elif in_table and re.match(
-                r"[\w./-]+\s{2,}|[A-Z0-9./-]+\s+\S(?:\s|$)", line
-            ):
-                kind, state, filename = line.split()
-                if current is None:
-                    raise ValueError(f"Invalid package: {line}")
-                current.setdefault(kind, {}).setdefault(filename, []).append(state)
-        if not groups or not all(groups.values()):
-            raise ValueError("Missing installed packages")
-        return result
+            elif in_table:
+                _package(line, current, strict=strict)
+            elif strict:
+                raise ValueError(f"Invalid installation row: {line}")
+        return _validated(result, strict=strict)
+
+
+@register(OS.CISCO_IOSXE, "show install inactive")
+@register(OS.CISCO_IOSXE, "show install uncommitted")
+class ShowInstallFilteredParser(
+    BaseParser[ShowInstallSummaryResult, "ShowInstallSummaryResultWithNulls"]
+):
+    """Use the summary parser with strict validation for filtered reports."""
+
+    tags: ClassVar[frozenset[ParserTag]] = ShowInstallSummaryParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> ShowInstallSummaryResult:
+        """Only the filtered commands require every package row to be recognized."""
+        lines = system_lines(
+            output, "show install uncommitted", "show install inactive"
+        )
+        return ShowInstallSummaryParser.parse_packages(lines, strict=True)

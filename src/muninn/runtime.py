@@ -79,11 +79,23 @@ def _empty_catalyst_table(command: str, text: str) -> bool:
     return bool(re.fullmatch(rf"(?:{header})(?:\s+(?:[-+]+|{header}))*", text))
 
 
+_EMPTY_INSTALL = (
+    r"(?:(?:[\w.-]+[#>]\s*)?show install {kind}\s+)?"
+    r"\[\s*Switch(?:\s+\d+)+\s*\]\s+{kind} Package\(s\) Information:\s+"
+    r"State \(St\): I - Inactive, U - Activated & Uncommitted,\s+"
+    r"C - Activated & Committed, D - Deactivated & Uncommitted\s+"
+    r"-+\s+Type\s+St\s+Filename/Version\s+-+\s+No {kind} Packages"
+    r"(?:\s+[\w.-]+[#>])?"
+)
+
+
 _IOSXE_EMPTY_HEADERS = {
     "show ipv6 mfib": (
         r"(?:(?:\S+[#>]\s*)?sh(?:ow)? ipv6 mfib[^\n]*\n\s*)?"
         r"Group [\da-fA-F.]*:[\da-fA-F:.]+ not found(?:\s+\S+[#>])?"
     ),
+    "show install inactive": _EMPTY_INSTALL.format(kind="Inactive"),
+    "show install uncommitted": _EMPTY_INSTALL.format(kind="Uncommitted"),
     "show ip ospf segment-routing protected-adjacencies": (
         r"(?:(?:\S+[#>]\s*)?sh(?:ow)? ip ospf "
         r"segment-routing protected-adjacencies\s+)?"

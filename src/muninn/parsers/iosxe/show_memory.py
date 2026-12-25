@@ -10,6 +10,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._fields import is_placeholder
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_memory import ShowMemoryResultWithNulls
 
@@ -38,11 +40,17 @@ class ShowMemoryResult(TypedDict):
 _HEAD = re.compile(r"(?:0x)?[\da-fA-F]+")
 
 
-def _pool(line: str) -> list[str] | None:
-    """Split a pool row into name, total, used, free, lowest and largest."""
+def pool_columns(line: str, *, statistics: bool = False) -> list[str] | None:
+    """Read a pool name, optional head address, and five byte counts."""
     # Columns from the right, so a long line never backtracks.
     parts = line.rsplit(None, 6)
-    if len(parts) != 7 or not _HEAD.fullmatch(parts[1]):
+    if len(parts) != 7:
+        return None
+    if statistics:
+        if not (_HEAD.fullmatch(parts[1]) or is_placeholder(parts[1])):
+            return None
+        return parts
+    if not _HEAD.fullmatch(parts[1]):
         return None
     if not all(part.isdigit() for part in parts[2:]):
         return None
@@ -64,7 +72,7 @@ class ShowMemoryParser(BaseParser[ShowMemoryResult, "ShowMemoryResultWithNulls"]
         result: ShowMemoryResult = {"pools": {}}
         for raw in StringIO(output):
             line = raw.strip()
-            if match := _pool(line):
+            if match := pool_columns(line):
                 name = match[0]
                 if name in result["pools"]:
                     raise ValueError(f"Duplicate pool {name}")
