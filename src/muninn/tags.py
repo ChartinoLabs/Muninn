@@ -34,6 +34,7 @@ class ParserTag(StrEnum):
     POE = "PoE"
     QOS = "QoS"
     REDUNDANCY = "Redundancy"
+    RIP = "RIP"
     ROUTING = "Routing"
     SDWAN = "SD-WAN"
     SECURITY = "Security"

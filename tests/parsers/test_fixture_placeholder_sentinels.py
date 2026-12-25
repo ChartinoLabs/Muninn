@@ -77,6 +77,12 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "linux/ip_link_show/001_standard_linux/expected.json",
         "nxos/show_interface_brief/001_basic/expected.json",
         "nxos/show_interface_capabilities/001_basic/expected.json",
+        # Explicit "No authentication" and RIP mode "none" describe the mode.
+        "nxos/show_ip_ospf/001_multiple_vrfs/expected.json",
+        "nxos/show_ip_ospf/002_inactive_area/expected.json",
+        "nxos/show_ip_ospf_sham-links/001_wrapped_interface/expected.json",
+        "nxos/show_ip_ospf_virtual-links/001_transit_area/expected.json",
+        "nxos/show_ip_rip_interface/001_authentication/expected.json",
         "nxos/show_ip_ospf_interface/001_broadcast_loopback_shamlink/expected.json",
         "nxos/show_ip_ospf_interface/002_passive_bfd_md_auth/expected.json",
         "nxos/show_ip_ospf_interface/003_combined_ip_process_line/expected.json",
