@@ -1,0 +1,78 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mld snooping querier",
+  "schema": {
+    "name": "ShowIpv6MldSnoopingQuerierResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MLD querier IPv6 address.",
+            "value": {
+              "name": "Querier",
+              "fields": {
+                "mld_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped switch queriers and a single-line Ethernet querier",
+      "input": "Vlan      IP Address               MLD Version  Port\n-------------------------------------------------------------\n1         FE80:0:9D35:8473:A8BB:CCFF:FE00:400\n                                   v2            Switch\n101       FE80:0:9D36:F78B:A8BB:CCFF:FE00:400\n                                   v2            Switch\n103       FE80::A                  v1            Et0/0\n1006      FE80:0:9D36:631B:A8BB:CCFF:FE00:400\n                                   v2            Switch\n1007      FE80:0:9D35:FB33:A8BB:CCFF:FE00:400\n                                  v2            Switch\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "FE80:0:9D35:8473:A8BB:CCFF:FE00:400": {
+              "mld_version": "v2",
+              "port": "Switch"
+            }
+          },
+          "101": {
+            "FE80:0:9D36:F78B:A8BB:CCFF:FE00:400": {
+              "mld_version": "v2",
+              "port": "Switch"
+            }
+          },
+          "103": {
+            "FE80::A": {
+              "mld_version": "v1",
+              "port": "Ethernet0/0"
+            }
+          },
+          "1006": {
+            "FE80:0:9D36:631B:A8BB:CCFF:FE00:400": {
+              "mld_version": "v2",
+              "port": "Switch"
+            }
+          },
+          "1007": {
+            "FE80:0:9D35:FB33:A8BB:CCFF:FE00:400": {
+              "mld_version": "v2",
+              "port": "Switch"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

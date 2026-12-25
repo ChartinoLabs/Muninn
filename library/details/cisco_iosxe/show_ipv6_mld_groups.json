@@ -1,0 +1,86 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mld groups",
+  "schema": {
+    "name": "ShowIpv6MldGroupsResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast group address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Membership",
+              "fields": {
+                "uptime": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "expires": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MLD groups with running expiry timers on an abbreviated port",
+      "input": "show ipv6 mld groups\nMLD Connected Group Membership\nGroup Address                           Interface                                             Uptime    Expires\nFF1E::1                                 Te1/0/3                                              00:01:49  00:02:53\nFF1E::2                                 Te1/0/3                                              00:01:49  00:02:53\nFF1E::3                                 Te1/0/3                                              00:01:49  00:02:53\n",
+      "expected": {
+        "groups": {
+          "FF1E::1": {
+            "TenGigabitEthernet1/0/3": {
+              "uptime": "00:01:49",
+              "expires": "00:02:53"
+            }
+          },
+          "FF1E::2": {
+            "TenGigabitEthernet1/0/3": {
+              "uptime": "00:01:49",
+              "expires": "00:02:53"
+            }
+          },
+          "FF1E::3": {
+            "TenGigabitEthernet1/0/3": {
+              "uptime": "00:01:49",
+              "expires": "00:02:53"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN memberships with unused expiry timers",
+      "input": "show ipv6 mld groups\nMLD Connected Group Membership\nGroup Address                           Interface                                             Uptime    Expires\nFF1E::                                  Vlan10                                               00:57:06  not used\nFF1F::                                  Vlan10                                               00:57:06  not used\n",
+      "expected": {
+        "groups": {
+          "FF1E::": {
+            "Vlan10": {
+              "uptime": "00:57:06",
+              "expires": "not used"
+            }
+          },
+          "FF1F::": {
+            "Vlan10": {
+              "uptime": "00:57:06",
+              "expires": "not used"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

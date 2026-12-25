@@ -1,0 +1,324 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mroute",
+  "schema": {
+    "name": "ShowIpv6MrouteResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast group address.",
+          "value": {
+            "name": "GroupEntry",
+            "fields": {
+              "sources": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv6 multicast source address or '*' for any source.",
+                  "value": {
+                    "name": "SourceEntry",
+                    "fields": {
+                      "uptime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "expires": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rp": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "incoming_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mdt_group": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mdt_timer": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "rpf_neighbor": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "name": "OutgoingInterface",
+                            "fields": {
+                              "state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "uptime": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "expires": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hops": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IPv6 next-hop address.",
+                                  "value": {
+                                    "name": "NextHop",
+                                    "fields": {
+                                      "state": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "uptime": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "expires": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "immediate_outgoing_interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "type": "ref",
+                            "name": "OutgoingInterface"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "inherited_outgoing_interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "type": "ref",
+                            "name": "OutgoingInterface"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Shared and source-specific routes with a common outgoing interface",
+      "input": "Multicast Routing Table\nFlags:D - Dense, S - Sparse, B - Bidir Group, s - SSM Group, \n       C - Connected, L - Local, I - Received Source Specific Host Report,\n       P - Pruned, R - RP-bit set, F - Register flag, T - SPT-bit set,\n       J - Join SPT \nTimers:Uptime/Expires\nInterface state:Interface, State\n(*, FF07::1), 00:04:45/00:02:47, RP 2001:DB8:6::6, flags:S\n  Incoming interface:Tunnel5\n  RPF nbr:2001:db8:90:24::6\n  Outgoing interface list:\n    POS4/0, Forward, 00:04:45/00:02:47\n(2001:DB8:999::99, FF07::1), 00:02:06/00:01:23, flags:SFT\n  Incoming interface:POS1/0\n  RPF nbr:2001:DB8:999::99\n  Outgoing interface list:\n    POS4/0, Forward, 00:02:06/00:03:27\n    ",
+      "expected": {
+        "groups": {
+          "FF07::1": {
+            "sources": {
+              "*": {
+                "uptime": "00:04:45",
+                "expires": "00:02:47",
+                "rp": "2001:DB8:6::6",
+                "flags": "S",
+                "incoming_interface": "Tunnel5",
+                "rpf_neighbor": "2001:db8:90:24::6",
+                "outgoing_interfaces": {
+                  "POS4/0": {
+                    "state": "Forward",
+                    "uptime": "00:04:45",
+                    "expires": "00:02:47"
+                  }
+                }
+              },
+              "2001:DB8:999::99": {
+                "uptime": "00:02:06",
+                "expires": "00:01:23",
+                "flags": "SFT",
+                "incoming_interface": "POS1/0",
+                "rpf_neighbor": "2001:DB8:999::99",
+                "outgoing_interfaces": {
+                  "POS4/0": {
+                    "state": "Forward",
+                    "uptime": "00:02:06",
+                    "expires": "00:03:27"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Immediate and inherited interfaces with two LISP next hops",
+      "input": "show ipv6 mroute vrf red 192:168:3::1 ff45::1\nMulticast Routing Table\nFlags: D - Dense, S - Sparse, B - Bidir Group, s - SSM Group, \n       C - Connected, L - Local, I - Received Source Specific Host Report,\n       P - Pruned, R - RP-bit set, F - Register flag, T - SPT-bit set,\n       J - Join SPT, Y - Joined MDT-data group,\n       y - Sending to MDT-data group\n       g - BGP signal originated, G - BGP Signal received,\n       N - BGP Shared-Tree Prune received, n - BGP C-Mroute suppressed,\n       q - BGP Src-Active originated, Q - BGP Src-Active received\n       E - Extranet\nTimers: Uptime/Expires\nInterface state: Interface, State\n\n(192:168:3::1, FF45::1), 00:08:00/00:02:37, flags: ST\n  Incoming interface: LISP0.101\n  RPF nbr: 100:11:11::11\n  Immediate Outgoing interface list:\n    Ethernet0/0, Forward, 00:08:00/00:02:37\n  Inherited Outgoing interface list:\n    LISP0.101, NH 100:44:44::44, Forward, 01:38:26/00:03:08\n    LISP0.101, NH 100:55:55::55, Forward, 01:38:26/00:03:10\n",
+      "expected": {
+        "groups": {
+          "FF45::1": {
+            "sources": {
+              "192:168:3::1": {
+                "uptime": "00:08:00",
+                "expires": "00:02:37",
+                "flags": "ST",
+                "incoming_interface": "LISP0.101",
+                "rpf_neighbor": "100:11:11::11",
+                "immediate_outgoing_interfaces": {
+                  "Ethernet0/0": {
+                    "state": "Forward",
+                    "uptime": "00:08:00",
+                    "expires": "00:02:37"
+                  }
+                },
+                "inherited_outgoing_interfaces": {
+                  "LISP0.101": {
+                    "next_hops": {
+                      "100:44:44::44": {
+                        "state": "Forward",
+                        "uptime": "01:38:26",
+                        "expires": "00:03:08"
+                      },
+                      "100:55:55::55": {
+                        "state": "Forward",
+                        "uptime": "01:38:26",
+                        "expires": "00:03:10"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "MDT groups and IPv4-mapped RPF neighbors",
+      "input": "show ipv6 mroute vrf vrf1\nMulticast Routing Table\nFlags: D - Dense, S - Sparse, B - Bidir Group, s - SSM Group,\n       C - Connected, L - Local, I - Received Source Specific Host Report,\n       P - Pruned, R - RP-bit set, F - Register flag, T - SPT-bit set,\n       J - Join SPT, Y - Joined MDT-data group,\n       y - Sending to MDT-data group\n       g - BGP signal originated, G - BGP Signal received,\n       N - BGP Shared-Tree Prune received, n - BGP C-Mroute suppressed,\n       q - BGP Src-Active originated, Q - BGP Src-Active received\n       E - Extranet\nTimers: Uptime/Expires\nInterface state: Interface, State\n\n(*, FF8E::), 00:06:39/00:02:57, RP FC00::1:1:1, flags: S\n  Incoming interface: Tunnel2\n  RPF nbr: ::FFFF:2.2.2.2\n  Immediate Outgoing interface list:\n    Port-channel40, Forward, 00:06:39/00:02:57\n\n(2001::2, FF8E::), 00:06:39/00:02:57, flags: STY\n  Incoming interface: Tunnel2 MDT: 239.192.20.41/00:02:17\n  RPF nbr: ::FFFF:2.2.2.2\n  Immediate Outgoing interface list:\n    Port-channel40, Forward, 00:06:39/00:02:57\n\n(*, FF8E::1), 00:06:39/00:02:57, RP FC00::1:1:1, flags: S\n  Incoming interface: Tunnel2\n  RPF nbr: ::FFFF:2.2.2.2\n  Immediate Outgoing interface list:\n    Port-channel40, Forward, 00:06:39/00:02:57\n\n(2001::2, FF8E::1), 00:06:39/00:02:57, flags: STY\n  Incoming interface: Tunnel2 MDT: 239.192.20.40/00:02:17\n  RPF nbr: ::FFFF:2.2.2.2\n  Immediate Outgoing interface list:\n    Port-channel40, Forward, 00:06:39/00:02:57",
+      "expected": {
+        "groups": {
+          "FF8E::": {
+            "sources": {
+              "*": {
+                "uptime": "00:06:39",
+                "expires": "00:02:57",
+                "rp": "FC00::1:1:1",
+                "flags": "S",
+                "incoming_interface": "Tunnel2",
+                "rpf_neighbor": "::FFFF:2.2.2.2",
+                "immediate_outgoing_interfaces": {
+                  "Port-channel40": {
+                    "state": "Forward",
+                    "uptime": "00:06:39",
+                    "expires": "00:02:57"
+                  }
+                }
+              },
+              "2001::2": {
+                "uptime": "00:06:39",
+                "expires": "00:02:57",
+                "flags": "STY",
+                "incoming_interface": "Tunnel2",
+                "mdt_group": "239.192.20.41",
+                "mdt_timer": "00:02:17",
+                "rpf_neighbor": "::FFFF:2.2.2.2",
+                "immediate_outgoing_interfaces": {
+                  "Port-channel40": {
+                    "state": "Forward",
+                    "uptime": "00:06:39",
+                    "expires": "00:02:57"
+                  }
+                }
+              }
+            }
+          },
+          "FF8E::1": {
+            "sources": {
+              "*": {
+                "uptime": "00:06:39",
+                "expires": "00:02:57",
+                "rp": "FC00::1:1:1",
+                "flags": "S",
+                "incoming_interface": "Tunnel2",
+                "rpf_neighbor": "::FFFF:2.2.2.2",
+                "immediate_outgoing_interfaces": {
+                  "Port-channel40": {
+                    "state": "Forward",
+                    "uptime": "00:06:39",
+                    "expires": "00:02:57"
+                  }
+                }
+              },
+              "2001::2": {
+                "uptime": "00:06:39",
+                "expires": "00:02:57",
+                "flags": "STY",
+                "incoming_interface": "Tunnel2",
+                "mdt_group": "239.192.20.40",
+                "mdt_timer": "00:02:17",
+                "rpf_neighbor": "::FFFF:2.2.2.2",
+                "immediate_outgoing_interfaces": {
+                  "Port-channel40": {
+                    "state": "Forward",
+                    "uptime": "00:06:39",
+                    "expires": "00:02:57"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mld interface",
+  "schema": {
+    "name": "ShowIpv6MldInterfaceResult",
+    "fields": {
+      "global_state_limit": {
+        "type": {
+          "name": "StateLimit",
+          "fields": {
+            "active": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "maximum": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "line_protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "internet_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mld": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "query_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "querier_timeout_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_query_response_time_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_member_query_response_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "inbound_access_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state_limit": {
+                "type": {
+                  "type": "ref",
+                  "name": "StateLimit"
+                },
+                "required": false,
+                "description": null
+              },
+              "joins": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "leaves": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "querying_router": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "querying_router_local": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MLD limits, access group, and disabled interfaces",
+      "input": "Global State Limit : 0 active out of 64000 max\nGigabitEthernet1 is up, line protocol is up\n  Internet address is FE80::5054:FF:FE7C:DC70/10\n  MLD is enabled on interface\n  Current MLD version is 2\n  MLD query interval is 366 seconds\n  MLD querier timeout is 740 seconds\n  MLD max query response time is 16 seconds\n  Last member query response interval is 1 seconds\n  Inbound MLD access group is: test\n  Interface State Limit : 0 active out of 6400 max\n  MLD activity: 11 joins, 2 leaves\n  MLD querying router is FE80::5054:FF:FE7C:DC70 (this system)\nGigabitEthernet3 is administratively down, line protocol is down\n  Internet address is ::/0\n  MLD is disabled on interface\nNull0 is up, line protocol is up\n  Internet address is FE80::1/10\n  MLD is disabled on interface\nVoIP-Null0 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nLIIN0 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nTunnel0 is up, line protocol is up\n  Internet address is FE80::21E:BDFF:FEBA:D000/10\n  MLD is disabled on interface\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::5054:FF:FE7C:DC70/10",
+            "mld": "enabled",
+            "version": 2,
+            "query_interval_seconds": 366,
+            "querier_timeout_seconds": 740,
+            "max_query_response_time_seconds": 16,
+            "last_member_query_response_interval_seconds": 1,
+            "inbound_access_group": "test",
+            "state_limit": {
+              "active": 0,
+              "maximum": 6400
+            },
+            "joins": 11,
+            "leaves": 2,
+            "querying_router": "FE80::5054:FF:FE7C:DC70",
+            "querying_router_local": true
+          },
+          "GigabitEthernet3": {
+            "status": "administratively down",
+            "line_protocol": "down",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Null0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::1/10",
+            "mld": "disabled"
+          },
+          "VoIP-Null0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "LIIN0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Tunnel0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::21E:BDFF:FEBA:D000/10",
+            "mld": "disabled"
+          }
+        },
+        "global_state_limit": {
+          "active": 0,
+          "maximum": 64000
+        }
+      }
+    }
+  ]
+}

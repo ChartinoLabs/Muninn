@@ -1,0 +1,178 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mld groups detail",
+  "schema": {
+    "name": "ShowIpv6MldGroupsDetailResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast group address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Membership",
+              "fields": {
+                "uptime": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "router_mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "expires": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "host_mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_reporter": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "sources": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "name": "Source",
+                      "fields": {
+                        "uptime": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "expires": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "forwarding": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "flags": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Source filters, forwarding flags, and empty source lists",
+      "input": "Interface:        GigabitEthernet1\nGroup:                FF15:1::1\nUptime:                08:14:15\nRouter mode:        INCLUDE\nHost mode:        INCLUDE\nLast reporter:        FE80::5054:FF:FE7C:DC70\nGroup source list:\nSource Address                          Uptime    Expires   Fwd  Flags\n2001:DB8:2:2::2                         08:13:22  00:06:42  Yes  Remote Local 2D\nInterface:        GigabitEthernet1\nGroup:                FF25:2::1\nUptime:                08:14:01\nRouter mode:        EXCLUDE (Expires: never)\nHost mode:        EXCLUDE\nLast reporter:        FE80::5054:FF:FE7C:DC70\nSource list is empty\nInterface:        GigabitEthernet1\nGroup:                FF35:1::1\nUptime:                00:42:41\nRouter mode:        INCLUDE\nHost mode:        INCLUDE\nLast reporter:        FE80::5054:FF:FE7C:DC70\nGroup source list:\nSource Address                          Uptime    Expires   Fwd  Flags\n2001:DB8:3:3::3                         00:42:41  00:06:42  Yes  Remote Local E\nInterface:        GigabitEthernet1\nGroup:                FF45:1::1\nUptime:                00:42:32\nRouter mode:        EXCLUDE (Expires: never)\nHost mode:        EXCLUDE\nLast reporter:        FE80::5054:FF:FE7C:DC70\nSource list is empty\n    ",
+      "expected": {
+        "groups": {
+          "FF15:1::1": {
+            "GigabitEthernet1": {
+              "uptime": "08:14:15",
+              "router_mode": "INCLUDE",
+              "host_mode": "INCLUDE",
+              "last_reporter": "FE80::5054:FF:FE7C:DC70",
+              "sources": {
+                "2001:DB8:2:2::2": {
+                  "uptime": "08:13:22",
+                  "expires": "00:06:42",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "Remote",
+                    "Local",
+                    "2D"
+                  ]
+                }
+              }
+            }
+          },
+          "FF25:2::1": {
+            "GigabitEthernet1": {
+              "uptime": "08:14:01",
+              "router_mode": "EXCLUDE",
+              "expires": "never",
+              "host_mode": "EXCLUDE",
+              "last_reporter": "FE80::5054:FF:FE7C:DC70",
+              "sources": {}
+            }
+          },
+          "FF35:1::1": {
+            "GigabitEthernet1": {
+              "uptime": "00:42:41",
+              "router_mode": "INCLUDE",
+              "host_mode": "INCLUDE",
+              "last_reporter": "FE80::5054:FF:FE7C:DC70",
+              "sources": {
+                "2001:DB8:3:3::3": {
+                  "uptime": "00:42:41",
+                  "expires": "00:06:42",
+                  "forwarding": "Yes",
+                  "flags": [
+                    "Remote",
+                    "Local",
+                    "E"
+                  ]
+                }
+              }
+            }
+          },
+          "FF45:1::1": {
+            "GigabitEthernet1": {
+              "uptime": "00:42:32",
+              "router_mode": "EXCLUDE",
+              "expires": "never",
+              "host_mode": "EXCLUDE",
+              "last_reporter": "FE80::5054:FF:FE7C:DC70",
+              "sources": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Single group with a running router mode expiry timer",
+      "input": "show ipv6 mld groups FF05::101  detail \n Interface:\tGigabitEthernet0/0/2 \n Group:\t\tFF05::101 \n Uptime:\t\t00:00:05 \n Router mode:\tEXCLUDE (Expires: 00:04:14) \n Host mode:\tINCLUDE \n Last reporter:\tFE80::C664:13FF:FECA:7382 \n Source list is empty \n  \n ",
+      "expected": {
+        "groups": {
+          "FF05::101": {
+            "GigabitEthernet0/0/2": {
+              "uptime": "00:00:05",
+              "router_mode": "EXCLUDE",
+              "expires": "00:04:14",
+              "host_mode": "INCLUDE",
+              "last_reporter": "FE80::C664:13FF:FECA:7382",
+              "sources": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

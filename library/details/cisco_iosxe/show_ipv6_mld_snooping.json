@@ -1,0 +1,176 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mld snooping",
+  "schema": {
+    "name": "ShowIpv6MldSnoopingResult",
+    "fields": {
+      "global_settings": {
+        "type": {
+          "name": "Settings",
+          "fields": {
+            "mld_snooping": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "pim_snooping": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "mldv2_snooping": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "listener_message_suppression": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "tcn_solicit_query": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "tcn_flood_query_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "mld_immediate_leave": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "explicit_host_tracking": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "robustness_variable": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "last_listener_query_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "last_listener_query_interval": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "ref",
+            "name": "Settings"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global and VLAN 1 settings without explicit host tracking",
+      "input": "Global MLD Snooping configuration:\n-------------------------------------------\nMLD snooping                 : Disabled\nGlobal PIM Snooping          : Disabled\nMLDv2 snooping               : Disabled\nListener message suppression : Disabled\nTCN solicit query            : Disabled\nTCN flood query count        : 2\nRobustness variable          : 2\nLast listener query count    : 2\nLast listener query interval : 1000\n\nVlan 1:\n--------\nMLD snooping                        : Disabled\nPim Snooping                        : Disabled\nMLD immediate leave                 : Disabled\nRobustness variable                 : 2\nLast listener query count           : 2\nLast listener query interval        : 1000",
+      "expected": {
+        "global_settings": {
+          "mld_snooping": "Disabled",
+          "pim_snooping": "Disabled",
+          "mldv2_snooping": "Disabled",
+          "listener_message_suppression": "Disabled",
+          "tcn_solicit_query": "Disabled",
+          "tcn_flood_query_count": 2,
+          "robustness_variable": 2,
+          "last_listener_query_count": 2,
+          "last_listener_query_interval": 1000
+        },
+        "vlans": {
+          "1": {
+            "mld_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "mld_immediate_leave": "Disabled",
+            "robustness_variable": 2,
+            "last_listener_query_count": 2,
+            "last_listener_query_interval": 1000
+          }
+        }
+      }
+    },
+    {
+      "name": "Explicit host tracking across four VLANs",
+      "input": "Global MLD Snooping configuration:\n-------------------------------------------\nMLD snooping : Disabled\nGlobal PIM Snooping : Disabled\nMLDv2 snooping : Disabled\nListener message suppression : Disabled\nTCN solicit query : Disabled\nTCN flood query count : 2\nRobustness variable : 2\nLast listener query count : 2\nLast listener query interval : 1000\n\nVlan 1:\n--------\nMLD snooping : Disabled\nPim Snooping : Disabled\nMLD immediate leave : Disabled\nExplicit host tracking : Enabled\nRobustness variable : 2\nLast listener query count : 2\nLast listener query interval : 1000\n\nVlan 5:\n--------\nMLD snooping : Disabled\nPim Snooping : Disabled\nMLD immediate leave : Disabled\nExplicit host tracking : Enabled\nRobustness variable : 2\nLast listener query count : 2\nLast listener query interval : 1000\n\nVlan 11:\n--------\nMLD snooping : Disabled\nPim Snooping : Disabled\nMLD immediate leave : Disabled\nExplicit host tracking : Enabled\nRobustness variable : 2\nLast listener query count : 2\nLast listener query interval : 1000\n\nVlan 100:\n--------\nMLD snooping : Disabled\nPim Snooping : Disabled\nMLD immediate leave : Disabled\nExplicit host tracking : Enabled\nRobustness variable : 2\nLast listener query count : 2\nLast listener query interval : 1000",
+      "expected": {
+        "global_settings": {
+          "mld_snooping": "Disabled",
+          "pim_snooping": "Disabled",
+          "mldv2_snooping": "Disabled",
+          "listener_message_suppression": "Disabled",
+          "tcn_solicit_query": "Disabled",
+          "tcn_flood_query_count": 2,
+          "robustness_variable": 2,
+          "last_listener_query_count": 2,
+          "last_listener_query_interval": 1000
+        },
+        "vlans": {
+          "1": {
+            "mld_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "mld_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "robustness_variable": 2,
+            "last_listener_query_count": 2,
+            "last_listener_query_interval": 1000
+          },
+          "5": {
+            "mld_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "mld_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "robustness_variable": 2,
+            "last_listener_query_count": 2,
+            "last_listener_query_interval": 1000
+          },
+          "11": {
+            "mld_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "mld_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "robustness_variable": 2,
+            "last_listener_query_count": 2,
+            "last_listener_query_interval": 1000
+          },
+          "100": {
+            "mld_snooping": "Disabled",
+            "pim_snooping": "Disabled",
+            "mld_immediate_leave": "Disabled",
+            "explicit_host_tracking": "Enabled",
+            "robustness_variable": 2,
+            "last_listener_query_count": 2,
+            "last_listener_query_interval": 1000
+          }
+        }
+      }
+    }
+  ]
+}

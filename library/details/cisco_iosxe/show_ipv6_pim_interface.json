@@ -1,0 +1,141 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 pim interface",
+  "schema": {
+    "name": "ShowIpv6PimInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "PimInterface",
+            "fields": {
+              "pim": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbor_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_interval": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "dr_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "designated_router": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local, remote, and unelected designated routers",
+      "input": "Interface          PIM   Nbr   Hello  DR\n                         Count Intvl  Prior\n\nGigabitEthernet1   on    1     30     1     \n    Address: FE80::5054:FF:FE2C:6CDF\n    DR     : FE80::5054:FF:FEAC:64B3\nGigabitEthernet2   on    0     30     1     \n    Address: FE80::5054:FF:FEBE:8787\n    DR     : this system\nTunnel2            off    0     30     1     \n    Address: ::\n    DR     : not elected\nTunnel1            off    0     30     1     \n    Address: FE80::21E:F6FF:FEAC:A600\n    DR     : not elected\nNull0              off    0     30     1     \n    Address: FE80::1\n    DR     : not elected\nTunnel3            off    0     30     1     \n    Address: ::\n    DR     : not elected\nTunnel4            off    0     30     1     \n    Address: ::\n    DR     : not elected\nLoopback0          on    0     30     1     \n    Address: FE80::21E:F6FF:FEAC:A600\n    DR     : this system\nTunnel0            off    0     30     1     \n    Address: FE80::21E:F6FF:FEAC:A600\n    DR     : not elected\n    ",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "pim": "on",
+            "neighbor_count": 1,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "FE80::5054:FF:FE2C:6CDF",
+            "designated_router": "FE80::5054:FF:FEAC:64B3"
+          },
+          "GigabitEthernet2": {
+            "pim": "on",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "FE80::5054:FF:FEBE:8787",
+            "designated_router": "this system"
+          },
+          "Tunnel2": {
+            "pim": "off",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "::",
+            "designated_router": "not elected"
+          },
+          "Tunnel1": {
+            "pim": "off",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "FE80::21E:F6FF:FEAC:A600",
+            "designated_router": "not elected"
+          },
+          "Null0": {
+            "pim": "off",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "FE80::1",
+            "designated_router": "not elected"
+          },
+          "Tunnel3": {
+            "pim": "off",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "::",
+            "designated_router": "not elected"
+          },
+          "Tunnel4": {
+            "pim": "off",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "::",
+            "designated_router": "not elected"
+          },
+          "Loopback0": {
+            "pim": "on",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "FE80::21E:F6FF:FEAC:A600",
+            "designated_router": "this system"
+          },
+          "Tunnel0": {
+            "pim": "off",
+            "neighbor_count": 0,
+            "hello_interval": 30,
+            "dr_priority": 1,
+            "address": "FE80::21E:F6FF:FEAC:A600",
+            "designated_router": "not elected"
+          }
+        }
+      }
+    }
+  ]
+}

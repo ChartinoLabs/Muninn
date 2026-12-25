@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 pim bsr candidate-rp",
+  "schema": {
+    "name": "ShowIpv6PimBsrCandidateRpResult",
+    "fields": {
+      "candidate_rps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Candidate RP IPv6 address.",
+          "value": {
+            "name": "CandidateRp",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "holdtime": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "advertisement_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "next_advertisement": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Candidate RP priority and advertisement timers",
+      "input": "\nR1_xe#show ipv6 pim vrf VRF1 bsr candidate-rp\nPIMv2 C-RP information\n   Candidate RP: 2001:DB8:1:5::1 SM\n     Priority 192, Holdtime 150\n    Advertisement interval 60 seconds\n    Next advertisement in 00:00:50\n            ",
+      "expected": {
+        "candidate_rps": {
+          "2001:DB8:1:5::1": {
+            "mode": "SM",
+            "priority": 192,
+            "holdtime": 150,
+            "advertisement_interval_seconds": 60,
+            "next_advertisement": "00:00:50"
+          }
+        }
+      }
+    }
+  ]
+}

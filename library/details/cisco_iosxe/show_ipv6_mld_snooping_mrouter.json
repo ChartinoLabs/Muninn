@@ -1,0 +1,41 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mld snooping mrouter",
+  "schema": {
+    "name": "ShowIpv6MldSnoopingMrouterResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Router ports in three VLANs",
+      "input": "Vlan    ports\n----    -----\n100     Router\n200     Router\n400     Router",
+      "expected": {
+        "vlans": {
+          "100": [
+            "Router"
+          ],
+          "200": [
+            "Router"
+          ],
+          "400": [
+            "Router"
+          ]
+        }
+      }
+    }
+  ]
+}

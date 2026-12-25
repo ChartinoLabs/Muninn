@@ -1,0 +1,107 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 pim bsr election",
+  "schema": {
+    "name": "ShowIpv6PimBsrElectionResult",
+    "fields": {
+      "scope_ranges": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "Election",
+            "fields": {
+              "bsr_local": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "bsr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bsr_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hash_mask_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rpf_neighbor": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rpf_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bs_timer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "candidate_bsr_local": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "candidate_bsr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "candidate_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "candidate_hash_mask_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local bootstrap router and candidate with an abbreviated RPF interface",
+      "input": "show ipv6 pim bsr election\nPIMv2 BSR information\n\nBSR Election Information\n  Scope Range List: ff00::/8\n  This system is the Bootstrap Router (BSR)\n     BSR Address: 2000::2\n     Uptime: 00:01:58, BSR Priority: 254, Hash mask length: 126\n     RPF: FE80::CE7F:76FF:FE3D:9A76,Tw1/0/25\n     BS Timer: 00:00:02\n  This system is candidate BSR\n      Candidate BSR address: 2000::2, priority: 254, hash mask length: 126",
+      "expected": {
+        "scope_ranges": {
+          "ff00::/8": {
+            "bsr_local": true,
+            "bsr_address": "2000::2",
+            "uptime": "00:01:58",
+            "bsr_priority": 254,
+            "hash_mask_length": 126,
+            "rpf_neighbor": "FE80::CE7F:76FF:FE3D:9A76",
+            "rpf_interface": "TwoGigabitEthernet1/0/25",
+            "bs_timer": "00:00:02",
+            "candidate_bsr_local": true,
+            "candidate_bsr_address": "2000::2",
+            "candidate_priority": 254,
+            "candidate_hash_mask_length": 126
+          }
+        }
+      }
+    }
+  ]
+}
