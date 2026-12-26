@@ -1,0 +1,400 @@
+{
+  "os": "cisco_iosxr",
+  "command": "admin show controller fabric health",
+  "schema": {
+    "name": "AdminShowControllerFabricHealthResult",
+    "fields": {
+      "collaborator_process_state": {
+        "type": {
+          "name": "CollaboratorState",
+          "fields": {
+            "fsdb_aggregator": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "fsdb_status": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Fabric rack ID.",
+                "value": "str"
+              },
+              "required": true,
+              "description": null
+            },
+            "sfe_status": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Node location.",
+                "value": "str"
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "router_health": {
+        "type": {
+          "name": "RouterHealth",
+          "fields": {
+            "total_racks": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lcc_racks": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "fcc_racks": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "plane_counts": {
+              "type": {
+                "name": "PlaneCounts",
+                "fields": {
+                  "up": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "mcast_down": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "down": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "admin_down": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "sfe_asics": {
+              "type": {
+                "name": "AsicCounts",
+                "fields": {
+                  "total": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "up": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "down": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "fia_asics": {
+              "type": {
+                "type": "ref",
+                "name": "AsicCounts"
+              },
+              "required": true,
+              "description": null
+            },
+            "planes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Fabric plane ID.",
+                "value": {
+                  "name": "RouterPlane",
+                  "fields": {
+                    "admin_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "plane_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "racks_in_issue": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "data_drop_error": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "rack_health": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fabric rack ID.",
+          "value": {
+            "name": "RackHealth",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "sfe_asics": {
+                "type": {
+                  "type": "ref",
+                  "name": "AsicCounts"
+                },
+                "required": true,
+                "description": null
+              },
+              "fia_asics": {
+                "type": {
+                  "type": "ref",
+                  "name": "AsicCounts"
+                },
+                "required": true,
+                "description": null
+              },
+              "plane_counts": {
+                "type": {
+                  "type": "ref",
+                  "name": "PlaneCounts"
+                },
+                "required": true,
+                "description": null
+              },
+              "valid_fab_ids": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "planes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fabric plane ID.",
+                  "value": {
+                    "name": "RackPlane",
+                    "fields": {
+                      "plane_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sfe_asics": {
+                        "type": {
+                          "type": "ref",
+                          "name": "AsicCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "reachable_fab_ids": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Router and rack status with one fabric plane down",
+      "input": "Sat Feb 24 18:07:38.753 UTC\n\nFabric System Health\n---------------------\nFlags: T - Total,      U - Up,         A - Admin Down \n       L - LCC,        M - Mcast Down, Y - Yes        \n       F - FCC,        D - Down,       N - No or Not Ok\n       V - Valid,     \n\nCollaborator Process State:\n------------------------------\n    FSDB Aggregator: OK\n    +-----------+--+\n    |Rack id    | 0|\n    +-----------+--+\n    |FSDB status|Ok|\n    +-----------+--+\n\n    +------------+-----+-----+-----+-----+-----+-----+\n    |FC Location |0/FC0|0/FC1|0/FC2|0/FC3|0/FC4|0/FC5|\n    +------------+-----+-----+-----+-----+-----+-----+\n    |SFE status  |  Ok |  Ok |  Ok |  Ok |  Ok |  Ok |\n    +------------+-----+-----+-----+-----+-----+-----+\n\nRouter Health:\n-----------------\n\n    Rack    Planes  SFE Asics      Fia Asics     \n    T/L/F   U/M/D/A T/U/D          T/U/D         \n    ------------------------------------------------------\n    1/1/0   5/0/1/0 36/30/6        36/36/0        \n\n    Plane Admin Plane    Racks    Data      \n    id    state state    in issue drop/error\n    -----------------------------------------------------------\n    0     UP    UP       0        No        \n    1     UP    UP       0        No        \n    2     UP    DN       1        No        \n    3     UP    UP       0        No        \n    4     UP    UP       0        No        \n    5     UP    UP       0        No        \n    -----------------------------------------------------------\n\nRack Health:\n-------------\n    Rack:  0, Type: LCC\n\n    SFE Asics  FIA Asics   Planes   Valid  \n    T/U/D      T/U/D       U/M/D    fab ids\n    ------------------------------------------------\n    36/30/6    36/36/0     5/0/1      72\n\n    Plane Plane    SFE Asics    Fab ids  \n    id    state    T/U/D        Reachable\n    --------------------------------------\n    0     UP       6/6/0        72    \n    1     UP       6/6/0        72    \n    2     DN       6/0/6        0     \n    3     UP       6/6/0        72    \n    4     UP       6/6/0        72    \n    5     UP       6/6/0        72    \n    --------------------------------------\n",
+      "expected": {
+        "collaborator_process_state": {
+          "fsdb_aggregator": "OK",
+          "fsdb_status": {
+            "0": "Ok"
+          },
+          "sfe_status": {
+            "0/FC0": "Ok",
+            "0/FC1": "Ok",
+            "0/FC2": "Ok",
+            "0/FC3": "Ok",
+            "0/FC4": "Ok",
+            "0/FC5": "Ok"
+          }
+        },
+        "router_health": {
+          "total_racks": 1,
+          "lcc_racks": 1,
+          "fcc_racks": 0,
+          "plane_counts": {
+            "up": 5,
+            "mcast_down": 0,
+            "down": 1,
+            "admin_down": 0
+          },
+          "sfe_asics": {
+            "total": 36,
+            "up": 30,
+            "down": 6
+          },
+          "fia_asics": {
+            "total": 36,
+            "up": 36,
+            "down": 0
+          },
+          "planes": {
+            "0": {
+              "admin_state": "UP",
+              "plane_state": "UP",
+              "racks_in_issue": 0,
+              "data_drop_error": "No"
+            },
+            "1": {
+              "admin_state": "UP",
+              "plane_state": "UP",
+              "racks_in_issue": 0,
+              "data_drop_error": "No"
+            },
+            "2": {
+              "admin_state": "UP",
+              "plane_state": "DN",
+              "racks_in_issue": 1,
+              "data_drop_error": "No"
+            },
+            "3": {
+              "admin_state": "UP",
+              "plane_state": "UP",
+              "racks_in_issue": 0,
+              "data_drop_error": "No"
+            },
+            "4": {
+              "admin_state": "UP",
+              "plane_state": "UP",
+              "racks_in_issue": 0,
+              "data_drop_error": "No"
+            },
+            "5": {
+              "admin_state": "UP",
+              "plane_state": "UP",
+              "racks_in_issue": 0,
+              "data_drop_error": "No"
+            }
+          }
+        },
+        "rack_health": {
+          "0": {
+            "type": "LCC",
+            "sfe_asics": {
+              "total": 36,
+              "up": 30,
+              "down": 6
+            },
+            "fia_asics": {
+              "total": 36,
+              "up": 36,
+              "down": 0
+            },
+            "plane_counts": {
+              "up": 5,
+              "mcast_down": 0,
+              "down": 1
+            },
+            "valid_fab_ids": 72,
+            "planes": {
+              "0": {
+                "plane_state": "UP",
+                "sfe_asics": {
+                  "total": 6,
+                  "up": 6,
+                  "down": 0
+                },
+                "reachable_fab_ids": 72
+              },
+              "1": {
+                "plane_state": "UP",
+                "sfe_asics": {
+                  "total": 6,
+                  "up": 6,
+                  "down": 0
+                },
+                "reachable_fab_ids": 72
+              },
+              "2": {
+                "plane_state": "DN",
+                "sfe_asics": {
+                  "total": 6,
+                  "up": 0,
+                  "down": 6
+                },
+                "reachable_fab_ids": 0
+              },
+              "3": {
+                "plane_state": "UP",
+                "sfe_asics": {
+                  "total": 6,
+                  "up": 6,
+                  "down": 0
+                },
+                "reachable_fab_ids": 72
+              },
+              "4": {
+                "plane_state": "UP",
+                "sfe_asics": {
+                  "total": 6,
+                  "up": 6,
+                  "down": 0
+                },
+                "reachable_fab_ids": 72
+              },
+              "5": {
+                "plane_state": "UP",
+                "sfe_asics": {
+                  "total": 6,
+                  "up": 6,
+                  "down": 0
+                },
+                "reachable_fab_ids": 72
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

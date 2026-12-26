@@ -1,0 +1,70 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show platform vm",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Node location.",
+    "value": {
+      "name": "VmNode",
+      "fields": {
+        "node_type": {
+          "type": "str",
+          "required": true,
+          "description": null
+        },
+        "partner_name": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "sw_status": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "ip_address": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active RP and line card without partners",
+      "input": "\nNode name       Node type       Partner name    SW status       IP address\n--------------- --------------- --------------- --------------- ---------------\n0/RP0/CPU0      RP (ACTIVE)     NONE            FINAL Band      192.0.0.4\n0/0/CPU0        LC (ACTIVE)     NONE            FINAL Band      192.0.0.6\n",
+      "expected": {
+        "0/RP0/CPU0": {
+          "node_type": "RP (ACTIVE)",
+          "sw_status": "FINAL Band",
+          "ip_address": "192.0.0.4"
+        },
+        "0/0/CPU0": {
+          "node_type": "LC (ACTIVE)",
+          "sw_status": "FINAL Band",
+          "ip_address": "192.0.0.6"
+        }
+      }
+    },
+    {
+      "name": "Paired active and standby route processors",
+      "input": "\nRP/0/RSP0/CPU0:ios#show platform vm\nSat Sep  7 18:34:53.949 UTC\nNode name       Node type       Partner name    SW status       IP address\n--------------- --------------- --------------- --------------- ---------------\n0/RSP0/CPU0     RP (ACTIVE)     0/RSP1/CPU0     FINAL Band      192.0.0.4\n0/RSP1/CPU0     RP (STANDBY)    0/RSP0/CPU0     FINAL Band      192.168.166.4\n",
+      "expected": {
+        "0/RSP0/CPU0": {
+          "node_type": "RP (ACTIVE)",
+          "partner_name": "0/RSP1/CPU0",
+          "sw_status": "FINAL Band",
+          "ip_address": "192.0.0.4"
+        },
+        "0/RSP1/CPU0": {
+          "node_type": "RP (STANDBY)",
+          "partner_name": "0/RSP0/CPU0",
+          "sw_status": "FINAL Band",
+          "ip_address": "192.168.166.4"
+        }
+      }
+    }
+  ]
+}

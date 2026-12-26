@@ -1,0 +1,188 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show platform summary location all",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Node location.",
+    "value": {
+      "name": "PlatformNode",
+      "fields": {
+        "slot": {
+          "type": "int",
+          "required": true,
+          "description": null
+        },
+        "pid": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "card_type": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "vid": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "serial_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "oper_state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "last_reset_reason": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "last_reset_process": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "last_reset_time": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "power": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "bootup": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "monitoring": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "rommon_version": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "ios_sw_version": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "main_power_state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "estimated_power_watts": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "faults": {
+          "type": "str",
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Route processors with reset history and line cards without a last reset",
+      "input": "\nWed Jul 27 17:18:08.328 CST\n-------------------------------------------------------------------------------\n     Platform Node : 0/RP0/CPU0 (slot 0)\n               PID : ASR-9900-RP-SE\n         Card Type : ASR 9900 Route Processor for Service Edge\n            VID/SN : V02 / XXXXXXXXXXX\n        Oper State : IOS XR RUN\n        Last Reset : User Initiated reload                                                  Process: reload\n                   : Wed Jul 31 07:07:56 2019\n     Configuration : Power is enabled\n\t\t     Bootup enabled.\n\t\t     Monitoring enabled\n        Rommon Ver : Version 5.15\n        IOS SW Ver : 5.3.2\n        Main Power : Power state Enabled. Estimate power 380 Watts of power required.\n            Faults : N/A\n-------------------------------------------------------------------------------\n     Platform Node : 0/RP1/CPU0 (slot 1)\n               PID : ASR-9900-RP-SE\n         Card Type : ASR 9900 Route Processor for Service Edge\n            VID/SN : V02 / XXXXXXXXXXX\n        Oper State : IOS XR RUN\n        Last Reset : dSC node reload is required by install operation                       Process: instdir\n                   : Wed Jan 27 20:49:21 2016\n     Configuration : Power is enabled\n\t\t     Bootup enabled.\n\t\t     Monitoring enabled\n        Rommon Ver : Version 5.15\n        IOS SW Ver : 5.3.2\n        Main Power : Power state Enabled. Estimate power 380 Watts of power required.\n            Faults : N/A\n-------------------------------------------------------------------------------\n     Platform Node : 0/0/CPU0 (slot 2)\n               PID : A9K-24X10GE-TR\n         Card Type : 24-port 10GE, Packet Transport Optimized LC\n            VID/SN : V10 / XXXXXXXXXXX\n        Oper State : IOS XR RUN\n        Last Reset : N/A\n                   : N/A\n     Configuration : Power is enabled\n\t\t     Bootup enabled.\n\t\t     Monitoring enabled\n        Rommon Ver : Version 3.2(20150713:063058)\n        IOS SW Ver : 5.3.2\n        Main Power : Power state Enabled. Estimate power 850 Watts of power required.\n            Faults : N/A\n-------------------------------------------------------------------------------\n     Platform Node : 0/1/CPU0 (slot 3)\n               PID : A9K-24X10GE-TR\n         Card Type : 24-port 10GE, Packet Transport Optimized LC\n            VID/SN : V07 / XXXXXXXXXXX\n        Oper State : IOS XR RUN\n        Last Reset : N/A\n                   : N/A\n     Configuration : Power is enabled\n\t\t     Bootup enabled.\n\t\t     Monitoring enabled\n        Rommon Ver : Version 3.3(20150930:043930)\n        IOS SW Ver : 5.3.2\n        Main Power : Power state Enabled. Estimate power 850 Watts of power required.\n            Faults : N/A\n-------------------------------------------------------------------------------\n     Platform Node : 0/2/CPU0 (slot 4)\n               PID : A9K-24X10GE-TR\n         Card Type : 24-port 10GE, Packet Transport Optimized LC\n            VID/SN : V07 / XXXXXXXXXXX\n        Oper State : IOS XR RUN\n        Last Reset : N/A\n                   : N/A\n     Configuration : Power is enabled\n\t\t     Bootup enabled.\n\t\t     Monitoring enabled\n        Rommon Ver : Version 3.3(20150930:043930)\n        IOS SW Ver : 5.3.2\n        Main Power : Power state Enabled. Estimate power 850 Watts of power required.\n            Faults : N/A\n-------------------------------------------------------------------------------",
+      "expected": {
+        "0/RP0/CPU0": {
+          "slot": 0,
+          "pid": "ASR-9900-RP-SE",
+          "card_type": "ASR 9900 Route Processor for Service Edge",
+          "vid": "V02",
+          "serial_number": "XXXXXXXXXXX",
+          "oper_state": "IOS XR RUN",
+          "last_reset_reason": "User Initiated reload",
+          "last_reset_process": "reload",
+          "last_reset_time": "Wed Jul 31 07:07:56 2019",
+          "power": "enabled",
+          "bootup": "enabled",
+          "monitoring": "enabled",
+          "rommon_version": "5.15",
+          "ios_sw_version": "5.3.2",
+          "main_power_state": "Enabled",
+          "estimated_power_watts": 380
+        },
+        "0/RP1/CPU0": {
+          "slot": 1,
+          "pid": "ASR-9900-RP-SE",
+          "card_type": "ASR 9900 Route Processor for Service Edge",
+          "vid": "V02",
+          "serial_number": "XXXXXXXXXXX",
+          "oper_state": "IOS XR RUN",
+          "last_reset_reason": "dSC node reload is required by install operation",
+          "last_reset_process": "instdir",
+          "last_reset_time": "Wed Jan 27 20:49:21 2016",
+          "power": "enabled",
+          "bootup": "enabled",
+          "monitoring": "enabled",
+          "rommon_version": "5.15",
+          "ios_sw_version": "5.3.2",
+          "main_power_state": "Enabled",
+          "estimated_power_watts": 380
+        },
+        "0/0/CPU0": {
+          "slot": 2,
+          "pid": "A9K-24X10GE-TR",
+          "card_type": "24-port 10GE, Packet Transport Optimized LC",
+          "vid": "V10",
+          "serial_number": "XXXXXXXXXXX",
+          "oper_state": "IOS XR RUN",
+          "power": "enabled",
+          "bootup": "enabled",
+          "monitoring": "enabled",
+          "rommon_version": "3.2(20150713:063058)",
+          "ios_sw_version": "5.3.2",
+          "main_power_state": "Enabled",
+          "estimated_power_watts": 850
+        },
+        "0/1/CPU0": {
+          "slot": 3,
+          "pid": "A9K-24X10GE-TR",
+          "card_type": "24-port 10GE, Packet Transport Optimized LC",
+          "vid": "V07",
+          "serial_number": "XXXXXXXXXXX",
+          "oper_state": "IOS XR RUN",
+          "power": "enabled",
+          "bootup": "enabled",
+          "monitoring": "enabled",
+          "rommon_version": "3.3(20150930:043930)",
+          "ios_sw_version": "5.3.2",
+          "main_power_state": "Enabled",
+          "estimated_power_watts": 850
+        },
+        "0/2/CPU0": {
+          "slot": 4,
+          "pid": "A9K-24X10GE-TR",
+          "card_type": "24-port 10GE, Packet Transport Optimized LC",
+          "vid": "V07",
+          "serial_number": "XXXXXXXXXXX",
+          "oper_state": "IOS XR RUN",
+          "power": "enabled",
+          "bootup": "enabled",
+          "monitoring": "enabled",
+          "rommon_version": "3.3(20150930:043930)",
+          "ios_sw_version": "5.3.2",
+          "main_power_state": "Enabled",
+          "estimated_power_watts": 850
+        }
+      }
+    }
+  ]
+}
