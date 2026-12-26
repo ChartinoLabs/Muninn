@@ -50,18 +50,24 @@ class ShowIsisNeighborsResult(TypedDict):
 
 _NEIGHBOR_ROW_PATTERN = re.compile(
     r"^(?P<system_id>\S+)\s+"
-    r"(?P<type>L1L2|L[12])\s+"
+    # Accept additional adjacency types on overlay interfaces only. Otherwise
+    # six-word status lines ending in a count can look like neighbors.
+    r"(?P<type>L1L2|L[12]|\S+(?=\s+Ov(?:erlay)?\d+\s))\s+"
     r"(?P<interface>\S+)\s+"
-    r"(?:(?P<ip_address>\S*[.:]\S*)\s+)?"
+    r"(?:(?:(?P<ip_address>\S*[.:]\S*)|(?i:-{1,2}|n/a|none|not set|unknown))\s+)?"
     r"(?P<state>\S+)\s+"
     r"(?P<holdtime>\d+)\s+"
     r"(?P<circuit_id>\S+)\s*$"
 )
 
-_HEADER_PATTERN = re.compile(r"^System\s+Id", re.IGNORECASE)
+_HEADER_PATTERN = re.compile(
+    r"System\s+Id\s+Type\s+Interface\s+IP Address\s+State\s+Holdtime\s+Circuit Id$",
+    re.IGNORECASE,
+)
+_OTV_ECHO = re.compile(r"(?:\S+[#>]\s*)?show otv isis neighbors", re.I)
 _TAG_PATTERN = re.compile(r"^Tag\s+(\S+):$")
 # A long system ID ends with a backslash, and its row continues on the next line.
-_WRAPPED_ID = re.compile(r"\\[ \t]*\n\s*")
+_WRAPPED_ID = re.compile(r"\\[ \t]*\r?\n\s*")
 
 
 def _build_adjacency(match: re.Match[str]) -> IsisAdjacencyEntry:
@@ -93,6 +99,8 @@ def _insert_adjacency(
     tag: str | None,
     adj_type: str,
     adjacency: IsisAdjacencyEntry,
+    *,
+    strict: bool,
 ) -> None:
     """Insert an adjacency into the nested neighbor structure."""
     if system_id not in neighbors:
@@ -104,9 +112,13 @@ def _insert_adjacency(
         if tag:
             interfaces[interface]["tag"] = tag
 
-    interfaces[interface]["adjacencies"][adj_type] = adjacency
+    entry = interfaces[interface]
+    if strict and (entry.get("tag") != tag or adj_type in entry["adjacencies"]):
+        raise ValueError(f"Conflicting adjacency: {system_id} {adj_type} {interface}")
+    entry["adjacencies"][adj_type] = adjacency
 
 
+@register(OS.CISCO_IOSXE, "show otv isis neighbors")
 @register(OS.CISCO_IOS, "show isis neighbors")
 @register(OS.CISCO_IOSXE, "show isis neighbors")
 class ShowIsisNeighborsParser(
@@ -145,7 +157,15 @@ class ShowIsisNeighborsParser(
         neighbors: dict[str, IsisNeighborEntry] = {}
         tag: str | None = None
 
-        for line in _WRAPPED_ID.sub("", output).splitlines():
+        lines = _WRAPPED_ID.sub("", output).strip().splitlines()
+        # Without an OTV echo the table is indistinguishable from the released
+        # show isis neighbors format, which tolerates extra lines and repeats.
+        strict = bool(lines and _OTV_ECHO.fullmatch(lines[0].strip()))
+        if strict:
+            lines.pop(0)
+        if lines and re.fullmatch(r"\S+[#>]", lines[-1].strip()):
+            lines.pop()
+        for line in lines:
             line = line.strip()
             if not line or _HEADER_PATTERN.match(line):
                 continue
@@ -156,6 +176,8 @@ class ShowIsisNeighborsParser(
 
             match = _NEIGHBOR_ROW_PATTERN.match(line)
             if not match:
+                if strict:
+                    raise ValueError(f"Invalid IS-IS neighbor: {line}")
                 continue
 
             interface = canonical_interface_name(
@@ -169,6 +191,7 @@ class ShowIsisNeighborsParser(
                 tag,
                 match.group("type"),
                 adjacency,
+                strict=strict,
             )
 
         if not neighbors:
