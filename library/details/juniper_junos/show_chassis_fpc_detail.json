@@ -1,0 +1,89 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis fpc detail",
+  "schema": {
+    "name": "ShowChassisFpcDetailResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "FpcDetail",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rldram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ddr_dram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fips_capable": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "fips_mode": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "start_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FPC memory, FIPS flags, and uptime",
+      "input": "\n        show chassis fpc detail\n        Slot 0 information:\n        State                               Online    \n        Temperature                      Testing\n        Total CPU DRAM                  511 MB\n        Total RLDRAM                     10 MB\n        Total DDR DRAM                    0 MB\n        FIPS Capable                        False \n        FIPS Mode                           False \n        Start time                          2019-08-29 09:09:16 UTC\n        Uptime                              208 days, 22 hours, 50 minutes, 26 seconds\n    ",
+      "expected": {
+        "slots": {
+          "0": {
+            "state": "Online",
+            "temperature_status": "Testing",
+            "dram_mb": 511,
+            "rldram_mb": 10,
+            "ddr_dram_mb": 0,
+            "fips_capable": false,
+            "fips_mode": false,
+            "start_time": "2019-08-29 09:09:16 UTC",
+            "uptime": "208 days, 22 hours, 50 minutes, 26 seconds"
+          }
+        }
+      }
+    }
+  ]
+}

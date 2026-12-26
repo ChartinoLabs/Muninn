@@ -1,0 +1,133 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis fpc",
+  "schema": {
+    "name": "ShowChassisFpcResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "FpcEntry",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_c": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "temperature_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cpu_total_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_interrupt_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_1min_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_5min_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_15min_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "heap_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "buffer_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FPC utilization and empty slots",
+      "input": " show chassis fpc\n                     Temp  CPU Utilization (%)   CPU Utilization (%)  Memory    Utilization (%)\n        Slot State            (C)  Total  Interrupt      1min   5min   15min  DRAM (MB) Heap     Buffer\n        0  Online           Testing   3         0        2      2      2    511        31          0\n        1  Empty           \n        2  Empty           \n        3  Empty           \n        4  Empty           \n        5  Empty           \n        6  Empty           \n        7  Empty           \n        8  Empty           \n        9  Empty           \n        10  Empty           \n        11  Empty\n    ",
+      "expected": {
+        "slots": {
+          "0": {
+            "state": "Online",
+            "temperature_status": "Testing",
+            "cpu_total_percent": 3,
+            "cpu_interrupt_percent": 0,
+            "cpu_1min_percent": 2,
+            "cpu_5min_percent": 2,
+            "cpu_15min_percent": 2,
+            "dram_mb": 511,
+            "heap_percent": 31,
+            "buffer_percent": 0
+          },
+          "1": {
+            "state": "Empty"
+          },
+          "2": {
+            "state": "Empty"
+          },
+          "3": {
+            "state": "Empty"
+          },
+          "4": {
+            "state": "Empty"
+          },
+          "5": {
+            "state": "Empty"
+          },
+          "6": {
+            "state": "Empty"
+          },
+          "7": {
+            "state": "Empty"
+          },
+          "8": {
+            "state": "Empty"
+          },
+          "9": {
+            "state": "Empty"
+          },
+          "10": {
+            "state": "Empty"
+          },
+          "11": {
+            "state": "Empty"
+          }
+        }
+      }
+    }
+  ]
+}

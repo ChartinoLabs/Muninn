@@ -1,0 +1,872 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis hardware detail",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Hardware component name.",
+    "value": {
+      "name": "HardwareItem",
+      "fields": {
+        "version": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "part_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "serial_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "description": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "capacity_mb": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "model": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "vendor": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "die_revision": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "pcb_revision": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "manufacturer_id": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "eeprom": {
+          "type": {
+            "name": "Eeprom",
+            "fields": {
+              "jedec_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "eeprom_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "date": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "board_information_record": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Hexadecimal starting address of a row of bytes.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "i2c_hex_data": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Hexadecimal starting address of a row of bytes.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "children": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Hardware component name.",
+            "value": {
+              "type": "ref",
+              "name": "HardwareItem"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MX2020 inventory with disks, USB peripherals, DIMMs, and transceivers",
+      "input": "Hardware inventory:\nItem             Version  Part number  Serial number     Description\nChassis                                JN125D903AFJ      MX2020\nMidplane         REV 64   750-040240   ABAC9716          Lower Backplane\nMidplane 1       REV 06   711-032386   ABAC9742          Upper Backplane\nPMP 1            REV 01   711-051408   ACAJ5284          Upper Power Midplane\nPMP 0            REV 01   711-051406   ACAJ5165          Lower Power Midplane\nFPM Board        REV 13   760-040242   ABDD0194          Front Panel Display\nPSM 0            REV 04   740-050037   1EDB5270035       DC 52V Power Supply Module\nPSM 1            REV 04   740-050037   1EDB527003C       DC 52V Power Supply Module\nPSM 2            REV 04   740-050037   1EDB52202SM       DC 52V Power Supply Module\nPSM 3            REV 04   740-050037   1EDB527002J       DC 52V Power Supply Module\nPSM 4            REV 04   740-050037   1EDB527002L       DC 52V Power Supply Module\nPSM 5            REV 04   740-050037   1EDB52202PZ       DC 52V Power Supply Module\nPSM 6            REV 04   740-050037   1EDB52202ZD       DC 52V Power Supply Module\nPSM 7            REV 04   740-050037   1EDB527002N       DC 52V Power Supply Module\nPSM 8            REV 04   740-050037   1EDB527002S       DC 52V Power Supply Module\nPSM 9            REV 04   740-050037   1EDB5270010       DC 52V Power Supply Module\nPSM 10           REV 04   740-050037   1EDB52202XW       DC 52V Power Supply Module\nPSM 11           REV 04   740-050037   1EDB527002P       DC 52V Power Supply Module\nPSM 12           REV 04   740-050037   1EDB52202VJ       DC 52V Power Supply Module\nPSM 13           REV 04   740-050037   1EDB527001V       DC 52V Power Supply Module\nPSM 14           REV 04   740-050037   1EDB52202K3       DC 52V Power Supply Module\nPSM 15           REV 04   740-050037   1EDB527001L       DC 52V Power Supply Module\nPSM 16           REV 04   740-050037   1EDB527001P       DC 52V Power Supply Module\nPSM 17           REV 04   740-050037   1EDB52202PM       DC 52V Power Supply Module\nPDM 0            REV 01   740-050036   1EFD3390141       DC Power Dist Module\nPDM 1            REV 01   740-050036   1EFD3390149       DC Power Dist Module\nPDM 2            REV 01   740-050036   1EFD3390162       DC Power Dist Module\nPDM 3            REV 01   740-050036   1EFD3390136       DC Power Dist Module\nRouting Engine 0 REV 01   740-052100   9009237267        RE-S-1800x4\n  ad0    3919 MB  604784               000060095234B000018D Compact Flash\n  ad1   28496 MB  StorFly - VSFA18PI032G- P1T12003591504100303 Disk 1\n  usb0 (addr 1)  EHCI root hub 0       Intel             uhub0\n  usb0 (addr 2)  product 0x0020 32     vendor 0x8087     uhub1\n  usb0 (addr 3)  Mass Storage Device 4096 JetFlash       umass0\n  DIMM 0         VL33B1G63F-K9SQ-KC DIE REV-0 PCB REV-0  MFR ID-ce80\n  DIMM 1         VL33B1G63F-K9SQ-KC DIE REV-0 PCB REV-0  MFR ID-ce80\n  DIMM 2         VL33B1G63F-K9SQ-KC DIE REV-0 PCB REV-0  MFR ID-ce80\n  DIMM 3         VL33B1G63F-K9SQ-KC DIE REV-0 PCB REV-0  MFR ID-ce80\nRouting Engine 1 REV 01   740-052100   9009237474        RE-S-1800x4\n  ad0    3919 MB  604784               000060095234B00001BA Compact Flash\n  ad1   28496 MB  StorFly - VSFA18PI032G- P1T05003591504080057 Disk 1\nCB 0             REV 10   750-051985   CAFC0322          Control Board\nCB 1             REV 10   750-051985   CAFC0337          Control Board\nSPMB 0           REV 04   711-041855   ABDC5673          PMB Board\nSPMB 1           REV 04   711-041855   ABDA9007          PMB Board\nSFB 0            REV 06   711-044466   ABCY8621          Switch Fabric Board\nSFB 1            REV 07   711-044466   ABDB4626          Switch Fabric Board\nSFB 2            REV 06   711-044466   ABCZ9595          Switch Fabric Board\nSFB 3            REV 07   711-044466   ABDB4637          Switch Fabric Board\nSFB 4            REV 07   711-044466   ABDC6281          Switch Fabric Board\nSFB 5            REV 06   711-044466   ABCZ9386          Switch Fabric Board\nSFB 6            REV 07   711-044466   ABDC6286          Switch Fabric Board\nSFB 7            REV 07   711-044466   ABDC6495          Switch Fabric Board\nFPC 0            REV 72   750-044130   ABDF7568          MPC6E 3D\n  CPU            REV 12   711-045719   ABDF7304          RMPC PMB\n  MIC 0          REV 19   750-049457   ABDJ2346          2X100GE CFP2 OTN\n    PIC 0                 BUILTIN      BUILTIN           2X100GE CFP2 OTN\n      Xcvr 0     REV 01   740-052504   UW811XC           CFP2-100G-LR4\n      Xcvr 1     REV 01   740-052504   UW70304           CFP2-100G-LR4\n  MIC 1          REV 28   750-046532   ABDG0526          24X10GE SFPP\n    PIC 1                 BUILTIN      BUILTIN           24X10GE SFPP\n      Xcvr 0     REV 01   740-031981   F7G2011247        SFP+-10G-LR\n      Xcvr 1     REV 01   740-031981   F7J2018525        SFP+-10G-LR\n      Xcvr 2     REV 01   740-031981   F7G2011211        SFP+-10G-LR\n      Xcvr 3     REV 01   740-031981   F7J2018541        SFP+-10G-LR\n      Xcvr 4     REV 01   740-031981   F7G2011226        SFP+-10G-LR\n      Xcvr 5     REV 01   740-031981   F7G2011277        SFP+-10G-LR\n      Xcvr 6     REV 01   740-031981   F7G2011182        SFP+-10G-LR\n      Xcvr 7     REV 01   740-031981   F7J2018422        SFP+-10G-LR\n      Xcvr 8     REV 01   740-031981   F7J2018446        SFP+-10G-LR\n      Xcvr 9     REV 01   740-031981   F7J2018443        SFP+-10G-LR\n      Xcvr 10    REV 01   740-031981   F7G2011165        SFP+-10G-LR\n      Xcvr 11    REV 01   740-031981   F7G2011263        SFP+-10G-LR\n      Xcvr 12    REV 01   740-031981   F7G2011283        SFP+-10G-LR\n      Xcvr 13    REV 01   740-031981   F7J2018424        SFP+-10G-LR\n      Xcvr 14    REV 01   740-031981   F7G2011224        SFP+-10G-LR\n      Xcvr 15    REV 01   740-031981   F7J2018502        SFP+-10G-LR\n      Xcvr 16    REV 01   740-031981   F7G2011200        SFP+-10G-LR\n      Xcvr 17    REV 01   740-031981   F7J2018495        SFP+-10G-LR\n      Xcvr 18    REV 01   740-031981   F7J2018435        SFP+-10G-LR\n      Xcvr 19    REV 01   740-031981   F7J2018430        SFP+-10G-LR\n      Xcvr 20    REV 01   740-021309   XN74D671039       SFP+-10G-LR\n      Xcvr 21    REV 01   740-021309   XN74D671041       SFP+-10G-LR\n      Xcvr 22    REV 01   740-031983   UTQ1D19           SFP+-10G-ER\n      Xcvr 23    REV 01   740-031983   UTQ1D2P           SFP+-10G-ER\n  XLM 0          REV 14   711-046638   ABDF2862          MPC6E XL\n  XLM 1          REV 14   711-046638   ABDF2893          MPC6E XL\nFPC 9            REV 19   750-038491   CAFC4523          MPCE Type 2 3D\n  CPU            REV 06   711-038484   CAEY2214          MPCE PMB 2G\n  MIC 0          REV 19   750-043688   CAET3123          MS-MIC-16G\n    PIC 0                 BUILTIN      BUILTIN           MS-MIC-16G\n  MIC 1          REV 11   750-049846   CAFA6278          3D 20x 1GE(LAN)-E,SFP\n    PIC 2                 BUILTIN      BUILTIN           10x 1GE(LAN) -E  SFP\n      Xcvr 0     REV 01   740-031850   AC1522SA10E       SFP-LX10\n      Xcvr 1     REV 01   740-031850   AC1522SA10T       SFP-LX10\n      Xcvr 2     REV 01   740-031850   AC1522SA10P       SFP-LX10\n      Xcvr 3     REV 01   740-031850   AC1522SA10Q       SFP-LX10\n      Xcvr 4     REV 01   740-011783   P950PWN           SFP-LX10\n      Xcvr 5              NON-JNPR     AGM1049Q4E4       SFP-T\n      Xcvr 6     REV 01   740-031850   AC1522SA10J       SFP-LX10\n      Xcvr 7     REV 01   740-031850   AC1522SA10W       SFP-LX10\n      Xcvr 8              NON-JNPR     AGM1708211W       SFP-T\n      Xcvr 9     REV 01   740-031850   AC1522SA10H       SFP-LX10\n    PIC 3                 BUILTIN      BUILTIN           10x 1GE(LAN) -E  SFP\n      Xcvr 0     REV 01   740-031850   AC1522SA10G       SFP-LX10\n      Xcvr 1     REV 01   740-031850   AC1522SA10M       SFP-LX10\n      Xcvr 2              NON-JNPR     00000MTC101600GS  SFP-T\n      Xcvr 3     REV 02   740-013111   B133802           SFP-T\n      Xcvr 4     REV 01   740-031850   AC1522SA10U       SFP-LX10\n      Xcvr 5              NON-JNPR     AGM1120Q5E5       SFP-T\n      Xcvr 6     REV 01   740-031850   AC1522SA10Z       SFP-LX10\n      Xcvr 7     REV 01   740-031850   AC1522SA10K       SFP-LX10\n      Xcvr 8     l*       NON-JNPR     AGM17082139       SFP-T\n      Xcvr 9     }        NON-JNPR     AGM1708212S       SFP-T\nADC 9            REV 21   750-043596   ABDC2129          Adapter Card\nFan Tray 0       REV 01   760-052467   ACAY4748          172mm FanTray - 6 Fans\nFan Tray 1       REV 01   760-052467   ACAY4731          172mm FanTray - 6 Fans\nFan Tray 2       REV 01   760-052467   ACAY4747          172mm FanTray - 6 Fans\nFan Tray 3       REV 01   760-052467   ACAY4754          172mm FanTray - 6 Fans",
+      "expected": {
+        "Chassis": {
+          "serial_number": "JN125D903AFJ",
+          "description": "MX2020"
+        },
+        "Midplane": {
+          "version": "REV 64",
+          "part_number": "750-040240",
+          "serial_number": "ABAC9716",
+          "description": "Lower Backplane"
+        },
+        "Midplane 1": {
+          "version": "REV 06",
+          "part_number": "711-032386",
+          "serial_number": "ABAC9742",
+          "description": "Upper Backplane"
+        },
+        "PMP 1": {
+          "version": "REV 01",
+          "part_number": "711-051408",
+          "serial_number": "ACAJ5284",
+          "description": "Upper Power Midplane"
+        },
+        "PMP 0": {
+          "version": "REV 01",
+          "part_number": "711-051406",
+          "serial_number": "ACAJ5165",
+          "description": "Lower Power Midplane"
+        },
+        "FPM Board": {
+          "version": "REV 13",
+          "part_number": "760-040242",
+          "serial_number": "ABDD0194",
+          "description": "Front Panel Display"
+        },
+        "PSM 0": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB5270035",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 1": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527003C",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 2": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB52202SM",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 3": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527002J",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 4": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527002L",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 5": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB52202PZ",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 6": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB52202ZD",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 7": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527002N",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 8": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527002S",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 9": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB5270010",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 10": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB52202XW",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 11": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527002P",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 12": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB52202VJ",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 13": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527001V",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 14": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB52202K3",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 15": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527001L",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 16": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB527001P",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PSM 17": {
+          "version": "REV 04",
+          "part_number": "740-050037",
+          "serial_number": "1EDB52202PM",
+          "description": "DC 52V Power Supply Module"
+        },
+        "PDM 0": {
+          "version": "REV 01",
+          "part_number": "740-050036",
+          "serial_number": "1EFD3390141",
+          "description": "DC Power Dist Module"
+        },
+        "PDM 1": {
+          "version": "REV 01",
+          "part_number": "740-050036",
+          "serial_number": "1EFD3390149",
+          "description": "DC Power Dist Module"
+        },
+        "PDM 2": {
+          "version": "REV 01",
+          "part_number": "740-050036",
+          "serial_number": "1EFD3390162",
+          "description": "DC Power Dist Module"
+        },
+        "PDM 3": {
+          "version": "REV 01",
+          "part_number": "740-050036",
+          "serial_number": "1EFD3390136",
+          "description": "DC Power Dist Module"
+        },
+        "Routing Engine 0": {
+          "version": "REV 01",
+          "part_number": "740-052100",
+          "serial_number": "9009237267",
+          "description": "RE-S-1800x4",
+          "children": {
+            "ad0": {
+              "capacity_mb": 3919,
+              "model": "604784",
+              "serial_number": "000060095234B000018D",
+              "description": "Compact Flash"
+            },
+            "ad1": {
+              "capacity_mb": 28496,
+              "model": "StorFly - VSFA18PI032G-",
+              "serial_number": "P1T12003591504100303",
+              "description": "Disk 1"
+            },
+            "usb0 (addr 1)": {
+              "model": "EHCI root hub 0",
+              "vendor": "Intel",
+              "description": "uhub0"
+            },
+            "usb0 (addr 2)": {
+              "model": "product 0x0020 32",
+              "vendor": "vendor 0x8087",
+              "description": "uhub1"
+            },
+            "usb0 (addr 3)": {
+              "model": "Mass Storage Device 4096",
+              "vendor": "JetFlash",
+              "description": "umass0"
+            },
+            "DIMM 0": {
+              "part_number": "VL33B1G63F-K9SQ-KC",
+              "die_revision": "0",
+              "pcb_revision": "0",
+              "manufacturer_id": "ce80"
+            },
+            "DIMM 1": {
+              "part_number": "VL33B1G63F-K9SQ-KC",
+              "die_revision": "0",
+              "pcb_revision": "0",
+              "manufacturer_id": "ce80"
+            },
+            "DIMM 2": {
+              "part_number": "VL33B1G63F-K9SQ-KC",
+              "die_revision": "0",
+              "pcb_revision": "0",
+              "manufacturer_id": "ce80"
+            },
+            "DIMM 3": {
+              "part_number": "VL33B1G63F-K9SQ-KC",
+              "die_revision": "0",
+              "pcb_revision": "0",
+              "manufacturer_id": "ce80"
+            }
+          }
+        },
+        "Routing Engine 1": {
+          "version": "REV 01",
+          "part_number": "740-052100",
+          "serial_number": "9009237474",
+          "description": "RE-S-1800x4",
+          "children": {
+            "ad0": {
+              "capacity_mb": 3919,
+              "model": "604784",
+              "serial_number": "000060095234B00001BA",
+              "description": "Compact Flash"
+            },
+            "ad1": {
+              "capacity_mb": 28496,
+              "model": "StorFly - VSFA18PI032G-",
+              "serial_number": "P1T05003591504080057",
+              "description": "Disk 1"
+            }
+          }
+        },
+        "CB 0": {
+          "version": "REV 10",
+          "part_number": "750-051985",
+          "serial_number": "CAFC0322",
+          "description": "Control Board"
+        },
+        "CB 1": {
+          "version": "REV 10",
+          "part_number": "750-051985",
+          "serial_number": "CAFC0337",
+          "description": "Control Board"
+        },
+        "SPMB 0": {
+          "version": "REV 04",
+          "part_number": "711-041855",
+          "serial_number": "ABDC5673",
+          "description": "PMB Board"
+        },
+        "SPMB 1": {
+          "version": "REV 04",
+          "part_number": "711-041855",
+          "serial_number": "ABDA9007",
+          "description": "PMB Board"
+        },
+        "SFB 0": {
+          "version": "REV 06",
+          "part_number": "711-044466",
+          "serial_number": "ABCY8621",
+          "description": "Switch Fabric Board"
+        },
+        "SFB 1": {
+          "version": "REV 07",
+          "part_number": "711-044466",
+          "serial_number": "ABDB4626",
+          "description": "Switch Fabric Board"
+        },
+        "SFB 2": {
+          "version": "REV 06",
+          "part_number": "711-044466",
+          "serial_number": "ABCZ9595",
+          "description": "Switch Fabric Board"
+        },
+        "SFB 3": {
+          "version": "REV 07",
+          "part_number": "711-044466",
+          "serial_number": "ABDB4637",
+          "description": "Switch Fabric Board"
+        },
+        "SFB 4": {
+          "version": "REV 07",
+          "part_number": "711-044466",
+          "serial_number": "ABDC6281",
+          "description": "Switch Fabric Board"
+        },
+        "SFB 5": {
+          "version": "REV 06",
+          "part_number": "711-044466",
+          "serial_number": "ABCZ9386",
+          "description": "Switch Fabric Board"
+        },
+        "SFB 6": {
+          "version": "REV 07",
+          "part_number": "711-044466",
+          "serial_number": "ABDC6286",
+          "description": "Switch Fabric Board"
+        },
+        "SFB 7": {
+          "version": "REV 07",
+          "part_number": "711-044466",
+          "serial_number": "ABDC6495",
+          "description": "Switch Fabric Board"
+        },
+        "FPC 0": {
+          "version": "REV 72",
+          "part_number": "750-044130",
+          "serial_number": "ABDF7568",
+          "description": "MPC6E 3D",
+          "children": {
+            "CPU": {
+              "version": "REV 12",
+              "part_number": "711-045719",
+              "serial_number": "ABDF7304",
+              "description": "RMPC PMB"
+            },
+            "MIC 0": {
+              "version": "REV 19",
+              "part_number": "750-049457",
+              "serial_number": "ABDJ2346",
+              "description": "2X100GE CFP2 OTN",
+              "children": {
+                "PIC 0": {
+                  "description": "2X100GE CFP2 OTN",
+                  "children": {
+                    "Xcvr 0": {
+                      "version": "REV 01",
+                      "part_number": "740-052504",
+                      "serial_number": "UW811XC",
+                      "description": "CFP2-100G-LR4"
+                    },
+                    "Xcvr 1": {
+                      "version": "REV 01",
+                      "part_number": "740-052504",
+                      "serial_number": "UW70304",
+                      "description": "CFP2-100G-LR4"
+                    }
+                  }
+                }
+              }
+            },
+            "MIC 1": {
+              "version": "REV 28",
+              "part_number": "750-046532",
+              "serial_number": "ABDG0526",
+              "description": "24X10GE SFPP",
+              "children": {
+                "PIC 1": {
+                  "description": "24X10GE SFPP",
+                  "children": {
+                    "Xcvr 0": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011247",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 1": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018525",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 2": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011211",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 3": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018541",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 4": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011226",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 5": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011277",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 6": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011182",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 7": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018422",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 8": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018446",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 9": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018443",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 10": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011165",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 11": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011263",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 12": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011283",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 13": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018424",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 14": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011224",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 15": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018502",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 16": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7G2011200",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 17": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018495",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 18": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018435",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 19": {
+                      "version": "REV 01",
+                      "part_number": "740-031981",
+                      "serial_number": "F7J2018430",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 20": {
+                      "version": "REV 01",
+                      "part_number": "740-021309",
+                      "serial_number": "XN74D671039",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 21": {
+                      "version": "REV 01",
+                      "part_number": "740-021309",
+                      "serial_number": "XN74D671041",
+                      "description": "SFP+-10G-LR"
+                    },
+                    "Xcvr 22": {
+                      "version": "REV 01",
+                      "part_number": "740-031983",
+                      "serial_number": "UTQ1D19",
+                      "description": "SFP+-10G-ER"
+                    },
+                    "Xcvr 23": {
+                      "version": "REV 01",
+                      "part_number": "740-031983",
+                      "serial_number": "UTQ1D2P",
+                      "description": "SFP+-10G-ER"
+                    }
+                  }
+                }
+              }
+            },
+            "XLM 0": {
+              "version": "REV 14",
+              "part_number": "711-046638",
+              "serial_number": "ABDF2862",
+              "description": "MPC6E XL"
+            },
+            "XLM 1": {
+              "version": "REV 14",
+              "part_number": "711-046638",
+              "serial_number": "ABDF2893",
+              "description": "MPC6E XL"
+            }
+          }
+        },
+        "FPC 9": {
+          "version": "REV 19",
+          "part_number": "750-038491",
+          "serial_number": "CAFC4523",
+          "description": "MPCE Type 2 3D",
+          "children": {
+            "CPU": {
+              "version": "REV 06",
+              "part_number": "711-038484",
+              "serial_number": "CAEY2214",
+              "description": "MPCE PMB 2G"
+            },
+            "MIC 0": {
+              "version": "REV 19",
+              "part_number": "750-043688",
+              "serial_number": "CAET3123",
+              "description": "MS-MIC-16G",
+              "children": {
+                "PIC 0": {
+                  "description": "MS-MIC-16G"
+                }
+              }
+            },
+            "MIC 1": {
+              "version": "REV 11",
+              "part_number": "750-049846",
+              "serial_number": "CAFA6278",
+              "description": "3D 20x 1GE(LAN)-E,SFP",
+              "children": {
+                "PIC 2": {
+                  "description": "10x 1GE(LAN) -E  SFP",
+                  "children": {
+                    "Xcvr 0": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10E",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 1": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10T",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 2": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10P",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 3": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10Q",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 4": {
+                      "version": "REV 01",
+                      "part_number": "740-011783",
+                      "serial_number": "P950PWN",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 5": {
+                      "serial_number": "AGM1049Q4E4",
+                      "description": "SFP-T"
+                    },
+                    "Xcvr 6": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10J",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 7": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10W",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 8": {
+                      "serial_number": "AGM1708211W",
+                      "description": "SFP-T"
+                    },
+                    "Xcvr 9": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10H",
+                      "description": "SFP-LX10"
+                    }
+                  }
+                },
+                "PIC 3": {
+                  "description": "10x 1GE(LAN) -E  SFP",
+                  "children": {
+                    "Xcvr 0": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10G",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 1": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10M",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 2": {
+                      "serial_number": "00000MTC101600GS",
+                      "description": "SFP-T"
+                    },
+                    "Xcvr 3": {
+                      "version": "REV 02",
+                      "part_number": "740-013111",
+                      "serial_number": "B133802",
+                      "description": "SFP-T"
+                    },
+                    "Xcvr 4": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10U",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 5": {
+                      "serial_number": "AGM1120Q5E5",
+                      "description": "SFP-T"
+                    },
+                    "Xcvr 6": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10Z",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 7": {
+                      "version": "REV 01",
+                      "part_number": "740-031850",
+                      "serial_number": "AC1522SA10K",
+                      "description": "SFP-LX10"
+                    },
+                    "Xcvr 8": {
+                      "version": "l*",
+                      "serial_number": "AGM17082139",
+                      "description": "SFP-T"
+                    },
+                    "Xcvr 9": {
+                      "version": "}",
+                      "serial_number": "AGM1708212S",
+                      "description": "SFP-T"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "ADC 9": {
+          "version": "REV 21",
+          "part_number": "750-043596",
+          "serial_number": "ABDC2129",
+          "description": "Adapter Card"
+        },
+        "Fan Tray 0": {
+          "version": "REV 01",
+          "part_number": "760-052467",
+          "serial_number": "ACAY4748",
+          "description": "172mm FanTray - 6 Fans"
+        },
+        "Fan Tray 1": {
+          "version": "REV 01",
+          "part_number": "760-052467",
+          "serial_number": "ACAY4731",
+          "description": "172mm FanTray - 6 Fans"
+        },
+        "Fan Tray 2": {
+          "version": "REV 01",
+          "part_number": "760-052467",
+          "serial_number": "ACAY4747",
+          "description": "172mm FanTray - 6 Fans"
+        },
+        "Fan Tray 3": {
+          "version": "REV 01",
+          "part_number": "760-052467",
+          "serial_number": "ACAY4754",
+          "description": "172mm FanTray - 6 Fans"
+        }
+      }
+    }
+  ]
+}

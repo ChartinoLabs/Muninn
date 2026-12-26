@@ -1,0 +1,327 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis hardware extensive",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Hardware component name.",
+    "value": {
+      "name": "HardwareItem",
+      "fields": {
+        "version": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "part_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "serial_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "description": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "capacity_mb": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "model": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "vendor": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "die_revision": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "pcb_revision": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "manufacturer_id": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "eeprom": {
+          "type": {
+            "name": "Eeprom",
+            "fields": {
+              "jedec_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "eeprom_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "date": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "board_information_record": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Hexadecimal starting address of a row of bytes.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "i2c_hex_data": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Hexadecimal starting address of a row of bytes.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "children": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Hardware component name.",
+            "value": {
+              "type": "ref",
+              "name": "HardwareItem"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VMX inventory with EEPROM and hexadecimal records",
+      "input": " show chassis hardware extensive\n        Hardware inventory:\n        Item             Version  Part number  Serial number     Description\n        Chassis                                VM5D4C6B3599      VMX\n        Jedec Code:   0x7fb0            EEPROM Version:    0x02\n                                        S/N:               VM5D4C6B3599\n        Assembly ID:  0x0567            Assembly Version:  00.00\n        Date:         00-00-0000        Assembly Flags:    0x00\n        ID: VMX                        \n        Board Information Record:\n        Address 0x00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        I2C Hex Data:\n        Address 0x00: 7f b0 02 ff 05 67 00 00 00 00 00 00 00 00 00 00\n        Address 0x10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x20: 56 4d 35 44 34 43 36 42 33 35 39 39 00 00 00 00\n        Address 0x30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Midplane        \n        Routing Engine 0                                         RE-VMX\n        Jedec Code:   0x0000            EEPROM Version:    0x00\n        Assembly ID:  0x0bab            Assembly Version:  00.00\n        Date:         00-00-0000        Assembly Flags:    0x00\n        ID: RE-VMX                     \n        Board Information Record:\n        Address 0x00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        I2C Hex Data:\n        Address 0x00: 00 00 00 00 0b ab 00 00 00 00 00 00 00 00 00 00\n        Address 0x10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        cd0   27649 MB  VMware Virtual IDE Har 00000000000000000001 Hard Disk\n        CB 0                                                     VMX SCB\n        Jedec Code:   0x7fb0            EEPROM Version:    0x00\n        Assembly ID:  0x0bb5            Assembly Version:  00.00\n        Date:         00-00-0000        Assembly Flags:    0x00\n        ID: VMX SCB                            \n        Board Information Record:\n        Address 0x00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        I2C Hex Data:\n        Address 0x00: 7f b0 00 00 0b b5 00 00 00 00 00 00 00 00 00 00\n        Address 0x10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        FPC 0                                                    Virtual FPC\n        Jedec Code:   0x7fb0            EEPROM Version:    0x00\n        Assembly ID:  0x0baa            Assembly Version:  00.00\n        Date:         00-00-0000        Assembly Flags:    0x00\n        ID: Virtual FPC                \n        Board Information Record:\n        Address 0x00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        I2C Hex Data:\n        Address 0x00: 7f b0 00 00 0b aa 00 00 00 00 00 00 00 00 00 00\n        Address 0x10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        CPU            Rev. 1.0 RIOT-LITE    BUILTIN          \n        Jedec Code:   0x7fb0            EEPROM Version:    0x02\n        P/N:          RIOT-LITE         S/N:               BUILTIN\n        Assembly ID:  0xfa4e            Assembly Version:  01.00\n        Date:         08-18-2013        Assembly Flags:    0x01\n        Version:      Rev. 1.0\n        Board Information Record:\n        Address 0x00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        I2C Hex Data:\n        Address 0x00: 7f b0 02 00 fa 4e 01 00 52 65 76 2e 20 31 2e 30\n        Address 0x10: 00 00 00 00 52 49 4f 54 2d 4c 49 54 45 00 00 00\n        Address 0x20: 42 55 49 4c 54 49 4e 00 00 00 00 00 01 12 08 07\n        Address 0x30: dd 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x70: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        MIC 0                                                  Virtual\n        Jedec Code:   0x0000            EEPROM Version:    0x00\n        Assembly ID:  0x0a7d            Assembly Version:  00.00\n        Date:         00-00-0000        Assembly Flags:    0x00\n        ID: Virtual                    \n        Board Information Record:\n        Address 0x00: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        I2C Hex Data:\n        Address 0x00: 00 00 00 00 0a 7d 00 00 00 00 00 00 00 00 00 00\n        Address 0x10: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x20: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x30: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x40: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x50: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x60: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n        Address 0x70: 00 00 00 00 00 00 00 00 27 41 0f 08 83 80 f0 86\n            PIC 0                 BUILTIN      BUILTIN           Virtual\n    ",
+      "expected": {
+        "Chassis": {
+          "serial_number": "VM5D4C6B3599",
+          "description": "VMX",
+          "eeprom": {
+            "jedec_code": "0x7fb0",
+            "eeprom_version": "0x02",
+            "serial_number": "VM5D4C6B3599",
+            "assembly_id": "0x0567",
+            "assembly_version": "00.00",
+            "assembly_flags": "0x00",
+            "id": "VMX",
+            "board_information_record": {
+              "0x00": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            },
+            "i2c_hex_data": {
+              "0x00": "7f b0 02 ff 05 67 00 00 00 00 00 00 00 00 00 00",
+              "0x10": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x20": "56 4d 35 44 34 43 36 42 33 35 39 39 00 00 00 00",
+              "0x30": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x40": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x50": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x60": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x70": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            }
+          }
+        },
+        "Midplane": {},
+        "Routing Engine 0": {
+          "description": "RE-VMX",
+          "eeprom": {
+            "jedec_code": "0x0000",
+            "eeprom_version": "0x00",
+            "assembly_id": "0x0bab",
+            "assembly_version": "00.00",
+            "assembly_flags": "0x00",
+            "id": "RE-VMX",
+            "board_information_record": {
+              "0x00": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            },
+            "i2c_hex_data": {
+              "0x00": "00 00 00 00 0b ab 00 00 00 00 00 00 00 00 00 00",
+              "0x10": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x20": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x30": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x40": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x50": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x60": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x70": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            }
+          },
+          "children": {
+            "cd0": {
+              "capacity_mb": 27649,
+              "model": "VMware Virtual IDE Har",
+              "serial_number": "00000000000000000001",
+              "description": "Hard Disk"
+            }
+          }
+        },
+        "CB 0": {
+          "description": "VMX SCB",
+          "eeprom": {
+            "jedec_code": "0x7fb0",
+            "eeprom_version": "0x00",
+            "assembly_id": "0x0bb5",
+            "assembly_version": "00.00",
+            "assembly_flags": "0x00",
+            "id": "VMX SCB",
+            "board_information_record": {
+              "0x00": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            },
+            "i2c_hex_data": {
+              "0x00": "7f b0 00 00 0b b5 00 00 00 00 00 00 00 00 00 00",
+              "0x10": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x20": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x30": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x40": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x50": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x60": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x70": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            }
+          }
+        },
+        "FPC 0": {
+          "description": "Virtual FPC",
+          "eeprom": {
+            "jedec_code": "0x7fb0",
+            "eeprom_version": "0x00",
+            "assembly_id": "0x0baa",
+            "assembly_version": "00.00",
+            "assembly_flags": "0x00",
+            "id": "Virtual FPC",
+            "board_information_record": {
+              "0x00": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            },
+            "i2c_hex_data": {
+              "0x00": "7f b0 00 00 0b aa 00 00 00 00 00 00 00 00 00 00",
+              "0x10": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x20": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x30": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x40": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x50": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x60": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+              "0x70": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+            }
+          },
+          "children": {
+            "CPU": {
+              "version": "Rev. 1.0",
+              "part_number": "RIOT-LITE",
+              "eeprom": {
+                "jedec_code": "0x7fb0",
+                "eeprom_version": "0x02",
+                "part_number": "RIOT-LITE",
+                "assembly_id": "0xfa4e",
+                "assembly_version": "01.00",
+                "date": "08-18-2013",
+                "assembly_flags": "0x01",
+                "version": "Rev. 1.0",
+                "board_information_record": {
+                  "0x00": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+                },
+                "i2c_hex_data": {
+                  "0x00": "7f b0 02 00 fa 4e 01 00 52 65 76 2e 20 31 2e 30",
+                  "0x10": "00 00 00 00 52 49 4f 54 2d 4c 49 54 45 00 00 00",
+                  "0x20": "42 55 49 4c 54 49 4e 00 00 00 00 00 01 12 08 07",
+                  "0x30": "dd 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x40": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x50": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x60": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x70": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+                }
+              }
+            },
+            "MIC 0": {
+              "description": "Virtual",
+              "eeprom": {
+                "jedec_code": "0x0000",
+                "eeprom_version": "0x00",
+                "assembly_id": "0x0a7d",
+                "assembly_version": "00.00",
+                "assembly_flags": "0x00",
+                "id": "Virtual",
+                "board_information_record": {
+                  "0x00": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+                },
+                "i2c_hex_data": {
+                  "0x00": "00 00 00 00 0a 7d 00 00 00 00 00 00 00 00 00 00",
+                  "0x10": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x20": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x30": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x40": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x50": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x60": "00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00",
+                  "0x70": "00 00 00 00 00 00 00 00 27 41 0f 08 83 80 f0 86"
+                }
+              }
+            },
+            "PIC 0": {
+              "description": "Virtual"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

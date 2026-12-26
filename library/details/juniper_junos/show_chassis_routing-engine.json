@@ -1,0 +1,217 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis routing-engine",
+  "schema": {
+    "name": "ShowChassisRoutingEngineResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "RoutingEngine",
+            "fields": {
+              "current_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "election_priority": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_c": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "temperature_f": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_temperature_c": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_temperature_f": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "installed_dram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_utilization_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu": {
+                "type": {
+                  "name": "CpuUsage",
+                  "fields": {
+                    "user_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "background_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "kernel_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "interrupt_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "idle_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cpu_by_interval": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "CPU sampling interval as printed.",
+                  "value": {
+                    "type": "ref",
+                    "name": "CpuUsage"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "start_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_reboot_reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "load_average_1min": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "load_average_5min": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "load_average_15min": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two routing engines with temperature and CPU readings",
+      "input": " show chassis routing-engine\n        Routing Engine status:\n        Slot 0:\n            Current state                  Master\n            Election priority              Master (default)\n            Temperature                 42 degrees C / 107 degrees F\n            CPU temperature             38 degrees C / 100 degrees F\n            DRAM                      32733 MB (32768 MB installed)\n            Memory utilization          19 percent\n            CPU utilization:\n            User                       3 percent\n            Background                 0 percent\n            Kernel                    11 percent\n            Interrupt                  4 percent\n            Idle                      82 percent\n            Model                          RE-S-1800x4\n            Serial ID                      9009237267\n            Start time                     2020-07-16 13:36:25 EST\n            Uptime                         5 days, 3 hours, 24 minutes, 13 seconds\n            Last reboot reason             Router rebooted after a normal shutdown.\n            Load averages:                 1 minute   5 minute  15 minute\n                                            0.22       0.26       0.23\n        Routing Engine status:\n        Slot 1:\n            Current state                  Backup\n            Election priority              Backup (default)\n            Temperature                 39 degrees C / 102 degrees F\n            CPU temperature             34 degrees C / 93 degrees F\n            DRAM                      32733 MB (32768 MB installed)\n            Memory utilization           8 percent\n            CPU utilization:\n            User                       0 percent\n            Background                 0 percent\n            Kernel                     0 percent\n            Interrupt                  0 percent\n            Idle                      99 percent\n            Model                          RE-S-1800x4\n            Serial ID                      9009237474\n            Start time                     2020-07-16 13:36:22 EST\n            Uptime                         5 days, 3 hours, 23 minutes, 59 seconds\n            Last reboot reason             Router rebooted after a normal shutdown.\n            Load averages:                 1 minute   5 minute  15 minute\n                                            0.00       0.00       0.00\n                                            \n        {master}\n    ",
+      "expected": {
+        "slots": {
+          "0": {
+            "current_state": "Master",
+            "election_priority": "Master (default)",
+            "temperature_c": 42,
+            "temperature_f": 107,
+            "cpu_temperature_c": 38,
+            "cpu_temperature_f": 100,
+            "dram_mb": 32733,
+            "installed_dram_mb": 32768,
+            "memory_utilization_percent": 19,
+            "cpu": {
+              "user_percent": 3,
+              "background_percent": 0,
+              "kernel_percent": 11,
+              "interrupt_percent": 4,
+              "idle_percent": 82
+            },
+            "model": "RE-S-1800x4",
+            "serial_id": "9009237267",
+            "start_time": "2020-07-16 13:36:25 EST",
+            "uptime": "5 days, 3 hours, 24 minutes, 13 seconds",
+            "last_reboot_reason": "Router rebooted after a normal shutdown.",
+            "load_average_1min": 0.22,
+            "load_average_5min": 0.26,
+            "load_average_15min": 0.23
+          },
+          "1": {
+            "current_state": "Backup",
+            "election_priority": "Backup (default)",
+            "temperature_c": 39,
+            "temperature_f": 102,
+            "cpu_temperature_c": 34,
+            "cpu_temperature_f": 93,
+            "dram_mb": 32733,
+            "installed_dram_mb": 32768,
+            "memory_utilization_percent": 8,
+            "cpu": {
+              "user_percent": 0,
+              "background_percent": 0,
+              "kernel_percent": 0,
+              "interrupt_percent": 0,
+              "idle_percent": 99
+            },
+            "model": "RE-S-1800x4",
+            "serial_id": "9009237474",
+            "start_time": "2020-07-16 13:36:22 EST",
+            "uptime": "5 days, 3 hours, 23 minutes, 59 seconds",
+            "last_reboot_reason": "Router rebooted after a normal shutdown.",
+            "load_average_1min": 0.0,
+            "load_average_5min": 0.0,
+            "load_average_15min": 0.0
+          }
+        }
+      }
+    }
+  ]
+}

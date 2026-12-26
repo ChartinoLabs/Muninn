@@ -1,0 +1,209 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis routing-engine no-forwarding",
+  "schema": {
+    "name": "ShowChassisRoutingEngineResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "RoutingEngine",
+            "fields": {
+              "current_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "election_priority": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_c": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "temperature_f": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_temperature_c": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_temperature_f": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "installed_dram_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_utilization_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu": {
+                "type": {
+                  "name": "CpuUsage",
+                  "fields": {
+                    "user_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "background_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "kernel_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "interrupt_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "idle_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cpu_by_interval": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "CPU sampling interval as printed.",
+                  "value": {
+                    "type": "ref",
+                    "name": "CpuUsage"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "start_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_reboot_reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "load_average_1min": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "load_average_5min": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "load_average_15min": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CPU utilization at four sampling intervals",
+      "input": " show chassis routing-engine no-forwarding\n        Routing Engine status:\n        Slot 0:\n            Current state                  Master\n            Election priority              Master (default)\n            DRAM                      2002 MB (2048 MB installed)\n            Memory utilization          19 percent\n            5 sec CPU utilization:\n            User                       0 percent\n            Background                 0 percent\n            Kernel                     1 percent\n            Interrupt                  0 percent\n            Idle                      99 percent\n            1 min CPU utilization:\n            User                       1 percent\n            Background                 0 percent\n            Kernel                     1 percent\n            Interrupt                  0 percent\n            Idle                      98 percent\n            5 min CPU utilization:\n            User                       1 percent\n            Background                 0 percent\n            Kernel                     1 percent\n            Interrupt                  0 percent\n            Idle                      98 percent\n            15 min CPU utilization:\n            User                       1 percent\n            Background                 0 percent\n            Kernel                     1 percent\n            Interrupt                  0 percent\n            Idle                      98 percent\n            Model                          RE-VMX\n            Start time                     2019-08-29 09:02:22 UTC\n            Uptime                         208 days, 23 hours, 15 minutes, 9 seconds\n            Last reboot reason             Router rebooted after a normal shutdown.\n            Load averages:                 1 minute   5 minute  15 minute\n                                            0.48       0.44       0.40\n    ",
+      "expected": {
+        "slots": {
+          "0": {
+            "current_state": "Master",
+            "election_priority": "Master (default)",
+            "dram_mb": 2002,
+            "installed_dram_mb": 2048,
+            "memory_utilization_percent": 19,
+            "cpu_by_interval": {
+              "5 sec": {
+                "user_percent": 0,
+                "background_percent": 0,
+                "kernel_percent": 1,
+                "interrupt_percent": 0,
+                "idle_percent": 99
+              },
+              "1 min": {
+                "user_percent": 1,
+                "background_percent": 0,
+                "kernel_percent": 1,
+                "interrupt_percent": 0,
+                "idle_percent": 98
+              },
+              "5 min": {
+                "user_percent": 1,
+                "background_percent": 0,
+                "kernel_percent": 1,
+                "interrupt_percent": 0,
+                "idle_percent": 98
+              },
+              "15 min": {
+                "user_percent": 1,
+                "background_percent": 0,
+                "kernel_percent": 1,
+                "interrupt_percent": 0,
+                "idle_percent": 98
+              }
+            },
+            "model": "RE-VMX",
+            "start_time": "2019-08-29 09:02:22 UTC",
+            "uptime": "208 days, 23 hours, 15 minutes, 9 seconds",
+            "last_reboot_reason": "Router rebooted after a normal shutdown.",
+            "load_average_1min": 0.48,
+            "load_average_5min": 0.44,
+            "load_average_15min": 0.4
+          }
+        }
+      }
+    }
+  ]
+}

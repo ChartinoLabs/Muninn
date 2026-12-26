@@ -1,0 +1,198 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis hardware detail no-forwarding",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Hardware component name.",
+    "value": {
+      "name": "HardwareItem",
+      "fields": {
+        "version": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "part_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "serial_number": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "description": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "capacity_mb": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "model": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "vendor": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "die_revision": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "pcb_revision": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "manufacturer_id": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "eeprom": {
+          "type": {
+            "name": "Eeprom",
+            "fields": {
+              "jedec_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "eeprom_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "part_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "date": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assembly_flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "board_information_record": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Hexadecimal starting address of a row of bytes.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "i2c_hex_data": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Hexadecimal starting address of a row of bytes.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
+        "children": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Hardware component name.",
+            "value": {
+              "type": "ref",
+              "name": "HardwareItem"
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Virtual chassis with a disk and built-in PIC",
+      "input": "Hardware inventory:\nItem             Version  Part number  Serial number     Description\nChassis                                VM5D4C6B3599      VMX\nMidplane        \nRouting Engine 0                                         RE-VMX\n    cd0   27649 MB  VMware Virtual IDE Har 00000000000000000001 Hard Disk\nCB 0                                                     VMX SCB\nFPC 0                                                    Virtual FPC\n    CPU            Rev. 1.0 RIOT-LITE    BUILTIN          \n    MIC 0                                                  Virtual\n    PIC 0                 BUILTIN      BUILTIN           Virtual",
+      "expected": {
+        "Chassis": {
+          "serial_number": "VM5D4C6B3599",
+          "description": "VMX"
+        },
+        "Midplane": {},
+        "Routing Engine 0": {
+          "description": "RE-VMX",
+          "children": {
+            "cd0": {
+              "capacity_mb": 27649,
+              "model": "VMware Virtual IDE Har",
+              "serial_number": "00000000000000000001",
+              "description": "Hard Disk"
+            }
+          }
+        },
+        "CB 0": {
+          "description": "VMX SCB"
+        },
+        "FPC 0": {
+          "description": "Virtual FPC",
+          "children": {
+            "CPU": {
+              "version": "Rev. 1.0",
+              "part_number": "RIOT-LITE"
+            },
+            "MIC 0": {
+              "description": "Virtual"
+            },
+            "PIC 0": {
+              "description": "Virtual"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

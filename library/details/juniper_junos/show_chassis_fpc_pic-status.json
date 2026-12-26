@@ -1,0 +1,95 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis fpc pic-status",
+  "schema": {
+    "name": "ShowChassisFpcPicStatusResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "FpcStatus",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pics": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Slot number.",
+                  "value": {
+                    "name": "PicStatus",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PIC status on two line cards",
+      "input": "Slot 0   Online       DPCE 2x 10GE R\n  PIC 0  Online       1x 10GE(LAN/WAN)\n  PIC 1  Online       1x 10GE(LAN/WAN)\nSlot 1   Online       DPCE 2x 10GE R\n  PIC 0  Online       1x 10GE(LAN/WAN)\n  PIC 1  Online       1x 10GE(LAN/WAN)",
+      "expected": {
+        "slots": {
+          "0": {
+            "state": "Online",
+            "type": "DPCE 2x 10GE R",
+            "pics": {
+              "0": {
+                "state": "Online",
+                "type": "1x 10GE(LAN/WAN)"
+              },
+              "1": {
+                "state": "Online",
+                "type": "1x 10GE(LAN/WAN)"
+              }
+            }
+          },
+          "1": {
+            "state": "Online",
+            "type": "DPCE 2x 10GE R",
+            "pics": {
+              "0": {
+                "state": "Online",
+                "type": "1x 10GE(LAN/WAN)"
+              },
+              "1": {
+                "state": "Online",
+                "type": "1x 10GE(LAN/WAN)"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

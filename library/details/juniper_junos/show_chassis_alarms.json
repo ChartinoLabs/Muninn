@@ -1,0 +1,62 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis alarms",
+  "schema": {
+    "name": "ShowChassisAlarmsResult",
+    "fields": {
+      "active_alarms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "alarms": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Alarm",
+            "fields": {
+              "alarm_time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "alarm_class": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active major and minor alarms",
+      "input": "2 alarms currently active\nAlarm time               Class  Description\n2020-12-22 14:48:15 EST  Major  SPMB 1 not online\n2020-12-22 14:48:12 EST  Minor  Loss of communication with Backup RE",
+      "expected": {
+        "active_alarms": 2,
+        "alarms": [
+          {
+            "alarm_time": "2020-12-22 14:48:15 EST",
+            "alarm_class": "Major",
+            "description": "SPMB 1 not online"
+          },
+          {
+            "alarm_time": "2020-12-22 14:48:12 EST",
+            "alarm_class": "Minor",
+            "description": "Loss of communication with Backup RE"
+          }
+        ]
+      }
+    }
+  ]
+}

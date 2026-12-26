@@ -1,0 +1,247 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis environment fpc",
+  "schema": {
+    "name": "ShowChassisEnvironmentComponentResult",
+    "fields": {
+      "components": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hardware component name.",
+          "value": {
+            "name": "Component",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperatures": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sensor name.",
+                  "value": {
+                    "name": "Temperature",
+                    "fields": {
+                      "temperature_c": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "temperature_f": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "power_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "power_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "voltages_mv": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power rail label, including any PFE or RE qualifier.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "i2c_slave_revision": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bus_revision": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fpga_revision": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dc_input": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "DC input feed name.",
+                  "value": {
+                    "name": "DcReading",
+                    "fields": {
+                      "voltage_v": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_a": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "power_w": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "load_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "dc_output": {
+                "type": {
+                  "type": "ref",
+                  "name": "DcReading"
+                },
+                "required": false,
+                "description": null
+              },
+              "hours_used": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FPC temperatures with disabled power and individual rails",
+      "input": "    FPC 0 status:\n    State                      Online\n    Temperature Intake         27 degrees C / 80 degrees F\n    Temperature Exhaust A      31 degrees C / 87 degrees F\n    Temperature Exhaust B      34 degrees C / 93 degrees F\n    Temperature I3 0 TSensor   34 degrees C / 93 degrees F\n    Temperature I3 0 Chip      38 degrees C / 100 degrees F\n    Temperature I3 1 TSensor   34 degrees C / 93 degrees F\n    Temperature I3 1 Chip      38 degrees C / 100 degrees F\n    Temperature IA 0 TSensor   37 degrees C / 98 degrees F\n    Temperature IA 0 Chip      36 degrees C / 96 degrees F\n    Power   Disabled\n    I2C Slave Revision         42\n    FPC 1 status:\n    State                      Online\n    Temperature Intake         27 degrees C / 80 degrees F\n    Temperature Exhaust A      31 degrees C / 87 degrees F\n    Temperature Exhaust B      34 degrees C / 93 degrees F\n    Temperature I3 0 TSensor   36 degrees C / 96 degrees F\n    Temperature I3 0 Chip      41 degrees C / 105 degrees F\n    Temperature I3 1 TSensor   35 degrees C / 95 degrees F\n    Temperature I3 1 Chip      37 degrees C / 98 degrees F\n    Temperature IA 0 TSensor   38 degrees C / 100 degrees F\n    Temperature IA 0 Chip      36 degrees C / 96 degrees F\n    Power\n        1.2 V PFE 0               1214 mV\n        1.2 V PFE 1               1231 mV\n        1.2 V PFE 2                 19 mV\n        1.2 V PFE 3                  9 mV\n        1.5 V                     1498 mV\n        1.8 V PFE 0               1811 mV\n        1.8 V PFE 1               1785 mV\n        1.8 V PFE 2               1791 mV\n        1.8 V PFE 3               1801 mV\n        2.5 V                     2445 mV\n        3.3 V                     3280 mV\n    I2C Slave Revision         42",
+      "expected": {
+        "components": {
+          "FPC 0": {
+            "state": "Online",
+            "temperatures": {
+              "Intake": {
+                "temperature_c": 27,
+                "temperature_f": 80
+              },
+              "Exhaust A": {
+                "temperature_c": 31,
+                "temperature_f": 87
+              },
+              "Exhaust B": {
+                "temperature_c": 34,
+                "temperature_f": 93
+              },
+              "I3 0 TSensor": {
+                "temperature_c": 34,
+                "temperature_f": 93
+              },
+              "I3 0 Chip": {
+                "temperature_c": 38,
+                "temperature_f": 100
+              },
+              "I3 1 TSensor": {
+                "temperature_c": 34,
+                "temperature_f": 93
+              },
+              "I3 1 Chip": {
+                "temperature_c": 38,
+                "temperature_f": 100
+              },
+              "IA 0 TSensor": {
+                "temperature_c": 37,
+                "temperature_f": 98
+              },
+              "IA 0 Chip": {
+                "temperature_c": 36,
+                "temperature_f": 96
+              }
+            },
+            "power_status": "Disabled",
+            "i2c_slave_revision": 42
+          },
+          "FPC 1": {
+            "state": "Online",
+            "temperatures": {
+              "Intake": {
+                "temperature_c": 27,
+                "temperature_f": 80
+              },
+              "Exhaust A": {
+                "temperature_c": 31,
+                "temperature_f": 87
+              },
+              "Exhaust B": {
+                "temperature_c": 34,
+                "temperature_f": 93
+              },
+              "I3 0 TSensor": {
+                "temperature_c": 36,
+                "temperature_f": 96
+              },
+              "I3 0 Chip": {
+                "temperature_c": 41,
+                "temperature_f": 105
+              },
+              "I3 1 TSensor": {
+                "temperature_c": 35,
+                "temperature_f": 95
+              },
+              "I3 1 Chip": {
+                "temperature_c": 37,
+                "temperature_f": 98
+              },
+              "IA 0 TSensor": {
+                "temperature_c": 38,
+                "temperature_f": 100
+              },
+              "IA 0 Chip": {
+                "temperature_c": 36,
+                "temperature_f": 96
+              }
+            },
+            "voltages_mv": {
+              "1.2 V PFE 0": 1214,
+              "1.2 V PFE 1": 1231,
+              "1.2 V PFE 2": 19,
+              "1.2 V PFE 3": 9,
+              "1.5 V": 1498,
+              "1.8 V PFE 0": 1811,
+              "1.8 V PFE 1": 1785,
+              "1.8 V PFE 2": 1791,
+              "1.8 V PFE 3": 1801,
+              "2.5 V": 2445,
+              "3.3 V": 3280
+            },
+            "i2c_slave_revision": 42
+          }
+        }
+      }
+    }
+  ]
+}

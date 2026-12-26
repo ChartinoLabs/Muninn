@@ -1,0 +1,74 @@
+{
+  "os": "juniper_junos",
+  "command": "show chassis fabric summary",
+  "schema": {
+    "name": "ShowChassisFabricSummaryResult",
+    "fields": {
+      "planes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fabric plane number.",
+          "value": {
+            "name": "FabricPlane",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active and spare planes with a missing uptime",
+      "input": "        Plane   State    Uptime\n        0      Online   \n        1      Online   34 days, 18 hours, 43 minutes, 47 seconds\n        2      Online   34 days, 18 hours, 43 minutes, 48 seconds\n        3      Online   34 days, 18 hours, 43 minutes, 47 seconds\n        4      Spare    34 days, 18 hours, 43 minutes, 47 seconds\n        5      Spare    34 days, 18 hours, 43 minutes, 46 seconds\n        6      Spare    34 days, 18 hours, 43 minutes, 46 seconds\n        7      Spare    34 days, 18 hours, 43 minutes, 46 seconds   ",
+      "expected": {
+        "planes": {
+          "0": {
+            "state": "Online"
+          },
+          "1": {
+            "state": "Online",
+            "uptime": "34 days, 18 hours, 43 minutes, 47 seconds"
+          },
+          "2": {
+            "state": "Online",
+            "uptime": "34 days, 18 hours, 43 minutes, 48 seconds"
+          },
+          "3": {
+            "state": "Online",
+            "uptime": "34 days, 18 hours, 43 minutes, 47 seconds"
+          },
+          "4": {
+            "state": "Spare",
+            "uptime": "34 days, 18 hours, 43 minutes, 47 seconds"
+          },
+          "5": {
+            "state": "Spare",
+            "uptime": "34 days, 18 hours, 43 minutes, 46 seconds"
+          },
+          "6": {
+            "state": "Spare",
+            "uptime": "34 days, 18 hours, 43 minutes, 46 seconds"
+          },
+          "7": {
+            "state": "Spare",
+            "uptime": "34 days, 18 hours, 43 minutes, 46 seconds"
+          }
+        }
+      }
+    }
+  ]
+}
