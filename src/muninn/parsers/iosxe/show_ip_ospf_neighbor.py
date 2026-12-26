@@ -1,14 +1,14 @@
-"""Parser for 'show ip ospf neighbor' command on IOS/IOS-XE."""
+"""Parser for 'show ip ospf neighbor' command on IOS, IOS-XE, and ASA."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import (
-    INTERFACE_ARGUMENT,
-    IPV4_ADDRESS,
-)
+from muninn.parsers.cisco_asa._cli import cli_lines
+from muninn.parsers.iosxe._columns import MISSING, NUMBER, is_unset
+from muninn.parsers.iosxe._fields import sparse_row
+from muninn.patterns import INTERFACE_ARGUMENT, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import LocalInterface, NeighborRouterId
 from muninn.tags import ParserTag
@@ -17,6 +17,7 @@ from muninn.utils import canonical_interface_name
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_ospf_neighbor import (
         ShowIpOspfNeighborResultWithNulls,
+        ShowOspfNeighborResultWithNulls,
     )
 
 
@@ -51,10 +52,7 @@ class ShowIpOspfNeighborParser(
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
-        {
-            ParserTag.OSPF,
-            ParserTag.ROUTING,
-        }
+        {ParserTag.OSPF, ParserTag.ROUTING}
     )
 
     # Pattern for neighbor entries
@@ -84,41 +82,82 @@ class ShowIpOspfNeighborParser(
         Raises:
             ValueError: If no neighbors found.
         """
-        neighbors: dict[str, dict[str, OspfNeighborEntry]] = {}
+        return ShowIpOspfNeighborResult(neighbors=_neighbors(output, cls.os))
 
-        for line in output.splitlines():
-            line = line.strip()
-            if not line:
-                continue
 
-            match = cls._NEIGHBOR_PATTERN.match(line)
-            if match:
-                interface = canonical_interface_name(
-                    match.group("interface"), os=OS.CISCO_IOSXE
-                )
-                neighbor_id = match.group("neighbor_id")
-                role = match.group("role")
+class AsaNeighbor(TypedDict, total=False):
+    """ASA adjacency with optional priority, state, role, and timers."""
 
-                if interface not in neighbors:
-                    neighbors[interface] = {}
+    priority: int
+    state: str
+    role: str
+    dead_time: str
+    address: str
 
-                entry: OspfNeighborEntry = {
-                    "priority": int(match.group("priority")),
-                    "state": match.group("state").upper(),
-                    "address": match.group("address"),
-                }
 
-                # Demand circuits suppress hellos, so there is no dead time.
-                if match.group("dead_time") != "-":
-                    entry["dead_time"] = match.group("dead_time")
+class ShowOspfNeighborResult(TypedDict):
+    """ASA neighbors by local interface and router ID."""
 
-                if role != "-":
-                    entry["role"] = role
+    neighbors: dict[LocalInterface, dict[NeighborRouterId, AsaNeighbor]]
 
-                neighbors[interface][neighbor_id] = entry
 
-        if not neighbors:
-            msg = "No OSPF neighbors found in output"
-            raise ValueError(msg)
+_ASA_ROW = re.compile(
+    rf"({IPV4_ADDRESS})\s+({NUMBER})\s+([^\s/]+)(?:/\s*(\S+))?\s+"
+    rf"(\S+)\s+({IPV4_ADDRESS}|{MISSING})\s+(\S+)"
+)
 
-        return ShowIpOspfNeighborResult(neighbors=neighbors)
+
+def _asa_row(line: str) -> re.Match[str] | None:
+    # The address and interface start one space before their headings.
+    # Close the gap between a state and its role before filling blank cells.
+    row = re.sub(r"/( +)(\S+)", r"/\2\1", line, count=1)
+    return _ASA_ROW.fullmatch(sparse_row(row, (15, 21, 37, 48, 64)))
+
+
+def _neighbors(output: str, os: OS) -> dict:
+    asa = os is OS.CISCO_ASA
+    match = _asa_row if asa else ShowIpOspfNeighborParser._NEIGHBOR_PATTERN.fullmatch
+    neighbors: dict = {}
+    for raw in cli_lines(output) if asa else output.splitlines():
+        line = raw.strip()
+        if (
+            asa
+            and line.split()
+            == "Neighbor ID Pri State Dead Time Address Interface".split()
+        ):
+            continue
+        if not (m := match(line)) or (asa and is_unset(m[7])):
+            if asa:
+                raise ValueError(f"Invalid OSPF neighbor: {line}")
+            continue
+        interface = canonical_interface_name(m[7], os=os)
+        peers = neighbors.setdefault(interface, {})
+        if asa and m[1] in peers:
+            raise ValueError(f"Repeated OSPF neighbor: {line}")
+        entry = peers[m[1]] = {}
+        for key, value in zip(
+            ("priority", "state", "role", "dead_time", "address"),
+            m.groups()[1:6],
+            strict=True,
+        ):
+            if value and not is_unset(value):
+                entry[key] = int(value) if key == "priority" else value
+        if not asa:
+            entry["state"] = m[3].upper()
+    if not neighbors:
+        raise ValueError("No OSPF neighbors found in output")
+    return neighbors
+
+
+@register(OS.CISCO_ASA, "show ospf neighbor")
+class ShowOspfNeighborParser(
+    BaseParser[ShowOspfNeighborResult, "ShowOspfNeighborResultWithNulls"]
+):
+    """ASA neighbor table with single-digit timer hours."""
+
+    tags = ShowIpOspfNeighborParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> ShowOspfNeighborResult:
+        """Preserve ASA states and reject malformed table rows."""
+        return {"neighbors": _neighbors(output, cls.os)}

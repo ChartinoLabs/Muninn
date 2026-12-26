@@ -20,6 +20,10 @@ class SessionWithNulls(TypedDict):
 
     username: str
     assigned_ip: str | None
+    assigned_ipv6: str | None
+    nac_result: str | None
+    session_encryption: str | None
+    session_hashing: str | None
     public_ip: str | None
     protocols: list[str] | None
     license: str | None

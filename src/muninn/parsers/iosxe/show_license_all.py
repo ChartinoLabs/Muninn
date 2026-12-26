@@ -1,21 +1,19 @@
-"""Parse IOS-XE show license all output."""
+"""Parse ASA and IOS-XE show license all output."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_asa._cli import cli_lines
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._fields import CpuLoad, cpu_load
-from .show_license_status import (
-    LicenseStatusSections,
-    ShowLicenseStatusParser,
-)
+from .show_license_status import LicenseStatusSections, parse_status
 from .show_license_udi import ShowLicenseUdiParser, ShowLicenseUdiResult
-from .show_license_usage import EntitlementTag, License, ShowLicenseUsageParser
+from .show_license_usage import EntitlementTag, License, parse_usage
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_all import ShowLicenseAllResultWithNulls
@@ -122,8 +120,8 @@ def _details(lines: list[str], result: ShowLicenseAllResult) -> None:
             result["usage_report_summary"] = _summary(lines)
 
 
-def _status(text: str) -> ShowLicenseAllResult:
-    status = ShowLicenseStatusParser.parse(text)
+def _status(text: str, *, asa: bool) -> ShowLicenseAllResult:
+    status = parse_status(text, asa=asa)
     load = status.pop("load", "")
     reporting = status.pop("usage_reporting", {})
     result = cast(ShowLicenseAllResult, status)
@@ -151,23 +149,66 @@ class ShowLicenseAllParser(
     @classmethod
     def parse(cls, output: str) -> ShowLicenseAllResult:
         """Extract the reported values."""
-        status, *parts = re.split(
-            r"(?m)^(License Usage|Product Information|Agent Version)\s*$", output
+        return _parse_all(output, asa=False)
+
+
+@register(OS.CISCO_ASA, "show license all")
+class ShowAsaLicenseAllParser(
+    BaseParser[ShowLicenseAllResult, "ShowLicenseAllResultWithNulls"]
+):
+    """Read ASA licensing sections with or without utility information."""
+
+    tags = ShowLicenseAllParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> ShowLicenseAllResult:
+        """Check all ASA section rows before returning the shared report."""
+        rows = cli_lines(output)
+        return _parse_all(
+            "\n".join(row for row in rows if not re.fullmatch(r"=+", row)), asa=True
         )
-        sections = dict(zip(parts[::2], parts[1::2], strict=True))
-        if len(sections) * 2 != len(parts) or not (
-            sections.keys() >= {"Product Information", "Agent Version"}
+
+
+def _asa_details(sections: dict[str, str], result: ShowLicenseAllResult) -> None:
+    for line in sections["Product Information"].splitlines():
+        if line and not line.startswith("UDI:"):
+            raise ValueError(f"Unexpected product row: {line}")
+    for line in sections["Agent Version"].splitlines():
+        if not line or line == "Reservation Info":
+            continue
+        if (
+            line.startswith("Smart Agent for Licensing: ")
+            and "agent_version" not in result
         ):
-            raise ValueError("Missing or repeated licensing section")
-        result = _status(status)
-        if usage := sections.get("License Usage"):
-            result["license_usage"] = ShowLicenseUsageParser.parse(usage)[
-                "license_usage"
-            ]
-        result["product_information"] = ShowLicenseUdiParser.parse(
-            sections["Product Information"]
-        )
+            result["agent_version"] = line.partition(":")[2].strip()
+        elif (
+            line.startswith("License reservation: ")
+            and "license_reservation" not in result
+        ):
+            result["license_reservation"] = line.partition(":")[2].strip()
+        else:
+            raise ValueError(f"Invalid licensing agent row: {line}")
+
+
+def _parse_all(output: str, *, asa: bool) -> ShowLicenseAllResult:
+    status, *parts = re.split(
+        r"(?m)^(License Usage|Product Information|Agent Version)\s*$", output
+    )
+    sections = dict(zip(parts[::2], parts[1::2], strict=True))
+    if len(sections) * 2 != len(parts) or not (
+        sections.keys() >= {"Product Information", "Agent Version"}
+    ):
+        raise ValueError("Missing or repeated licensing section")
+    result = _status(status, asa=asa)
+    if usage := sections.get("License Usage"):
+        result["license_usage"] = parse_usage(usage, asa=asa)["license_usage"]
+    result["product_information"] = ShowLicenseUdiParser.parse(
+        sections["Product Information"]
+    )
+    if asa:
+        _asa_details(sections, result)
+    else:
         _details(sections["Agent Version"].splitlines(), result)
-        if "agent_version" not in result:
-            raise ValueError("Missing licensing agent version")
-        return result
+    if "agent_version" not in result:
+        raise ValueError("Missing licensing agent version")
+    return result
