@@ -1,0 +1,114 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto eli statistic",
+  "schema": {
+    "name": "ShowCryptoEliStatisticResult",
+    "fields": {
+      "engines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Crypto engine name.",
+          "value": {
+            "name": "Engine",
+            "fields": {
+              "operations": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Operation performed by the crypto engine.",
+                  "value": {
+                    "name": "Timing",
+                    "fields": {
+                      "count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "time_ms": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "flow_id_space": {
+                "type": {
+                  "name": "FlowIdSpace",
+                  "fields": {
+                    "total": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "allocation_failed": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Software and ESP engine timings with flow ID space",
+      "input": "show crypto eli statistic\nSoftware Crypto Engine              Count       msec\nCreate DH phase 1                       4        6.5\nCreate DH shared secret                50        1.8\nDelete DH phase 1                       2        0.0\nTotal flow Id space: 1000, free: 1000, allocation failed: 0\n\nIOSXE-ESP(14)                       Count       msec\nCreate IPSec SA (by keys)             100        0.4\nDelete IPSec SA                        80        0.0\n",
+      "expected": {
+        "engines": {
+          "Software Crypto Engine": {
+            "operations": {
+              "Create DH phase 1": {
+                "count": 4,
+                "time_ms": 6.5
+              },
+              "Create DH shared secret": {
+                "count": 50,
+                "time_ms": 1.8
+              },
+              "Delete DH phase 1": {
+                "count": 2,
+                "time_ms": 0.0
+              }
+            },
+            "flow_id_space": {
+              "total": 1000,
+              "free": 1000,
+              "allocation_failed": 0
+            }
+          },
+          "IOSXE-ESP(14)": {
+            "operations": {
+              "Create IPSec SA (by keys)": {
+                "count": 100,
+                "time_ms": 0.4
+              },
+              "Delete IPSec SA": {
+                "count": 80,
+                "time_ms": 0.0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

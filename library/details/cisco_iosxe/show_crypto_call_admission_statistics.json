@@ -1,0 +1,221 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto call admission statistics",
+  "schema": {
+    "name": "ShowCryptoCallAdmissionStatisticsResult",
+    "fields": {
+      "system_resource_limit": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_ike_sas": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_in_nego": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_ike_sa_count": {
+        "type": {
+          "name": "SaCount",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "negotiating": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "incoming_ike_requests": {
+        "type": {
+          "name": "Requests",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "accepted": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "rejected": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "outgoing_ike_requests": {
+        "type": {
+          "type": "ref",
+          "name": "Requests"
+        },
+        "required": false,
+        "description": null
+      },
+      "rejected_ike_requests": {
+        "type": {
+          "name": "RejectedIkeRequests",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "rsrc_low": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active_sa_limit": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "in_neg_sa_limit": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "ike_packets_dropped_at_dispatch": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_ipsec_sas": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_ipsec_sa_count": {
+        "type": {
+          "type": "ref",
+          "name": "SaCount"
+        },
+        "required": false,
+        "description": null
+      },
+      "incoming_ipsec_requests": {
+        "type": {
+          "type": "ref",
+          "name": "Requests"
+        },
+        "required": false,
+        "description": null
+      },
+      "outgoing_ipsec_requests": {
+        "type": {
+          "type": "ref",
+          "name": "Requests"
+        },
+        "required": false,
+        "description": null
+      },
+      "sa_strength_enforcement_rejects": {
+        "type": {
+          "name": "StrengthRejects",
+          "fields": {
+            "incoming": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "outgoing": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "phase1_5_sas_under_negotiation": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IKE and IPsec admission limits, requests, and rejections",
+      "input": "---------------------------------------------------------------------\n               Crypto Call Admission Control Statistics\n---------------------------------------------------------------------\nSystem Resource Limit:        0 Max IKE SAs:     0 Max in nego:  1000\nTotal IKE SA Count:           1 active:          1 negotiating:     0\nIncoming IKE Requests:        0 accepted:        0 rejected:        0\nOutgoing IKE Requests:        1 accepted:        1 rejected:        0\nRejected IKE Requests:        0 rsrc low:        0 Active SA limit: 0\n                                                   In-neg SA limit: 0\nIKE packets dropped at dispatch:        0\n\nMax IPSEC SAs:     0\nTotal IPSEC SA Count:           1 active:          1 negotiating:     0\nIncoming IPSEC Requests:        0 accepted:        0 rejected:        0\nOutgoing IPSEC Requests:        1 accepted:        1 rejected:        0\nSA Strength Enforcement Rejects:  incoming:        0 outgoing:        0\n\nPhase1.5 SAs under negotiation:         0  ",
+      "expected": {
+        "system_resource_limit": 0,
+        "max_ike_sas": 0,
+        "max_in_nego": 1000,
+        "total_ike_sa_count": {
+          "total": 1,
+          "active": 1,
+          "negotiating": 0
+        },
+        "incoming_ike_requests": {
+          "total": 0,
+          "accepted": 0,
+          "rejected": 0
+        },
+        "outgoing_ike_requests": {
+          "total": 1,
+          "accepted": 1,
+          "rejected": 0
+        },
+        "rejected_ike_requests": {
+          "total": 0,
+          "rsrc_low": 0,
+          "active_sa_limit": 0,
+          "in_neg_sa_limit": 0
+        },
+        "ike_packets_dropped_at_dispatch": 0,
+        "max_ipsec_sas": 0,
+        "total_ipsec_sa_count": {
+          "total": 1,
+          "active": 1,
+          "negotiating": 0
+        },
+        "incoming_ipsec_requests": {
+          "total": 0,
+          "accepted": 0,
+          "rejected": 0
+        },
+        "outgoing_ipsec_requests": {
+          "total": 1,
+          "accepted": 1,
+          "rejected": 0
+        },
+        "sa_strength_enforcement_rejects": {
+          "incoming": 0,
+          "outgoing": 0
+        },
+        "phase1_5_sas_under_negotiation": 0
+      }
+    }
+  ]
+}

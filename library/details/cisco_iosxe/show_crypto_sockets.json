@@ -1,0 +1,264 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto sockets",
+  "schema": {
+    "name": "ShowCryptoSocketsResult",
+    "fields": {
+      "connections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Socket",
+            "fields": {
+              "local_peer": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "remote_peer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_ident": {
+                "type": {
+                  "name": "Identity",
+                  "fields": {
+                    "address": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "mask": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "port": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "protocol": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "remote_ident": {
+                "type": {
+                  "type": "ref",
+                  "name": "Identity"
+                },
+                "required": false,
+                "description": null
+              },
+              "true_idents": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local selector in address/mask/protocol/port order.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ipsec_profile": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "socket_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "client": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "client_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "listeners": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Crypto map name of the listening socket.",
+          "value": {
+            "name": "Listener",
+            "fields": {
+              "client": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "profile": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tunnel sockets with IPv4 and IPv6 selectors and listening clients",
+      "input": "Number of Crypto Socket connections 4\n\n   Tu1 Peers (local/remote): 85.45.1.1/10.0.0.2 \n       Local Ident  (addr/mask/port/prot): (85.45.1.1/255.255.255.255/0/47)\n       Remote Ident (addr/mask/port/prot): (10.0.0.2/255.255.255.255/0/47)\n       IPSec Profile: \"star\"\n       Socket State: Open\n       Client: \"TUNNEL SEC\" (Client State: Active)\n   Tu2 Peers (local/remote): 85.45.2.1/10.0.0.2 \n       Local Ident  (addr/mask/port/prot): (85.45.2.1/255.255.255.255/0/47)\n       Remote Ident (addr/mask/port/prot): (10.0.0.2/255.255.255.255/0/47)\n       IPSec Profile: \"star\"\n       Socket State: Open\n       Client: \"TUNNEL SEC\" (Client State: Active)\n   Tu3 Peers (local/remote): 85.45.3.1/10.0.0.2 \n       Local Ident  (addr/mask/port/prot): (85.45.3.1/255.255.255.255/0/47)\n       Remote Ident (addr/mask/port/prot): (10.0.0.2/255.255.255.255/0/47)\n        TRUE Ident (addr/mask/prot/port): {LOCAL -> REMOTE}\n             0.0.0.0/0.0.0.0/0/0 -> 0.0.0.0/0.0.0.0/0/0\n             ::/0/0/0 -> ::/0/0/0\n       IPSec Profile: \"star\"\n       Socket State: Open\n       Client: \"TUNNEL SEC\" (Client State: Active)\n   Tu20 Peers (local/remote): 21.1.1.1/22.1.1.1 \n       Local Ident  (addr/mask/port/prot): (0.0.0.0/0.0.0.0/0/0)\n       Remote Ident (addr/mask/port/prot): (0.0.0.0/0.0.0.0/0/0)\n        TRUE  ident (addr/mask/prot/port): {LOCAL -> REMOTE}\n             172.18.1.0/255.255.255.0/0/0 -> 10.4.0.0/255.255.255.0/0/0\n             172.17.1.0/255.255.255.0/0/0 -> 10.4.0.0/255.255.255.0/0/0\n             172.17.1.0/255.255.255.0/0/0 -> 10.1.0.0/255.255.255.0/0/0\n             172.16.1.0/255.255.255.0/0/0 -> 10.1.0.0/255.255.255.0/0/0\n             6664:3038:6162:6364::/64/0/0 -> 6664:3038:6665:6564::/64/0/0\n       IPSec Profile: \"IPSEC_PROFILE\"\n       Socket State: Open\n       Client: \"TUNNEL SEC\" (Client State: Active)\nCrypto Sockets in Listen state:\nClient: \"TUNNEL SEC\" Profile: \"star\" Map-name: \"Tunnel1-head-0\"\nClient: \"TUNNEL SEC\" Profile: \"star\" Map-name: \"Tunnel2-head-0\"\nClient: \"TUNNEL SEC\" Profile: \"star\" Map-name: \"Tunnel3-head-0\"\nClient: \"TUNNEL SEC\" Profile: \"IPSEC_PROFILE\" Map-name: \"Tunnel20-head-0\"\n",
+      "expected": {
+        "connections": 4,
+        "interfaces": {
+          "Tunnel1": {
+            "local_peer": "85.45.1.1",
+            "remote_peer": "10.0.0.2",
+            "local_ident": {
+              "address": "85.45.1.1",
+              "mask": "255.255.255.255",
+              "port": 0,
+              "protocol": 47
+            },
+            "remote_ident": {
+              "address": "10.0.0.2",
+              "mask": "255.255.255.255",
+              "port": 0,
+              "protocol": 47
+            },
+            "ipsec_profile": "star",
+            "socket_state": "Open",
+            "client": "TUNNEL SEC",
+            "client_state": "Active"
+          },
+          "Tunnel2": {
+            "local_peer": "85.45.2.1",
+            "remote_peer": "10.0.0.2",
+            "local_ident": {
+              "address": "85.45.2.1",
+              "mask": "255.255.255.255",
+              "port": 0,
+              "protocol": 47
+            },
+            "remote_ident": {
+              "address": "10.0.0.2",
+              "mask": "255.255.255.255",
+              "port": 0,
+              "protocol": 47
+            },
+            "ipsec_profile": "star",
+            "socket_state": "Open",
+            "client": "TUNNEL SEC",
+            "client_state": "Active"
+          },
+          "Tunnel3": {
+            "local_peer": "85.45.3.1",
+            "remote_peer": "10.0.0.2",
+            "local_ident": {
+              "address": "85.45.3.1",
+              "mask": "255.255.255.255",
+              "port": 0,
+              "protocol": 47
+            },
+            "remote_ident": {
+              "address": "10.0.0.2",
+              "mask": "255.255.255.255",
+              "port": 0,
+              "protocol": 47
+            },
+            "true_idents": {
+              "0.0.0.0/0.0.0.0/0/0": [
+                "0.0.0.0/0.0.0.0/0/0"
+              ],
+              "::/0/0/0": [
+                "::/0/0/0"
+              ]
+            },
+            "ipsec_profile": "star",
+            "socket_state": "Open",
+            "client": "TUNNEL SEC",
+            "client_state": "Active"
+          },
+          "Tunnel20": {
+            "local_peer": "21.1.1.1",
+            "remote_peer": "22.1.1.1",
+            "local_ident": {
+              "address": "0.0.0.0",
+              "mask": "0.0.0.0",
+              "port": 0,
+              "protocol": 0
+            },
+            "remote_ident": {
+              "address": "0.0.0.0",
+              "mask": "0.0.0.0",
+              "port": 0,
+              "protocol": 0
+            },
+            "true_idents": {
+              "172.18.1.0/255.255.255.0/0/0": [
+                "10.4.0.0/255.255.255.0/0/0"
+              ],
+              "172.17.1.0/255.255.255.0/0/0": [
+                "10.4.0.0/255.255.255.0/0/0",
+                "10.1.0.0/255.255.255.0/0/0"
+              ],
+              "172.16.1.0/255.255.255.0/0/0": [
+                "10.1.0.0/255.255.255.0/0/0"
+              ],
+              "6664:3038:6162:6364::/64/0/0": [
+                "6664:3038:6665:6564::/64/0/0"
+              ]
+            },
+            "ipsec_profile": "IPSEC_PROFILE",
+            "socket_state": "Open",
+            "client": "TUNNEL SEC",
+            "client_state": "Active"
+          }
+        },
+        "listeners": {
+          "Tunnel1-head-0": {
+            "client": "TUNNEL SEC",
+            "profile": "star"
+          },
+          "Tunnel2-head-0": {
+            "client": "TUNNEL SEC",
+            "profile": "star"
+          },
+          "Tunnel3-head-0": {
+            "client": "TUNNEL SEC",
+            "profile": "star"
+          },
+          "Tunnel20-head-0": {
+            "client": "TUNNEL SEC",
+            "profile": "IPSEC_PROFILE"
+          }
+        }
+      }
+    }
+  ]
+}

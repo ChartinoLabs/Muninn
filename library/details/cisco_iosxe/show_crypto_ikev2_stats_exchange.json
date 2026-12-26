@@ -1,0 +1,228 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 stats exchange",
+  "schema": {
+    "name": "ShowCryptoIkev2StatsExchangeResult",
+    "fields": {
+      "exchanges": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Exchange or notification name.",
+          "value": {
+            "name": "MessageCounts",
+            "fields": {
+              "tx_req": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_res": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_req": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_res": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "error_notify": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Exchange or notification name.",
+          "value": {
+            "type": "ref",
+            "name": "MessageCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "other_notify": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Exchange or notification name.",
+          "value": {
+            "type": "ref",
+            "name": "MessageCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "config_payload_type": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Configuration payload type.",
+          "value": {
+            "name": "PayloadCounts",
+            "fields": {
+              "tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "other_counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Other IKEv2 counter name.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Exchange, notification, payload, and other counters",
+      "input": "EXCHANGE/NOTIFY                   TX(REQ)    TX(RES)    RX(REQ)    RX(RES)\n\nEXCHANGES\n\nIKE_SA_INIT                            84      19343      20740         83\nIKE_AUTH                               83      19340      19340         83\nCREATE_CHILD_SA                      2014      32935      33035       1959\nCREATE_CHILD_SA_IPSEC                   0      22570      22589          0\nCREATE_CHILD_SA_IPSEC_REKEY           514      10364      10364        456\nCREATE_CHILD_SA_IKE_REKEY            1500          1          1       1500\nINFORMATIONAL                       27365     188162     188824      11691\n\nERROR NOTIFY\n\nINVALID_SPI                             0          0        288          0\nNO_PROPOSAL_CHOSEN                      0         53          0          0\nTS_UNACCEPTABLE                         0          1          0          0\n\nOTHER NOTIFY\n\nINITIAL_CONTACT                        82          0      19340          0\nSET_WINDOW_SIZE                      1583      19340      19341       1583\nNAT_DETECTION_SOURCE_IP                84      19343      19343         83\nNAT_DETECTION_DESTINATION_IP           84      19343      19343         83\nHTTP_CERT_LOOKUP_SUPPORTED             83      19343      19340         83\nREKEY_SA                              514          0      10364          0\nDPD                                  5146     177452     177453          0\n          \n          \nCONFIG PAYLOAD TYPE                    TX         RX\n          \nCFG_REQUEST                            83      19340\n          \n          \nOTHER COUNTERS                \n          \nNO_NAT                              19426",
+      "expected": {
+        "exchanges": {
+          "IKE_SA_INIT": {
+            "tx_req": 84,
+            "tx_res": 19343,
+            "rx_req": 20740,
+            "rx_res": 83
+          },
+          "IKE_AUTH": {
+            "tx_req": 83,
+            "tx_res": 19340,
+            "rx_req": 19340,
+            "rx_res": 83
+          },
+          "CREATE_CHILD_SA": {
+            "tx_req": 2014,
+            "tx_res": 32935,
+            "rx_req": 33035,
+            "rx_res": 1959
+          },
+          "CREATE_CHILD_SA_IPSEC": {
+            "tx_req": 0,
+            "tx_res": 22570,
+            "rx_req": 22589,
+            "rx_res": 0
+          },
+          "CREATE_CHILD_SA_IPSEC_REKEY": {
+            "tx_req": 514,
+            "tx_res": 10364,
+            "rx_req": 10364,
+            "rx_res": 456
+          },
+          "CREATE_CHILD_SA_IKE_REKEY": {
+            "tx_req": 1500,
+            "tx_res": 1,
+            "rx_req": 1,
+            "rx_res": 1500
+          },
+          "INFORMATIONAL": {
+            "tx_req": 27365,
+            "tx_res": 188162,
+            "rx_req": 188824,
+            "rx_res": 11691
+          }
+        },
+        "error_notify": {
+          "INVALID_SPI": {
+            "tx_req": 0,
+            "tx_res": 0,
+            "rx_req": 288,
+            "rx_res": 0
+          },
+          "NO_PROPOSAL_CHOSEN": {
+            "tx_req": 0,
+            "tx_res": 53,
+            "rx_req": 0,
+            "rx_res": 0
+          },
+          "TS_UNACCEPTABLE": {
+            "tx_req": 0,
+            "tx_res": 1,
+            "rx_req": 0,
+            "rx_res": 0
+          }
+        },
+        "other_notify": {
+          "INITIAL_CONTACT": {
+            "tx_req": 82,
+            "tx_res": 0,
+            "rx_req": 19340,
+            "rx_res": 0
+          },
+          "SET_WINDOW_SIZE": {
+            "tx_req": 1583,
+            "tx_res": 19340,
+            "rx_req": 19341,
+            "rx_res": 1583
+          },
+          "NAT_DETECTION_SOURCE_IP": {
+            "tx_req": 84,
+            "tx_res": 19343,
+            "rx_req": 19343,
+            "rx_res": 83
+          },
+          "NAT_DETECTION_DESTINATION_IP": {
+            "tx_req": 84,
+            "tx_res": 19343,
+            "rx_req": 19343,
+            "rx_res": 83
+          },
+          "HTTP_CERT_LOOKUP_SUPPORTED": {
+            "tx_req": 83,
+            "tx_res": 19343,
+            "rx_req": 19340,
+            "rx_res": 83
+          },
+          "REKEY_SA": {
+            "tx_req": 514,
+            "tx_res": 0,
+            "rx_req": 10364,
+            "rx_res": 0
+          },
+          "DPD": {
+            "tx_req": 5146,
+            "tx_res": 177452,
+            "rx_req": 177453,
+            "rx_res": 0
+          }
+        },
+        "config_payload_type": {
+          "CFG_REQUEST": {
+            "tx": 83,
+            "rx": 19340
+          }
+        },
+        "other_counters": {
+          "NO_NAT": 19426
+        }
+      }
+    }
+  ]
+}

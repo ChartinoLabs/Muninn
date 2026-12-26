@@ -1,0 +1,113 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto mib ipsec flowmib endpoint",
+  "schema": {
+    "name": "ShowCryptoMibIpsecFlowmibEndpointResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPsec endpoint index.",
+            "value": {
+              "name": "Endpoint",
+              "fields": {
+                "local_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "local_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "protocol": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "local_port": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remote_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "remote_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "remote_port": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Endpoint indices across two VRFs",
+      "input": " vrf CC-INTERNET\n  Index:                       17        \n  Local type:                  Single IP address\n  Local address:               1.1.0.100\n  Protocol:                    47        \n  Local port:                  0         \n  Remote type:                 Single IP address\n  Remote address:              1.1.0.101\n  Remote port:                 0         \n\n  Index:                       18        \n  Local type:                  Single IP address\n  Local address:               1.1.0.100\n  Protocol:                    47        \n  Local port:                  0         \n  Remote type:                 Single IP address\n  Remote address:              1.1.0.102\n  Remote port:                 0 \n  \n vrf CC-local\n  Index:                       25        \n  Local type:                  Single IP address\n  Local address:               1.1.0.100\n  Protocol:                    47        \n  Local port:                  0         \n  Remote type:                 Single IP address\n  Remote address:              1.1.0.101\n  Remote port:                 0         \n\n  Index:                       26        \n  Local type:                  Single IP address\n  Local address:               1.1.0.100\n  Protocol:                    47        \n  Local port:                  0         \n  Remote type:                 Single IP address\n  Remote address:              1.1.0.102\n  Remote port:                 0\n",
+      "expected": {
+        "vrfs": {
+          "CC-INTERNET": {
+            "17": {
+              "local_type": "Single IP address",
+              "local_address": "1.1.0.100",
+              "protocol": 47,
+              "local_port": 0,
+              "remote_type": "Single IP address",
+              "remote_address": "1.1.0.101",
+              "remote_port": 0
+            },
+            "18": {
+              "local_type": "Single IP address",
+              "local_address": "1.1.0.100",
+              "protocol": 47,
+              "local_port": 0,
+              "remote_type": "Single IP address",
+              "remote_address": "1.1.0.102",
+              "remote_port": 0
+            }
+          },
+          "CC-local": {
+            "25": {
+              "local_type": "Single IP address",
+              "local_address": "1.1.0.100",
+              "protocol": 47,
+              "local_port": 0,
+              "remote_type": "Single IP address",
+              "remote_address": "1.1.0.101",
+              "remote_port": 0
+            },
+            "26": {
+              "local_type": "Single IP address",
+              "local_address": "1.1.0.100",
+              "protocol": 47,
+              "local_port": 0,
+              "remote_type": "Single IP address",
+              "remote_address": "1.1.0.102",
+              "remote_port": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

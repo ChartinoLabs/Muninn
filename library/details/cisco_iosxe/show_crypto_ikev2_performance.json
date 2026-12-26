@@ -1,0 +1,854 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 performance",
+  "schema": {
+    "name": "ShowCryptoIkev2PerformanceResult",
+    "fields": {
+      "ingress": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Printed operation or packet category.",
+          "value": {
+            "name": "Throughput",
+            "fields": {
+              "sample_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "avg_tps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "min_tps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_tps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_avg": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_min": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_max": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "egress": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Printed operation or packet category.",
+          "value": {
+            "type": "ref",
+            "name": "Throughput"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "packet_stats_pps": {
+        "type": {
+          "name": "LabeledSamples",
+          "fields": {
+            "operations": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Printed operation or packet category.",
+                "value": {
+                  "type": "list",
+                  "items": {
+                    "name": "Sample",
+                    "fields": {
+                      "sample_size": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "avg": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "min": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "max": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "packet_queue_stats_ms": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet queue index.",
+          "value": {
+            "type": "ref",
+            "name": "Sample"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "protocol_stats_microseconds": {
+        "type": {
+          "name": "Samples",
+          "fields": {
+            "operations": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Printed operation or packet category.",
+                "value": {
+                  "type": "ref",
+                  "name": "Sample"
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "crypto_engine_stats_microseconds": {
+        "type": {
+          "type": "ref",
+          "name": "Samples"
+        },
+        "required": false,
+        "description": null
+      },
+      "external_service_stats_microseconds": {
+        "type": {
+          "type": "ref",
+          "name": "LabeledSamples"
+        },
+        "required": false,
+        "description": null
+      },
+      "summary": {
+        "type": {
+          "name": "Summary",
+          "fields": {
+            "main": {
+              "type": {
+                "name": "Exchange",
+                "fields": {
+                  "setup_microseconds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "processing": {
+                    "type": {
+                      "name": "Duration",
+                      "fields": {
+                        "time_microseconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "percent": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "on_ipc_queue": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Duration"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "transmission": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Duration"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "child": {
+              "type": {
+                "type": "ref",
+                "name": "Exchange"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Performance tables with packet queue timings and unnamed rows",
+      "input": "Crypto ISAKMP Performance Stats (tps):\nIngress:               SampleSize tps/avg min max cpu/avg min max\nIKE Established                 0       0   0   0       0   0   0\nIPSEC Child Establishe          0       0   0   0       0   0   0\nIKE Child Established           0       0   0   0       0   0   0\n\nEgress:                SampleSize tps/avg min max cpu/avg min max\nIKE Established                 0       0   0   0       0   0   0\nIPSEC Child Establishe          0       0   0   0       0   0   0\nIKE Child Established           0       0   0   0       0   0   0\n\nCrypto ISAKMP Packet Stats (pps):\n                       SampleSize     avg min max\nIncoming IKE Packets            0       0   0   0\n-Init                           0       0   0   0\n-Auth                           0       0   0   0\nNO NAME                         0       0   0   0\nNO NAME                         0       0   0   0\n-Child                          0       0   0   0\n-Info                           0       0   0   0\n-Default                        0       0   0   0\n\nEgress IKE Attempted            0       0   0   0\n\nCrypto IKEv2 Packet Queue Stats (milliseconds):\n                       SampleSize        avg        min        max\nPacket Queue[0]            108221          0          0       1008\nPacket Queue[1]                 0          0          0          0\nPacket Queue[2]                 0          0          0          0\nPacket Queue[3]                 0          0          0          0\nPacket Queue[4]                 0          0          0          0\nPacket Queue[5]                 0          0          0          0\nPacket Queue[6]                 0          0          0          0\n\nCrypto ISAKMP Protocol Stats (microseconds):\n                       SampleSize        avg        min        max\nR INIT PROC                     0          0          0          0\nI INIT_PROC                     0          0          0          0\nR AUTH PROC                     0          0          0          0\nI AUTH PROC                     0          0          0          0\nR INIT INT                      0          0          0          0\nI AUTH INT                      0          0          0          0\nR AUTH INT                      0          0          0          0\nI INIT SEND                     0          0          0          0\nR INIT SEND                     0          0          0          0\nI AUTH SEND                     0          0          0          0\nR AUTH SEND                     0          0          0          0\nR INIT Wire                     0          0          0          0\nI AUTH Wire                     0          0          0          0\nR AUTH Wire                     0          0          0          0\nR COOKIE INT                    0          0          0          0\nR COOKIE SEND                   0          0          0          0\nR KE INT                        0          0          0          0\nR KE SEND                       0          0          0          0\nI IKE CHILD PROC                0          0          0          0\nI IPSEC CHILD PROC              0          0          0          0\nR IKE CHILD PROC                0          0          0          0\nR IPSEC CHILD PROC              0          0          0          0\nR IKE CHILD Wire                0          0          0          0\nR IPSEC CHILD Wire              0          0          0          0\nI IKE CHILD SEND                0          0          0          0\nI IPSEC CHILD SEND              0          0          0          0\nR IKE CHILD SEND                0          0          0          0\nR IPSEC CHILD SEND              0          0          0          0\nR IKE CHILD INT                 0          0          0          0\nR IPSEC CHILD INT               0          0          0          0\nI IKE CHILD INT                 0          0          0          0\nI IPSEC CHILD INT               0          0          0          0\n\nCrypto Engine Stats (microseconds):\n                       SampleSize        avg        min        max\nDH Create                       0          0          0          0\nDH Share Secret                 0          0          0          0\nDH Delete                       0          0          0          0\nCreate IKE SA                   0          0          0          0\nDelete IKE SA                   0          0          0          0\nPS Key Auth Generation          0          0          0          0\nRSA Public Key Auth Ge          0          0          0          0\nIKE Encrypt                     0          0          0          0\nIKE Decrypt                     0          0          0          0\nIKE HMAC                        0          0          0          0\nIPSEC Create Key                0          0          0          0\nIPSEC Delete SA                 0          0          0          0\nPublic Key Sign                 0          0          0          0\nPublic Key Verify               0          0          0          0\nPublic Key Encrypt              0          0          0          0\nPublic Key Decrypt              0          0          0          0\n\nExternal Service Stats (microseconds):\n                       SampleSize        avg        min        max\nGet IKE Policy                  0          0          0          0\nGet Pre-shared Key              0          0          0          0\nGet Config Mode Data            0          0          0          0\nSet Config Mode Data            0          0          0          0\nReceived EAP                    0          0          0          0\nRecieved Client EAP             0          0          0          0\nVerify Certificate              0          0          0          0\nFetch Certificate               0          0          0          0\nGet IPSEC Policy                0          0          0          0\nNO NAME                         0          0          0          0\nRedirect Check                  0          0          0          0\nRedirect Acceptance Ch          0          0          0          0\nNO NAME                         0          0          0          0\nNO NAME                         0          0          0          0\n\nSummary (microsecs):\n\nMain Exchange Setup:            0\nMain Processing:                0 -> 0%\nOn IPC Queue:                   0 -> 0%\nTransmission:                   0 -> 0%\n\nChild Exchange Setup:            0\nChild Processing:                0 -> 0%\nTransmission:                    0 -> 0%\n",
+      "expected": {
+        "ingress": {
+          "IKE Established": {
+            "sample_size": 0,
+            "avg_tps": 0,
+            "min_tps": 0,
+            "max_tps": 0,
+            "cpu_avg": 0,
+            "cpu_min": 0,
+            "cpu_max": 0
+          },
+          "IPSEC Child Establishe": {
+            "sample_size": 0,
+            "avg_tps": 0,
+            "min_tps": 0,
+            "max_tps": 0,
+            "cpu_avg": 0,
+            "cpu_min": 0,
+            "cpu_max": 0
+          },
+          "IKE Child Established": {
+            "sample_size": 0,
+            "avg_tps": 0,
+            "min_tps": 0,
+            "max_tps": 0,
+            "cpu_avg": 0,
+            "cpu_min": 0,
+            "cpu_max": 0
+          }
+        },
+        "egress": {
+          "IKE Established": {
+            "sample_size": 0,
+            "avg_tps": 0,
+            "min_tps": 0,
+            "max_tps": 0,
+            "cpu_avg": 0,
+            "cpu_min": 0,
+            "cpu_max": 0
+          },
+          "IPSEC Child Establishe": {
+            "sample_size": 0,
+            "avg_tps": 0,
+            "min_tps": 0,
+            "max_tps": 0,
+            "cpu_avg": 0,
+            "cpu_min": 0,
+            "cpu_max": 0
+          },
+          "IKE Child Established": {
+            "sample_size": 0,
+            "avg_tps": 0,
+            "min_tps": 0,
+            "max_tps": 0,
+            "cpu_avg": 0,
+            "cpu_min": 0,
+            "cpu_max": 0
+          }
+        },
+        "packet_stats_pps": {
+          "operations": {
+            "Incoming IKE Packets": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "-Init": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "-Auth": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "NO NAME": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              },
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "-Child": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "-Info": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "-Default": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Egress IKE Attempted": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ]
+          }
+        },
+        "packet_queue_stats_ms": {
+          "0": {
+            "sample_size": 108221,
+            "avg": 0,
+            "min": 0,
+            "max": 1008
+          },
+          "1": {
+            "sample_size": 0,
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "2": {
+            "sample_size": 0,
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "3": {
+            "sample_size": 0,
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "4": {
+            "sample_size": 0,
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "5": {
+            "sample_size": 0,
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          },
+          "6": {
+            "sample_size": 0,
+            "avg": 0,
+            "min": 0,
+            "max": 0
+          }
+        },
+        "protocol_stats_microseconds": {
+          "operations": {
+            "R INIT PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I INIT_PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R AUTH PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I AUTH PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R INIT INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I AUTH INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R AUTH INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I INIT SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R INIT SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I AUTH SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R AUTH SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R INIT Wire": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I AUTH Wire": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R AUTH Wire": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R COOKIE INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R COOKIE SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R KE INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R KE SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I IKE CHILD PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I IPSEC CHILD PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IKE CHILD PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IPSEC CHILD PROC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IKE CHILD Wire": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IPSEC CHILD Wire": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I IKE CHILD SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I IPSEC CHILD SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IKE CHILD SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IPSEC CHILD SEND": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IKE CHILD INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "R IPSEC CHILD INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I IKE CHILD INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "I IPSEC CHILD INT": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "crypto_engine_stats_microseconds": {
+          "operations": {
+            "DH Create": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "DH Share Secret": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "DH Delete": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "Create IKE SA": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "Delete IKE SA": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "PS Key Auth Generation": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "RSA Public Key Auth Ge": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "IKE Encrypt": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "IKE Decrypt": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "IKE HMAC": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "IPSEC Create Key": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "IPSEC Delete SA": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "Public Key Sign": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "Public Key Verify": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "Public Key Encrypt": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            },
+            "Public Key Decrypt": {
+              "sample_size": 0,
+              "avg": 0,
+              "min": 0,
+              "max": 0
+            }
+          }
+        },
+        "external_service_stats_microseconds": {
+          "operations": {
+            "Get IKE Policy": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Get Pre-shared Key": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Get Config Mode Data": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Set Config Mode Data": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Received EAP": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Recieved Client EAP": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Verify Certificate": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Fetch Certificate": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Get IPSEC Policy": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "NO NAME": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              },
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              },
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Redirect Check": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ],
+            "Redirect Acceptance Ch": [
+              {
+                "sample_size": 0,
+                "avg": 0,
+                "min": 0,
+                "max": 0
+              }
+            ]
+          }
+        },
+        "summary": {
+          "main": {
+            "setup_microseconds": 0,
+            "processing": {
+              "time_microseconds": 0,
+              "percent": 0
+            },
+            "on_ipc_queue": {
+              "time_microseconds": 0,
+              "percent": 0
+            },
+            "transmission": {
+              "time_microseconds": 0,
+              "percent": 0
+            }
+          },
+          "child": {
+            "setup_microseconds": 0,
+            "processing": {
+              "time_microseconds": 0,
+              "percent": 0
+            },
+            "transmission": {
+              "time_microseconds": 0,
+              "percent": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

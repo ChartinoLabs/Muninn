@@ -1,0 +1,388 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 stats ext-service",
+  "schema": {
+    "name": "ShowCryptoIkev2StatsExtServiceResult",
+    "fields": {
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "External service heading before OPERATION.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Operation performed by the service.",
+            "value": {
+              "name": "Operation",
+              "fields": {
+                "passed": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "failed": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "External services including IKE preroute verification",
+      "input": "--------------------------------------------------------------\nAAA OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nRECEIVING PSKEY                                   0          0\nAUTHENTICATION USING EAP                      23986          0\nSTART ACCOUNTING                               3990          0\nSTOP ACCOUNTING                                3186          0\nAUTHORIZATION                                     0          0\n--------------------------------------------------------------\nIPSEC OPERATION                              PASSED     FAILED\n--------------------------------------------------------------\nIPSEC POLICY VERIFICATION                      8895          0\nSA CREATION                                    8895          0\nSA DELETION                                   16182          0\n---------------------------------------------------------------\nCRYPTO ENGINE OPERATION                      PASSED     FAILED\n---------------------------------------------------------------\nDH PUBKEY GENERATED                           11432          0\nDH SHARED SECKEY GENERATED                    11432          0\nSIGNATURE SIGN                                 4000          0\nSIGNATURE VERIFY                                  0          0\n--------------------------------------------------------------\nPKI OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nVERIFY CERTIFICATE                                0          0\nFETCHING CERTIFICATE USING HTTP                   0          0\nFETCHING PEER CERTIFICATE USING HTTP              0          0\nGET ISSUERS                                   13054          0\nGET CERTIFICATES FROM ISSUERS                  6518          0\nGET DN FROM CERT                                  0          0\n--------------------------------------------------------------\nGKM OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nGET_POLICY                                        0          0\nSET_POLICY                                        0          0\n--------------------------------------------------------------\nPPK SKS  OPERATION                           PASSED     FAILED\n--------------------------------------------------------------\nPPK GET CAP                                       0          0\nPPK GET KEY                                       0          0\n--------------------------------------------------------------\nIKE PREROUTE IDB VERIFICATION OPERATION      PASSED     FAILED\n--------------------------------------------------------------\nIKE PREROUTE IDB VERIFICATION                     0          0\n",
+      "expected": {
+        "services": {
+          "AAA": {
+            "RECEIVING PSKEY": {
+              "passed": 0,
+              "failed": 0
+            },
+            "AUTHENTICATION USING EAP": {
+              "passed": 23986,
+              "failed": 0
+            },
+            "START ACCOUNTING": {
+              "passed": 3990,
+              "failed": 0
+            },
+            "STOP ACCOUNTING": {
+              "passed": 3186,
+              "failed": 0
+            },
+            "AUTHORIZATION": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "IPSEC": {
+            "IPSEC POLICY VERIFICATION": {
+              "passed": 8895,
+              "failed": 0
+            },
+            "SA CREATION": {
+              "passed": 8895,
+              "failed": 0
+            },
+            "SA DELETION": {
+              "passed": 16182,
+              "failed": 0
+            }
+          },
+          "CRYPTO ENGINE": {
+            "DH PUBKEY GENERATED": {
+              "passed": 11432,
+              "failed": 0
+            },
+            "DH SHARED SECKEY GENERATED": {
+              "passed": 11432,
+              "failed": 0
+            },
+            "SIGNATURE SIGN": {
+              "passed": 4000,
+              "failed": 0
+            },
+            "SIGNATURE VERIFY": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "PKI": {
+            "VERIFY CERTIFICATE": {
+              "passed": 0,
+              "failed": 0
+            },
+            "FETCHING CERTIFICATE USING HTTP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "FETCHING PEER CERTIFICATE USING HTTP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "GET ISSUERS": {
+              "passed": 13054,
+              "failed": 0
+            },
+            "GET CERTIFICATES FROM ISSUERS": {
+              "passed": 6518,
+              "failed": 0
+            },
+            "GET DN FROM CERT": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "GKM": {
+            "GET_POLICY": {
+              "passed": 0,
+              "failed": 0
+            },
+            "SET_POLICY": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "PPK SKS": {
+            "PPK GET CAP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "PPK GET KEY": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "IKE PREROUTE IDB VERIFICATION": {
+            "IKE PREROUTE IDB VERIFICATION": {
+              "passed": 0,
+              "failed": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Crypto engine MLKEM operations",
+      "input": "--------------------------------------------------------------\nAAA OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nRECEIVING PSKEY                                   0          0\nAUTHENTICATION USING EAP                          0          0\nSTART ACCOUNTING                                  0          0\nSTOP ACCOUNTING                                   0          0\nAUTHORIZATION                                     0          0\n--------------------------------------------------------------\nIPSEC OPERATION                              PASSED     FAILED\n--------------------------------------------------------------\nIPSEC POLICY VERIFICATION                        70          0\nSA CREATION                                      70          0\nSA DELETION                                      70          0\n---------------------------------------------------------------\nCRYPTO ENGINE OPERATION                      PASSED     FAILED\n---------------------------------------------------------------\nDH PUBKEY GENERATED                              72          0\nDH SHARED SECKEY GENERATED                       72          0\nSIGNATURE SIGN                                    0          0\nSIGNATURE VERIFY                                  0          0\nMLKEM PUBKEY GENERATED                            0          0\nMLKEM ENCAPS                                     72          0\nMLKEM DECAPS                                      0          0\n--------------------------------------------------------------\nPKI OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nVERIFY CERTIFICATE                                0          0\nFETCHING CERTIFICATE USING HTTP                   0          0\nFETCHING PEER CERTIFICATE USING HTTP              0          0\nGET ISSUERS                                       0          0\nGET CERTIFICATES FROM ISSUERS                     0          0\nGET DN FROM CERT                                  0          0\n--------------------------------------------------------------\nGKM OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nGET_POLICY                                        0          0\nSET_POLICY                                        0          0\n--------------------------------------------------------------\nPPK SKS  OPERATION                           PASSED     FAILED\n--------------------------------------------------------------\nPPK GET CAP                                       0          0\nPPK GET KEY                                       0          0\n--------------------------------------------------------------\nIKE PREROUTE IDB VERIFICATION OPERATION      PASSED     FAILED\n--------------------------------------------------------------\nIKE PREROUTE IDB VERIFICATION                     0          0\n",
+      "expected": {
+        "services": {
+          "AAA": {
+            "RECEIVING PSKEY": {
+              "passed": 0,
+              "failed": 0
+            },
+            "AUTHENTICATION USING EAP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "START ACCOUNTING": {
+              "passed": 0,
+              "failed": 0
+            },
+            "STOP ACCOUNTING": {
+              "passed": 0,
+              "failed": 0
+            },
+            "AUTHORIZATION": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "IPSEC": {
+            "IPSEC POLICY VERIFICATION": {
+              "passed": 70,
+              "failed": 0
+            },
+            "SA CREATION": {
+              "passed": 70,
+              "failed": 0
+            },
+            "SA DELETION": {
+              "passed": 70,
+              "failed": 0
+            }
+          },
+          "CRYPTO ENGINE": {
+            "DH PUBKEY GENERATED": {
+              "passed": 72,
+              "failed": 0
+            },
+            "DH SHARED SECKEY GENERATED": {
+              "passed": 72,
+              "failed": 0
+            },
+            "SIGNATURE SIGN": {
+              "passed": 0,
+              "failed": 0
+            },
+            "SIGNATURE VERIFY": {
+              "passed": 0,
+              "failed": 0
+            },
+            "MLKEM PUBKEY GENERATED": {
+              "passed": 0,
+              "failed": 0
+            },
+            "MLKEM ENCAPS": {
+              "passed": 72,
+              "failed": 0
+            },
+            "MLKEM DECAPS": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "PKI": {
+            "VERIFY CERTIFICATE": {
+              "passed": 0,
+              "failed": 0
+            },
+            "FETCHING CERTIFICATE USING HTTP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "FETCHING PEER CERTIFICATE USING HTTP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "GET ISSUERS": {
+              "passed": 0,
+              "failed": 0
+            },
+            "GET CERTIFICATES FROM ISSUERS": {
+              "passed": 0,
+              "failed": 0
+            },
+            "GET DN FROM CERT": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "GKM": {
+            "GET_POLICY": {
+              "passed": 0,
+              "failed": 0
+            },
+            "SET_POLICY": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "PPK SKS": {
+            "PPK GET CAP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "PPK GET KEY": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "IKE PREROUTE IDB VERIFICATION": {
+            "IKE PREROUTE IDB VERIFICATION": {
+              "passed": 0,
+              "failed": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Service failures with a command echo and no preroute section",
+      "input": "GREENDAY#show crypto ikev2 stats ext-service \n--------------------------------------------------------------\nAAA OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nRECEIVING PSKEY                                   0          0\nAUTHENTICATION USING EAP                          0          0\nSTART ACCOUNTING                                  0          0\nSTOP ACCOUNTING                                   0          0\nAUTHORIZATION                                     0          0\n--------------------------------------------------------------\nIPSEC OPERATION                              PASSED     FAILED\n--------------------------------------------------------------\nIPSEC POLICY VERIFICATION                     27308          7\nSA CREATION                                   12279      14970\nSA DELETION                                   87418          7\n---------------------------------------------------------------\nCRYPTO ENGINE OPERATION                      PASSED     FAILED\n---------------------------------------------------------------\nDH PUBKEY GENERATED                          136093        654\nDH SHARED SECKEY GENERATED                    30624     105366\nSIGNATURE SIGN                                30271          0\nSIGNATURE VERIFY                              30271          0\n--------------------------------------------------------------\nPKI OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nVERIFY CERTIFICATE                            30271          3\nFETCHING CERTIFICATE USING HTTP                   0          0\nFETCHING PEER CERTIFICATE USING HTTP              0          0\nGET ISSUERS                                  158799          0\nGET CERTIFICATES FROM ISSUERS                 36300          0\nGET DN FROM CERT                                  0          0\n--------------------------------------------------------------\nGKM OPERATION                                PASSED     FAILED\n--------------------------------------------------------------\nGET_POLICY                                        0          0\nSET_POLICY                                        0          0\n--------------------------------------------------------------\nPPK SKS  OPERATION                           PASSED     FAILED\n--------------------------------------------------------------\nPPK GET CAP                                       0          0\nPPK GET KEY                                       0          0\n",
+      "expected": {
+        "services": {
+          "AAA": {
+            "RECEIVING PSKEY": {
+              "passed": 0,
+              "failed": 0
+            },
+            "AUTHENTICATION USING EAP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "START ACCOUNTING": {
+              "passed": 0,
+              "failed": 0
+            },
+            "STOP ACCOUNTING": {
+              "passed": 0,
+              "failed": 0
+            },
+            "AUTHORIZATION": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "IPSEC": {
+            "IPSEC POLICY VERIFICATION": {
+              "passed": 27308,
+              "failed": 7
+            },
+            "SA CREATION": {
+              "passed": 12279,
+              "failed": 14970
+            },
+            "SA DELETION": {
+              "passed": 87418,
+              "failed": 7
+            }
+          },
+          "CRYPTO ENGINE": {
+            "DH PUBKEY GENERATED": {
+              "passed": 136093,
+              "failed": 654
+            },
+            "DH SHARED SECKEY GENERATED": {
+              "passed": 30624,
+              "failed": 105366
+            },
+            "SIGNATURE SIGN": {
+              "passed": 30271,
+              "failed": 0
+            },
+            "SIGNATURE VERIFY": {
+              "passed": 30271,
+              "failed": 0
+            }
+          },
+          "PKI": {
+            "VERIFY CERTIFICATE": {
+              "passed": 30271,
+              "failed": 3
+            },
+            "FETCHING CERTIFICATE USING HTTP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "FETCHING PEER CERTIFICATE USING HTTP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "GET ISSUERS": {
+              "passed": 158799,
+              "failed": 0
+            },
+            "GET CERTIFICATES FROM ISSUERS": {
+              "passed": 36300,
+              "failed": 0
+            },
+            "GET DN FROM CERT": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "GKM": {
+            "GET_POLICY": {
+              "passed": 0,
+              "failed": 0
+            },
+            "SET_POLICY": {
+              "passed": 0,
+              "failed": 0
+            }
+          },
+          "PPK SKS": {
+            "PPK GET CAP": {
+              "passed": 0,
+              "failed": 0
+            },
+            "PPK GET KEY": {
+              "passed": 0,
+              "failed": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}
