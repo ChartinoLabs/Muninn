@@ -1,0 +1,212 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show otv route",
+  "schema": {
+    "name": "ShowOtvRouteResult",
+    "fields": {
+      "overlays": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "OverlayRoutes",
+            "fields": {
+              "instances": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OTV route instance.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VLAN ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Bridge domain number.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Unicast MAC address.",
+                        "value": {
+                          "name": "MacRoute",
+                          "fields": {
+                            "admin_distance": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "owner": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "interface": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "service_instance": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "next_hop": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "unicast_routes_displayed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_unicast_routes_displayed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unicast routes across three overlays including an empty table",
+      "input": "Router# show otv route\n\nCodes: BD - Bridge-Domain, AD - Admin-Distance, SI - Service Instance\nOTV Unicast MAC Routing Table for Overlay1\nInst VLAN BD     MAC Address    AD    Owner  Next Hops(s)\n----------------------------------------------------------\n0    67   67     0007.0007.0009 20    OTV    232.1.2.3\n0    67   67     0102.0304.0506 40    BD Eng Gi0/0/1:SI67\n0    99   99     0009.0009.0009 20    OTV    232.1.2.3\n0    99   99     0038.0000.0000 1     OTV    Ov3, 10.33.1.0\n0    99   99     0039.0000.0000 1     OTV    Ov3, 10.34.5.2\n0    99   99     003a.0000.0000 1     OTV    Ov3, 10.35.4.6\n0    99   99     003b.0000.0000 1     OTV    Ov3, 10.36.3.0\n0    99   99     0102.0304.0507 40    BD Eng Et0/1:SI99\n\n8 unicast routes displayed in Overlay1\n\nOTV Unicast MAC Routing Table for Overlay2\nInst VLAN BD     MAC Address    AD    Owner  Next Hops(s)\n----------------------------------------------------------\n0    57   57     0005.0007.0009 20    OTV    Flood\n0    57   57     0102.0304.0506 40    BD Eng Gi0/0/0:SI57\n0    57   57     0102.0304.0508 40    BD Eng Gi0/0/0:SI57\n0    57   57     0102.0304.0509 40    BD Eng Gi0/0/0:SI57\n0    59   59     0005.0009.0009 20    OTV    Flood\n0    59   59     0102.0304.0507 40    BD Eng Gi0/0/0:SI59\n\n6 unicast routes displayed in Overlay2\n\nOTV Unicast MAC Routing Table for Overlay3\nInst VLAN BD     MAC Address    AD    Owner  Next Hops(s)\n----------------------------------------------------------\n\n0 unicast routes displayed in Overlay3\n\n----------------------------------------------------------\n14 Total Unicast Routes Displayed\n",
+      "expected": {
+        "overlays": {
+          "Overlay1": {
+            "instances": {
+              "0": {
+                "67": {
+                  "67": {
+                    "0007.0007.0009": {
+                      "admin_distance": 20,
+                      "owner": "OTV",
+                      "next_hop": "232.1.2.3"
+                    },
+                    "0102.0304.0506": {
+                      "admin_distance": 40,
+                      "owner": "BD Eng",
+                      "interface": "GigabitEthernet0/0/1",
+                      "service_instance": 67
+                    }
+                  }
+                },
+                "99": {
+                  "99": {
+                    "0009.0009.0009": {
+                      "admin_distance": 20,
+                      "owner": "OTV",
+                      "next_hop": "232.1.2.3"
+                    },
+                    "0038.0000.0000": {
+                      "admin_distance": 1,
+                      "owner": "OTV",
+                      "interface": "Ov3",
+                      "next_hop": "10.33.1.0"
+                    },
+                    "0039.0000.0000": {
+                      "admin_distance": 1,
+                      "owner": "OTV",
+                      "interface": "Ov3",
+                      "next_hop": "10.34.5.2"
+                    },
+                    "003a.0000.0000": {
+                      "admin_distance": 1,
+                      "owner": "OTV",
+                      "interface": "Ov3",
+                      "next_hop": "10.35.4.6"
+                    },
+                    "003b.0000.0000": {
+                      "admin_distance": 1,
+                      "owner": "OTV",
+                      "interface": "Ov3",
+                      "next_hop": "10.36.3.0"
+                    },
+                    "0102.0304.0507": {
+                      "admin_distance": 40,
+                      "owner": "BD Eng",
+                      "interface": "Ethernet0/1",
+                      "service_instance": 99
+                    }
+                  }
+                }
+              }
+            },
+            "unicast_routes_displayed": 8
+          },
+          "Overlay2": {
+            "instances": {
+              "0": {
+                "57": {
+                  "57": {
+                    "0005.0007.0009": {
+                      "admin_distance": 20,
+                      "owner": "OTV",
+                      "next_hop": "Flood"
+                    },
+                    "0102.0304.0506": {
+                      "admin_distance": 40,
+                      "owner": "BD Eng",
+                      "interface": "GigabitEthernet0/0/0",
+                      "service_instance": 57
+                    },
+                    "0102.0304.0508": {
+                      "admin_distance": 40,
+                      "owner": "BD Eng",
+                      "interface": "GigabitEthernet0/0/0",
+                      "service_instance": 57
+                    },
+                    "0102.0304.0509": {
+                      "admin_distance": 40,
+                      "owner": "BD Eng",
+                      "interface": "GigabitEthernet0/0/0",
+                      "service_instance": 57
+                    }
+                  }
+                },
+                "59": {
+                  "59": {
+                    "0005.0009.0009": {
+                      "admin_distance": 20,
+                      "owner": "OTV",
+                      "next_hop": "Flood"
+                    },
+                    "0102.0304.0507": {
+                      "admin_distance": 40,
+                      "owner": "BD Eng",
+                      "interface": "GigabitEthernet0/0/0",
+                      "service_instance": 59
+                    }
+                  }
+                }
+              }
+            },
+            "unicast_routes_displayed": 6
+          },
+          "Overlay3": {
+            "instances": {},
+            "unicast_routes_displayed": 0
+          }
+        },
+        "total_unicast_routes_displayed": 14
+      }
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show pdm steering policy",
+  "schema": {
+    "name": "ShowPdmSteeringPolicyResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Steering policy name.",
+          "value": {
+            "name": "SteeringPolicy",
+            "fields": {
+              "policy_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rules": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Entry sequence number.",
+                  "value": {
+                    "name": "SteeringRule",
+                    "fields": {
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "src_port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "dst_port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "service": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "service_details": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Steering service name.",
+                          "value": {
+                            "name": "ServiceDetail",
+                            "fields": {
+                              "service_id": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "ref_count": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "stale": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "firewall_mode": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "service_ip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "service_locator": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "vrf_id": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "vnid": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "rloc_status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "number_of_rlocs": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "rlocs": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Routing locator IP address.",
+                                  "value": {
+                                    "name": "Rloc",
+                                    "fields": {
+                                      "marker": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "index": {
+                                        "type": "int",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "weight": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "priority": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "owner": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Port comparisons and singular and plural match counts",
+      "input": "Steering Policy Contract2-01\n    1 redirect protocol 6 src-port any dst-port eq 15000 service service_INFRA_VN (0 match)\n    2 redirect protocol 17 src-port any dst-port any service service_INFRA_VN (70827 matches)\nSteering Policy Contract1-01\n    1 redirect protocol 17 src-port eq 20 dst-port eq 30 service service_red (0 match)\n",
+      "expected": {
+        "policies": {
+          "Contract2-01": {
+            "rules": {
+              "1": {
+                "action": "redirect",
+                "protocol": "6",
+                "src_port": "any",
+                "dst_port": "eq 15000",
+                "service": "service_INFRA_VN",
+                "matches": 0
+              },
+              "2": {
+                "action": "redirect",
+                "protocol": "17",
+                "src_port": "any",
+                "dst_port": "any",
+                "service": "service_INFRA_VN",
+                "matches": 70827
+              }
+            }
+          },
+          "Contract1-01": {
+            "rules": {
+              "1": {
+                "action": "redirect",
+                "protocol": "17",
+                "src_port": "eq 20",
+                "dst_port": "eq 30",
+                "service": "service_red",
+                "matches": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

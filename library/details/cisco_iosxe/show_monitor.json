@@ -1,0 +1,284 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show monitor",
+  "schema": {
+    "name": "ShowMonitorResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Monitor session number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Session type, including source or destination.",
+            "value": {
+              "name": "MonitorSession",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "source_ports": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Monitored traffic direction.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "source_subinterfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Monitored traffic direction.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "source_vlans": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Monitored traffic direction.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "source_efps": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Monitored traffic direction.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "source_drop_cause": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "source_rspan_vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "destination_ports": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "encapsulation": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ingress": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "filter_vlans": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "filter_sgt": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "filter_access_group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "destination_rspan_vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ip_access_group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mac_access_group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ipv6_access_group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "destination_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "destination_erspan_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "origin_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "source_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "source_erspan_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "mtu": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ERSPAN source and destination with load and time source",
+      "input": "\nRouter#show monitor \nLoad for five secs: 16%/0%; one minute: 4%; five minutes: 4%\nTime source is NTP, 17:34:06.635 EST Fri Oct 21 2016\n\nSession 1\n---------\nType                   : ERSPAN Source Session\nStatus                 : Admin Enabled\nSource Ports           : \n    TX Only            : Gi0/1/4\nDestination IP Address : 172.18.197.254\nMTU                    : 1464\nDestination ERSPAN ID  : 1\nOrigin IP Address      : 172.18.197.254\n\n\nSession 2\n---------\nType                   : ERSPAN Destination Session\nStatus                 : Admin Enabled\nDestination Ports      : Gi0/1/6\nSource IP Address      : 172.18.197.254\nSource ERSPAN ID       : 1\nMTU                    : 1464\n            \nRouter#\n        ",
+      "expected": {
+        "sessions": {
+          "1": {
+            "ERSPAN Source Session": {
+              "status": "Admin Enabled",
+              "destination_ip": "172.18.197.254",
+              "mtu": 1464,
+              "destination_erspan_id": 1,
+              "origin_ip": "172.18.197.254",
+              "source_ports": {
+                "TX Only": [
+                  "GigabitEthernet0/1/4"
+                ]
+              }
+            }
+          },
+          "2": {
+            "ERSPAN Destination Session": {
+              "status": "Admin Enabled",
+              "destination_ports": [
+                "GigabitEthernet0/1/6"
+              ],
+              "source_ip": "172.18.197.254",
+              "source_erspan_id": 1,
+              "mtu": 1464
+            }
+          }
+        },
+        "load": {
+          "five_seconds_percent": 16,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 4,
+          "five_minutes_percent": 4
+        },
+        "time_source": "NTP, 17:34:06.635 EST Fri Oct 21 2016"
+      }
+    },
+    {
+      "name": "Local session with unused sources and filters",
+      "input": "Session 1\n---------\nType                     : Local Session\nDescription              : -\nSource Ports             :\n    RX Only              : None\n    TX Only              : None\n    Both                 : Twe2/0/3\nSource Subinterfaces     :\n    RX Only              : None\n    TX Only              : None\n    Both                 : None\nSource VLANs             :\n    RX Only              : None\n    TX Only              : None\n    Both                 : None\nSource Drop-cause        : None\nSource EFPs              :\n    RX Only              : None\n    TX Only              : None\n    Both                 : None\nSource RSPAN VLAN        : None\nDestination Ports        : Twe1/0/3\n    Encapsulation        : Native\n          Ingress        : Disabled\nFilter VLANs             : None\nFilter SGT               : None\nDest RSPAN VLAN          : None\nIP Access-group          : None\nMAC Access-group         : None\nIPv6 Access-group        : None",
+      "expected": {
+        "sessions": {
+          "1": {
+            "Local Session": {
+              "destination_ports": [
+                "TwentyFiveGigE1/0/3"
+              ],
+              "encapsulation": "Native",
+              "ingress": "Disabled",
+              "source_ports": {
+                "Both": [
+                  "TwentyFiveGigE2/0/3"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

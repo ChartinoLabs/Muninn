@@ -1,0 +1,265 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show meraki config updater",
+  "schema": {
+    "name": "ShowMerakiConfigUpdaterResult",
+    "fields": {
+      "current_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "pending_local_changes": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "local_config_change_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_local_config_change_utc": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_config_save_time_utc": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "config_save_scheduled": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "next_config_save_time_utc": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "latest_operation": {
+        "type": {
+          "name": "LatestOperation",
+          "fields": {
+            "name": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "steps": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Step in the latest Meraki operation.",
+                "value": {
+                  "name": "UpdateStep",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "start_time_utc": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "result_time_utc": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "running_config_location": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "downloaded_config_location": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "dashboard_status_code": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "retry_timeout_seconds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "dashboard_provided": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "retry_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "retry_limit": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "retry_time_utc": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cloud configuration download with a dashboard retry",
+      "input": "Config Updater\n------------------------------------\n  Current state:                Ready\n \nLatest operation\n------------------------------------\n  Cloud config ready\n \n  Download running config: Pass\n    start time(UTC): 2025-04-04 23:13:38\n    result time(UTC): 2025-04-04 23:19:08\n    Downloaded config location: /flash/meraki/config_updater/monitor/dwnld_running.config\n  Apply running config: Pass\n    start time(UTC): 2025-04-04 23:19:08\n    result time(UTC): 2025-04-04 23:19:17\n  Get running config: Pass\n    start time(UTC): 2025-04-04 23:19:17\n    result time(UTC): 2025-04-04 23:19:23\n    Running config location: /flash/meraki/config_updater/monitor/upload.config\n  Get presigned url: Fail, Retrying\n    start time(UTC): 2025-04-04 23:19:23\n    result time(UTC): 2025-04-04 23:24:31\n    dashboard status code: 502\n    retry timeout: 300 sec\n    dashboard provided: No\n    retry count: 2/3\n    retry time(UTC): 2025-04-04 23:29:37\n  Upload config: Not started\n  ",
+      "expected": {
+        "current_state": "Ready",
+        "latest_operation": {
+          "name": "Cloud config ready",
+          "steps": {
+            "Download running config": {
+              "start_time_utc": "2025-04-04 23:13:38",
+              "result_time_utc": "2025-04-04 23:19:08",
+              "downloaded_config_location": "/flash/meraki/config_updater/monitor/dwnld_running.config",
+              "status": "Pass"
+            },
+            "Apply running config": {
+              "start_time_utc": "2025-04-04 23:19:08",
+              "result_time_utc": "2025-04-04 23:19:17",
+              "status": "Pass"
+            },
+            "Get running config": {
+              "start_time_utc": "2025-04-04 23:19:17",
+              "result_time_utc": "2025-04-04 23:19:23",
+              "running_config_location": "/flash/meraki/config_updater/monitor/upload.config",
+              "status": "Pass"
+            },
+            "Get presigned url": {
+              "start_time_utc": "2025-04-04 23:19:23",
+              "result_time_utc": "2025-04-04 23:24:31",
+              "dashboard_status_code": 502,
+              "retry_timeout_seconds": 300,
+              "dashboard_provided": "No",
+              "retry_count": 2,
+              "retry_time_utc": "2025-04-04 23:29:37",
+              "retry_limit": 3,
+              "status": "Fail, Retrying"
+            },
+            "Upload config": {
+              "status": "Not started"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "No scheduled save or latest operation",
+      "input": "Config Updater\n------------------------------------\n  Current state:                Connecting to netconf\n  No config save scheduled.\n\nLatest operation\n------------------------------------\n  None",
+      "expected": {
+        "current_state": "Connecting to netconf",
+        "config_save_scheduled": false
+      }
+    },
+    {
+      "name": "Completed save with pending local changes",
+      "input": "Config Updater\n------------------------------------\n  Current state:                Ready\n  **Pending local changes:        Yes (next upload will trigger consilience)**\n  Last config save time(UTC): 2026-07-02 18:50:45\n  No config save scheduled.\n\nLatest operation\n------------------------------------\n  Upload running config after save\n\n  Save config: Completed\n    start time(UTC): 2026-07-02 18:50:40\n    result time(UTC): 2026-07-02 18:50:45\n  Get running config: Pass\n    start time(UTC): 2026-07-02 18:50:42\n    result time(UTC): 2026-07-02 18:50:45\n    Running config location: /flash/meraki/config_updater/monitor/upload.config\n  Get presigned url: Not needed\n    start time(UTC): 2026-07-02 18:50:45\n    result time(UTC): 2026-07-02 18:50:47\n    dashboard status code: 204\n  Upload config: Not started",
+      "expected": {
+        "current_state": "Ready",
+        "pending_local_changes": "Yes (next upload will trigger consilience)",
+        "last_config_save_time_utc": "2026-07-02 18:50:45",
+        "config_save_scheduled": false,
+        "latest_operation": {
+          "name": "Upload running config after save",
+          "steps": {
+            "Save config": {
+              "start_time_utc": "2026-07-02 18:50:40",
+              "result_time_utc": "2026-07-02 18:50:45",
+              "status": "Completed"
+            },
+            "Get running config": {
+              "start_time_utc": "2026-07-02 18:50:42",
+              "result_time_utc": "2026-07-02 18:50:45",
+              "running_config_location": "/flash/meraki/config_updater/monitor/upload.config",
+              "status": "Pass"
+            },
+            "Get presigned url": {
+              "start_time_utc": "2026-07-02 18:50:45",
+              "result_time_utc": "2026-07-02 18:50:47",
+              "dashboard_status_code": 204,
+              "status": "Not needed"
+            },
+            "Upload config": {
+              "status": "Not started"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Scheduled save with an in-progress operation",
+      "input": "Config Updater\n------------------------------------\n  Current state:                Executing Get\n  Pending local changes:        No\n  Local config change count:    0\n  Last local config change(UTC): N/A\n  Next config save is scheduled.\n  Next config save time(UTC): 2026-11-10 21:33:12\n\nLatest operation\n------------------------------------\n  Cloud config ready\n\n  Download running config: Pass\n    start time(UTC): 2026-11-10 21:02:55\n    result time(UTC): 2026-11-10 21:03:11\n    Downloaded config location: /flash/meraki/config_updater/monitor/dwnld_running.config\n  Apply running config: Pass\n    start time(UTC): 2026-11-10 21:03:11\n    result time(UTC): 2026-11-10 21:03:12\n  Get running config: In progress\n    start time(UTC): 2026-11-10 21:03:12\n  Get presigned url: Not started\n  Upload config: Not started\n",
+      "expected": {
+        "current_state": "Executing Get",
+        "pending_local_changes": "No",
+        "local_config_change_count": 0,
+        "next_config_save_time_utc": "2026-11-10 21:33:12",
+        "config_save_scheduled": true,
+        "latest_operation": {
+          "name": "Cloud config ready",
+          "steps": {
+            "Download running config": {
+              "start_time_utc": "2026-11-10 21:02:55",
+              "result_time_utc": "2026-11-10 21:03:11",
+              "downloaded_config_location": "/flash/meraki/config_updater/monitor/dwnld_running.config",
+              "status": "Pass"
+            },
+            "Apply running config": {
+              "start_time_utc": "2026-11-10 21:03:11",
+              "result_time_utc": "2026-11-10 21:03:12",
+              "status": "Pass"
+            },
+            "Get running config": {
+              "start_time_utc": "2026-11-10 21:03:12",
+              "status": "In progress"
+            },
+            "Get presigned url": {
+              "status": "Not started"
+            },
+            "Upload config": {
+              "status": "Not started"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local change with save times and no operation section",
+      "input": "Config Updater\n\n  Current state:                Ready\n  Pending local changes:        Yes (next upload will trigger consilience)\n  Local config change count:    1\n  Last local config change(UTC): 2026-11-10 18:47:27\n  Last config save time(UTC): 2026-11-10 18:35:52\n  Next config save is scheduled.\n  Next config save time(UTC): 2026-11-10 19:17:18\n",
+      "expected": {
+        "current_state": "Ready",
+        "pending_local_changes": "Yes (next upload will trigger consilience)",
+        "local_config_change_count": 1,
+        "last_local_config_change_utc": "2026-11-10 18:47:27",
+        "last_config_save_time_utc": "2026-11-10 18:35:52",
+        "next_config_save_time_utc": "2026-11-10 19:17:18",
+        "config_save_scheduled": true
+      }
+    }
+  ]
+}

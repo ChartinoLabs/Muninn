@@ -1,0 +1,175 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show meraki config monitor",
+  "schema": {
+    "name": "ShowMerakiConfigMonitorResult",
+    "fields": {
+      "current_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "local_config_changes": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "ConfigChange",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "config_change_utc": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "total_xpaths_seen": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "displayed_xpaths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "operations": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "XPath affected by the change.",
+                  "value": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple local changes with a truncated XPath list",
+      "input": "Config Monitor\n------------------------------------\n  Current state:                Ready\n\nLocal config changes:\n------------------------------------\n1.  Config change (UTC): 2025-04-02 08:03:05\n  Total number of xpaths seen: 6\n  Displaying only first 6 XPaths\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto\n    Operation: Delete\n    XPATH: /ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect\n    Operation: Delete\n    XPATH: /ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port\n    Operation: Delete\n    XPATH: /ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n2.  Config change (UTC): 2025-04-01 22:22:38\n  Total number of xpaths seen: 59\n  Displaying only first 10 XPaths\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto\n    Operation: Delete\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/1']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/10']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/11']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/12']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/13']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/14']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/15']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/16']\n    Operation: Create\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/17']\n    Operation: Create\n3.  Config change (UTC): 2025-04-01 22:21:08\n  Total number of xpaths seen: 8\n  Displaying only first 8 XPaths\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto\n    Operation: Delete\n    XPATH: /ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect\n    Operation: Delete\n    XPATH: /ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port\n    Operation: Delete\n    XPATH: /ios:native/ios:policy/ios-policy:policy-map[ios-policy:name='qos_egress']/ios-policy:class\n    Operation: Replace\n    XPATH: /ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum\n    Operation: Delete\n    XPATH: /ios:native/ios:flow/ios-flow:file-export/ios-flow:default/ios-flow:file/ios-flow:max-count\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n4.  Config change (UTC): 2025-04-01 17:48:33\n  Total number of xpaths seen: 1\n  Displaying only first 1 XPaths\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios:shutdown\n    Operation: Create\n5.  Config change (UTC): 2025-04-01 17:48:22\n  Total number of xpaths seen: 4\n  Displaying only first 4 XPaths\n    XPATH: /ios:native/ios:line/ios:vty[ios:first='0']/ios:exec-timeout/ios:minutes\n    Operation: Replace\n    XPATH: /ios:native/ios:line/ios:vty[ios:first='0']/ios:exec-timeout/ios:seconds\n    Operation: Replace\n    XPATH: /ios:native/ios:line/ios:console[ios:first='0']/ios:exec-timeout/ios:minutes\n    Operation: Replace\n    XPATH: /ios:native/ios:line/ios:console[ios:first='0']/ios:exec-timeout/ios:seconds\n    Operation: Replace\n6.  Config change (UTC): 2025-04-01 17:30:44\n  Total number of xpaths seen: 6\n  Displaying only first 6 XPaths\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto\n    Operation: Delete\n    XPATH: /ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect\n    Operation: Delete\n    XPATH: /ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port\n    Operation: Delete\n    XPATH: /ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n7.  Config change (UTC): 2025-04-01 17:29:41\n  Total number of xpaths seen: 10\n  Displaying only first 10 XPaths\n    XPATH: /ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto\n    Operation: Delete\n    XPATH: /ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect\n    Operation: Delete\n    XPATH: /ios:native/ios:logging/ios:console-config/ios:console\n    Operation: Replace\n    XPATH: /ios:native/ios:snmp-server/ios-snmp:community-config[ios-snmp:name='ikarem']/ios-snmp:permission\n    Operation: Replace\n    XPATH: /ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port\n    Operation: Delete\n    XPATH: /ios:native/ios:policy/ios-policy:policy-map[ios-policy:name='qos_egress']/ios-policy:class\n    Operation: Replace\n    XPATH: /ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum\n    Operation: Delete\n    XPATH: /ios:native/ios:flow/ios-flow:file-export/ios-flow:default/ios-flow:file/ios-flow:max-count\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n    XPATH: /ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan\n    Operation: Delete\n    ",
+      "expected": {
+        "current_state": "Ready",
+        "local_config_changes": [
+          {
+            "index": 1,
+            "config_change_utc": "2025-04-02 08:03:05",
+            "operations": {
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto": "Delete",
+              "/ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect": "Delete",
+              "/ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port": "Delete",
+              "/ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan": "Delete"
+            },
+            "total_xpaths_seen": 6,
+            "displayed_xpaths": 6
+          },
+          {
+            "index": 2,
+            "config_change_utc": "2025-04-01 22:22:38",
+            "operations": {
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto": "Delete",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/1']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/10']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/11']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/12']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/13']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/14']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/15']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/16']": "Create",
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='3/0/17']": "Create"
+            },
+            "total_xpaths_seen": 59,
+            "displayed_xpaths": 10
+          },
+          {
+            "index": 3,
+            "config_change_utc": "2025-04-01 22:21:08",
+            "operations": {
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto": "Delete",
+              "/ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect": "Delete",
+              "/ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port": "Delete",
+              "/ios:native/ios:policy/ios-policy:policy-map[ios-policy:name='qos_egress']/ios-policy:class": "Replace",
+              "/ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum": "Delete",
+              "/ios:native/ios:flow/ios-flow:file-export/ios-flow:default/ios-flow:file/ios-flow:max-count": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan": "Delete"
+            },
+            "total_xpaths_seen": 8,
+            "displayed_xpaths": 8
+          },
+          {
+            "index": 4,
+            "config_change_utc": "2025-04-01 17:48:33",
+            "operations": {
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios:shutdown": "Create"
+            },
+            "total_xpaths_seen": 1,
+            "displayed_xpaths": 1
+          },
+          {
+            "index": 5,
+            "config_change_utc": "2025-04-01 17:48:22",
+            "operations": {
+              "/ios:native/ios:line/ios:vty[ios:first='0']/ios:exec-timeout/ios:minutes": "Replace",
+              "/ios:native/ios:line/ios:vty[ios:first='0']/ios:exec-timeout/ios:seconds": "Replace",
+              "/ios:native/ios:line/ios:console[ios:first='0']/ios:exec-timeout/ios:minutes": "Replace",
+              "/ios:native/ios:line/ios:console[ios:first='0']/ios:exec-timeout/ios:seconds": "Replace"
+            },
+            "total_xpaths_seen": 4,
+            "displayed_xpaths": 4
+          },
+          {
+            "index": 6,
+            "config_change_utc": "2025-04-01 17:30:44",
+            "operations": {
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto": "Delete",
+              "/ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect": "Delete",
+              "/ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port": "Delete",
+              "/ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan": "Delete"
+            },
+            "total_xpaths_seen": 6,
+            "displayed_xpaths": 6
+          },
+          {
+            "index": 7,
+            "config_change_utc": "2025-04-01 17:29:41",
+            "operations": {
+              "/ios:native/ios:interface/ios:GigabitEthernet[ios:name='0/0']/ios-eth:negotiation/ios-eth:auto": "Delete",
+              "/ios:native/ios:errdisable/ios:detect/ios:cause/ios:loopdetect": "Delete",
+              "/ios:native/ios:logging/ios:console-config/ios:console": "Replace",
+              "/ios:native/ios:snmp-server/ios-snmp:community-config[ios-snmp:name='ikarem']/ios-snmp:permission": "Replace",
+              "/ios:native/ios:radius/ios-aaa:server[ios-aaa:id='10.24.42.72_1812_0']/ios-aaa:tls/ios-aaa:port": "Delete",
+              "/ios:native/ios:policy/ios-policy:policy-map[ios-policy:name='qos_egress']/ios-policy:class": "Replace",
+              "/ios:native/ios:aaa/ios-aaa:accounting/ios-aaa:jitter/ios-aaa:maximum": "Delete",
+              "/ios:native/ios:flow/ios-flow:file-export/ios-flow:default/ios-flow:file/ios-flow:max-count": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv4/ios-uac:interface/ios-uac:vlan": "Delete",
+              "/ios:native/ios-uac:uplink/ios-uac:ipv6/ios-uac:interface/ios-uac:vlan": "Delete"
+            },
+            "total_xpaths_seen": 10,
+            "displayed_xpaths": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "Connecting to NETCONF without local history",
+      "input": "Config Monitor\n------------------------------------\n  Current state:                Connecting to netconf\n  ",
+      "expected": {
+        "current_state": "Connecting to netconf"
+      }
+    }
+  ]
+}

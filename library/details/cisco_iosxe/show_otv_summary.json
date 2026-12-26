@@ -1,0 +1,122 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show otv summary",
+  "schema": {
+    "name": "ShowOtvSummaryResult",
+    "fields": {
+      "site_bridge_domain": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "overlays": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OTV overlay number.",
+          "value": {
+            "name": "Overlay",
+            "fields": {
+              "vpn_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "control_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "data_groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "join_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_overlays": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two overlays with different states",
+      "input": "Router# show otv summary\n\nOTV Configuration Information, Site Bridge-Domain: 4\n\nOverlay VPN Name        Control Group   Data Group(s)     Join Interface State\n1       Northeast       225.22.22.22    232.5.0.0/8       Gi0/0/0        UP\n2       Southwest       225.11.11.11    232.6.0.0/8       Gi0/0/1        DOWN\nTotal Overlay(s): 2\n",
+      "expected": {
+        "overlays": {
+          "1": {
+            "vpn_name": "Northeast",
+            "control_group": "225.22.22.22",
+            "data_groups": [
+              "232.5.0.0/8"
+            ],
+            "join_interface": "GigabitEthernet0/0/0",
+            "state": "UP"
+          },
+          "2": {
+            "vpn_name": "Southwest",
+            "control_group": "225.11.11.11",
+            "data_groups": [
+              "232.6.0.0/8"
+            ],
+            "join_interface": "GigabitEthernet0/0/1",
+            "state": "DOWN"
+          }
+        },
+        "site_bridge_domain": 4,
+        "total_overlays": 2
+      }
+    },
+    {
+      "name": "Multiple data groups per overlay",
+      "input": "Router# show otv summary\n\nOTV Configuration Information, Site Bridge-Domain: 10\n\nOverlay VPN Name        Control Group   Data Group(s)     Join Interface State\n1       Northeast       225.22.22.22    232.5.0.0/8       Gi0/0/0        UP\n                                        232.5.1.0/8\n                                        232.5.2.0/8\n2       Southwest       225.33.33.33    232.6.0.0/8       Gi0/0/1        UP\n                                        232.6.1.0/8\n\nTotal Overlay(s): 2\n",
+      "expected": {
+        "overlays": {
+          "1": {
+            "vpn_name": "Northeast",
+            "control_group": "225.22.22.22",
+            "data_groups": [
+              "232.5.0.0/8",
+              "232.5.1.0/8",
+              "232.5.2.0/8"
+            ],
+            "join_interface": "GigabitEthernet0/0/0",
+            "state": "UP"
+          },
+          "2": {
+            "vpn_name": "Southwest",
+            "control_group": "225.33.33.33",
+            "data_groups": [
+              "232.6.0.0/8",
+              "232.6.1.0/8"
+            ],
+            "join_interface": "GigabitEthernet0/0/1",
+            "state": "UP"
+          }
+        },
+        "site_bridge_domain": 10,
+        "total_overlays": 2
+      }
+    }
+  ]
+}

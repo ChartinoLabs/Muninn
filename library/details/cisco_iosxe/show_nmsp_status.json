@@ -1,0 +1,79 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nmsp status",
+  "schema": {
+    "name": "ShowNmspStatusResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "NmspServer",
+            "fields": {
+              "active": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tx_echo_resp": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_echo_req": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_data": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_data": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "transport": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and IPv6 servers with different transports",
+      "input": "NMSP Status\n-----------\n\nDNA Spaces/CMX IP Address               Active    Tx Echo Resp  Rx Echo Req   Tx Data     Rx Data     Transport\n--------------------------------------------------------------------------------------------------------------------------\n1.1.1.1                           Active    14             14             1595        300           HTTPS\n2001:bebe::1                           Inactive  0             0             1           0           TLS\n",
+      "expected": {
+        "servers": {
+          "1.1.1.1": {
+            "active": "Active",
+            "transport": "HTTPS",
+            "tx_echo_resp": 14,
+            "rx_echo_req": 14,
+            "tx_data": 1595,
+            "rx_data": 300
+          },
+          "2001:bebe::1": {
+            "active": "Inactive",
+            "transport": "TLS",
+            "tx_echo_resp": 0,
+            "rx_echo_req": 0,
+            "tx_data": 1,
+            "rx_data": 0
+          }
+        }
+      }
+    }
+  ]
+}

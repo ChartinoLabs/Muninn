@@ -1,0 +1,101 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show otv isis neighbors",
+  "schema": {
+    "name": "ShowIsisNeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IS-IS system ID or hostname.",
+          "value": {
+            "name": "IsisNeighborEntry",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local interface the neighbor is seen on.",
+                  "value": {
+                    "name": "IsisInterfaceEntry",
+                    "fields": {
+                      "tag": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "adjacencies": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IS-IS adjacency type, either `L1`, `L2` or `L1L2`.",
+                          "value": {
+                            "name": "IsisAdjacencyEntry",
+                            "fields": {
+                              "state": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "holdtime": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "circuit_id": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "ip_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tagged IS-IS adjacency on an overlay",
+      "input": "Router# show otv isis neighbors\n\nTag Overlay1:\nSystem Id   Type Interface  IP Address                          State   Holdtime   Circuit Id\nu1          L1   Ov1        209.165.201.22                      UP      22         u3.01\n",
+      "expected": {
+        "neighbors": {
+          "u1": {
+            "interfaces": {
+              "Ov1": {
+                "adjacencies": {
+                  "L1": {
+                    "state": "UP",
+                    "holdtime": 22,
+                    "circuit_id": "u3.01",
+                    "ip_address": "209.165.201.22"
+                  }
+                },
+                "tag": "Overlay1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
