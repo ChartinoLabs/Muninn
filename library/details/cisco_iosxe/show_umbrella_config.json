@@ -1,0 +1,214 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show umbrella config",
+  "schema": {
+    "name": "ShowUmbrellaConfigResult",
+    "fields": {
+      "token": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "api_key": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "organization_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "local_domain_regex_parameter_map_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dnscrypt": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "public_key": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "udp_timeout_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "resolver_addresses": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "interface_config": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Umbrella configuration direction, in or out.",
+          "value": {
+            "name": "InterfaceConfig",
+            "fields": {
+              "number_of_interfaces": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "Vrf",
+                    "fields": {
+                      "vrf_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interfaces": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "name": "Interface",
+                            "fields": {
+                              "mode": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "dca": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "tag": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "device_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "configured_parameter_maps": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DNSCrypt disabled and zero configured interfaces",
+      "input": "Umbrella Configuration\n========================\n   Token: FC4C18E820D29D6CFC9B5224D5EAE8020026E638\n   API-KEY: NONE\n   OrganizationID: 2549304\n   Local Domain Regex parameter-map name: NONE\n   DNSCrypt: Not enabled\n   Public-key: NONE\n   UDP Timeout: 5 seconds\n   Resolver address:\n       1. 208.67.220.220\n       2. 208.67.222.222\n       3. 2620:119:53::53\n       4. 2620:119:35::35\n\n   Umbrella Interface Config:\n       Number of interfaces with \"umbrella out\" config: 0\n       Number of interfaces with \"umbrella in\" config: 0\n\n   Configured Umbrella Parameter-maps:\n        1. global\n\n",
+      "expected": {
+        "token": "FC4C18E820D29D6CFC9B5224D5EAE8020026E638",
+        "organization_id": "2549304",
+        "dnscrypt": "Not enabled",
+        "udp_timeout_seconds": 5,
+        "resolver_addresses": [
+          "208.67.220.220",
+          "208.67.222.222",
+          "2620:119:53::53",
+          "2620:119:35::35"
+        ],
+        "interface_config": {
+          "out": {
+            "number_of_interfaces": 0,
+            "vrfs": {}
+          },
+          "in": {
+            "number_of_interfaces": 0,
+            "vrfs": {}
+          }
+        },
+        "configured_parameter_maps": [
+          "global"
+        ]
+      }
+    },
+    {
+      "name": "DNSCrypt public key and inbound and outbound interfaces",
+      "input": "Umbrella Configuration\n========================\n   Token: FC4C18E820D29D6CFC9B5224D5EAE8020026E638\n   API-KEY: NONE\n   OrganizationID: 2549304\n   Local Domain Regex parameter-map name: NONE\n   DNSCrypt: Enabled\n   Public-key: B735:1140:206F:225D:3E2B:D822:D7FD:691E:A1C3:3CC8:D666:8D0C:BE04:BFAB:CA43:FB79\n   UDP Timeout: 5 seconds\n   Resolver address:\n       1. 208.67.220.220\n       2. 208.67.222.222\n       3. 2620:119:53::53\n       4. 2620:119:35::35\n\n   Umbrella Interface Config:\n       Number of interfaces with \"umbrella out\" config: 1\n         1. GigabitEthernet2/0/1\n             Mode     :  OUT\n             VRF      : global(Id: 0)\n       Number of interfaces with \"umbrella in\" config: 1\n         1. GigabitEthernet2/0/7\n             Mode       : IN\n             DCA        : Disabled\n             Tag        : 9200_9300_tag\n             Device-id  : 010abd2ec0dcffe3\n             VRF        : global(Id: 0)\n\n   Configured Umbrella Parameter-maps:\n        1. global\n\n",
+      "expected": {
+        "token": "FC4C18E820D29D6CFC9B5224D5EAE8020026E638",
+        "organization_id": "2549304",
+        "dnscrypt": "Enabled",
+        "public_key": "B735:1140:206F:225D:3E2B:D822:D7FD:691E:A1C3:3CC8:D666:8D0C:BE04:BFAB:CA43:FB79",
+        "udp_timeout_seconds": 5,
+        "resolver_addresses": [
+          "208.67.220.220",
+          "208.67.222.222",
+          "2620:119:53::53",
+          "2620:119:35::35"
+        ],
+        "interface_config": {
+          "out": {
+            "number_of_interfaces": 1,
+            "vrfs": {
+              "global": {
+                "vrf_id": "0",
+                "interfaces": {
+                  "GigabitEthernet2/0/1": {
+                    "mode": "OUT"
+                  }
+                }
+              }
+            }
+          },
+          "in": {
+            "number_of_interfaces": 1,
+            "vrfs": {
+              "global": {
+                "vrf_id": "0",
+                "interfaces": {
+                  "GigabitEthernet2/0/7": {
+                    "mode": "IN",
+                    "dca": "Disabled",
+                    "tag": "9200_9300_tag",
+                    "device_id": "010abd2ec0dcffe3"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "configured_parameter_maps": [
+          "global"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show umbrella deviceid",
+  "schema": {
+    "name": "ShowUmbrellaDeviceidResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Registration",
+            "fields": {
+              "tag": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "device_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Successful Umbrella interface registration",
+      "input": "Device registration details\nInterface Name          Tag              Status          Device-id \nGigabitEthernet2/0/7    9200_9300_tag    200 SUCCESS     010abd2ec0dcffe3 \n \n\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet2/0/7": {
+            "tag": "9200_9300_tag",
+            "status": "200 SUCCESS",
+            "device_id": "010abd2ec0dcffe3"
+          }
+        }
+      }
+    },
+    {
+      "name": "Pending registration without an assigned ID",
+      "input": "Device registration details\n\nInterface Name          Tag              Status          Device-id \n\nGigabitEthernet2/0/7    9200_9300_tag   REQ QUEUED      -\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet2/0/7": {
+            "tag": "9200_9300_tag",
+            "status": "REQ QUEUED"
+          }
+        }
+      }
+    }
+  ]
+}

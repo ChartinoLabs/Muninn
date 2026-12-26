@@ -1,0 +1,151 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show utd engine standard status",
+  "schema": {
+    "name": "ShowUtdEngineStandardStatusResult",
+    "fields": {
+      "engine_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "profile": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_memory": {
+        "type": {
+          "name": "Memory",
+          "fields": {
+            "usage_percent": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "number_of_engines": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "engines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "UTD engine number.",
+          "value": {
+            "name": "Engine",
+            "fields": {
+              "running": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "health": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "overall_system_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "signature_update_status": {
+        "type": {
+          "name": "SignatureUpdate",
+          "fields": {
+            "current_signature_package_version": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_update_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_successful_update_time": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_failed_update_time": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_failed_update_reason": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "next_update_scheduled_at": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "current_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Engine health and signature update status",
+      "input": "\n        Engine version : 1.0.4_SV2.9.13.0_XE17.3\n        Profile : Cloud-Medium\n        System memory :\n            Usage : 8.80 %\n            Status : Green\n        Number of engines : 2\n\n        Engine Running Health Reason\n        ===========================================\n        Engine(#1): Yes Green None\n        Engine(#2): Yes Green None\n        =======================================================\n\n        Overall system status: Green\n\n        Signature update status:\n        =========================\n        Current signature package version: 29.0.c\n        Last update status: None\n        Last successful update time: None\n        Last failed update time: None\n        Last failed update reason: None\n        Next update scheduled at: None\n        Current status: Idle\n        ",
+      "expected": {
+        "engine_version": "1.0.4_SV2.9.13.0_XE17.3",
+        "profile": "Cloud-Medium",
+        "system_memory": {
+          "usage_percent": 8.8,
+          "status": "Green"
+        },
+        "number_of_engines": 2,
+        "engines": {
+          "1": {
+            "running": "Yes",
+            "health": "Green"
+          },
+          "2": {
+            "running": "Yes",
+            "health": "Green"
+          }
+        },
+        "overall_system_status": "Green",
+        "signature_update_status": {
+          "current_signature_package_version": "29.0.c",
+          "current_status": "Idle"
+        }
+      }
+    }
+  ]
+}

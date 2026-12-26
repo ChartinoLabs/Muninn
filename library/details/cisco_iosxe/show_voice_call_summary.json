@@ -1,0 +1,70 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show voice call summary",
+  "schema": {
+    "name": "ShowVoiceCallSummaryResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Voice port including the channel suffix.",
+          "value": {
+            "name": "Call",
+            "fields": {
+              "port": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "codec": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vad": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vtsp_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vpm_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Voice ports without active call details",
+      "input": "PORT           CODEC     VAD VTSP STATE            VPM STATE\n============== ========= === ==================== ======================\n1/0/0:23.1      -        -  -\n1/0/0:23.2      -        -  -\n1/0/1:23.1      -        -  -\n1/0/1:23.2      -        -  -\n",
+      "expected": {
+        "ports": {
+          "1/0/0:23.1": {
+            "port": "1/0/0:23.1"
+          },
+          "1/0/0:23.2": {
+            "port": "1/0/0:23.2"
+          },
+          "1/0/1:23.1": {
+            "port": "1/0/1:23.1"
+          },
+          "1/0/1:23.2": {
+            "port": "1/0/1:23.2"
+          }
+        }
+      }
+    }
+  ]
+}

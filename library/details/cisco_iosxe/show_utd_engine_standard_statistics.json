@@ -1,0 +1,565 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show utd engine standard statistics",
+  "schema": {
+    "name": "ShowUtdEngineStandardStatisticsResult",
+    "fields": {
+      "engines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "UTD engine number.",
+          "value": {
+            "name": "EngineStatistics",
+            "fields": {
+              "memory_usage_summary": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter label within the engine section.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "packet_io_totals": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter label within the engine section.",
+                  "value": {
+                    "name": "PacketCounter",
+                    "fields": {
+                      "count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "breakdown_by_protocol": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Protocol or packet classification label.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PacketCounter"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "action_stats": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter label within the engine section.",
+                  "value": {
+                    "type": "ref",
+                    "name": "PacketCounter"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Memory and packet statistics for two engines",
+      "input": "pm9005#show utd engine standard statistics\n*************Engine #1*************\n===============================================================================\nMemory usage summary:\n  Total non-mmapped bytes (arena):       24719360\n  Bytes in mapped regions (hblkhd):      437760000\n  Total allocated space (uordblks):      23876960\n  Total free space (fordblks):           842400\n  Topmost releasable block (keepcost):   45920\n===============================================================================\nPacket I/O Totals:\n   Received:            0\n   Analyzed:            0 (  0.000%)\n    Dropped:            0 (  0.000%)\n   Filtered:            0 (  0.000%)\nOutstanding:            0 (  0.000%)\n   Injected:            0\n===============================================================================\nBreakdown by protocol (includes rebuilt packets):\n        Eth:            0 (  0.000%)\n       VLAN:            0 (  0.000%)\n        IP4:            0 (  0.000%)\n       Frag:            0 (  0.000%)\n       ICMP:            0 (  0.000%)\n        UDP:            0 (  0.000%)\n        TCP:            0 (  0.000%)\n        IP6:            0 (  0.000%)\n    IP6 Ext:            0 (  0.000%)\n   IP6 Opts:            0 (  0.000%)\n      Frag6:            0 (  0.000%)\n      ICMP6:            0 (  0.000%)\n       UDP6:            0 (  0.000%)\n       TCP6:            0 (  0.000%)\n     Teredo:            0 (  0.000%)\n    ICMP-IP:            0 (  0.000%)\n    IP4/IP4:            0 (  0.000%)\n    IP4/IP6:            0 (  0.000%)\n    IP6/IP4:            0 (  0.000%)\n    IP6/IP6:            0 (  0.000%)\n        GRE:            0 (  0.000%)\n    GRE Eth:            0 (  0.000%)\n   GRE VLAN:            0 (  0.000%)\n    GRE IP4:            0 (  0.000%)\n    GRE IP6:            0 (  0.000%)\nGRE IP6 Ext:            0 (  0.000%)\n   GRE PPTP:            0 (  0.000%)\n    GRE ARP:            0 (  0.000%)\n    GRE IPX:            0 (  0.000%)\n   GRE Loop:            0 (  0.000%)\n       MPLS:            0 (  0.000%)\n        ARP:            0 (  0.000%)\n        IPX:            0 (  0.000%)\n   Eth Loop:            0 (  0.000%)\n   Eth Disc:            0 (  0.000%)\n   IP4 Disc:            0 (  0.000%)\n   IP6 Disc:            0 (  0.000%)\n   TCP Disc:            0 (  0.000%)\n   UDP Disc:            0 (  0.000%)\n  ICMP Disc:            0 (  0.000%)\nAll Discard:            0 (  0.000%)\n      Other:            0 (  0.000%)\nBad Chk Sum:            0 (  0.000%)\n    Bad TTL:            0 (  0.000%)\n     S5 G 1:            0 (  0.000%)\n     S5 G 2:            0 (  0.000%)\n      Total:            0\n===============================================================================\nAction Stats:\n     Alerts:            0 (  0.000%)\n     Logged:            0 (  0.000%)\n     Passed:            0 (  0.000%)\n\n*************Engine #2*************\n===============================================================================\nMemory usage summary:\n  Total non-mmapped bytes (arena):       24719360\n  Bytes in mapped regions (hblkhd):      437760000\n  Total allocated space (uordblks):      23876960\n  Total free space (fordblks):           842400\n  Topmost releasable block (keepcost):   45920\n===============================================================================\nPacket I/O Totals:\n   Received:            0\n   Analyzed:            0 (  0.000%)\n    Dropped:            0 (  0.000%)\n   Filtered:            0 (  0.000%)\nOutstanding:            0 (  0.000%)\n   Injected:            0\n===============================================================================\nBreakdown by protocol (includes rebuilt packets):\n        Eth:            0 (  0.000%)\n       VLAN:            0 (  0.000%)\n        IP4:            0 (  0.000%)\n       Frag:            0 (  0.000%)\n       ICMP:            0 (  0.000%)\n        UDP:            0 (  0.000%)\n        TCP:            0 (  0.000%)\n        IP6:            0 (  0.000%)\n    IP6 Ext:            0 (  0.000%)\n   IP6 Opts:            0 (  0.000%)\n      Frag6:            0 (  0.000%)\n      ICMP6:            0 (  0.000%)\n       UDP6:            0 (  0.000%)\n       TCP6:            0 (  0.000%)\n     Teredo:            0 (  0.000%)\n    ICMP-IP:            0 (  0.000%)\n    IP4/IP4:            0 (  0.000%)\n    IP4/IP6:            0 (  0.000%)\n    IP6/IP4:            0 (  0.000%)\n    IP6/IP6:            0 (  0.000%)\n        GRE:            0 (  0.000%)\n    GRE Eth:            0 (  0.000%)\n   GRE VLAN:            0 (  0.000%)\n    GRE IP4:            0 (  0.000%)\n    GRE IP6:            0 (  0.000%)\nGRE IP6 Ext:            0 (  0.000%)\n   GRE PPTP:            0 (  0.000%)\n    GRE ARP:            0 (  0.000%)\n    GRE IPX:            0 (  0.000%)\n   GRE Loop:            0 (  0.000%)\n       MPLS:            0 (  0.000%)\n        ARP:            0 (  0.000%)\n        IPX:            0 (  0.000%)\n   Eth Loop:            0 (  0.000%)\n   Eth Disc:            0 (  0.000%)\n   IP4 Disc:            0 (  0.000%)\n   IP6 Disc:            0 (  0.000%)\n   TCP Disc:            0 (  0.000%)\n   UDP Disc:            0 (  0.000%)\n  ICMP Disc:            0 (  0.000%)\nAll Discard:            0 (  0.000%)\n      Other:            0 (  0.000%)\nBad Chk Sum:            0 (  0.000%)\n    Bad TTL:            0 (  0.000%)\n     S5 G 1:            0 (  0.000%)\n     S5 G 2:            0 (  0.000%)\n      Total:            0\n===============================================================================\nAction Stats:\n     Alerts:            0 (  0.000%)\n     Logged:            0 (  0.000%)\n     Passed:            0 (  0.000%)",
+      "expected": {
+        "engines": {
+          "1": {
+            "memory_usage_summary": {
+              "Total non-mmapped bytes (arena)": 24719360,
+              "Bytes in mapped regions (hblkhd)": 437760000,
+              "Total allocated space (uordblks)": 23876960,
+              "Total free space (fordblks)": 842400,
+              "Topmost releasable block (keepcost)": 45920
+            },
+            "packet_io_totals": {
+              "Received": {
+                "count": 0
+              },
+              "Analyzed": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Dropped": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Filtered": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Outstanding": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Injected": {
+                "count": 0
+              }
+            },
+            "breakdown_by_protocol": {
+              "Eth": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "VLAN": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Frag": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "UDP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "TCP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6 Ext": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6 Opts": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Frag6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "UDP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "TCP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Teredo": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP-IP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4/IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4/IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6/IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6/IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE Eth": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE VLAN": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IP6 Ext": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE PPTP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE ARP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IPX": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE Loop": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "MPLS": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ARP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IPX": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Eth Loop": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Eth Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4 Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6 Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "TCP Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "UDP Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "All Discard": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Other": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Bad Chk Sum": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Bad TTL": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "S5 G 1": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "S5 G 2": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Total": {
+                "count": 0
+              }
+            },
+            "action_stats": {
+              "Alerts": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Logged": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Passed": {
+                "count": 0,
+                "percent": 0.0
+              }
+            }
+          },
+          "2": {
+            "memory_usage_summary": {
+              "Total non-mmapped bytes (arena)": 24719360,
+              "Bytes in mapped regions (hblkhd)": 437760000,
+              "Total allocated space (uordblks)": 23876960,
+              "Total free space (fordblks)": 842400,
+              "Topmost releasable block (keepcost)": 45920
+            },
+            "packet_io_totals": {
+              "Received": {
+                "count": 0
+              },
+              "Analyzed": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Dropped": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Filtered": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Outstanding": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Injected": {
+                "count": 0
+              }
+            },
+            "breakdown_by_protocol": {
+              "Eth": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "VLAN": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Frag": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "UDP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "TCP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6 Ext": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6 Opts": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Frag6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "UDP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "TCP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Teredo": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP-IP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4/IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4/IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6/IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6/IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE Eth": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE VLAN": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IP4": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IP6": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IP6 Ext": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE PPTP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE ARP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE IPX": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "GRE Loop": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "MPLS": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ARP": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IPX": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Eth Loop": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Eth Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP4 Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "IP6 Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "TCP Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "UDP Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "ICMP Disc": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "All Discard": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Other": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Bad Chk Sum": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Bad TTL": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "S5 G 1": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "S5 G 2": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Total": {
+                "count": 0
+              }
+            },
+            "action_stats": {
+              "Alerts": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Logged": {
+                "count": 0,
+                "percent": 0.0
+              },
+              "Passed": {
+                "count": 0,
+                "percent": 0.0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

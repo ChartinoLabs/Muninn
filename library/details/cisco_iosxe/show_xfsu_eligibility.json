@@ -1,0 +1,198 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show xfsu eligibility",
+  "schema": {
+    "name": "ShowXfsuEligibilityResult",
+    "fields": {
+      "reload_fast_supported": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "xfsu_supported": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "platform_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "stack_configuration": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "eligibility_checks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Eligibility check as labeled in the table.",
+          "value": {
+            "name": "Check",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "suggested_fixes": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "notes": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "xfsu_eligibility": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "unsupported_protocols_url": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Spanning tree eligibility failure and suggested fix",
+      "input": "Reload fast supported: Yes\nReload Fast PLATFORM Status: Not started yet\nStack Configuration: Yes\nEligibility Check         Status\n=================         ======\nAutoboot Enabled          Yes\nInstall Mode              Yes\nNetwork Advantage License Yes\nFull ring stack           Yes\nCheck macsec eligibility  Eligible\nNote:   All the status should be Yes or eligible to continue xFSU\n\nSpanning Tree             Ineligible:Root Switch with forwarding link:VLAN0069\nNote:   For STP status should be eligible to continue xFSU\nSuggested fixes:\n  Suggest to configure root bridge for VLAN0069 through 'spanning vlan <vlan id> root primary' on peer switch to proceed\n\nSSO Mode                  Yes\nNote:   If 'SSO mode' status is 'No', please wait until condition is met, then proceed\n        \n        ",
+      "expected": {
+        "reload_fast_supported": "Yes",
+        "platform_status": "Not started yet",
+        "stack_configuration": "Yes",
+        "eligibility_checks": {
+          "Autoboot Enabled": {
+            "status": "Yes"
+          },
+          "Install Mode": {
+            "status": "Yes"
+          },
+          "Network Advantage License": {
+            "status": "Yes"
+          },
+          "Full ring stack": {
+            "status": "Yes"
+          },
+          "Check macsec eligibility": {
+            "status": "Eligible"
+          },
+          "Spanning Tree": {
+            "status": "Ineligible",
+            "reason": "Root Switch with forwarding link:VLAN0069",
+            "suggested_fixes": [
+              "Suggest to configure root bridge for VLAN0069 through 'spanning vlan <vlan id> root primary' on peer switch to proceed"
+            ]
+          },
+          "SSO Mode": {
+            "status": "Yes"
+          }
+        },
+        "notes": [
+          "All the status should be Yes or eligible to continue xFSU",
+          "For STP status should be eligible to continue xFSU",
+          "If 'SSO mode' status is 'No', please wait until condition is met, then proceed"
+        ]
+      }
+    },
+    {
+      "name": "Stack eligibility with a protocol support reference",
+      "input": "Reload fast supported: Yes\nxFSU PLATFORM Status: Not started yet\nStack Configuration: Yes\nEligibility Check         Status\n=================         ======\nAutoboot Enabled          Yes\nInstall Mode              Yes\nNetwork Advantage License Yes\nFull ring stack           Yes\nCheck macsec eligibility  Eligible\nNote:\tAll the status should be Yes or eligible to continue xFSU\n\nSpanning Tree             Eligible\nNote:   For STP status should be eligible to continue xFSU\n\nSSO Mode                  Yes\nNote:\tIf 'SSO mode' status is 'No', please wait until condition is met, then proceed\n\nFor all the list of protocols un-support,please refer the following link https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/216837-extended-fast-software-upgrade-on-cataly.html#anc6\n",
+      "expected": {
+        "reload_fast_supported": "Yes",
+        "platform_status": "Not started yet",
+        "stack_configuration": "Yes",
+        "eligibility_checks": {
+          "Autoboot Enabled": {
+            "status": "Yes"
+          },
+          "Install Mode": {
+            "status": "Yes"
+          },
+          "Network Advantage License": {
+            "status": "Yes"
+          },
+          "Full ring stack": {
+            "status": "Yes"
+          },
+          "Check macsec eligibility": {
+            "status": "Eligible"
+          },
+          "Spanning Tree": {
+            "status": "Eligible"
+          },
+          "SSO Mode": {
+            "status": "Yes"
+          }
+        },
+        "notes": [
+          "All the status should be Yes or eligible to continue xFSU",
+          "For STP status should be eligible to continue xFSU",
+          "If 'SSO mode' status is 'No', please wait until condition is met, then proceed"
+        ],
+        "unsupported_protocols_url": "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-9300-series-switches/216837-extended-fast-software-upgrade-on-cataly.html#anc6"
+      }
+    },
+    {
+      "name": "Colon-separated checks and an eligibility summary",
+      "input": "xFSU supported:                          Yes\n\nEligibility Check                        Status\n=================                        ======\nAutoboot Enabled:                        Yes\nInstall Mode:                            Yes\nAdvantage License:                       Yes\nFull ring stack:                         Yes\nSupported FPGA:                          Yes\nBFD:                                     Yes\nSpanning Tree:                           Eligible\n\nSSO Mode:                                Yes\nNote: If 'SSO mode' status is 'No', please wait until condition is met, then proceed\n\nXFSU Eligibility Summary\n========================\nXFSU Eligibility:                        ELIGIBLE\n========================\n\nNOTE: If upgrade is done to an incompatible image, XFSU will fail\n",
+      "expected": {
+        "xfsu_supported": "Yes",
+        "eligibility_checks": {
+          "Autoboot Enabled": {
+            "status": "Yes"
+          },
+          "Install Mode": {
+            "status": "Yes"
+          },
+          "Advantage License": {
+            "status": "Yes"
+          },
+          "Full ring stack": {
+            "status": "Yes"
+          },
+          "Supported FPGA": {
+            "status": "Yes"
+          },
+          "BFD": {
+            "status": "Yes"
+          },
+          "Spanning Tree": {
+            "status": "Eligible"
+          },
+          "SSO Mode": {
+            "status": "Yes"
+          }
+        },
+        "notes": [
+          "If 'SSO mode' status is 'No', please wait until condition is met, then proceed",
+          "If upgrade is done to an incompatible image, XFSU will fail"
+        ],
+        "xfsu_eligibility": "ELIGIBLE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show utd engine standard config",
+  "schema": {
+    "name": "ShowUtdEngineStandardConfigResult",
+    "fields": {
+      "unified_policy": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "url_filtering_cloud_lookup": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "url_filtering_on_box_lookup": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "file_reputation_cloud_lookup": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "file_analysis_cloud_submission": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "tls_decryption_dataplane_policy": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "normalizer": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "flow_logging": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "UTD policy name.",
+          "value": {
+            "name": "Policy",
+            "fields": {
+              "threat_profile": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "virtual_port_group_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "threat_inspection_profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Threat inspection profile name.",
+          "value": {
+            "name": "ThreatProfile",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "logging_level": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "threat_inspection_whitelist_profiles": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "web_filter_profiles": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "tls_decryption_profiles": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "file_analysis_profiles": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "file_reputation_profiles": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unified policy with one inspection profile and empty profile tables",
+      "input": "pm9008#show utd engine standard config\nUTD Engine Standard Configuration:\n\nUnified Policy: Enabled\n\nURL-Filtering Cloud Lookup: Enabled\n\nURL-Filtering On-box Lookup: Disabled\n\nFile-Reputation Cloud Lookup: Disabled\n\nFile-Analysis Cloud Submission: Disabled\n\nUTD TLS-Decryption Dataplane Policy: Enabled\n\nNormalizer: Enabled\n\nFlow Logging: Disabled\n\nUTD Policy table entries:\nPolicy: AIP1\n Threat Profile: IPPuni1\n\nVirtualPortGroup Id: 1\n\nUTD threat-inspection profile table entries:\nThreat profile: IPPuni1\n Mode: Intrusion Detection\n Policy: Balanced\n Logging level: Error\n\nUTD threat-inspection whitelist profile table entries:\n UTD threat-inspection whitelist profile table is empty\n\nUTD web-filter profile table entries\n UTD web-filter profile table is empty\n\nUTD TLS-Decryption profile table entries\n UTD TLS-Decryption profile table is empty\n\nUTD File analysis table entries\n UTD File analysis profile table is empty\n\nUTD File reputation table entries\n UTD File reputation profile table is empty",
+      "expected": {
+        "unified_policy": "Enabled",
+        "url_filtering_cloud_lookup": "Enabled",
+        "url_filtering_on_box_lookup": "Disabled",
+        "file_reputation_cloud_lookup": "Disabled",
+        "file_analysis_cloud_submission": "Disabled",
+        "tls_decryption_dataplane_policy": "Enabled",
+        "normalizer": "Enabled",
+        "flow_logging": "Disabled",
+        "policies": {
+          "AIP1": {
+            "threat_profile": "IPPuni1"
+          }
+        },
+        "virtual_port_group_id": "1",
+        "threat_inspection_profiles": {
+          "IPPuni1": {
+            "mode": "Intrusion Detection",
+            "policy": "Balanced",
+            "logging_level": "Error"
+          }
+        },
+        "threat_inspection_whitelist_profiles": [],
+        "web_filter_profiles": [],
+        "tls_decryption_profiles": [],
+        "file_analysis_profiles": [],
+        "file_reputation_profiles": []
+      }
+    }
+  ]
+}

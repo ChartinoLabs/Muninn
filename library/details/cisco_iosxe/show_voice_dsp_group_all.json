@@ -1,0 +1,325 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show voice dsp group all",
+  "schema": {
+    "name": "ShowVoiceDspGroupAllResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Voice card slot and subslot.",
+          "value": {
+            "name": "VoiceSlot",
+            "fields": {
+              "slot_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dsps": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "DSP number on this card.",
+                  "value": {
+                    "name": "Dsp",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "firmware": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_signal_channels": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_voice_channels": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_credits": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "voice_credits": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "video_credits": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "signaling_channels_allocated": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "transcoding_channels_allocated": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "groups": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "DSP group name.",
+                          "value": {
+                            "name": "Group",
+                            "fields": {
+                              "complexity": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "shared_credits": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "reserved_credits": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "signaling_channels_allocated": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "voice_channels_allocated": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "credits_used_rounded_up": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "slot": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "device_index": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dsp_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Voice group credits with two DSPs on one slot",
+      "input": "DSP groups on slot 0/1 slot id 1\ndsp 1:\n  State: UP, firmware: 60.1.4\n  Max signal/voice channel: 8/8\n  Max credits: 120, Voice credits: 120, Video credits: 0\n  num_of_sig_chnls_allocated: 8\n  Transcoding channels allocated: 0\n  Group: FLEX_GROUP_VOICE, complexity: FLEX\n    Shared credits: 120, reserved credits: 0\n    Signaling channels allocated: 8\n    Voice channels allocated: 0\n    Credits used (rounded-up): 0\n  Slot: 0/1\n  Device idx: 0\n  Dsp Type: DM8147\n\n\nDSP groups on slot 0/2 slot id 2\ndsp 1:\n  State: UP, firmware: 60.1.4\n  Max signal/voice channel: 8/8\n  Max credits: 120, Voice credits: 120, Video credits: 0\n  num_of_sig_chnls_allocated: 4\n  Transcoding channels allocated: 0\n  Group: FLEX_GROUP_VOICE, complexity: FLEX\n    Shared credits: 120, reserved credits: 0\n    Signaling channels allocated: 4\n    Voice channels allocated: 0\n    Credits used (rounded-up): 0\n  Slot: 0/2\n  Device idx: 0\n  Dsp Type: DM8147\n\n\nDSP groups on slot 0/3 slot id 3\ndsp 1:\n  State: UP, firmware: 60.1.4\n  Max signal/voice channel: 8/8\n  Max credits: 120, Voice credits: 120, Video credits: 0\n  num_of_sig_chnls_allocated: 6\n  Transcoding channels allocated: 0\n  Group: FLEX_GROUP_VOICE, complexity: FLEX\n    Shared credits: 120, reserved credits: 0\n    Signaling channels allocated: 6\n    Voice channels allocated: 0\n    Credits used (rounded-up): 0\n  Slot: 0/3\n  Device idx: 0\n  Dsp Type: DM8147\n\n\nDSP groups on slot 0/4 slot id 4\ndsp 1:\n  State: UP, firmware: 60.1.4\n  Max signal/voice channel: 64/64\n  Max credits: 960, Voice credits: 960, Video credits: 0\n  num_of_sig_chnls_allocated: 0\n  Transcoding channels allocated: 0\n  Group: FLEX_GROUP_VOICE, complexity: FLEX\n    Shared credits: 960, reserved credits: 0\n    Signaling channels allocated: 0\n    Voice channels allocated: 0\n    Credits used (rounded-up): 0\n  Slot: 0/4\n  Device idx: 0\n  Dsp Type: SP2700\n\n\nDSP groups on slot 1/0 slot id 5\ndsp 1:\n  State: UP, firmware: 60.1.4\n  Max signal/voice channel: 64/64\n  Max credits: 960, Voice credits: 960, Video credits: 0\n  num_of_sig_chnls_allocated: 18\n  Transcoding channels allocated: 0\n  Group: FLEX_GROUP_VOICE, complexity: FLEX\n    Shared credits: 960, reserved credits: 0\n    Signaling channels allocated: 18\n    Voice channels allocated: 0\n    Credits used (rounded-up): 0\n  Slot: 1/0\n  Device idx: 0\n  Dsp Type: SP2700\n\ndsp 2:\n  State: UP, firmware: 60.1.4\n  Max signal/voice channel: 64/64\n  Max credits: 960, Voice credits: 960, Video credits: 0\n  num_of_sig_chnls_allocated: 0\n  Transcoding channels allocated: 0\n  Group: FLEX_GROUP_VOICE, complexity: FLEX\n    Shared credits: 960, reserved credits: 0\n    Signaling channels allocated: 0\n    Voice channels allocated: 0\n    Credits used (rounded-up): 0\n  Slot: 1/0\n  Device idx: 0\n  Dsp Type: SP2700",
+      "expected": {
+        "slots": {
+          "0/1": {
+            "slot_id": "1",
+            "dsps": {
+              "1": {
+                "state": "UP",
+                "firmware": "60.1.4",
+                "max_credits": 120,
+                "voice_credits": 120,
+                "video_credits": 0,
+                "signaling_channels_allocated": 8,
+                "transcoding_channels_allocated": 0,
+                "slot": "0/1",
+                "device_index": 0,
+                "dsp_type": "DM8147",
+                "max_signal_channels": 8,
+                "max_voice_channels": 8,
+                "groups": {
+                  "FLEX_GROUP_VOICE": {
+                    "shared_credits": 120,
+                    "reserved_credits": 0,
+                    "signaling_channels_allocated": 8,
+                    "voice_channels_allocated": 0,
+                    "credits_used_rounded_up": 0,
+                    "complexity": "FLEX"
+                  }
+                }
+              }
+            }
+          },
+          "0/2": {
+            "slot_id": "2",
+            "dsps": {
+              "1": {
+                "state": "UP",
+                "firmware": "60.1.4",
+                "max_credits": 120,
+                "voice_credits": 120,
+                "video_credits": 0,
+                "signaling_channels_allocated": 4,
+                "transcoding_channels_allocated": 0,
+                "slot": "0/2",
+                "device_index": 0,
+                "dsp_type": "DM8147",
+                "max_signal_channels": 8,
+                "max_voice_channels": 8,
+                "groups": {
+                  "FLEX_GROUP_VOICE": {
+                    "shared_credits": 120,
+                    "reserved_credits": 0,
+                    "signaling_channels_allocated": 4,
+                    "voice_channels_allocated": 0,
+                    "credits_used_rounded_up": 0,
+                    "complexity": "FLEX"
+                  }
+                }
+              }
+            }
+          },
+          "0/3": {
+            "slot_id": "3",
+            "dsps": {
+              "1": {
+                "state": "UP",
+                "firmware": "60.1.4",
+                "max_credits": 120,
+                "voice_credits": 120,
+                "video_credits": 0,
+                "signaling_channels_allocated": 6,
+                "transcoding_channels_allocated": 0,
+                "slot": "0/3",
+                "device_index": 0,
+                "dsp_type": "DM8147",
+                "max_signal_channels": 8,
+                "max_voice_channels": 8,
+                "groups": {
+                  "FLEX_GROUP_VOICE": {
+                    "shared_credits": 120,
+                    "reserved_credits": 0,
+                    "signaling_channels_allocated": 6,
+                    "voice_channels_allocated": 0,
+                    "credits_used_rounded_up": 0,
+                    "complexity": "FLEX"
+                  }
+                }
+              }
+            }
+          },
+          "0/4": {
+            "slot_id": "4",
+            "dsps": {
+              "1": {
+                "state": "UP",
+                "firmware": "60.1.4",
+                "max_credits": 960,
+                "voice_credits": 960,
+                "video_credits": 0,
+                "signaling_channels_allocated": 0,
+                "transcoding_channels_allocated": 0,
+                "slot": "0/4",
+                "device_index": 0,
+                "dsp_type": "SP2700",
+                "max_signal_channels": 64,
+                "max_voice_channels": 64,
+                "groups": {
+                  "FLEX_GROUP_VOICE": {
+                    "shared_credits": 960,
+                    "reserved_credits": 0,
+                    "signaling_channels_allocated": 0,
+                    "voice_channels_allocated": 0,
+                    "credits_used_rounded_up": 0,
+                    "complexity": "FLEX"
+                  }
+                }
+              }
+            }
+          },
+          "1/0": {
+            "slot_id": "5",
+            "dsps": {
+              "1": {
+                "state": "UP",
+                "firmware": "60.1.4",
+                "max_credits": 960,
+                "voice_credits": 960,
+                "video_credits": 0,
+                "signaling_channels_allocated": 18,
+                "transcoding_channels_allocated": 0,
+                "slot": "1/0",
+                "device_index": 0,
+                "dsp_type": "SP2700",
+                "max_signal_channels": 64,
+                "max_voice_channels": 64,
+                "groups": {
+                  "FLEX_GROUP_VOICE": {
+                    "shared_credits": 960,
+                    "reserved_credits": 0,
+                    "signaling_channels_allocated": 18,
+                    "voice_channels_allocated": 0,
+                    "credits_used_rounded_up": 0,
+                    "complexity": "FLEX"
+                  }
+                }
+              },
+              "2": {
+                "state": "UP",
+                "firmware": "60.1.4",
+                "max_credits": 960,
+                "voice_credits": 960,
+                "video_credits": 0,
+                "signaling_channels_allocated": 0,
+                "transcoding_channels_allocated": 0,
+                "slot": "1/0",
+                "device_index": 0,
+                "dsp_type": "SP2700",
+                "max_signal_channels": 64,
+                "max_voice_channels": 64,
+                "groups": {
+                  "FLEX_GROUP_VOICE": {
+                    "shared_credits": 960,
+                    "reserved_credits": 0,
+                    "signaling_channels_allocated": 0,
+                    "voice_channels_allocated": 0,
+                    "credits_used_rounded_up": 0,
+                    "complexity": "FLEX"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

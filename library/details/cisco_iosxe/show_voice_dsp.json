@@ -1,0 +1,237 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show voice dsp",
+  "schema": {
+    "name": "ShowVoiceDspResult",
+    "fields": {
+      "flex_voice_cards": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Voice card slot and subslot.",
+          "value": {
+            "name": "VoiceCard",
+            "fields": {
+              "voice_channels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "DSP number on this card.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Channel number on this DSP.",
+                    "value": {
+                      "name": "DspChannel",
+                      "fields": {
+                        "dsp_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "dspware_version": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "codec": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "voice_port": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "rst": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "ai": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "packet_aborts": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tx_packets": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rx_packets": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "current_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "boot_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "time_slot": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "signaling_channels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "DSP number on this card.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Channel number on this DSP.",
+                    "value": {
+                      "type": "ref",
+                      "name": "DspChannel"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Six signaling channels and four empty voice cards",
+      "input": "DSP  DSP                DSPWARE CURR  BOOT                         PAK     TX/RX\nTYPE NUM CH CODEC       VERSION STATE STATE   RST AI VOICEPORT TS ABORT  PACK COUNT\n==== === == ======== ========== ===== ======= === == ========= == ===== ============\n\n------------------------------- FLEX VOICE CARD 0/1 -------------------------------------\n                           *DSP VOICE CHANNELS*\n\nCURR STATE : (busy)inuse (b-out)busy out (bpend)busyout pending\nLEGEND     : (bad)bad    (shut)shutdown  (dpend)download pending\n\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n                           *DSP SIGNALING CHANNELS*\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n---------------------------- END OF FLEX VOICE CARD 0/1 ---------------------------------\n\n------------------------------- FLEX VOICE CARD 0/2 -------------------------------------\n                           *DSP VOICE CHANNELS*\n\nCURR STATE : (busy)inuse (b-out)busy out (bpend)busyout pending\nLEGEND     : (bad)bad    (shut)shutdown  (dpend)download pending\n\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n                           *DSP SIGNALING CHANNELS*\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n---------------------------- END OF FLEX VOICE CARD 0/2 ---------------------------------\n\n------------------------------- FLEX VOICE CARD 0/3 -------------------------------------\n                           *DSP VOICE CHANNELS*\n\nCURR STATE : (busy)inuse (b-out)busy out (bpend)busyout pending\nLEGEND     : (bad)bad    (shut)shutdown  (dpend)download pending\n\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n                           *DSP SIGNALING CHANNELS*\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n---------------------------- END OF FLEX VOICE CARD 0/3 ---------------------------------\n\n------------------------------- FLEX VOICE CARD 0/4 -------------------------------------\n                           *DSP VOICE CHANNELS*\n\nCURR STATE : (busy)inuse (b-out)busy out (bpend)busyout pending\nLEGEND     : (bad)bad    (shut)shutdown  (dpend)download pending\n\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n                           *DSP SIGNALING CHANNELS*\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n---------------------------- END OF FLEX VOICE CARD 0/4 ---------------------------------\n\n------------------------------- FLEX VOICE CARD 1/0 -------------------------------------\n                           *DSP VOICE CHANNELS*\n\nCURR STATE : (busy)inuse (b-out)busy out (bpend)busyout pending\nLEGEND     : (bad)bad    (shut)shutdown  (dpend)download pending\n\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\n                           *DSP SIGNALING CHANNELS*\nDSP    DSP                 DSPWARE CURR  BOOT                         PAK   TX/RX\nTYPE   NUM CH CODEC        VERSION STATE STATE   RST AI VOICEPORT TS ABRT PACK COUNT\n====== === == ========= ========== ===== ======= === == ========= == ==== ============\nDM8147 001 01 {flex}        64.3.1 alloc idle      0  0 1/0/0     00    0          5/0\nDM8147 001 02 {flex}        64.3.1 alloc idle      0  0 1/0/1     00    0          5/0\nDM8147 001 03 {flex}        64.3.1 alloc idle      0  0 1/0/2     00    0          7/0\nDM8147 001 04 {flex}        64.3.1 alloc idle      0  0 1/0/3     00    0          7/0\nDM8147 001 05 {flex}        64.3.1 alloc idle      0  0 1/0/4     00    0          8/0\nDM8147 001 06 {flex}        64.3.1 alloc idle      0  0 1/0/5     00    0          7/0\n---------------------------- END OF FLEX VOICE CARD 1/0 ---------------------------------\n\n",
+      "expected": {
+        "flex_voice_cards": {
+          "0/1": {
+            "voice_channels": {},
+            "signaling_channels": {}
+          },
+          "0/2": {
+            "voice_channels": {},
+            "signaling_channels": {}
+          },
+          "0/3": {
+            "voice_channels": {},
+            "signaling_channels": {}
+          },
+          "0/4": {
+            "voice_channels": {},
+            "signaling_channels": {}
+          },
+          "1/0": {
+            "voice_channels": {},
+            "signaling_channels": {
+              "001": {
+                "01": {
+                  "dsp_type": "DM8147",
+                  "codec": "{flex}",
+                  "dspware_version": "64.3.1",
+                  "current_state": "alloc",
+                  "boot_state": "idle",
+                  "voice_port": "1/0/0",
+                  "time_slot": "00",
+                  "rst": 0,
+                  "ai": 0,
+                  "packet_aborts": 0,
+                  "tx_packets": 5,
+                  "rx_packets": 0
+                },
+                "02": {
+                  "dsp_type": "DM8147",
+                  "codec": "{flex}",
+                  "dspware_version": "64.3.1",
+                  "current_state": "alloc",
+                  "boot_state": "idle",
+                  "voice_port": "1/0/1",
+                  "time_slot": "00",
+                  "rst": 0,
+                  "ai": 0,
+                  "packet_aborts": 0,
+                  "tx_packets": 5,
+                  "rx_packets": 0
+                },
+                "03": {
+                  "dsp_type": "DM8147",
+                  "codec": "{flex}",
+                  "dspware_version": "64.3.1",
+                  "current_state": "alloc",
+                  "boot_state": "idle",
+                  "voice_port": "1/0/2",
+                  "time_slot": "00",
+                  "rst": 0,
+                  "ai": 0,
+                  "packet_aborts": 0,
+                  "tx_packets": 7,
+                  "rx_packets": 0
+                },
+                "04": {
+                  "dsp_type": "DM8147",
+                  "codec": "{flex}",
+                  "dspware_version": "64.3.1",
+                  "current_state": "alloc",
+                  "boot_state": "idle",
+                  "voice_port": "1/0/3",
+                  "time_slot": "00",
+                  "rst": 0,
+                  "ai": 0,
+                  "packet_aborts": 0,
+                  "tx_packets": 7,
+                  "rx_packets": 0
+                },
+                "05": {
+                  "dsp_type": "DM8147",
+                  "codec": "{flex}",
+                  "dspware_version": "64.3.1",
+                  "current_state": "alloc",
+                  "boot_state": "idle",
+                  "voice_port": "1/0/4",
+                  "time_slot": "00",
+                  "rst": 0,
+                  "ai": 0,
+                  "packet_aborts": 0,
+                  "tx_packets": 8,
+                  "rx_packets": 0
+                },
+                "06": {
+                  "dsp_type": "DM8147",
+                  "codec": "{flex}",
+                  "dspware_version": "64.3.1",
+                  "current_state": "alloc",
+                  "boot_state": "idle",
+                  "voice_port": "1/0/5",
+                  "time_slot": "00",
+                  "rst": 0,
+                  "ai": 0,
+                  "packet_aborts": 0,
+                  "tx_packets": 7,
+                  "rx_packets": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
