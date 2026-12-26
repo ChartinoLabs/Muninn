@@ -41,17 +41,21 @@ _T = TypeVar("_T")
 
 
 def lsas(
-    lines: list[str], parse: Callable[[dict[str, object], list[str]], _T]
+    lines: list[str],
+    parse: Callable[[dict[str, object], list[str]], _T],
+    *,
+    extra_header: tuple[str, ...] = (),
 ) -> dict[str, dict[str, _T]]:
     """Key each LSA by link state ID and advertising router."""
     result: dict[str, dict[str, _T]] = {}
+    patterns = _HEADER + extra_header
     for age, body in blocks(lines, _AGE):
         end = 0
         while end < len(body) and any(
-            re.fullmatch(pattern, body[end]) for pattern in _HEADER
+            re.fullmatch(pattern, body[end]) for pattern in patterns
         ):
             end += 1
-        entry = fields(body[:end], _HEADER, length=int)
+        entry = fields(body[:end], patterns, length=int)
         if not {"link_id", "advertising_router", "ls_type"} <= entry.keys():
             raise ValueError(f"Incomplete LSA header: {body}")
         if present(age[1]):

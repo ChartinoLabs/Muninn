@@ -33,15 +33,25 @@ class OutgoingInterface(TypedDict):
     flag: NotRequired[str]
 
 
-class Forwarding(TypedDict, total=False):
-    """Forwarding state common to ordinary and detailed routes."""
+class Outgoing(TypedDict, total=False):
+    """Fields under an outgoing interface list."""
+
+    outgoing_interface_count: int
+    outgoing_interfaces: dict[InterfaceName, OutgoingInterface]
+    outgoing_interface_flag: str
+
+
+class _Incoming(TypedDict, total=False):
+    """Route uptime and incoming interface state."""
 
     uptime: str
     incoming_interface: str
     incoming_interface_flags: str
-    outgoing_interface_count: int
-    outgoing_interfaces: dict[InterfaceName, OutgoingInterface]
-    outgoing_interface_flag: str
+
+
+class Forwarding(_Incoming, Outgoing, total=False):
+    """Forwarding state common to ordinary and detailed routes."""
+
     mode: str
 
 
@@ -93,7 +103,7 @@ def totals(rows: list[str]) -> RouteTotals:
     return result
 
 
-def outgoing(entry: Forwarding, rows: list[str]) -> None:
+def outgoing(entry: Outgoing, rows: list[str]) -> None:
     """Read the printed OIF count independently of the actual interface list."""
     if not rows:
         return
@@ -118,7 +128,8 @@ def outgoing(entry: Forwarding, rows: list[str]) -> None:
         entry["outgoing_interface_flag"] = header[2]
 
 
-def _route(header: re.Match[str], rows: list[str]) -> Route:
+def route(header: re.Match[str], rows: list[str]) -> Route:
+    """Parse a route header and its incoming and outgoing interfaces."""
     entry: Route = {}
     if present(header["protocols"]):
         entry["protocols"] = header["protocols"].split()
@@ -148,7 +159,31 @@ def route_tables(output: str, family: str) -> dict[str, RouteTable]:
         insert(vrfs, name, table, name)
         for header, body in blocks(rows, ROUTE):
             sources = table["routes"].setdefault(header["group"], {})
-            insert(sources, header["source"], _route(header, body), header[0])
+            insert(sources, header["source"], route(header, body), header[0])
     if not vrfs:
         raise ValueError("No multicast routing tables")
     return vrfs
+
+
+class Translation(TypedDict):
+    """UDP ports on an SR translation."""
+
+    udp_src: NotRequired[int]
+    udp_dst: NotRequired[int]
+
+
+def translation(line: str, address: str) -> tuple[str, str, Translation]:
+    """Read a translated source, group, and UDP port pair."""
+    match = re.fullmatch(
+        rf"SR: \(({address}),\s*({address})\) udp src: ({COUNT}),? "
+        rf"udp dst\s*: ({COUNT})",
+        line,
+    )
+    if not match:
+        raise ValueError(f"Invalid SR translation: {line}")
+    ports: Translation = {}
+    if present(match[3]):
+        ports["udp_src"] = int(match[3])
+    if present(match[4]):
+        ports["udp_dst"] = int(match[4])
+    return match[1], match[2], ports

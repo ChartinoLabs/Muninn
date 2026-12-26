@@ -21,6 +21,7 @@ class ShowIpMrouteVrfAllResult(TypedDict):
     vrfs: dict[VrfName, RouteTable]
 
 
+@register(OS.CISCO_NXOS, "show ip mroute shared-tree vrf all")
 @register(OS.CISCO_NXOS, "show ip mroutes vrf all")
 @register(OS.CISCO_NXOS, "show ip mroute vrf all")
 class ShowIpMrouteVrfAllParser(
