@@ -41,7 +41,8 @@ ShowControllersFabricFiaDropsIngressLocationResult = dict[FiaLabel, FiaInstanceE
 
 @register(
     OS.CISCO_IOSXR,
-    r"show controllers fabric fia drops ingress location (?P<location>\S+)",
+    r"show controllers fabric fia drops ingress location (?P<location>[^\s|]+)",
+    doc_template="show controllers fabric fia drops ingress location <location>",
 )
 class ShowControllersFabricFiaDropsIngressLocationParser(
     BaseParser[

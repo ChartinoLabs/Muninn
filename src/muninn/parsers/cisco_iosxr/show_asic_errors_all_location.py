@@ -36,7 +36,8 @@ ShowAsicErrorsAllLocationResult = dict[AsicName, dict[AsicInstance, AsicInstance
 
 @register(
     OS.CISCO_IOSXR,
-    r"show asic-errors all location (?P<location>\S+)",
+    r"show asic-errors all location (?P<location>[^\s|]+)",
+    doc_template="show asic-errors all location <location>",
 )
 class ShowAsicErrorsAllLocationParser(
     BaseParser[

@@ -31,6 +31,7 @@ class StatisticsEntryWithNulls(TypedDict):
     packets_accepted_by_deleted_entries: int | None
     packets_dropped_by_deleted_entries: int | None
     run_out_of_statistics_counter_errors: int | None
+    last_cleared: str | None
 
 
 class ShowLptsPifibHardwarePoliceLocationResultWithNulls(TypedDict):

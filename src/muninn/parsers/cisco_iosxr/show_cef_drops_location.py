@@ -33,7 +33,11 @@ class CefDropNodeEntry(TypedDict):
 ShowCefDropsLocationResult = dict[NodeLocation, CefDropNodeEntry]
 
 
-@register(OS.CISCO_IOSXR, r"show cef drops location (?P<location>\S+)")
+@register(
+    OS.CISCO_IOSXR,
+    r"show cef drops location (?P<location>[^\s|]+)",
+    doc_template="show cef drops location <location>",
+)
 class ShowCefDropsLocationParser(
     BaseParser[ShowCefDropsLocationResult, "ShowCefDropsLocationResultWithNulls"]
 ):

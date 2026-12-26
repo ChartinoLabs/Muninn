@@ -37,7 +37,8 @@ class ShowControllersFabricFiaErrorsIngressLocationResult(TypedDict):
 
 @register(
     OS.CISCO_IOSXR,
-    r"show controllers fabric fia errors ingress location (?P<location>\S+)",
+    r"show controllers fabric fia errors ingress location (?P<location>[^\s|]+)",
+    doc_template="show controllers fabric fia errors ingress location <location>",
 )
 class ShowControllersFabricFiaErrorsIngressLocationParser(
     BaseParser[
