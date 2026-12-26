@@ -1,0 +1,105 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show interfaces <interface> mac-accounting",
+  "schema": {
+    "name": "ShowInterfacesMacAccountingResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceAccounting",
+            "fields": {
+              "input": {
+                "type": {
+                  "name": "DirectionAccounting",
+                  "fields": {
+                    "free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "mac_addresses": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "MAC address in dotted notation.",
+                        "value": {
+                          "name": "MacEntry",
+                          "fields": {
+                            "packets": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "index": {
+                              "type": "int",
+                              "required": false,
+                              "description": "Number printed in parentheses after the MAC address."
+                            },
+                            "last_ms_ago": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "str"
+                                ]
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "total": {
+                      "type": {
+                        "name": "Traffic",
+                        "fields": {
+                          "packets": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "output": {
+                "type": {
+                  "type": "ref",
+                  "name": "DirectionAccounting"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

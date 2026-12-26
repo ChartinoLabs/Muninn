@@ -1,0 +1,72 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show inventory oid",
+  "schema": {
+    "name": "ShowInventoryResult",
+    "fields": {
+      "inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Inventory component name.",
+          "value": {
+            "name": "InventoryItem",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "oid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "additional_inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Inventory component name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Serial number of another component with the same name.",
+            "value": {
+              "type": "ref",
+              "name": "InventoryItem"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
