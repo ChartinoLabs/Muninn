@@ -1,0 +1,256 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show x25 vc",
+  "schema": {
+    "name": "ShowX25VcResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Virtual circuit number.",
+            "value": {
+              "name": "Circuit",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "started": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_input": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_output": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "protocol": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "protocol_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "call_pid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "data_pid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "window_size": {
+                  "type": {
+                    "name": "Pair",
+                    "fields": {
+                      "input": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "output": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "packet_size": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Pair"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "ps": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "pr": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ack": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remote_pr": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rcnt": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rnr": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pd_state_timeouts": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "timer_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "data_bytes": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Pair"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "packets": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Pair"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "resets": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Pair"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "rnrs": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Pair"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "rejs": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Pair"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "ints": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Pair"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Switched virtual circuit with traffic counters",
+      "input": "show x25 vc\n\nSVC 1024,  State: D1,  Interface: Serial0/3/1\n  Started 00:00:18, last input 00:00:15, output 00:00:15\n  Connects 170092 <-> ip 1.0.0.2\n  Call PID cisco, Data PID none\n  Window size input: 5, output: 5\n  Packet size input: 128, output: 128\n  PS: 0  PR: 0  ACK: 4  Remote PR: 0  RCNT: 4  RNR: no\n  P/D state timeouts: 0  timer (secs): 0\n  data bytes 10000/10000 packets 80/80 Resets 0/0 RNRs 0/0 REJs 0/0 INTs 0/0",
+      "expected": {
+        "interfaces": {
+          "Serial0/3/1": {
+            "1024": {
+              "type": "SVC",
+              "state": "D1",
+              "started": "00:00:18",
+              "last_input": "00:00:15",
+              "last_output": "00:00:15",
+              "address": "170092",
+              "protocol": "ip",
+              "protocol_address": "1.0.0.2",
+              "call_pid": "cisco",
+              "window_size": {
+                "input": 5,
+                "output": 5
+              },
+              "packet_size": {
+                "input": 128,
+                "output": 128
+              },
+              "ps": 0,
+              "pr": 0,
+              "ack": 4,
+              "remote_pr": 0,
+              "rcnt": 4,
+              "rnr": "no",
+              "pd_state_timeouts": 0,
+              "timer_seconds": 0,
+              "data_bytes": {
+                "input": 10000,
+                "output": 10000
+              },
+              "packets": {
+                "input": 80,
+                "output": 80
+              },
+              "resets": {
+                "input": 0,
+                "output": 0
+              },
+              "rnrs": {
+                "input": 0,
+                "output": 0
+              },
+              "rejs": {
+                "input": 0,
+                "output": 0
+              },
+              "ints": {
+                "input": 0,
+                "output": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

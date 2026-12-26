@@ -1,0 +1,278 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan bfd sessions table",
+  "schema": {
+    "name": "ShowSdwanBfdSessionsTableResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Remote system IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Source TLOC color.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Remote TLOC color.",
+              "value": {
+                "name": "BfdSession",
+                "fields": {
+                  "source_ip": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "destination_ip": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "protocol": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "source_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "destination_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "site_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "detect_multiplier": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "tx_interval": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "transitions": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local color label on the second heading line",
+      "input": "                                 SRC    DST                SITE                                           DETECT      TX\nSRC IP       DST IP       PROTO  PORT   PORT   SYSTEM IP   ID    LOCAL COLOR      COLOR            STATE  MULTIPLIER  INTERVAL  UPTIME      TRANSITIONS\n---------------------------------------------------------------------------------------------------------------------------------------------------------\n10.10.23.10  10.10.23.6   ipsec  12346  12346  10.10.1.11  100   mpls             mpls             up     7           1000      0:00:42:15  0\n10.10.23.10  10.10.23.38  ipsec  12346  12346  10.10.1.11  100   mpls             public-internet  up     7           1000      0:00:42:15  0\n10.10.23.42  10.10.23.6   ipsec  12346  12346  10.10.1.11  100   public-internet  mpls             up     7           1000      0:00:42:15  0\n10.10.23.42  10.10.23.38  ipsec  12346  12346  10.10.1.11  100   public-internet  public-internet  up     7           1000      0:00:42:15  0\n10.10.23.10  10.10.23.14  ipsec  12346  12346  10.10.1.15  1002  mpls             mpls             up     7           1000      0:00:42:15  0\n10.10.23.10  10.10.23.46  ipsec  12346  12346  10.10.1.15  1002  mpls             public-internet  up     7           1000      0:00:42:14  0\n10.10.23.42  10.10.23.14  ipsec  12346  12346  10.10.1.15  1002  public-internet  mpls             up     7           1000      0:00:42:15  0\n10.10.23.42  10.10.23.46  ipsec  12346  12346  10.10.1.15  1002  public-internet  public-internet  up     7           1000      0:00:42:15  0\n10.10.23.10  10.10.23.18  ipsec  12346  12346  10.10.1.17  1003  mpls             mpls             up     7           1000      0:00:42:06  0\n10.10.23.42  10.10.23.18  ipsec  12346  12346  10.10.1.17  1003  public-internet  mpls             up     7           1000      0:00:42:06  0\n10.10.23.10  10.10.23.50  ipsec  12346  12346  10.10.1.18  1003  mpls             public-internet  up     7           1000      0:00:42:15  0\n10.10.23.42  10.10.23.50  ipsec  12346  12346  10.10.1.18  1003  public-internet  public-internet  up     7           1000      0:00:42:15  0\n",
+      "expected": {
+        "sessions": {
+          "10.10.1.11": {
+            "mpls": {
+              "mpls": {
+                "source_ip": "10.10.23.10",
+                "destination_ip": "10.10.23.6",
+                "protocol": "ipsec",
+                "site_id": 100,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              },
+              "public-internet": {
+                "source_ip": "10.10.23.10",
+                "destination_ip": "10.10.23.38",
+                "protocol": "ipsec",
+                "site_id": 100,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              }
+            },
+            "public-internet": {
+              "mpls": {
+                "source_ip": "10.10.23.42",
+                "destination_ip": "10.10.23.6",
+                "protocol": "ipsec",
+                "site_id": 100,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              },
+              "public-internet": {
+                "source_ip": "10.10.23.42",
+                "destination_ip": "10.10.23.38",
+                "protocol": "ipsec",
+                "site_id": 100,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              }
+            }
+          },
+          "10.10.1.15": {
+            "mpls": {
+              "mpls": {
+                "source_ip": "10.10.23.10",
+                "destination_ip": "10.10.23.14",
+                "protocol": "ipsec",
+                "site_id": 1002,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              },
+              "public-internet": {
+                "source_ip": "10.10.23.10",
+                "destination_ip": "10.10.23.46",
+                "protocol": "ipsec",
+                "site_id": 1002,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:14",
+                "transitions": 0
+              }
+            },
+            "public-internet": {
+              "mpls": {
+                "source_ip": "10.10.23.42",
+                "destination_ip": "10.10.23.14",
+                "protocol": "ipsec",
+                "site_id": 1002,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              },
+              "public-internet": {
+                "source_ip": "10.10.23.42",
+                "destination_ip": "10.10.23.46",
+                "protocol": "ipsec",
+                "site_id": 1002,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              }
+            }
+          },
+          "10.10.1.17": {
+            "mpls": {
+              "mpls": {
+                "source_ip": "10.10.23.10",
+                "destination_ip": "10.10.23.18",
+                "protocol": "ipsec",
+                "site_id": 1003,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:06",
+                "transitions": 0
+              }
+            },
+            "public-internet": {
+              "mpls": {
+                "source_ip": "10.10.23.42",
+                "destination_ip": "10.10.23.18",
+                "protocol": "ipsec",
+                "site_id": 1003,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:06",
+                "transitions": 0
+              }
+            }
+          },
+          "10.10.1.18": {
+            "mpls": {
+              "public-internet": {
+                "source_ip": "10.10.23.10",
+                "destination_ip": "10.10.23.50",
+                "protocol": "ipsec",
+                "site_id": 1003,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              }
+            },
+            "public-internet": {
+              "public-internet": {
+                "source_ip": "10.10.23.42",
+                "destination_ip": "10.10.23.50",
+                "protocol": "ipsec",
+                "site_id": 1003,
+                "state": "up",
+                "source_port": 12346,
+                "destination_port": 12346,
+                "detect_multiplier": 7,
+                "tx_interval": 1000,
+                "uptime": "0:00:42:15",
+                "transitions": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

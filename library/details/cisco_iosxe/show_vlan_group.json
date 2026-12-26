@@ -1,0 +1,51 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan group",
+  "schema": {
+    "name": "ShowVlanGroupResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN group name.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN groups with individual VLANs and a range",
+      "input": "vlan group VLAN_NAME_1 : 1\nvlan group VLAN2 : 2\nvlan group VLAN_TEST_123 : 123\nvlan group MULTI_VLAN_TEST_1 : 5, 66\nvlan group MULTI_VLAN_TEST_2 : 761-763, 197, 200, 208",
+      "expected": {
+        "groups": {
+          "VLAN_NAME_1": [
+            "1"
+          ],
+          "VLAN2": [
+            "2"
+          ],
+          "VLAN_TEST_123": [
+            "123"
+          ],
+          "MULTI_VLAN_TEST_1": [
+            "5",
+            "66"
+          ],
+          "MULTI_VLAN_TEST_2": [
+            "761-763",
+            "197",
+            "200",
+            "208"
+          ]
+        }
+      }
+    }
+  ]
+}

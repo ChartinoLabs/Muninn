@@ -1,0 +1,115 @@
+{
+  "os": "cisco_ios",
+  "command": "show alignment",
+  "schema": {
+    "name": "ShowAlignmentResult",
+    "fields": {
+      "software": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "release": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "compiled": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "compiled_by": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_corrections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "recorded_corrections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reads": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "writes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "corrections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory address in hexadecimal.",
+          "value": {
+            "name": "Access",
+            "fields": {
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "access": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "traceback": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_spurious_accesses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "recorded_spurious_accesses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "spurious_accesses": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory address in hexadecimal.",
+          "value": {
+            "type": "ref",
+            "name": "Access"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

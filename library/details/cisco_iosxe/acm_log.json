@@ -1,0 +1,291 @@
+{
+  "os": "cisco_iosxe",
+  "command": "acm log",
+  "schema": {
+    "name": "AcmLogResult",
+    "fields": {
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry sequence number.",
+          "value": {
+            "name": "LogEntry",
+            "fields": {
+              "event": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "result": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "username": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "target_config": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ACM results with usernames and a rollback on failure",
+      "input": "Sno  Event          Result   Username   Time(M/D H:M:S)  Target-config\n~~~  ~~~~~          ~~~~~~   ~~~~~~~~   ~~~~~~~~~~~~~~~  ~~~~~~~~~~~~~\n1    REPLACE        Failure  campus     05/15 18:13:46   checkpoint1\n2    ROLLBACK-ON-FL Failure  campus     05/15 18:11:42   snapshot.cfg\n3    ROLLBACK       Success  campus     05/15 18:11:11   checkpoint1",
+      "expected": {
+        "events": {
+          "1": {
+            "event": "REPLACE",
+            "result": "Failure",
+            "time": "05/15 18:13:46",
+            "target_config": "checkpoint1",
+            "username": "campus"
+          },
+          "2": {
+            "event": "ROLLBACK-ON-FL",
+            "result": "Failure",
+            "time": "05/15 18:11:42",
+            "target_config": "snapshot.cfg",
+            "username": "campus"
+          },
+          "3": {
+            "event": "ROLLBACK",
+            "result": "Success",
+            "time": "05/15 18:11:11",
+            "target_config": "checkpoint1",
+            "username": "campus"
+          }
+        }
+      }
+    },
+    {
+      "name": "ACM events with the username column empty",
+      "input": "Sno  Event          Result   Username   Time(M/D H:M:S)  Target-config\n~~~  ~~~~~          ~~~~~~   ~~~~~~~~   ~~~~~~~~~~~~~~~  ~~~~~~~~~~~~~\n1    REPLACE        Failure             07/23 02:51:33   meta-remote-new\n2    ROLLBACK       Success             07/23 02:51:12   day1\n3    REPLACE        Failure             07/23 02:50:27   meta-remote-new\n4    REPLACE        Failure             07/23 02:49:40   meta-remote-new\n5    ROLLBACK       Failure             07/22 19:39:56   day1\n6    REPLACE        Success             07/22 19:37:24   meta-remote-new\n7    REPLACE        Failure             07/23 02:36:05   meta-remote-new\n8    REPLACE        Failure             07/23 02:34:26   meta-remote-new\n9    ROLLBACK       Failure             07/23 02:29:10   day1\n10   ROLLBACK-TMR   Success             07/23 02:27:24   snapshot.cfg\n11   MERGE-TMR      Success             07/23 02:22:23   day3\n12   ROLLBACK       Success             07/23 02:22:09   day1\n13   MERGE          Success             07/23 02:22:01   day3\n14   ROLLBACK       Success             07/23 01:38:27   day1\n15   MERGE          Success             07/23 01:38:05   day3\n16   ROLLBACK       Success             07/23 01:27:51   day1\n17   MERGE          Success             07/23 01:27:24   day3\n18   MERGE          Success             07/23 01:15:39   day3\n19   ROLLBACK       Success             07/23 01:10:54   day1\n20   MERGE          Success             07/23 01:10:25   day3\n21   ROLLBACK       Failure             07/23 00:57:28   day1\n22   ROLLBACK       Success             07/23 00:57:12   day1\n23   MERGE          Success             07/23 00:56:59   day3\n24   MERGE          Failure             07/23 00:55:58   day3\n25   MERGE          Failure             07/23 00:55:52   day1\n26   MERGE          Failure             07/23 00:55:22   day1\n27   MERGE          Failure             07/23 00:54:54   day3\n28   SAVE           Success             07/23 00:54:47   day1\n29   MERGE          Success             07/23 00:53:53   day3\n30   MERGE          Success             07/23 00:36:30   day3\n31   MERGE          Failure             07/23 00:33:48   day1\n32   MERGE          Failure             07/23 00:32:47   day1\n33   MERGE          Failure             07/23 00:31:59   day1\n34   MERGE          Failure             07/23 00:30:40   meta-new\n",
+      "expected": {
+        "events": {
+          "1": {
+            "event": "REPLACE",
+            "result": "Failure",
+            "time": "07/23 02:51:33",
+            "target_config": "meta-remote-new"
+          },
+          "2": {
+            "event": "ROLLBACK",
+            "result": "Success",
+            "time": "07/23 02:51:12",
+            "target_config": "day1"
+          },
+          "3": {
+            "event": "REPLACE",
+            "result": "Failure",
+            "time": "07/23 02:50:27",
+            "target_config": "meta-remote-new"
+          },
+          "4": {
+            "event": "REPLACE",
+            "result": "Failure",
+            "time": "07/23 02:49:40",
+            "target_config": "meta-remote-new"
+          },
+          "5": {
+            "event": "ROLLBACK",
+            "result": "Failure",
+            "time": "07/22 19:39:56",
+            "target_config": "day1"
+          },
+          "6": {
+            "event": "REPLACE",
+            "result": "Success",
+            "time": "07/22 19:37:24",
+            "target_config": "meta-remote-new"
+          },
+          "7": {
+            "event": "REPLACE",
+            "result": "Failure",
+            "time": "07/23 02:36:05",
+            "target_config": "meta-remote-new"
+          },
+          "8": {
+            "event": "REPLACE",
+            "result": "Failure",
+            "time": "07/23 02:34:26",
+            "target_config": "meta-remote-new"
+          },
+          "9": {
+            "event": "ROLLBACK",
+            "result": "Failure",
+            "time": "07/23 02:29:10",
+            "target_config": "day1"
+          },
+          "10": {
+            "event": "ROLLBACK-TMR",
+            "result": "Success",
+            "time": "07/23 02:27:24",
+            "target_config": "snapshot.cfg"
+          },
+          "11": {
+            "event": "MERGE-TMR",
+            "result": "Success",
+            "time": "07/23 02:22:23",
+            "target_config": "day3"
+          },
+          "12": {
+            "event": "ROLLBACK",
+            "result": "Success",
+            "time": "07/23 02:22:09",
+            "target_config": "day1"
+          },
+          "13": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 02:22:01",
+            "target_config": "day3"
+          },
+          "14": {
+            "event": "ROLLBACK",
+            "result": "Success",
+            "time": "07/23 01:38:27",
+            "target_config": "day1"
+          },
+          "15": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 01:38:05",
+            "target_config": "day3"
+          },
+          "16": {
+            "event": "ROLLBACK",
+            "result": "Success",
+            "time": "07/23 01:27:51",
+            "target_config": "day1"
+          },
+          "17": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 01:27:24",
+            "target_config": "day3"
+          },
+          "18": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 01:15:39",
+            "target_config": "day3"
+          },
+          "19": {
+            "event": "ROLLBACK",
+            "result": "Success",
+            "time": "07/23 01:10:54",
+            "target_config": "day1"
+          },
+          "20": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 01:10:25",
+            "target_config": "day3"
+          },
+          "21": {
+            "event": "ROLLBACK",
+            "result": "Failure",
+            "time": "07/23 00:57:28",
+            "target_config": "day1"
+          },
+          "22": {
+            "event": "ROLLBACK",
+            "result": "Success",
+            "time": "07/23 00:57:12",
+            "target_config": "day1"
+          },
+          "23": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 00:56:59",
+            "target_config": "day3"
+          },
+          "24": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:55:58",
+            "target_config": "day3"
+          },
+          "25": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:55:52",
+            "target_config": "day1"
+          },
+          "26": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:55:22",
+            "target_config": "day1"
+          },
+          "27": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:54:54",
+            "target_config": "day3"
+          },
+          "28": {
+            "event": "SAVE",
+            "result": "Success",
+            "time": "07/23 00:54:47",
+            "target_config": "day1"
+          },
+          "29": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 00:53:53",
+            "target_config": "day3"
+          },
+          "30": {
+            "event": "MERGE",
+            "result": "Success",
+            "time": "07/23 00:36:30",
+            "target_config": "day3"
+          },
+          "31": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:33:48",
+            "target_config": "day1"
+          },
+          "32": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:32:47",
+            "target_config": "day1"
+          },
+          "33": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:31:59",
+            "target_config": "day1"
+          },
+          "34": {
+            "event": "MERGE",
+            "result": "Failure",
+            "time": "07/23 00:30:40",
+            "target_config": "meta-new"
+          }
+        }
+      }
+    }
+  ]
+}

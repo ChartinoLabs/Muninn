@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip flow toptalkers",
+  "schema": {
+    "name": "ShowIpFlowToptalkersResult",
+    "fields": {
+      "flows": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Flow",
+            "fields": {
+              "source_interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "source_ip": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "destination_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "destination_ip": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "source_port": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "destination_port": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Top flows with hexadecimal ports",
+      "input": "SrcIf         SrcIPaddress    DstIf         DstIPaddress    Pr SrcP DstP  Pkts\nGi0/2/0.30    10.2.100.83     Null          224.0.0.2       11 07C1 07C1   414\nGi0/2/0.40    10.2.100.99     Null          224.0.0.2       11 07C1 07C1   410\n",
+      "expected": {
+        "flows": [
+          {
+            "source_interface": "GigabitEthernet0/2/0.30",
+            "source_ip": "10.2.100.83",
+            "destination_interface": "Null",
+            "destination_ip": "224.0.0.2",
+            "protocol": "11",
+            "source_port": "07C1",
+            "destination_port": "07C1",
+            "packets": 414
+          },
+          {
+            "source_interface": "GigabitEthernet0/2/0.40",
+            "source_ip": "10.2.100.99",
+            "destination_interface": "Null",
+            "destination_ip": "224.0.0.2",
+            "protocol": "11",
+            "source_port": "07C1",
+            "destination_port": "07C1",
+            "packets": 410
+          }
+        ]
+      }
+    }
+  ]
+}

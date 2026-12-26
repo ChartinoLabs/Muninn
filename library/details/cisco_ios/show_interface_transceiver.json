@@ -1,0 +1,188 @@
+{
+  "os": "cisco_ios",
+  "command": "show interface transceiver",
+  "schema": {
+    "name": "ShowInterfaceTransceiverResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "TransceiverEntry",
+            "fields": {
+              "temperature": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "voltage": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "current": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "tx_power": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "rx_power": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "max_power_watts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "calibration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "diagnostics": {
+                "type": {
+                  "name": "Diagnostics",
+                  "fields": {
+                    "slot": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "subslot": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "port": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "module": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Transceiver measurement name.",
+                        "value": {
+                          "name": "Reading",
+                          "fields": {
+                            "value": {
+                              "type": "float",
+                              "required": true,
+                              "description": null
+                            },
+                            "unit": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "minimum": {
+                              "type": "float",
+                              "required": false,
+                              "description": null
+                            },
+                            "maximum": {
+                              "type": "float",
+                              "required": false,
+                              "description": null
+                            },
+                            "power_mw": {
+                              "type": "float",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "lanes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Lane number as printed, including leading zeros.",
+                        "value": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Transceiver measurement name.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Reading"
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "idprom": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Field label in the transceiver IDPROM.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Optical measurements without current",
+      "input": "If device is externally calibrated, only calibrated values are printed.\n++ : high alarm, +  : high warning, -  : low warning, -- : low alarm.\nNA or N/A: not applicable, Tx: transmit, Rx: receive.\nmA: milliamperes, dBm: decibels (milliwatts).\n\n                                 Optical   Optical\n           Temperature  Voltage  Tx Power  Rx Power\nPort       (Celsius)    (Volts)  (dBm)     (dBm)\n---------  -----------  -------  --------  --------\nTe1/49       23.1       3.29      -2.2      -3.0   \nTe1/50       23.4       3.31      -2.2      -2.6   \nTe1/51       21.5       3.29      -2.2      -2.1   \nTe1/52       23.5       3.29      -2.4      -2.8  \n",
+      "expected": {
+        "interfaces": {
+          "TenGigabitEthernet1/49": {
+            "temperature": 23.1,
+            "voltage": 3.29,
+            "tx_power": -2.2,
+            "rx_power": -3.0
+          },
+          "TenGigabitEthernet1/50": {
+            "temperature": 23.4,
+            "voltage": 3.31,
+            "tx_power": -2.2,
+            "rx_power": -2.6
+          },
+          "TenGigabitEthernet1/51": {
+            "temperature": 21.5,
+            "voltage": 3.29,
+            "tx_power": -2.2,
+            "rx_power": -2.1
+          },
+          "TenGigabitEthernet1/52": {
+            "temperature": 23.5,
+            "voltage": 3.29,
+            "tx_power": -2.4,
+            "rx_power": -2.8
+          }
+        }
+      }
+    }
+  ]
+}

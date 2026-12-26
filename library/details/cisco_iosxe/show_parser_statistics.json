@@ -1,0 +1,260 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show parser statistics",
+  "schema": {
+    "name": "ShowParserStatisticsResult",
+    "fields": {
+      "last_configuration_commands": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_configuration_time_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cache_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "cache_hits": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cache_misses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_startup_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "standby_startup_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "copy_to_running_config_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bulksync_time": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "top": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "slowest_commands": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "SlowCommand",
+            "fields": {
+              "function": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "command": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "when": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "bootup_hits": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bootup_misses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bootup_clear_parser_cache": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated commands without timestamps",
+      "input": "show parser statistics\nLast configuration file parsed: Number of Commands: 15, Time: 5 ms\n\nParser cache: enabled, 253 hits, 890 misses\n\nActive startup time:           0       \nStandby startup time:          0       \nCopy to running-config time:   0       \nBulksync time:                 233     \nTop 10 slowest command:\n  Function    Time (ms)   Command\n  0x562ECABA2200    112         show file systems\n  0x562ECABA2200    112         show file systems\n  0x562ECCCB5A50    206         vrf forwarding Mgmt-vrf\n  0x562ECA487050    310         show running-config all\n  0x562ECABA8120    944         dir flash:\n  0x562ECABA8120    949         dir flash:\n  0x562ECA481F40    1340        en\n  0x562ECA481F40    1725        en\n  0x562ECA397150    4257        connect 3\n  0x562EC582FFD0    6614        show version running\nParser last bootup cache hits:\n  Bootup hits: 75\n  Bootup misses: 414\n  Bootup clear parser cache: 21",
+      "expected": {
+        "last_configuration_commands": 15,
+        "last_configuration_time_ms": 5,
+        "cache_state": "enabled",
+        "cache_hits": 253,
+        "cache_misses": 890,
+        "active_startup_time": 0,
+        "standby_startup_time": 0,
+        "copy_to_running_config_time": 0,
+        "bulksync_time": 233,
+        "top": 10,
+        "slowest_commands": [
+          {
+            "function": "0x562ECABA2200",
+            "time_ms": 112,
+            "command": "show file systems"
+          },
+          {
+            "function": "0x562ECABA2200",
+            "time_ms": 112,
+            "command": "show file systems"
+          },
+          {
+            "function": "0x562ECCCB5A50",
+            "time_ms": 206,
+            "command": "vrf forwarding Mgmt-vrf"
+          },
+          {
+            "function": "0x562ECA487050",
+            "time_ms": 310,
+            "command": "show running-config all"
+          },
+          {
+            "function": "0x562ECABA8120",
+            "time_ms": 944,
+            "command": "dir flash:"
+          },
+          {
+            "function": "0x562ECABA8120",
+            "time_ms": 949,
+            "command": "dir flash:"
+          },
+          {
+            "function": "0x562ECA481F40",
+            "time_ms": 1340,
+            "command": "en"
+          },
+          {
+            "function": "0x562ECA481F40",
+            "time_ms": 1725,
+            "command": "en"
+          },
+          {
+            "function": "0x562ECA397150",
+            "time_ms": 4257,
+            "command": "connect 3"
+          },
+          {
+            "function": "0x562EC582FFD0",
+            "time_ms": 6614,
+            "command": "show version running"
+          }
+        ],
+        "bootup_hits": 75,
+        "bootup_misses": 414,
+        "bootup_clear_parser_cache": 21
+      }
+    },
+    {
+      "name": "Slow commands with timestamps",
+      "input": "show parser statistics\nLast configuration file parsed: Number of Commands: 0, Time: 0 ms\n\nParser cache: enabled, 856 hits, 1245 misses\n\nActive startup time:           0       \nStandby startup time:          0       \nCopy to running-config time:   0       \nBulksync time:                 0       \nTop 10 slowest command:\n Function        Time (ms)     Command                                  When\n 0x5604C4273080     1191      copy flash:/BTRACE__C9300-48P__000001__   2022/01/14 04:02:51.818 UTC\n 0x5604C4279D90     1530      verify /md5 flash:cat9k-rpboot.BLD_POLA   2022/01/14 04:00:45.563 UTC\n 0x5604C400CCC0     2002      ping vrf Mgmt-vrf 10.106.16.20            2022/01/25 06:18:53.303 UTC\n 0x5604C4278BF0     2866      delete /force /recursive crashinfo:/tra   2022/01/14 04:01:38.300 UTC\n 0x5604C03ACC10     2912      install remove inactive                   2022/01/25 06:37:08.655 UTC\n 0x5604C03ACC10     3458      request platform software crft collect    2022/01/14 04:01:30.205 UTC\n 0x5604C03ACC10     3732      install remove inactive                   2022/01/14 03:56:34.759 UTC\n 0x5604C03ACC10     3807      install remove inactive                   2022/01/14 03:58:51.311 UTC\n 0x5604C03ACC10     24053     request platform software trace archive   2022/01/14 04:02:48.595 UTC\n 0x5604C4273080     138291    copy tftp://10.106.16.20//auto/tftp-blr   2022/01/25 06:45:20.381 UTC\nParser last bootup cache hits:\n  Bootup hits: 0\n  Bootup misses: 0\n  Bootup clear parser cache: 0",
+      "expected": {
+        "last_configuration_commands": 0,
+        "last_configuration_time_ms": 0,
+        "cache_state": "enabled",
+        "cache_hits": 856,
+        "cache_misses": 1245,
+        "active_startup_time": 0,
+        "standby_startup_time": 0,
+        "copy_to_running_config_time": 0,
+        "bulksync_time": 0,
+        "top": 10,
+        "slowest_commands": [
+          {
+            "function": "0x5604C4273080",
+            "time_ms": 1191,
+            "command": "copy flash:/BTRACE__C9300-48P__000001__",
+            "when": "2022/01/14 04:02:51.818 UTC"
+          },
+          {
+            "function": "0x5604C4279D90",
+            "time_ms": 1530,
+            "command": "verify /md5 flash:cat9k-rpboot.BLD_POLA",
+            "when": "2022/01/14 04:00:45.563 UTC"
+          },
+          {
+            "function": "0x5604C400CCC0",
+            "time_ms": 2002,
+            "command": "ping vrf Mgmt-vrf 10.106.16.20",
+            "when": "2022/01/25 06:18:53.303 UTC"
+          },
+          {
+            "function": "0x5604C4278BF0",
+            "time_ms": 2866,
+            "command": "delete /force /recursive crashinfo:/tra",
+            "when": "2022/01/14 04:01:38.300 UTC"
+          },
+          {
+            "function": "0x5604C03ACC10",
+            "time_ms": 2912,
+            "command": "install remove inactive",
+            "when": "2022/01/25 06:37:08.655 UTC"
+          },
+          {
+            "function": "0x5604C03ACC10",
+            "time_ms": 3458,
+            "command": "request platform software crft collect",
+            "when": "2022/01/14 04:01:30.205 UTC"
+          },
+          {
+            "function": "0x5604C03ACC10",
+            "time_ms": 3732,
+            "command": "install remove inactive",
+            "when": "2022/01/14 03:56:34.759 UTC"
+          },
+          {
+            "function": "0x5604C03ACC10",
+            "time_ms": 3807,
+            "command": "install remove inactive",
+            "when": "2022/01/14 03:58:51.311 UTC"
+          },
+          {
+            "function": "0x5604C03ACC10",
+            "time_ms": 24053,
+            "command": "request platform software trace archive",
+            "when": "2022/01/14 04:02:48.595 UTC"
+          },
+          {
+            "function": "0x5604C4273080",
+            "time_ms": 138291,
+            "command": "copy tftp://10.106.16.20//auto/tftp-blr",
+            "when": "2022/01/25 06:45:20.381 UTC"
+          }
+        ],
+        "bootup_hits": 0,
+        "bootup_misses": 0,
+        "bootup_clear_parser_cache": 0
+      }
+    }
+  ]
+}

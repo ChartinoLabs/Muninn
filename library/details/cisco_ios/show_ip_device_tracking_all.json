@@ -1,0 +1,87 @@
+{
+  "os": "cisco_ios",
+  "command": "show ip device tracking all",
+  "schema": {
+    "name": "ShowIpDeviceTrackingAllResult",
+    "fields": {
+      "clients_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "probe_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "probe_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "probe_delay_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Tracked client IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Client MAC address.",
+              "value": {
+                "name": "Binding",
+                "fields": {
+                  "interface": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "probe_timeout": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "source": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_interfaces_enabled": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "enabled_interfaces": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

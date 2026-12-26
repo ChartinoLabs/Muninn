@@ -1,0 +1,592 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show logging process ios module pki level notice",
+  "schema": {
+    "name": "ShowLoggingProcessResult",
+    "fields": {
+      "requested_on": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "timezone": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "hostname": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "model": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "md_serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "window": {
+        "type": {
+          "name": "Window",
+          "fields": {
+            "days": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hours": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "chassis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis number or location.",
+          "value": {
+            "name": "ChassisActivity",
+            "fields": {
+              "actions": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "rp_slot": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "errors": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "decoder": {
+        "type": {
+          "name": "Decoder",
+          "fields": {
+            "levels": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "UTM statistic or level name.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "UTM statistic or level name.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "first_timestamp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_timestamp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "process_filter": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "filter_rules": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_utm": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_utf": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unique_streams": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "utf_streams": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "library_init": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "logs": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "LogEntry",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "process": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "instance": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "module": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "level": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Forward PKI log with multiline messages",
+      "input": "Logging display requested on 2025/06/09 19:04:53 (IST) for Hostname: [pki-reg1], Model: [C8000V], Version: [17.19.01], SN: [9AE0SR03L76], MD_SN: [SSI130300YK]\n\nDisplaying logs from the last 0 days, 0 hours, 10 minutes, 0 seconds\nexecuting cmd on chassis: local; rp slot: 0;  location: local ...\nUnified Decoder Library Init .. DONE\nFound 1 UTF Streams\n\n2025/06/09 18:56:14.446143266 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_CS_OPENSSL: open envelope: Decrypted PKCS7\n2025/06/09 18:56:14.447508504 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_CS_OPENSSL: get extension: skipping key usage processing\n2025/06/09 18:59:13.469826087 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_CS_OPENSSL: open envelope: Decrypted PKCS7\n2025/06/09 18:59:13.470788655 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_CS_OPENSSL: get extension: skipping key usage processing\n2025/06/09 18:59:15.156450396 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_PKI: trust point 'rootca' could not be configured.\n2025/06/09 18:59:17.551496464 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:1.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.552308062 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:1.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.553112499 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:2.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.553942472 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:2.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.554655638 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:3.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.555437488 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:3.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.556238205 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:4.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.557024961 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:4.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.557781159 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:5.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.558546775 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:5.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.559331218 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:6.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.560102436 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:6.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.561063107 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:7.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:17.562143040 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:7.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 18:59:41.913967071 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_CS: Error: invalid server state.\n2025/06/09 19:00:43.828180015 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): rootca:HTTP Server is disabled.\n2025/06/09 19:00:43.828689406 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): rootca:Certificate Server is now disabled.\n2025/06/09 19:00:43.878672852 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): rootca:HTTP Server is disabled.\n2025/06/09 19:02:15.024452223 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_CS: HTTP server not enabled, initialization failed.\n2025/06/09 19:02:15.024886173 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): rootca:HTTP Server is disabled.\n2025/06/09 19:02:49.809801630 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:1.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 19:02:49.810543492 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:1.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 19:02:49.811320678 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:2.crt could not be deleted.\n% You need to delete it manually.\n2025/06/09 19:02:49.812221284 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): % The server file nvram:2.cnm could not be deleted.\n% You need to delete it manually.\n2025/06/09 19:04:10.934436827 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): CRYPTO_CS: Error: invalid server state.\n2025/06/09 19:04:32.555950497 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): rootca:Certificate Server is now disabled.\n2025/06/09 19:04:43.180549261 {iosrp_R0-0}{255}: [pki] [16352]: (ERR): rootca:Server key not found, waiting for (offline) key. Keypair label rootca.\n===========================================================\n======= Unified Trace Decoder Information/Statistics ======\n===========================================================\n----------------- Decoder Input Information ---------------\n===========================================================\n Num of Unique Streams .. 1\n Total UTF To Process ... 1\n Total UTM To Process ... 41967\n UTM Process Filter ..... ios\n MRST Filter Rules ...... 32\n===========================================================\n----------------- Decoder Output Information --------------\n===========================================================\n First UTM TimeStamp ............... 2025/06/09 14:29:18.939840796\n Last UTM TimeStamp ................ 2025/06/09 19:04:50.511909576\n UTM [Skipped / Rendered / Total] .. 41935 / 32 / 41967\n UTM [ENCODED] ..................... 32\n UTM [PLAIN TEXT] .................. 0\n UTM [DYN LIB] ..................... 0\n UTM [MODULE ID] ................... 0\n UTM [TDL TAN] ..................... 22\n UTM [APP CONTEXT] ................. 0\n UTM [MARKER] ...................... 0\n UTM [PCAP] ........................ 0\n UTM [LUID NOT FOUND] .............. 0\n UTM Level [EMERGENCY / ALERT / CRITICAL / ERROR] .. 0 / 0 / 0 / 32\n UTM Level [WARNING / NOTICE / INFO / DEBUG] ....... 0 / 0 / 0 / 0\n UTM Level [VERBOSE / NOISE / INVALID] ............. 0 / 0 / 0\n===========================================================",
+      "expected": {
+        "requested_on": "2025/06/09 19:04:53",
+        "timezone": "IST",
+        "hostname": "pki-reg1",
+        "model": "C8000V",
+        "version": "17.19.01",
+        "serial_number": "9AE0SR03L76",
+        "md_serial_number": "SSI130300YK",
+        "window": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 10,
+          "seconds": 0
+        },
+        "chassis": {
+          "local": {
+            "actions": [
+              "executing cmd on"
+            ],
+            "rp_slot": "0",
+            "location": "local"
+          }
+        },
+        "decoder": {
+          "levels": {
+            "EMERGENCY": 0,
+            "ALERT": 0,
+            "CRITICAL": 0,
+            "ERROR": 32,
+            "WARNING": 0,
+            "NOTICE": 0,
+            "INFO": 0,
+            "DEBUG": 0,
+            "VERBOSE": 0,
+            "NOISE": 0,
+            "INVALID": 0
+          },
+          "counters": {
+            "Skipped": 41935,
+            "Rendered": 32,
+            "Total": 41967,
+            "ENCODED": 32,
+            "PLAIN TEXT": 0,
+            "DYN LIB": 0,
+            "MODULE ID": 0,
+            "TDL TAN": 22,
+            "APP CONTEXT": 0,
+            "MARKER": 0,
+            "PCAP": 0,
+            "LUID NOT FOUND": 0
+          },
+          "library_init": "DONE",
+          "utf_streams": 1,
+          "unique_streams": 1,
+          "total_utf": 1,
+          "total_utm": 41967,
+          "process_filter": "ios",
+          "filter_rules": 32,
+          "first_timestamp": "2025/06/09 14:29:18.939840796",
+          "last_timestamp": "2025/06/09 19:04:50.511909576"
+        },
+        "logs": [
+          {
+            "timestamp": "2025/06/09 18:56:14.446143266",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_CS_OPENSSL: open envelope: Decrypted PKCS7"
+          },
+          {
+            "timestamp": "2025/06/09 18:56:14.447508504",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_CS_OPENSSL: get extension: skipping key usage processing"
+          },
+          {
+            "timestamp": "2025/06/09 18:59:13.469826087",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_CS_OPENSSL: open envelope: Decrypted PKCS7"
+          },
+          {
+            "timestamp": "2025/06/09 18:59:13.470788655",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_CS_OPENSSL: get extension: skipping key usage processing"
+          },
+          {
+            "timestamp": "2025/06/09 18:59:15.156450396",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_PKI: trust point 'rootca' could not be configured."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.551496464",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:1.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.552308062",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:1.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.553112499",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:2.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.553942472",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:2.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.554655638",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:3.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.555437488",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:3.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.556238205",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:4.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.557024961",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:4.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.557781159",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:5.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.558546775",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:5.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.559331218",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:6.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.560102436",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:6.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.561063107",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:7.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:17.562143040",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:7.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 18:59:41.913967071",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_CS: Error: invalid server state."
+          },
+          {
+            "timestamp": "2025/06/09 19:00:43.828180015",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "rootca:HTTP Server is disabled."
+          },
+          {
+            "timestamp": "2025/06/09 19:00:43.828689406",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "rootca:Certificate Server is now disabled."
+          },
+          {
+            "timestamp": "2025/06/09 19:00:43.878672852",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "rootca:HTTP Server is disabled."
+          },
+          {
+            "timestamp": "2025/06/09 19:02:15.024452223",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_CS: HTTP server not enabled, initialization failed."
+          },
+          {
+            "timestamp": "2025/06/09 19:02:15.024886173",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "rootca:HTTP Server is disabled."
+          },
+          {
+            "timestamp": "2025/06/09 19:02:49.809801630",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:1.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 19:02:49.810543492",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:1.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 19:02:49.811320678",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:2.crt could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 19:02:49.812221284",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "% The server file nvram:2.cnm could not be deleted.\n% You need to delete it manually."
+          },
+          {
+            "timestamp": "2025/06/09 19:04:10.934436827",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "CRYPTO_CS: Error: invalid server state."
+          },
+          {
+            "timestamp": "2025/06/09 19:04:32.555950497",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "rootca:Certificate Server is now disabled."
+          },
+          {
+            "timestamp": "2025/06/09 19:04:43.180549261",
+            "process": "iosrp_R0-0",
+            "instance": "255",
+            "module": "pki",
+            "id": "16352",
+            "level": "ERR",
+            "message": "rootca:Server key not found, waiting for (offline) key. Keypair label rootca."
+          }
+        ]
+      }
+    }
+  ]
+}

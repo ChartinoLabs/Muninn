@@ -1,0 +1,64 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless tag policy summary",
+  "schema": {
+    "name": "ShowWirelessTagPolicySummaryResult",
+    "fields": {
+      "number_of_policy_tags": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "policy_tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Policy Tag name.",
+          "value": {
+            "name": "WirelessSummaryEntry",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Policy tags with optional descriptions",
+      "input": "\nNumber of Policy Tags: 10\n\nPolicy Tag Name                   Description\n------------------------------------------------------------------------\nPT_VIP                            PT_VIP\nPT_Test                           PT_Test\nPT_Mgmt\nPT_Media                          PT_Media\nPT_Default                        PT_Default\nPT_Extra\nPT_Hallway                        PT_Hallway\ndefault-policy-tag                default policy-tag\n",
+      "expected": {
+        "policy_tags": {
+          "PT_VIP": {
+            "description": "PT_VIP"
+          },
+          "PT_Test": {
+            "description": "PT_Test"
+          },
+          "PT_Mgmt": {},
+          "PT_Media": {
+            "description": "PT_Media"
+          },
+          "PT_Default": {
+            "description": "PT_Default"
+          },
+          "PT_Extra": {},
+          "PT_Hallway": {
+            "description": "PT_Hallway"
+          },
+          "default-policy-tag": {
+            "description": "default policy-tag"
+          }
+        },
+        "number_of_policy_tags": 10
+      }
+    }
+  ]
+}

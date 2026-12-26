@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show debug",
+  "schema": {
+    "name": "ShowDebugResult",
+    "fields": {
+      "conditional_debug_global_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "packet_tracing_configs": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol with debugging configured.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Debug category.",
+            "value": {
+              "name": "DebugSetting",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "options": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Conditional debug state and HSRP debug options",
+      "input": "show debug\nIOSXE Conditional Debug Configs:\n\nConditional Debug Global State: Stop\n\n\nIOSXE Packet Tracing Configs:\n\n\n\n\n\nHSRP:\n  HSRP Errors debugging is on\n  HSRP Events debugging is on\n    (protocol, neighbor, redundancy, track, ha, arp, interface)\n  HSRP Packets debugging is on\n    (Coup, Resign)",
+      "expected": {
+        "conditional_debug_global_state": "Stop",
+        "packet_tracing_configs": [],
+        "protocols": {
+          "HSRP": {
+            "Errors": {
+              "state": "on"
+            },
+            "Events": {
+              "state": "on",
+              "options": [
+                "protocol",
+                "neighbor",
+                "redundancy",
+                "track",
+                "ha",
+                "arp",
+                "interface"
+              ]
+            },
+            "Packets": {
+              "state": "on",
+              "options": [
+                "Coup",
+                "Resign"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

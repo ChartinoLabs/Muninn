@@ -1,0 +1,196 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show alignment",
+  "schema": {
+    "name": "ShowAlignmentResult",
+    "fields": {
+      "software": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "release": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "compiled": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "compiled_by": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_corrections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "recorded_corrections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reads": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "writes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "corrections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory address in hexadecimal.",
+          "value": {
+            "name": "Access",
+            "fields": {
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "access": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "traceback": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_spurious_accesses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "recorded_spurious_accesses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "spurious_accesses": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory address in hexadecimal.",
+          "value": {
+            "type": "ref",
+            "name": "Access"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Alignment corrections with tracebacks",
+      "input": "Router#show alignment\nAlignment data for: \nRSP Software (RSP-ISV-M), Version 11.3(3a), RELEASE SOFTWARE (fc1) \nCompiled Fri 01-May-98 18:28 by phanguye\n\nTotal Corrections 6, Recorded 2, Reads 6, Writes 0 \n\nInitial Initial \nAddress    Count  Access  Type  Traceback \n60EF3765   3      32bit   read  0x60262474 0x601AC594 0x601AC580 \n60EF3761   3      32bit   read  0x60262478 0x601AC594 0x601AC580 \n\nNo spurious memory references have been recorded. \n",
+      "expected": {
+        "software": "RSP Software (RSP-ISV-M)",
+        "version": "11.3(3a)",
+        "release": "RELEASE SOFTWARE (fc1)",
+        "compiled": "Fri 01-May-98 18:28",
+        "compiled_by": "phanguye",
+        "corrections": {
+          "60EF3765": {
+            "count": 3,
+            "traceback": [
+              "0x60262474",
+              "0x601AC594",
+              "0x601AC580"
+            ],
+            "access": "32bit",
+            "type": "read"
+          },
+          "60EF3761": {
+            "count": 3,
+            "traceback": [
+              "0x60262478",
+              "0x601AC594",
+              "0x601AC580"
+            ],
+            "access": "32bit",
+            "type": "read"
+          }
+        },
+        "spurious_accesses": {},
+        "total_corrections": 6,
+        "recorded_corrections": 2,
+        "reads": 6,
+        "writes": 0
+      }
+    },
+    {
+      "name": "Wrapped tracebacks for spurious memory accesses",
+      "input": "Router#show alignment \nAlignment data for: \nGS Software (RSP-PV-M), Version 11.1(26.1)CC, EARLY DEPLOYMENT MAINTENANCE INTER \nIM SOFTWARE \nCompiled Thu 27-May-99 20:48 by jjgreen \n\nNo alignment data has been recorded. \n\nTotal Spurious Accesses 26, Recorded 14\n\n Address  Count  Traceback\n    1DC8      1  0x60299BF4 0x6061B010 0x60334FB8 0x6061D8E0\n                 0x6062065C 0x60519A70 0x6051913C 0x6050BE88\n    1DE0      1  0x60299BFC 0x6061B010 0x60334FB8 0x6061D8E0\n                 0x6062065C 0x60519A70 0x6051913C 0x6050BE88\n",
+      "expected": {
+        "software": "GS Software (RSP-PV-M)",
+        "version": "11.1(26.1)CC",
+        "release": "EARLY DEPLOYMENT MAINTENANCE INTERIM SOFTWARE",
+        "compiled": "Thu 27-May-99 20:48",
+        "compiled_by": "jjgreen",
+        "corrections": {},
+        "spurious_accesses": {
+          "1DC8": {
+            "count": 1,
+            "traceback": [
+              "0x60299BF4",
+              "0x6061B010",
+              "0x60334FB8",
+              "0x6061D8E0",
+              "0x6062065C",
+              "0x60519A70",
+              "0x6051913C",
+              "0x6050BE88"
+            ]
+          },
+          "1DE0": {
+            "count": 1,
+            "traceback": [
+              "0x60299BFC",
+              "0x6061B010",
+              "0x60334FB8",
+              "0x6061D8E0",
+              "0x6062065C",
+              "0x60519A70",
+              "0x6051913C",
+              "0x6050BE88"
+            ]
+          }
+        },
+        "total_spurious_accesses": 26,
+        "recorded_spurious_accesses": 14
+      }
+    }
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show logging process smd reverse",
+  "schema": {
+    "name": "ShowLoggingProcessResult",
+    "fields": {
+      "requested_on": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "timezone": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "hostname": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "model": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "md_serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "window": {
+        "type": {
+          "name": "Window",
+          "fields": {
+            "days": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hours": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "chassis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis number or location.",
+          "value": {
+            "name": "ChassisActivity",
+            "fields": {
+              "actions": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "rp_slot": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "errors": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "decoder": {
+        "type": {
+          "name": "Decoder",
+          "fields": {
+            "levels": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "UTM statistic or level name.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "UTM statistic or level name.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "first_timestamp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_timestamp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "process_filter": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "filter_rules": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_utm": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_utf": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unique_streams": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "utf_streams": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "library_init": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "logs": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "LogEntry",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "process": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "instance": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "module": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "level": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Decoder initialization with no rendered events",
+      "input": "Logging display requested on 2023/04/28 04:53:18 (UTC) for Hostname: [stack3-nyquist-1], Model: [C9300-48UXM], Version: [17.12.01], SN: [FJZ23340Y1W], MD_SN: [FJC2335T0R9]\n\nDisplaying logs from the last 0 days, 0 hours, 10 minutes, 0 seconds\nexecuting cmd on chassis 5 ...\n===========================================================\n UTM Level [VERBOSE / NOISE / INVALID] ............. 0 / 0 / 0\n UTM Level [WARNING / NOTICE / INFO / DEBUG] ....... 0 / 0 / 0 / 0\n UTM Level [EMERGENCY / ALERT / CRITICAL / ERROR] .. 0 / 0 / 0 / 0\n UTM [LUID NOT FOUND] .............. 0\n UTM [PCAP] ........................ 0\n UTM [MARKER] ...................... 0\n UTM [APP CONTEXT] ................. 0\n UTM [TDL TAN] ..................... 0\n UTM [MODULE ID] ................... 0\n UTM [DYN LIB] ..................... 0\n UTM [PLAIN TEXT] .................. 0\n UTM [ENCODED] ..................... 0\n UTM [Skipped / Rendered / Total] .. 99698 / 0 / 99698\n Last UTM TimeStamp ................ 2023/04/28 04:53:17.398092323\n First UTM TimeStamp ............... 2023/04/28 04:16:15.904161830\n===========================================================\n----------------- Decoder Output Information --------------\n===========================================================\n MRST Filter Rules ...... 1\n UTM Process Filter ..... smd\n Total UTM To Process ... 99698\n Total UTF To Process ... 1\n Num of Unique Streams .. 1\n===========================================================\n----------------- Decoder Input Information ---------------\n===========================================================\n======= Unified Trace Decoder Information/Statistics ======\n===========================================================\n\nFound 1 UTF Streams\nUnified Decoder Library Init .. DONE",
+      "expected": {
+        "requested_on": "2023/04/28 04:53:18",
+        "timezone": "UTC",
+        "hostname": "stack3-nyquist-1",
+        "model": "C9300-48UXM",
+        "version": "17.12.01",
+        "serial_number": "FJZ23340Y1W",
+        "md_serial_number": "FJC2335T0R9",
+        "window": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 10,
+          "seconds": 0
+        },
+        "chassis": {
+          "5": {
+            "actions": [
+              "executing cmd on"
+            ]
+          }
+        },
+        "decoder": {
+          "levels": {
+            "VERBOSE": 0,
+            "NOISE": 0,
+            "INVALID": 0,
+            "WARNING": 0,
+            "NOTICE": 0,
+            "INFO": 0,
+            "DEBUG": 0,
+            "EMERGENCY": 0,
+            "ALERT": 0,
+            "CRITICAL": 0,
+            "ERROR": 0
+          },
+          "counters": {
+            "LUID NOT FOUND": 0,
+            "PCAP": 0,
+            "MARKER": 0,
+            "APP CONTEXT": 0,
+            "TDL TAN": 0,
+            "MODULE ID": 0,
+            "DYN LIB": 0,
+            "PLAIN TEXT": 0,
+            "ENCODED": 0,
+            "Skipped": 99698,
+            "Rendered": 0,
+            "Total": 99698
+          },
+          "last_timestamp": "2023/04/28 04:53:17.398092323",
+          "first_timestamp": "2023/04/28 04:16:15.904161830",
+          "filter_rules": 1,
+          "process_filter": "smd",
+          "total_utm": 99698,
+          "total_utf": 1,
+          "unique_streams": 1,
+          "utf_streams": 1,
+          "library_init": "DONE"
+        },
+        "logs": []
+      }
+    },
+    {
+      "name": "Chassis collection and a trace file copy error",
+      "input": "Logging display requested on 2023/04/28 05:22:52 (UTC) for Hostname: [stack3-nyquist-1], Model: [C9300-24P], Version: [17.12.01], SN: [FOC23310DR2], MD_SN: [FOC2334W0K5]\n\nDisplaying logs from the last 0 days, 0 hours, 10 minutes, 0 seconds\nexecuting cmd on chassis 1 ...\nsending cmd to chassis 2 ...\nexecuting cmd on chassis 2 ...\ncp: error writing '/crashinfo/tracelogs/tmp_trace/./utf_R0-0.7607_22.20230428035441.bin': No space left on device\nsending cmd to chassis 3 ...\nexecuting cmd on chassis 3 ...\nCollecting files from chassis 2.\nCollecting files from chassis 3.\n===========================================================\n UTM Level [VERBOSE / NOISE / INVALID] ............. 0 / 0 / 0\n UTM Level [WARNING / NOTICE / INFO / DEBUG] ....... 0 / 0 / 0 / 0\n UTM Level [EMERGENCY / ALERT / CRITICAL / ERROR] .. 0 / 0 / 0 / 0\n UTM [LUID NOT FOUND] .............. 0\n UTM [PCAP] ........................ 0\n UTM [MARKER] ...................... 0\n UTM [APP CONTEXT] ................. 0\n UTM [TDL TAN] ..................... 0\n UTM [MODULE ID] ................... 0\n UTM [DYN LIB] ..................... 0\n UTM [PLAIN TEXT] .................. 0\n UTM [ENCODED] ..................... 0\n UTM [Skipped / Rendered / Total] .. 148996 / 0 / 148996\n Last UTM TimeStamp ................ 2023/04/28 05:22:55.247506904\n First UTM TimeStamp ............... 2023/04/28 03:51:28.232723621\n===========================================================\n----------------- Decoder Output Information --------------\n===========================================================\n MRST Filter Rules ...... 1\n UTM Process Filter ..... smd\n Total UTM To Process ... 190764\n Total UTF To Process ... 3\n Num of Unique Streams .. 3\n===========================================================\n----------------- Decoder Input Information ---------------\n===========================================================\n======= Unified Trace Decoder Information/Statistics ======\n===========================================================\n\nFound 3 UTF Streams\nUnified Decoder Library Init .. DONE",
+      "expected": {
+        "requested_on": "2023/04/28 05:22:52",
+        "timezone": "UTC",
+        "hostname": "stack3-nyquist-1",
+        "model": "C9300-24P",
+        "version": "17.12.01",
+        "serial_number": "FOC23310DR2",
+        "md_serial_number": "FOC2334W0K5",
+        "window": {
+          "days": 0,
+          "hours": 0,
+          "minutes": 10,
+          "seconds": 0
+        },
+        "chassis": {
+          "1": {
+            "actions": [
+              "executing cmd on"
+            ]
+          },
+          "2": {
+            "actions": [
+              "sending cmd to",
+              "executing cmd on",
+              "Collecting files from"
+            ],
+            "errors": [
+              "cp: error writing '/crashinfo/tracelogs/tmp_trace/./utf_R0-0.7607_22.20230428035441.bin': No space left on device"
+            ]
+          },
+          "3": {
+            "actions": [
+              "sending cmd to",
+              "executing cmd on",
+              "Collecting files from"
+            ]
+          }
+        },
+        "decoder": {
+          "levels": {
+            "VERBOSE": 0,
+            "NOISE": 0,
+            "INVALID": 0,
+            "WARNING": 0,
+            "NOTICE": 0,
+            "INFO": 0,
+            "DEBUG": 0,
+            "EMERGENCY": 0,
+            "ALERT": 0,
+            "CRITICAL": 0,
+            "ERROR": 0
+          },
+          "counters": {
+            "LUID NOT FOUND": 0,
+            "PCAP": 0,
+            "MARKER": 0,
+            "APP CONTEXT": 0,
+            "TDL TAN": 0,
+            "MODULE ID": 0,
+            "DYN LIB": 0,
+            "PLAIN TEXT": 0,
+            "ENCODED": 0,
+            "Skipped": 148996,
+            "Rendered": 0,
+            "Total": 148996
+          },
+          "last_timestamp": "2023/04/28 05:22:55.247506904",
+          "first_timestamp": "2023/04/28 03:51:28.232723621",
+          "filter_rules": 1,
+          "process_filter": "smd",
+          "total_utm": 190764,
+          "total_utf": 3,
+          "unique_streams": 3,
+          "utf_streams": 3,
+          "library_init": "DONE"
+        },
+        "logs": []
+      }
+    }
+  ]
+}

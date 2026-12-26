@@ -1,0 +1,110 @@
+{
+  "os": "cisco_iosxe",
+  "command": "acm configlet status",
+  "schema": {
+    "name": "AcmConfigletStatusResult",
+    "fields": {
+      "configlets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Configlet name.",
+          "value": {
+            "name": "Configlet",
+            "fields": {
+              "terminal": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "user": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cli_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "data": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Entry sequence number.",
+                  "value": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple configlets with repeated commands and empty usernames",
+      "input": "Configlet Name      : metatest\nTerminal, User      : TTY0, \nCLI Count           : 5\nConfiglet Data      : \n1   crypto pki certificate pool\n2   ipv6 access-list unmanaged_isolation_v6\n3     sequence 10 deny ipv6 any 2620:10D:C011:3000::/52\n4     sequence 20 deny ipv6 any 2620:10D:C011:4000::/52\n5     sequence 30 permit ipv6 any any\n\nConfiglet Name      : metatest2\nTerminal, User      : TTY0, \nCLI Count           : 4\nConfiglet Data      : \n1   ipv6 access-list unmanaged_isolation_v6\n2     sequence 10 deny ipv6 any 2620:10D:C011:3000::/52\n3     sequence 20 deny ipv6 any 2620:10D:C011:4000::/52\n4     sequence 30 permit ipv6 any any\n\nConfiglet Name      : mgmt-vrf\nTerminal, User      : TTY0, \nCLI Count           : 1\nConfiglet Data      : \n1   vrf definition Mgmt-vrf\n\nConfiglet Name      : skm\nTerminal, User      : TTY0, \nCLI Count           : 1\nConfiglet Data      : \n1   vrf definition Mgmt-vrf\n\nConfiglet Name      : s1\nTerminal, User      : TTY0, \nCLI Count           : 2\nConfiglet Data      : \n1   vrf definition Mgmt-vrf\n2   vrf definition Mgmt-vrf \n\nConfiglet Name      : s10\nTerminal, User      : TTY0, \nCLI Count           : 3\nConfiglet Data      : \n1   vrf definition Mgmt-vrf\n2   vrf definition red\n3   ip vrf Red\n",
+      "expected": {
+        "configlets": {
+          "metatest": {
+            "terminal": "TTY0",
+            "cli_count": 5,
+            "data": {
+              "1": "crypto pki certificate pool",
+              "2": "ipv6 access-list unmanaged_isolation_v6",
+              "3": "  sequence 10 deny ipv6 any 2620:10D:C011:3000::/52",
+              "4": "  sequence 20 deny ipv6 any 2620:10D:C011:4000::/52",
+              "5": "  sequence 30 permit ipv6 any any"
+            }
+          },
+          "metatest2": {
+            "terminal": "TTY0",
+            "cli_count": 4,
+            "data": {
+              "1": "ipv6 access-list unmanaged_isolation_v6",
+              "2": "  sequence 10 deny ipv6 any 2620:10D:C011:3000::/52",
+              "3": "  sequence 20 deny ipv6 any 2620:10D:C011:4000::/52",
+              "4": "  sequence 30 permit ipv6 any any"
+            }
+          },
+          "mgmt-vrf": {
+            "terminal": "TTY0",
+            "cli_count": 1,
+            "data": {
+              "1": "vrf definition Mgmt-vrf"
+            }
+          },
+          "skm": {
+            "terminal": "TTY0",
+            "cli_count": 1,
+            "data": {
+              "1": "vrf definition Mgmt-vrf"
+            }
+          },
+          "s1": {
+            "terminal": "TTY0",
+            "cli_count": 2,
+            "data": {
+              "1": "vrf definition Mgmt-vrf",
+              "2": "vrf definition Mgmt-vrf"
+            }
+          },
+          "s10": {
+            "terminal": "TTY0",
+            "cli_count": 3,
+            "data": {
+              "1": "vrf definition Mgmt-vrf",
+              "2": "vrf definition red",
+              "3": "ip vrf Red"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
