@@ -1,0 +1,71 @@
+{
+  "os": "cisco_nxos",
+  "command": "show incompatibility nxos <image>",
+  "schema": {
+    "name": "ShowIncompatibilityNxosResult",
+    "fields": {
+      "configurations": {
+        "type": {
+          "name": "Check",
+          "fields": {
+            "location": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "services": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Service reporting the incompatibility.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Incompatible capability.",
+                  "value": {
+                    "name": "Issue",
+                    "fields": {
+                      "number": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "description": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "capability_requirement": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "enable_disable_command": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "dynamic": {
+        "type": {
+          "type": "ref",
+          "name": "Check"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

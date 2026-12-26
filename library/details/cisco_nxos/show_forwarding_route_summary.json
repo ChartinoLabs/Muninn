@@ -1,0 +1,112 @@
+{
+  "os": "cisco_nxos",
+  "command": "show forwarding route summary",
+  "schema": {
+    "name": "ShowForwardingRouteSummaryResult",
+    "fields": {
+      "modes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Forwarding mode number.",
+          "value": {
+            "name": "ModeTables",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Forwarding table label.",
+                    "value": {
+                      "name": "Capacity",
+                      "fields": {
+                        "size_k": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "reservation": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tables": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Forwarding table label.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Capacity"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Table capacities and LPM reservation by mode",
+      "input": "Mode 3:\n120K IPv4 Host table\n16k LPM table (> 65 < 127 1k entry reserved)\nMode 4:\n16k V4 host/4k V6 host\n128k v4 LPM/20K V6 LPM\n",
+      "expected": {
+        "modes": {
+          "3": {
+            "address_families": {
+              "IPv4": {
+                "Host table": {
+                  "size_k": 120
+                }
+              }
+            },
+            "tables": {
+              "LPM table": {
+                "size_k": 16,
+                "reservation": "> 65 < 127 1k entry reserved"
+              }
+            }
+          },
+          "4": {
+            "address_families": {
+              "V4": {
+                "host": {
+                  "size_k": 16
+                }
+              },
+              "V6": {
+                "host": {
+                  "size_k": 4
+                },
+                "LPM": {
+                  "size_k": 20
+                }
+              },
+              "v4": {
+                "LPM": {
+                  "size_k": 128
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

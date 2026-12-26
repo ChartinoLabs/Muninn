@@ -1,0 +1,188 @@
+{
+  "os": "cisco_nxos",
+  "command": "show grpc gnmi service statistics",
+  "schema": {
+    "name": "ShowGrpcGnmiServiceStatisticsResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "gRPC server address and port.",
+            "value": {
+              "name": "Endpoint",
+              "fields": {
+                "cert_not_before": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "cert_not_after": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "client_root_cert_not_before": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "client_root_cert_not_after": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "max_concurrent_calls": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "listen_calls": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "active_calls": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "keepalive_timeout": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "created_calls": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "bad_calls": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "subscriptions": {
+                  "type": {
+                    "name": "Subscriptions",
+                    "fields": {
+                      "stream": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "once": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "poll": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "max_gnmi_get_concurrent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "max_grpc_message_size": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "gnmi_synchronous_calls": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "gnmi_synchronous_errors": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "gnmi_adapter_errors": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "gnmi_dtx_errors": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two gRPC endpoints sharing a server address across VRFs",
+      "input": "\n=============\ngRPC Endpoint\n=============\n\nVrf            : management\nServer address : [::]:50051\n\nCert notBefore : Mar 13 19:05:24 2020 GMT\nMar 13 19:05:24 2020 GMT\nCert notAfter  : Nov 20 19:05:24 2033 GMT\nNov 20 19:05:24 2033 GMT\nClient Root Cert notBefore : n/a\nClient Root Cert notAfter  : n/a\n\nMax concurrent calls            :  16\nListen calls                    :  1\nActive calls                    :  0\nKeepAlive Timeout               :  600\n\nNumber of created calls         :  1\nNumber of bad calls             :  0\n\nSubscription stream/once/poll   :  0/0/0\n\nMax gNMI::Get concurrent        :  12\nMax grpc message size           :  25165824\ngNMI Synchronous calls          :  0\ngNMI Synchronous errors         :  0\ngNMI Adapter errors             :  0\ngNMI Dtx errors                 :  0\n\n\n\n=============\ngRPC Endpoint\n=============\n\nVrf            : default\nServer address : [::]:50051\n\nCert notBefore : Mar 13 19:05:24 2020 GMT\nMar 13 19:05:24 2020 GMT\nCert notAfter  : Nov 20 19:05:24 2033 GMT\nNov 20 19:05:24 2033 GMT\nClient Root Cert notBefore : n/a\nClient Root Cert notAfter  : n/a\n\nMax concurrent calls            :  16\nListen calls                    :  1\nActive calls                    :  0\nKeepAlive Timeout               :  600\n\nNumber of created calls         :  1\nNumber of bad calls             :  0\n\nSubscription stream/once/poll   :  0/0/0\n\nMax gNMI::Get concurrent        :  12\nMax grpc message size           :  25165824\ngNMI Synchronous calls          :  0\ngNMI Synchronous errors         :  0\ngNMI Adapter errors             :  0\ngNMI Dtx errors                 :  0",
+      "expected": {
+        "vrfs": {
+          "management": {
+            "[::]:50051": {
+              "cert_not_before": "Mar 13 19:05:24 2020 GMT",
+              "cert_not_after": "Nov 20 19:05:24 2033 GMT",
+              "max_concurrent_calls": 16,
+              "listen_calls": 1,
+              "active_calls": 0,
+              "keepalive_timeout": 600,
+              "created_calls": 1,
+              "bad_calls": 0,
+              "subscriptions": {
+                "stream": 0,
+                "once": 0,
+                "poll": 0
+              },
+              "max_gnmi_get_concurrent": 12,
+              "max_grpc_message_size": 25165824,
+              "gnmi_synchronous_calls": 0,
+              "gnmi_synchronous_errors": 0,
+              "gnmi_adapter_errors": 0,
+              "gnmi_dtx_errors": 0
+            }
+          },
+          "default": {
+            "[::]:50051": {
+              "cert_not_before": "Mar 13 19:05:24 2020 GMT",
+              "cert_not_after": "Nov 20 19:05:24 2033 GMT",
+              "max_concurrent_calls": 16,
+              "listen_calls": 1,
+              "active_calls": 0,
+              "keepalive_timeout": 600,
+              "created_calls": 1,
+              "bad_calls": 0,
+              "subscriptions": {
+                "stream": 0,
+                "once": 0,
+                "poll": 0
+              },
+              "max_gnmi_get_concurrent": 12,
+              "max_grpc_message_size": 25165824,
+              "gnmi_synchronous_calls": 0,
+              "gnmi_synchronous_errors": 0,
+              "gnmi_adapter_errors": 0,
+              "gnmi_dtx_errors": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

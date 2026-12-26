@@ -1,0 +1,291 @@
+{
+  "os": "cisco_nxos",
+  "command": "show icam scale multicast-routing",
+  "schema": {
+    "name": "ShowIcamScaleMulticastRoutingResult",
+    "fields": {
+      "thresholds": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Threshold severity.",
+          "value": {
+            "name": "Threshold",
+            "fields": {
+              "percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "timezone": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "features": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast scale feature.",
+          "value": {
+            "name": "Feature",
+            "fields": {
+              "verified_scale": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "config_scale": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "current_scale": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "current_utilization": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "threshold_exceeded": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "polled_timestamp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vdcs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Virtual device context ID.",
+                  "value": {
+                    "name": "Scale",
+                    "fields": {
+                      "verified_scale": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "config_scale": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_scale": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_utilization": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "threshold_exceeded": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "polled_timestamp": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multicast scale thresholds and per-VDC utilization",
+      "input": "Retrieving data.  This may take some time ...\n==================================================\nInfo Threshold =  80 percent (default)           |\nWarning Threshold =  90 percent (default)        |\nCritical Threshold = 100 percent (default)       |\nAll timestamps are in UTC                        |\n==================================================\n\n------------------------------------------------------------------------------------------------\nScale Limits for Multicast Routing\n------------------------------------------------------------------------------------------------\n                  Feature  Verified    Config       Cur     Cur   Threshold               Polled\n                              Scale     Scale     Scale    Util    Exceeded            Timestamp\n------------------------------------------------------------------------------------------------\n         Multicast Routes      8192      8192         1   0.01        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         1   0.01        None   2026-09-10 12:03:32\n              IGMP Groups      8000      8000         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32\n            PIM Neighbors       250       250         9   3.60        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         9   3.60        None   2026-09-10 12:03:32\n    IPv6 Multicast Routes      8192      8192         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32\n    IPv4 Mcast S,G Routes      8192      8192         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32\n    IPv4 Mcast *,G Routes      8192      8192         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32\n    IPv6 Mcast S,G Routes      8192      8192         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32\n    IPv6 Mcast *,G Routes      8192      8192         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32\n                Mcast NAT      2000      2000         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32\n              NBM Policer      1536      1536         0   0.00        None   2026-09-10 12:03:32\n                  (VDC:1)         -         -         0   0.00        None   2026-09-10 12:03:32",
+      "expected": {
+        "thresholds": {
+          "Info": {
+            "percent": 80,
+            "source": "default"
+          },
+          "Warning": {
+            "percent": 90,
+            "source": "default"
+          },
+          "Critical": {
+            "percent": 100,
+            "source": "default"
+          }
+        },
+        "timezone": "UTC",
+        "features": {
+          "Multicast Routes": {
+            "verified_scale": 8192,
+            "config_scale": 8192,
+            "current_scale": 1,
+            "current_utilization": 0.01,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 1,
+                "current_utilization": 0.01,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "IGMP Groups": {
+            "verified_scale": 8000,
+            "config_scale": 8000,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "PIM Neighbors": {
+            "verified_scale": 250,
+            "config_scale": 250,
+            "current_scale": 9,
+            "current_utilization": 3.6,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 9,
+                "current_utilization": 3.6,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "IPv6 Multicast Routes": {
+            "verified_scale": 8192,
+            "config_scale": 8192,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "IPv4 Mcast S,G Routes": {
+            "verified_scale": 8192,
+            "config_scale": 8192,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "IPv4 Mcast *,G Routes": {
+            "verified_scale": 8192,
+            "config_scale": 8192,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "IPv6 Mcast S,G Routes": {
+            "verified_scale": 8192,
+            "config_scale": 8192,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "IPv6 Mcast *,G Routes": {
+            "verified_scale": 8192,
+            "config_scale": 8192,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "Mcast NAT": {
+            "verified_scale": 2000,
+            "config_scale": 2000,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          },
+          "NBM Policer": {
+            "verified_scale": 1536,
+            "config_scale": 1536,
+            "current_scale": 0,
+            "current_utilization": 0.0,
+            "polled_timestamp": "2026-09-10 12:03:32",
+            "vdcs": {
+              "1": {
+                "current_scale": 0,
+                "current_utilization": 0.0,
+                "polled_timestamp": "2026-09-10 12:03:32"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

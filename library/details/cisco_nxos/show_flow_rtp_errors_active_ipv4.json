@@ -1,0 +1,153 @@
+{
+  "os": "cisco_nxos",
+  "command": "show flow rtp errors active ipv4",
+  "schema": {
+    "name": "ShowFlowRtpErrorsActiveIpv4Result",
+    "fields": {
+      "flow_timeout_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VRF name.",
+            "value": {
+              "name": "Vrf",
+              "fields": {
+                "flows": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Destination IPv4 address.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Source port number.",
+                        "value": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Destination port number.",
+                          "value": {
+                            "name": "Flow",
+                            "fields": {
+                              "bd_id": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "packet_count": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bits_per_sec": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "flow_start": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "packet_loss": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "loss_start": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "loss_end": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active flows with loss in two VRFs",
+      "input": "RTP Flow timeout is 1 minutes\nIPV4 Entries\nSIP             DIP             BD ID   S-Port  D-Port  Intf/Vlan Name      Vrf     Packet Count     BitsPerSec   FlowStart                 Packet Loss Loss Start                Loss End\n46.1.0.200      239.1.2.3       4104    18004   18016   Ethernet1/5         default 12               3200         06:48:24 UTC Aug 19 2025  720885      06:48:25 UTC Aug 19 2025  N/A\n46.2.0.200      239.2.4.9       4105    18004   18016   Ethernet1/6         vrf_test 11               3200         06:48:25 UTC Aug 19 2025  655350      06:48:25 UTC Aug 19 2025  N/A\n",
+      "expected": {
+        "flow_timeout_minutes": 1,
+        "address_families": {
+          "IPV4": {
+            "default": {
+              "flows": {
+                "46.1.0.200": {
+                  "239.1.2.3": {
+                    "18004": {
+                      "18016": {
+                        "packet_count": 12,
+                        "bits_per_sec": 3200,
+                        "flow_start": "06:48:24 UTC Aug 19 2025",
+                        "packet_loss": 720885,
+                        "loss_start": "06:48:25 UTC Aug 19 2025",
+                        "bd_id": 4104,
+                        "interface": "Ethernet1/5"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "vrf_test": {
+              "flows": {
+                "46.2.0.200": {
+                  "239.2.4.9": {
+                    "18004": {
+                      "18016": {
+                        "packet_count": 11,
+                        "bits_per_sec": 3200,
+                        "flow_start": "06:48:25 UTC Aug 19 2025",
+                        "packet_loss": 655350,
+                        "loss_start": "06:48:25 UTC Aug 19 2025",
+                        "bd_id": 4105,
+                        "interface": "Ethernet1/6"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

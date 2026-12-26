@@ -1,0 +1,332 @@
+{
+  "os": "cisco_nxos",
+  "command": "show install all status",
+  "schema": {
+    "name": "ShowInstallAllStatusResult",
+    "fields": {
+      "steps": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Step",
+            "fields": {
+              "start_time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "module": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operation": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "end_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "warning": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "return_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "return_message": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pre_upgrade_check": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pre_upgrade_return_code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pre_upgrade_message": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "service": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vdc": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "service_message": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "images": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Image name.",
+            "value": {
+              "name": "Image",
+              "fields": {
+                "running_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "new_version": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "upgrade_required": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "compatibility": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module number.",
+          "value": {
+            "name": "Compatibility",
+            "fields": {
+              "bootable": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "impact": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "install_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "reload": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "install_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Image versions and disruptive upgrade progress",
+      "input": "<Tue Sep 28 02:55:56>\n Verifying image bootflash:/nxos.9.3.7.bin for boot variable \"nxos\".\n -- SUCCESS <Tue Sep 28 02:57:04>\n\nImages will be upgraded according to following table:\nModule       Image                  Running-Version(pri:alt)           New-Version  Upg-Required\n------  ----------  ----------------------------------------  --------------------  ------------\n     1        nxos                                    9.3(7)                9.3(7)            no\n     1        bios     v07.68(05/26/2020):v07.59(08/26/2016)    v07.68(05/26/2020)            no\n\n\nSwitch will be reloaded for disruptive upgrade.\n\nInstall is in progress, please wait.\n\n<Tue Sep 28 02:59:17>\n Performing runtime checks.\n -- SUCCESS <Tue Sep 28 02:59:21>\n\n<Tue Sep 28 02:59:21>\n Setting boot variables.\n -- SUCCESS <Tue Sep 28 03:00:14>\n\n<Tue Sep 28 03:00:14>\n Performing configuration copy.\n -- SUCCESS <Tue Sep 28 03:00:18>\n\nModule 1: <Tue Sep 28 03:00:18>\n Refreshing compact flash and upgrading bios/loader/bootrom.\nWarning: please do not remove or power off the module at this time.\n -- SUCCESS <Tue Sep 28 03:00:19>\n",
+      "expected": {
+        "steps": [
+          {
+            "start_time": "Tue Sep 28 02:55:56",
+            "operation": "Verifying image bootflash:/nxos.9.3.7.bin for boot variable \"nxos\".",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:57:04"
+          },
+          {
+            "start_time": "Tue Sep 28 02:59:17",
+            "operation": "Performing runtime checks.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:59:21"
+          },
+          {
+            "start_time": "Tue Sep 28 02:59:21",
+            "operation": "Setting boot variables.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 03:00:14"
+          },
+          {
+            "start_time": "Tue Sep 28 03:00:14",
+            "operation": "Performing configuration copy.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 03:00:18"
+          },
+          {
+            "start_time": "Tue Sep 28 03:00:18",
+            "operation": "Refreshing compact flash and upgrading bios/loader/bootrom.",
+            "module": "1",
+            "warning": "please do not remove or power off the module at this time.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 03:00:19"
+          }
+        ],
+        "images": {
+          "1": {
+            "nxos": {
+              "running_version": "9.3(7)",
+              "new_version": "9.3(7)",
+              "upgrade_required": "no"
+            },
+            "bios": {
+              "running_version": "v07.68(05/26/2020):v07.59(08/26/2016)",
+              "new_version": "v07.68(05/26/2020)",
+              "upgrade_required": "no"
+            }
+          }
+        },
+        "reload": "Switch will be reloaded for disruptive upgrade.",
+        "install_status": "Install is in progress, please wait."
+      }
+    },
+    {
+      "name": "Failed pre-upgrade check with service diagnostics",
+      "input": "<Mon Sep 27 11:25:36>\n Verifying image bootflash:/nxos.9.3.7.bin. for boot variable \"nxos\".\n -- SUCCESS <Mon Sep 27 11:26:28>\n\n<Mon Sep 27 11:26:28>\n Verifying image type.\n -- SUCCESS <Mon Sep 27 11:26:35>\n\n\n<Mon Sep 27 11:26:36>\n Preparing \"nxos\" version info using image bootflash:/nxos.9.3.7.bin.\n -- SUCCESS <Mon Sep 27 11:26:37>\n\n<Mon Sep 27 11:26:37>\n Preparing \"bios\" version info using image bootflash:/nxos.9.3.7.bin.\n -- SUCCESS <Mon Sep 27 11:26:40>\n\n<Mon Sep 27 11:26:55>\n\n\"Running-config contains configuration that is incompatible with the new image (strict incompatibility).\n Please run 'show incompatibility-all nxos <image>' command to find out which feature needs to be disabled.\".\n\n<Mon Sep 27 11:26:55>\n Performing module support checks.\n -- SUCCESS <Mon Sep 27 11:27:01>\n\n<Mon Sep 27 11:27:01>\n Notifying services about system upgrade.\n -- FAIL. <Mon Sep 27 11:27:13>\nReturn code 0x437F0001 ((null)).\nPre-upgrade check failed. Return code 0x437F0001 ((null)).\n\nService \"__inst_001__eigrp\" in vdc 1: EIGRP  ISSU config check failed, ISSU may cause traffic disruption\n",
+      "expected": {
+        "steps": [
+          {
+            "start_time": "Mon Sep 27 11:25:36",
+            "operation": "Verifying image bootflash:/nxos.9.3.7.bin. for boot variable \"nxos\".",
+            "status": "SUCCESS",
+            "end_time": "Mon Sep 27 11:26:28"
+          },
+          {
+            "start_time": "Mon Sep 27 11:26:28",
+            "operation": "Verifying image type.",
+            "status": "SUCCESS",
+            "end_time": "Mon Sep 27 11:26:35"
+          },
+          {
+            "start_time": "Mon Sep 27 11:26:36",
+            "operation": "Preparing \"nxos\" version info using image bootflash:/nxos.9.3.7.bin.",
+            "status": "SUCCESS",
+            "end_time": "Mon Sep 27 11:26:37"
+          },
+          {
+            "start_time": "Mon Sep 27 11:26:37",
+            "operation": "Preparing \"bios\" version info using image bootflash:/nxos.9.3.7.bin.",
+            "status": "SUCCESS",
+            "end_time": "Mon Sep 27 11:26:40"
+          },
+          {
+            "start_time": "Mon Sep 27 11:26:55",
+            "operation": "\"Running-config contains configuration that is incompatible with the new image (strict incompatibility). Please run 'show incompatibility-all nxos <image>' command to find out which feature needs to be disabled.\"."
+          },
+          {
+            "start_time": "Mon Sep 27 11:26:55",
+            "operation": "Performing module support checks.",
+            "status": "SUCCESS",
+            "end_time": "Mon Sep 27 11:27:01"
+          },
+          {
+            "start_time": "Mon Sep 27 11:27:01",
+            "operation": "Notifying services about system upgrade.",
+            "status": "FAIL",
+            "end_time": "Mon Sep 27 11:27:13",
+            "return_code": "0x437F0001",
+            "pre_upgrade_check": "failed",
+            "pre_upgrade_return_code": "0x437F0001",
+            "service": "__inst_001__eigrp",
+            "vdc": "1",
+            "service_message": "EIGRP  ISSU config check failed, ISSU may cause traffic disruption"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Module compatibility and upgrade impact",
+      "input": "<Tue Sep 28 02:55:56>\n Verifying image bootflash:/nxos.9.3.7.bin for boot variable \"nxos\".\n -- SUCCESS <Tue Sep 28 02:57:04>\n\n<Tue Sep 28 02:57:04>\n Verifying image type.\n -- SUCCESS <Tue Sep 28 02:57:14>\n\n<Tue Sep 28 02:57:15>\n Preparing \"nxos\" version info using image bootflash:/nxos.9.3.7.bin.\n -- SUCCESS <Tue Sep 28 02:57:16>\n\n<Tue Sep 28 02:57:16>\n Preparing \"bios\" version info using image bootflash:/nxos.9.3.7.bin.\n -- SUCCESS <Tue Sep 28 02:57:19>\n\n<Tue Sep 28 02:58:14>\n Performing module support checks.\n -- SUCCESS <Tue Sep 28 02:58:21>\n\n<Tue Sep 28 02:58:21>\n Notifying services about system upgrade.\n -- SUCCESS <Tue Sep 28 02:58:35>\n\n\n\nCompatibility check is done:\nModule  bootable          Impact  Install-type  Reason\n------  --------  --------------  ------------  ------\n     1       yes      disruptive          none  default upgrade is not hitless\n",
+      "expected": {
+        "steps": [
+          {
+            "start_time": "Tue Sep 28 02:55:56",
+            "operation": "Verifying image bootflash:/nxos.9.3.7.bin for boot variable \"nxos\".",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:57:04"
+          },
+          {
+            "start_time": "Tue Sep 28 02:57:04",
+            "operation": "Verifying image type.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:57:14"
+          },
+          {
+            "start_time": "Tue Sep 28 02:57:15",
+            "operation": "Preparing \"nxos\" version info using image bootflash:/nxos.9.3.7.bin.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:57:16"
+          },
+          {
+            "start_time": "Tue Sep 28 02:57:16",
+            "operation": "Preparing \"bios\" version info using image bootflash:/nxos.9.3.7.bin.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:57:19"
+          },
+          {
+            "start_time": "Tue Sep 28 02:58:14",
+            "operation": "Performing module support checks.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:58:21"
+          },
+          {
+            "start_time": "Tue Sep 28 02:58:21",
+            "operation": "Notifying services about system upgrade.",
+            "status": "SUCCESS",
+            "end_time": "Tue Sep 28 02:58:35"
+          }
+        ],
+        "compatibility": {
+          "1": {
+            "bootable": "yes",
+            "impact": "disruptive",
+            "reason": "default upgrade is not hitless"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "os": "cisco_nxos",
+  "command": "show forwarding distribution multicast route [vrf <vrf>]",
+  "schema": {
+    "name": "ShowForwardingDistributionMulticastRouteResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Multicast forwarding table ID.",
+            "value": {
+              "name": "Table",
+              "fields": {
+                "total_groups": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "routes": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Source prefix or * for all sources.",
+                      "value": {
+                        "name": "Route",
+                        "fields": {
+                          "rpf_interface": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "bidir_rp_ordinal": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "flags": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "upstream_neighbor": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "received_packets": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "outgoing_interface_count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "outgoing_interface_list_index": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "outgoing_interfaces": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Interface name.",
+                              "value": {
+                                "name": "OutgoingInterface",
+                                "fields": {
+                                  "flag": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "member_l2_ports": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "l2_oiflist_index": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

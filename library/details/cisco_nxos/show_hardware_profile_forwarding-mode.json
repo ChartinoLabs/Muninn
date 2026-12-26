@@ -1,0 +1,62 @@
+{
+  "os": "cisco_nxos",
+  "command": "show hardware profile forwarding-mode",
+  "schema": {
+    "name": "ShowHardwareProfileForwardingModeResult",
+    "fields": {
+      "forwarding_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "unicast": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Unicast",
+            "fields": {
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rpf_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "multicast_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Normal forwarding mode with unicast and multicast table sizes",
+      "input": "===========================\n forwarding-mode : normal\n===========================\n unicast IPv4 size     = 24576\n unicast IPv4 rpf size = 0\n unicast IPv6 size     = 0\n multicast size        = 8192",
+      "expected": {
+        "forwarding_mode": "normal",
+        "unicast": {
+          "IPv4": {
+            "size": 24576,
+            "rpf_size": 0
+          },
+          "IPv6": {
+            "size": 0
+          }
+        },
+        "multicast_size": 8192
+      }
+    }
+  ]
+}

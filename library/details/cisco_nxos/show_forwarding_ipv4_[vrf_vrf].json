@@ -1,0 +1,107 @@
+{
+  "os": "cisco_nxos",
+  "command": "show forwarding ipv4 [vrf <vrf>]",
+  "schema": {
+    "name": "ShowForwardingIpv4Result",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "ForwardingVrf",
+                    "fields": {
+                      "tables": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Forwarding table name.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                            "value": {
+                              "name": "ForwardingRoute",
+                              "fields": {
+                                "marker": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "next_hops": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Next-hop address or forwarding action.",
+                                    "value": {
+                                      "name": "Path",
+                                      "fields": {
+                                        "interfaces": {
+                                          "type": {
+                                            "type": "list",
+                                            "items": "str"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "vni": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tables": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Forwarding table name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "type": "ref",
+                      "name": "ForwardingRoute"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

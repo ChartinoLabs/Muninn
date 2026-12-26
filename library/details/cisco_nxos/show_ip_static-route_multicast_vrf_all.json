@@ -1,0 +1,187 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip static-route multicast vrf all",
+  "schema": {
+    "name": "ShowIpStaticRouteResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "StaticVrf",
+            "fields": {
+              "vrf_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "name": "StaticRoute",
+                      "fields": {
+                        "next_hops": {
+                          "type": {
+                            "type": "list",
+                            "items": {
+                              "name": "StaticNextHop",
+                              "fields": {
+                                "next_hop": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "next_hop_vrf": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "interface": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "status": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "real_next_hop_status": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multicast and unicast sections with next-hop VRFs",
+      "input": "\nMstatic-route for VRF \"default\"(1)\nIPv4 MStatic Routes:\n  10.49.0.0/8, configured nh: 0.0.0.0/32 Null0\n    (installed in urib)\n  192.168.64.0/8, configured nh: 0.0.0.0/32 Null0\n    (installed in urib)\n\n    Static-route for VRF \"VRF1\"(2)\nIPv4 Unicast Static Routes:\n  10.2.2.2/32, configured nh: 0.0.0.0/32%sanity1 Vlan2\n    (installed in urib)\n  10.2.2.3/32, configured nh: 0.0.0.0/32%sanity1 Vlan2\n    (installed in urib)\n\nStatic-route for VRF \"management\"(3)\nIPv4 Unicast Static Routes:\n  0.0.0.0/0, configured nh: 172.31.200.1/32\n    (installed in urib)\n    rnh(installed in urib)\n\nStatic-route for VRF \"sanity1\"(4)\nIPv4 Unicast Static Routes:\n  10.2.2.2/32, configured nh: 0.0.0.0/32 Vlan2\n    (installed in urib)\n  10.2.2.3/32, configured nh: 0.0.0.0/32 Vlan2\n    (installed in urib)\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "vrf_id": 1,
+            "address_families": {
+              "IPv4": {
+                "10.49.0.0/8": {
+                  "next_hops": [
+                    {
+                      "next_hop": "0.0.0.0/32",
+                      "interface": "Null0",
+                      "status": "installed in urib"
+                    }
+                  ]
+                },
+                "192.168.64.0/8": {
+                  "next_hops": [
+                    {
+                      "next_hop": "0.0.0.0/32",
+                      "interface": "Null0",
+                      "status": "installed in urib"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "VRF1": {
+            "vrf_id": 2,
+            "address_families": {
+              "IPv4 Unicast": {
+                "10.2.2.2/32": {
+                  "next_hops": [
+                    {
+                      "next_hop": "0.0.0.0/32",
+                      "next_hop_vrf": "sanity1",
+                      "interface": "Vlan2",
+                      "status": "installed in urib"
+                    }
+                  ]
+                },
+                "10.2.2.3/32": {
+                  "next_hops": [
+                    {
+                      "next_hop": "0.0.0.0/32",
+                      "next_hop_vrf": "sanity1",
+                      "interface": "Vlan2",
+                      "status": "installed in urib"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "management": {
+            "vrf_id": 3,
+            "address_families": {
+              "IPv4 Unicast": {
+                "0.0.0.0/0": {
+                  "next_hops": [
+                    {
+                      "next_hop": "172.31.200.1/32",
+                      "status": "installed in urib",
+                      "real_next_hop_status": "installed in urib"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "sanity1": {
+            "vrf_id": 4,
+            "address_families": {
+              "IPv4 Unicast": {
+                "10.2.2.2/32": {
+                  "next_hops": [
+                    {
+                      "next_hop": "0.0.0.0/32",
+                      "interface": "Vlan2",
+                      "status": "installed in urib"
+                    }
+                  ]
+                },
+                "10.2.2.3/32": {
+                  "next_hops": [
+                    {
+                      "next_hop": "0.0.0.0/32",
+                      "interface": "Vlan2",
+                      "status": "installed in urib"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
