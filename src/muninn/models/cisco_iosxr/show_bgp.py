@@ -22,7 +22,7 @@ class PathModel(MuninnModel):
 
 
 class TableModel(MuninnModel):
-    """BGP table header, routes, and reported totals."""
+    """Unicast routes with a table header."""
 
     router_id: str
     local_as: str
@@ -36,12 +36,12 @@ class TableModel(MuninnModel):
     nsr_issu_sync_group_versions: str | None = None
     dampening: str | None = None
     scan_interval_seconds: int | None = None
+    total_prefixes: int | None = None
+    total_paths: int | None = None
     routes: dict[
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
         dict[Annotated[str, SchemaDoc(text="Next-hop address.")], list[PathModel]],
     ]
-    total_prefixes: int | None = None
-    total_paths: int | None = None
 
 
 class InstanceModel(MuninnModel):
@@ -58,6 +58,15 @@ class ShowBgpModel(MuninnModel):
     """Use only the levels of grouping printed in the output."""
 
     table: TableModel | None = None
+    routes: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
+            ],
+            dict[Annotated[str, SchemaDoc(text="Next-hop address.")], list[PathModel]],
+        ]
+        | None
+    ) = None
     instances: (
         dict[Annotated[str, SchemaDoc(text="BGP instance name.")], InstanceModel] | None
     ) = None

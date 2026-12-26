@@ -1,10 +1,8 @@
 """Common IOS-XR BGP instance, family, and labelled field readers."""
 
-import re
 from collections.abc import Iterator
-from typing import cast
 
-from ._cli_lines import Lines, check_new, placeholder
+from ._cli_lines import Lines, fields as fields
 
 INSTANCE = r"show bgp instance (?P<instance>[^\s|]+) all all"
 INSTANCE_DOC = "show bgp instance <instance> all all"
@@ -47,20 +45,3 @@ def totals(lines: Lines, table: object) -> None:
         ),
     ):
         lines.require(r".+")
-
-
-def fields(target: object, line: str, patterns: tuple[str, ...]) -> bool:
-    """Store a complete labelled row. Only groups prefixed with n_ are numeric."""
-    values = cast(dict[str, object], target)
-    for pattern in patterns:
-        if match := re.fullmatch(pattern, line):
-            for name, value in match.groupdict().items():
-                if value is None or placeholder(value):
-                    continue
-                key = name.removeprefix("n_")
-                check_new(values, key, line)
-                if name.startswith("n_") and not value.isdecimal():
-                    raise ValueError(line)
-                values[key] = int(value) if name.startswith("n_") else value
-            return True
-    return False

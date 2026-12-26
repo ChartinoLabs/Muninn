@@ -530,6 +530,11 @@ _NOTHING_TO_REPORT = {
     OS.CISCO_IOSXR: re.compile(
         r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+(?:\s+|$))?"
         r"(?:No IS-IS instances found"
+        r"|(?:(?:\S*#\s*)?show controllers? optics \S+ "
+        r"(?:observable-info|prbs-capability-info)\s+"
+        r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+\s+)?)?"
+        r"(?:Observable|PRBS capability) information is not available on the port"
+        r"(?:\s+\S*#)?"
         r"|(?i:(?:%\s*)?(?:NTP|QoS|NetFlow|Flow (?:monitor|exporter)|SDR)"
         r"(?: process)? (?:is )?not (?:active|running|configured)\.?)"
         r"|flow exporter-map \S+(?:\s+!)*"

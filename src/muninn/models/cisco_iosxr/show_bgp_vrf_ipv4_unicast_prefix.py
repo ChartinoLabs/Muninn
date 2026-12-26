@@ -7,6 +7,7 @@ from typing import Annotated, Self
 
 from muninn.models import MuninnModel
 from muninn.parsers.cisco_iosxr.show_bgp_vrf_ipv4_unicast_prefix import (
+    ShowBgpPrefixDetailParser,
     ShowBgpVrfIpv4UnicastPrefixParser,
 )
 from muninn.schema import SchemaDoc
@@ -57,20 +58,6 @@ class BgpPrefixPathModel(MuninnModel):
     cluster_list: list[str] | None = None
     psid_type: str | None = None
     sub_tlv_count: int | None = None
-    sids: (
-        dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], SidModel]
-        | None
-    ) = None
-    additional_next_hops: (
-        dict[
-            Annotated[str, SchemaDoc(text="Next-hop address.")],
-            dict[
-                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
-                AdditionalHopModel,
-            ],
-        ]
-        | None
-    ) = None
     speaker: int | None = None
     as_path: str | None = None
     received_from_rr_client: bool | None = None
@@ -95,6 +82,20 @@ class BgpPrefixPathModel(MuninnModel):
     source_afi: str | None = None
     source_vrf: str | None = None
     source_rd: str | None = None
+    sids: (
+        dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], SidModel]
+        | None
+    ) = None
+    additional_next_hops: (
+        dict[
+            Annotated[str, SchemaDoc(text="Next-hop address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                AdditionalHopModel,
+            ],
+        ]
+        | None
+    ) = None
 
 
 class ShowBgpVrfIpv4UnicastPrefixModel(MuninnModel):
@@ -120,15 +121,15 @@ class ShowBgpVrfIpv4UnicastPrefixModel(MuninnModel):
         ]
         | None
     ) = None
-    not_in_table: bool | None = None
     prefix: str | None = None
     rd: str | None = None
     brib_version: int | None = None
     send_table_version: int | None = None
-    local_label: int | str | None = None
     last_modified: str | None = None
     paths_available: int | None = None
     best_path: int | None = None
+    not_in_table: bool | None = None
+    local_label: int | str | None = None
     paths: (
         dict[
             Annotated[str, SchemaDoc(text="Path number from the path heading.")],
@@ -141,3 +142,134 @@ class ShowBgpVrfIpv4UnicastPrefixModel(MuninnModel):
     def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowBgpVrfIpv4UnicastPrefixParser``."""
         return cls.model_validate(ShowBgpVrfIpv4UnicastPrefixParser.parse(output))
+
+
+class DetailSidModel(MuninnModel):
+    """SRv6 information for one SID."""
+
+    sid_type: int
+    sid_description: str
+    behavior: int | str | None = None
+    sub_sub_tlv_count: int | None = None
+    f: str | None = None
+    r2: str | None = None
+    r3: str | None = None
+    locator_block_length: int | None = None
+    locator_node_length: int | None = None
+    function_length: int | None = None
+    argument_length: int | None = None
+    transpose_length: int | None = None
+    transpose_offset: int | None = None
+    structure_type: int | None = None
+    structure_description: str | None = None
+
+
+class DetailPathModel(MuninnModel):
+    """Path with comparison and SRv6 detail fields."""
+
+    advertised_update_groups: list[str] | None = None
+    advertised_groups: (
+        dict[
+            Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],
+            list[str],
+        ]
+        | None
+    ) = None
+    advertised_peers: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Peer type or address family from the advertisement heading."
+                ),
+            ],
+            list[str],
+        ]
+        | None
+    ) = None
+    originator: str | None = None
+    cluster_list: list[str] | None = None
+    psid_type: str | None = None
+    sub_tlv_count: int | None = None
+    speaker: int | None = None
+    as_path: str | None = None
+    received_from_rr_client: bool | None = None
+    not_advertised: bool | None = None
+    next_hop: str | None = None
+    next_hop_metric: int | None = None
+    from_peer: str | None = None
+    router_id: str | None = None
+    received_label: int | str | None = None
+    origin: str | None = None
+    metric: int | None = None
+    localpref: int | None = None
+    weight: int | None = None
+    status: list[str] | None = None
+    received_path_id: int | None = None
+    local_path_id: int | None = None
+    version: int | None = None
+    community: str | None = None
+    extended_community: str | None = None
+    large_community: str | None = None
+    origin_as_validity: str | None = None
+    source_afi: str | None = None
+    source_vrf: str | None = None
+    source_rd: str | None = None
+    advertised_address_family: str | None = None
+    sids: (
+        dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], DetailSidModel]
+        | None
+    ) = None
+    flags: str | None = None
+    import_flags: str | None = None
+    if_handle: str | None = None
+    psid_r: str | None = None
+    best_of_as: str | None = None
+    comparison: str | None = None
+    compared_to_path: int | None = None
+
+
+class ShowBgpPrefixDetailModel(MuninnModel):
+    """Routing table entry with path comparisons or VRF prefix details."""
+
+    advertised_update_groups: list[str] | None = None
+    advertised_groups: (
+        dict[
+            Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],
+            list[str],
+        ]
+        | None
+    ) = None
+    advertised_peers: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Peer type or address family from the advertisement heading."
+                ),
+            ],
+            list[str],
+        ]
+        | None
+    ) = None
+    prefix: str | None = None
+    rd: str | None = None
+    brib_version: int | None = None
+    send_table_version: int | None = None
+    last_modified: str | None = None
+    paths_available: int | None = None
+    best_path: int | None = None
+    advertised_address_family: str | None = None
+    flags: str | None = None
+    paths: (
+        dict[
+            Annotated[str, SchemaDoc(text="Path number from the path heading.")],
+            DetailPathModel,
+        ]
+        | None
+    ) = None
+
+    @classmethod
+    def parse(cls, output: str) -> Self:
+        """Parse CLI output with ``ShowBgpPrefixDetailParser``."""
+        return cls.model_validate(ShowBgpPrefixDetailParser.parse(output))

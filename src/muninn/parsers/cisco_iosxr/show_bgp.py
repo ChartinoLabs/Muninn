@@ -33,8 +33,8 @@ class Path(TypedDict):
 Routes = dict[Prefix, dict[NextHopAddress, list[Path]]]
 
 
-class Table(TypedDict):
-    """BGP table header, routes, and reported totals."""
+class TableHeader(TypedDict):
+    """BGP table header and reported totals."""
 
     router_id: str
     local_as: str
@@ -48,9 +48,14 @@ class Table(TypedDict):
     nsr_issu_sync_group_versions: NotRequired[str]
     dampening: NotRequired[str]
     scan_interval_seconds: NotRequired[int]
-    routes: Routes
     total_prefixes: NotRequired[int]
     total_paths: NotRequired[int]
+
+
+class Table(TableHeader):
+    """Unicast routes with a table header."""
+
+    routes: Routes
 
 
 class Instance(TypedDict):
@@ -64,6 +69,7 @@ class Result(TypedDict, total=False):
     """Use only the levels of grouping printed in the output."""
 
     table: Table
+    routes: Routes
     instances: dict[InstanceName, Instance]
 
 
@@ -80,7 +86,8 @@ _HEADER = (
 )
 
 
-def _columns(lines: Lines) -> int:
+def route_columns(lines: Lines) -> int:
+    """Read the legend and locate the next-hop column."""
     lines.require(r"Status codes: .+")
     lines.require(r"i - internal, .+")
     lines.require(r"Origin codes: .+")
@@ -138,23 +145,59 @@ def _route(lines: Lines, network: str, routes: Routes, hop_column: int) -> str:
     return network
 
 
-def _table(lines: Lines) -> Table:
+def table_header(lines: Lines) -> TableHeader:
+    """Read common table metadata before the status codes."""
     router = lines.require(r"BGP router identifier (\S+), local AS number (\S+)")
-    table = Table(router_id=router[1], local_as=router[2], routes={})
+    table = TableHeader(router_id=router[1], local_as=router[2])
     while fields(table, lines.line, _HEADER):
         lines.require(r".+")
-    hop_column = _columns(lines)
+    return table
+
+
+def read_routes(
+    lines: Lines, hop_column: int, *, allow_blank_weight: bool = True
+) -> Routes:
+    """Read one route table or route distinguisher section."""
+    routes: Routes = {}
     network = ""
     while lines.line and not lines.line.startswith(
-        ("Processed ", "Address Family:", "BGP instance ")
+        (
+            "Processed ",
+            "Address Family:",
+            "BGP instance ",
+            "BGP VRF ",
+            "Route Distinguisher:",
+        )
     ):
-        network = _route(lines, network, table["routes"], hop_column)
+        if allow_blank_weight:
+            # A blank Weight cell leaves the AS path starting in the Path column.
+            # Supply the same missing-value token as an explicit dash.
+            weight = hop_column + 34 - lines.indent
+            # A wide placeholder may push a real weight into Path.
+            if weight >= 8 and re.match(r" .{6} {8}\S", lines.line[weight - 8 :]):
+                lines.line = lines.line[:weight] + "     - " + lines.line[weight + 7 :]
+        network = _route(lines, network, routes, hop_column)
     if not network:
         raise ValueError(lines.line or "Missing BGP routes")
+    return routes
+
+
+def _table(lines: Lines) -> Table:
+    header = table_header(lines)
+    table = Table(
+        **header,
+        routes=read_routes(lines, route_columns(lines), allow_blank_weight=False),
+    )
     totals(lines, table)
     return table
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp (?P<address_family>(?:vpnv|ipv)[46](?: [\w-]+)?) "
+    r"(?P<prefix>[\da-fA-F.:]+(?:/\d+)?) brief",
+    doc_template="show bgp <address-family> <prefix> brief",
+)
 @register(OS.CISCO_IOSXR, INSTANCE, doc_template=INSTANCE_DOC)
 @register(
     OS.CISCO_IOSXR,
@@ -181,7 +224,10 @@ class ShowBgpParser(BaseParser[Result, "ResultWithNulls"]):
                     },
                 )
             return {"instances": entries}
-        result = Result(table=_table(lines))
+        if lines.line.startswith("Status codes:"):
+            result = Result(routes=read_routes(lines, route_columns(lines)))
+        else:
+            result = Result(table=_table(lines))
         if lines.line:
             raise ValueError(lines.line)
         return result

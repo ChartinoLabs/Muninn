@@ -8,7 +8,10 @@ from typing import Annotated, Self
 from pydantic import ConfigDict, RootModel
 
 from muninn.models import MuninnModel
-from muninn.parsers.cisco_iosxr.show_inventory import ShowInventoryParser
+from muninn.parsers.cisco_iosxr.show_inventory import (
+    ShowInventoryParser,
+    ShowInventoryVendorTypeParser,
+)
 from muninn.schema import SchemaDoc
 
 
@@ -42,3 +45,30 @@ class ShowInventoryModel(
     def parse(cls, output: str) -> Self:
         """Parse CLI output with ``ShowInventoryParser``."""
         return cls.model_validate(ShowInventoryParser.parse(output))
+
+
+class VendorItemModel(MuninnModel):
+    """Inventory item with its vendor OID."""
+
+    description: str | None = None
+    pid: str | None = None
+    vid: str | None = None
+    sn: str | None = None
+    vendor_type: str | None = None
+
+
+class ShowInventoryVendorTypeModel(
+    RootModel[
+        dict[
+            Annotated[str, SchemaDoc(text="Inventory component name.")], VendorItemModel
+        ]
+    ]
+):
+    """Read inventory records with vendor OIDs."""
+
+    model_config = ConfigDict(strict=True)
+
+    @classmethod
+    def parse(cls, output: str) -> Self:
+        """Parse CLI output with ``ShowInventoryVendorTypeParser``."""
+        return cls.model_validate(ShowInventoryVendorTypeParser.parse(output))

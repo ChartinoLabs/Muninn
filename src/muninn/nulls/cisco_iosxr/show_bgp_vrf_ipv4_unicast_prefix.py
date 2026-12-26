@@ -53,20 +53,6 @@ class BgpPrefixPathWithNulls(TypedDict):
     cluster_list: list[str] | None
     psid_type: str | None
     sub_tlv_count: int | None
-    sids: (
-        dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], SidWithNulls]
-        | None
-    )
-    additional_next_hops: (
-        dict[
-            Annotated[str, SchemaDoc(text="Next-hop address.")],
-            dict[
-                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
-                AdditionalHopWithNulls,
-            ],
-        ]
-        | None
-    )
     speaker: int | None
     as_path: str | None
     received_from_rr_client: bool | None
@@ -91,6 +77,20 @@ class BgpPrefixPathWithNulls(TypedDict):
     source_afi: str | None
     source_vrf: str | None
     source_rd: str | None
+    sids: (
+        dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], SidWithNulls]
+        | None
+    )
+    additional_next_hops: (
+        dict[
+            Annotated[str, SchemaDoc(text="Next-hop address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+                AdditionalHopWithNulls,
+            ],
+        ]
+        | None
+    )
 
 
 class ShowBgpVrfIpv4UnicastPrefixResultWithNulls(TypedDict):
@@ -116,19 +116,148 @@ class ShowBgpVrfIpv4UnicastPrefixResultWithNulls(TypedDict):
         ]
         | None
     )
-    not_in_table: bool | None
     prefix: str | None
     rd: str | None
     brib_version: int | None
     send_table_version: int | None
-    local_label: int | str | None
     last_modified: str | None
     paths_available: int | None
     best_path: int | None
+    not_in_table: bool | None
+    local_label: int | str | None
     paths: (
         dict[
             Annotated[str, SchemaDoc(text="Path number from the path heading.")],
             BgpPrefixPathWithNulls,
+        ]
+        | None
+    )
+
+
+class DetailSidWithNulls(TypedDict):
+    """SRv6 information for one SID."""
+
+    sid_type: int
+    sid_description: str
+    behavior: int | str | None
+    sub_sub_tlv_count: int | None
+    f: str | None
+    r2: str | None
+    r3: str | None
+    locator_block_length: int | None
+    locator_node_length: int | None
+    function_length: int | None
+    argument_length: int | None
+    transpose_length: int | None
+    transpose_offset: int | None
+    structure_type: int | None
+    structure_description: str | None
+
+
+class DetailPathWithNulls(TypedDict):
+    """Path with comparison and SRv6 detail fields."""
+
+    advertised_update_groups: list[str] | None
+    advertised_groups: (
+        dict[
+            Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],
+            list[str],
+        ]
+        | None
+    )
+    advertised_peers: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Peer type or address family from the advertisement heading."
+                ),
+            ],
+            list[str],
+        ]
+        | None
+    )
+    originator: str | None
+    cluster_list: list[str] | None
+    psid_type: str | None
+    sub_tlv_count: int | None
+    speaker: int | None
+    as_path: str | None
+    received_from_rr_client: bool | None
+    not_advertised: bool | None
+    next_hop: str | None
+    next_hop_metric: int | None
+    from_peer: str | None
+    router_id: str | None
+    received_label: int | str | None
+    origin: str | None
+    metric: int | None
+    localpref: int | None
+    weight: int | None
+    status: list[str] | None
+    received_path_id: int | None
+    local_path_id: int | None
+    version: int | None
+    community: str | None
+    extended_community: str | None
+    large_community: str | None
+    origin_as_validity: str | None
+    source_afi: str | None
+    source_vrf: str | None
+    source_rd: str | None
+    advertised_address_family: str | None
+    sids: (
+        dict[
+            Annotated[str, SchemaDoc(text="SRv6 segment identifier.")],
+            DetailSidWithNulls,
+        ]
+        | None
+    )
+    flags: str | None
+    import_flags: str | None
+    if_handle: str | None
+    psid_r: str | None
+    best_of_as: str | None
+    comparison: str | None
+    compared_to_path: int | None
+
+
+class DetailResultWithNulls(TypedDict):
+    """Routing table entry with path comparisons or VRF prefix details."""
+
+    advertised_update_groups: list[str] | None
+    advertised_groups: (
+        dict[
+            Annotated[str, SchemaDoc(text="Update group type, such as `PE` or `CE`.")],
+            list[str],
+        ]
+        | None
+    )
+    advertised_peers: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Peer type or address family from the advertisement heading."
+                ),
+            ],
+            list[str],
+        ]
+        | None
+    )
+    prefix: str | None
+    rd: str | None
+    brib_version: int | None
+    send_table_version: int | None
+    last_modified: str | None
+    paths_available: int | None
+    best_path: int | None
+    advertised_address_family: str | None
+    flags: str | None
+    paths: (
+        dict[
+            Annotated[str, SchemaDoc(text="Path number from the path heading.")],
+            DetailPathWithNulls,
         ]
         | None
     )
