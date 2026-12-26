@@ -454,6 +454,21 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # no guaranteed unique occurrence within a locator.
         "iosxe/show_isis_database_detail/001_basic/expected.json",
         "iosxe/show_isis_database_detail/002_interarea_external/expected.json",
+        # --- Cisco ASA ---
+        # IP, interface and MAC can all repeat with different ages or flags.
+        "cisco_asa/show_arp/001_basic/expected.json",
+        # Paths have no common unique ID, and connected paths lack a gateway.
+        "cisco_asa/show_route/001_multipath/expected.json",
+        "cisco_asa/show_route/002_vpn/expected.json",
+        "cisco_asa/show_route/003_external/expected.json",
+        "cisco_asa/show_route/004_tunneled/expected.json",
+        # Messages can repeat with identical timestamps or no timestamp.
+        "cisco_asa/show_logging/001_timestamps/expected.json",
+        "cisco_asa/show_logging/002_hostname/expected.json",
+        "cisco_asa/show_logging/003_servers/expected.json",
+        "cisco_asa/show_logging/004_identifier/expected.json",
+        # Translations can share both endpoints and have no identifier.
+        "cisco_asa/show_xlate/001_wrapped/expected.json",
         # --- Cisco FTD ---
         # BGP paths can share a next hop. No peer or path ID is printed.
         "cisco_ftd/show_route_bgp/001_basic/expected.json",

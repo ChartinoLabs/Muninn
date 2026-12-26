@@ -120,6 +120,14 @@ class NokiaSROS(OperatingSystem):
     aliases = ("nokia_sros", "sros", "nokia", "sr-os", "sr_os")
 
 
+class CiscoASA(OperatingSystem):
+    """Cisco Adaptive Security Appliance."""
+
+    name = "cisco_asa"
+    display_name = "Cisco ASA"
+    aliases = ("asa", "cisco_asa")
+
+
 class CiscoFTD(OperatingSystem):
     """Cisco Firewall Threat Defense (FTD appliances, virtual FTD)."""
 
@@ -158,6 +166,7 @@ class OS(Enum):
     ARISTA_EOS = AristaEOS
     JUNIPER_JUNOS = JuniperJunos
     PALOALTO_PANOS = PaloAltoPanOS
+    CISCO_ASA = CiscoASA
     CISCO_FTD = CiscoFTD
     NOKIA_SROS = NokiaSROS
     LINUX = Linux

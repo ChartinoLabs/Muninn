@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class StatefulObjectStatsWithNulls(TypedDict):
+    """Schema for a single stateful failover object's counters."""
+
+    xmit: int
+    xerr: int
+    rcv: int
+    rerr: int
+
+
 class SlotEntryWithNulls(TypedDict):
     """Schema for a hardware/software slot entry."""
 
@@ -40,17 +49,8 @@ class HostInfoWithNulls(TypedDict):
     )
 
 
-class StatefulObjectStatsWithNulls(TypedDict):
-    """Schema for a single stateful failover object's counters."""
-
-    xmit: int
-    xerr: int
-    rcv: int
-    rerr: int
-
-
 class ShowFailoverResultWithNulls(TypedDict):
-    """Schema for 'show failover' parsed output on Cisco FTD."""
+    """FTD host status and stateful statistics."""
 
     failover_enabled: bool
     failover_unit: str | None
@@ -58,10 +58,6 @@ class ShowFailoverResultWithNulls(TypedDict):
     lan_interface_id: str | None
     lan_interface_status: str | None
     reconnect_timeout: str | None
-    unit_poll_frequency: int | None
-    unit_poll_holdtime: int | None
-    interface_poll_frequency: int | None
-    interface_poll_holdtime: int | None
     interface_policy: int | None
     monitored_interfaces: int | None
     max_monitored_interfaces: int | None
@@ -71,8 +67,6 @@ class ShowFailoverResultWithNulls(TypedDict):
     serial_ours: str | None
     serial_mate: str | None
     last_failover: str | None
-    this_host: HostInfoWithNulls
-    other_host: HostInfoWithNulls
     stateful_failover_stats: (
         dict[
             Annotated[str, SchemaDoc(text="Object name from the Stateful Obj column.")],
@@ -80,3 +74,116 @@ class ShowFailoverResultWithNulls(TypedDict):
         ]
         | None
     )
+    unit_poll_frequency: int | None
+    unit_poll_holdtime: int | None
+    interface_poll_frequency: int | None
+    interface_poll_holdtime: int | None
+    this_host: HostInfoWithNulls
+    other_host: HostInfoWithNulls
+
+
+class GroupWithNulls(TypedDict):
+    """Failover state for one group."""
+
+    state: str
+    active_time_seconds: int | None
+
+
+class SlotWithNulls(TypedDict):
+    """Slot status, revisions, and service details."""
+
+    model: str | None
+    hw_rev: str | None
+    sw_rev: str | None
+    status: str | None
+    application: str | None
+    application_version: str | None
+    application_status: str | None
+    monitored: str | None
+
+
+class AsaInterfaceWithNulls(TypedDict):
+    """Status and optional monitoring information."""
+
+    ip_address: str | None
+    status: str | None
+    monitored: str | None
+
+
+class AsaHostWithNulls(TypedDict):
+    """An ASA host may have separate states per group."""
+
+    role: str
+    state: str | None
+    active_time_seconds: int | None
+    groups: (
+        dict[Annotated[str, SchemaDoc(text="Failover group number.")], GroupWithNulls]
+        | None
+    )
+    slots: dict[Annotated[str, SchemaDoc(text="Slot number.")], SlotWithNulls] | None
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], AsaInterfaceWithNulls]
+        | None
+    )
+    contexts: (
+        dict[
+            Annotated[str, SchemaDoc(text="Security context name.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Interface name.")], AsaInterfaceWithNulls
+            ],
+        ]
+        | None
+    )
+
+
+class QueueWithNulls(TypedDict):
+    """Logical update queue counters."""
+
+    current: int
+    maximum: int
+    total: int
+
+
+class ShowAsaFailoverResultWithNulls(TypedDict):
+    """Failover settings, optional peer data, and logical update counters."""
+
+    failover_enabled: bool
+    failover_unit: str | None
+    lan_interface_name: str | None
+    lan_interface_id: str | None
+    lan_interface_status: str | None
+    reconnect_timeout: str | None
+    interface_policy: int | None
+    monitored_interfaces: int | None
+    max_monitored_interfaces: int | None
+    failover_replication: str | None
+    version_ours: str | None
+    version_mate: str | None
+    serial_ours: str | None
+    serial_mate: str | None
+    last_failover: str | None
+    stateful_failover_stats: (
+        dict[
+            Annotated[str, SchemaDoc(text="Object name from the Stateful Obj column.")],
+            StatefulObjectStatsWithNulls,
+        ]
+        | None
+    )
+    unit_poll_frequency_seconds: int | None
+    unit_poll_holdtime_seconds: int | None
+    unit_poll_frequency_ms: int | None
+    unit_poll_holdtime_ms: int | None
+    interface_poll_frequency_seconds: int | None
+    interface_poll_holdtime_seconds: int | None
+    interface_poll_frequency_ms: int | None
+    interface_poll_holdtime_ms: int | None
+    group_last_failover: (
+        dict[Annotated[str, SchemaDoc(text="Failover group number.")], str] | None
+    )
+    this_host: AsaHostWithNulls | None
+    other_host: AsaHostWithNulls | None
+    stateful_link_name: str | None
+    stateful_link_interface: str | None
+    stateful_link_status: str | None
+    receive_queue: QueueWithNulls | None
+    transmit_queue: QueueWithNulls | None

@@ -47,3 +47,140 @@ class ShowInterfaceDetailResultWithNulls(TypedDict):
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], InterfaceEntryWithNulls
     ]
+
+
+class QueueWithNulls(TypedDict):
+    """Depth in packets or available hardware blocks."""
+
+    hardware_blocks_free_current: int | None
+    hardware_blocks_free_low: int | None
+    hardware_packets_current: int | None
+    hardware_packets_max: int | None
+    software_packets_current: int | None
+    software_packets_max: int | None
+
+
+class QueueStatsWithNulls(TypedDict):
+    """Statistics for a receive or transmit queue."""
+
+    packets: int | None
+    bytes: int | None
+    overrun: int | None
+    underruns: int | None
+    blocks_free_current: int | None
+    blocks_free_low: int | None
+    used_by: str | None
+
+
+class RatesWithNulls(TypedDict):
+    """Per-second traffic over one sampling interval."""
+
+    input_packets_per_second: int | None
+    input_bytes_per_second: int | None
+    output_packets_per_second: int | None
+    output_bytes_per_second: int | None
+    drop_packets_per_second: int | None
+
+
+class AsaTrafficWithNulls(TypedDict):
+    """Logical interface statistics and rate windows."""
+
+    packets_input: int | None
+    bytes_input: int | None
+    packets_output: int | None
+    bytes_output: int | None
+    packets_dropped: int | None
+    nameif: str
+    rates: (
+        dict[
+            Annotated[str, SchemaDoc(text="Sampling interval in minutes.")],
+            RatesWithNulls,
+        ]
+        | None
+    )
+
+
+class TunnelWithNulls(TypedDict):
+    """Virtual tunnel endpoints and mode."""
+
+    source_interface: str | None
+    source_ip_address: str | None
+    destination_ip_address: str | None
+    mode: str | None
+    ipsec_profile: str | None
+
+
+class ControlPointWithNulls(TypedDict):
+    """Control point interface and VLAN state."""
+
+    interface_number: int | None
+    config_status: str | None
+    state: str | None
+    vlan: str | None
+    vlan_config_status: str | None
+    vlan_state: str | None
+
+
+class AsaInterfaceWithNulls(TypedDict):
+    """Physical interface properties, counters, and logical statistics."""
+
+    nameif: str | None
+    status: str | None
+    line_protocol: str | None
+    hardware: str | None
+    bandwidth_mbps: int | None
+    delay_usec: int | None
+    duplex: str | None
+    speed: str | None
+    input_flow_control: str | None
+    output_flow_control: str | None
+    mac_address: str | None
+    mtu: int | None
+    ip_address: str | None
+    subnet_mask: str | None
+    vlan_id: int | None
+    description: str | None
+    availability: str | None
+    member_of: str | None
+    member_status: str | None
+    members: (
+        dict[Annotated[str, SchemaDoc(text="Channel member status.")], list[str]] | None
+    )
+    packets_input: int | None
+    bytes_input: int | None
+    packets_output: int | None
+    bytes_output: int | None
+    input_errors: int | None
+    output_errors: int | None
+    counters: (
+        dict[Annotated[str, SchemaDoc(text="Physical interface counter label.")], int]
+        | None
+    )
+    input_queue: QueueWithNulls | None
+    output_queue: QueueWithNulls | None
+    queue_stats: (
+        dict[
+            Annotated[str, SchemaDoc(text="Queue direction, RX or TX.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Queue number as printed.")],
+                QueueStatsWithNulls,
+            ],
+        ]
+        | None
+    )
+    traffic_statistics: AsaTrafficWithNulls | None
+    management_only: bool | None
+    blocked_packets: int | None
+    port_type: str | None
+    connected_to: str | None
+    connected_port_type: str | None
+    tunnel: TunnelWithNulls | None
+    control_point: ControlPointWithNulls | None
+
+
+class ShowAsaInterfaceResultWithNulls(TypedDict):
+    """ASA interface summary, normal, or detailed report."""
+
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")], AsaInterfaceWithNulls
+    ]
