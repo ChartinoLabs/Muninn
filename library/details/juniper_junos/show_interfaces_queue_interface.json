@@ -1,0 +1,154 @@
+{
+  "os": "juniper_junos",
+  "command": "show interfaces queue <interface>",
+  "schema": {
+    "name": "ShowInterfacesQueueResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "QueueInterface",
+            "fields": {
+              "admin_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "snmp_ifindex": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "forwarding_classes_supported": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "forwarding_classes_in_use": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "egress_queues_supported": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "egress_queues_in_use": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "queues": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface queue number.",
+                  "value": {
+                    "name": "QueueEntry",
+                    "fields": {
+                      "forwarding_classes": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "queued": {
+                        "type": {
+                          "name": "QueueCounts",
+                          "fields": {
+                            "packets": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rate_pps": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rate_bps": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "transmitted": {
+                        "type": {
+                          "type": "ref",
+                          "name": "QueueCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "tail_dropped": {
+                        "type": {
+                          "type": "ref",
+                          "name": "QueueCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "red_dropped": {
+                        "type": {
+                          "type": "ref",
+                          "name": "QueueCounts"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "red_by_priority": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "RED packet loss priority.",
+                          "value": {
+                            "type": "ref",
+                            "name": "QueueCounts"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

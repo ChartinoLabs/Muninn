@@ -1,0 +1,258 @@
+{
+  "os": "juniper_junos",
+  "command": "show interfaces terse",
+  "schema": {
+    "name": "ShowInterfacesTerseResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "TerseInterface",
+            "fields": {
+              "admin_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "ProtocolEntry",
+                    "fields": {
+                      "addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Local address or prefix before the remote arrow.",
+                          "value": {
+                            "name": "AddressEntry",
+                            "fields": {
+                              "local_address": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "remote_address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Protocols, multiple addresses, and remote destinations",
+      "input": "\n        root@junos_vmx1> show interfaces terse\n        Interface               Admin Link Proto    Local                 Remote\n        ge-0/0/0                up    up\n        ge-0/0/0.0              up    up   inet     10.0.1.1/24\n                                           multiservice\n        lc-0/0/0                up    up\n        lc-0/0/0.32769          up    up   vpls\n        pfe-0/0/0               up    up\n        pfe-0/0/0.16383         up    up   inet\n                                           inet6\n        pfh-0/0/0               up    up\n        pfh-0/0/0.16383         up    up   inet\n        pfh-0/0/0.16384         up    up   inet\n        ge-0/0/1                up    up\n        ge-0/0/1.0              up    up   inet     10.0.2.1/24\n                                           multiservice\n        ge-0/0/2                up    down\n        em1                     up    up\n        em1.0                   up    up   inet     10.0.0.4/8\n                                                    172.16.64.1/2\n                                                    172.16.64.4/2\n                                           inet6    fe80::250:56ff:fe82:ba52/64\n                                                    2001:db8:8d82:0:a::4/64\n                                           tnp      0x4\n        fxp0                    up    up\n        fxp0.0                  up    up   inet     172.25.192.114/24\n        lo0.0                   up    up   inet     10.1.1.1            --> 0/0\n                                                    10.11.11.11         --> 0/0\n        lo0.16384               up    up   inet     127.0.0.1           --> 0/0\n        lo0.16385               up    up   inet\n    ",
+      "expected": {
+        "interfaces": {
+          "ge-0/0/0": {
+            "admin_status": "up",
+            "link_status": "up"
+          },
+          "ge-0/0/0.0": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {
+                "addresses": {
+                  "10.0.1.1/24": {
+                    "local_address": "10.0.1.1/24"
+                  }
+                }
+              },
+              "multiservice": {}
+            }
+          },
+          "lc-0/0/0": {
+            "admin_status": "up",
+            "link_status": "up"
+          },
+          "lc-0/0/0.32769": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "vpls": {}
+            }
+          },
+          "pfe-0/0/0": {
+            "admin_status": "up",
+            "link_status": "up"
+          },
+          "pfe-0/0/0.16383": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {},
+              "inet6": {}
+            }
+          },
+          "pfh-0/0/0": {
+            "admin_status": "up",
+            "link_status": "up"
+          },
+          "pfh-0/0/0.16383": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {}
+            }
+          },
+          "pfh-0/0/0.16384": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {}
+            }
+          },
+          "ge-0/0/1": {
+            "admin_status": "up",
+            "link_status": "up"
+          },
+          "ge-0/0/1.0": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {
+                "addresses": {
+                  "10.0.2.1/24": {
+                    "local_address": "10.0.2.1/24"
+                  }
+                }
+              },
+              "multiservice": {}
+            }
+          },
+          "ge-0/0/2": {
+            "admin_status": "up",
+            "link_status": "down"
+          },
+          "em1": {
+            "admin_status": "up",
+            "link_status": "up"
+          },
+          "em1.0": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {
+                "addresses": {
+                  "10.0.0.4/8": {
+                    "local_address": "10.0.0.4/8"
+                  },
+                  "172.16.64.1/2": {
+                    "local_address": "172.16.64.1/2"
+                  },
+                  "172.16.64.4/2": {
+                    "local_address": "172.16.64.4/2"
+                  }
+                }
+              },
+              "inet6": {
+                "addresses": {
+                  "fe80::250:56ff:fe82:ba52/64": {
+                    "local_address": "fe80::250:56ff:fe82:ba52/64"
+                  },
+                  "2001:db8:8d82:0:a::4/64": {
+                    "local_address": "2001:db8:8d82:0:a::4/64"
+                  }
+                }
+              },
+              "tnp": {
+                "addresses": {
+                  "0x4": {
+                    "local_address": "0x4"
+                  }
+                }
+              }
+            }
+          },
+          "fxp0": {
+            "admin_status": "up",
+            "link_status": "up"
+          },
+          "fxp0.0": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {
+                "addresses": {
+                  "172.25.192.114/24": {
+                    "local_address": "172.25.192.114/24"
+                  }
+                }
+              }
+            }
+          },
+          "lo0.0": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {
+                "addresses": {
+                  "10.1.1.1": {
+                    "local_address": "10.1.1.1",
+                    "remote_address": "0/0"
+                  },
+                  "10.11.11.11": {
+                    "local_address": "10.11.11.11",
+                    "remote_address": "0/0"
+                  }
+                }
+              }
+            }
+          },
+          "lo0.16384": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {
+                "addresses": {
+                  "127.0.0.1": {
+                    "local_address": "127.0.0.1",
+                    "remote_address": "0/0"
+                  }
+                }
+              }
+            }
+          },
+          "lo0.16385": {
+            "admin_status": "up",
+            "link_status": "up",
+            "protocols": {
+              "inet": {}
+            }
+          }
+        }
+      }
+    }
+  ]
+}

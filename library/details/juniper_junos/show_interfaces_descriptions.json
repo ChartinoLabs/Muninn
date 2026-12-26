@@ -1,0 +1,76 @@
+{
+  "os": "juniper_junos",
+  "command": "show interfaces descriptions",
+  "schema": {
+    "name": "ShowInterfacesDescriptionsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceDescription",
+            "fields": {
+              "admin_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface descriptions with punctuation",
+      "input": "\n        show interfaces descriptions\n        Interface       Admin Link Description\n        ge-0/0/0        up    up   none/100G/in/hktGCS002_ge-0/0/0\n        ge-0/0/1        up    up   YW7079/9.6G/BB/sjkGDS221-EC11_xe-0/1/5[SJC]_Area8_Cost100\n        ge-0/0/2        up    up   ve-hkgasr01_Gi2[DefaultCost1000]\n    ",
+      "expected": {
+        "interfaces": {
+          "ge-0/0/0": {
+            "admin_status": "up",
+            "link_status": "up",
+            "description": "none/100G/in/hktGCS002_ge-0/0/0"
+          },
+          "ge-0/0/1": {
+            "admin_status": "up",
+            "link_status": "up",
+            "description": "YW7079/9.6G/BB/sjkGDS221-EC11_xe-0/1/5[SJC]_Area8_Cost100"
+          },
+          "ge-0/0/2": {
+            "admin_status": "up",
+            "link_status": "up",
+            "description": "ve-hkgasr01_Gi2[DefaultCost1000]"
+          }
+        }
+      }
+    },
+    {
+      "name": "Description with spaces",
+      "input": "\n        show interfaces descriptions\n        Interface       Admin Link Description\n        ge-0/0/0        up    up   none/100G/in/hktGCS002_ge-0/0/0 more description",
+      "expected": {
+        "interfaces": {
+          "ge-0/0/0": {
+            "admin_status": "up",
+            "link_status": "up",
+            "description": "none/100G/in/hktGCS002_ge-0/0/0 more description"
+          }
+        }
+      }
+    }
+  ]
+}

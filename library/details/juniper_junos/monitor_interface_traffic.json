@@ -1,0 +1,216 @@
+{
+  "os": "juniper_junos",
+  "command": "monitor interface traffic",
+  "schema": {
+    "name": "MonitorInterfaceTrafficResult",
+    "fields": {
+      "hostname": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceTraffic",
+            "fields": {
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "input_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "input_rate_pps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "output_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "output_rate_pps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Packet totals with and without rates",
+      "input": "\n        genieDevice                      Seconds: 44                  \n        Interface    Link  Input packets        (pps)     Output packets        (pps)\n        ge-0/0/0      Up        5641273          (0)          3945678          (0)\n        lc-0/0/0      Up              0                             0\n        pfh-0/0/0     Up              0                             0\n        ge-0/0/1      Up         278323          (0)             1748          (0)\n        ge-0/0/2      Up        5005613          (0)          5612248          (0)\n        ge-0/0/3      Up              1          (0)                0          (0)\n        ge-0/0/4      Up             47          (0)            13801          (0)\n        ge-0/0/5    Down              0          (0)                0          (0)\n        ge-0/0/6    Down              0          (0)                0          (0)\n        ge-0/0/7    Down              0          (0)                0          (0)\n        ge-0/0/8    Down              0          (0)                0          (0)\n        ge-0/0/9    Down              0          (0)                0          (0)\n        demux0        Up              0                             0\n        dsc           Up              0                             0\n        em1           Up              0                             0\n        esi           Up              0                             0\n        fti0          Up              0                             0\n        fti1          Up              0                             0\n        fti2          Up              0                             0\n        fti3          Up              0                             0\n        fti4          Up              0                             0\n        fti5          Up              0                             0\n        fti6          Up              0                             0\n        fti7          Up              0                             0\n        Bytes=b, Clear=c, Delta=d, Packets=p, Quit=q or ESC, Rate=r, Up=^U, Down=^D Time: 03:13:30\n    ",
+      "expected": {
+        "hostname": "genieDevice",
+        "seconds": 44,
+        "interfaces": {
+          "ge-0/0/0": {
+            "input_packets": 5641273,
+            "input_rate_pps": 0,
+            "output_packets": 3945678,
+            "output_rate_pps": 0,
+            "link_status": "Up"
+          },
+          "lc-0/0/0": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "pfh-0/0/0": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "ge-0/0/1": {
+            "input_packets": 278323,
+            "input_rate_pps": 0,
+            "output_packets": 1748,
+            "output_rate_pps": 0,
+            "link_status": "Up"
+          },
+          "ge-0/0/2": {
+            "input_packets": 5005613,
+            "input_rate_pps": 0,
+            "output_packets": 5612248,
+            "output_rate_pps": 0,
+            "link_status": "Up"
+          },
+          "ge-0/0/3": {
+            "input_packets": 1,
+            "input_rate_pps": 0,
+            "output_packets": 0,
+            "output_rate_pps": 0,
+            "link_status": "Up"
+          },
+          "ge-0/0/4": {
+            "input_packets": 47,
+            "input_rate_pps": 0,
+            "output_packets": 13801,
+            "output_rate_pps": 0,
+            "link_status": "Up"
+          },
+          "ge-0/0/5": {
+            "input_packets": 0,
+            "input_rate_pps": 0,
+            "output_packets": 0,
+            "output_rate_pps": 0,
+            "link_status": "Down"
+          },
+          "ge-0/0/6": {
+            "input_packets": 0,
+            "input_rate_pps": 0,
+            "output_packets": 0,
+            "output_rate_pps": 0,
+            "link_status": "Down"
+          },
+          "ge-0/0/7": {
+            "input_packets": 0,
+            "input_rate_pps": 0,
+            "output_packets": 0,
+            "output_rate_pps": 0,
+            "link_status": "Down"
+          },
+          "ge-0/0/8": {
+            "input_packets": 0,
+            "input_rate_pps": 0,
+            "output_packets": 0,
+            "output_rate_pps": 0,
+            "link_status": "Down"
+          },
+          "ge-0/0/9": {
+            "input_packets": 0,
+            "input_rate_pps": 0,
+            "output_packets": 0,
+            "output_rate_pps": 0,
+            "link_status": "Down"
+          },
+          "demux0": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "dsc": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "em1": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "esi": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti0": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti1": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti2": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti3": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti4": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti5": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti6": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          },
+          "fti7": {
+            "input_packets": 0,
+            "output_packets": 0,
+            "link_status": "Up"
+          }
+        },
+        "time": "03:13:30"
+      }
+    }
+  ]
+}
