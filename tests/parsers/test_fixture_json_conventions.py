@@ -80,6 +80,13 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # Subscriber history and rule executions are ordered and can repeat.
+        "iosxe/show_subscriber_session_all/001_prepaid/expected.json",
+        "iosxe/show_subscriber_session_all/003_partial/expected.json",
+        "iosxe/show_subscriber_session_detailed/001_dual_stack/expected.json",
+        "iosxe/show_subscriber_session_detailed/002_policing/expected.json",
+        "iosxe/show_subscriber_session_detailed/003_ipv6/expected.json",
+        "iosxe/show_subscriber_session_uid_705_detailed/001_uid/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",
