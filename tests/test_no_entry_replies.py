@@ -16,6 +16,7 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    ("junos", "monitor interface traffic", EmptyOutputError, "\n\n{master}"),
     (
         "ios-xr",
         "show rip database",
