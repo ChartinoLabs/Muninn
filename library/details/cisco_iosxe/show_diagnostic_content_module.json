@@ -1,0 +1,209 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show diagnostic content module",
+  "schema": {
+    "name": "ShowDiagnosticContentModuleResult",
+    "fields": {
+      "modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module number.",
+          "value": {
+            "name": "ModuleContent",
+            "fields": {
+              "legend": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Codes for one test attribute position.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "tests": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Diagnostic test ID.",
+                  "value": {
+                    "name": "DiagnosticTest",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "attributes": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "test_interval": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "threshold": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Diagnostic test suites for four modules",
+      "input": "module 1: \n\n  Diagnostics test suite attributes:\n    M/C/* - Minimal bootup level test / Complete bootup level test / NA\n      B/* - Basic ondemand test / NA\n    P/V/* - Per port test / Per device test / NA\n    D/N/* - Disruptive test / Non-disruptive test / NA\n      S/* - Only applicable to standby unit / NA\n      X/* - Not a health monitoring test / NA\n      F/* - Fixed monitoring interval test / NA\n      E/* - Always enabled monitoring test / NA\n      A/I - Monitoring is active / Monitoring is inactive\n\n                                                          Test Interval   Thre-\n  ID   Test Name                          Attributes      day hh:mm:ss.ms shold\n  ==== ================================== ============    =============== =====\n    1) TestPortTxMonitoring ------------> *BPN****A       000 00:02:30.00 1\n    2) TestOBFL ------------------------> *B*N*X**I       not configured  n/a\n    3) TestThermal ---------------------> *B*N****A       000 00:01:30.00 1\n    4) TestPhyLoopback -----------------> *BPD*X**I       not configured  n/a\n\n\nmodule 5: \n\n  Diagnostics test suite attributes:\n    M/C/* - Minimal bootup level test / Complete bootup level test / NA\n      B/* - Basic ondemand test / NA\n    P/V/* - Per port test / Per device test / NA\n    D/N/* - Disruptive test / Non-disruptive test / NA\n      S/* - Only applicable to standby unit / NA\n      X/* - Not a health monitoring test / NA\n      F/* - Fixed monitoring interval test / NA\n      E/* - Always enabled monitoring test / NA\n      A/I - Monitoring is active / Monitoring is inactive\n\n                                                          Test Interval   Thre-\n  ID   Test Name                          Attributes      day hh:mm:ss.ms shold\n  ==== ================================== ============    =============== =====\n    1) TestOBFL ------------------------> *B*N*X**I       not configured  n/a\n    2) TestFantray ---------------------> *B*N****A       000 00:01:40.00 1\n    3) TestThermal ---------------------> *B*N****A       000 00:01:30.00 1\n\n\nmodule 6: \n\n  Diagnostics test suite attributes:\n    M/C/* - Minimal bootup level test / Complete bootup level test / NA\n      B/* - Basic ondemand test / NA\n    P/V/* - Per port test / Per device test / NA\n    D/N/* - Disruptive test / Non-disruptive test / NA\n      S/* - Only applicable to standby unit / NA\n      X/* - Not a health monitoring test / NA\n      F/* - Fixed monitoring interval test / NA\n      E/* - Always enabled monitoring test / NA\n      A/I - Monitoring is active / Monitoring is inactive\n\n                                                          Test Interval   Thre-\n  ID   Test Name                          Attributes      day hh:mm:ss.ms shold\n  ==== ================================== ============    =============== =====\n    1) TestOBFL ------------------------> *B*N*X**I       not configured  n/a\n    2) TestFantray ---------------------> *B*N****A       000 00:01:40.00 1\n    3) TestThermal ---------------------> *B*N****A       000 00:01:30.00 1\n\n\nmodule 8: \n\n  Diagnostics test suite attributes:\n    M/C/* - Minimal bootup level test / Complete bootup level test / NA\n      B/* - Basic ondemand test / NA\n    P/V/* - Per port test / Per device test / NA\n    D/N/* - Disruptive test / Non-disruptive test / NA\n      S/* - Only applicable to standby unit / NA\n      X/* - Not a health monitoring test / NA\n      F/* - Fixed monitoring interval test / NA\n      E/* - Always enabled monitoring test / NA\n      A/I - Monitoring is active / Monitoring is inactive\n\n                                                          Test Interval   Thre-\n  ID   Test Name                          Attributes      day hh:mm:ss.ms shold\n  ==== ================================== ============    =============== =====\n    1) TestPortTxMonitoring ------------> *BPN****A       000 00:02:30.00 1\n    2) TestOBFL ------------------------> *B*N*X**I       not configured  n/a\n    3) TestThermal ---------------------> *B*N****A       000 00:01:30.00 1\n    4) TestPhyLoopback -----------------> *BPD*X**I       not configured  n/a",
+      "expected": {
+        "modules": {
+          "1": {
+            "legend": {
+              "M/C/*": "Minimal bootup level test / Complete bootup level test / NA",
+              "B/*": "Basic ondemand test / NA",
+              "P/V/*": "Per port test / Per device test / NA",
+              "D/N/*": "Disruptive test / Non-disruptive test / NA",
+              "S/*": "Only applicable to standby unit / NA",
+              "X/*": "Not a health monitoring test / NA",
+              "F/*": "Fixed monitoring interval test / NA",
+              "E/*": "Always enabled monitoring test / NA",
+              "A/I": "Monitoring is active / Monitoring is inactive"
+            },
+            "tests": {
+              "1": {
+                "name": "TestPortTxMonitoring",
+                "attributes": "*BPN****A",
+                "test_interval": "000 00:02:30.00",
+                "threshold": 1
+              },
+              "2": {
+                "name": "TestOBFL",
+                "attributes": "*B*N*X**I"
+              },
+              "3": {
+                "name": "TestThermal",
+                "attributes": "*B*N****A",
+                "test_interval": "000 00:01:30.00",
+                "threshold": 1
+              },
+              "4": {
+                "name": "TestPhyLoopback",
+                "attributes": "*BPD*X**I"
+              }
+            }
+          },
+          "5": {
+            "legend": {
+              "M/C/*": "Minimal bootup level test / Complete bootup level test / NA",
+              "B/*": "Basic ondemand test / NA",
+              "P/V/*": "Per port test / Per device test / NA",
+              "D/N/*": "Disruptive test / Non-disruptive test / NA",
+              "S/*": "Only applicable to standby unit / NA",
+              "X/*": "Not a health monitoring test / NA",
+              "F/*": "Fixed monitoring interval test / NA",
+              "E/*": "Always enabled monitoring test / NA",
+              "A/I": "Monitoring is active / Monitoring is inactive"
+            },
+            "tests": {
+              "1": {
+                "name": "TestOBFL",
+                "attributes": "*B*N*X**I"
+              },
+              "2": {
+                "name": "TestFantray",
+                "attributes": "*B*N****A",
+                "test_interval": "000 00:01:40.00",
+                "threshold": 1
+              },
+              "3": {
+                "name": "TestThermal",
+                "attributes": "*B*N****A",
+                "test_interval": "000 00:01:30.00",
+                "threshold": 1
+              }
+            }
+          },
+          "6": {
+            "legend": {
+              "M/C/*": "Minimal bootup level test / Complete bootup level test / NA",
+              "B/*": "Basic ondemand test / NA",
+              "P/V/*": "Per port test / Per device test / NA",
+              "D/N/*": "Disruptive test / Non-disruptive test / NA",
+              "S/*": "Only applicable to standby unit / NA",
+              "X/*": "Not a health monitoring test / NA",
+              "F/*": "Fixed monitoring interval test / NA",
+              "E/*": "Always enabled monitoring test / NA",
+              "A/I": "Monitoring is active / Monitoring is inactive"
+            },
+            "tests": {
+              "1": {
+                "name": "TestOBFL",
+                "attributes": "*B*N*X**I"
+              },
+              "2": {
+                "name": "TestFantray",
+                "attributes": "*B*N****A",
+                "test_interval": "000 00:01:40.00",
+                "threshold": 1
+              },
+              "3": {
+                "name": "TestThermal",
+                "attributes": "*B*N****A",
+                "test_interval": "000 00:01:30.00",
+                "threshold": 1
+              }
+            }
+          },
+          "8": {
+            "legend": {
+              "M/C/*": "Minimal bootup level test / Complete bootup level test / NA",
+              "B/*": "Basic ondemand test / NA",
+              "P/V/*": "Per port test / Per device test / NA",
+              "D/N/*": "Disruptive test / Non-disruptive test / NA",
+              "S/*": "Only applicable to standby unit / NA",
+              "X/*": "Not a health monitoring test / NA",
+              "F/*": "Fixed monitoring interval test / NA",
+              "E/*": "Always enabled monitoring test / NA",
+              "A/I": "Monitoring is active / Monitoring is inactive"
+            },
+            "tests": {
+              "1": {
+                "name": "TestPortTxMonitoring",
+                "attributes": "*BPN****A",
+                "test_interval": "000 00:02:30.00",
+                "threshold": 1
+              },
+              "2": {
+                "name": "TestOBFL",
+                "attributes": "*B*N*X**I"
+              },
+              "3": {
+                "name": "TestThermal",
+                "attributes": "*B*N****A",
+                "test_interval": "000 00:01:30.00",
+                "threshold": 1
+              },
+              "4": {
+                "name": "TestPhyLoopback",
+                "attributes": "*BPD*X**I"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hw-programmable all",
+  "schema": {
+    "name": "ShowHwProgrammableAllResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot identifier, such as `0` or `R0`.",
+          "value": {
+            "name": "SlotVersions",
+            "fields": {
+              "cpld_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fpga_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CPLD and FPGA revisions for route processors, forwarding processors, and slots",
+      "input": "Hw-programmable versions\n\nSlot              CPLD version              FPGA version                \n----------------------------------------------------------------------\nR0                14111801                  18102401                    \nR1                14111801                  18102401                    \nF0                12071700                  N/A                         \n0                 19041600                  00010024                    \n1                 14011701                  00010023 \n",
+      "expected": {
+        "slots": {
+          "R0": {
+            "cpld_version": "14111801",
+            "fpga_version": "18102401"
+          },
+          "R1": {
+            "cpld_version": "14111801",
+            "fpga_version": "18102401"
+          },
+          "F0": {
+            "cpld_version": "12071700"
+          },
+          "0": {
+            "cpld_version": "19041600",
+            "fpga_version": "00010024"
+          },
+          "1": {
+            "cpld_version": "14011701",
+            "fpga_version": "00010023"
+          }
+        }
+      }
+    }
+  ]
+}

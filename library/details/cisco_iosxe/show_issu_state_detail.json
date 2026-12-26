@@ -1,0 +1,420 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show issu state detail",
+  "schema": {
+    "name": "ShowIssuStateDetailResult",
+    "fields": {
+      "local_locks_acquired": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "installation_state_synchronized": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "rollback": {
+        "type": {
+          "name": "Rollback",
+          "fields": {
+            "state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "reason": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "time_before_rollback": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot identifier, such as `0` or `R0`.",
+          "value": {
+            "name": "SlotState",
+            "fields": {
+              "rp_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "issu_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "boot_variable": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operating_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "primary_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "secondary_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "variable_store": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "current_issu_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "previous_issu_operation": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_checks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "ISSU system check name.",
+          "value": {
+            "name": "SystemCheck",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "operation_in_progress": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "slot_being_modified": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "loadversion_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "loadversion_terminal": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "original_rollback_image": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "running_image": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "operating_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "terminal_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "notes": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "added_images": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Added image name.",
+          "value": {
+            "name": "AddedImage",
+            "fields": {
+              "compatible": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "operation_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "install_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_operation": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "completed_operations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Completed operation including its location.",
+          "value": {
+            "name": "CompletedOperation",
+            "fields": {
+              "start_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "state_transition": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "auto_abort_timer": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "abort_reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled ISSU with readiness checks and no previous operation",
+      "input": "Current ISSU Status: Disabled       \nPrevious ISSU Operation: N/A        \n=======================================================\nSystem Check                        Status\n-------------------------------------------------------\nPlatform ISSU Support               Yes\nStandby Online                      No\nAutoboot Enabled                    Yes\nSSO Mode                            No\nInstall Boot                        Yes\nValid Boot Media                    Yes\nOperational Mode                    NONE\n=======================================================\nNo ISSU operation is in progress\n",
+      "expected": {
+        "current_issu_status": "Disabled",
+        "system_checks": {
+          "Platform ISSU Support": {
+            "status": "Yes"
+          },
+          "Standby Online": {
+            "status": "No"
+          },
+          "Autoboot Enabled": {
+            "status": "Yes"
+          },
+          "SSO Mode": {
+            "status": "No"
+          },
+          "Install Boot": {
+            "status": "Yes"
+          },
+          "Valid Boot Media": {
+            "status": "Yes"
+          },
+          "Operational Mode": {}
+        },
+        "operation_in_progress": false
+      }
+    },
+    {
+      "name": "Automatic rollback countdown with provisioning notes",
+      "input": "\nPE1#show issu state detail \n--- Starting local lock acquisition on R1 ---\nFinished local lock acquisition on R1\n\nSlot being modified: R1\n  Loadversion time: 20180430 19:13:51 on vty 0\n  Last operation: runversion\n  Rollback: automatic, remaining time before rollback: 00:24:26\n  Original (rollback) image: harddisk:asr1000rpx86-universalk9.16.08.01sprd1.SPA.bin\n  Running image: harddisk:asr1000rpx86-universalk9.BLD_V168_1_THROTTLE_LATEST_20180426_165658_V16_8_0_265.SSA.bin\n  Operating mode: sso, terminal state not reached\n  Notes: runversion executed, active RP is being provisioned\n        ",
+      "expected": {
+        "local_locks_acquired": [
+          "R1"
+        ],
+        "slot_being_modified": "R1",
+        "loadversion_time": "20180430 19:13:51",
+        "loadversion_terminal": "vty 0",
+        "last_operation": "runversion",
+        "rollback": {
+          "state": "automatic",
+          "time_before_rollback": "00:24:26"
+        },
+        "original_rollback_image": "harddisk:asr1000rpx86-universalk9.16.08.01sprd1.SPA.bin",
+        "running_image": "harddisk:asr1000rpx86-universalk9.BLD_V168_1_THROTTLE_LATEST_20180426_165658_V16_8_0_265.SSA.bin",
+        "operating_mode": "sso",
+        "terminal_state": "not reached",
+        "notes": "runversion executed, active RP is being provisioned"
+      }
+    },
+    {
+      "name": "Local locks on both route processors and installation state synchronization",
+      "input": "\nPE1#show issu state detail \n--- Starting local lock acquisition on R0 ---\nFinished local lock acquisition on R0\n\n--- Starting installation state synchronization ---\nFinished installation state synchronization\n\n--- Starting local lock acquisition on R1 ---\nFinished local lock acquisition on R1\n\nSlot being modified: R1\n  Loadversion time: 20180430 19:13:51 on vty 0\n  Last operation: loadversion\n  Rollback: automatic, remaining time before rollback: 00:29:53\n  Original (rollback) image: harddisk:asr1000rpx86-universalk9.16.08.01sprd1.SPA.bin\n  Running image: harddisk:asr1000rpx86-universalk9.BLD_V168_1_THROTTLE_LATEST_20180426_165658_V16_8_0_265.SSA.bin\n  Operating mode: sso, terminal state reached\n        ",
+      "expected": {
+        "local_locks_acquired": [
+          "R0",
+          "R1"
+        ],
+        "installation_state_synchronized": true,
+        "slot_being_modified": "R1",
+        "loadversion_time": "20180430 19:13:51",
+        "loadversion_terminal": "vty 0",
+        "last_operation": "loadversion",
+        "rollback": {
+          "state": "automatic",
+          "time_before_rollback": "00:29:53"
+        },
+        "original_rollback_image": "harddisk:asr1000rpx86-universalk9.16.08.01sprd1.SPA.bin",
+        "running_image": "harddisk:asr1000rpx86-universalk9.BLD_V168_1_THROTTLE_LATEST_20180426_165658_V16_8_0_265.SSA.bin",
+        "operating_mode": "sso",
+        "terminal_state": "reached"
+      }
+    },
+    {
+      "name": "Switch lock with no ISSU operation in progress",
+      "input": "\nR1#show issu state detail\n--- Starting local lock acquisition on switch 1 ---\nFinished local lock acquisition on switch 1\n\nNo ISSU operation is in progress\n        ",
+      "expected": {
+        "local_locks_acquired": [
+          "switch 1"
+        ],
+        "operation_in_progress": false
+      }
+    },
+    {
+      "name": "Route processor state, boot settings, and current version",
+      "input": "\n                 Slot = 1\n         RP State = Active\n       ISSU State = Init\n    Boot Variable = bootdisk:,1;\n   Operating Mode = sso\n  Primary Version = N/A\nSecondary Version = N/A\n  Current Version = bootdisk:s2t54-adventerprisek9-mz.SPA.151-1.SY.bin\n   Variable Store = PrstVbl\n    ",
+      "expected": {
+        "slots": {
+          "1": {
+            "rp_state": "Active",
+            "issu_state": "Init",
+            "boot_variable": "bootdisk:,1;",
+            "operating_mode": "sso",
+            "current_version": "bootdisk:s2t54-adventerprisek9-mz.SPA.151-1.SY.bin",
+            "variable_store": "PrstVbl"
+          }
+        }
+      }
+    },
+    {
+      "name": "Added image, completed operations, and state transitions during activation",
+      "input": "Current ISSU Status: In Progress\nPrevious ISSU Operation: Successful\n=======================================================\nSystem Check                        Status\n-------------------------------------------------------\nPlatform ISSU Support               Yes\nStandby Online                      Yes\nAutoboot Enabled                    Yes\nSSO Mode                            Yes\nInstall Boot                        Yes\nValid Boot Media                    Yes\nOperational Mode                    HA-STANDALONE\n=======================================================\nAdded Image:\nName                                Compatible\n-------------------------------------------------------\n17.19.01.0.224242                   Yes\n\nOperation type: One-shot ISSU\nInstall type  : Image installation using ISSU\nCurrent state : Activated state\nLast operation: Commit R0\n\nCompleted operations:\n\nOperation                              Start time\n-------------------------------------------------------\nActivate location standby R1           2025-07-01:07:30:06\nActivate location active R0            2025-07-01:07:37:20\nSwitchover                             2025-07-01:07:38:19\nCommit R1                              2025-07-01:07:46:54\nCommit R0                              2025-07-01:07:46:58\n\nState transition: Added -> Standby activated -> Active switched-over -> Activated -> Activated\n\nAuto abort timer: inactive\nAbort Reason: N/A\nRunning image: bootflash:packages.conf\nOperating mode: sso, terminal state reached",
+      "expected": {
+        "current_issu_status": "In Progress",
+        "previous_issu_operation": "Successful",
+        "system_checks": {
+          "Platform ISSU Support": {
+            "status": "Yes"
+          },
+          "Standby Online": {
+            "status": "Yes"
+          },
+          "Autoboot Enabled": {
+            "status": "Yes"
+          },
+          "SSO Mode": {
+            "status": "Yes"
+          },
+          "Install Boot": {
+            "status": "Yes"
+          },
+          "Valid Boot Media": {
+            "status": "Yes"
+          },
+          "Operational Mode": {
+            "status": "HA-STANDALONE"
+          }
+        },
+        "added_images": {
+          "17.19.01.0.224242": {
+            "compatible": "Yes"
+          }
+        },
+        "operation_type": "One-shot ISSU",
+        "install_type": "Image installation using ISSU",
+        "current_state": "Activated state",
+        "last_operation": "Commit R0",
+        "completed_operations": {
+          "Activate location standby R1": {
+            "start_time": "2025-07-01:07:30:06"
+          },
+          "Activate location active R0": {
+            "start_time": "2025-07-01:07:37:20"
+          },
+          "Switchover": {
+            "start_time": "2025-07-01:07:38:19"
+          },
+          "Commit R1": {
+            "start_time": "2025-07-01:07:46:54"
+          },
+          "Commit R0": {
+            "start_time": "2025-07-01:07:46:58"
+          }
+        },
+        "state_transition": [
+          "Added",
+          "Standby activated",
+          "Active switched-over",
+          "Activated",
+          "Activated"
+        ],
+        "auto_abort_timer": "inactive",
+        "running_image": "bootflash:packages.conf",
+        "operating_mode": "sso",
+        "terminal_state": "reached"
+      }
+    }
+  ]
+}

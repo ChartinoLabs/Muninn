@@ -1,0 +1,89 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show issu rollback-timer",
+  "schema": {
+    "name": "ShowIssuRollbackTimerResult",
+    "fields": {
+      "local_locks_acquired": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "installation_state_synchronized": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "rollback": {
+        "type": {
+          "name": "Rollback",
+          "fields": {
+            "state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "reason": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "time_before_rollback": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "rollback_process_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "configured_rollback_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Timer canceled by acceptversion after state synchronization",
+      "input": "\nPE1#show issu rollback-timer \n--- Starting local lock acquisition on R0 ---\nFinished local lock acquisition on R0\n\n--- Starting installation state synchronization ---\nFinished installation state synchronization\n\nRollback: inactive, timer canceled by acceptversion\n        ",
+      "expected": {
+        "local_locks_acquired": [
+          "R0"
+        ],
+        "installation_state_synchronized": true,
+        "rollback": {
+          "state": "inactive",
+          "reason": "timer canceled by acceptversion"
+        }
+      }
+    },
+    {
+      "name": "Rollback process state and configured duration",
+      "input": "\n#show issu rollback-timer\n    Rollback Process State = Not in progress\n  Configured Rollback Time = 00:45:00\n    ",
+      "expected": {
+        "rollback_process_state": "Not in progress",
+        "configured_rollback_time": "00:45:00"
+      }
+    },
+    {
+      "name": "Chassis lock acquisition without timer details",
+      "input": "show issu rollback-timer\n--- Starting local lock acquisition on chassis 2/R0 ---\nFinished local lock acquisition on chassis 2/R0",
+      "expected": {
+        "local_locks_acquired": [
+          "chassis 2/R0"
+        ]
+      }
+    }
+  ]
+}
