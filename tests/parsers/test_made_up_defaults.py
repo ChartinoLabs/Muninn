@@ -78,7 +78,10 @@ def made_up_fields(parser: type[BaseParser[object, object]], output: str) -> set
         found |= {
             str(path[-1])
             for path, new in result.items()
-            if path in original and _is_made_up(original[path], new, removed)
+            # Removing a row shifts the list items after it.
+            if path in original
+            and not (path and isinstance(path[-1], int))
+            and _is_made_up(original[path], new, removed)
         }
     return found
 

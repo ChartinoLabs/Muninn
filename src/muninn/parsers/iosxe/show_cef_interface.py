@@ -57,7 +57,8 @@ class ShowCefInterfaceResult(TypedDict):
     interfaces: dict[InterfaceName, CefInterface]
 
 
-def _ip(lines: Lines, entry: CefInterface) -> None:
+def read_ip(lines: Lines, entry: CefInterface) -> None:
+    """Read interface numbers and IP processing status."""
     if (number := lines.number(r"Corresponding hwidb fast_if_number (.+)")) is not None:
         entry["hwidb_fast_if_number"] = number
     if (
@@ -72,6 +73,10 @@ def _ip(lines: Lines, entry: CefInterface) -> None:
         entry["icmp_redirects"] = value
     if value := lines.value(r"IP unicast RPF check is (.+)"):
         entry["ip_unicast_rpf_check"] = value
+
+
+def read_policy(lines: Lines, entry: CefInterface) -> None:
+    """Read policy routing and accounting states."""
     if value := lines.value(r"IP policy routing is (.+)"):
         entry["ip_policy_routing"] = value
     if value := lines.value(r"BGP based policy accounting on input is (.+)"):
@@ -80,13 +85,16 @@ def _ip(lines: Lines, entry: CefInterface) -> None:
         entry["bgp_policy_accounting_output"] = value
 
 
-def _switching(lines: Lines, entry: CefInterface) -> None:
+def read_switching(lines: Lines, entry: CefInterface, *, status: str = r".+") -> None:
+    """Read forwarding hardware and switching details."""
     if value := lines.value(rf"Hardware idb is ({INTERFACE_NAME})"):
         entry["hardware_idb"] = canonical_interface_name(value, os=OS.CISCO_IOSXE)
-    if row := lines.take(r"Fast switching type (\d+), interface type (\d+)"):
-        entry["fast_switching_type"] = int(row[1])
-        entry["interface_type"] = int(row[2])
-    if value := lines.value(r"IP CEF switching (.+)"):
+    if row := lines.take(rf"Fast switching type {NUMBER}, interface type {NUMBER}"):
+        if row[1]:
+            entry["fast_switching_type"] = int(row[1])
+        if row[2]:
+            entry["interface_type"] = int(row[2])
+    if value := lines.value(rf"IP CEF switching ({status})"):
         entry["ip_cef_switching"] = value
     while vector := lines.take(r"IP (.+) turbo vector"):
         entry.setdefault("ip_turbo_vectors", []).append(vector[1])
@@ -94,19 +102,25 @@ def _switching(lines: Lines, entry: CefInterface) -> None:
         entry["vpn_forwarding_table"] = value
     if value := lines.value(r"IP prefix lookup (.+)"):
         entry["ip_prefix_lookup"] = value
+
+
+def read_fast_flags(lines: Lines, entry: CefInterface) -> None:
+    """Read input and output flags."""
     if flags := lines.take(r"Input fast flags (\S+), Output fast flags (\S+)"):
         entry["input_fast_flags"], entry["output_fast_flags"] = flags.groups()
 
 
-def _location(lines: Lines, entry: CefInterface) -> None:
-    if row := lines.take(r"ifindex (\d+)\((\d+)\)"):
-        entry["ifindex"], entry["ifindex_parenthetical"] = map(int, row.groups())
+def read_slot(lines: Lines, entry: CefInterface) -> None:
+    """Read slot coordinates and MTU."""
     if row := lines.take(
-        rf"Slot (\d+) \((\d+)\) Slot unit (\d+) VC (?:(-?\d+)|{PLACEHOLDER})"
+        rf"Slot {NUMBER} \({NUMBER}\) Slot unit {NUMBER} VC (?:(-?\d+)|{PLACEHOLDER})"
     ):
-        entry["slot"], entry["slot_parenthetical"], entry["slot_unit"] = map(
-            int, row.groups()[:3]
-        )
+        if row[1]:
+            entry["slot"] = int(row[1])
+        if row[2]:
+            entry["slot_parenthetical"] = int(row[2])
+        if row[3]:
+            entry["slot_unit"] = int(row[3])
         if row[4]:
             entry["vc"] = int(row[4])
     if (mtu := lines.number(r"IP MTU (.+)")) is not None:
@@ -141,9 +155,15 @@ class ShowCefInterfaceParser(
             entry: CefInterface = {"status": header[2]}
             if header[3]:
                 entry["if_number"] = int(header[3])
-            _ip(lines, entry)
-            _switching(lines, entry)
-            _location(lines, entry)
+            read_ip(lines, entry)
+            read_policy(lines, entry)
+            read_switching(lines, entry)
+            read_fast_flags(lines, entry)
+            if row := lines.take(r"ifindex (\d+)\((\d+)\)"):
+                entry["ifindex"], entry["ifindex_parenthetical"] = map(
+                    int, row.groups()
+                )
+            read_slot(lines, entry)
             interfaces[name] = entry
         if not interfaces:
             raise ValueError("Missing interface")
