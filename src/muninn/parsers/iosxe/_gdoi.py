@@ -1,6 +1,7 @@
 """Shared identifiers and labeled fields in IOS-XE GDOI reports."""
 
 import re
+from collections.abc import Callable
 from typing import Annotated, TypeVar
 
 from muninn.parsers.iosxe._columns import is_placeholder
@@ -116,4 +117,40 @@ def fields(
                 continue
             if present(value):
                 result[names[key]] = number(value, row) if key in numbers else value
+    return result
+
+
+def sid_groups(
+    output: str, command: str, heading: str, read_group: Callable[[GdoiLines], _T]
+) -> dict[str, _T]:
+    """Read sender ID groups shared by the brief and detailed reports."""
+    lines = GdoiLines(output, command.removesuffix(" detail") + r"(?: detail)?")
+    groups: dict[str, _T] = {}
+    while lines.rows:
+        header = expect_header(lines, heading + r" Information for Group (\S+):")
+        group = read_group(lines)
+        if not group:
+            raise ValueError(
+                f"Missing sender ID information: {lines.next_line or header[0]}"
+            )
+        insert(groups, header[1], group, header[0])
+    if not groups:
+        raise ValueError("Missing sender ID groups")
+    return groups
+
+
+def sid_length(lines: GdoiLines, suffix: str = "") -> dict[str, str | int]:
+    """Separate the SID length in bits from the parenthesized group size."""
+    row = lines.take(rf"SID Length \(Group Size\){suffix}\s*:\s*(.*)")
+    if not row or not present(row[1]):
+        return {}
+    size = re.fullmatch(r"(.+?)\s+bits\s+\((.+)\)", row[1])
+    if not size:
+        raise ValueError(f"Invalid SID length: {row[0]}")
+    prefix = suffix.strip().lower() + "_" if suffix else ""
+    result: dict[str, str | int] = {}
+    if present(size[1]):
+        result[prefix + "sid_length_bits"] = number(size[1], row[0])
+    if present(size[2]):
+        result[prefix + "group_size"] = size[2]
     return result
