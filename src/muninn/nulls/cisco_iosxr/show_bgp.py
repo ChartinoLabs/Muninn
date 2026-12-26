@@ -20,7 +20,7 @@ class PathWithNulls(TypedDict):
 
 
 class TableWithNulls(TypedDict):
-    """BGP table header, routes, and reported totals."""
+    """Unicast routes with a table header."""
 
     router_id: str
     local_as: str
@@ -34,12 +34,12 @@ class TableWithNulls(TypedDict):
     nsr_issu_sync_group_versions: str | None
     dampening: str | None
     scan_interval_seconds: int | None
+    total_prefixes: int | None
+    total_paths: int | None
     routes: dict[
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
         dict[Annotated[str, SchemaDoc(text="Next-hop address.")], list[PathWithNulls]],
     ]
-    total_prefixes: int | None
-    total_paths: int | None
 
 
 class InstanceWithNulls(TypedDict):
@@ -56,6 +56,17 @@ class ResultWithNulls(TypedDict):
     """Use only the levels of grouping printed in the output."""
 
     table: TableWithNulls | None
+    routes: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
+            ],
+            dict[
+                Annotated[str, SchemaDoc(text="Next-hop address.")], list[PathWithNulls]
+            ],
+        ]
+        | None
+    )
     instances: (
         dict[Annotated[str, SchemaDoc(text="BGP instance name.")], InstanceWithNulls]
         | None

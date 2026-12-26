@@ -5,12 +5,20 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
+
+from ._cli_lines import check_new, placeholder
+from ._igp_lines import Lines
 
 if TYPE_CHECKING:
-    from muninn.nulls.cisco_iosxr.show_inventory import ShowInventoryResultWithNulls
+    from muninn.nulls.cisco_iosxr.show_inventory import (
+        ShowInventoryResultWithNulls,
+        ShowInventoryVendorTypeResultWithNulls,
+    )
 
 ComponentName = Annotated[str, SchemaDoc("Inventory component name.")]
 
@@ -100,6 +108,54 @@ class ShowInventoryParser(
             elif item is not None and line.startswith("PID:"):
                 cls._parse_pid_vid_sn(line.rstrip(), item)
                 item = None
+
+        if not result:
+            msg = "No inventory entries found in output"
+            raise ValueError(msg)
+
+        return result
+
+
+class VendorItem(InventoryItem):
+    """Inventory item with its vendor OID."""
+
+    vendor_type: NotRequired[str]
+
+
+@register(OS.CISCO_IOSXR, "show inventory vendor-type")
+class ShowInventoryVendorTypeParser(
+    BaseParser[
+        dict[ComponentName, VendorItem], "ShowInventoryVendorTypeResultWithNulls"
+    ]
+):
+    """Read inventory records with vendor OIDs."""
+
+    tags = ShowInventoryParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> dict[ComponentName, VendorItem]:
+        """Require complete rows for vendor inventory."""
+        result: dict[str, VendorItem] = {}
+        lines = Lines(output)
+        while lines.line:
+            match = lines.require(ShowInventoryParser._NAME_DESCR_PATTERN.pattern)
+            name = match["name"]
+            if INTERFACE_NAME_RE.fullmatch(name):
+                name = canonical_interface_name(name, os=OS.CISCO_IOSXR)
+            check_new(result, name, match[0])
+            item: VendorItem = {}
+            descr = match["descr"].strip()
+            if descr and descr != "NA" and not placeholder(descr):
+                item["description"] = descr
+            if ids := lines.take(ShowInventoryParser._PID_VID_SN_PATTERN.pattern):
+                for key in ("pid", "vid", "sn"):
+                    value = ids[key].strip()
+                    if value and value != "NA" and not placeholder(value):
+                        item[key] = value
+            if vendor := lines.take(r"Vendor Type:\s*(\S*)"):
+                if vendor[1] and not placeholder(vendor[1]):
+                    item["vendor_type"] = vendor[1]
+            result[name] = item
 
         if not result:
             msg = "No inventory entries found in output"

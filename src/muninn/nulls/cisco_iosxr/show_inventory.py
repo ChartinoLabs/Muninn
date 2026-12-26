@@ -20,3 +20,18 @@ class InventoryItemWithNulls(TypedDict):
 ShowInventoryResultWithNulls = dict[
     Annotated[str, SchemaDoc(text="Inventory component name.")], InventoryItemWithNulls
 ]
+
+
+class VendorItemWithNulls(TypedDict):
+    """Inventory item with its vendor OID."""
+
+    description: str | None
+    pid: str | None
+    vid: str | None
+    sn: str | None
+    vendor_type: str | None
+
+
+ShowInventoryVendorTypeResultWithNulls = dict[
+    Annotated[str, SchemaDoc(text="Inventory component name.")], VendorItemWithNulls
+]

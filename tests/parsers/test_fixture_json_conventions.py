@@ -391,6 +391,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_bgp_vrf/001_basic/expected.json",
         # BGP paths can share both prefix and next hop. Trigger histories
         # have repeated timestamps and thread IDs and preserve event order.
+        "cisco_iosxr/show_bgp_ipv4_unicast_111.111.111.111_32_brief/001_two_paths/expected.json",
+        "cisco_iosxr/show_bgp_instance_all_vrf_UIE-INET-EDGE_ipv4_unicast_neighbors_10.156.17.25_received_routes/001_received/expected.json",
         "cisco_iosxr/show_bgp_ipv4_unicast/001_multipath/expected.json",
         "cisco_iosxr/show_bgp_instance_default_all_all/001_dual_stack/expected.json",
         "cisco_iosxr/show_bgp_instance_default_all_all_process_detail/001_speaker/expected.json",

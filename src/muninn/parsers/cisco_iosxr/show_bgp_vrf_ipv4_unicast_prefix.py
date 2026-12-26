@@ -10,8 +10,12 @@ from muninn.registry import register
 from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
+from ._cli_lines import check_new, fields, placeholder
+from ._igp_lines import MISSING, Lines
+
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_vrf_ipv4_unicast_prefix import (
+        DetailResultWithNulls,
         ShowBgpVrfIpv4UnicastPrefixResultWithNulls,
     )
 
@@ -42,7 +46,7 @@ class AdditionalHop(TypedDict):
     metric: NotRequired[int]
 
 
-class BgpPrefixPath(TypedDict):
+class _PathAttributes(TypedDict):
     """Schema for one path to the prefix."""
 
     advertised_update_groups: NotRequired[list[str]]
@@ -52,10 +56,6 @@ class BgpPrefixPath(TypedDict):
     cluster_list: NotRequired[list[str]]
     psid_type: NotRequired[str]
     sub_tlv_count: NotRequired[int]
-    sids: NotRequired[dict[SegmentId, Sid]]
-    additional_next_hops: NotRequired[
-        dict[NextHopAddress, dict[NeighborAddress, AdditionalHop]]
-    ]
     speaker: NotRequired[int]
     as_path: NotRequired[str]
     received_from_rr_client: NotRequired[bool]
@@ -82,21 +82,35 @@ class BgpPrefixPath(TypedDict):
     source_rd: NotRequired[str]
 
 
-class ShowBgpVrfIpv4UnicastPrefixResult(TypedDict):
+class BgpPrefixPath(_PathAttributes):
+    """Schema for one path to the prefix."""
+
+    sids: NotRequired[dict[SegmentId, Sid]]
+    additional_next_hops: NotRequired[
+        dict[NextHopAddress, dict[NeighborAddress, AdditionalHop]]
+    ]
+
+
+class _PrefixAttributes(TypedDict):
     """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
 
     advertised_update_groups: NotRequired[list[str]]
     advertised_groups: NotRequired[dict[GroupType, list[str]]]
     advertised_peers: NotRequired[dict[PeerType, list[str]]]
-    not_in_table: NotRequired[bool]
     prefix: NotRequired[str]
     rd: NotRequired[str]
     brib_version: NotRequired[int]
     send_table_version: NotRequired[int]
-    local_label: NotRequired[int | str]
     last_modified: NotRequired[str]
     paths_available: NotRequired[int]
     best_path: NotRequired[int]
+
+
+class ShowBgpVrfIpv4UnicastPrefixResult(_PrefixAttributes):
+    """Schema for 'show bgp vrf <vrf> ipv4 unicast <prefix>' parsed output."""
+
+    not_in_table: NotRequired[bool]
+    local_label: NotRequired[int | str]
     paths: NotRequired[dict[BgpPathNumber, BgpPrefixPath]]
 
 
@@ -194,7 +208,7 @@ def _path_line(path: BgpPrefixPath, line: str) -> None:
         _path_value(path, line)
 
 
-def _path_value(path: BgpPrefixPath, line: str) -> None:
+def _path_value(path: _PathAttributes, line: str) -> None:
     """Record a labelled value line: received label, validity, communities."""
     if line.startswith("Received Label "):
         label = line.removeprefix("Received Label ")
@@ -206,7 +220,7 @@ def _path_value(path: BgpPrefixPath, line: str) -> None:
         _community(path, line)
 
 
-def _community(path: BgpPrefixPath, line: str) -> None:
+def _community(path: _PathAttributes, line: str) -> None:
     """Record a community, extended community or large community line."""
     kind, _, value = line.partition(": ")
     if kind == "Community":
@@ -222,7 +236,7 @@ def _community(path: BgpPrefixPath, line: str) -> None:
 
 
 def _advertisement(
-    target: BgpPrefixPath | ShowBgpVrfIpv4UnicastPrefixResult, line: str
+    target: _PathAttributes | _PrefixAttributes, line: str
 ) -> list[str] | None:
     if re.fullmatch(
         r"Advertised (?:IPv4 Unicast paths )?to update-groups "
@@ -405,4 +419,255 @@ class ShowBgpVrfIpv4UnicastPrefixParser(
         if "prefix" not in result:
             msg = "No BGP routing table entry found in output"
             raise ValueError(msg)
+        return result
+
+
+class DetailSid(TypedDict):
+    """SRv6 information for one SID."""
+
+    sid_type: int
+    sid_description: str
+    behavior: NotRequired[int | str]
+    sub_sub_tlv_count: NotRequired[int]
+    f: NotRequired[str]
+    r2: NotRequired[str]
+    r3: NotRequired[str]
+    locator_block_length: NotRequired[int]
+    locator_node_length: NotRequired[int]
+    function_length: NotRequired[int]
+    argument_length: NotRequired[int]
+    transpose_length: NotRequired[int]
+    transpose_offset: NotRequired[int]
+    structure_type: NotRequired[int]
+    structure_description: NotRequired[str]
+
+
+class DetailPath(_PathAttributes):
+    """Path with comparison and SRv6 detail fields."""
+
+    advertised_address_family: NotRequired[str]
+    sids: NotRequired[dict[SegmentId, DetailSid]]
+    flags: NotRequired[str]
+    import_flags: NotRequired[str]
+    if_handle: NotRequired[str]
+    psid_r: NotRequired[str]
+    best_of_as: NotRequired[str]
+    comparison: NotRequired[str]
+    compared_to_path: NotRequired[int]
+
+
+class DetailResult(_PrefixAttributes):
+    """Routing table entry with path comparisons or VRF prefix details."""
+
+    advertised_address_family: NotRequired[str]
+    flags: NotRequired[str]
+    paths: NotRequired[dict[BgpPathNumber, DetailPath]]
+
+
+def _detail_origin(path: DetailPath, line: str, match: re.Match[str]) -> None:
+    check_new(path, "origin", line)
+    if not placeholder(match["origin"]):
+        path["origin"] = match["origin"]
+    for item in (part.strip() for part in match["rest"].split(",")):
+        if fields(
+            path,
+            item,
+            (
+                r"metric (?P<n_metric>.+)",
+                r"localpref (?P<n_localpref>.+)",
+                r"weight (?P<n_weight>.+)",
+            ),
+        ):
+            continue
+        if item and not placeholder(item):
+            path.setdefault("status", []).append(item)
+
+
+def _detail_advertisement(target: DetailPath | DetailResult, line: str) -> list[str]:
+    if m := re.fullmatch(
+        r"Advertised (.+?) paths to update-groups \(with more than one peer\):", line
+    ):
+        check_new(target, "advertised_address_family", line)
+        target["advertised_address_family"] = m[1]
+        return target.setdefault("advertised_update_groups", [])
+    items = _advertisement(target, line)
+    if items is None:
+        raise ValueError(line)
+    return items
+
+
+def _detail_header(result: DetailResult, line: str) -> None:
+    if m := _ENTRY_RE.fullmatch(line):
+        check_new(result, "prefix", line)
+        result["prefix"] = m["prefix"]
+        if m["rd"] and not placeholder(m["rd"]):
+            result["rd"] = m["rd"]
+    elif re.fullmatch(r"Versions:|Process\s+bRIB/RIB\s+SendTblVer", line):
+        return
+    elif not fields(
+        result,
+        line,
+        (
+            r"Speaker\s+(?P<n_brib_version>\S+)\s+(?P<n_send_table_version>\S+)",
+            r"Last Modified: (?P<last_modified>.+)",
+            r"Paths: \((?P<n_paths_available>\S+) available"
+            r"(?:, best #(?P<n_best_path>\S+))?\)",
+            r"Flags: (?P<flags>\S+);",
+        ),
+    ):
+        raise ValueError(line)
+
+
+def _detail_line(path: DetailPath, line: str) -> None:
+    if fields(
+        path,
+        line,
+        (
+            r"Origin-AS validity: (?P<origin_as_validity>.+)",
+            r"Flags: (?P<flags>\S+), import: (?P<import_flags>\S+)",
+            r"best of AS (?P<best_of_as>\S+), (?P<comparison>.+)",
+            r"(?P<comparison>.+) \(path #(?P<n_compared_to_path>\d+)\)",
+            r"(?P<next_hop>[\da-fA-F.:]+)(?: \(metric (?P<n_next_hop_metric>\S+)\))?"
+            r" from (?P<from_peer>[\da-fA-F.:]+) \((?P<router_id>[\d.]+)\)"
+            r"(?:, if-handle (?P<if_handle>\S+))?",
+            r"Received Path ID (?P<n_received_path_id>\S+), Local Path ID "
+            r"(?P<n_local_path_id>\S+), "
+            r"version (?P<n_version>\S+)",
+            r"Source AFI: (?P<source_afi>.+?), Source VRF: (?P<source_vrf>\S+), "
+            r"Source Route Distinguisher: (?P<source_rd>\S+)",
+            r"PSID-Type:(?P<psid_type>\S+), SubTLV Count:(?P<n_sub_tlv_count>[^,]+)"
+            r"(?:, R:(?P<psid_r>\S+),)?",
+        ),
+    ):
+        return
+    if match := _ORIGIN_RE.match(line):
+        _detail_origin(path, line, match)
+    elif line.startswith("Received Label "):
+        check_new(path, "received_label", line)
+        if not placeholder(line.removeprefix("Received Label ")):
+            _path_value(path, line)
+    elif line.startswith(_COMMUNITY_PREFIXES):
+        _community(path, line)
+    elif line == "Not advertised to any peer":
+        check_new(path, "not_advertised", line)
+        path["not_advertised"] = True
+    elif "next_hop" not in path and (m := _AS_PATH_RE.fullmatch(line)):
+        path["as_path"] = (path.get("as_path", "") + " " + m["as_path"]).strip()
+        if m["rr"]:
+            path["received_from_rr_client"] = True
+    else:
+        _detail_srv6(path, line)
+
+
+def _sid_info(path: DetailPath, m: re.Match[str]) -> None:
+    sids = path.setdefault("sids", {})
+    check_new(sids, m["sid"], m[0])
+    behavior = m["behavior"]
+    sid = DetailSid(
+        sid_type=int(m[1]),
+        sid_description=m[2],
+    )
+    if not placeholder(behavior):
+        sid["behavior"] = int(behavior) if behavior.isdecimal() else behavior
+    if m["count"].isdigit():
+        sid["sub_sub_tlv_count"] = int(m["count"])
+    if m["f"] and not placeholder(m["f"]):
+        sid["f"] = m["f"]
+    if m["r2"] and not placeholder(m["r2"]):
+        sid["r2"] = m["r2"]
+    if m["r3"] and not placeholder(m["r3"]):
+        sid["r3"] = m["r3"]
+    sids[m["sid"]] = sid
+
+
+def _structure(path: DetailPath, line: str) -> None:
+    if not (sids := path.get("sids")):
+        raise ValueError(line)
+    sid = sids[next(reversed(sids))]
+    if not fields(
+        sid,
+        line,
+        (
+            r"T:(?P<n_structure_type>\S+)\((?P<structure_description>[^)]+)\):",
+            r"Length \[Loc-blk,Loc-node,Func,Arg\]:\[(?P<n_locator_block_length>[^,]+),"
+            r"(?P<n_locator_node_length>[^,]+),(?P<n_function_length>[^,]+),"
+            r"(?P<n_argument_length>[^\]]+)\], "
+            r"Tpose-len:(?P<n_transpose_length>\S+), "
+            r"Tpose-offset:(?P<n_transpose_offset>\S+)",
+        ),
+    ):
+        raise ValueError(line)
+
+
+def _detail_srv6(path: DetailPath, line: str) -> None:
+    if line in {"SubTLV:", "SubSubTLV:"}:
+        return
+    if m := re.fullmatch(r"Originator: (\S+), Cluster list: (.+)", line):
+        check_new(path, "originator", line)
+        path.update(originator=m[1], cluster_list=m[2].split(", "))
+    elif m := re.fullmatch(
+        r"T:(\d+)\(([^)]+)\), Sid:(?P<sid>\S+), "
+        r"(?:F:(?P<f>\S+), R2:(?P<r2>\S+), )?Behavior:(?P<behavior>[^,]+), "
+        rf"(?:R3:(?P<r3>\S+), )?SS-TLV Count:(?P<count>\d+|{MISSING})",
+        line,
+    ):
+        _sid_info(path, m)
+    else:
+        _structure(path, line)
+
+
+_AF_PREFIX = (
+    r"(?P<address_family>(?:ipv|vpnv)[46](?: [\w-]+)?) "
+    r"(?P<prefix>[\da-fA-F.:]+(?:/\d+)?)"
+)
+
+
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp vrf (?P<vrf>[^\s|]+) " + _AF_PREFIX + r" detail",
+    doc_template="show bgp vrf <vrf> <address-family> <prefix> detail",
+)
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp " + _AF_PREFIX + r" bestpath-compare",
+    doc_template="show bgp <address-family> <prefix> bestpath-compare",
+)
+class ShowBgpPrefixDetailParser(BaseParser[DetailResult, "DetailResultWithNulls"]):
+    """Read the additional fields in detail and bestpath comparison output."""
+
+    tags = ShowBgpVrfIpv4UnicastPrefixParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> DetailResult:
+        """Read complete rows, including wrapped advertisements and attributes."""
+        result: DetailResult = {}
+        path: DetailPath | None = None
+        items: list[str] | None = None
+        indent = 0
+        lines = Lines("\n".join(_entry_lines(output)))
+        _detail_header(result, lines.require(_ENTRY_RE.pattern)[0])
+        while lines.line:
+            raw = " " * lines.indent + lines.line
+            line = lines.require(".+")[0]
+            if items is not None and _advertised_item(raw, indent):
+                items.extend(line.split())
+                continue
+            items = None
+            if line.startswith("Advertised "):
+                items = _detail_advertisement(
+                    path if path is not None else result, line
+                )
+                indent = len(raw) - len(raw.lstrip())
+            elif m := re.fullmatch(
+                rf"Path #(\d+):(?: Received by speaker (\d+|{MISSING}))?", line
+            ):
+                paths = result.setdefault("paths", {})
+                check_new(paths, m[1], line)
+                path = paths[m[1]] = DetailPath()
+                if m[2] and m[2].isdigit():
+                    path["speaker"] = int(m[2])
+            elif path is None:
+                _detail_header(result, line)
+            else:
+                _detail_line(path, line)
         return result
