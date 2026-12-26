@@ -145,7 +145,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_isis_database_verbose/003_applications/expected.json",
         "iosxe/show_isis_database_verbose/004_loss/expected.json",
         "iosxe/show_isis_database_verbose/005_srv6/expected.json",
+        # An mDNS record can have blank data or repeat across VLANs.
+        "iosxe/show_mdns-sd_cache/001_ptr/expected.json",
         # Log events can repeat and their order matters.
+        "iosxe/show_logging_onboard_rp_active_message_continuous/001_transceivers/expected.json",
+        "iosxe/show_logging_onboard_switch_1_clilog/001_repeated/expected.json",
         "iosxe/show_isis_lsp-log/001_tagged/expected.json",
         "iosxe/show_isis_lsp-log/002_untagged/expected.json",
         # Meraki changes are ordered history. Several changes can share a timestamp.
