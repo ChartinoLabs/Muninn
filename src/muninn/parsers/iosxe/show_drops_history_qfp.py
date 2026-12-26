@@ -36,6 +36,16 @@ class ShowDropsHistoryQfpResult(TypedDict):
     global_drop_stats: dict[DropReason, DropCounts]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform hardware qfp (?P<status>\w+) statistics drop history",
+    doc_template="show platform hardware qfp <status> statistics drop history",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform hardware qfp (?P<status>\w+) statistics drop history clear",
+    doc_template="show platform hardware qfp <status> statistics drop history clear",
+)
 @register(OS.CISCO_IOSXE, "show drops history qfp")
 @register(OS.CISCO_IOSXE, "show drops history qfp clear")
 class ShowDropsHistoryQfpParser(
