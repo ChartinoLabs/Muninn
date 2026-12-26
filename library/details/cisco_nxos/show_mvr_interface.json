@@ -1,0 +1,95 @@
+{
+  "os": "cisco_nxos",
+  "command": "show mvr interface",
+  "schema": {
+    "name": "ShowMvrInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MvrInterface",
+            "fields": {
+              "vlan": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mvr_vlan": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MVR sources and receivers with VLAN ranges",
+      "input": "Port         VLAN Type      Status    MVR-VLAN\n----         ---- ----      ------    --------\nPo10         100  SOURCE    ACTIVE    100-101\nPo201        201  RECEIVER  ACTIVE    100-101,340\nPo202        202  RECEIVER  ACTIVE    100-101,340\nPo203        203  RECEIVER  ACTIVE    100-101,340\nPo204        204  RECEIVER  INACTIVE  100-101,340\nEth1/9       340  SOURCE    ACTIVE    340\nEth1/10      20   RECEIVER  ACTIVE    100-101,340\n\nStatus INVALID indicates one of the following misconfiguration:\na) Interface is not a switchport.\nb) MVR receiver is not in access mode.\nc) MVR source is in fex-fabric mode.\n",
+      "expected": {
+        "interfaces": {
+          "Port-channel10": {
+            "vlan": 100,
+            "type": "SOURCE",
+            "status": "ACTIVE",
+            "mvr_vlan": "100-101"
+          },
+          "Port-channel201": {
+            "vlan": 201,
+            "type": "RECEIVER",
+            "status": "ACTIVE",
+            "mvr_vlan": "100-101,340"
+          },
+          "Port-channel202": {
+            "vlan": 202,
+            "type": "RECEIVER",
+            "status": "ACTIVE",
+            "mvr_vlan": "100-101,340"
+          },
+          "Port-channel203": {
+            "vlan": 203,
+            "type": "RECEIVER",
+            "status": "ACTIVE",
+            "mvr_vlan": "100-101,340"
+          },
+          "Port-channel204": {
+            "vlan": 204,
+            "type": "RECEIVER",
+            "status": "INACTIVE",
+            "mvr_vlan": "100-101,340"
+          },
+          "Ethernet1/9": {
+            "vlan": 340,
+            "type": "SOURCE",
+            "status": "ACTIVE",
+            "mvr_vlan": "340"
+          },
+          "Ethernet1/10": {
+            "vlan": 20,
+            "type": "RECEIVER",
+            "status": "ACTIVE",
+            "mvr_vlan": "100-101,340"
+          }
+        }
+      }
+    }
+  ]
+}

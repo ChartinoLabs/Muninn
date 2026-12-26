@@ -1,0 +1,72 @@
+{
+  "os": "cisco_nxos",
+  "command": "show cores",
+  "schema": {
+    "name": "ShowCoresResult",
+    "fields": {
+      "vdcs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual device context ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Module number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Core instance number.",
+              "value": {
+                "name": "Core",
+                "fields": {
+                  "process_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "pid": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "date": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two core instances for one BGP process",
+      "input": "\nVDC  Module  Instance  Process-name     PID       Date(Year-Month-Day Time)\n---  ------  --------  ---------------  --------  -------------------------\n1    27      1         bgp              8083      2020-08-17 18:00:56\n1    27      2         bgp              8083      2020-08-17 18:04:03\n",
+      "expected": {
+        "vdcs": {
+          "1": {
+            "27": {
+              "1": {
+                "process_name": "bgp",
+                "pid": 8083,
+                "date": "2020-08-17 18:00:56"
+              },
+              "2": {
+                "process_name": "bgp",
+                "pid": 8083,
+                "date": "2020-08-17 18:04:03"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

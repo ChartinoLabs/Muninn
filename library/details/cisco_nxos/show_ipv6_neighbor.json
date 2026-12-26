@@ -1,0 +1,98 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 neighbor",
+  "schema": {
+    "name": "ShowIpv6NeighborResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "AdjacencyTable",
+            "fields": {
+              "total_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "Adjacency",
+                      "fields": {
+                        "age": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "mac_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "pref": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two IPv6 adjacencies on one interface",
+      "input": "P1# show ipv6 neighbor \n\nFlags: # - Adjacencies Throttled for Glean\n       G - Adjacencies of vPC peer with G/W bit\n       R - Adjacencies learnt remotely\n       CP - Added via L2RIB, Control plane Adjacencies\n       PS - Added via L2RIB, Peer Sync\n       RO - Re-Originated Peer Sync Entry\n\nIPv6 Adjacency Table for VRF default\nTotal number of entries: 2\nAddress         Age       MAC Address     Pref Source     Interface\n2001:db8:2::3   00:00:10  0000.0000.0203  50   icmpv6     Ethernet1/46        \n2001:db8:2::4   00:00:05  0000.0000.0204  50   icmpv6     Ethernet1/46 \n\t",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "neighbors": {
+              "2001:db8:2::3": {
+                "Ethernet1/46": {
+                  "age": "00:00:10",
+                  "mac_address": "0000.0000.0203",
+                  "pref": 50,
+                  "source": "icmpv6"
+                }
+              },
+              "2001:db8:2::4": {
+                "Ethernet1/46": {
+                  "age": "00:00:05",
+                  "mac_address": "0000.0000.0204",
+                  "pref": 50,
+                  "source": "icmpv6"
+                }
+              }
+            },
+            "total_entries": 2
+          }
+        }
+      }
+    }
+  ]
+}

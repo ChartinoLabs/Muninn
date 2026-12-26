@@ -1,0 +1,88 @@
+{
+  "os": "cisco_nxos",
+  "command": "show mvr groups",
+  "schema": {
+    "name": "ShowMvrGroupsResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Multicast group address.",
+            "value": {
+              "name": "GroupRange",
+              "fields": {
+                "group_end": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "mask": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "global_default": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MVR groups with masks, counts, and a port",
+      "input": "* - Global default MVR VLAN.\n\nGroup start    Group end       Count  MVR-VLAN Interface\n                               Mask\n-------------  --------------- ------ -------- -----------\n228.1.2.240    228.1.2.255     /28     101\n230.1.1.1      230.1.1.4        4     *100\n235.1.1.6      235.1.1.6        1      340\n225.1.3.1      225.1.3.1        1     *100     Eth1/10\n",
+      "expected": {
+        "vlans": {
+          "101": {
+            "228.1.2.240": {
+              "group_end": "228.1.2.255",
+              "mask": "/28"
+            }
+          },
+          "100": {
+            "230.1.1.1": {
+              "group_end": "230.1.1.4",
+              "count": 4,
+              "global_default": true
+            },
+            "225.1.3.1": {
+              "group_end": "225.1.3.1",
+              "count": 1,
+              "interface": "Ethernet1/10",
+              "global_default": true
+            }
+          },
+          "340": {
+            "235.1.1.6": {
+              "group_end": "235.1.1.6",
+              "count": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

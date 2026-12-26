@@ -1,0 +1,112 @@
+{
+  "os": "cisco_nxos",
+  "command": "show redundancy status",
+  "schema": {
+    "name": "ShowRedundancyStatusResult",
+    "fields": {
+      "redundancy_mode": {
+        "type": {
+          "name": "Mode",
+          "fields": {
+            "administrative": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "operational": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "supervisors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Supervisor identifier such as sup-1.",
+          "value": {
+            "name": "Supervisor",
+            "fields": {
+              "position": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "redundancy_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "supervisor_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "internal_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "system_start_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "kernel_uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_supervisor_uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active and standby supervisors with system uptime",
+      "input": "\n\nRedundancy mode\n---------------\n  administrative:   HA\n     operational:   HA\n\nThis supervisor (sup-1)\n-----------------------\nRedundancy state:   Active\nSupervisor state:   Active\n  Internal state:   Active with HA standby\n\nOther supervisor (sup-2)\n------------------------\nRedundancy state:   Standby\n\nSupervisor state:   HA standby\n  Internal state:   HA standby\n\nSystem start time:          Fri Apr 21 01:53:24 2017\n\nSystem uptime:              0 days, 7 hours, 57 minutes, 30 seconds\nKernel uptime:              0 days, 8 hours, 0 minutes, 56 seconds\nActive supervisor uptime:   0 days, 7 hours, 57 minutes, 30 seconds\n\n",
+      "expected": {
+        "system_start_time": "Fri Apr 21 01:53:24 2017",
+        "system_uptime": "0 days, 7 hours, 57 minutes, 30 seconds",
+        "kernel_uptime": "0 days, 8 hours, 0 minutes, 56 seconds",
+        "active_supervisor_uptime": "0 days, 7 hours, 57 minutes, 30 seconds",
+        "redundancy_mode": {
+          "administrative": "HA",
+          "operational": "HA"
+        },
+        "supervisors": {
+          "sup-1": {
+            "redundancy_state": "Active",
+            "supervisor_state": "Active",
+            "internal_state": "Active with HA standby",
+            "position": "This"
+          },
+          "sup-2": {
+            "redundancy_state": "Standby",
+            "supervisor_state": "HA standby",
+            "internal_state": "HA standby",
+            "position": "Other"
+          }
+        }
+      }
+    }
+  ]
+}

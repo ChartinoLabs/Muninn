@@ -1,0 +1,218 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 pim statistics",
+  "schema": {
+    "name": "ShowIpv6PimStatisticsResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Statistics",
+            "fields": {
+              "last_reset": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "register_processing": {
+                "type": {
+                  "name": "RegisterProcessing",
+                  "fields": {
+                    "registers_sent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "registers_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "null_registers_sent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "null_registers_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "register_stops_sent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "register_stops_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "registers_received_not_rp": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "registers_received_ssm": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "registers_received_bidir": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "bsr_processing": {
+                "type": {
+                  "name": "BsrProcessing",
+                  "fields": {
+                    "bootstraps_sent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bootstraps_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "candidate_rps_sent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "candidate_rps_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bs_from_non_neighbors": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bs_from_border_interfaces": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bs_length_errors": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bs_rpf_failed": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bs_received_not_listen_configured": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "candidate_rps_from_border_interfaces": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "candidate_rps_received_not_listen_configured": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "general_errors": {
+                "type": {
+                  "name": "GeneralErrors",
+                  "fields": {
+                    "control_plane_rpf_failure_no_route": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "data_plane_rpf_failure_no_route": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "data_plane_no_multicast_state": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "data_plane_create_route_state_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 PIM register, bootstrap, and error counters",
+      "input": "PIM Global Counter Statistics for VRF:default, last reset: never\n  Register processing (sent/received):\n    Registers: 0/0, Null registers: 0/0, Register-Stops: 0/0\n    Registers received and not RP: 0\n    Registers received for SSM/Bidir groups: 0/0\n  BSR processing (sent/received):\n    Bootstraps: 0/0, Candidate-RPs: 0/0\n    BSs from non-neighbors: 0, BSs from border interfaces: 0\n    BS length errors: 0, BSs which RPF failed: 0\n    BSs received but not listen configured: 0\n    Cand-RPs from border interfaces: 0\n    Cand-RPs received but not listen configured: 0\n  General errors:\n    Control-plane RPF failure due to no route found: 5\n    Data-plane RPF failure due to no route found: 0\n    Data-plane no multicast state found: 0\n    Data-plane create route state count: 0\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "register_processing": {
+              "registers_sent": 0,
+              "registers_received": 0,
+              "null_registers_sent": 0,
+              "null_registers_received": 0,
+              "register_stops_sent": 0,
+              "register_stops_received": 0,
+              "registers_received_not_rp": 0,
+              "registers_received_ssm": 0,
+              "registers_received_bidir": 0
+            },
+            "bsr_processing": {
+              "bootstraps_sent": 0,
+              "bootstraps_received": 0,
+              "candidate_rps_sent": 0,
+              "candidate_rps_received": 0,
+              "bs_from_non_neighbors": 0,
+              "bs_from_border_interfaces": 0,
+              "bs_length_errors": 0,
+              "bs_rpf_failed": 0,
+              "bs_received_not_listen_configured": 0,
+              "candidate_rps_from_border_interfaces": 0,
+              "candidate_rps_received_not_listen_configured": 0
+            },
+            "general_errors": {
+              "control_plane_rpf_failure_no_route": 5,
+              "data_plane_rpf_failure_no_route": 0,
+              "data_plane_no_multicast_state": 0,
+              "data_plane_create_route_state_count": 0
+            },
+            "last_reset": "never"
+          }
+        }
+      }
+    }
+  ]
+}

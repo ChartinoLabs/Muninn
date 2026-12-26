@@ -1,0 +1,194 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip mroute sr umnat",
+  "schema": {
+    "name": "ShowIpMrouteSrUmnatResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "UmnatTable",
+            "fields": {
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source prefix or * for all sources.",
+                    "value": {
+                      "name": "UmnatRoute",
+                      "fields": {
+                        "outgoing_interface_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interfaces": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Interface name.",
+                            "value": {
+                              "name": "OutgoingInterface",
+                              "fields": {
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "protocols": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "flag": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "outgoing_interface_flag": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "translations": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Source prefix or * for all sources.",
+                              "value": {
+                                "name": "Translation",
+                                "fields": {
+                                  "udp_src": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "udp_dst": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        },
+                        "chained_translations": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Multicast group address.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Source IP address.",
+                              "value": "str"
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Chained multicast translations with UDP ports and outgoing interfaces",
+      "input": "IP Multicast Routing Table for VRF \"default\"\n(21.1.1.1/32, 1.2.3.4/32)\nTranslation:\nSR: (57.1.1.51/32, 227.1.1.1/32) udp src: 1000, udp dst : 500\nOutgoing interface list: (count: 1)\nloopback100, uptime: 1d01h, static\nChained translations:\nSR: (21.1.1.2, 229.1.1.1) OIF: Ethernet1/7\n\n(21.1.1.1/32, 1.2.3.5/32)\nTranslation:\nSR: (57.1.1.51/32, 227.1.1.1/32) udp src: 0, udp dst : 0\nOutgoing interface list: (count: 1)\nloopback100, uptime: 1d01h, static\nChained translations:\nSR: (21.1.1.2, 229.1.1.1) OIF: Ethernet1/7\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "routes": {
+              "1.2.3.4/32": {
+                "21.1.1.1/32": {
+                  "translations": {
+                    "227.1.1.1/32": {
+                      "57.1.1.51/32": {
+                        "udp_src": 1000,
+                        "udp_dst": 500
+                      }
+                    }
+                  },
+                  "outgoing_interface_count": 1,
+                  "outgoing_interfaces": {
+                    "Loopback100": {
+                      "protocols": [
+                        "static"
+                      ],
+                      "uptime": "1d01h"
+                    }
+                  },
+                  "chained_translations": {
+                    "229.1.1.1": {
+                      "21.1.1.2": "Ethernet1/7"
+                    }
+                  }
+                }
+              },
+              "1.2.3.5/32": {
+                "21.1.1.1/32": {
+                  "translations": {
+                    "227.1.1.1/32": {
+                      "57.1.1.51/32": {
+                        "udp_src": 0,
+                        "udp_dst": 0
+                      }
+                    }
+                  },
+                  "outgoing_interface_count": 1,
+                  "outgoing_interfaces": {
+                    "Loopback100": {
+                      "protocols": [
+                        "static"
+                      ],
+                      "uptime": "1d01h"
+                    }
+                  },
+                  "chained_translations": {
+                    "229.1.1.1": {
+                      "21.1.1.2": "Ethernet1/7"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

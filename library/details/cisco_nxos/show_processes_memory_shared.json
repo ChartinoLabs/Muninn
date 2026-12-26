@@ -1,0 +1,368 @@
+{
+  "os": "cisco_nxos",
+  "command": "show processes memory shared",
+  "schema": {
+    "name": "ShowProcessesMemorySharedResult",
+    "fields": {
+      "components": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Shared memory component name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Shared memory segment address.",
+            "value": {
+              "name": "Segment",
+              "fields": {
+                "size_kbytes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "size_flag": {
+                  "type": "str",
+                  "required": false,
+                  "description": "+ for dynamic, * for non-default size."
+                },
+                "parenthesized_size_kbytes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "used_kbytes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "available_kbytes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ref_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "totals": {
+        "type": {
+          "name": "Totals",
+          "fields": {
+            "size_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "used_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic and non-default shared memory segments with totals",
+      "input": "Component                Shared Memory         Size                    Used     Available    Ref\n                               Address     (kbytes)                (kbytes)      (kbytes)  Count\nsmm                     0x700000000000         1028                       5          1023     53\ncli                     0x700000101000       204804*                 132224         72580     12\nuxrib-rnh               0x70000c902000       131076*                     96        130980     34\nnpacl                   0x700014903000         4100*                      4          4096      2\nurib                    0x700014d04000         3072+ (1572868)         2075           997     34\nurib-pib                0x700074d05000         1028*                    381           647     34\nurib-redist             0x700074e06000         5124*                    428          4696     34\nurib-ufdm               0x700075307000         8196*                    833          7363      1\nu6rib                   0x700075b08000         3072+  (786436)         1962          1110     26\nu6rib-pib               0x7000a5b09000         1028*                    445           583     26\nu6rib-notify            0x7000a5c0a000         4100*                   1022          3078     26\nam                      0x7000a600b000         1028*                      6          1022     12\nam_lim                  0x7000a610c000           68*                      2            66     12\nicmpv6                  0x7000a611d000        10244*                      9         10235     18\narp                     0x7000a6b1e000        12292*                     77         12215      8\nip                      0x7000a771f000        10244                     394          9850     31\nipv6                    0x7000a8120000        16388*                    135         16253     19\nrpm                     0x7000a9121000         2048+   (61444)            2          2046     16\nmld                     0x7000acd22000           68                       0            68      2\nigmp                    0x7000acd33000         3076                       0          3076      2\nmrib                    0x7000ad034000         3072+   (59396)          810          2262      4\nm6rib                   0x7000b0a35000         3072+   (10244)          937          2135      4\nmrib-mfdm               0x7000b1436000         6148*                      0          6148      1\nm6rib-mfdm              0x7000b1a37000         6148*                      0          6148      1\nmcastfwdv6              0x7000b2038000        25604*                     22         25582      3\npim                     0x7000b3939000        20484                      22         20462      4\npim_ipc                 0x7000b4d3a000         2048+   (25604)            1          2047      2\nmcastfwd                0x7000b663b000        61444*                    657         60787      3\npim6                    0x7000ba23c000         8196                      23          8173      4\npim6_ipc                0x7000baa3d000         2048+   (25604)            1          2047      2\n\nShared memory totals - Size: 3041 MB, Used: 162 MB, Available: 2888 MB\n'+' - Dynamic shared memory segment.\n'*' - Non-default sized share memory segment.\n",
+      "expected": {
+        "components": {
+          "smm": {
+            "0x700000000000": {
+              "size_kbytes": 1028,
+              "used_kbytes": 5,
+              "available_kbytes": 1023,
+              "ref_count": 53
+            }
+          },
+          "cli": {
+            "0x700000101000": {
+              "size_kbytes": 204804,
+              "size_flag": "*",
+              "used_kbytes": 132224,
+              "available_kbytes": 72580,
+              "ref_count": 12
+            }
+          },
+          "uxrib-rnh": {
+            "0x70000c902000": {
+              "size_kbytes": 131076,
+              "size_flag": "*",
+              "used_kbytes": 96,
+              "available_kbytes": 130980,
+              "ref_count": 34
+            }
+          },
+          "npacl": {
+            "0x700014903000": {
+              "size_kbytes": 4100,
+              "size_flag": "*",
+              "used_kbytes": 4,
+              "available_kbytes": 4096,
+              "ref_count": 2
+            }
+          },
+          "urib": {
+            "0x700014d04000": {
+              "size_kbytes": 3072,
+              "size_flag": "+",
+              "parenthesized_size_kbytes": 1572868,
+              "used_kbytes": 2075,
+              "available_kbytes": 997,
+              "ref_count": 34
+            }
+          },
+          "urib-pib": {
+            "0x700074d05000": {
+              "size_kbytes": 1028,
+              "size_flag": "*",
+              "used_kbytes": 381,
+              "available_kbytes": 647,
+              "ref_count": 34
+            }
+          },
+          "urib-redist": {
+            "0x700074e06000": {
+              "size_kbytes": 5124,
+              "size_flag": "*",
+              "used_kbytes": 428,
+              "available_kbytes": 4696,
+              "ref_count": 34
+            }
+          },
+          "urib-ufdm": {
+            "0x700075307000": {
+              "size_kbytes": 8196,
+              "size_flag": "*",
+              "used_kbytes": 833,
+              "available_kbytes": 7363,
+              "ref_count": 1
+            }
+          },
+          "u6rib": {
+            "0x700075b08000": {
+              "size_kbytes": 3072,
+              "size_flag": "+",
+              "parenthesized_size_kbytes": 786436,
+              "used_kbytes": 1962,
+              "available_kbytes": 1110,
+              "ref_count": 26
+            }
+          },
+          "u6rib-pib": {
+            "0x7000a5b09000": {
+              "size_kbytes": 1028,
+              "size_flag": "*",
+              "used_kbytes": 445,
+              "available_kbytes": 583,
+              "ref_count": 26
+            }
+          },
+          "u6rib-notify": {
+            "0x7000a5c0a000": {
+              "size_kbytes": 4100,
+              "size_flag": "*",
+              "used_kbytes": 1022,
+              "available_kbytes": 3078,
+              "ref_count": 26
+            }
+          },
+          "am": {
+            "0x7000a600b000": {
+              "size_kbytes": 1028,
+              "size_flag": "*",
+              "used_kbytes": 6,
+              "available_kbytes": 1022,
+              "ref_count": 12
+            }
+          },
+          "am_lim": {
+            "0x7000a610c000": {
+              "size_kbytes": 68,
+              "size_flag": "*",
+              "used_kbytes": 2,
+              "available_kbytes": 66,
+              "ref_count": 12
+            }
+          },
+          "icmpv6": {
+            "0x7000a611d000": {
+              "size_kbytes": 10244,
+              "size_flag": "*",
+              "used_kbytes": 9,
+              "available_kbytes": 10235,
+              "ref_count": 18
+            }
+          },
+          "arp": {
+            "0x7000a6b1e000": {
+              "size_kbytes": 12292,
+              "size_flag": "*",
+              "used_kbytes": 77,
+              "available_kbytes": 12215,
+              "ref_count": 8
+            }
+          },
+          "ip": {
+            "0x7000a771f000": {
+              "size_kbytes": 10244,
+              "used_kbytes": 394,
+              "available_kbytes": 9850,
+              "ref_count": 31
+            }
+          },
+          "ipv6": {
+            "0x7000a8120000": {
+              "size_kbytes": 16388,
+              "size_flag": "*",
+              "used_kbytes": 135,
+              "available_kbytes": 16253,
+              "ref_count": 19
+            }
+          },
+          "rpm": {
+            "0x7000a9121000": {
+              "size_kbytes": 2048,
+              "size_flag": "+",
+              "parenthesized_size_kbytes": 61444,
+              "used_kbytes": 2,
+              "available_kbytes": 2046,
+              "ref_count": 16
+            }
+          },
+          "mld": {
+            "0x7000acd22000": {
+              "size_kbytes": 68,
+              "used_kbytes": 0,
+              "available_kbytes": 68,
+              "ref_count": 2
+            }
+          },
+          "igmp": {
+            "0x7000acd33000": {
+              "size_kbytes": 3076,
+              "used_kbytes": 0,
+              "available_kbytes": 3076,
+              "ref_count": 2
+            }
+          },
+          "mrib": {
+            "0x7000ad034000": {
+              "size_kbytes": 3072,
+              "size_flag": "+",
+              "parenthesized_size_kbytes": 59396,
+              "used_kbytes": 810,
+              "available_kbytes": 2262,
+              "ref_count": 4
+            }
+          },
+          "m6rib": {
+            "0x7000b0a35000": {
+              "size_kbytes": 3072,
+              "size_flag": "+",
+              "parenthesized_size_kbytes": 10244,
+              "used_kbytes": 937,
+              "available_kbytes": 2135,
+              "ref_count": 4
+            }
+          },
+          "mrib-mfdm": {
+            "0x7000b1436000": {
+              "size_kbytes": 6148,
+              "size_flag": "*",
+              "used_kbytes": 0,
+              "available_kbytes": 6148,
+              "ref_count": 1
+            }
+          },
+          "m6rib-mfdm": {
+            "0x7000b1a37000": {
+              "size_kbytes": 6148,
+              "size_flag": "*",
+              "used_kbytes": 0,
+              "available_kbytes": 6148,
+              "ref_count": 1
+            }
+          },
+          "mcastfwdv6": {
+            "0x7000b2038000": {
+              "size_kbytes": 25604,
+              "size_flag": "*",
+              "used_kbytes": 22,
+              "available_kbytes": 25582,
+              "ref_count": 3
+            }
+          },
+          "pim": {
+            "0x7000b3939000": {
+              "size_kbytes": 20484,
+              "used_kbytes": 22,
+              "available_kbytes": 20462,
+              "ref_count": 4
+            }
+          },
+          "pim_ipc": {
+            "0x7000b4d3a000": {
+              "size_kbytes": 2048,
+              "size_flag": "+",
+              "parenthesized_size_kbytes": 25604,
+              "used_kbytes": 1,
+              "available_kbytes": 2047,
+              "ref_count": 2
+            }
+          },
+          "mcastfwd": {
+            "0x7000b663b000": {
+              "size_kbytes": 61444,
+              "size_flag": "*",
+              "used_kbytes": 657,
+              "available_kbytes": 60787,
+              "ref_count": 3
+            }
+          },
+          "pim6": {
+            "0x7000ba23c000": {
+              "size_kbytes": 8196,
+              "used_kbytes": 23,
+              "available_kbytes": 8173,
+              "ref_count": 4
+            }
+          },
+          "pim6_ipc": {
+            "0x7000baa3d000": {
+              "size_kbytes": 2048,
+              "size_flag": "+",
+              "parenthesized_size_kbytes": 25604,
+              "used_kbytes": 1,
+              "available_kbytes": 2047,
+              "ref_count": 2
+            }
+          }
+        },
+        "totals": {
+          "size_mb": 3041,
+          "used_mb": 162,
+          "available_mb": 2888
+        }
+      }
+    }
+  ]
+}

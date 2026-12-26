@@ -1,0 +1,32 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip pim host-proxy",
+  "schema": {
+    "name": "ShowIpPimHostProxyResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Host and source-group proxies on three interfaces",
+      "input": "PIM host proxy interfaces\n==========================\nType: SG - Host SG Proxy, H - Host Proxy \nVlan70(H)       port-channel10.40(SG)    Ethernet1/1.40(H)",
+      "expected": {
+        "interfaces": {
+          "Vlan70": "H",
+          "Port-channel10.40": "SG",
+          "Ethernet1/1.40": "H"
+        }
+      }
+    }
+  ]
+}
