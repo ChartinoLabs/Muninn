@@ -1,6 +1,6 @@
-"""Parser for 'show route' command on Cisco FTD.
+"""Parser for 'show route' command on Cisco ASA and FTD.
 
-Parses the routing table from Cisco Firepower Threat Defense devices.
+Parses the routing table from Cisco ASA and Firepower Threat Defense CLI output.
 Handles BGP, connected, local, and static routes including ECMP
 (Equal-Cost Multi-Path) entries with multiple next-hops per prefix.
 Also handles line-wrapped entries where long interface names cause
@@ -8,17 +8,23 @@ the "is directly connected" portion to wrap to the next line.
 """
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_asa._cli import cli_lines
+from muninn.parsers.iosxe._columns import NUMBER, is_unset
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import Prefix
+from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
-    from muninn.nulls.cisco_ftd.show_route import ShowRouteResultWithNulls
+    from muninn.nulls.cisco_ftd.show_route import (
+        ShowAsaRouteResultWithNulls,
+        ShowRouteResultWithNulls,
+    )
 
 
 class NextHopEntry(TypedDict):
@@ -43,6 +49,65 @@ class ShowRouteResult(TypedDict):
 
     gateway_of_last_resort: NotRequired[str | None]
     routes: dict[Prefix, RouteEntry]
+
+
+class AsaNextHop(NextHopEntry):
+    """A later path can have a different code for the same prefix."""
+
+    code: NotRequired[str]
+    tunneled: NotRequired[bool]
+
+
+class AsaRoute(TypedDict):
+    """Route with the original dotted mask."""
+
+    code: str
+    subnet_mask: str
+    next_hops: list[AsaNextHop]
+
+
+Destination = Annotated[
+    str, SchemaDoc("Destination address or name with prefix length or dotted mask.")
+]
+
+
+class ShowAsaRouteResult(TypedDict):
+    """ASA routes including the gateway network."""
+
+    gateway_of_last_resort: NotRequired[str]
+    gateway_network: NotRequired[str]
+    routes: dict[Destination, AsaRoute]
+
+
+_ROUTE = re.compile(rf"(?!\[)(\S+(?:\s+\S+)?)\s+(\S+)\s+({IPV4_ADDRESS})(?:\s+(.+))?")
+_HOP = re.compile(
+    rf"(?:\[(?P<distance>{NUMBER})(?:/(?P<metric>{NUMBER}))?\]\s+)?"
+    rf"(?:via\s+(?P<ip>{IPV4_ADDRESS})|(?:is )?(?P<kind>directly "
+    r"connected|connected by VPN \(advertised\)))"
+    r"(?:,\s*(?P<first>[^,\s]+)(?:,\s*(?P<interface>\S+))?)?(?P<tunneled> tunneled)?"
+)
+_AGE = re.compile(r"\d+:\d+:\d+|(?:\d+[a-z])+|never")
+
+
+def _hop(text: str) -> AsaNextHop:
+    m = _HOP.fullmatch(text)
+    if not m or (m["kind"] and not m["first"]):
+        raise ValueError(f"Invalid next hop: {text}")
+    hop = AsaNextHop(next_hop=m["ip"] or m["kind"])
+    if m["distance"] and not is_unset(m["distance"]):
+        hop["admin_distance"] = int(m["distance"])
+    if m["metric"] and not is_unset(m["metric"]):
+        hop["metric"] = int(m["metric"])
+    if m["first"] and not is_unset(m["first"]):
+        if m["interface"] or (m["ip"] and _AGE.fullmatch(m["first"])):
+            hop["uptime"] = m["first"]
+        else:
+            hop["interface"] = canonical_interface_name(m["first"], os=OS.CISCO_ASA)
+    if m["interface"] and not is_unset(m["interface"]):
+        hop["interface"] = canonical_interface_name(m["interface"], os=OS.CISCO_ASA)
+    if m["tunneled"]:
+        hop["tunneled"] = True
+    return hop
 
 
 def _mask_to_prefix_length(mask: str) -> int:
@@ -104,17 +169,6 @@ _WRAPPED_CONNECTED_RE = re.compile(r"^\s+is directly connected,\s*(\S+)\s*$")
 
 # Codes legend detection
 _CODES_RE = re.compile(r"^Codes:\s")
-
-
-def _parse_gateway_line(line: str) -> str | None:
-    """Extract the gateway of last resort from a gateway line.
-
-    Returns the next-hop IP address or None if the gateway is not set.
-    """
-    m = _GATEWAY_RE.match(line)
-    if m:
-        return m.group(1)
-    return None
 
 
 def _parse_route_nexthop(rest: str) -> NextHopEntry | None:
@@ -193,12 +247,11 @@ def _is_codes_section_line(line: str, in_codes: bool) -> bool:
 class _ParseState:
     """Mutable state for the route parsing loop."""
 
-    __slots__ = ("routes", "current_prefix", "in_codes", "pending_route")
+    __slots__ = ("routes", "current_prefix", "pending_route")
 
     def __init__(self) -> None:
         self.routes: dict[str, RouteEntry] = {}
         self.current_prefix: str | None = None
-        self.in_codes: bool = False
         self.pending_route: tuple[str, str] | None = None
 
 
@@ -272,69 +325,121 @@ def _handle_route_entry(stripped: str, state: _ParseState) -> bool:
     return True
 
 
-def _parse_lines(lines: list[str]) -> ShowRouteResult:
-    """Parse all lines of 'show route' output into structured data."""
-    state = _ParseState()
-    result = ShowRouteResult(routes=state.routes)
-
-    for line in lines:
+def _route_rows(output: str, result: dict, *, asa: bool) -> list[str]:
+    """Separate the gateway and code legend from the routing table."""
+    rows = []
+    in_codes = False
+    gateway_seen = False
+    for line in cli_lines(output) if asa else output.splitlines():
         stripped = line.strip()
-
         if not stripped:
-            state.in_codes = False
+            in_codes = False
             continue
-
-        # Handle codes legend section
-        if _is_codes_section_line(line, state.in_codes):
-            state.in_codes = True
+        if _legend(line, in_codes, asa=asa):
+            in_codes = True
             continue
-        if state.in_codes and not line.startswith(" "):
-            state.in_codes = False
-
-        # Handle gateway of last resort
+        if not line.startswith(" "):
+            in_codes = False
         if stripped.startswith("Gateway of last resort"):
-            gateway = _parse_gateway_line(stripped)
-            if gateway is not None or _GATEWAY_NOT_SET_RE.match(stripped):
-                result["gateway_of_last_resort"] = gateway
-            continue
+            if asa and gateway_seen:
+                raise ValueError(f"Repeated gateway: {line}")
+            gateway_seen = True
+            _gateway(result, stripped, asa=asa)
+        else:
+            rows.append(line)
+    return rows
 
-        # Dispatch to line-type handlers
-        if _handle_wrapped_line(line, state):
-            continue
-        if _handle_continuation(line, stripped, state):
-            continue
-        _handle_route_entry(stripped, state)
 
-    if not state.routes:
-        msg = "No route entries found in output"
-        raise ValueError(msg)
+def _legend(line: str, in_codes: bool, *, asa: bool) -> bool:
+    if not asa:
+        return _is_codes_section_line(line, in_codes)
+    return bool(
+        (in_codes or line.startswith("Codes: "))
+        and re.fullmatch(r"(?:Codes: )?[\w*+]+ - [^,]+(?:, [\w*+]+ - [^,]+)*", line)
+    )
 
+
+def _gateway(result: dict, line: str, *, asa: bool) -> None:
+    if m := _GATEWAY_RE.fullmatch(line):
+        result["gateway_of_last_resort"] = m[1]
+        if asa:
+            result["gateway_network"] = m[2]
+    elif _GATEWAY_NOT_SET_RE.fullmatch(line):
+        if not asa:
+            result["gateway_of_last_resort"] = None
+    elif asa:
+        raise ValueError(f"Invalid gateway: {line}")
+
+
+def _route(routes: dict, m: re.Match[str]) -> dict:
+    code, network, mask, _ = m.groups()
+    bits = "".join(f"{int(octet):08b}" for octet in mask.split("."))
+    # A noncontiguous mask cannot be represented by a prefix length.
+    suffix = mask if "01" in bits else str(bits.count("1"))
+    prefix = f"{network}/{suffix}"
+    route = routes.setdefault(prefix, {"code": code, "next_hops": []})
+    route["subnet_mask"] = mask
+    return route
+
+
+def _ftd_row(line: str, state: _ParseState) -> None:
+    """Preserve the released FTD handling of incomplete or unsupported rows."""
+    if _handle_wrapped_line(line, state):
+        return
+    if not _handle_continuation(line, line.strip(), state):
+        _handle_route_entry(line.strip(), state)
+
+
+def _read_routes(output: str, os: OS) -> dict:
+    """Keep paths in order, including continuations and wrapped entries."""
+    state = _ParseState()
+    result: dict = {"routes": state.routes}
+    rows = iter(_route_rows(output, result, asa=os is OS.CISCO_ASA))
+    route = None
+    code = ""
+    for line in rows:
+        if os is OS.CISCO_FTD:
+            _ftd_row(line, state)
+            continue
+        if m := _ROUTE.fullmatch(line):
+            route = _route(result["routes"], m)
+            code = m[1]
+            text = m[4] or next(rows, "")
+        else:
+            text = line
+        if not route or not text:
+            raise ValueError(f"Incomplete route: {line}")
+        try:
+            hop = _hop(text)
+        except ValueError as exc:
+            raise ValueError(f"Invalid route: {line} ({text})") from exc
+        if code != route["code"]:
+            hop["code"] = code
+        route["next_hops"].append(hop)
+    if not result["routes"]:
+        raise ValueError("No routes found")
     return result
 
 
 @register(OS.CISCO_FTD, "show route")
-class ShowRouteParser(BaseParser["ShowRouteResult", "ShowRouteResultWithNulls"]):
-    """Parser for 'show route' command on Cisco FTD.
-
-    Parses the FTD routing table including BGP, connected, local, and
-    static routes. Supports ECMP (multiple next-hops per prefix) and
-    handles line-wrapped entries for long interface names.
-    """
+class ShowRouteParser(BaseParser[ShowRouteResult, "ShowRouteResultWithNulls"]):
+    """FTD routing table."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
     @classmethod
     def parse(cls, output: str) -> ShowRouteResult:
-        """Parse 'show route' output on Cisco FTD.
+        """Keep the FTD gateway and route schema."""
+        return cast(ShowRouteResult, _read_routes(output, cls.os))
 
-        Args:
-            output: Raw CLI output from the 'show route' command.
 
-        Returns:
-            Parsed routing table with gateway of last resort and routes
-            keyed by network/prefix (e.g., "172.16.1.0/28").
+@register(OS.CISCO_ASA, "show route")
+class ShowAsaRouteParser(BaseParser[ShowAsaRouteResult, "ShowAsaRouteResultWithNulls"]):
+    """ASA routing table with the original masks and gateway network."""
 
-        Raises:
-            ValueError: If no route entries are found in the output.
-        """
-        return _parse_lines(output.splitlines())
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
+
+    @classmethod
+    def parse(cls, output: str) -> ShowAsaRouteResult:
+        """Include the printed masks and default network on ASA."""
+        return cast(ShowAsaRouteResult, _read_routes(output, cls.os))

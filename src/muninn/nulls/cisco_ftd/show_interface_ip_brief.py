@@ -24,3 +24,22 @@ class ShowInterfaceIpBriefResultWithNulls(TypedDict):
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], InterfaceBriefEntryWithNulls
     ]
+
+
+class AsaInterfaceBriefEntryWithNulls(TypedDict):
+    """Schema for a single interface entry."""
+
+    ip_address: str | None
+    ok: str | None
+    method: str | None
+    status: str | None
+    protocol: str | None
+
+
+class ShowAsaInterfaceIpBriefResultWithNulls(TypedDict):
+    """Schema for 'show interface ip brief' parsed output."""
+
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")],
+        AsaInterfaceBriefEntryWithNulls,
+    ]

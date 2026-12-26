@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._fields import cli_lines, is_placeholder
+from muninn.parsers.cisco_asa._cli import cli_lines as asa_lines
+from muninn.parsers.iosxe._fields import is_placeholder
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -183,6 +184,7 @@ class ShowAciInventoryParser(
     _TRIM_PADDING = True
 
 
+@register(OS.CISCO_ASA, "show inventory")
 @register(
     OS.CISCO_IOSXE,
     r'show inventory "(?P<name>[^"|]+)"',
@@ -203,9 +205,11 @@ class ShowInventorySelectionParser(
     def _items(cls, output: str) -> list[InventoryItem]:
         # Join terminal wraps inside the quoted component name or description.
         output = re.sub(
-            r'((?:NAME|DESCR): *"[^"\r\n]*)\r?\n(?=[^"\r\n]*")', r"\1", output
+            r'((?:NAME|Name|DESCR): *"[^"\r\n]*)\r?\n(?=[^"\r\n]*")', r"\1", output
         )
-        lines = cli_lines(output)
+        lines = asa_lines(output)
+        if lines and re.fullmatch(r"show_inventory_all -?\d+", lines[0]):
+            lines.pop(0)
         if lines and re.fullmatch(
             r"(?:[\w.-]+[#>]\s*)?sh inventory(?: .+)?", lines[0], re.I
         ):

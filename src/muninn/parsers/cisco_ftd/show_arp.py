@@ -1,17 +1,23 @@
-"""Parser for 'show arp' command on Cisco FTD."""
+"""Parser for 'show arp' command on Cisco ASA and FTD."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_asa._cli import cli_lines
+from muninn.parsers.iosxe._fields import is_placeholder
 from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
-from muninn.schema import SchemaDoc
+from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
-    from muninn.nulls.cisco_ftd.show_arp import ShowArpResultWithNulls
+    from muninn.nulls.cisco_ftd.show_arp import (
+        ShowArpResultWithNulls,
+        ShowAsaArpResultWithNulls,
+    )
 
 ArpAddress = Annotated[str, SchemaDoc("IPv4 address in the ARP table.")]
 
@@ -30,57 +36,83 @@ class ShowArpResult(TypedDict):
     arp_entries: dict[ArpAddress, ArpEntry]
 
 
+class AsaArpEntry(TypedDict):
+    """Schema for a single ARP entry."""
+
+    mac_address: str
+    age: NotRequired[int]
+    flag: NotRequired[str]
+
+
+class ShowAsaArpResult(TypedDict):
+    """Bindings by IP address and interface."""
+
+    arp_entries: dict[ArpAddress, dict[InterfaceName, list[AsaArpEntry]]]
+
+
+_ARP_ENTRY_PATTERN = re.compile(
+    r"^\s*(?P<interface>\S+)\s+"
+    rf"(?P<address>{IPV4_ADDRESS}(?:/\d+)?)\s+"
+    rf"(?P<mac_address>{MAC_ADDRESS})(?:\s+(?P<age>\S+))?\s*$"
+)
+
+
+def _observation(m: re.Match[str]) -> AsaArpEntry:
+    entry = AsaArpEntry(mac_address=m["mac_address"].lower())
+    age = m["age"]
+    if age and age.isdecimal():
+        entry["age"] = int(age)
+    elif age and not is_placeholder(age):
+        entry["flag"] = age
+    return entry
+
+
+def _read_arp(output: str, os: OS) -> dict:
+    """Keep the original FTD numeric rows and ASA's per-interface bindings."""
+    entries: dict = {}
+    for line in cli_lines(output) if os is OS.CISCO_ASA else output.splitlines():
+        m = _ARP_ENTRY_PATTERN.fullmatch(line)
+        if os is OS.CISCO_FTD:
+            if m and "/" not in m["address"] and (m["age"] or "").isdecimal():
+                entries[m["address"]] = ArpEntry(
+                    interface=m["interface"],
+                    mac_address=m["mac_address"].lower(),
+                    age=int(m["age"]),
+                )
+            continue
+        if not m:
+            raise ValueError(f"Invalid ARP entry: {line}")
+        bindings = entries.setdefault(m["address"], {})
+        interface = canonical_interface_name(m["interface"], os=os)
+        observations = bindings.setdefault(interface, [])
+        entry = _observation(m)
+        if entry in observations:
+            raise ValueError(f"Repeated ARP entry: {line}")
+        observations.append(entry)
+    if not entries:
+        raise ValueError("No ARP entries found in output")
+    return {"arp_entries": entries}
+
+
 @register(OS.CISCO_FTD, "show arp")
 class ShowArpParser(BaseParser[ShowArpResult, "ShowArpResultWithNulls"]):
-    """Parser for 'show arp' command on Cisco FTD.
-
-    Parses ARP table entries showing IP to MAC address mappings
-    with interface nameif and age in seconds.
-    """
+    """FTD ARP bindings with numeric ages."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})
 
-    # Pattern for ARP table entries on FTD
-    # <interface> <ip_address> <mac_address> <age_seconds>
-    # HA 192.168.1.2 b2c3.d4e5.f601 610
-    # Inside 172.16.1.3 b2c3.d4e5.f602 363
-    _ARP_ENTRY_PATTERN = re.compile(
-        r"^\s*(?P<interface>\S+)\s+"
-        rf"(?P<address>{IPV4_ADDRESS})\s+"
-        rf"(?P<mac_address>{MAC_ADDRESS})\s+"
-        r"(?P<age>\d+)\s*$"
-    )
-
     @classmethod
     def parse(cls, output: str) -> ShowArpResult:
-        """Parse 'show arp' output on Cisco FTD.
+        """Keep FTD's required age and unique address schema."""
+        return cast(ShowArpResult, _read_arp(output, cls.os))
 
-        Args:
-            output: Raw CLI output from command.
 
-        Returns:
-            Parsed ARP entries keyed by IP address.
+@register(OS.CISCO_ASA, "show arp")
+class ShowAsaArpParser(BaseParser[ShowAsaArpResult, "ShowAsaArpResultWithNulls"]):
+    """ASA ARP bindings including alias entries."""
 
-        Raises:
-            ValueError: If no ARP entries found.
-        """
-        arp_entries: dict[str, ArpEntry] = {}
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ARP})
 
-        for line in output.splitlines():
-            if not line.strip():
-                continue
-
-            match = cls._ARP_ENTRY_PATTERN.match(line)
-            if match:
-                address = match.group("address")
-                arp_entries[address] = ArpEntry(
-                    interface=match.group("interface"),
-                    mac_address=match.group("mac_address").lower(),
-                    age=int(match.group("age")),
-                )
-
-        if not arp_entries:
-            msg = "No ARP entries found in output"
-            raise ValueError(msg)
-
-        return ShowArpResult(arp_entries=arp_entries)
+    @classmethod
+    def parse(cls, output: str) -> ShowAsaArpResult:
+        """Return all ASA bindings."""
+        return cast(ShowAsaArpResult, _read_arp(output, cls.os))

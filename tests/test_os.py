@@ -5,6 +5,7 @@ import pytest
 from muninn.os import (
     OS,
     CiscoACI,
+    CiscoASA,
     CiscoIOSXE,
     CiscoISE,
     CiscoNXOS,
@@ -12,6 +13,7 @@ from muninn.os import (
     OperatingSystem,
     resolve_os,
 )
+from muninn.utils import canonical_interface_name
 
 
 class TestOperatingSystem:
@@ -32,6 +34,16 @@ class TestOperatingSystem:
         assert CiscoACI.name == "cisco_aci"
         assert "aci" in CiscoACI.aliases
         assert not set(CiscoACI.aliases) & set(CiscoNXOS.aliases)
+
+    def test_cisco_asa(self) -> None:
+        """ASA resolves independently of FTD and expands Cisco interface names."""
+        assert CiscoASA.name == "cisco_asa"
+        assert resolve_os(CiscoASA) is OS.CISCO_ASA
+        assert resolve_os("ASA") is resolve_os("cisco_asa") is OS.CISCO_ASA
+        assert (
+            canonical_interface_name("Gi0/1", os=OS.CISCO_ASA) == "GigabitEthernet0/1"
+        )
+        assert canonical_interface_name("Vl1", os=OS.CISCO_ASA) == "Vlan1"
 
     def test_cisco_ise(self) -> None:
         """ISE has a separate OS for the appliance admin CLI."""
@@ -64,6 +76,7 @@ class TestDisplayName:
             (OS.CISCO_NXOS, "Cisco NX-OS"),
             (OS.CISCO_ISE, "Cisco ISE"),
             (OS.CISCO_VIPTELA, "Cisco SD-WAN (Viptela OS)"),
+            (OS.CISCO_ASA, "Cisco ASA"),
             (OS.CISCO_ACI, "Cisco ACI"),
             (OS.CISCO_IOSXE, "Cisco IOS-XE"),
             (OS.CISCO_IOSXR, "Cisco IOS-XR"),

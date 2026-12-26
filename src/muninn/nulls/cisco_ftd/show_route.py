@@ -33,3 +33,39 @@ class ShowRouteResultWithNulls(TypedDict):
         Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
         RouteEntryWithNulls,
     ]
+
+
+class AsaNextHopWithNulls(TypedDict):
+    """A later path can have a different code for the same prefix."""
+
+    next_hop: str
+    interface: str | None
+    admin_distance: int | None
+    metric: int | None
+    uptime: str | None
+    code: str | None
+    tunneled: bool | None
+
+
+class AsaRouteWithNulls(TypedDict):
+    """Route with the original dotted mask."""
+
+    code: str
+    subnet_mask: str
+    next_hops: list[AsaNextHopWithNulls]
+
+
+class ShowAsaRouteResultWithNulls(TypedDict):
+    """ASA routes including the gateway network."""
+
+    gateway_of_last_resort: str | None
+    gateway_network: str | None
+    routes: dict[
+        Annotated[
+            str,
+            SchemaDoc(
+                text="Destination address or name with prefix length or dotted mask."
+            ),
+        ],
+        AsaRouteWithNulls,
+    ]

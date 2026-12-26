@@ -1,16 +1,30 @@
-"""Parser for 'show failover' command on Cisco FTD."""
+"""Parser for 'show failover' command on Cisco ASA and FTD."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    NotRequired,
+    TypedDict,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_asa._cli import cli_lines
+from muninn.parsers.iosxe._columns import NUMBER, is_unset
+from muninn.parsers.iosxe._fields import is_placeholder
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
-    from muninn.nulls.cisco_ftd.show_failover import ShowFailoverResultWithNulls
+    from muninn.nulls.cisco_ftd.show_failover import (
+        ShowAsaFailoverResultWithNulls,
+        ShowFailoverResultWithNulls,
+    )
 
 SlotNumber = Annotated[str, SchemaDoc("Slot number.")]
 StatefulObject = Annotated[str, SchemaDoc("Object name from the Stateful Obj column.")]
@@ -52,8 +66,8 @@ class StatefulObjectStats(TypedDict):
     rerr: int
 
 
-class ShowFailoverResult(TypedDict):
-    """Schema for 'show failover' parsed output on Cisco FTD."""
+class FailoverHeader(TypedDict):
+    """Settings and statistics common to ASA and FTD."""
 
     failover_enabled: bool
     failover_unit: NotRequired[str]
@@ -61,10 +75,6 @@ class ShowFailoverResult(TypedDict):
     lan_interface_id: NotRequired[str]
     lan_interface_status: NotRequired[str]
     reconnect_timeout: NotRequired[str]
-    unit_poll_frequency: NotRequired[int]
-    unit_poll_holdtime: NotRequired[int]
-    interface_poll_frequency: NotRequired[int]
-    interface_poll_holdtime: NotRequired[int]
     interface_policy: NotRequired[int]
     monitored_interfaces: NotRequired[int]
     max_monitored_interfaces: NotRequired[int]
@@ -74,9 +84,260 @@ class ShowFailoverResult(TypedDict):
     serial_ours: NotRequired[str]
     serial_mate: NotRequired[str]
     last_failover: NotRequired[str]
+    stateful_failover_stats: NotRequired[dict[StatefulObject, StatefulObjectStats]]
+
+
+class ShowFailoverResult(FailoverHeader):
+    """FTD host status and stateful statistics."""
+
+    unit_poll_frequency: NotRequired[int]
+    unit_poll_holdtime: NotRequired[int]
+    interface_poll_frequency: NotRequired[int]
+    interface_poll_holdtime: NotRequired[int]
     this_host: HostInfo
     other_host: HostInfo
-    stateful_failover_stats: NotRequired[dict[StatefulObject, StatefulObjectStats]]
+
+
+GroupId = Annotated[str, SchemaDoc("Failover group number.")]
+ContextName = Annotated[str, SchemaDoc("Security context name.")]
+
+
+class AsaInterface(TypedDict):
+    """Status and optional monitoring information."""
+
+    ip_address: NotRequired[str]
+    status: NotRequired[str]
+    monitored: NotRequired[str]
+
+
+class Slot(TypedDict, total=False):
+    """Slot status, revisions, and service details."""
+
+    model: str
+    hw_rev: str
+    sw_rev: str
+    status: str
+    application: str
+    application_version: str
+    application_status: str
+    monitored: str
+
+
+class Group(TypedDict):
+    """Failover state for one group."""
+
+    state: str
+    active_time_seconds: NotRequired[int]
+
+
+class AsaHost(TypedDict):
+    """An ASA host may have separate states per group."""
+
+    role: str
+    state: NotRequired[str]
+    active_time_seconds: NotRequired[int]
+    groups: NotRequired[dict[GroupId, Group]]
+    slots: NotRequired[dict[SlotNumber, Slot]]
+    interfaces: NotRequired[dict[InterfaceName, AsaInterface]]
+    contexts: NotRequired[dict[ContextName, dict[InterfaceName, AsaInterface]]]
+
+
+class Queue(TypedDict):
+    """Logical update queue counters."""
+
+    current: int
+    maximum: int
+    total: int
+
+
+class ShowAsaFailoverResult(FailoverHeader, total=False):
+    """Failover settings, optional peer data, and logical update counters."""
+
+    unit_poll_frequency_seconds: int
+    unit_poll_holdtime_seconds: int
+    unit_poll_frequency_ms: int
+    unit_poll_holdtime_ms: int
+    interface_poll_frequency_seconds: int
+    interface_poll_holdtime_seconds: int
+    interface_poll_frequency_ms: int
+    interface_poll_holdtime_ms: int
+    group_last_failover: dict[GroupId, str]
+    this_host: AsaHost
+    other_host: AsaHost
+    stateful_link_name: str
+    stateful_link_interface: str
+    stateful_link_status: str
+    receive_queue: Queue
+    transmit_queue: Queue
+
+
+_HEADER = (
+    (r"Failover unit (\S+)", ("failover_unit",)),
+    (
+        r"Failover LAN Interface:\s+(\S+) (\S+) \((.+)\)",
+        ("lan_interface_name", "lan_interface_id", "lan_interface_status"),
+    ),
+    (r"Reconnect timeout (\S+)", ("reconnect_timeout",)),
+    (r"Interface Policy (\d+)", ("interface_policy",)),
+    (
+        r"Monitored Interfaces (\d+) of (\d+) maximum",
+        ("monitored_interfaces", "max_monitored_interfaces"),
+    ),
+    (r"failover replication (.+)", ("failover_replication",)),
+    (r"Version: Ours (.+?), Mate (.+)", ("version_ours", "version_mate")),
+    (r"Serial Number: Ours (\S+), Mate (\S+)", ("serial_ours", "serial_mate")),
+    (r"Last Failover at: (.+)", ("last_failover",)),
+)
+_POLL = re.compile(
+    r"(Unit|Interface) Poll frequency (\d+) (milliseconds|seconds)"
+    r"(?:, holdtime (\d+) (milliseconds|seconds))?"
+)
+_HOST = re.compile(r"(This|Other) host: (\S+)(?: - (.+))?")
+_SLOT = re.compile(
+    r"slot (\d+): (\S+) (?:hw/sw )?rev \((?:(N/A|[^/]*)/)?(.*?)\)\s+status \((.+)\)"
+)
+_INTERFACE = re.compile(
+    r"(?:(\S+) )?Interface (\S+) \(([^)]+)\): (.+?)(?: \(([^)]+)\))?"
+)
+
+
+def _put(fields: dict, key: str, value: object, line: str) -> None:
+    if key in fields:
+        raise ValueError(f"Repeated failover value: {line}")
+    if not isinstance(value, str) or not is_placeholder(value):
+        fields[key] = value
+
+
+def _header(fields: dict, line: str, os: OS) -> None:
+    if m := _POLL.fullmatch(line):
+        for label, index in (("frequency", 2), ("holdtime", 4)):
+            if m[index]:
+                units = "_ms" if m[index + 1] == "milliseconds" else "_seconds"
+                key = f"{m[1].lower()}_poll_{label}"
+                _put(
+                    fields,
+                    key + units,
+                    int(m[index]),
+                    line,
+                )
+        return
+    if m := re.fullmatch(r"Group (\d+) last failover at: (.+)", line):
+        _put(fields.setdefault("group_last_failover", {}), m[1], m[2], line)
+        return
+    for pattern, keys in _HEADER:
+        if m := re.fullmatch(pattern, line):
+            _header_values(fields, keys, m, os)
+            return
+    if line not in {
+        "Failover LAN Interface: not Configured",
+        "MAC Address Move Notification Interval not set",
+    }:
+        raise ValueError(f"Invalid failover header: {line}")
+
+
+def _header_values(
+    fields: dict, keys: tuple[str, ...], m: re.Match[str], os: OS
+) -> None:
+    for key, value in zip(keys, m.groups(), strict=True):
+        if key == "lan_interface_id":
+            value = canonical_interface_name(value, os=os)
+        numeric = key in {
+            "interface_policy",
+            "monitored_interfaces",
+            "max_monitored_interfaces",
+        }
+        _put(fields, key, int(value) if numeric else value, m[0])
+
+
+def _interface(host: dict, m: re.Match[str], os: OS) -> None:
+    context, name, address, status, monitor = m.groups()
+    entries = (
+        host.setdefault("contexts", {}).setdefault(context, {})
+        if context
+        else host.setdefault("interfaces", {})
+    )
+    values = {}
+    if not is_placeholder(address):
+        values["ip_address"] = address
+    if not is_placeholder(status):
+        values["status"] = status
+    if monitor and not is_placeholder(monitor):
+        values["monitored"] = monitor
+    _put(entries, canonical_interface_name(name, os=os), values, m[0])
+
+
+def _slot(host: dict, line: str) -> dict:
+    if m := _SLOT.fullmatch(line):
+        slot = {"model": m[2], "status": m[5]}
+        if m[3] and not is_placeholder(m[3]):
+            slot["hw_rev"] = m[3]
+        if not is_placeholder(m[4]):
+            slot["sw_rev"] = m[4]
+    elif m := re.fullmatch(r"slot (\d+): (empty)", line):
+        slot = {"status": m[2]}
+    else:
+        raise ValueError(f"Invalid slot: {line}")
+    _put(host.setdefault("slots", {}), m[1], slot, line)
+    return slot
+
+
+def _host(header: re.Match[str], rows: list[str], os: OS) -> dict:
+    host: dict = {"role": header[2]}
+    if header[3]:
+        host["state"] = header[3]
+    active = host
+    slot = None
+    for line in rows:
+        if m := re.fullmatch(r"Group (\d+) State: (.+)", line):
+            active = {"state": m[2]}
+            _put(host.setdefault("groups", {}), m[1], active, line)
+        elif m := re.fullmatch(rf"Active time: ({NUMBER}) \(sec\)", line):
+            if not is_unset(m[1]):
+                _put(active, "active_time_seconds", int(m[1]), line)
+        elif line.startswith("slot "):
+            slot = _slot(host, line)
+        elif m := _INTERFACE.fullmatch(line):
+            _interface(host, m, os)
+        elif slot and (
+            m := re.fullmatch(r"([^,]+), (\S+), ([^,]+)(?:, \((.+)\))?", line)
+        ):
+            _put(slot, "application", m[1], line)
+            slot.update(application_version=m[2], application_status=m[3])
+            if m[4]:
+                slot["monitored"] = m[4]
+        else:
+            raise ValueError(f"Invalid failover host row: {line}")
+    return host
+
+
+def _statistics(fields: dict, line: str, os: OS) -> None:
+    if " ".join(line.split()) in {
+        "Stateful Obj xmit xerr rcv rerr",
+        "Logical Update Queue Information",
+        "Cur Max Total",
+    }:
+        return
+    if m := re.fullmatch(r"Link\s*:\s*(\S+) (\S+) \((.+)\)", line):
+        _put(fields, "stateful_link_name", m[1], line)
+        fields.update(
+            stateful_link_interface=canonical_interface_name(m[2], os=os),
+            stateful_link_status=m[3],
+        )
+    elif m := re.fullmatch(r"(Recv|Xmit) Q:\s+(\d+)\s+(\d+)\s+(\d+)", line):
+        key = "receive_queue" if m[1] == "Recv" else "transmit_queue"
+        _put(
+            fields,
+            key,
+            Queue(current=int(m[2]), maximum=int(m[3]), total=int(m[4])),
+            line,
+        )
+    elif m := re.fullmatch(r"(.+?)\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)", line):
+        stats = StatefulObjectStats(
+            xmit=int(m[2]), xerr=int(m[3]), rcv=int(m[4]), rerr=int(m[5])
+        )
+        _put(fields.setdefault("stateful_failover_stats", {}), m[1], stats, line)
+    else:
+        raise ValueError(f"Invalid failover statistics row: {line}")
 
 
 @register(OS.CISCO_FTD, "show failover")
@@ -296,62 +557,73 @@ class ShowFailoverParser(
         return stats
 
     @classmethod
-    def parse(cls, output: str) -> "ShowFailoverResult":
-        """Parse 'show failover' output on Cisco FTD.
+    def parse(cls, output: str) -> ShowFailoverResult:
+        """Keep the released FTD schema, including both host sections."""
+        result = _parse(output, cls.os)
+        if "this_host" not in result or "other_host" not in result:
+            raise ValueError("Missing failover host")
+        return cast(ShowFailoverResult, result)
 
-        Args:
-            output: Raw CLI output from command.
 
-        Returns:
-            Parsed failover configuration, host status, and stats.
+def _parse(output: str, os: OS) -> dict:
+    asa = os is OS.CISCO_ASA
+    rows = cli_lines(output) if asa else output.splitlines()
+    fields: dict = {} if asa else ShowFailoverParser._parse_header(rows)
+    if asa:
+        if not rows or rows[0].lower() not in {"failover on", "failover off"}:
+            raise ValueError(f"Invalid failover state: {rows[:1]}")
+        fields["failover_enabled"] = rows.pop(0).lower() == "failover on"
+    if "failover_enabled" not in fields:
+        raise ValueError("Missing failover state")
+    _parse_hosts(rows, fields, os)
+    for i, line in enumerate(rows):
+        if "Stateful Failover Logical Update Statistics" in line:
+            if asa:
+                for row in rows[i + 1 :]:
+                    _statistics(fields, row, os)
+            elif stats := ShowFailoverParser._parse_stateful_stats(rows, i + 1):
+                fields["stateful_failover_stats"] = stats
+            break
+    return fields
 
-        Raises:
-            ValueError: If required fields cannot be parsed.
-        """
-        lines = output.splitlines()
 
-        # Parse header fields
-        header = cls._parse_header(lines)
-
-        if "failover_enabled" not in header:
-            msg = "Could not determine failover state from output"
-            raise ValueError(msg)
-
-        # Parse host sections
-        this_host: HostInfo | None = None
-        other_host: HostInfo | None = None
-
-        idx = 0
-        while idx < len(lines):
-            if host_match := cls._HOST_RE.match(lines[idx]):
-                host_label = host_match.group(1)
-                host_info, idx = cls._parse_host_section(lines, idx)
-                if host_label == "This host":
-                    this_host = host_info
-                else:
-                    other_host = host_info
+def _parse_hosts(rows: list[str], fields: dict, os: OS) -> None:
+    asa = os is OS.CISCO_ASA
+    header = _HOST if asa else ShowFailoverParser._HOST_RE
+    i = 0
+    while i < len(rows):
+        line = rows[i]
+        if asa and line == "Stateful Failover Logical Update Statistics":
+            break
+        if m := header.fullmatch(line):
+            key = m[1].split()[0].lower() + "_host"
+            if asa:
+                start = i
+                i += 1
+                while (
+                    i < len(rows)
+                    and not _HOST.fullmatch(rows[i])
+                    and rows[i] != "Stateful Failover Logical Update Statistics"
+                ):
+                    i += 1
+                _put(fields, key, _host(m, rows[start + 1 : i], os), line)
             else:
-                idx += 1
+                fields[key], i = ShowFailoverParser._parse_host_section(rows, i)
+        else:
+            if asa:
+                _header(fields, line, os)
+            i += 1
 
-        if this_host is None:
-            msg = "Could not parse 'This host' section"
-            raise ValueError(msg)
-        if other_host is None:
-            msg = "Could not parse 'Other host' section"
-            raise ValueError(msg)
 
-        # Parse stateful failover stats
-        stateful_stats: dict[str, StatefulObjectStats] = {}
-        for idx, line in enumerate(lines):
-            if "Stateful Failover Logical Update Statistics" in line:
-                stateful_stats = cls._parse_stateful_stats(lines, idx + 1)
-                break
+@register(OS.CISCO_ASA, "show failover")
+class ShowAsaFailoverParser(
+    BaseParser[ShowAsaFailoverResult, "ShowAsaFailoverResultWithNulls"]
+):
+    """ASA failover status including groups and logical update queues."""
 
-        result = cast(ShowFailoverResult, header)
-        result["this_host"] = this_host
-        result["other_host"] = other_host
+    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.REDUNDANCY})
 
-        if stateful_stats:
-            result["stateful_failover_stats"] = stateful_stats
-
-        return result
+    @classmethod
+    def parse(cls, output: str) -> ShowAsaFailoverResult:
+        """Read both enabled and disabled failover output."""
+        return cast(ShowAsaFailoverResult, _parse(output, cls.os))

@@ -30,3 +30,27 @@ class ShowAspDropResultWithNulls(TypedDict):
 
     frame_drops: DropSectionWithNulls | None
     flow_drops: DropSectionWithNulls | None
+
+
+class AsaDropEntryWithNulls(TypedDict):
+    """ASA can omit an unavailable count."""
+
+    description: str
+    count: int | None
+
+
+class AsaDropSectionWithNulls(TypedDict):
+    """Drops in one ASA section."""
+
+    drops: dict[
+        Annotated[str, SchemaDoc(text="Reason for dropping packets.")],
+        AsaDropEntryWithNulls,
+    ]
+    last_clearing: str | None
+
+
+class ShowAsaAspDropResultWithNulls(TypedDict):
+    """ASA frame and flow drops."""
+
+    frame_drops: AsaDropSectionWithNulls | None
+    flow_drops: AsaDropSectionWithNulls | None

@@ -77,6 +77,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 
 | Platform | OS Aliases |
 |----------|-----------|
+| Cisco ASA | `asa`, `cisco_asa` |
 | Cisco NX-OS | `nxos`, `cisco_nxos`, `nexus`, `nx-os` |
 | Cisco ISE (Identity Services Engine admin CLI) | `ise`, `cisco_ise` |
 | Cisco SD-WAN controllers (Viptela OS CLI) | `viptela`, `cisco_viptela` |

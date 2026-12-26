@@ -8,6 +8,57 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class MemoryEntryWithNulls(TypedDict):
+    """BGP table occupancy."""
+
+    entries: int
+    bestpath_entries: int | None
+    memory_bytes: int
+
+
+class AsaNeighborEntryWithNulls(TypedDict):
+    """ASA preserves AS numbers as printed and can omit unavailable counters."""
+
+    version: int | None
+    remote_as: str | None
+    msg_rcvd: int | None
+    msg_sent: int | None
+    table_version: int | None
+    in_queue: int | None
+    out_queue: int | None
+    up_down: str | None
+    state: str | None
+    prefixes_received: int | None
+
+
+class ShowAsaBgpSummaryResultWithNulls(TypedDict):
+    """Router, table counters, and peer state."""
+
+    router_id: str
+    local_as: str
+    table_version: int | None
+    main_routing_table_version: int | None
+    memory: (
+        dict[
+            Annotated[str, SchemaDoc(text="Entry type in the BGP table.")],
+            MemoryEntryWithNulls,
+        ]
+        | None
+    )
+    multipath_network_entries: int | None
+    multipath_paths: int | None
+    total_memory_bytes: int | None
+    prefixes_added: int | None
+    prefixes_removed: int | None
+    paths_added: int | None
+    paths_removed: int | None
+    scan_interval_seconds: int | None
+    neighbors: dict[
+        Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+        AsaNeighborEntryWithNulls,
+    ]
+
+
 class NeighborEntryWithNulls(TypedDict):
     """Schema for a single BGP neighbor in the summary table."""
 

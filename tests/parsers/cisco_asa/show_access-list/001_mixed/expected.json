@@ -1,0 +1,88 @@
+{
+    "access_lists": {
+        "third-acl": {
+            "elements": 2,
+            "name_hash": "0x178be4f2",
+            "lines": {
+                "1": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "object-group telssh",
+                        "source": "any",
+                        "destination": "object ip-friend",
+                        "hit_count": 0,
+                        "hash": "0xb8411547"
+                    },
+                    "expansions": {
+                        "0xb86c056b": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "any",
+                            "destination": "host 198.18.0.1",
+                            "destination_port": "eq ssh",
+                            "hit_count": 0,
+                            "hash": "0xb86c056b"
+                        },
+                        "0x5eb7814e": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "any",
+                            "destination": "host 198.18.0.1",
+                            "destination_port": "eq telnet",
+                            "hit_count": 0,
+                            "hash": "0x5eb7814e"
+                        }
+                    }
+                }
+            }
+        },
+        "fifth-acl": {
+            "elements": 1,
+            "name_hash": "0x6f26777b",
+            "lines": {
+                "1": {
+                    "rule": {
+                        "type": "standard",
+                        "action": "permit",
+                        "source": "any4",
+                        "hit_count": 0,
+                        "hash": "0x35bc84d3"
+                    }
+                }
+            }
+        },
+        "sixth-acl": {
+            "elements": 1,
+            "name_hash": "0x9d252764",
+            "lines": {
+                "1": {
+                    "rule": {
+                        "type": "standard",
+                        "action": "deny",
+                        "source": "198.18.0.0 255.254.0.0",
+                        "hit_count": 0,
+                        "hash": "0xce26b1f0"
+                    }
+                }
+            }
+        },
+        "fourth-acl": {
+            "elements": 1,
+            "name_hash": "0x5d7174ae",
+            "lines": {
+                "1": {
+                    "rule": {
+                        "type": "standard",
+                        "action": "deny",
+                        "source": "host 198.18.0.1",
+                        "hit_count": 0,
+                        "hash": "0x18e858ae"
+                    }
+                }
+            }
+        }
+    }
+}

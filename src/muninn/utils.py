@@ -38,13 +38,13 @@ _IOSXR_PREFIX_PATTERN = re.compile(
     re.IGNORECASE,
 )
 
-# Arista EOS abbreviated prefixes that netutils expands incorrectly.
-# netutils maps "Vl" -> "VLAN" but Arista's canonical form is "Vlan".
-_ARISTA_EOS_PREFIX_MAP: dict[str, str] = {
+# ASA and Arista EOS abbreviated prefixes that netutils expands incorrectly.
+# netutils maps "Vl" -> "VLAN" but the canonical form is "Vlan".
+_VLAN_PREFIX_MAP: dict[str, str] = {
     "vl": "Vlan",
 }
-_ARISTA_EOS_PREFIX_PATTERN = re.compile(
-    r"^(?P<prefix>" + "|".join(_ARISTA_EOS_PREFIX_MAP) + r")(?P<suffix>\d.*)$",
+_VLAN_PREFIX_PATTERN = re.compile(
+    r"^(?P<prefix>" + "|".join(_VLAN_PREFIX_MAP) + r")(?P<suffix>\d.*)$",
     re.IGNORECASE,
 )
 
@@ -128,9 +128,7 @@ def canonical_interface_name(name: str, *, os: OS) -> str:
         name = _rewrite_ios_prefix(name)
     elif os is OS.CISCO_IOSXR:
         name = _apply_prefix_map(name, _IOSXR_PREFIX_PATTERN, _IOSXR_PREFIX_MAP)
-    elif os is OS.ARISTA_EOS:
-        name = _apply_prefix_map(
-            name, _ARISTA_EOS_PREFIX_PATTERN, _ARISTA_EOS_PREFIX_MAP
-        )
+    elif os in {OS.ARISTA_EOS, OS.CISCO_ASA}:
+        name = _apply_prefix_map(name, _VLAN_PREFIX_PATTERN, _VLAN_PREFIX_MAP)
 
     return _upstream_canonical(name)

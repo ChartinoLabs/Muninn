@@ -1,0 +1,878 @@
+{
+    "access_lists": {
+        "test": {
+            "elements": 51,
+            "name_hash": "0xcb4257a3",
+            "lines": {
+                "1": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "ah",
+                        "source": "any4",
+                        "destination": "interface outside",
+                        "log": "informational",
+                        "interval": 300,
+                        "inactive": true,
+                        "hit_count": 0,
+                        "status": "inactive",
+                        "hash": "0x20db5032"
+                    }
+                },
+                "2": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "deny",
+                        "protocol": "udp",
+                        "source": "host 10.10.10.11",
+                        "destination": "host 10.10.12.12",
+                        "destination_port": "eq dnsix",
+                        "hit_count": 0,
+                        "hash": "0xfe42d16f"
+                    }
+                },
+                "3": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "object svc1",
+                        "source": "object test1",
+                        "destination": "object test2",
+                        "log": "informational",
+                        "interval": 300,
+                        "hit_count": 0,
+                        "hash": "0xb18beb2d"
+                    },
+                    "expansions": {
+                        "0x0397cac0": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "icmp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "host 10.1.1.2",
+                            "icmp_type": "echo-reply",
+                            "icmp_code": 4,
+                            "log": "informational",
+                            "interval": 300,
+                            "status": "inactive",
+                            "hash": "0x0397cac0"
+                        }
+                    }
+                },
+                "4": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object-group grptest1",
+                        "destination": "10.10.10.0 255.255.255.128",
+                        "hit_count": 0,
+                        "hash": "0x26e50070"
+                    },
+                    "expansions": {
+                        "0x44aceee4": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.10",
+                            "destination": "10.10.10.0 255.255.255.128",
+                            "hit_count": 0,
+                            "hash": "0x44aceee4"
+                        },
+                        "0x27806b87": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "10.10.10.0 255.255.255.128",
+                            "status": "inactive",
+                            "hash": "0x27806b87"
+                        },
+                        "0xb65d6d2a": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "10.1.1.8 255.255.255.248",
+                            "destination": "10.10.10.0 255.255.255.128",
+                            "hit_count": 0,
+                            "hash": "0xb65d6d2a"
+                        }
+                    }
+                },
+                "5": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "object-group svcgrp1",
+                        "source": "object test2",
+                        "destination": "object test3",
+                        "hit_count": 0,
+                        "hash": "0xffc8818e"
+                    },
+                    "expansions": {
+                        "0x09fd553e": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.2",
+                            "destination": "range 10.1.1.3 10.1.1.8",
+                            "destination_port": "eq 60",
+                            "hit_count": 0,
+                            "hash": "0x09fd553e"
+                        },
+                        "0xc366785c": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.2",
+                            "destination": "range 10.1.1.3 10.1.1.8",
+                            "destination_port": "eq www",
+                            "hit_count": 0,
+                            "hash": "0xc366785c"
+                        },
+                        "0xc7a44ae8": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.2",
+                            "destination": "range 10.1.1.3 10.1.1.8",
+                            "destination_port": "gt 100",
+                            "hit_count": 0,
+                            "hash": "0xc7a44ae8"
+                        },
+                        "0x4db36dd4": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.2",
+                            "destination": "range 10.1.1.3 10.1.1.8",
+                            "destination_port": "range gopher 71",
+                            "hit_count": 0,
+                            "hash": "0x4db36dd4"
+                        }
+                    }
+                },
+                "6": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "ip",
+                        "source": "object-group grptest2",
+                        "destination": "any4",
+                        "hit_count": 0,
+                        "hash": "0x1b9c9328"
+                    },
+                    "expansions": {
+                        "0x9d5931ab": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "ip",
+                            "source": "host 10.1.1.10",
+                            "destination": "any4",
+                            "hit_count": 0,
+                            "hash": "0x9d5931ab"
+                        },
+                        "0x0268299f": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "ip",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "any4",
+                            "status": "inactive",
+                            "hash": "0x0268299f"
+                        },
+                        "0xa6f62ec7": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "ip",
+                            "source": "10.1.1.8 255.255.255.248",
+                            "destination": "any4",
+                            "hit_count": 0,
+                            "hash": "0xa6f62ec7"
+                        },
+                        "0xac0ce8e7": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "ip",
+                            "source": "host 10.10.10.10",
+                            "destination": "any4",
+                            "hit_count": 0,
+                            "hash": "0xac0ce8e7"
+                        }
+                    }
+                },
+                "7": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "object-group svcgrp4",
+                        "source": "object test3",
+                        "destination": "object test2",
+                        "hit_count": 0,
+                        "hash": "0x866dbeab"
+                    },
+                    "expansions": {
+                        "0xbef61d61": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "range 10.1.1.3 10.1.1.8",
+                            "destination": "host 10.1.1.2",
+                            "destination_port": "eq domain",
+                            "hit_count": 0,
+                            "hash": "0xbef61d61"
+                        },
+                        "0x3f9b81a1": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "udp",
+                            "source": "range 10.1.1.3 10.1.1.8",
+                            "destination": "host 10.1.1.2",
+                            "destination_port": "eq domain",
+                            "hit_count": 0,
+                            "hash": "0x3f9b81a1"
+                        },
+                        "0x99a487f5": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "range 10.1.1.3 10.1.1.8",
+                            "destination": "host 10.1.1.2",
+                            "destination_port": "eq 55",
+                            "hit_count": 0,
+                            "hash": "0x99a487f5"
+                        },
+                        "0xcd700fb1": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "udp",
+                            "source": "range 10.1.1.3 10.1.1.8",
+                            "destination": "host 10.1.1.2",
+                            "destination_port": "eq 55",
+                            "hit_count": 0,
+                            "hash": "0xcd700fb1"
+                        }
+                    }
+                },
+                "8": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object test1",
+                        "destination": "object test1",
+                        "destination_port": "object-group svcgrp6",
+                        "hit_count": 0,
+                        "hash": "0xd76472ac"
+                    },
+                    "expansions": {
+                        "0x64af6768": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq aol",
+                            "status": "inactive",
+                            "hash": "0x64af6768"
+                        },
+                        "0x29864b9c": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq www",
+                            "status": "inactive",
+                            "hash": "0x29864b9c"
+                        },
+                        "0x1f80e564": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq 84",
+                            "status": "inactive",
+                            "hash": "0x1f80e564"
+                        }
+                    }
+                },
+                "9": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "object-group prtgrp1",
+                        "source": "any4",
+                        "destination": "any4",
+                        "hit_count": 0,
+                        "hash": "0x0d8479f0"
+                    },
+                    "expansions": {
+                        "0x79a30bff": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "esp",
+                            "source": "any4",
+                            "destination": "any4",
+                            "hit_count": 0,
+                            "hash": "0x79a30bff"
+                        }
+                    }
+                },
+                "10": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object-group grptest1",
+                        "destination": "object test1",
+                        "destination_port": "object-group svcgrp8",
+                        "hit_count": 0,
+                        "hash": "0x0ca66136"
+                    },
+                    "expansions": {
+                        "0xd93c8317": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.10",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq aol",
+                            "status": "inactive",
+                            "hash": "0xd93c8317"
+                        },
+                        "0x98d3e56f": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.10",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq www",
+                            "status": "inactive",
+                            "hash": "0x98d3e56f"
+                        },
+                        "0x45e3cb59": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.10",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq 84",
+                            "status": "inactive",
+                            "hash": "0x45e3cb59"
+                        },
+                        "0x64af6768": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq aol",
+                            "status": "inactive",
+                            "hash": "0x64af6768"
+                        },
+                        "0x29864b9c": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq www",
+                            "status": "inactive",
+                            "hash": "0x29864b9c"
+                        },
+                        "0x1f80e564": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq 84",
+                            "status": "inactive",
+                            "hash": "0x1f80e564"
+                        },
+                        "0xddad57f9": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "10.1.1.8 255.255.255.248",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq aol",
+                            "status": "inactive",
+                            "hash": "0xddad57f9"
+                        },
+                        "0x38389426": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "10.1.1.8 255.255.255.248",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq www",
+                            "status": "inactive",
+                            "hash": "0x38389426"
+                        },
+                        "0x883a126a": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "10.1.1.8 255.255.255.248",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq 84",
+                            "status": "inactive",
+                            "hash": "0x883a126a"
+                        }
+                    }
+                },
+                "11": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object-group grptest1",
+                        "destination": "object test1",
+                        "destination_port": "object-group svcgrp7",
+                        "hit_count": 0,
+                        "hash": "0xb396512b"
+                    },
+                    "expansions": {
+                        "0x5637d648": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.1.1.10",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq domain",
+                            "status": "inactive",
+                            "hash": "0x5637d648"
+                        },
+                        "0x3cd20161": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "fqdn test.com (unresolved)",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq domain",
+                            "status": "inactive",
+                            "hash": "0x3cd20161"
+                        },
+                        "0x69655129": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "10.1.1.8 255.255.255.248",
+                            "destination": "fqdn test.com (unresolved)",
+                            "destination_port": "eq domain",
+                            "status": "inactive",
+                            "hash": "0x69655129"
+                        }
+                    }
+                },
+                "12": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "10.20.30.0 255.255.255.0",
+                        "destination": "10.50.12.0 255.255.255.224",
+                        "destination_port": "eq www",
+                        "hit_count": 0,
+                        "hash": "0x3f0331e6"
+                    }
+                },
+                "13": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "object svc10",
+                        "source": "host 10.21.10.5",
+                        "destination": "host 10.50.20.10",
+                        "hit_count": 0,
+                        "hash": "0xc766bdc7"
+                    },
+                    "expansions": {
+                        "0xc766bdc7": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 10.21.10.5",
+                            "destination": "host 10.50.20.10",
+                            "destination_port": "range www 88",
+                            "hit_count": 0,
+                            "hash": "0xc766bdc7"
+                        }
+                    }
+                },
+                "14": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "host 10.20.30.22",
+                        "destination": "10.50.12.0 255.255.255.224",
+                        "destination_port": "eq www",
+                        "hit_count": 0,
+                        "hash": "0x3f0331e6"
+                    }
+                },
+                "15": {
+                    "remark": "explicit-deny"
+                },
+                "16": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "deny",
+                        "protocol": "ip",
+                        "source": "any4",
+                        "destination": "any",
+                        "hit_count": 0,
+                        "hash": "0x60edeab9"
+                    }
+                },
+                "17": {
+                    "remark": "************ Allow ICMP *************"
+                },
+                "18": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any",
+                        "destination": "any",
+                        "icmp_type": "time-exceeded",
+                        "log": "informational",
+                        "interval": 300,
+                        "hit_count": 31778,
+                        "hash": "0x6c633843"
+                    }
+                },
+                "19": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "any4",
+                        "icmp_type": "time-exceeded",
+                        "log": "informational",
+                        "interval": 300,
+                        "hit_count": 0,
+                        "hash": "0x19b0643c"
+                    }
+                },
+                "20": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "any4",
+                        "icmp_type": "unreachable",
+                        "log": "informational",
+                        "interval": 300,
+                        "hit_count": 1902659,
+                        "hash": "0x5e72d761"
+                    }
+                },
+                "21": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "any4",
+                        "icmp_type": "echo",
+                        "log": "informational",
+                        "interval": 300,
+                        "hit_count": 0,
+                        "hash": "0x2405f42c"
+                    }
+                },
+                "22": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "any4",
+                        "icmp_type": "echo-reply",
+                        "log": "informational",
+                        "interval": 300,
+                        "hit_count": 572136,
+                        "hash": "0x95dca5e7"
+                    }
+                },
+                "23": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.148.0 255.255.0.0",
+                        "icmp_type": "echo",
+                        "hit_count": 0,
+                        "hash": "0x735d2ad8"
+                    }
+                },
+                "24": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.148.0 255.255.0.0",
+                        "icmp_type": "echo-reply",
+                        "hit_count": 0,
+                        "hash": "0x4b1cc532"
+                    }
+                },
+                "25": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.148.0 255.255.0.0",
+                        "icmp_type": "unreachable",
+                        "hit_count": 0,
+                        "hash": "0x3111e9c0"
+                    }
+                },
+                "26": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.148.0 255.255.0.0",
+                        "icmp_type": "time-exceeded",
+                        "hit_count": 0,
+                        "hash": "0x7a963265"
+                    }
+                },
+                "27": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.147.0 255.255.0.0",
+                        "icmp_type": "echo-reply",
+                        "hit_count": 0,
+                        "hash": "0x07bfbf99"
+                    }
+                },
+                "28": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.147.0 255.255.0.0",
+                        "icmp_type": "echo",
+                        "hit_count": 0,
+                        "hash": "0x99e30c47"
+                    }
+                },
+                "29": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.147.0 255.255.0.0",
+                        "icmp_type": "unreachable",
+                        "hit_count": 0,
+                        "hash": "0x91a15afa"
+                    }
+                },
+                "30": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.151.0 255.255.0.0",
+                        "icmp_type": "echo-reply",
+                        "hit_count": 0,
+                        "hash": "0xfb31202c"
+                    }
+                },
+                "31": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.147.0 255.255.0.0",
+                        "icmp_type": "time-exceeded",
+                        "hit_count": 0,
+                        "hash": "0x2bc95316"
+                    }
+                },
+                "32": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.151.0 255.255.0.0",
+                        "icmp_type": "echo",
+                        "hit_count": 0,
+                        "hash": "0x0f3edcdd"
+                    }
+                },
+                "33": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.151.0 255.255.0.0",
+                        "icmp_type": "unreachable",
+                        "hit_count": 0,
+                        "hash": "0x7887741b"
+                    }
+                },
+                "34": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "icmp",
+                        "source": "any4",
+                        "destination": "169.254.151.0 255.255.0.0",
+                        "icmp_type": "time-exceeded",
+                        "hit_count": 0,
+                        "hash": "0x480bef5c"
+                    }
+                },
+                "35": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "deny",
+                        "protocol": "icmp",
+                        "source": "any",
+                        "destination": "any",
+                        "hit_count": 3,
+                        "hash": "0xff7fd0ca"
+                    }
+                },
+                "36": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object-group test_gr",
+                        "destination": "object-group test_gr_02",
+                        "destination_port": "eq ftp-data",
+                        "hit_count": 0,
+                        "hash": "0x05e8add7"
+                    },
+                    "expansions": {
+                        "0x9fb86c39": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 212.179.71.34",
+                            "destination": "host 10.2.74.35",
+                            "destination_port": "eq ftp-data",
+                            "hit_count": 0,
+                            "hash": "0x9fb86c39"
+                        }
+                    }
+                },
+                "37": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object network-172.16.0.0",
+                        "destination": "object aps03-aps04_gaibu_vip",
+                        "destination_port": "eq ssh",
+                        "inactive": true,
+                        "hit_count": 0,
+                        "status": "inactive",
+                        "hash": "0xcc9741b2"
+                    },
+                    "expansions": {
+                        "0xcc9741b2": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "172.16.0.0 255.240.0.0",
+                            "destination": "host 10.2.66.237",
+                            "destination_port": "eq ssh",
+                            "inactive": true,
+                            "hit_count": 0,
+                            "status": "inactive",
+                            "hash": "0xcc9741b2"
+                        }
+                    }
+                },
+                "38": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object ClientPC",
+                        "destination": "object-group NETWORK_100",
+                        "inactive": true,
+                        "hit_count": 0,
+                        "status": "inactive",
+                        "hash": "0xc47bdfe9"
+                    },
+                    "expansions": {
+                        "0x7e7a99ef": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 172.31.168.7",
+                            "destination": "host 10.2.88.104",
+                            "inactive": true,
+                            "hit_count": 0,
+                            "status": "inactive",
+                            "hash": "0x7e7a99ef"
+                        },
+                        "0x4094da11": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "host 172.31.168.7",
+                            "destination": "host 10.2.88.100",
+                            "inactive": true,
+                            "hit_count": 0,
+                            "status": "inactive",
+                            "hash": "0x4094da11"
+                        }
+                    }
+                },
+                "39": {
+                    "rule": {
+                        "type": "extended",
+                        "action": "permit",
+                        "protocol": "tcp",
+                        "source": "object-group NETWORK_88",
+                        "destination": "object aps0506_VIP_10.2.66.53",
+                        "destination_port": "eq 6991",
+                        "log": "disable",
+                        "hit_count": 55,
+                        "hash": "0xe547ccd6"
+                    },
+                    "expansions": {
+                        "0xea52300b": {
+                            "type": "extended",
+                            "action": "permit",
+                            "protocol": "tcp",
+                            "source": "10.0.247.0 255.255.255.0",
+                            "destination": "host 10.2.66.53",
+                            "destination_port": "eq 6991",
+                            "log": "disable",
+                            "hit_count": 40,
+                            "hash": "0xea52300b"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

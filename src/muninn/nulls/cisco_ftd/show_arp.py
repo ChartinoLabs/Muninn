@@ -23,3 +23,23 @@ class ShowArpResultWithNulls(TypedDict):
         Annotated[str, SchemaDoc(text="IPv4 address in the ARP table.")],
         ArpEntryWithNulls,
     ]
+
+
+class AsaArpEntryWithNulls(TypedDict):
+    """Schema for a single ARP entry."""
+
+    mac_address: str
+    age: int | None
+    flag: str | None
+
+
+class ShowAsaArpResultWithNulls(TypedDict):
+    """Bindings by IP address and interface."""
+
+    arp_entries: dict[
+        Annotated[str, SchemaDoc(text="IPv4 address in the ARP table.")],
+        dict[
+            Annotated[str, SchemaDoc(text="Interface name.")],
+            list[AsaArpEntryWithNulls],
+        ],
+    ]
