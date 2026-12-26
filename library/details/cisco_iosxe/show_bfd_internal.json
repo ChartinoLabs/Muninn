@@ -1,0 +1,152 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bfd internal",
+  "schema": {
+    "name": "BfdInternalResult",
+    "fields": {
+      "cleanup_timer_hits": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pseudo_pre_emptive_process": {
+        "type": {
+          "name": "BfdActivity",
+          "fields": {
+            "count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "min": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "avg": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "last_ms_ago": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interrupt_send": {
+        "type": {
+          "type": "ref",
+          "name": "BfdActivity"
+        },
+        "required": false,
+        "description": null
+      },
+      "workload_credits": {
+        "type": {
+          "name": "WorkloadCredits",
+          "fields": {
+            "allocated": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Local interface the neighbor is seen on.",
+              "value": {
+                "name": "BfdNeighbor",
+                "fields": {
+                  "ld_rd": {
+                    "type": "str",
+                    "required": false,
+                    "description": "Local and remote BFD discriminators separated by a slash."
+                  },
+                  "rh_rs": {
+                    "type": "str",
+                    "required": false,
+                    "description": "Remote BFD status from the RH/RS column."
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BFD process counters and IPv4 sessions",
+      "input": "Cleanup timer hits: 0\nPseudo pre-emptive process count: 16552 min/max/avg: 5/17/6 last: 5 ms ago\nInterrupt send count: 944 min/max/avg: 1/892/106 last: 256 ms ago\nWorkload credits: 12 allocated, 7500 max\n\nIPv4 Sessions\nNeighAddr                              LD/RD         RH/RS     State     Int\n12.0.0.20                               1/1          Up        Up        Gi1/0/21",
+      "expected": {
+        "cleanup_timer_hits": 0,
+        "pseudo_pre_emptive_process": {
+          "count": 16552,
+          "min": 5,
+          "max": 17,
+          "avg": 6,
+          "last_ms_ago": 5
+        },
+        "interrupt_send": {
+          "count": 944,
+          "min": 1,
+          "max": 892,
+          "avg": 106,
+          "last_ms_ago": 256
+        },
+        "workload_credits": {
+          "allocated": 12,
+          "max": 7500
+        },
+        "sessions": {
+          "IPv4": {
+            "12.0.0.20": {
+              "GigabitEthernet1/0/21": {
+                "ld_rd": "1/1",
+                "rh_rs": "Up",
+                "state": "Up"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

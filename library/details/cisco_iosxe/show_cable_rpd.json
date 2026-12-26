@@ -1,0 +1,89 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cable rpd",
+  "schema": {
+    "name": "CableRpdResult",
+    "fields": {
+      "rpds": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Remote PHY device MAC address.",
+          "value": {
+            "name": "Rpd",
+            "fields": {
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ha": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auth": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Remote PHY units with missing IP addresses and authentication",
+      "input": "MAC Address     IP Address       I/F       State        Role HA  Auth Name\n70b3.1791.4266  ---              Te1/1/0   online       Pri  Act N/A  LC9_RPD0_3x6_RACK4\n70b3.1791.423c  ---              Te9/1/0   online       Pri  Act N/A  LC9_RPD2_3x6_RACK4\n70b3.1791.4278  ---              Te9/1/0   online       Pri  Act N/A  LC9_RPD1_3x6_RACK4\n\n! = PTP clock out of phaselock occurred, ^ = Default password in use\n\n",
+      "expected": {
+        "rpds": {
+          "70b3.1791.4266": {
+            "interface": "TenGigabitEthernet1/1/0",
+            "state": "online",
+            "role": "Pri",
+            "ha": "Act",
+            "name": "LC9_RPD0_3x6_RACK4"
+          },
+          "70b3.1791.423c": {
+            "interface": "TenGigabitEthernet9/1/0",
+            "state": "online",
+            "role": "Pri",
+            "ha": "Act",
+            "name": "LC9_RPD2_3x6_RACK4"
+          },
+          "70b3.1791.4278": {
+            "interface": "TenGigabitEthernet9/1/0",
+            "state": "online",
+            "role": "Pri",
+            "ha": "Act",
+            "name": "LC9_RPD1_3x6_RACK4"
+          }
+        }
+      }
+    }
+  ]
+}

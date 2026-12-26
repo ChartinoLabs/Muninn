@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show access-tunnel summary",
+  "schema": {
+    "name": "AccessTunnelResult",
+    "fields": {
+      "data_tunnels": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Numeric VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "AccessTunnel",
+              "fields": {
+                "rloc_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ap_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "source_port": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "destination_port": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "if_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "uptime": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Endpoint and uptime tables for two access tunnels",
+      "input": "Access Tunnels General Statistics:\n  Number of AccessTunnel Data Tunnels       = 2  \n\n\nName    RLOC IP(Source)  AP IP(Destination)  VRF ID  Source Port  Destination Port \n------  ---------------  ------------------  ------  -----------  ----------------\nAc0     110.1.1.1        110.201.2.152       0       N/A          4789             \nAc1     110.1.1.1        110.201.2.153       0       N/A          4789             \n\n\nName   IfId            Uptime       \n------ ---------- --------------------\nAc0    0x0000006B 7 days, 09:01:18            \nAc1    0x0000006C 7 days, 09:00:05 \n",
+      "expected": {
+        "vrfs": {
+          "0": {
+            "Ac0": {
+              "rloc_ip": "110.1.1.1",
+              "ap_ip": "110.201.2.152",
+              "destination_port": 4789,
+              "if_id": "0x0000006B",
+              "uptime": "7 days, 09:01:18"
+            },
+            "Ac1": {
+              "rloc_ip": "110.1.1.1",
+              "ap_ip": "110.201.2.153",
+              "destination_port": 4789,
+              "if_id": "0x0000006C",
+              "uptime": "7 days, 09:00:05"
+            }
+          }
+        },
+        "data_tunnels": 2
+      }
+    }
+  ]
+}

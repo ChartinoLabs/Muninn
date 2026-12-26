@@ -1,0 +1,133 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show avc sd-service info summary",
+  "schema": {
+    "name": "AvcSummaryResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "device_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "device_segment_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "device_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "device_os_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "device_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "controller_address_configured": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "active_controller": {
+        "type": {
+          "name": "Controller",
+          "fields": {
+            "type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "ip": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_connection": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "standby_controller": {
+        "type": {
+          "type": "ref",
+          "name": "Controller"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Connected service with one active controller",
+      "input": "Status: CONNECTED\n\nDevice ID: sd-sw2.lab.com\nDevice segment name: core-pop \nDevice address: 10.18.29.33\n\nActive controller:\n   Type  : Primary\n   IP    : 10.11.236.21\n   Status: Connected\n   Last connection: 18:42:02.000 UTC Fri Oct 2 2020",
+      "expected": {
+        "status": "CONNECTED",
+        "device_id": "sd-sw2.lab.com",
+        "device_segment_name": "core-pop",
+        "device_address": "10.18.29.33",
+        "active_controller": {
+          "type": "Primary",
+          "ip": "10.11.236.21",
+          "status": "Connected",
+          "last_connection": "18:42:02.000 UTC Fri Oct 2 2020"
+        }
+      }
+    },
+    {
+      "name": "Disconnected service without a controller address",
+      "input": "Status: DISCONNECTED\n\nDevice ID: \nDevice segment name: global (default)\nDevice address: 0.0.0.0\n\nController address isn't configured",
+      "expected": {
+        "status": "DISCONNECTED",
+        "device_segment_name": "global (default)",
+        "device_address": "0.0.0.0",
+        "controller_address_configured": false
+      }
+    },
+    {
+      "name": "Active and standby controllers with different address families",
+      "input": "Status: DISCONNECTED\n\nDevice ID: WLC1\nDevice segment name: MySegment\nDevice address: 1.2.3.4\nDevice OS version: 17.9.2\nDevice type: C9800-L-C-K9\n\nActive controller:\n   Type  : Primary\n   IP    : 4.3.2.1\n   Status: Connected\n   Last connection: Never\n\nStandby controller:\n   Type  : Secondary\n   IP    : 2001:bebe::1\n   Status: Disconnected\n   Last connection: Never\n",
+      "expected": {
+        "status": "DISCONNECTED",
+        "device_id": "WLC1",
+        "device_segment_name": "MySegment",
+        "device_address": "1.2.3.4",
+        "device_os_version": "17.9.2",
+        "device_type": "C9800-L-C-K9",
+        "active_controller": {
+          "type": "Primary",
+          "ip": "4.3.2.1",
+          "status": "Connected",
+          "last_connection": "Never"
+        },
+        "standby_controller": {
+          "type": "Secondary",
+          "ip": "2001:bebe::1",
+          "status": "Disconnected",
+          "last_connection": "Never"
+        }
+      }
+    }
+  ]
+}

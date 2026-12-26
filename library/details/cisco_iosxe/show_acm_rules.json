@@ -1,0 +1,80 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show acm rules",
+  "schema": {
+    "name": "AcmRulesResult",
+    "fields": {
+      "rules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Configuration mode matched by the rule.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Command matched in this mode.",
+            "value": {
+              "name": "AcmRule",
+              "fields": {
+                "action": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Several command matches in each configuration mode",
+      "input": "match mode mdt-subscription-mode command no update-policy\n action skip\nmatch mode mdt-subscription-mode command no stream\n action skip\nmatch mode mdt-subscription-mode command no filter\n action skip\nmatch mode mdt-subscription-mode command no encoding\n action skip\nmatch mode rogue-rule command no match\n action skip\nmatch mode rogue-rule command no classify malicious\n action skip\nmatch mode main-cpu command no main-cpu\n action post-apply\nmatch mode flowmon command no record wireless\n action skip\nmatch mode configure command no wireless country\n action skip\n",
+      "expected": {
+        "rules": {
+          "mdt-subscription-mode": {
+            "no update-policy": {
+              "action": "skip"
+            },
+            "no stream": {
+              "action": "skip"
+            },
+            "no filter": {
+              "action": "skip"
+            },
+            "no encoding": {
+              "action": "skip"
+            }
+          },
+          "rogue-rule": {
+            "no match": {
+              "action": "skip"
+            },
+            "no classify malicious": {
+              "action": "skip"
+            }
+          },
+          "main-cpu": {
+            "no main-cpu": {
+              "action": "post-apply"
+            }
+          },
+          "flowmon": {
+            "no record wireless": {
+              "action": "skip"
+            }
+          },
+          "configure": {
+            "no wireless country": {
+              "action": "skip"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

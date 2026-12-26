@@ -1,0 +1,111 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show beacon all",
+  "schema": {
+    "name": "BeaconResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "Beacon",
+            "fields": {
+              "beacon_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "is_active": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis slot number.",
+          "value": {
+            "type": "ref",
+            "name": "Beacon"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply number.",
+          "value": {
+            "type": "ref",
+            "name": "Beacon"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "fantray_beacon": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Stack with three switches",
+      "input": "Switch#   Beacon Status\n-----------------------\n*1        OFF\n 2        OFF\n 3        OFF\n",
+      "expected": {
+        "switches": {
+          "1": {
+            "is_active": true,
+            "beacon_status": "OFF"
+          },
+          "2": {
+            "beacon_status": "OFF"
+          },
+          "3": {
+            "beacon_status": "OFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "Slot, power supply, and fan tray beacons",
+      "input": "show beacon all\nSlot#           Beacon Status\n---------------------------------\n 1                  OFF\n 2                  OFF\n*3                  OFF\n 4                  OFF\n---------------------------------\nPower-Supply#   Beacon Status\n---------------------------------\n 1                  OFF\n--------------------------------\nFANTRAY BEACON:     OFF\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "beacon_status": "OFF"
+          },
+          "2": {
+            "beacon_status": "OFF"
+          },
+          "3": {
+            "is_active": true,
+            "beacon_status": "OFF"
+          },
+          "4": {
+            "beacon_status": "OFF"
+          }
+        },
+        "power_supplies": {
+          "1": {
+            "beacon_status": "OFF"
+          }
+        },
+        "fantray_beacon": "OFF"
+      }
+    }
+  ]
+}

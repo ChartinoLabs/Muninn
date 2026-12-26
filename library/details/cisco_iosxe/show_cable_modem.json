@@ -1,0 +1,128 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cable modem",
+  "schema": {
+    "name": "CableModemResult",
+    "fields": {
+      "modems": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Cable modem MAC address.",
+          "value": {
+            "name": "CableModem",
+            "fields": {
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "primary_sid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_power_dbmv": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "timing_offset": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "num_cpe": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "device_class": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Cable modems on two interfaces",
+      "input": "                                                                                       D\nMAC Address    IP Address      I/F           MAC               Prim  RxPwr  Timing Num I\n                                             State             Sid   (dBmV) Offset CPE P\nd4b9.2f6e.f2b0 101.113.1.15    C2/0/0/UB     w-online(pt)      1     15.00  1407   0   N\nd4b9.2f6e.f428 101.113.1.14    C2/0/0/UB     w-online(pt)      2     15.00  1384   0   N\n9058.515c.a3e8 101.113.1.10    C2/0/0/UB     w-online(pt)      3     15.00  1342   0   N\nd4b9.2f6e.f2cc 101.113.1.12    C2/0/0/UB     w-online(pt)      4     15.00  1393   0   N\nd4b9.2f6e.f564 101.113.1.17    C2/0/1/UB     w-online(pt)      1     20.00  1345   0   N\n",
+      "expected": {
+        "modems": {
+          "d4b9.2f6e.f2b0": {
+            "ip_address": "101.113.1.15",
+            "interface": "C2/0/0/UB",
+            "mac_state": "w-online(pt)",
+            "primary_sid": 1,
+            "rx_power_dbmv": 15.0,
+            "timing_offset": 1407,
+            "num_cpe": 0,
+            "dip": "N"
+          },
+          "d4b9.2f6e.f428": {
+            "ip_address": "101.113.1.14",
+            "interface": "C2/0/0/UB",
+            "mac_state": "w-online(pt)",
+            "primary_sid": 2,
+            "rx_power_dbmv": 15.0,
+            "timing_offset": 1384,
+            "num_cpe": 0,
+            "dip": "N"
+          },
+          "9058.515c.a3e8": {
+            "ip_address": "101.113.1.10",
+            "interface": "C2/0/0/UB",
+            "mac_state": "w-online(pt)",
+            "primary_sid": 3,
+            "rx_power_dbmv": 15.0,
+            "timing_offset": 1342,
+            "num_cpe": 0,
+            "dip": "N"
+          },
+          "d4b9.2f6e.f2cc": {
+            "ip_address": "101.113.1.12",
+            "interface": "C2/0/0/UB",
+            "mac_state": "w-online(pt)",
+            "primary_sid": 4,
+            "rx_power_dbmv": 15.0,
+            "timing_offset": 1393,
+            "num_cpe": 0,
+            "dip": "N"
+          },
+          "d4b9.2f6e.f564": {
+            "ip_address": "101.113.1.17",
+            "interface": "C2/0/1/UB",
+            "mac_state": "w-online(pt)",
+            "primary_sid": 1,
+            "rx_power_dbmv": 20.0,
+            "timing_offset": 1345,
+            "num_cpe": 0,
+            "dip": "N"
+          }
+        }
+      }
+    }
+  ]
+}

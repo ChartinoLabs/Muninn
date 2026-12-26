@@ -1,0 +1,389 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show call-home profile all",
+  "schema": {
+    "name": "ProfileResult",
+    "fields": {
+      "profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Call Home profile name.",
+          "value": {
+            "name": "Profile",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reporting_data": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "preferred_message_format": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "message_size_limit_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "transport_method": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "http_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "email_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "other_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "periodic_messages": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Periodic information message type.",
+                  "value": {
+                    "name": "Schedule",
+                    "fields": {
+                      "frequency": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "time": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "alert_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Alert group name as printed.",
+                  "value": {
+                    "name": "Severity",
+                    "fields": {
+                      "severity": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "syslog_patterns": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Syslog matching expression.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Severity"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Email profile with monthly reporting",
+      "input": "Profile Name: CiscoTAC-1\n    Profile status: ACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home, Smart Licensing\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: email\n    Email address(es): callhome@cisco.com\n    Other address(es): default\n\n    Periodic configuration info message is scheduled every 17 day of the month at 10:11\n\n    Periodic inventory info message is scheduled every 17 day of the month at 09:56\n\n    Alert-group               Severity\n    ------------------------  ------------\n    crash                     debug\n    diagnostic                minor\n    environment               minor\n    inventory                 normal\n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    .*                        major\n",
+      "expected": {
+        "profiles": {
+          "CiscoTAC-1": {
+            "status": "ACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "email",
+            "email_addresses": [
+              "callhome@cisco.com"
+            ],
+            "other_addresses": [
+              "default"
+            ],
+            "reporting_data": [
+              "Smart Call Home",
+              "Smart Licensing"
+            ],
+            "periodic_messages": {
+              "configuration": {
+                "frequency": "every 17 day of the month",
+                "time": "10:11"
+              },
+              "inventory": {
+                "frequency": "every 17 day of the month",
+                "time": "09:56"
+              }
+            },
+            "alert_groups": {
+              "crash": {
+                "severity": "debug"
+              },
+              "diagnostic": {
+                "severity": "minor"
+              },
+              "environment": {
+                "severity": "minor"
+              },
+              "inventory": {
+                "severity": "normal"
+              }
+            },
+            "syslog_patterns": {
+              ".*": {
+                "severity": "major"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "HTTP and combined HTTP and email transports",
+      "input": "Profile Name: CiscoTAC-1\n    Profile status: ACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home, Smart Licensing\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: http\n    HTTP  address: http://www.test1.com\n    Other address(es): default\n\n    Periodic configuration info message is scheduled every 1 day of the month at 09:15\n\n    Periodic inventory info message is scheduled every 1 day of the month at 09:00\n\n    Alert-group               Severity\n    ------------------------  ------------\n    crash                     debugging\n    diagnostic                minor\n    environment               warning\n    inventory                 normal\n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    APF-.-WLC_.*              warning\n    .*                        major\n\nProfile Name: sds\n    Profile status: ACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: http and email\n    HTTP  address: http://www.test1.com\n    Email address(es): Not yet set up\n\n    Alert-group               Severity\n    ------------------------  ------------\n    N/A                       N/A\n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    N/A                       N/A",
+      "expected": {
+        "profiles": {
+          "CiscoTAC-1": {
+            "status": "ACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "http",
+            "http_address": "http://www.test1.com",
+            "other_addresses": [
+              "default"
+            ],
+            "reporting_data": [
+              "Smart Call Home",
+              "Smart Licensing"
+            ],
+            "periodic_messages": {
+              "configuration": {
+                "frequency": "every 1 day of the month",
+                "time": "09:15"
+              },
+              "inventory": {
+                "frequency": "every 1 day of the month",
+                "time": "09:00"
+              }
+            },
+            "alert_groups": {
+              "crash": {
+                "severity": "debugging"
+              },
+              "diagnostic": {
+                "severity": "minor"
+              },
+              "environment": {
+                "severity": "warning"
+              },
+              "inventory": {
+                "severity": "normal"
+              }
+            },
+            "syslog_patterns": {
+              "APF-.-WLC_.*": {
+                "severity": "warning"
+              },
+              ".*": {
+                "severity": "major"
+              }
+            }
+          },
+          "sds": {
+            "status": "ACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "http and email",
+            "http_address": "http://www.test1.com",
+            "reporting_data": [
+              "Smart Call Home"
+            ],
+            "alert_groups": {},
+            "syslog_patterns": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Several profiles with daily reports and email continuations",
+      "input": "Profile Name: CiscoTAC-1\n    Profile status: ACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home, Smart Licensing\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: http\n    HTTP  address: https://tools.cisco.com/its/service/oddce/services/DDCEService\n    Other address(es): default\n\n    Periodic configuration info message is scheduled every 1 day of the month at 09:15\n\n    Periodic inventory info message is scheduled every 1 day of the month at 09:00\n\n    Alert-group               Severity\n    ------------------------  ------------\n    crash                     debugging   \n    diagnostic                minor       \n    environment               warning     \n    inventory                 normal      \n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    APF-.-WLC_.*              warning     \n    .*                        major       \n\nProfile Name: MohamedMuskan\n    Profile status: INACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home, Smart Licensing\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: email\n    Email address(es): Not yet set up\n\n    Periodic inventory info message is scheduled daily at 00:00\n\n    Alert-group               Severity\n    ------------------------  ------------\n    N/A                       N/A         \n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    \\W+                       catastrophic\n    \\W+\\S                     disaster    \n    abc                       minor       \n\nProfile Name: muskan\n    Profile status: INACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home, Smart Licensing\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: email\n    Email address(es): Not yet set up\n    Other address(es): http://linkedin.com\n\n    Alert-group               Severity\n    ------------------------  ------------\n    N/A                       N/A         \n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    N/A                       N/A\n\nProfile Name: Shishir\n    Profile status: INACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home, Smart Licensing\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: email\n    Email address(es): shishir@cisco.com\n                       Shisihir213@cisco.com\n    Other address(es): https://shishir.com/its/service/oddce/services/DDCEService\n\n    Alert-group               Severity\n    ------------------------  ------------\n    N/A                       N/A         \n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    N/A                       N/A\n\nProfile Name: test\n    Profile status: ACTIVE\n    Profile mode: Full Reporting\n    Reporting Data: Smart Call Home\n    Preferred Message Format: xml\n    Message Size Limit: 3145728 Bytes\n    Transport Method: email\n    Email address(es): Not yet set up\n\n    Alert-group               Severity\n    ------------------------  ------------\n    N/A                       N/A         \n\n    Syslog-Pattern            Severity\n    ------------------------  ------------\n    N/A                       N/A",
+      "expected": {
+        "profiles": {
+          "CiscoTAC-1": {
+            "status": "ACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "http",
+            "http_address": "https://tools.cisco.com/its/service/oddce/services/DDCEService",
+            "other_addresses": [
+              "default"
+            ],
+            "reporting_data": [
+              "Smart Call Home",
+              "Smart Licensing"
+            ],
+            "periodic_messages": {
+              "configuration": {
+                "frequency": "every 1 day of the month",
+                "time": "09:15"
+              },
+              "inventory": {
+                "frequency": "every 1 day of the month",
+                "time": "09:00"
+              }
+            },
+            "alert_groups": {
+              "crash": {
+                "severity": "debugging"
+              },
+              "diagnostic": {
+                "severity": "minor"
+              },
+              "environment": {
+                "severity": "warning"
+              },
+              "inventory": {
+                "severity": "normal"
+              }
+            },
+            "syslog_patterns": {
+              "APF-.-WLC_.*": {
+                "severity": "warning"
+              },
+              ".*": {
+                "severity": "major"
+              }
+            }
+          },
+          "MohamedMuskan": {
+            "status": "INACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "email",
+            "reporting_data": [
+              "Smart Call Home",
+              "Smart Licensing"
+            ],
+            "periodic_messages": {
+              "inventory": {
+                "frequency": "daily",
+                "time": "00:00"
+              }
+            },
+            "alert_groups": {},
+            "syslog_patterns": {
+              "\\W+": {
+                "severity": "catastrophic"
+              },
+              "\\W+\\S": {
+                "severity": "disaster"
+              },
+              "abc": {
+                "severity": "minor"
+              }
+            }
+          },
+          "muskan": {
+            "status": "INACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "email",
+            "other_addresses": [
+              "http://linkedin.com"
+            ],
+            "reporting_data": [
+              "Smart Call Home",
+              "Smart Licensing"
+            ],
+            "alert_groups": {},
+            "syslog_patterns": {}
+          },
+          "Shishir": {
+            "status": "INACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "email",
+            "email_addresses": [
+              "shishir@cisco.com",
+              "Shisihir213@cisco.com"
+            ],
+            "other_addresses": [
+              "https://shishir.com/its/service/oddce/services/DDCEService"
+            ],
+            "reporting_data": [
+              "Smart Call Home",
+              "Smart Licensing"
+            ],
+            "alert_groups": {},
+            "syslog_patterns": {}
+          },
+          "test": {
+            "status": "ACTIVE",
+            "mode": "Full Reporting",
+            "preferred_message_format": "xml",
+            "message_size_limit_bytes": 3145728,
+            "transport_method": "email",
+            "reporting_data": [
+              "Smart Call Home"
+            ],
+            "alert_groups": {},
+            "syslog_patterns": {}
+          }
+        }
+      }
+    }
+  ]
+}
