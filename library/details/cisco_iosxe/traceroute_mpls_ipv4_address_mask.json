@@ -1,0 +1,85 @@
+{
+  "os": "cisco_iosxe",
+  "command": "traceroute mpls ipv4 <address> <mask>",
+  "schema": {
+    "name": "TracerouteMplsResult",
+    "fields": {
+      "destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "lsp": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "timeout_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "codes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "One-character MPLS echo return code.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "hops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hop number.",
+          "value": {
+            "name": "Hop",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mru": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "label": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "exp": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rtt_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

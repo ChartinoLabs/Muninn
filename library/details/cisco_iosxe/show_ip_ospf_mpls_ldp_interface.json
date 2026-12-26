@@ -1,0 +1,235 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf mpls ldp interface",
+  "schema": {
+    "name": "ShowIpOspfMplsLdpInterfaceResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "LdpInterface",
+                    "fields": {
+                      "area": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ldp": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ldp_igp_synchronization": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "holddown_timer": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Vrf",
+            "fields": {
+              "processes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF process name or number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Process"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global and VRF processes with pending and down interfaces",
+      "input": "\nR1_ospf_xe#show ip ospf mpls ldp interface \nLoopback1\n  Process ID 1, Area 0\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Not required\n  Holddown timer is disabled\n  Interface is up \nGigabitEthernet2\n  Process ID 1, Area 0\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Not required\n  Holddown timer is disabled\n  Interface is up \nGigabitEthernet1\n  Process ID 1, Area 0\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Not required\n  Holddown timer is disabled\n  Interface is up \nOSPF_SL1\n  Process ID 2, VRF VRF1, Area 1\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Not required\n  Holddown timer is disabled\n  Interface is up \nGigabitEthernet3\n  Process ID 2, VRF VRF1, Area 1\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Not required\n  Holddown timer is disabled\n  Interface is down and pending LDP\nTenGigabitEthernet3/0/1\n  Process ID 1, Area 0\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Not required\n  Holddown timer is disabled\n  Interface is down\n        ",
+      "expected": {
+        "processes": {
+          "1": {
+            "interfaces": {
+              "Loopback1": {
+                "area": "0",
+                "ldp": "not configured through LDP autoconfig",
+                "ldp_igp_synchronization": "Not required",
+                "holddown_timer": "disabled",
+                "state": "up"
+              },
+              "GigabitEthernet2": {
+                "area": "0",
+                "ldp": "not configured through LDP autoconfig",
+                "ldp_igp_synchronization": "Not required",
+                "holddown_timer": "disabled",
+                "state": "up"
+              },
+              "GigabitEthernet1": {
+                "area": "0",
+                "ldp": "not configured through LDP autoconfig",
+                "ldp_igp_synchronization": "Not required",
+                "holddown_timer": "disabled",
+                "state": "up"
+              },
+              "TenGigabitEthernet3/0/1": {
+                "area": "0",
+                "ldp": "not configured through LDP autoconfig",
+                "ldp_igp_synchronization": "Not required",
+                "holddown_timer": "disabled",
+                "state": "down"
+              }
+            }
+          }
+        },
+        "vrfs": {
+          "VRF1": {
+            "processes": {
+              "2": {
+                "interfaces": {
+                  "OSPF_SL1": {
+                    "area": "1",
+                    "ldp": "not configured through LDP autoconfig",
+                    "ldp_igp_synchronization": "Not required",
+                    "holddown_timer": "disabled",
+                    "state": "up"
+                  },
+                  "GigabitEthernet3": {
+                    "area": "1",
+                    "ldp": "not configured through LDP autoconfig",
+                    "ldp_igp_synchronization": "Not required",
+                    "holddown_timer": "disabled",
+                    "state": "down and pending LDP"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "CPU load and time header with different synchronization requirements",
+      "input": "\nRouter#sh ip ospf mpls ldp interface\nLoad for five secs: 8%/0%; one minute: 6%; five minutes: 7%\nTime source is NTP, 10:36:51.278 EST Mon Nov 7 2016\n\nLoopback0\n  Process ID 65109, Area 8\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Not required\n  Holddown timer is disabled\n  Interface is up \nGigabitEthernet0/0/2\n  Process ID 65109, Area 8\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Required\n  Holddown timer is not configured\n  Interface is up \nGigabitEthernet0/0/0\n  Process ID 65109, Area 8\n  LDP is not configured through LDP autoconfig\n  LDP-IGP Synchronization : Required\n  Holddown timer is not configured\n  Interface is up \n        ",
+      "expected": {
+        "load": {
+          "five_seconds_percent": 8,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 6,
+          "five_minutes_percent": 7
+        },
+        "time_source": "NTP",
+        "time": "10:36:51.278 EST Mon Nov 7 2016",
+        "processes": {
+          "65109": {
+            "interfaces": {
+              "Loopback0": {
+                "area": "8",
+                "ldp": "not configured through LDP autoconfig",
+                "ldp_igp_synchronization": "Not required",
+                "holddown_timer": "disabled",
+                "state": "up"
+              },
+              "GigabitEthernet0/0/2": {
+                "area": "8",
+                "ldp": "not configured through LDP autoconfig",
+                "ldp_igp_synchronization": "Required",
+                "holddown_timer": "not configured",
+                "state": "up"
+              },
+              "GigabitEthernet0/0/0": {
+                "area": "8",
+                "ldp": "not configured through LDP autoconfig",
+                "ldp_igp_synchronization": "Required",
+                "holddown_timer": "not configured",
+                "state": "up"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
