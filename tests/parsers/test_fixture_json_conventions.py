@@ -105,6 +105,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # IPsec message types repeat with distinct counts and no further identifier.
         "iosxe/show_platform_hardware_qfp_active_feature_ipsec_state/001_license/expected.json",
         "iosxe/show_platform_hardware_qfp_active_feature_ipsec_state/002_unlimited/expected.json",
+        # The OCE chain has forwarding order but no per-object identifier.
+        "iosxe/show_platform_software_evpn_fp_active_encap-oce_index_1_detail/"
+        "001_chain/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",

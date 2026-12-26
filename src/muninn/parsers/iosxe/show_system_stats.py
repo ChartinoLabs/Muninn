@@ -194,13 +194,16 @@ def _status(lines: list[str], result: ShowSystemStatsResult) -> None:
             raise ValueError(f"Unexpected FastPath status: {line}")
 
 
+@register(OS.CISCO_IOSXE, "show platform software infrastructure thread fastpath.")
 @register(OS.CISCO_IOSXE, "show system stats")
 class ShowSystemStatsParser(
     BaseParser[ShowSystemStatsResult, "ShowSystemStatsResultWithNulls"]
 ):
     """Parse 'show system stats'."""
 
-    tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
+    tags: ClassVar[frozenset[ParserTag]] = frozenset(
+        {ParserTag.SYSTEM, ParserTag.PLATFORM}
+    )
 
     @classmethod
     def parse(cls, output: str) -> ShowSystemStatsResult:
