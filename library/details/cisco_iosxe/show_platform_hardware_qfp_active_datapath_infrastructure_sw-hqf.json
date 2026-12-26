@@ -1,0 +1,268 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active datapath infrastructure sw-hqf",
+  "schema": {
+    "name": "ShowQfpDatapathSwHqfResult",
+    "fields": {
+      "hqfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "HQF index.",
+          "value": {
+            "name": "HqfStats",
+            "fields": {
+              "ipc": {
+                "type": {
+                  "name": "IpcStats",
+                  "fields": {
+                    "send": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "fc": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "congested_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "recycle": {
+                "type": {
+                  "name": "TrafficStats",
+                  "fields": {
+                    "send_hi": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "send_lo": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "fc_hi": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "fc_lo": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "fc_full_hi": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "fc_full_lo": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cong_hi": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cong_lo": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "pkt": {
+                "type": {
+                  "type": "ref",
+                  "name": "TrafficStats"
+                },
+                "required": false,
+                "description": null
+              },
+              "aggr_send_stats": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "aggr_send_lo_state": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "aggr_send_hi_stats": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_tx_burst_sz_hi": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_tx_burst_sz_lo": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "gather_failed_to_alloc_b4q": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ticks": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_ticks_accumulated": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mpsc_stats": {
+                "type": {
+                  "name": "MpscStats",
+                  "fields": {
+                    "count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "enq": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "enq_spin": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "enq_post": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "enq_flush": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sig_cnt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "enq_cancel": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deq": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deq_wait": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deq_fail": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deq_cancel": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deq_wait_timeout": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HQF packet, recycle, and MPSC counters",
+      "input": "C8300-2N2S-4T2X# show platform hardware qfp active datapath infrastructure sw-hqf\nName                   : Pri1 Pri2 None / Inflight pkts\n\nHQF[0] IPC: send 18525356 fc 0 congested_cnt 0\nHQF[0] recycle: send hi 0 send lo 5537369354\n             fc hi 0 fc lo 0\n             cong hi 0 cong lo 0\nHQF[0] pkt: send hi 166419295 send lo 7561468909 \n          fc/full hi 0 fc/full lo 0\n          cong hi 0 cong lo 0\nHQF[0] aggr send stats 13283782914 aggr send lo state 13117363619 \n    aggr send hi stats 166419295\n    max_tx_burst_sz_hi 0 max_tx_burst_sz_lo 0\nHQF[0] gather: failed_to_alloc_b4q 0\nHQF[0] ticks 86964907881, max ticks accumulated 1\nHQF[0] mpsc stats: count: 18446744060824649728\n                   enq 338224573 enq_spin 13405 enq_post 0 enq_flush 0\n                   sig_cnt:0 enq_cancel 0\n                   deq 13223126461 deq_wait 0 deq_fail 0 deq_cancel 0\n                   deq_wait_timeout 0\n\n\n",
+      "expected": {
+        "hqfs": {
+          "0": {
+            "ipc": {
+              "send": 18525356,
+              "fc": 0,
+              "congested_count": 0
+            },
+            "recycle": {
+              "send_hi": 0,
+              "send_lo": 5537369354,
+              "cong_hi": 0,
+              "cong_lo": 0,
+              "fc_hi": 0,
+              "fc_lo": 0
+            },
+            "pkt": {
+              "send_hi": 166419295,
+              "send_lo": 7561468909,
+              "cong_hi": 0,
+              "cong_lo": 0,
+              "fc_full_hi": 0,
+              "fc_full_lo": 0
+            },
+            "aggr_send_stats": 13283782914,
+            "aggr_send_lo_state": 13117363619,
+            "aggr_send_hi_stats": 166419295,
+            "max_tx_burst_sz_hi": 0,
+            "max_tx_burst_sz_lo": 0,
+            "gather_failed_to_alloc_b4q": 0,
+            "ticks": 86964907881,
+            "max_ticks_accumulated": 1,
+            "mpsc_stats": {
+              "count": 18446744060824649728,
+              "enq": 338224573,
+              "enq_spin": 13405,
+              "enq_post": 0,
+              "enq_flush": 0,
+              "sig_cnt": 0,
+              "enq_cancel": 0,
+              "deq": 13223126461,
+              "deq_wait": 0,
+              "deq_fail": 0,
+              "deq_cancel": 0,
+              "deq_wait_timeout": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

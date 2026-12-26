@@ -1,0 +1,311 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active datapath infra sw-cio",
+  "schema": {
+    "name": "ShowQfpDatapathSwCioResult",
+    "fields": {
+      "credits_usage": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CIO port ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Credit weight for this port.",
+            "value": {
+              "name": "CreditUsage",
+              "fields": {
+                "port": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "global_credits": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "workers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Worker number from the WRKR columns.",
+                    "value": "int"
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "total": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "core_utilization": {
+        "type": {
+          "name": "CoreUtilization",
+          "fields": {
+            "preceding_seconds": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "cores": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Core ID.",
+                "value": {
+                  "name": "CoreUsage",
+                  "fields": {
+                    "pp_percent": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "rx_percent": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "tm_percent": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "coff_percent": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "idle_percent": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Port credits by weight and utilization for six cores",
+      "input": "pm9005#show platform hardware qfp active datapath infra sw-cio\nCredits Usage:\n\n  ID      Port  Wght  Global WRKR0  WRKR1  WRKR2  WRKR3  WRKR10  WRKR11  Total\n   1      rcl0     4:   4999     0      0      0      0       0     121   5120\n   1      rcl0     8:   5056     0      0      0      0       0      64   5120\n   2       ipc     1:      0     0      0      0      0       0       0      0\n   3 vxe_punti     1:    454     0      0      0      0       0      58    512\n   4      fpe0     1:   1952     0      0      0      0       0      96   2048\n   5      fpe1     1:   1952     0      0      0      0       0      96   2048\n   6      fpe2     1:   1952     0      0      0      0       0      96   2048\n   7      fpe3     1:   1952     0      0      0      0       0      96   2048\n   8      fpe4     1:   1952     0      0      0      0       0      96   2048\n   9      fpe5     1:   1952     0      0      0      0       0      96   2048\n\nCore Utilization over preceding 95292.2911 seconds\n--------------------------------------------------\n      ID:       0       1       2       3      10      11\n    % PP:    0.10    0.73    0.65    0.11    0.00    0.00\n    % RX:    0.00    0.00    0.00    0.00    0.00    0.89\n    % TM:    0.00    0.00    0.00    0.00    0.78    0.00\n  % COFF:    0.00    0.00    0.00    0.00    0.00    0.00\n  % IDLE:   99.90   99.27   99.35   99.89   99.22   99.11",
+      "expected": {
+        "credits_usage": {
+          "1": {
+            "4": {
+              "port": "rcl0",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 121
+              },
+              "global_credits": 4999,
+              "total": 5120
+            },
+            "8": {
+              "port": "rcl0",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 64
+              },
+              "global_credits": 5056,
+              "total": 5120
+            }
+          },
+          "2": {
+            "1": {
+              "port": "ipc",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 0
+              },
+              "global_credits": 0,
+              "total": 0
+            }
+          },
+          "3": {
+            "1": {
+              "port": "vxe_punti",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 58
+              },
+              "global_credits": 454,
+              "total": 512
+            }
+          },
+          "4": {
+            "1": {
+              "port": "fpe0",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 96
+              },
+              "global_credits": 1952,
+              "total": 2048
+            }
+          },
+          "5": {
+            "1": {
+              "port": "fpe1",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 96
+              },
+              "global_credits": 1952,
+              "total": 2048
+            }
+          },
+          "6": {
+            "1": {
+              "port": "fpe2",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 96
+              },
+              "global_credits": 1952,
+              "total": 2048
+            }
+          },
+          "7": {
+            "1": {
+              "port": "fpe3",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 96
+              },
+              "global_credits": 1952,
+              "total": 2048
+            }
+          },
+          "8": {
+            "1": {
+              "port": "fpe4",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 96
+              },
+              "global_credits": 1952,
+              "total": 2048
+            }
+          },
+          "9": {
+            "1": {
+              "port": "fpe5",
+              "workers": {
+                "0": 0,
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "10": 0,
+                "11": 96
+              },
+              "global_credits": 1952,
+              "total": 2048
+            }
+          }
+        },
+        "core_utilization": {
+          "preceding_seconds": 95292.2911,
+          "cores": {
+            "0": {
+              "pp_percent": 0.1,
+              "rx_percent": 0.0,
+              "tm_percent": 0.0,
+              "coff_percent": 0.0,
+              "idle_percent": 99.9
+            },
+            "1": {
+              "pp_percent": 0.73,
+              "rx_percent": 0.0,
+              "tm_percent": 0.0,
+              "coff_percent": 0.0,
+              "idle_percent": 99.27
+            },
+            "2": {
+              "pp_percent": 0.65,
+              "rx_percent": 0.0,
+              "tm_percent": 0.0,
+              "coff_percent": 0.0,
+              "idle_percent": 99.35
+            },
+            "3": {
+              "pp_percent": 0.11,
+              "rx_percent": 0.0,
+              "tm_percent": 0.0,
+              "coff_percent": 0.0,
+              "idle_percent": 99.89
+            },
+            "10": {
+              "pp_percent": 0.0,
+              "rx_percent": 0.0,
+              "tm_percent": 0.78,
+              "coff_percent": 0.0,
+              "idle_percent": 99.22
+            },
+            "11": {
+              "pp_percent": 0.0,
+              "rx_percent": 0.89,
+              "tm_percent": 0.0,
+              "coff_percent": 0.0,
+              "idle_percent": 99.11
+            }
+          }
+        }
+      }
+    }
+  ]
+}

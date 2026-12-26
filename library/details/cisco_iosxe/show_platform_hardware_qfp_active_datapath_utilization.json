@@ -1,0 +1,230 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active datapath utilization",
+  "schema": {
+    "name": "ShowQfpDatapathUtilizationResult",
+    "fields": {
+      "cpps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CPP number.",
+          "value": {
+            "name": "Cpp",
+            "fields": {
+              "subdevices": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "CPP subdevice number.",
+                  "value": {
+                    "name": "Subdevice",
+                    "fields": {
+                      "intervals": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Measurement interval with an underscore between the number and unit.",
+                          "value": {
+                            "name": "Utilization",
+                            "fields": {
+                              "input_pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "input_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "output_pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "output_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "processing_load_pct": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "crypto_load_pct": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "rx_load_pct": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "tx_load_pct": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "idle_pct": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "input_priority_pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "input_priority_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "input_non_priority_pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "input_non_priority_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "output_priority_pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "output_priority_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "output_non_priority_pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "output_non_priority_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Subdevice traffic by priority and load over four intervals",
+      "input": "  CPP 0: Subdev 0            5 secs        1 min        5 min       60 min\nInput:  Priority (pps)            0            0            0            0\n                 (bps)            0            0            0            0\n    Non-Priority (pps)            2            3            3            1\n                 (bps)         1040         1552         1552          752\n           Total (pps)            2            3            3            1\n                 (bps)         1040         1552         1552          752\nOutput: Priority (pps)            0            0            0            0\n                 (bps)            0            0            0            0\n    Non-Priority (pps)            1            2            2            1\n                 (bps)         4864        17624        17632         8360\n           Total (pps)            1            2            2            1\n                 (bps)         4864        17624        17632         8360\nProcessing: Load (pct)            1            1            1            1\n\nCrypto/IO\n    Crypto: Load (pct)            0            0            0            0\n        RX: Load (pct)            0            0            0            0\n        TX: Load (pct)            1            1            1            6\n            Idle (pct)           98           98           98           93",
+      "expected": {
+        "cpps": {
+          "0": {
+            "subdevices": {
+              "0": {
+                "intervals": {
+                  "5_secs": {
+                    "input_priority_pps": 0,
+                    "input_priority_bps": 0,
+                    "input_non_priority_pps": 2,
+                    "input_non_priority_bps": 1040,
+                    "input_pps": 2,
+                    "input_bps": 1040,
+                    "output_priority_pps": 0,
+                    "output_priority_bps": 0,
+                    "output_non_priority_pps": 1,
+                    "output_non_priority_bps": 4864,
+                    "output_pps": 1,
+                    "output_bps": 4864,
+                    "processing_load_pct": 1,
+                    "crypto_load_pct": 0,
+                    "rx_load_pct": 0,
+                    "tx_load_pct": 1,
+                    "idle_pct": 98
+                  },
+                  "1_min": {
+                    "input_priority_pps": 0,
+                    "input_priority_bps": 0,
+                    "input_non_priority_pps": 3,
+                    "input_non_priority_bps": 1552,
+                    "input_pps": 3,
+                    "input_bps": 1552,
+                    "output_priority_pps": 0,
+                    "output_priority_bps": 0,
+                    "output_non_priority_pps": 2,
+                    "output_non_priority_bps": 17624,
+                    "output_pps": 2,
+                    "output_bps": 17624,
+                    "processing_load_pct": 1,
+                    "crypto_load_pct": 0,
+                    "rx_load_pct": 0,
+                    "tx_load_pct": 1,
+                    "idle_pct": 98
+                  },
+                  "5_min": {
+                    "input_priority_pps": 0,
+                    "input_priority_bps": 0,
+                    "input_non_priority_pps": 3,
+                    "input_non_priority_bps": 1552,
+                    "input_pps": 3,
+                    "input_bps": 1552,
+                    "output_priority_pps": 0,
+                    "output_priority_bps": 0,
+                    "output_non_priority_pps": 2,
+                    "output_non_priority_bps": 17632,
+                    "output_pps": 2,
+                    "output_bps": 17632,
+                    "processing_load_pct": 1,
+                    "crypto_load_pct": 0,
+                    "rx_load_pct": 0,
+                    "tx_load_pct": 1,
+                    "idle_pct": 98
+                  },
+                  "60_min": {
+                    "input_priority_pps": 0,
+                    "input_priority_bps": 0,
+                    "input_non_priority_pps": 1,
+                    "input_non_priority_bps": 752,
+                    "input_pps": 1,
+                    "input_bps": 752,
+                    "output_priority_pps": 0,
+                    "output_priority_bps": 0,
+                    "output_non_priority_pps": 1,
+                    "output_non_priority_bps": 8360,
+                    "output_pps": 1,
+                    "output_bps": 8360,
+                    "processing_load_pct": 1,
+                    "crypto_load_pct": 0,
+                    "rx_load_pct": 0,
+                    "tx_load_pct": 6,
+                    "idle_pct": 93
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

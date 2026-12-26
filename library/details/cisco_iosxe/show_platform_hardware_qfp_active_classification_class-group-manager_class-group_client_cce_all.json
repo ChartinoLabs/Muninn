@@ -1,0 +1,48 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active classification class-group-manager class-group client cce all",
+  "schema": {
+    "name": "ShowQfpClassGroupsResult",
+    "fields": {
+      "class_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Classification client name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Class group ID within the client.",
+            "value": {
+              "name": "ClassGroup",
+              "fields": {
+                "name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CCE client class group and class map name",
+      "input": "QFP classification class client all group\n\n\n\n  class-group [CCE:7232096] classMapTest\n",
+      "expected": {
+        "class_groups": {
+          "CCE": {
+            "7232096": {
+              "name": "classMapTest"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

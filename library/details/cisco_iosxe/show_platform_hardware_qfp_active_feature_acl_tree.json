@@ -1,0 +1,187 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature acl tree",
+  "schema": {
+    "name": "ShowQfpAclTreeResult",
+    "fields": {
+      "acl_tree_root": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "ACL protocol.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "ACL ID.",
+            "value": {
+              "name": "Acl",
+              "fields": {
+                "cgid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "number_of_aces": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "number_of_hardware_instances": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "shared_instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Shared QFP number.",
+                    "value": {
+                      "name": "SharedInstance",
+                      "fields": {
+                        "reference_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "sbs_handle": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "fm_handle": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "lookup_info_w0": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "lookup_information_w1": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "lookup_info_w1": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "aces": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "ACE class ID.",
+                            "value": {
+                              "name": "Ace",
+                              "fields": {
+                                "action": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "action_log": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "action_dynamic": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "action_idle_timeout": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and IPv6 ACLs with shared instances and ACE actions",
+      "input": "ACL Tree Root 0x00005e527cc92c60\n  ACL Proto: IPV4\n  ACL ID: 2\n  CGID: acl-cg:2\n  Number of Aces: 1\n  Number of  Hardware Instances: 1\n    ACL Instances Shared:\n    QFP Number Shared: 0\n    Reference Count Shared: 10\n    SBS Handle Shared 0x00005e527ea78c10\n    FM Handle Shared: 3\n    Lookup Info W0 0x10003\n    Lookup Information W1: 543809\n    Lookup Info W1 0x84c41\n      ACE Class ID: 1\n      ACE Action: 1\n      ACE Action Log: 0\n      ACE Action Dynamic: 0\n      ACE Action Idle Timeout: 0\n  ACL Proto: IPV6\n  ACL ID: 3\n  CGID: acl-cg:3\n  Number of Aces: 1\n  Number of  Hardware Instances: 1\n    ACL Instances Shared:\n    QFP Number Shared: 0\n    Reference Count Shared: 10\n    SBS Handle Shared 0x00005e527cdd4c80\n    FM Handle Shared: 4\n    Lookup Info W0 0x10004\n    Lookup Information W1: 45124673\n    Lookup Info W1 0x2b08c41\n      ACE Class ID: 1\n      ACE Action: 1\n      ACE Action Log: 0\n      ACE Action Dynamic: 0\n      ACE Action Idle Timeout: 0\n",
+      "expected": {
+        "acl_tree_root": "0x00005e527cc92c60",
+        "protocols": {
+          "IPV4": {
+            "2": {
+              "cgid": "acl-cg:2",
+              "number_of_aces": 1,
+              "number_of_hardware_instances": 1,
+              "shared_instances": {
+                "0": {
+                  "reference_count": 10,
+                  "sbs_handle": "0x00005e527ea78c10",
+                  "fm_handle": 3,
+                  "lookup_info_w0": "0x10003",
+                  "lookup_information_w1": 543809,
+                  "lookup_info_w1": "0x84c41",
+                  "aces": {
+                    "1": {
+                      "action": 1,
+                      "action_log": 0,
+                      "action_dynamic": 0,
+                      "action_idle_timeout": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "IPV6": {
+            "3": {
+              "cgid": "acl-cg:3",
+              "number_of_aces": 1,
+              "number_of_hardware_instances": 1,
+              "shared_instances": {
+                "0": {
+                  "reference_count": 10,
+                  "sbs_handle": "0x00005e527cdd4c80",
+                  "fm_handle": 4,
+                  "lookup_info_w0": "0x10004",
+                  "lookup_information_w1": 45124673,
+                  "lookup_info_w1": "0x2b08c41",
+                  "aces": {
+                    "1": {
+                      "action": 1,
+                      "action_log": 0,
+                      "action_dynamic": 0,
+                      "action_idle_timeout": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

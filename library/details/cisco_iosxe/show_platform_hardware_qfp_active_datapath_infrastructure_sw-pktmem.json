@@ -1,0 +1,237 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active datapath infrastructure sw-pktmem",
+  "schema": {
+    "name": "ShowQfpDatapathSwPktmemResult",
+    "fields": {
+      "packet_memory_free_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packet_burst_buffer_free_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "egress_buffer_pool_oor_state": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Egress buffer pool type.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "pmd_pool": {
+        "type": {
+          "name": "PmdPool",
+          "fields": {
+            "buffer_size": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "util_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "b4q_pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "B4Q pool size.",
+          "value": {
+            "name": "B4qPool",
+            "fields": {
+              "lock": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "overrun": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "global_free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "util_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "b4q_total_packet_memory": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "b4q_total_buffer_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pmd_buffers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "PMD buffer pool name.",
+          "value": {
+            "type": "ref",
+            "name": "PmdPool"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Egress pool state and free buffers by pool size",
+      "input": "Packet memory free count 1638\nPacket burst buffer free count 4073\n\n\nEgress buffer pool OOR (out of resources) state:\n        PMD : No OOR. Buffer egress pool not stressed.\n        B4Q : No OOR. Buffer egress pool not stressed.\n\nPMD pool buffer size 2176, free 22975 of 31744, util 27%\n\nB4Q pool size 124 lock 0 overrun 0 glb free 13860 lcl free 59 tot 13926 util  0%\nB4Q pool size 128 lock 0 overrun 0 glb free 13888 lcl free 36 tot 13926 util  0%\nB4Q pool size 256 lock 0 overrun 0 glb free 13888 lcl free 34 tot 13926 util  0%\nB4Q pool size 512 lock 0 overrun 0 glb free 8336 lcl free 16 tot 8355 util  0%\nB4Q pool size 1024 lock 0 overrun 0 glb free 7664 lcl free 65 tot 7736 util  0%\nB4Q pool size 1536 lock 0 overrun 0 glb free 7392 lcl free 99 tot 7498 util  0%\nB4Q pool size 2048 lock 0 overrun 0 glb free 7372 lcl free 0 tot 7372 util  0%\nB4Q pool size 4096 lock 0 overrun 0 glb free 7174 lcl free 0 tot 7174 util  0%\nB4Q pool size 10240 lock 0 overrun 0 glb free 3760 lcl free 18 tot 3782 util  0%\nB4Q pool size 16384 lock 0 overrun 0 glb free 3238 lcl free 0 tot 3238 util  0%\nB4Q total packet memory 167052392\n\nB4Q total buffer size 178257920\n\nPMD buffer size  2176 free  26114 tot  31744 util  17% (pool pmd_pri_mbuf_pool)\n",
+      "expected": {
+        "packet_memory_free_count": 1638,
+        "packet_burst_buffer_free_count": 4073,
+        "egress_buffer_pool_oor_state": {
+          "PMD": "No OOR. Buffer egress pool not stressed.",
+          "B4Q": "No OOR. Buffer egress pool not stressed."
+        },
+        "pmd_pool": {
+          "buffer_size": 2176,
+          "free": 22975,
+          "total": 31744,
+          "util_percent": 27
+        },
+        "b4q_pools": {
+          "124": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 13860,
+            "local_free": 59,
+            "total": 13926,
+            "util_percent": 0
+          },
+          "128": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 13888,
+            "local_free": 36,
+            "total": 13926,
+            "util_percent": 0
+          },
+          "256": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 13888,
+            "local_free": 34,
+            "total": 13926,
+            "util_percent": 0
+          },
+          "512": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 8336,
+            "local_free": 16,
+            "total": 8355,
+            "util_percent": 0
+          },
+          "1024": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 7664,
+            "local_free": 65,
+            "total": 7736,
+            "util_percent": 0
+          },
+          "1536": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 7392,
+            "local_free": 99,
+            "total": 7498,
+            "util_percent": 0
+          },
+          "2048": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 7372,
+            "local_free": 0,
+            "total": 7372,
+            "util_percent": 0
+          },
+          "4096": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 7174,
+            "local_free": 0,
+            "total": 7174,
+            "util_percent": 0
+          },
+          "10240": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 3760,
+            "local_free": 18,
+            "total": 3782,
+            "util_percent": 0
+          },
+          "16384": {
+            "lock": 0,
+            "overrun": 0,
+            "global_free": 3238,
+            "local_free": 0,
+            "total": 3238,
+            "util_percent": 0
+          }
+        },
+        "b4q_total_packet_memory": 167052392,
+        "b4q_total_buffer_size": 178257920,
+        "pmd_buffers": {
+          "pmd_pri_mbuf_pool": {
+            "buffer_size": 2176,
+            "free": 26114,
+            "total": 31744,
+            "util_percent": 17
+          }
+        }
+      }
+    }
+  ]
+}

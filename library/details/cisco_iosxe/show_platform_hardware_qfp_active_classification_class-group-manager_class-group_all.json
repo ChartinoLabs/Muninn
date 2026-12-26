@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active classification class-group-manager class-group all",
+  "schema": {
+    "name": "ShowQfpClassGroupsResult",
+    "fields": {
+      "class_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Classification client name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Class group ID within the client.",
+            "value": {
+              "name": "ClassGroup",
+              "fields": {
+                "name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Class groups with named ACLs and unnamed clients",
+      "input": "QFP classification class all group\n  class-group [EVTMON:1]\n  class-group [EVTMON:2]\n  class-group [CWS:2100]\n  class-group [ACL:59] ACL_IN_INTERNET1\n  class-group [ACL:60] ACL_OUT_INTERNET1\n  class-group [ACL:61] IPv6_IN_INTERNET1\n  class-group [ACL:62] IPv6_OUT_INTERNET1\n  class-group [ACL:103] sisf v6acl 0001839F\n  class-group [ACL:104] subscriber_feature#280179522749\n  class-group [ACL:105] subscriber_feature#280179522750\n  class-group [IDENTITY:2200]\n  class-group [FPM:2300]\n  class-group [FW-PAM:2000]\n  class-group [NAT:1001]\n  class-group [NAT64:1001]\n",
+      "expected": {
+        "class_groups": {
+          "EVTMON": {
+            "1": {},
+            "2": {}
+          },
+          "CWS": {
+            "2100": {}
+          },
+          "ACL": {
+            "59": {
+              "name": "ACL_IN_INTERNET1"
+            },
+            "60": {
+              "name": "ACL_OUT_INTERNET1"
+            },
+            "61": {
+              "name": "IPv6_IN_INTERNET1"
+            },
+            "62": {
+              "name": "IPv6_OUT_INTERNET1"
+            },
+            "103": {
+              "name": "sisf v6acl 0001839F"
+            },
+            "104": {
+              "name": "subscriber_feature#280179522749"
+            },
+            "105": {
+              "name": "subscriber_feature#280179522750"
+            }
+          },
+          "IDENTITY": {
+            "2200": {}
+          },
+          "FPM": {
+            "2300": {}
+          },
+          "FW-PAM": {
+            "2000": {}
+          },
+          "NAT": {
+            "1001": {}
+          },
+          "NAT64": {
+            "1001": {}
+          }
+        }
+      }
+    }
+  ]
+}

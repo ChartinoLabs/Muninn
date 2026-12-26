@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active classification feature tcam-usage",
+  "schema": {
+    "name": "ShowQfpClassificationTcamUsageResult",
+    "fields": {
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "TCAM client name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "TCAM client ID.",
+            "value": {
+              "name": "Usage",
+              "fields": {
+                "vmr_160bit": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "vmr_320bit": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total_cells": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total_percent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "TCAM usage by client and VMR width",
+      "input": "Client        Id  160bitVMR   320bitVMR   Total Cell  Total%  \n------------------------------------------------------------\nnat           5   2           0           4           0       \nefp           18  5           0           10          0  ",
+      "expected": {
+        "clients": {
+          "nat": {
+            "5": {
+              "vmr_160bit": 2,
+              "vmr_320bit": 0,
+              "total_cells": 4,
+              "total_percent": 0
+            }
+          },
+          "efp": {
+            "18": {
+              "vmr_160bit": 5,
+              "vmr_320bit": 0,
+              "total_cells": 10,
+              "total_percent": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

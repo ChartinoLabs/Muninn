@@ -1,0 +1,505 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active datapath infra sw-nic",
+  "schema": {
+    "name": "ShowQfpDatapathSwNicResult",
+    "fields": {
+      "devices": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Nic",
+            "fields": {
+              "pmd": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rx": {
+                "type": {
+                  "name": "ReceiveStats",
+                  "fields": {
+                    "packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "return_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bad_length": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets_per_burst": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cycles_per_packet": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "ext_cycles_per_packet": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "total_ring_read": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "empty": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tx": {
+                "type": {
+                  "name": "TransmitStats",
+                  "fields": {
+                    "packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "priorities": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Transmit priority.",
+                        "value": {
+                          "name": "PriorityStats",
+                          "fields": {
+                            "packets": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "packets_per_send": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "total": {
+                "type": {
+                  "name": "SendTotals",
+                  "fields": {
+                    "packets_per_send": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cycles_per_packet": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "send": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sendnow": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "forced": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "poll": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "thd_poll": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "blocked": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "retries": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "mbuf_alloc_err": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "tx_queues": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Transmit queue number.",
+                  "value": {
+                    "name": "TxQueue",
+                    "fields": {
+                      "full": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_index": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hiwater": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NIC counters with multiple queues and an idle port",
+      "input": "pm9005#show platform hardware qfp active datapath infra sw-nic\npmd 46813180 device fpe0\n  RX: pkts 15254  bytes 1498020 return 0 badlen 0\n    pkts/burst 1  cycl/pkt 938  ext_cycl/pkt 1390\n    Total ring read 4322810273, empty 4322795019\n  TX: pkts 2061  bytes 891639\n      pri-0: pkts 2061  bytes 891639\n             pkts/send 1\n  Total: pkts/send 1  cycl/pkt 1717\n    send 2047  sendnow 0\n    forced 2056  poll 0  thd_poll 0\n    blocked 0  retries 0  mbuf alloc err 0\n    TX Queue 0: full 0  current index 0  hiwater 0\npmd 467dc3c0 device fpe1\n  RX: pkts 129922  bytes 14657126 return 0 badlen 0\n    pkts/burst 1  cycl/pkt 942  ext_cycl/pkt 1412\n    Total ring read 4322896990, empty 4322767070\n  TX: pkts 2068  bytes 892100\n      pri-0: pkts 2068  bytes 892100\n             pkts/send 1\n  Total: pkts/send 1  cycl/pkt 4056\n    send 2059  sendnow 0\n    forced 2061  poll 0  thd_poll 0\n    blocked 0  retries 0  mbuf alloc err 0\n    TX Queue 0: full 0  current index 0  hiwater 0\npmd 467a66c0 device fpe2\n  RX: pkts 654131  bytes 47076400 return 0 badlen 0\n    pkts/burst 1  cycl/pkt 699  ext_cycl/pkt 1120\n    Total ring read 4323332431, empty 4322678329\n  TX: pkts 2049  bytes 890859\n      pri-0: pkts 2049  bytes 890859\n             pkts/send 1\n  Total: pkts/send 1  cycl/pkt 1349\n    send 2048  sendnow 0\n    forced 2048  poll 0  thd_poll 0\n    blocked 0  retries 0  mbuf alloc err 0\n    TX Queue 0: full 0  current index 0  hiwater 0\npmd 467709c0 device fpe3\n  RX: pkts 52461  bytes 4165744 return 0 badlen 0\n    pkts/burst 1  cycl/pkt 1108  ext_cycl/pkt 1602\n    Total ring read 4322720423, empty 4322667962\n  TX: pkts 2045  bytes 889665\n      pri-0: pkts 2045  bytes 889665\n             pkts/send 1\n  Total: pkts/send 1  cycl/pkt 1382\n    send 2039  sendnow 0\n    forced 2039  poll 0  thd_poll 0\n    blocked 0  retries 0  mbuf alloc err 0\n    TX Queue 0: full 0  current index 0  hiwater 0\npmd 463262c0 device fpe4\n  RX: pkts 20129  bytes 1794272 return 0 badlen 0\n    pkts/burst 1  cycl/pkt 710  ext_cycl/pkt 1190\n    Total ring read 4322660264, empty 4322640135\n  TX: pkts 2049  bytes 891141\n      pri-0: pkts 2049  bytes 891141\n             pkts/send 1\n  Total: pkts/send 1  cycl/pkt 5422\n    send 2042  sendnow 0\n    forced 2042  poll 0  thd_poll 0\n    blocked 0  retries 0  mbuf alloc err 0\n    TX Queue 0: full 0  current index 0  hiwater 0\n    TX Queue 1: full 0  current index 0  hiwater 0\n    TX Queue 2: full 0  current index 0  hiwater 0\npmd 45ea02c0 device fpe5\n  RX: pkts 0  bytes 0 return 0 badlen 0\n    pkts/burst 0  cycl/pkt 0  ext_cycl/pkt 0\n    Total ring read 4322754249, empty 4322754249\n  TX: pkts 0  bytes 0\n  Total: pkts/send 0  cycl/pkt 0\n    send 0  sendnow 0\n    forced 0  poll 0  thd_poll 0\n    blocked 0  retries 0  mbuf alloc err 0\n    TX Queue 0: full 0  current index 0  hiwater 0\n    TX Queue 1: full 0  current index 0  hiwater 0\n    TX Queue 2: full 0  current index 0  hiwater 0",
+      "expected": {
+        "devices": {
+          "fpe0": {
+            "pmd": "46813180",
+            "rx": {
+              "packets": 15254,
+              "bytes": 1498020,
+              "return_count": 0,
+              "bad_length": 0,
+              "packets_per_burst": 1,
+              "cycles_per_packet": 938,
+              "ext_cycles_per_packet": 1390,
+              "total_ring_read": 4322810273,
+              "empty": 4322795019
+            },
+            "tx": {
+              "packets": 2061,
+              "bytes": 891639,
+              "priorities": {
+                "0": {
+                  "packets": 2061,
+                  "bytes": 891639,
+                  "packets_per_send": 1
+                }
+              }
+            },
+            "total": {
+              "packets_per_send": 1,
+              "cycles_per_packet": 1717,
+              "send": 2047,
+              "sendnow": 0,
+              "forced": 2056,
+              "poll": 0,
+              "thd_poll": 0,
+              "blocked": 0,
+              "retries": 0,
+              "mbuf_alloc_err": 0
+            },
+            "tx_queues": {
+              "0": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              }
+            }
+          },
+          "fpe1": {
+            "pmd": "467dc3c0",
+            "rx": {
+              "packets": 129922,
+              "bytes": 14657126,
+              "return_count": 0,
+              "bad_length": 0,
+              "packets_per_burst": 1,
+              "cycles_per_packet": 942,
+              "ext_cycles_per_packet": 1412,
+              "total_ring_read": 4322896990,
+              "empty": 4322767070
+            },
+            "tx": {
+              "packets": 2068,
+              "bytes": 892100,
+              "priorities": {
+                "0": {
+                  "packets": 2068,
+                  "bytes": 892100,
+                  "packets_per_send": 1
+                }
+              }
+            },
+            "total": {
+              "packets_per_send": 1,
+              "cycles_per_packet": 4056,
+              "send": 2059,
+              "sendnow": 0,
+              "forced": 2061,
+              "poll": 0,
+              "thd_poll": 0,
+              "blocked": 0,
+              "retries": 0,
+              "mbuf_alloc_err": 0
+            },
+            "tx_queues": {
+              "0": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              }
+            }
+          },
+          "fpe2": {
+            "pmd": "467a66c0",
+            "rx": {
+              "packets": 654131,
+              "bytes": 47076400,
+              "return_count": 0,
+              "bad_length": 0,
+              "packets_per_burst": 1,
+              "cycles_per_packet": 699,
+              "ext_cycles_per_packet": 1120,
+              "total_ring_read": 4323332431,
+              "empty": 4322678329
+            },
+            "tx": {
+              "packets": 2049,
+              "bytes": 890859,
+              "priorities": {
+                "0": {
+                  "packets": 2049,
+                  "bytes": 890859,
+                  "packets_per_send": 1
+                }
+              }
+            },
+            "total": {
+              "packets_per_send": 1,
+              "cycles_per_packet": 1349,
+              "send": 2048,
+              "sendnow": 0,
+              "forced": 2048,
+              "poll": 0,
+              "thd_poll": 0,
+              "blocked": 0,
+              "retries": 0,
+              "mbuf_alloc_err": 0
+            },
+            "tx_queues": {
+              "0": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              }
+            }
+          },
+          "fpe3": {
+            "pmd": "467709c0",
+            "rx": {
+              "packets": 52461,
+              "bytes": 4165744,
+              "return_count": 0,
+              "bad_length": 0,
+              "packets_per_burst": 1,
+              "cycles_per_packet": 1108,
+              "ext_cycles_per_packet": 1602,
+              "total_ring_read": 4322720423,
+              "empty": 4322667962
+            },
+            "tx": {
+              "packets": 2045,
+              "bytes": 889665,
+              "priorities": {
+                "0": {
+                  "packets": 2045,
+                  "bytes": 889665,
+                  "packets_per_send": 1
+                }
+              }
+            },
+            "total": {
+              "packets_per_send": 1,
+              "cycles_per_packet": 1382,
+              "send": 2039,
+              "sendnow": 0,
+              "forced": 2039,
+              "poll": 0,
+              "thd_poll": 0,
+              "blocked": 0,
+              "retries": 0,
+              "mbuf_alloc_err": 0
+            },
+            "tx_queues": {
+              "0": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              }
+            }
+          },
+          "fpe4": {
+            "pmd": "463262c0",
+            "rx": {
+              "packets": 20129,
+              "bytes": 1794272,
+              "return_count": 0,
+              "bad_length": 0,
+              "packets_per_burst": 1,
+              "cycles_per_packet": 710,
+              "ext_cycles_per_packet": 1190,
+              "total_ring_read": 4322660264,
+              "empty": 4322640135
+            },
+            "tx": {
+              "packets": 2049,
+              "bytes": 891141,
+              "priorities": {
+                "0": {
+                  "packets": 2049,
+                  "bytes": 891141,
+                  "packets_per_send": 1
+                }
+              }
+            },
+            "total": {
+              "packets_per_send": 1,
+              "cycles_per_packet": 5422,
+              "send": 2042,
+              "sendnow": 0,
+              "forced": 2042,
+              "poll": 0,
+              "thd_poll": 0,
+              "blocked": 0,
+              "retries": 0,
+              "mbuf_alloc_err": 0
+            },
+            "tx_queues": {
+              "0": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              },
+              "1": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              },
+              "2": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              }
+            }
+          },
+          "fpe5": {
+            "pmd": "45ea02c0",
+            "rx": {
+              "packets": 0,
+              "bytes": 0,
+              "return_count": 0,
+              "bad_length": 0,
+              "packets_per_burst": 0,
+              "cycles_per_packet": 0,
+              "ext_cycles_per_packet": 0,
+              "total_ring_read": 4322754249,
+              "empty": 4322754249
+            },
+            "tx": {
+              "packets": 0,
+              "bytes": 0
+            },
+            "total": {
+              "packets_per_send": 0,
+              "cycles_per_packet": 0,
+              "send": 0,
+              "sendnow": 0,
+              "forced": 0,
+              "poll": 0,
+              "thd_poll": 0,
+              "blocked": 0,
+              "retries": 0,
+              "mbuf_alloc_err": 0
+            },
+            "tx_queues": {
+              "0": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              },
+              "1": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              },
+              "2": {
+                "full": 0,
+                "current_index": 0,
+                "hiwater": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

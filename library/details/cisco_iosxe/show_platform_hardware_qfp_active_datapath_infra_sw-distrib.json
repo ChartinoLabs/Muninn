@@ -1,0 +1,758 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active datapath infra sw-distrib",
+  "schema": {
+    "name": "ShowQfpDatapathSwDistribResult",
+    "fields": {
+      "dist_mode": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "inactive_ppes": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rx_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Receive source number.",
+          "value": {
+            "name": "RxSource",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "pmask": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Datapath port number.",
+                  "value": {
+                    "name": "RxPort",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "classifier": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "credit_err": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "processors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Packet processor number.",
+                          "value": {
+                            "name": "RxCounters",
+                            "fields": {
+                              "flushes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "flushed": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "spin": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "sw_hash": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "coff_directed": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "directed": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "unknown": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "total": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "pp_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet processor number.",
+          "value": {
+            "name": "ProcessorStats",
+            "fields": {
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Datapath port number.",
+                  "value": {
+                    "name": "PortStats",
+                    "fields": {
+                      "my_packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "other_packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_my_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_other_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "processed": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet processor number.",
+          "value": {
+            "name": "Processed",
+            "fields": {
+              "ppes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "PPE being helped.",
+                  "value": "int"
+                },
+                "required": true,
+                "description": null
+              },
+              "total_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Receive distribution by source and packet processor statistics",
+      "input": "pm9005#show platform hardware qfp active datapath infra sw-distrib\nDist Mode: NSFBD\nInactive PPEs: 4-9\n\nRX Stats\nSource  0: name   DST, pmask 0x3f0\n  Port  4 (fpe0/GigabitEthernet0/0/0): Classifier: L4TUPLE, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash   COFF Directed           Total\n    PP  0:           699898          699920               -          699920               -          699920\n    PP  1:          1104357         1109143               -         1109143               -         1109143\n    PP  2:               62              62               -              62               -              62\n    PP  3:              154             154               -             154               -             154\n    PP 11:                -               -               -               -         5392126         5392126\n  Port  5 (fpe1/GigabitEthernet0/0/1): Classifier: L4TUPLE, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash           Total\n    PP  0:           437963          438170               -          438170          438170\n    PP  1:          1117613         1118379               -         1118379         1118379\n    PP  2:           705275          706125               -          706125          706125\n    PP  3:           684700          684997               -          684997          684997\n  Port  6 (fpe2/GigabitEthernet0/0/2): Classifier: L4TUPLE, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash           Total\n    PP  0:       4767356568      7460738787               -      7460738787      7460738787\n    PP  1:       3731300598      3733800638               -      3733800638      3733800638\n    PP  2:       7374181015     11196023108               -     11196023108     11196023108\n    PP  3:       3727057997      3727069386               -      3727069386      3727069386\n  Port  7 (fpe3/GigabitEthernet0/0/3): Classifier: L4TUPLE, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash           Total\n    PP  3:           322255          322255               -          322255          322255\n  Port  8 (fpe4/GigabitEthernet0/0/4): Classifier: L4TUPLE, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash   COFF Directed           Total\n    PP  0:            36664           36664               -           36664               -           36664\n    PP  1:              388             388               -             388               -             388\n    PP  2:           644558          644563               -          644563               -          644563\n    PP  3:            94489          102255               -          102255               -          102255\n    PP 11:                -               -               -               -         5392172         5392172\nSource  1: name   RCL, pmask 0x02\n  Port  1 (rcl0/rcl0): Classifier: RECYCLE, Credit Err:  -\n                    Flushes         Flushed            Spin        Directed           Total\n    PP  0:         19535941        19540871               -        19540871        19540871\n    PP  1:          8336076         8405908               -         8405908         8405908\n    PP  2:        576095587      1165557978               -      1165557978      1165557978\n    PP  3:          1360299         1365775               -         1365775         1365775\nSource  2: name   IPC, pmask 0x04\n  Port  2 (ipc/ipc): Classifier: IPC, Credit Err: 4939494\n                    Flushes         Flushed            Spin        Directed           Total\n    PP  0:           920888          920888               -          920888          920888\n    PP  1:           920888          920888               -          920888          920888\n    PP  2:           920888          920888               -          920888          920888\n    PP  3:           920887          920887               -          920887          920887\nSource  3: name LSMPI, pmask 0x08\n  Port  3 (vxe_punti/vxe_puntif): Classifier: LSMPI, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash         Unknown           Total\n    PP  0:           105424          124727               -          124727               -          124727\n    PP  1:           691463          760512               -          760512               -          760512\n    PP  2:          1811684         2086691               -         2086691               -         2086691\n    PP  3:           359390          379228               -           33498          345730          379228\nSource  5: name   SVC, pmask 0xc00\n  Port 10 (vpg0/vpg0): Classifier: SVC_ENGINE_PI, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash           Total\n    PP  1:                1               1               -               1               1\n    PP  2:               93              94               -              94              94\n  Port 11 (vpg1/vpg1): Classifier: SVC_ENGINE_PI, Credit Err:  -\n                    Flushes         Flushed            Spin         SW Hash           Total\n    PP  0:               95              96               -              96              96\n    PP  2:                1               1               -               1               1\n\nPP Stats\n    PP  0:\n     Port:                     1               2               3               4               5               6               7               8              10              11       Total Pkts\n      My Pkts           19540871          920889          124727          699920          438170      7460736956               -         2074157               -              96       7484535786\n      Other Pkts               -               3               -               1               -            3389               -               -               -               -             3393\n     Priority:                 0               1               1               1               1               1               1               1               1               1\n    PP  1:\n     Port:                     1               2               3               4               5               6               7               8              10              11       Total Pkts\n      My Pkts            8405908          920890          760512         2437912         1118379      3733800008               -         1354843               1               -       3748798453\n      Other Pkts               -               6               -               -               -            3904               -               -               -               -             3910\n     Priority:                 0               1               1               1               1               1               1               1               1               1\n    PP  2:\n     Port:                     1               2               3               4               5               6               7               8              10              11       Total Pkts\n      My Pkts         1165557982          920878         2086691         2720592          706125     11196013418               -         1327598              94               1      12369333379\n      Other Pkts               -               -               -               -               -             838               -               -               -               -              838\n     Priority:                 0               1               1               1               1               1               1               1               1               1\n    PP  3:\n     Port:                     1               2               3               4               5               6               7               8              10              11       Total Pkts\n      My Pkts            1365775          920891          379228         1342980          684997      3727069041          322255         1419444               -               -       3733504611\n      Other Pkts               -               3               -               -               -            4365               -               -               -               -             4368\n     Priority:                 0               1               1               1               1               1               1               1               1               1\n\n    PPE Being Helped ->                0                1                2                3       Total Pkts\n      PP  0 Processed:        7484535789              222             3060              111       7484539182\n      PP  1 Processed:               633       3748798455             3151              126       3748802365\n      PP  2 Processed:               531              199      12369333391              108      12369334229\n      PP  3 Processed:               667              210             3491       3733504612       3733508980",
+      "expected": {
+        "dist_mode": "NSFBD",
+        "rx_stats": {
+          "0": {
+            "name": "DST",
+            "pmask": "0x3f0",
+            "ports": {
+              "4": {
+                "name": "fpe0",
+                "interface": "GigabitEthernet0/0/0",
+                "processors": {
+                  "0": {
+                    "flushes": 699898,
+                    "flushed": 699920,
+                    "sw_hash": 699920,
+                    "total": 699920
+                  },
+                  "1": {
+                    "flushes": 1104357,
+                    "flushed": 1109143,
+                    "sw_hash": 1109143,
+                    "total": 1109143
+                  },
+                  "2": {
+                    "flushes": 62,
+                    "flushed": 62,
+                    "sw_hash": 62,
+                    "total": 62
+                  },
+                  "3": {
+                    "flushes": 154,
+                    "flushed": 154,
+                    "sw_hash": 154,
+                    "total": 154
+                  },
+                  "11": {
+                    "coff_directed": 5392126,
+                    "total": 5392126
+                  }
+                },
+                "classifier": "L4TUPLE"
+              },
+              "5": {
+                "name": "fpe1",
+                "interface": "GigabitEthernet0/0/1",
+                "processors": {
+                  "0": {
+                    "flushes": 437963,
+                    "flushed": 438170,
+                    "sw_hash": 438170,
+                    "total": 438170
+                  },
+                  "1": {
+                    "flushes": 1117613,
+                    "flushed": 1118379,
+                    "sw_hash": 1118379,
+                    "total": 1118379
+                  },
+                  "2": {
+                    "flushes": 705275,
+                    "flushed": 706125,
+                    "sw_hash": 706125,
+                    "total": 706125
+                  },
+                  "3": {
+                    "flushes": 684700,
+                    "flushed": 684997,
+                    "sw_hash": 684997,
+                    "total": 684997
+                  }
+                },
+                "classifier": "L4TUPLE"
+              },
+              "6": {
+                "name": "fpe2",
+                "interface": "GigabitEthernet0/0/2",
+                "processors": {
+                  "0": {
+                    "flushes": 4767356568,
+                    "flushed": 7460738787,
+                    "sw_hash": 7460738787,
+                    "total": 7460738787
+                  },
+                  "1": {
+                    "flushes": 3731300598,
+                    "flushed": 3733800638,
+                    "sw_hash": 3733800638,
+                    "total": 3733800638
+                  },
+                  "2": {
+                    "flushes": 7374181015,
+                    "flushed": 11196023108,
+                    "sw_hash": 11196023108,
+                    "total": 11196023108
+                  },
+                  "3": {
+                    "flushes": 3727057997,
+                    "flushed": 3727069386,
+                    "sw_hash": 3727069386,
+                    "total": 3727069386
+                  }
+                },
+                "classifier": "L4TUPLE"
+              },
+              "7": {
+                "name": "fpe3",
+                "interface": "GigabitEthernet0/0/3",
+                "processors": {
+                  "3": {
+                    "flushes": 322255,
+                    "flushed": 322255,
+                    "sw_hash": 322255,
+                    "total": 322255
+                  }
+                },
+                "classifier": "L4TUPLE"
+              },
+              "8": {
+                "name": "fpe4",
+                "interface": "GigabitEthernet0/0/4",
+                "processors": {
+                  "0": {
+                    "flushes": 36664,
+                    "flushed": 36664,
+                    "sw_hash": 36664,
+                    "total": 36664
+                  },
+                  "1": {
+                    "flushes": 388,
+                    "flushed": 388,
+                    "sw_hash": 388,
+                    "total": 388
+                  },
+                  "2": {
+                    "flushes": 644558,
+                    "flushed": 644563,
+                    "sw_hash": 644563,
+                    "total": 644563
+                  },
+                  "3": {
+                    "flushes": 94489,
+                    "flushed": 102255,
+                    "sw_hash": 102255,
+                    "total": 102255
+                  },
+                  "11": {
+                    "coff_directed": 5392172,
+                    "total": 5392172
+                  }
+                },
+                "classifier": "L4TUPLE"
+              }
+            }
+          },
+          "1": {
+            "name": "RCL",
+            "pmask": "0x02",
+            "ports": {
+              "1": {
+                "name": "rcl0",
+                "interface": "rcl0",
+                "processors": {
+                  "0": {
+                    "flushes": 19535941,
+                    "flushed": 19540871,
+                    "directed": 19540871,
+                    "total": 19540871
+                  },
+                  "1": {
+                    "flushes": 8336076,
+                    "flushed": 8405908,
+                    "directed": 8405908,
+                    "total": 8405908
+                  },
+                  "2": {
+                    "flushes": 576095587,
+                    "flushed": 1165557978,
+                    "directed": 1165557978,
+                    "total": 1165557978
+                  },
+                  "3": {
+                    "flushes": 1360299,
+                    "flushed": 1365775,
+                    "directed": 1365775,
+                    "total": 1365775
+                  }
+                },
+                "classifier": "RECYCLE"
+              }
+            }
+          },
+          "2": {
+            "name": "IPC",
+            "pmask": "0x04",
+            "ports": {
+              "2": {
+                "name": "ipc",
+                "interface": "ipc",
+                "processors": {
+                  "0": {
+                    "flushes": 920888,
+                    "flushed": 920888,
+                    "directed": 920888,
+                    "total": 920888
+                  },
+                  "1": {
+                    "flushes": 920888,
+                    "flushed": 920888,
+                    "directed": 920888,
+                    "total": 920888
+                  },
+                  "2": {
+                    "flushes": 920888,
+                    "flushed": 920888,
+                    "directed": 920888,
+                    "total": 920888
+                  },
+                  "3": {
+                    "flushes": 920887,
+                    "flushed": 920887,
+                    "directed": 920887,
+                    "total": 920887
+                  }
+                },
+                "classifier": "IPC",
+                "credit_err": 4939494
+              }
+            }
+          },
+          "3": {
+            "name": "LSMPI",
+            "pmask": "0x08",
+            "ports": {
+              "3": {
+                "name": "vxe_punti",
+                "interface": "vxe_puntif",
+                "processors": {
+                  "0": {
+                    "flushes": 105424,
+                    "flushed": 124727,
+                    "sw_hash": 124727,
+                    "total": 124727
+                  },
+                  "1": {
+                    "flushes": 691463,
+                    "flushed": 760512,
+                    "sw_hash": 760512,
+                    "total": 760512
+                  },
+                  "2": {
+                    "flushes": 1811684,
+                    "flushed": 2086691,
+                    "sw_hash": 2086691,
+                    "total": 2086691
+                  },
+                  "3": {
+                    "flushes": 359390,
+                    "flushed": 379228,
+                    "sw_hash": 33498,
+                    "unknown": 345730,
+                    "total": 379228
+                  }
+                },
+                "classifier": "LSMPI"
+              }
+            }
+          },
+          "5": {
+            "name": "SVC",
+            "pmask": "0xc00",
+            "ports": {
+              "10": {
+                "name": "vpg0",
+                "interface": "vpg0",
+                "processors": {
+                  "1": {
+                    "flushes": 1,
+                    "flushed": 1,
+                    "sw_hash": 1,
+                    "total": 1
+                  },
+                  "2": {
+                    "flushes": 93,
+                    "flushed": 94,
+                    "sw_hash": 94,
+                    "total": 94
+                  }
+                },
+                "classifier": "SVC_ENGINE_PI"
+              },
+              "11": {
+                "name": "vpg1",
+                "interface": "vpg1",
+                "processors": {
+                  "0": {
+                    "flushes": 95,
+                    "flushed": 96,
+                    "sw_hash": 96,
+                    "total": 96
+                  },
+                  "2": {
+                    "flushes": 1,
+                    "flushed": 1,
+                    "sw_hash": 1,
+                    "total": 1
+                  }
+                },
+                "classifier": "SVC_ENGINE_PI"
+              }
+            }
+          }
+        },
+        "pp_stats": {
+          "0": {
+            "ports": {
+              "1": {
+                "my_packets": 19540871,
+                "priority": 0
+              },
+              "2": {
+                "my_packets": 920889,
+                "other_packets": 3,
+                "priority": 1
+              },
+              "3": {
+                "my_packets": 124727,
+                "priority": 1
+              },
+              "4": {
+                "my_packets": 699920,
+                "other_packets": 1,
+                "priority": 1
+              },
+              "5": {
+                "my_packets": 438170,
+                "priority": 1
+              },
+              "6": {
+                "my_packets": 7460736956,
+                "other_packets": 3389,
+                "priority": 1
+              },
+              "7": {
+                "priority": 1
+              },
+              "8": {
+                "my_packets": 2074157,
+                "priority": 1
+              },
+              "10": {
+                "priority": 1
+              },
+              "11": {
+                "my_packets": 96,
+                "priority": 1
+              }
+            },
+            "total_my_packets": 7484535786,
+            "total_other_packets": 3393
+          },
+          "1": {
+            "ports": {
+              "1": {
+                "my_packets": 8405908,
+                "priority": 0
+              },
+              "2": {
+                "my_packets": 920890,
+                "other_packets": 6,
+                "priority": 1
+              },
+              "3": {
+                "my_packets": 760512,
+                "priority": 1
+              },
+              "4": {
+                "my_packets": 2437912,
+                "priority": 1
+              },
+              "5": {
+                "my_packets": 1118379,
+                "priority": 1
+              },
+              "6": {
+                "my_packets": 3733800008,
+                "other_packets": 3904,
+                "priority": 1
+              },
+              "7": {
+                "priority": 1
+              },
+              "8": {
+                "my_packets": 1354843,
+                "priority": 1
+              },
+              "10": {
+                "my_packets": 1,
+                "priority": 1
+              },
+              "11": {
+                "priority": 1
+              }
+            },
+            "total_my_packets": 3748798453,
+            "total_other_packets": 3910
+          },
+          "2": {
+            "ports": {
+              "1": {
+                "my_packets": 1165557982,
+                "priority": 0
+              },
+              "2": {
+                "my_packets": 920878,
+                "priority": 1
+              },
+              "3": {
+                "my_packets": 2086691,
+                "priority": 1
+              },
+              "4": {
+                "my_packets": 2720592,
+                "priority": 1
+              },
+              "5": {
+                "my_packets": 706125,
+                "priority": 1
+              },
+              "6": {
+                "my_packets": 11196013418,
+                "other_packets": 838,
+                "priority": 1
+              },
+              "7": {
+                "priority": 1
+              },
+              "8": {
+                "my_packets": 1327598,
+                "priority": 1
+              },
+              "10": {
+                "my_packets": 94,
+                "priority": 1
+              },
+              "11": {
+                "my_packets": 1,
+                "priority": 1
+              }
+            },
+            "total_my_packets": 12369333379,
+            "total_other_packets": 838
+          },
+          "3": {
+            "ports": {
+              "1": {
+                "my_packets": 1365775,
+                "priority": 0
+              },
+              "2": {
+                "my_packets": 920891,
+                "other_packets": 3,
+                "priority": 1
+              },
+              "3": {
+                "my_packets": 379228,
+                "priority": 1
+              },
+              "4": {
+                "my_packets": 1342980,
+                "priority": 1
+              },
+              "5": {
+                "my_packets": 684997,
+                "priority": 1
+              },
+              "6": {
+                "my_packets": 3727069041,
+                "other_packets": 4365,
+                "priority": 1
+              },
+              "7": {
+                "my_packets": 322255,
+                "priority": 1
+              },
+              "8": {
+                "my_packets": 1419444,
+                "priority": 1
+              },
+              "10": {
+                "priority": 1
+              },
+              "11": {
+                "priority": 1
+              }
+            },
+            "total_my_packets": 3733504611,
+            "total_other_packets": 4368
+          }
+        },
+        "processed": {
+          "0": {
+            "ppes": {
+              "0": 7484535789,
+              "1": 222,
+              "2": 3060,
+              "3": 111
+            },
+            "total_packets": 7484539182
+          },
+          "1": {
+            "ppes": {
+              "0": 633,
+              "1": 3748798455,
+              "2": 3151,
+              "3": 126
+            },
+            "total_packets": 3748802365
+          },
+          "2": {
+            "ppes": {
+              "0": 531,
+              "1": 199,
+              "2": 12369333391,
+              "3": 108
+            },
+            "total_packets": 12369334229
+          },
+          "3": {
+            "ppes": {
+              "0": 667,
+              "1": 210,
+              "2": 3491,
+              "3": 3733504612
+            },
+            "total_packets": 3733508980
+          }
+        },
+        "inactive_ppes": "4-9"
+      }
+    }
+  ]
+}
