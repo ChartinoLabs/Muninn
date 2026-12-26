@@ -1,0 +1,61 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform conditions",
+  "schema": {
+    "name": "ShowPlatformConditionsResult",
+    "fields": {
+      "global_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "features": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Conditional debug feature.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Conditional debug type.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Feature submode.",
+              "value": {
+                "name": "DebugSetting",
+                "fields": {
+                  "level": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Conditional debug global state and dataplane verbosity",
+      "input": "RM5# show platform conditions\n\nConditional Debug Global State: Start\n\n\n\n\nFeature      Type           Submode                                                                                       Level\n------------|-------------|----------------------------------------------------------------------------------------------|----------\nNOT REGISTER  dataplane     NOT REGISTERED                                                                                 verbose\n\nRM5#\n",
+      "expected": {
+        "global_state": "Start",
+        "features": {
+          "NOT REGISTER": {
+            "dataplane": {
+              "NOT REGISTERED": {
+                "level": "verbose"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

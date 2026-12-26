@@ -1,0 +1,271 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware chassis fantray detail",
+  "schema": {
+    "name": "ShowPlatformHardwareChassisFantrayDetailResult",
+    "fields": {
+      "fan_trays": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fan tray label, such as `FT1`.",
+          "value": {
+            "name": "Tray",
+            "fields": {
+              "inlet_rpm": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "outlet_rpm": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pwm_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan label, such as Fan1 or FAN1.",
+                  "value": {
+                    "name": "FanSpeed",
+                    "fields": {
+                      "inlet_rpm": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "outlet_rpm": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pwm_percent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "rows": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan row number printed in the table.",
+                  "value": {
+                    "type": "ref",
+                    "name": "FanSpeed"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "air_flow_direction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auto_poll_status": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "auto_poll_interval_seconds": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "control_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperatures_celsius": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sensor name.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "input_voltage_volts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_current_amps": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_power_watts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "beacon_led": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status_led": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "control_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "monitor_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "duty_cycle_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "rows": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fan row number printed in the table.",
+          "value": {
+            "name": "FanRow",
+            "fields": {
+              "fan_speeds_rpm": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Fan label, such as Fan1 or FAN1.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "throttle_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interrupt_source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temp": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "press": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "global_interrupt_source_register": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "beacon_led_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "status_led": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Chassis fan speeds with a fourth row of unavailable readings",
+      "input": "Fantray speed(RPM)\nRow  Fan1   | Fan2   | Fan3   | Fan4   | Throttle | Interrupt Source | Temp | Press\n---  ------   ------   ------   ------   --------   ----------------   -----  -----\n1    3180     3240     3120     3120     35%        0x0                24       100\n2    3000     3180     3060     3120     35%        0x0                24       100\n3    3150     3150     3210     3120     35%        0x0                24       100\n4    N/A      N/A      N/A      N/A      N/A        N/A                N/A      N/A\nFantray global interrupt source register = 0x8700\nFantray global version: 17050302\nFantray beacon LED status: off\nFantray status LED: green\n",
+      "expected": {
+        "global_interrupt_source_register": "0x8700",
+        "global_version": "17050302",
+        "beacon_led_status": "off",
+        "status_led": "green",
+        "rows": {
+          "1": {
+            "fan_speeds_rpm": {
+              "Fan1": 3180,
+              "Fan2": 3240,
+              "Fan3": 3120,
+              "Fan4": 3120
+            },
+            "throttle_percent": 35,
+            "interrupt_source": "0x0",
+            "temp": 24,
+            "press": 100
+          },
+          "2": {
+            "fan_speeds_rpm": {
+              "Fan1": 3000,
+              "Fan2": 3180,
+              "Fan3": 3060,
+              "Fan4": 3120
+            },
+            "throttle_percent": 35,
+            "interrupt_source": "0x0",
+            "temp": 24,
+            "press": 100
+          },
+          "3": {
+            "fan_speeds_rpm": {
+              "Fan1": 3150,
+              "Fan2": 3150,
+              "Fan3": 3210,
+              "Fan4": 3120
+            },
+            "throttle_percent": 35,
+            "interrupt_source": "0x0",
+            "temp": 24,
+            "press": 100
+          },
+          "4": {}
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,166 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware chassis power-supply detail all",
+  "schema": {
+    "name": "ShowPlatformHardwareChassisPowerSupplyDetailResult",
+    "fields": {
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply label, such as `PS1`, or slot letter, such as `A`.",
+          "value": {
+            "name": "Supply",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "registers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply register name.",
+                  "value": {
+                    "name": "Register",
+                    "fields": {
+                      "value": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "description": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "input_current_amps": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_voltage_volts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_power_watts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_a_current_amps": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_b_current_amps": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_a_voltage_volts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_b_voltage_volts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_a_power_watts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_b_power_watts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "output_current_amps": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "output_voltage_volts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "output_power_watts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "temperatures_celsius": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sensor name.",
+                  "value": "float"
+                },
+                "required": false,
+                "description": null
+              },
+              "fan_speeds_rpm": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Power supply fan number.",
+                  "value": "float"
+                },
+                "required": false,
+                "description": null
+              },
+              "heatsink_temperature_celsius": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "An absent power supply and a second supply with a fan",
+      "input": "show platform hardware chassis power-supply detail all\n PS1:  Power-supply Not present\nPS2:\n  Input Voltage   :     231.0000 V\n  Output Voltage  :      11.9490 V\n  Input Current   :       0.7180 A\n  Output Current  :      12.4840 A\n  Input Power     :     165.0000 W\n  Output Power    :     150.0000 W\n  Temperature 1   :      29.0000 C\n  Temperature 2   :      31.2500 C\n  Temperature 3   :      31.7500 C\n  Fan Speed 1     :   10016.0000 RPM\n             \n",
+      "expected": {
+        "power_supplies": {
+          "PS1": {
+            "status": "Not present"
+          },
+          "PS2": {
+            "input_voltage_volts": 231.0,
+            "output_voltage_volts": 11.949,
+            "input_current_amps": 0.718,
+            "output_current_amps": 12.484,
+            "input_power_watts": 165.0,
+            "output_power_watts": 150.0,
+            "temperatures_celsius": {
+              "1": 29.0,
+              "2": 31.25,
+              "3": 31.75
+            },
+            "fan_speeds_rpm": {
+              "1": 10016.0
+            }
+          }
+        }
+      }
+    }
+  ]
+}
