@@ -1,12 +1,13 @@
 """Parse IOS-XE global QFP packet and octet drops."""
 
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired
 
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+from ._cli import TimedHeader, timed_header
 from ._fields import cli_lines
 from ._security import Lines
 from .show_drops_history_qfp import DropReason
@@ -21,13 +22,18 @@ if TYPE_CHECKING:
     )
 
 
-class ShowQfpStatisticsDropClearResult(TypedDict):
+class ShowQfpStatisticsDropClearResult(TimedHeader):
     """Drop counts and last clearing time."""
 
     last_clearing: NotRequired[str]
     global_drop_stats: dict[DropReason, TrafficCounts]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform hardware qfp (?P<status>\w+) statistics drop",
+    doc_template="show platform hardware qfp <status> statistics drop",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show platform hardware qfp (?P<status>\w+) statistics drop clear",
@@ -46,7 +52,9 @@ class ShowQfpStatisticsDropClearParser(
     def parse(cls, output: str) -> ShowQfpStatisticsDropClearResult:
         """Read global QFP packet and octet drops."""
         lines = Lines.from_rows(cli_lines(output))
-        result = ShowQfpStatisticsDropClearResult(global_drop_stats={})
+        result = ShowQfpStatisticsDropClearResult(
+            global_drop_stats={}, **timed_header(lines)
+        )
         if clearing := lines.value(r"Last clearing of QFP drops statistics\s*:\s*(.+)"):
             result["last_clearing"] = clearing
         lines.expect(r"-+")

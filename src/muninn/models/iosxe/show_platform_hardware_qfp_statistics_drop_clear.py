@@ -12,6 +12,15 @@ from muninn.parsers.iosxe.show_platform_hardware_qfp_statistics_drop_clear impor
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadModel(MuninnModel):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None = None
+    five_seconds_interrupt_percent: int | None = None
+    one_minute_percent: int | None = None
+    five_minutes_percent: int | None = None
+
+
 class TrafficCountsModel(MuninnModel):
     """Counters for a traffic category."""
 
@@ -22,6 +31,9 @@ class TrafficCountsModel(MuninnModel):
 class ShowQfpStatisticsDropClearModel(MuninnModel):
     """Drop counts and last clearing time."""
 
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
+    time: str | None = None
     last_clearing: str | None = None
     global_drop_stats: dict[
         Annotated[str, SchemaDoc(text="Global QFP drop reason.")], TrafficCountsModel

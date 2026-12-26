@@ -242,6 +242,7 @@ def _try_float_block_field(
     return True
 
 
+@register(OS.CISCO_IOSXE, "show memory platform information")
 @register(OS.CISCO_IOSXE, "show memory platform")
 class ShowMemoryPlatformParser(
     BaseParser[ShowMemoryPlatformResult, "ShowMemoryPlatformResultWithNulls"]
