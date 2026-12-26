@@ -8,6 +8,14 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class MfibInterfaceWithNulls(TypedDict):
+    """Interface status and CEF-based output settings."""
+
+    status: str | None
+    cef_output_configured: str | None
+    cef_output_available: str | None
+
+
 class StatusWithNulls(TypedDict):
     """Forwarding status, process details, and table counts."""
 
@@ -21,6 +29,10 @@ class StatusWithNulls(TypedDict):
     active_tables: int | None
     mrib_tables: int | None
     io_tables: int | None
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], MfibInterfaceWithNulls]
+        | None
+    )
 
 
 class ShowIpMfibStatusResultWithNulls(TypedDict):

@@ -8,12 +8,24 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
-class GroupWithNulls(TypedDict):
+class MembershipWithNulls(TypedDict):
     """MLD snooping group and its port list."""
 
     type: str | None
     version: str | None
     ports: list[str] | None
+
+
+class GroupWithNulls(TypedDict):
+    """A group can also have source-specific port lists."""
+
+    type: str | None
+    version: str | None
+    ports: list[str] | None
+    sources: (
+        dict[Annotated[str, SchemaDoc(text="Source IP address.")], MembershipWithNulls]
+        | None
+    )
 
 
 class ShowIpv6MldSnoopingAddressVlanResultWithNulls(TypedDict):

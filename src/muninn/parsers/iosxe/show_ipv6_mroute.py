@@ -5,7 +5,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._ipv6_multicast import ADDRESS, add_fields, fields, rows
+from muninn.parsers.iosxe._ipv6_multicast import (
+    ADDRESS,
+    add_fields,
+    fields,
+    rows,
+)
+from muninn.parsers.iosxe._multicast import CELL
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import GroupAddress, InterfaceName, SchemaDoc
@@ -44,6 +50,7 @@ class SourceEntry(TypedDict, total=False):
     uptime: str
     expires: str
     rp: str
+    oif_count: int
     flags: str
     incoming_interface: str
     mdt_group: str
@@ -69,7 +76,8 @@ class ShowIpv6MrouteResult(TypedDict):
 _TIMERS = r"(?P<uptime>(?i:N/A)|[^/ ]*)/(?P<expires>\S*)"
 _ROUTE = re.compile(
     rf"\((\*|{ADDRESS}), ({ADDRESS})\), {_TIMERS}"
-    r"(?:, RP (?P<rp>\S+))?, flags: *(?P<flags>\S*)"
+    r"(?:, RP (?P<rp>\S+))?"
+    rf"(?:, OIF count: (?P<oif_count>{CELL}))?, flags: *(?P<flags>\S*)"
 )
 _INCOMING = (
     re.compile(
@@ -115,7 +123,7 @@ def _route(groups: dict[str, GroupEntry], block: list[str]) -> None:
     sources = groups.setdefault(match[2], GroupEntry(sources={}))["sources"]
     if match[1] in sources:
         raise ValueError(f"Duplicate IPv6 multicast route: {block[0]}")
-    entry = fields(match)
+    entry = fields(match, "oif_count")
     interfaces = None
     for line in block[1:]:
         if key := _LISTS.get(line):
@@ -130,6 +138,11 @@ def _route(groups: dict[str, GroupEntry], block: list[str]) -> None:
     sources[match[1]] = cast(SourceEntry, entry)
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show ipv6 mroute vrf (?P<vrf>[^\s|]+) summary",
+    doc_template="show ipv6 mroute vrf <vrf> summary",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show ipv6 mroute vrf (?P<vrf>[^\s|]+)"

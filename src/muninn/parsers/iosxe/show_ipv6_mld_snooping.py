@@ -23,6 +23,11 @@ class Settings(TypedDict, total=False):
     mld_snooping: str
     pim_snooping: str
     mldv2_snooping: str
+    mldv2_snooping_minimal: str
+    mld_snooping_admin_state: str
+    mld_snooping_oper_state: str
+    check_hop_count_1: str
+    max_response_time: int | str
     listener_message_suppression: str
     tcn_solicit_query: str
     tcn_flood_query_count: int
@@ -41,20 +46,25 @@ class ShowIpv6MldSnoopingResult(TypedDict):
 
 
 _COMMON = (
+    re.compile(r"Listener message suppression : (?P<listener_message_suppression>.+)"),
+    re.compile(r"MLD snooping Oper State : (?P<mld_snooping_oper_state>.+)"),
+    re.compile(r"Check Hop-count=1 : (?P<check_hop_count_1>.+)"),
     re.compile(r"MLD snooping : (?P<mld_snooping>.+)"),
     re.compile(r"Robustness variable : (?P<robustness_variable>\S+)"),
     re.compile(r"Last listener query count : (?P<last_listener_query_count>\S+)"),
     re.compile(r"Last listener query interval : (?P<last_listener_query_interval>\S+)"),
 )
 _GLOBAL = (
+    re.compile(r"MLDv2 snooping \(minimal\) : (?P<mldv2_snooping_minimal>.+)"),
     *_COMMON,
     re.compile(r"Global PIM Snooping : (?P<pim_snooping>.+)"),
     re.compile(r"MLDv2 snooping : (?P<mldv2_snooping>.+)"),
-    re.compile(r"Listener message suppression : (?P<listener_message_suppression>.+)"),
     re.compile(r"TCN solicit query : (?P<tcn_solicit_query>.+)"),
     re.compile(r"TCN flood query count : (?P<tcn_flood_query_count>\S+)"),
 )
 _VLAN = (
+    re.compile(r"MLD snooping Admin State : (?P<mld_snooping_admin_state>.+)"),
+    re.compile(r"Max Response Time : (?P<max_response_time>\S+)"),
     *_COMMON,
     re.compile(r"Pim Snooping : (?P<pim_snooping>.+)"),
     re.compile(r"MLD immediate leave : (?P<mld_immediate_leave>.+)"),
@@ -62,6 +72,11 @@ _VLAN = (
 )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show ipv6 mld snooping vlan (?P<vlan_id>\d+)",
+    doc_template="show ipv6 mld snooping vlan <vlan-id>",
+)
 @register(OS.CISCO_IOSXE, "show ipv6 mld snooping")
 class ShowIpv6MldSnoopingParser(
     BaseParser[ShowIpv6MldSnoopingResult, "ShowIpv6MldSnoopingResultWithNulls"]

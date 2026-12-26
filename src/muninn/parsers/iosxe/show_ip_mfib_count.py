@@ -1,11 +1,19 @@
-"""Parse IOS-XE show ip mfib count."""
+"""Parse IOS-XE software and hardware MFIB counters."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._multicast import content_lines, mfib_tables, read_fields
+from muninn.parsers.iosxe._ipv6_multicast import ADDRESS
+from muninn.parsers.iosxe._multicast import (
+    CELL,
+    content_lines,
+    counter,
+    mfib_tables,
+    read_fields,
+    unset,
+)
 from muninn.parsers.iosxe.show_ip_mfib import GroupRange
 from muninn.parsers.iosxe.show_ipv6_mfib import Forwarding, read_forwarding
 from muninn.patterns import IPV4_ADDRESS
@@ -26,7 +34,14 @@ class Group(TypedDict, total=False):
     packet_count: int
 
 
-class Table(TypedDict):
+class GroupTotals(TypedDict, total=False):
+    """Reported group count and average for the displayed sources."""
+
+    group_count: int
+    average_sources_per_group: float
+
+
+class Table(GroupTotals):
     """Route counts and their group breakdown."""
 
     routes: NotRequired[int]
@@ -39,6 +54,9 @@ class ShowIpMfibCountResult(TypedDict):
     """Forwarding counts by VRF."""
 
     vrfs: dict[VrfName, Table]
+
+
+_ADDRESS = rf"(?:{IPV4_ADDRESS}|{ADDRESS})"
 
 
 def _table(line: str) -> Table:
@@ -59,7 +77,7 @@ def _section(group: Group, line: str) -> Forwarding | None:
     if line == "RP-tree," and "rp_tree" not in group:
         group["rp_tree"] = Forwarding()
         return group["rp_tree"]
-    if match := re.fullmatch(rf"Source: ({IPV4_ADDRESS}),", line):
+    if match := re.fullmatch(rf"Source: ({_ADDRESS}),", line):
         sources = group.setdefault("sources", {})
         if match[1] in sources:
             raise ValueError(f"Duplicate MFIB source: {line}")
@@ -83,14 +101,20 @@ def _section(group: Group, line: str) -> Forwarding | None:
 
 def _groups(table: Table, lines: list[str]) -> None:
     group = counters = None
-    for line in lines:
-        if match := re.fullmatch(rf"Group: ({IPV4_ADDRESS}(?:/\d+)?)", line):
+    remaining = iter(lines)
+    for line in remaining:
+        if match := re.fullmatch(rf"Group: ({_ADDRESS}(?:/\d+)?)", line):
             if match[1] in table["groups"]:
                 raise ValueError(f"Duplicate MFIB group: {line}")
             group = table["groups"][match[1]] = Group()
             counters = None
         elif group is None:
             raise ValueError(f"Expected MFIB group: {line}")
+        elif line.startswith("Groups:"):
+            _totals(table, line)
+            if extra := next(remaining, None):
+                raise ValueError(f"Unexpected row after MFIB totals: {extra}")
+            return
         elif counters is not None and line.startswith(
             ("SW Forwarding:", "HW Forwarding:")
         ):
@@ -99,6 +123,28 @@ def _groups(table: Table, lines: list[str]) -> None:
             counters = _section(group, line)
 
 
+def read_group_totals(totals: GroupTotals, count: str, average: str, line: str) -> None:
+    """Read the group count and average shared by both MFIB count layouts."""
+    if (value := counter(count, line)) is not None:
+        totals["group_count"] = value
+    if not unset(average):
+        if not re.fullmatch(r"\d+(?:\.\d+)?", average):
+            raise ValueError(f"Invalid MFIB average: {line}")
+        totals["average_sources_per_group"] = float(average)
+
+
+def _totals(table: Table, line: str) -> None:
+    match = re.fullmatch(rf"Groups: ({CELL}), ({CELL}) average sources per group", line)
+    if not match:
+        raise ValueError(f"Invalid MFIB group totals: {line}")
+    read_group_totals(table, match[1], match[2], line)
+
+
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 mfib (?P<group>{ADDRESS}) (?P<source>{ADDRESS}) count",
+    doc_template="show ipv6 mfib <group> <source> count",
+)
 @register(OS.CISCO_IOSXE, "show ip mfib count")
 class ShowIpMfibCountParser(
     BaseParser[ShowIpMfibCountResult, "ShowIpMfibCountResultWithNulls"]

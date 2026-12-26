@@ -42,6 +42,8 @@ class GroupWithNulls(TypedDict):
 class TableWithNulls(TypedDict):
     """Route counts and their group breakdown."""
 
+    group_count: int | None
+    average_sources_per_group: float | None
     routes: int | None
     star_group: int | None
     star_group_mask: int | None

@@ -104,16 +104,20 @@ def _item(entry: Entry, line: str) -> Path:
     return path
 
 
-def read_forwarding(entry: Forwarding, line: str) -> None:
-    """Decode one software or hardware counter line for MFIB and MFIB count."""
-    field, _, values = line.partition(":")
+def forwarding_counts(values: str, line: str) -> ForwardingCounts:
+    """Handle slash-delimited counters containing N/A placeholders."""
     try:
-        # N/A contains the same delimiter as the adjacent counters.
-        counts = parse_counts(
+        return parse_counts(
             re.sub("(?i)n/a|(?<!-)--(?!-)|unknown", "NA", values.strip())
         )
     except ValueError as error:
         raise ValueError(f"Invalid forwarding counters: {line}") from error
+
+
+def read_forwarding(entry: Forwarding, line: str) -> None:
+    """Decode one software or hardware counter line for MFIB and MFIB count."""
+    field, _, values = line.partition(":")
+    counts = forwarding_counts(values, line)
     if not counts:
         return
     if field == "SW Forwarding" and "software" not in entry:

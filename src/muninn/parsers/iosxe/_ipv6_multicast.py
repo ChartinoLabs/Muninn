@@ -26,7 +26,7 @@ def interface(name: str, line: str) -> str:
 def _lines(output: str) -> list[str]:
     """Keep column spacing and remove prompts only at the session boundaries."""
     lines = [line.rstrip() for line in output.expandtabs().splitlines() if line.strip()]
-    if lines and re.match(r"\s*(?:[\w.-]+[#>]\s*)?show\s+ipv6\s", lines[0], re.I):
+    if lines and re.match(r"\s*(?:[\w.-]+[#>]\s*)?show\s+ipv6?\s", lines[0], re.I):
         lines.pop(0)
     if lines and re.fullmatch(r"\s*[\w.-]+[#>]", lines[-1]):
         lines.pop()
@@ -108,7 +108,13 @@ def fields(match: re.Match[str], *numbers: str) -> dict[str, object]:
                 raise ValueError(f"Invalid {name}: {match.string}")
             result[name] = int(value)
         elif (
-            name in {"holdtime", "hello_interval", "last_listener_query_interval"}
+            name
+            in {
+                "holdtime",
+                "hello_interval",
+                "last_listener_query_interval",
+                "max_response_time",
+            }
             and value.isdecimal()
         ):
             result[name] = int(value)

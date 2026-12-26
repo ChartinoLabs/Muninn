@@ -32,6 +32,11 @@ class ShowIpv6MldGroupsResult(TypedDict):
 _ROW = re.compile(rf"({ADDRESS}) ({INTERFACE_NAME}) (?P<uptime>\S+) (?P<expires>.+)")
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv mld vrf (?P<vrf>[^\s|]+) groups (?P<group>{ADDRESS})",
+    doc_template="show ipv mld vrf <vrf> groups <group>",
+)
 @register(OS.CISCO_IOSXE, "show ipv6 mld groups")
 class ShowIpv6MldGroupsParser(
     BaseParser[ShowIpv6MldGroupsResult, "ShowIpv6MldGroupsResultWithNulls"]

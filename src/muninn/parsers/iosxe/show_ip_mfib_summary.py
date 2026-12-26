@@ -78,6 +78,11 @@ def _summary(lines: list[str]) -> Summary:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show ipv6 mfib vrf (?P<vrf>[^\s|]+) summary",
+    doc_template="show ipv6 mfib vrf <vrf> summary",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show ip mfib vrf (?P<vrf>[^\s|]+) summary",
     doc_template="show ip mfib vrf <vrf> summary",
 )

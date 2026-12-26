@@ -36,6 +36,7 @@ class SourceEntryModel(MuninnModel):
     uptime: str | None = None
     expires: str | None = None
     rp: str | None = None
+    oif_count: int | None = None
     flags: str | None = None
     incoming_interface: str | None = None
     mdt_group: str | None = None

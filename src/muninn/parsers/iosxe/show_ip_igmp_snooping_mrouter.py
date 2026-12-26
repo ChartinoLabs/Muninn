@@ -1,4 +1,4 @@
-"""Parse IOS-XE show ip igmp snooping mrouter."""
+"""Parse IOS-XE IGMP and MLD snooping multicast router ports."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
@@ -51,6 +51,14 @@ def _add_ports(ports: dict[str, Port], column: str, line: str) -> None:
         ports[name] = entry
 
 
+_MLD = r"show ipv6 mld snooping mrouter vlan (?P<vlan_id>\d+)"
+
+
+@register(
+    OS.CISCO_IOSXE,
+    _MLD,
+    doc_template="show ipv6 mld snooping mrouter vlan <vlan-id>",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show ip igmp snooping mrouter vlan (?P<vlan>\d+)",
@@ -73,7 +81,9 @@ class ShowIpIgmpSnoopingMrouterParser(
         body = re.sub(
             r",[ \t]*\n[ \t]+",
             ", ",
-            command_body(output, r"show ip igmp snooping mrouter(?: vlan \d+)?"),
+            command_body(
+                output, rf"show ip igmp snooping mrouter(?: vlan \d+)?|{_MLD}"
+            ),
         )
         for raw in body.splitlines():
             line = raw.strip()
