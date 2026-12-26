@@ -105,7 +105,8 @@ def _pair(row: re.Match[str]) -> tuple[str, str]:
     return match[1].strip(), match[2].strip()
 
 
-def _endpoints(lines: GdoiLines) -> dict[str, str | int]:
+def read_endpoints(lines: GdoiLines) -> dict[str, str | int]:
+    """Read the address and port pairs shared by members and rekey policies."""
     endpoints: dict[str, str | int] = {}
     for side in ("Local", "Remote"):
         row = lines.take(rf"{side} addr/port\s*:\s*(.+)")
@@ -120,7 +121,7 @@ def _endpoints(lines: GdoiLines) -> dict[str, str | int]:
 
 
 def _member(lines: GdoiLines) -> Member:
-    data = _endpoints(lines)
+    data = read_endpoints(lines)
     if (row := lines.take(r"fvrf/ivrf\s*:\s*(.+)")) and present(row[1]):
         fvrf, ivrf = _pair(row)
         if present(fvrf):

@@ -49,6 +49,7 @@ class ShowCryptoGdoiKsMembersModel(MuninnModel):
     """Key server membership by group name."""
 
     groups: dict[Annotated[str, SchemaDoc(text="GDOI group name.")], MemberGroupModel]
+    lookup_messages: list[str] | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

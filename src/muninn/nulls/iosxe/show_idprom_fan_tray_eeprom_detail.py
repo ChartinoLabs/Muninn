@@ -19,6 +19,7 @@ class ShowIdpromFanTrayEepromDetailResultWithNulls(TypedDict):
     board_revision: str | None
     deviation_numbers: list[str] | None
     fab_version: str | None
+    fab_part_number: str | None
     pcb_serial_number: str | None
     chassis_serial_number: str | None
     rma_test_history: str | None

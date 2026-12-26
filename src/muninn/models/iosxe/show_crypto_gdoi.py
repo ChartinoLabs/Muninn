@@ -114,7 +114,8 @@ class TekPolicyModel(MuninnModel):
 class RegistrationModel(MuninnModel):
     """Local group member registration for the policy."""
 
-    reg_gm_local_addr: str
+    reg_gm_local_addr: str | None = None
+    client_reg: str | None = None
 
 
 class GroupModel(MuninnModel):

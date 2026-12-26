@@ -21,6 +21,7 @@ class IdpromWithNulls(TypedDict):
     board_revision: str | None
     deviation_numbers: list[str] | None
     fab_version: str | None
+    fab_part_number: str | None
     pcb_serial_number: str | None
     chassis_serial_number: str | None
     rma_test_history: str | None
@@ -58,6 +59,7 @@ class ModuleWithNulls(TypedDict):
     board_revision: str | None
     deviation_numbers: list[str] | None
     fab_version: str | None
+    fab_part_number: str | None
     pcb_serial_number: str | None
     chassis_serial_number: str | None
     rma_test_history: str | None
@@ -83,6 +85,51 @@ class ModuleWithNulls(TypedDict):
     status: str | None
 
 
+class SpaWithNulls(TypedDict):
+    """Subslot identity and optional daughter board records."""
+
+    eeprom_version: int | None
+    compatible_type: str | None
+    controller_type: int | None
+    hardware_revision: str | None
+    top_assembly_part_number: str | None
+    top_assembly_revision: str | None
+    pcb_part_number: str | None
+    board_revision: str | None
+    deviation_numbers: list[str] | None
+    fab_version: str | None
+    fab_part_number: str | None
+    pcb_serial_number: str | None
+    chassis_serial_number: str | None
+    rma_test_history: str | None
+    rma_number: str | None
+    rma_history: str | None
+    eci_number: str | None
+    power_supply_type: str | None
+    max_power_output_at_220v_watts: int | None
+    max_power_output_at_110v_watts: int | None
+    clei_code: str | None
+    product_identifier: str | None
+    version_identifier: str | None
+    manufacturing_test_data: str | None
+    field_diagnostics_data: str | None
+    base_mac_address: str | None
+    chassis_mac_address: str | None
+    mac_address_block_size: int | None
+    environment_monitor_data: list[str] | None
+    max_power_requirement_watts: int | None
+    typical_power_requirement_watts: int | None
+    max_power_output_watts: int | None
+    platform_features: str | None
+    daughter_boards: (
+        dict[
+            Annotated[str, SchemaDoc(text="Daughter board number within the SPA.")],
+            IdpromWithNulls,
+        ]
+        | None
+    )
+
+
 class ShowIdpromAllEepromResultWithNulls(TypedDict):
     """Chassis EEPROM records by printed component identifier."""
 
@@ -98,6 +145,5 @@ class ShowIdpromAllEepromResultWithNulls(TypedDict):
         dict[Annotated[str, SchemaDoc(text="Supervisor slot.")], IdpromWithNulls] | None
     )
     subslots: (
-        dict[Annotated[str, SchemaDoc(text="SPA subslot path.")], IdpromWithNulls]
-        | None
+        dict[Annotated[str, SchemaDoc(text="SPA subslot path.")], SpaWithNulls] | None
     )

@@ -49,3 +49,4 @@ class ShowCryptoGdoiKsMembersResultWithNulls(TypedDict):
     groups: dict[
         Annotated[str, SchemaDoc(text="GDOI group name.")], MemberGroupWithNulls
     ]
+    lookup_messages: list[str] | None

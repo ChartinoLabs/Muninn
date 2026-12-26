@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._cli import TimedHeader, timed_header
 from muninn.parsers.iosxe._fields import add, blocks, cli_lines
 from muninn.parsers.iosxe._security import Lines
 from muninn.parsers.iosxe._switching import reported
@@ -30,10 +31,11 @@ class PostEvent(TypedDict):
     status: NotRequired[str]
 
 
-class ShowPostResult(TypedDict):
+class ShowPostResult(TimedHeader):
     """POST message history by switch."""
 
     switches: dict[SwitchId, list[PostEvent]]
+    switch_headers: NotRequired[dict[SwitchId, TimedHeader]]
 
 
 _EVENT = re.compile(
@@ -57,6 +59,7 @@ def _event(line: str) -> PostEvent:
     return event
 
 
+@register(OS.CISCO_IOSXE, "show diagnostic post")
 @register(OS.CISCO_IOSXE, "show post")
 class ShowPostParser(BaseParser[ShowPostResult, "ShowPostResultWithNulls"]):
     """Parse show post output."""
@@ -69,19 +72,24 @@ class ShowPostParser(BaseParser[ShowPostResult, "ShowPostResultWithNulls"]):
     def parse(cls, output: str) -> ShowPostResult:
         """Extract the reported values."""
         lines = Lines.from_rows(cli_lines(output))
-        lines.take(r"(?i)(?:\S+[#>]\s*)?sh post")
+        lines.take(r"(?i)(?:\S+[#>]\s*)?sh (?:diagnostic )?post")
+        result = ShowPostResult(switches={}, **timed_header(lines))
         lines.expect("Stored system POST messages:")
-        switches: dict[str, list[PostEvent]] = {}
         for header, rows in blocks(list(lines.rows), r"Switch (\S+)"):
             if len(rows) < 2 or not SEPARATOR_DASH_RE.fullmatch(rows[0]):
                 raise ValueError(f"Invalid POST section: {header[0]} {rows}")
-            messages = rows[1:]
+            section = Lines.from_rows(rows[1:])
+            if info := timed_header(section):
+                add(result.setdefault("switch_headers", {}), header[1], info, header[0])
+            messages = list(section.rows)
+            if not messages:
+                raise ValueError(f"Missing POST messages: {header[0]}")
             events = (
                 []
                 if messages == ["No POST information"]
                 else [_event(line) for line in messages]
             )
-            add(switches, header[1], events, header[0])
-        if not switches:
+            add(result["switches"], header[1], events, header[0])
+        if not result["switches"]:
             raise ValueError("Missing POST sections")
-        return {"switches": switches}
+        return result
