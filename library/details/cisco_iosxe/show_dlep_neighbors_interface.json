@@ -1,0 +1,54 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show dlep neighbors <interface>",
+  "schema": {
+    "name": "ShowDlepNeighborResult",
+    "fields": {
+      "blocks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "name": "DlepNeighborBlock",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_ip": {
+                "type": "str",
+                "required": false,
+                "description": "Local IP address and port separated by a colon."
+              },
+              "socket": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor ID from the SID field.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Neighbor field name or metric label, such as `remote_mac` or `RLQ RX Metric`.",
+                    "value": "str"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

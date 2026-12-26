@@ -1,0 +1,186 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show fabric ap summary",
+  "schema": {
+    "name": "ShowFabricApSummaryResult",
+    "fields": {
+      "number_of_fabric_ap": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fabric AP name.",
+          "value": {
+            "name": "FabricAp",
+            "fields": {
+              "slots": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ap_model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ethernet_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "radio_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "country": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Registered fabric APs with IPv4 addresses",
+      "input": "Number of Fabric AP : 2\n\nAP Name                            Slots    AP Model              Ethernet MAC    Radio MAC       Location               Country    IP Address      State         \n----------------------------------------------------------------------------------------------------------------------------------------------------------------\nAP78BC.1A49.9E34                     2      AIR-AP3802I-B-K9      78bc.1a49.9e34  5c5a.c78a.ba00  default location         US       110.201.2.153   Registered    \nAPD0EC.3522.1A88                     2      AIR-AP1852I-B-K9      d0ec.3522.1a88  d0ec.3522.ab40  default location         US       110.201.2.152   Registered  \n",
+      "expected": {
+        "number_of_fabric_ap": 2,
+        "aps": {
+          "AP78BC.1A49.9E34": {
+            "slots": 2,
+            "ap_model": "AIR-AP3802I-B-K9",
+            "ethernet_mac": "78bc.1a49.9e34",
+            "radio_mac": "5c5a.c78a.ba00",
+            "location": "default location",
+            "country": "US",
+            "ip_address": "110.201.2.153",
+            "state": "Registered"
+          },
+          "APD0EC.3522.1A88": {
+            "slots": 2,
+            "ap_model": "AIR-AP1852I-B-K9",
+            "ethernet_mac": "d0ec.3522.1a88",
+            "radio_mac": "d0ec.3522.ab40",
+            "location": "default location",
+            "country": "US",
+            "ip_address": "110.201.2.152",
+            "state": "Registered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Mixed IPv4 and IPv6 addresses and a downloading AP",
+      "input": "Number of Fabric AP : 9\n\nAP Name                            Slots    AP Model              Ethernet MAC    Radio MAC       Location               Country    IP Address      State\n----------------------------------------------------------------------------------------------------------------------------------------------------------------\nAP-E2-7910                           2      AIR-AP3802I-E-K9      0042.68a0.fb0a  0062.ecf3.7910  default location         CH       10.244.0.73     Registered\nAP-G3-E2C0                           2      AIR-AP1562I-E-K9      0062.ec4a.67d4  00d7.8ffe.e2c0  Global/Ecublens/Buil     CH       10.244.0.69     Registered\nAP-E1-C8A0                           3      C9124AXE-B            488b.0a76.1a64  488b.0a78.c8a0  Global/Ecublens/Buil     US       2001:10b1::9    Registered\nAP-E1-CBA0                           3      C9124AXE-B            488b.0a76.1ac4  488b.0a78.cba0  default location         FR       10.244.0.39     Downloading\nAP-F5-CC00                           2      C9124AXI-B            3c57.31c5.8fd0  4ca6.4d22.cc00  default location         US       2001:10b1::8    Registered\nAP-E6-7000                           3      C9124AXE-A            3c57.31c5.a450  4ca6.4d23.7000  Global/Ecublens/Buil     US       10.244.0.22     Registered\nAP-D5-FC00                           2      AIR-AP1852I-B-K9      80e8.6fd6.6560  80e8.6fd7.fc00  default location         MX       10.244.0.53     Registered\n",
+      "expected": {
+        "number_of_fabric_ap": 9,
+        "aps": {
+          "AP-E2-7910": {
+            "slots": 2,
+            "ap_model": "AIR-AP3802I-E-K9",
+            "ethernet_mac": "0042.68a0.fb0a",
+            "radio_mac": "0062.ecf3.7910",
+            "location": "default location",
+            "country": "CH",
+            "ip_address": "10.244.0.73",
+            "state": "Registered"
+          },
+          "AP-G3-E2C0": {
+            "slots": 2,
+            "ap_model": "AIR-AP1562I-E-K9",
+            "ethernet_mac": "0062.ec4a.67d4",
+            "radio_mac": "00d7.8ffe.e2c0",
+            "location": "Global/Ecublens/Buil",
+            "country": "CH",
+            "ip_address": "10.244.0.69",
+            "state": "Registered"
+          },
+          "AP-E1-C8A0": {
+            "slots": 3,
+            "ap_model": "C9124AXE-B",
+            "ethernet_mac": "488b.0a76.1a64",
+            "radio_mac": "488b.0a78.c8a0",
+            "location": "Global/Ecublens/Buil",
+            "country": "US",
+            "ip_address": "2001:10b1::9",
+            "state": "Registered"
+          },
+          "AP-E1-CBA0": {
+            "slots": 3,
+            "ap_model": "C9124AXE-B",
+            "ethernet_mac": "488b.0a76.1ac4",
+            "radio_mac": "488b.0a78.cba0",
+            "location": "default location",
+            "country": "FR",
+            "ip_address": "10.244.0.39",
+            "state": "Downloading"
+          },
+          "AP-F5-CC00": {
+            "slots": 2,
+            "ap_model": "C9124AXI-B",
+            "ethernet_mac": "3c57.31c5.8fd0",
+            "radio_mac": "4ca6.4d22.cc00",
+            "location": "default location",
+            "country": "US",
+            "ip_address": "2001:10b1::8",
+            "state": "Registered"
+          },
+          "AP-E6-7000": {
+            "slots": 3,
+            "ap_model": "C9124AXE-A",
+            "ethernet_mac": "3c57.31c5.a450",
+            "radio_mac": "4ca6.4d23.7000",
+            "location": "Global/Ecublens/Buil",
+            "country": "US",
+            "ip_address": "10.244.0.22",
+            "state": "Registered"
+          },
+          "AP-D5-FC00": {
+            "slots": 2,
+            "ap_model": "AIR-AP1852I-B-K9",
+            "ethernet_mac": "80e8.6fd6.6560",
+            "radio_mac": "80e8.6fd7.fc00",
+            "location": "default location",
+            "country": "MX",
+            "ip_address": "10.244.0.53",
+            "state": "Registered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Explicit zero count without a table",
+      "input": "show fabric ap summary\nNumber of Fabric AP : 0\n",
+      "expected": {
+        "number_of_fabric_ap": 0,
+        "aps": {}
+      }
+    }
+  ]
+}
