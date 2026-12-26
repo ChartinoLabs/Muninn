@@ -359,6 +359,11 @@ _NO_EIGRP_NEIGHBORS = (
 _NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
 
 _NOTHING_TO_REPORT = {
+    OS.JUNIPER_JUNOS: re.compile(
+        r"(?:\{[^{}]+\}\s+)?(?:(?:\S+[>#]\s*)?show chassis alarms\s+)?"
+        r"No alarms currently active(?:\s+\{[^{}]+\})?(?:\s+\S+[>#])?",
+        re.I,
+    ),
     OS.CISCO_ACI: re.compile(r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?", re.I),
     OS.CISCO_NXOS: re.compile(
         r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?"

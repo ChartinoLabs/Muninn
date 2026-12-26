@@ -17,6 +17,12 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
     (
+        "juniper_junos",
+        "show chassis alarms",
+        EmptyOutputError,
+        "No alarms currently active\n\n",
+    ),
+    (
         "ios-xr",
         "show rip database",
         EmptyOutputError,
