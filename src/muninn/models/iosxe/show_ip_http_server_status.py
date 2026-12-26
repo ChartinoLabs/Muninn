@@ -13,6 +13,7 @@ class HttpServerStatusModel(MuninnModel):
     """Schema for the plaintext HTTP server section."""
 
     enabled: bool | None = None
+    status: str | None = None
     port: int | None = None
     active_supplementary_listener_ports: list[int] | None = None
     authentication_method: str | None = None
@@ -40,6 +41,7 @@ class HttpSecureServerStatusModel(MuninnModel):
     """Schema for the HTTPS (HTTP secure) server section."""
 
     enabled: bool | None = None
+    status: str | None = None
     capability_present: bool | None = None
     port: int | None = None
     ciphersuite: list[str] | None = None

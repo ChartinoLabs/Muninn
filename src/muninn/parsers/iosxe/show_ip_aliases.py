@@ -23,6 +23,7 @@ class ShowIpAliasesResult(TypedDict):
     aliases: dict[AddressType, list[str]]
 
 
+@register(OS.CISCO_IOSXE, "show ip aliases default-vrf")
 @register(
     OS.CISCO_IOSXE,
     r"show ip aliases vrf (?P<vrf>[^\s|]+)",

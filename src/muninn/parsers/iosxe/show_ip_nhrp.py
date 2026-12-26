@@ -11,10 +11,21 @@ from muninn.schema import InterfaceName, Prefix, SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._fields import add, cli_lines
+from ._security import Lines
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_nhrp import ShowIpNhrpResultWithNulls
 
 NextHopAddress = Annotated[str, SchemaDoc("Next-hop IPv4 address.")]
+MetadataType = Annotated[str, SchemaDoc("Metadata Exchange Framework type.")]
+
+
+class Metadata(TypedDict):
+    """MEF state and extension data."""
+
+    state: NotRequired[str]
+    ext_data: NotRequired[str]
 
 
 class Mapping(TypedDict):
@@ -29,6 +40,7 @@ class Mapping(TypedDict):
     requester: NotRequired[str]
     request_id: NotRequired[int]
     no_socket: NotRequired[bool]
+    metadata_exchange_framework: NotRequired[dict[MetadataType, Metadata]]
 
 
 class ShowIpNhrpResult(TypedDict):
@@ -73,7 +85,49 @@ def _mapping_details(entry: Mapping, lines: list[str]) -> None:
                 entry["request_id"] = value
 
 
+def _metadata(rows: list[str]) -> dict[str, Metadata]:
+    lines = Lines("\n".join(rows))
+    lines.expect(r"Type\s+State")
+    entries: dict[str, Metadata] = {}
+    while lines.rows:
+        row = lines.expect(r"(\d+)\s+(.+)")
+        entry = Metadata()
+        if row[2].casefold() not in _UNSET:
+            entry["state"] = row[2]
+        if data := lines.value(r"MEF ext data:\s*(\S+)"):
+            entry["ext_data"] = data
+        add(entries, row[1], entry, row[0])
+    if not entries:
+        raise ValueError("Missing MEF entries")
+    return entries
+
+
+def _check_self_rows(lines: list[str]) -> None:
+    """Validate the cache rows preceding the self report's MEF section."""
+    rows = Lines("\n".join(lines))
+    rows.expect(_TIMING.pattern)
+    rows.expect(_TYPE.pattern)
+    rows.expect(_NBMA.pattern)
+    for line in rows.rows:
+        if line != "(no-socket)" and not line.startswith(("Preference:", "Requester:")):
+            raise ValueError(f"Unexpected NHRP self row: {line}")
+
+
 def _mapping(lines: list[str]) -> tuple[str, Mapping]:
+    marker = "Metadata Exchange Framework:"
+    metadata = None
+    if marker in lines:
+        index = lines.index(marker)
+        metadata = _metadata(lines[index + 1 :])
+        lines = lines[:index]
+        _check_self_rows(lines)
+    interface, entry = _cache_entry(lines)
+    if metadata:
+        entry["metadata_exchange_framework"] = metadata
+    return interface, entry
+
+
+def _cache_entry(lines: list[str]) -> tuple[str, Mapping]:
     timing = kind = nbma = None
     for line in lines:
         if match := _TIMING.fullmatch(line):
@@ -101,6 +155,7 @@ def _mapping(lines: list[str]) -> tuple[str, Mapping]:
 
 
 @register(OS.CISCO_IOSXE, r"show ip nhrp vrf (?P<vrf>[^\s*]+)")
+@register(OS.CISCO_IOSXE, "show ip nhrp self")
 @register(OS.CISCO_IOSXE, "show ip nhrp detail")
 @register(OS.CISCO_IOSXE, "show ip nhrp")
 class ShowIpNhrpParser(BaseParser[ShowIpNhrpResult, "ShowIpNhrpResultWithNulls"]):
@@ -112,12 +167,14 @@ class ShowIpNhrpParser(BaseParser[ShowIpNhrpResult, "ShowIpNhrpResultWithNulls"]
     def parse(cls, output: str) -> ShowIpNhrpResult:
         """Collect static and dynamic mappings."""
         result = ShowIpNhrpResult(interfaces={})
-        lines = [line.strip() for line in output.splitlines()]
+        lines = cli_lines(output)
         starts = [
             i
             for i, line in enumerate(lines)
             if re.match(rf"{IPV4_ADDRESS}(?:/| via )", line)
         ]
+        if starts and starts[0] and "Metadata Exchange Framework:" in lines:
+            raise ValueError(f"Unexpected NHRP self row: {lines[0]}")
         for start, end in zip(starts, [*starts[1:], len(lines)], strict=False):
             header = _HEADER.fullmatch(lines[start])
             if not header:

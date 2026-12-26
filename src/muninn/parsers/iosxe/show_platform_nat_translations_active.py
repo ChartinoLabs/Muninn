@@ -15,6 +15,8 @@ from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
+from ._fields import cli_lines
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_platform_nat_translations_active import (
         ShowPlatformNatTranslationsActiveResultWithNulls,
@@ -242,6 +244,19 @@ def _store_translation(
     return entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip nat translation filter range inside global (?P<start>{IPV4_ADDRESS}) "
+    rf"(?P<end>{IPV4_ADDRESS}) total",
+    doc_template="show ip nat translation filter range inside global "
+    "<start> <end> total",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show ip nat translations (?P<protocol>(?!vrf )[a-z][\w-]*) total",
+    doc_template="show ip nat translations <protocol> total",
+)
+@register(OS.CISCO_IOSXE, "show ip nat translations total")
 @register(OS.CISCO_IOS, "show ip nat translations")
 @register(OS.CISCO_IOSXE, "show ip nat translations")
 @register(
@@ -291,6 +306,11 @@ class ShowPlatformNatTranslationsActiveParser(
         translations: NatTranslationTree = {}
         result = ShowPlatformNatTranslationsActiveResult(translations=translations)
         current: NatTranslationEntry | None = None
+
+        # Count-only replies have no table heading or translation detail rows.
+        rows = cli_lines(output)
+        if rows and _TOTAL.fullmatch(rows[0]) and len(rows) > 1:
+            raise ValueError(f"Unexpected NAT total row: {rows[1]}")
 
         for line in output.splitlines():
             stripped = line.strip()

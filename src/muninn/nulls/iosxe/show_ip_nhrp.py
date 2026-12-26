@@ -8,6 +8,13 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class MetadataWithNulls(TypedDict):
+    """MEF state and extension data."""
+
+    state: str | None
+    ext_data: str | None
+
+
 class MappingWithNulls(TypedDict):
     """One next-hop mapping."""
 
@@ -20,6 +27,13 @@ class MappingWithNulls(TypedDict):
     requester: str | None
     request_id: int | None
     no_socket: bool | None
+    metadata_exchange_framework: (
+        dict[
+            Annotated[str, SchemaDoc(text="Metadata Exchange Framework type.")],
+            MetadataWithNulls,
+        ]
+        | None
+    )
 
 
 class ShowIpNhrpResultWithNulls(TypedDict):

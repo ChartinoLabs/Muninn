@@ -9,16 +9,16 @@ from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+from ._fields import cli_lines
+from ._security import NUMBER, has_value
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_http_server_status import (
         ShowIpHttpServerStatusResultWithNulls,
     )
 
 # Prefixes that begin a fresh logical line in 'show ip http server status'
-# output. Any non-blank line that does not start with one of these is treated
-# as a continuation of the previous logical line. The CLI wraps long
-# multi-token values (e.g. the cipher list or TLS version list) across
-# multiple physical lines indented with whitespace.
+# output. Long cipher and TLS version lists wrap with or without indentation.
 _LINE_PREFIXES: tuple[str, ...] = (
     "HTTP server ",
     "HTTP secure server ",
@@ -115,6 +115,7 @@ class HttpServerStatus(TypedDict):
     """Schema for the plaintext HTTP server section."""
 
     enabled: NotRequired[bool]
+    status: NotRequired[str]
     port: NotRequired[int]
     active_supplementary_listener_ports: NotRequired[list[int]]
     authentication_method: NotRequired[str]
@@ -142,6 +143,7 @@ class HttpSecureServerStatus(TypedDict):
     """Schema for the HTTPS (HTTP secure) server section."""
 
     enabled: NotRequired[bool]
+    status: NotRequired[str]
     capability_present: NotRequired[bool]
     port: NotRequired[int]
     ciphersuite: NotRequired[list[str]]
@@ -162,23 +164,29 @@ class ShowIpHttpServerStatusResult(TypedDict):
     http_secure_server: NotRequired[HttpSecureServerStatus]
 
 
-_PLACEHOLDERS = {"none", "n/a", "-", ""}
-
-
 def _is_line_start(line: str) -> bool:
     """Return True if the line begins a new logical record."""
     return any(line.startswith(prefix) for prefix in _LINE_PREFIXES)
 
 
-def _unwrap_lines(output: str) -> list[str]:
+def _unwrap_lines(output: str, *, strict: bool) -> list[str]:
     """Join terminal-wrapped continuation lines onto their logical line."""
     logical: list[str] = []
-    for raw in output.splitlines():
+    for raw in cli_lines(output) if strict else output.splitlines():
         if not raw.strip():
             continue
         if not logical or _is_line_start(raw):
             logical.append(raw.rstrip())
             continue
+        if strict and (
+            not logical[-1].startswith(
+                ("HTTP secure server ciphersuite:", "HTTP secure server TLS version:")
+            )
+            or not all(
+                re.fullmatch(r"[\w.-]+[-_.][\w.-]+", token) for token in raw.split()
+            )
+        ):
+            raise ValueError(f"Unexpected HTTP status row: {raw}")
         # Continuation line: join with a single space, dropping leading
         # whitespace from the continuation but preserving a separator so the
         # tokens of multi-value lists remain distinct.
@@ -194,11 +202,6 @@ def _to_bool(value: str) -> bool | None:
     if lowered in {"disabled", "absent", "no", "false", "inactive"}:
         return False
     return None
-
-
-def _is_placeholder(value: str) -> bool:
-    """Return True if the value should be omitted (None/empty/placeholder)."""
-    return value.strip().lower() in _PLACEHOLDERS
 
 
 def _coerce_int(value: str) -> int | None:
@@ -239,54 +242,87 @@ _KIND_DISPATCH: dict[str, Callable[[str], object | None]] = {
 
 
 def _coerce_value(value: str, kind: str) -> object | None:
-    """Coerce a raw value string into the type indicated by ``kind``.
+    """Convert a nonempty field to the type indicated by ``kind``.
 
-    Returns ``None`` if the value should be omitted (placeholder or empty).
+    Returns ``None`` if conversion fails.
     """
     stripped = value.strip()
-    if _is_placeholder(stripped):
-        return None
     handler = _KIND_DISPATCH.get(kind)
     if handler is None:
         return stripped
     return handler(stripped)
 
 
-def _store_field(target: dict, key: str, kind: str, raw_value: str) -> None:
+def _store_field(
+    target: dict, key: str, kind: str, raw_value: str, *, strict: bool
+) -> None:
     """Coerce and store a field if the value is meaningful."""
+    if strict and (key in target or (key == "enabled" and "status" in target)):
+        raise ValueError(f"Duplicate HTTP field {key}: {raw_value}")
+    if strict and kind == "int_secs":
+        raw_value = raw_value.removesuffix(" seconds")
+        if has_value(raw_value) and not raw_value.isdecimal():
+            raise ValueError(f"Invalid timeout: {raw_value}")
+    if (strict and not has_value(raw_value)) or raw_value.lower() in {
+        "none",
+        "n/a",
+        "-",
+        "",
+    }:
+        return
     coerced = _coerce_value(raw_value, kind)
     if coerced is None:
-        return
-    if isinstance(coerced, list) and not coerced:
-        return
+        if not strict:
+            return
+        if key == "enabled":
+            # Retain a status that cannot be expressed as an enabled flag.
+            target["status"] = raw_value
+            return
+        raise ValueError(f"Invalid HTTP field {key}: {raw_value}")
     target[key] = coerced
 
 
-def _try_auth_retry(line: str, http_server: dict) -> bool:
+def _try_auth_retry(line: str, http_server: dict, *, strict: bool) -> bool:
     """Handle the special 'auth-retry N time-window M' line."""
     match = _AUTH_RETRY_RE.match(line)
+    if strict and not match:
+        match = re.fullmatch(
+            rf"HTTP server auth-retry {NUMBER} time-window {NUMBER}", line
+        )
     if not match:
         return False
-    http_server["auth_retry_count"] = int(match.group("retries"))
-    http_server["auth_retry_time_window_minutes"] = int(match.group("window"))
+    for key, value in zip(
+        ("auth_retry_count", "auth_retry_time_window_minutes"),
+        match.groups(),
+        strict=True,
+    ):
+        if strict and key in http_server:
+            raise ValueError(f"Duplicate HTTP retry settings: {line}")
+        if value:
+            http_server[key] = int(value)
     return True
 
 
-def _try_field(
-    label: str,
-    value: str,
-    field_map: dict[str, tuple[str, str]],
-    target: dict,
-) -> bool:
-    """Match ``label`` against ``field_map`` and store the value if matched."""
-    entry = field_map.get(label)
-    if entry is None:
-        return False
-    key, kind = entry
-    _store_field(target, key, kind, value)
-    return True
+def _parse_field(line: str, http: dict, https: dict, *, strict: bool) -> None:
+    """Read a labeled setting. Older status reports allow unknown labels."""
+    match = _KV_RE.match(line)
+    if match:
+        label = match["label"].strip().lower()
+        fields, target = (
+            (_HTTPS_FIELDS, https) if label in _HTTPS_FIELDS else (_HTTP_FIELDS, http)
+        )
+        if label in fields:
+            key, kind = fields[label]
+            try:
+                _store_field(target, key, kind, match["value"], strict=strict)
+            except ValueError as exc:
+                raise ValueError(f"Invalid HTTP status row: {line}") from exc
+            return
+    if strict:
+        raise ValueError(f"Invalid HTTP status row: {line}")
 
 
+@register(OS.CISCO_IOSXE, "show ip http server secure status")
 @register(OS.CISCO_IOSXE, "show ip http server status")
 @register(OS.CISCO_IOS, "show ip http server status")
 class ShowIpHttpServerStatusParser(
@@ -322,25 +358,27 @@ class ShowIpHttpServerStatusParser(
                 is present in the output (indicating the input is not from
                 this command).
         """
+        # A secure-only report starts with its own status. The released
+        # combined status command also accepts unrecognized vendor fields.
+        rows = cli_lines(output)
+        strict = bool(rows and rows[0].startswith("HTTP secure server status:"))
+        return cls.parse_status(output, strict=strict)
+
+    @staticmethod
+    def parse_status(output: str, *, strict: bool) -> ShowIpHttpServerStatusResult:
+        """Read standalone status or the settings in the full HTTP report."""
         http_server: dict = {}
         http_secure_server: dict = {}
 
-        for line in _unwrap_lines(output):
-            if _try_auth_retry(line, http_server):
+        for line in _unwrap_lines(output, strict=strict):
+            if _try_auth_retry(line, http_server, strict=strict):
                 continue
 
-            match = _KV_RE.match(line)
-            if not match:
-                continue
+            _parse_field(line, http_server, http_secure_server, strict=strict)
 
-            label = match.group("label").strip().lower()
-            value = match.group("value")
-
-            if _try_field(label, value, _HTTPS_FIELDS, http_secure_server):
-                continue
-            _try_field(label, value, _HTTP_FIELDS, http_server)
-
-        if "enabled" not in http_server and "enabled" not in http_secure_server:
+        if {"enabled", "status"}.isdisjoint(
+            http_server.keys() | http_secure_server.keys()
+        ):
             msg = (
                 "Missing required 'HTTP server status' or "
                 "'HTTP secure server status' line in output"

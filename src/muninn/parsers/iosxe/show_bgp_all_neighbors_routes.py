@@ -238,6 +238,12 @@ def _table(lines: list[str], table: NeighborTable) -> None:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show ip bgp(?: (?P<address_family>[\w-]+(?: [\w-]+)?))?"
+    r" all neighbors (?P<neighbor>[\dA-Fa-f:.]+) routes",
+    doc_template="show ip bgp [<address-family>] all neighbors <neighbor> routes",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show bgp(?: (?P<address_family>[\w-]+(?: [\w-]+)?))?"
     r" all neighbors (?P<neighbor>[\dA-Fa-f:.]+) routes",
     doc_template="show bgp [<address-family>] all neighbors <neighbor> routes",
