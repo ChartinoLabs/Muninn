@@ -1,0 +1,269 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdm prefer custom",
+  "schema": {
+    "name": "ShowSdmPreferResult",
+    "fields": {
+      "template": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "features": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Feature name.",
+          "value": {
+            "name": "Scale",
+            "fields": {
+              "current": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "proposed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reserved_scale": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stats": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "resource_programmed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "marker": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "resources": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Resource name.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "notes": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Custom template with proposed allocations pending reload",
+      "input": "show sdm prefer custom\nShowing SDM Template Info\n\nThis is the Custom template\n  Security Ingress IPv4 Access Control Entries*:       7168   (current) - 7168   (proposed)\n  Security Ingress Non-IPv4 Access Control Entries*:   5120   (current) - 5120   (proposed)\n  Security Egress IPv4 Access Control Entries*:        7168   (current) - 7168   (proposed)\n  Security Egress Non-IPv4 Access Control Entries*:    8192   (current) - 8192   (proposed)\n  QoS Ingress IPv4 Access Control Entries*:            5632   (current) - 5632   (proposed)\n  QoS Ingress Non-IPv4 Access Control Entries*:        2560   (current) - 2560   (proposed)\n  QoS Egress IPv4 Access Control Entries*:             6144   (current) - 6144   (proposed)\n  QoS Egress Non-IPv4 Access Control Entries*:         2048   (current) - 2048   (proposed)\n  Netflow Input Access Control Entries*:               512    (current) - 512    (proposed)\n  Netflow Output Access Control Entries*:              512    (current) - 512    (proposed)\n  Flow SPAN Input Access Control Entries*:             512    (current) - 512    (proposed)\n  Flow SPAN Output Access Control Entries*:            512    (current) - 512    (proposed)\n  Number of VLANs:                                     4094\n  Unicast MAC addresses*:                              32768  (current) - 16384  (proposed)\n  Overflow Unicast MAC addresses*:                     768    (current) - 1536   (proposed)\n  L2 Multicast entries*:                               0      (current) - 16384  (proposed)\n  Overflow L2 Multicast entries*:                      2304   (current) - 768    (proposed)\n  L3 Multicast entries*:                               32768  (current) - 16384  (proposed)\n  Overflow L3 Multicast entries*:                      768    (current) - 768    (proposed)\n  Ipv4/Ipv6 shared unicast routes*:                    212992 (current) - 65536  (proposed)\n  Overflow shared unicast routes*:                     1536   (current) - 2304   (proposed)\n  Policy Based Routing ACEs / NAT ACEs*:               3072\n  Tunnels*:                                            2816\n  LISP Instance Mapping Entries*:                      2048\n  Control Plane Entries*:                              512\n  Input Netflow flows*:                                32768  (current) - 32768  (proposed)\n  Output Netflow flows*:                               32768  (current) - 0      (proposed)\n  SGT/DGT (or) MPLS VPN entries*:                      32768  (current) - 32768  (proposed)\n  SGT/DGT (or) MPLS VPN Overflow entries*:             768    (current) - 768    (proposed)\n  Wired clients:                                       2048\n  MACSec SPD Entries*:                                 256\n  VRF:                                                 1024\n  MPLS Labels:                                         45056\n  MPLS L3 VPN Routes VRF Mode*:                        209920 (current) - 65536  (proposed)\n  MPLS L3 VPN Routes Prefix Mode*:                     32768  (current) - 32768  (proposed)\n  MVPN MDT Tunnels:                                    1024\n  L2 VPN EOMPLS Attachment Circuit:                    1024\n  MAX VPLS Bridge Domains :                            1000\n  MAX VPLS Peers Per Bridge Domain:                    128\n  MAX VPLS/VPWS Pseudowires :                          16384\n\nIpv4/Ipv6 Direct and Indirect unicast routes share same space\n(*) values can be modified by sdm cli\nThe proposed values will take effect post reload.\n",
+      "expected": {
+        "template": "Custom",
+        "features": {
+          "Security Ingress IPv4 Access Control Entries": {
+            "current": 7168,
+            "proposed": 7168,
+            "marker": "*"
+          },
+          "Security Ingress Non-IPv4 Access Control Entries": {
+            "current": 5120,
+            "proposed": 5120,
+            "marker": "*"
+          },
+          "Security Egress IPv4 Access Control Entries": {
+            "current": 7168,
+            "proposed": 7168,
+            "marker": "*"
+          },
+          "Security Egress Non-IPv4 Access Control Entries": {
+            "current": 8192,
+            "proposed": 8192,
+            "marker": "*"
+          },
+          "QoS Ingress IPv4 Access Control Entries": {
+            "current": 5632,
+            "proposed": 5632,
+            "marker": "*"
+          },
+          "QoS Ingress Non-IPv4 Access Control Entries": {
+            "current": 2560,
+            "proposed": 2560,
+            "marker": "*"
+          },
+          "QoS Egress IPv4 Access Control Entries": {
+            "current": 6144,
+            "proposed": 6144,
+            "marker": "*"
+          },
+          "QoS Egress Non-IPv4 Access Control Entries": {
+            "current": 2048,
+            "proposed": 2048,
+            "marker": "*"
+          },
+          "Netflow Input Access Control Entries": {
+            "current": 512,
+            "proposed": 512,
+            "marker": "*"
+          },
+          "Netflow Output Access Control Entries": {
+            "current": 512,
+            "proposed": 512,
+            "marker": "*"
+          },
+          "Flow SPAN Input Access Control Entries": {
+            "current": 512,
+            "proposed": 512,
+            "marker": "*"
+          },
+          "Flow SPAN Output Access Control Entries": {
+            "current": 512,
+            "proposed": 512,
+            "marker": "*"
+          },
+          "Number of VLANs": {
+            "current": 4094
+          },
+          "Unicast MAC addresses": {
+            "current": 32768,
+            "proposed": 16384,
+            "marker": "*"
+          },
+          "Overflow Unicast MAC addresses": {
+            "current": 768,
+            "proposed": 1536,
+            "marker": "*"
+          },
+          "L2 Multicast entries": {
+            "current": 0,
+            "proposed": 16384,
+            "marker": "*"
+          },
+          "Overflow L2 Multicast entries": {
+            "current": 2304,
+            "proposed": 768,
+            "marker": "*"
+          },
+          "L3 Multicast entries": {
+            "current": 32768,
+            "proposed": 16384,
+            "marker": "*"
+          },
+          "Overflow L3 Multicast entries": {
+            "current": 768,
+            "proposed": 768,
+            "marker": "*"
+          },
+          "Ipv4/Ipv6 shared unicast routes": {
+            "current": 212992,
+            "proposed": 65536,
+            "marker": "*"
+          },
+          "Overflow shared unicast routes": {
+            "current": 1536,
+            "proposed": 2304,
+            "marker": "*"
+          },
+          "Policy Based Routing ACEs / NAT ACEs": {
+            "current": 3072,
+            "marker": "*"
+          },
+          "Tunnels": {
+            "current": 2816,
+            "marker": "*"
+          },
+          "LISP Instance Mapping Entries": {
+            "current": 2048,
+            "marker": "*"
+          },
+          "Control Plane Entries": {
+            "current": 512,
+            "marker": "*"
+          },
+          "Input Netflow flows": {
+            "current": 32768,
+            "proposed": 32768,
+            "marker": "*"
+          },
+          "Output Netflow flows": {
+            "current": 32768,
+            "proposed": 0,
+            "marker": "*"
+          },
+          "SGT/DGT (or) MPLS VPN entries": {
+            "current": 32768,
+            "proposed": 32768,
+            "marker": "*"
+          },
+          "SGT/DGT (or) MPLS VPN Overflow entries": {
+            "current": 768,
+            "proposed": 768,
+            "marker": "*"
+          },
+          "Wired clients": {
+            "current": 2048
+          },
+          "MACSec SPD Entries": {
+            "current": 256,
+            "marker": "*"
+          },
+          "VRF": {
+            "current": 1024
+          },
+          "MPLS Labels": {
+            "current": 45056
+          },
+          "MPLS L3 VPN Routes VRF Mode": {
+            "current": 209920,
+            "proposed": 65536,
+            "marker": "*"
+          },
+          "MPLS L3 VPN Routes Prefix Mode": {
+            "current": 32768,
+            "proposed": 32768,
+            "marker": "*"
+          },
+          "MVPN MDT Tunnels": {
+            "current": 1024
+          },
+          "L2 VPN EOMPLS Attachment Circuit": {
+            "current": 1024
+          },
+          "MAX VPLS Bridge Domains": {
+            "current": 1000
+          },
+          "MAX VPLS Peers Per Bridge Domain": {
+            "current": 128
+          },
+          "MAX VPLS/VPWS Pseudowires": {
+            "current": 16384
+          }
+        },
+        "notes": [
+          "Ipv4/Ipv6 Direct and Indirect unicast routes share same space",
+          "(*) values can be modified by sdm cli",
+          "The proposed values will take effect post reload."
+        ]
+      }
+    }
+  ]
+}

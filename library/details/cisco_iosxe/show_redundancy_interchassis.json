@@ -1,0 +1,195 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show redundancy interchassis",
+  "schema": {
+    "name": "ShowRedundancyInterchassisResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Decimal redundancy group ID.",
+          "value": {
+            "name": "GroupEntry",
+            "fields": {
+              "group_id_hex": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "applications_connected": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "monitor_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Neighbor monitoring protocol.",
+                          "value": {
+                            "name": "Neighbor",
+                            "fields": {
+                              "status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "interface": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "application_states": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Redundancy application name.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "backbone_interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Backbone",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "ref",
+            "name": "Neighbor"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Connected member with a BFD next hop and application states",
+      "input": "Redundancy Group 4294967295 (0xFFFFFFFF)\n  Applications connected: mLACP, Pseudo-mLACP\n  Monitor mode: BFD\n  member ip: 88.1.1.2 \"Router\", CONNECTED\n    BFD neighbor: TenGigabitEthernet0/0/1, next hop 80.1.3.2, UP\n    mLACP state: CONNECTED\n    Pseudo-mLACP state: CONNECTED\n  backbone int TenGigabitEthernet0/0/2: UP (IP)\n\nICRM fast-failure detection neighbor table\n  IP Address       Status Type Next-hop IP      Interface\n  ==========       ====== ==== ===========      =========\n  88.1.1.2         UP     BFD  80.1.3.2         TenGigabitEthernet0/0/1\n  ",
+      "expected": {
+        "groups": {
+          "4294967295": {
+            "group_id_hex": "0xFFFFFFFF",
+            "applications_connected": [
+              "mLACP",
+              "Pseudo-mLACP"
+            ],
+            "monitor_mode": "BFD",
+            "members": {
+              "88.1.1.2": {
+                "name": "Router",
+                "status": "CONNECTED",
+                "neighbors": {
+                  "BFD": {
+                    "status": "UP",
+                    "next_hop": "80.1.3.2",
+                    "interface": "TenGigabitEthernet0/0/1"
+                  }
+                },
+                "application_states": {
+                  "mLACP": "CONNECTED",
+                  "Pseudo-mLACP": "CONNECTED"
+                }
+              }
+            },
+            "backbone_interfaces": {
+              "TenGigabitEthernet0/0/2": {
+                "status": "UP",
+                "protocol": "IP"
+              }
+            }
+          }
+        },
+        "neighbors": {
+          "88.1.1.2": {
+            "status": "UP",
+            "next_hop": "80.1.3.2",
+            "interface": "TenGigabitEthernet0/0/1",
+            "type": "BFD"
+          }
+        }
+      }
+    }
+  ]
+}

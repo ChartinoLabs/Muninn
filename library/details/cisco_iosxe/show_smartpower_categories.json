@@ -1,0 +1,95 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show smartpower categories",
+  "schema": {
+    "name": "ShowSmartpowerCategoriesResult",
+    "fields": {
+      "levels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SmartPower level number.",
+          "value": {
+            "name": "CategoryEntry",
+            "fields": {
+              "label": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "color": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "feature_mapping": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Power levels with and without a feature mapping",
+      "input": "Level   Label       Color       Feature Mapping\n-----   -----       -----       ---------------\n10      Full        Red         FullPwr\n9       High        Red         SmartLED\n8       Reduced     Yellow      NA\n7       Medium      Yellow      NA\n6       Frugal      Green       NA\n5       Low         Green       NA\n4       Ready       Blue        NA\n3       Standby     Blue        NA\n2       Sleep       Brown       NA\n1       Hibernate   Brown       NA\n0       Shut        Black       PwrDown",
+      "expected": {
+        "levels": {
+          "10": {
+            "label": "Full",
+            "color": "Red",
+            "feature_mapping": "FullPwr"
+          },
+          "9": {
+            "label": "High",
+            "color": "Red",
+            "feature_mapping": "SmartLED"
+          },
+          "8": {
+            "label": "Reduced",
+            "color": "Yellow"
+          },
+          "7": {
+            "label": "Medium",
+            "color": "Yellow"
+          },
+          "6": {
+            "label": "Frugal",
+            "color": "Green"
+          },
+          "5": {
+            "label": "Low",
+            "color": "Green"
+          },
+          "4": {
+            "label": "Ready",
+            "color": "Blue"
+          },
+          "3": {
+            "label": "Standby",
+            "color": "Blue"
+          },
+          "2": {
+            "label": "Sleep",
+            "color": "Brown"
+          },
+          "1": {
+            "label": "Hibernate",
+            "color": "Brown"
+          },
+          "0": {
+            "label": "Shut",
+            "color": "Black",
+            "feature_mapping": "PwrDown"
+          }
+        }
+      }
+    }
+  ]
+}

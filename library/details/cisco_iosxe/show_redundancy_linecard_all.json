@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show redundancy linecard all",
+  "schema": {
+    "name": "ShowRedundancyLinecardAllResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Line card slot number.",
+          "value": {
+            "name": "Linecard",
+            "fields": {
+              "subslot": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lc_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "my_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_slot": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_subslot": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Line card roles, unassigned groups, and multiple peers",
+      "input": "              LC     My         Peer       Peer     Peer\nSlot Subslot  Group  State      State      Slot     Subslot  Role     Mode\n-------------------------------------------------------------------------------\n 9   -        0      Active     Stdby Warm 0        -        Active   Primary\n 0   -        0      -          -          Multiple None     Standby  Secondary\n 1   -        None   Active     -          None     None     Active   None\n 2   -        None   Active     -          None     None     Active   None\n 3   -        None   Active     -          None     None     Active   None",
+      "expected": {
+        "slots": {
+          "9": {
+            "lc_group": "0",
+            "my_state": "Active",
+            "peer_state": "Stdby Warm",
+            "peer_slot": "0",
+            "role": "Active",
+            "mode": "Primary"
+          },
+          "0": {
+            "lc_group": "0",
+            "peer_slot": "Multiple",
+            "role": "Standby",
+            "mode": "Secondary"
+          },
+          "1": {
+            "my_state": "Active",
+            "role": "Active"
+          },
+          "2": {
+            "my_state": "Active",
+            "role": "Active"
+          },
+          "3": {
+            "my_state": "Active",
+            "role": "Active"
+          }
+        }
+      }
+    }
+  ]
+}

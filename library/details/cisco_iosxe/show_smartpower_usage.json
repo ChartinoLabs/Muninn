@@ -1,0 +1,68 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show smartpower usage",
+  "schema": {
+    "name": "ShowSmartpowerUsageResult",
+    "fields": {
+      "usage": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SmartPower name.",
+          "value": {
+            "name": "UsageEntry",
+            "fields": {
+              "usage_watts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "measurement_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Power usage with both attached and separated watt units",
+      "input": "switch-1                 30.0 (W)  consumer  actual\nswitch-2                 213.0(W)   consumer  actual\nswitch-3                 213.0(W)   consumer  actual\nswitch-4                 30.0 (W)   consumer  actual",
+      "expected": {
+        "usage": {
+          "switch-1": {
+            "usage_watts": 30.0,
+            "role": "consumer",
+            "measurement_type": "actual"
+          },
+          "switch-2": {
+            "usage_watts": 213.0,
+            "role": "consumer",
+            "measurement_type": "actual"
+          },
+          "switch-3": {
+            "usage_watts": 213.0,
+            "role": "consumer",
+            "measurement_type": "actual"
+          },
+          "switch-4": {
+            "usage_watts": 30.0,
+            "role": "consumer",
+            "measurement_type": "actual"
+          }
+        }
+      }
+    }
+  ]
+}
