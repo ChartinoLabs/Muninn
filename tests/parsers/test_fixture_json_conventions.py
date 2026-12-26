@@ -359,6 +359,15 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_sdwan_bfd_history/001_events/expected.json",
         "iosxe/show_sdwan_control_connection-history/001_errors/expected.json",
         "iosxe/show_sdwan_reboot_history/001_events/expected.json",
+        # Route replication rules can repeat a protocol and omit the source VRF,
+        # topology, and process. No printed identifier uniquely names each rule.
+        "iosxe/show_topology/002_details/expected.json",
+        "iosxe/show_topology_detail_all/001_private_vrf/expected.json",
+        "iosxe/show_topology_detail_ipv4_multicast_topo_base/001_multicast/expected.json",
+        "iosxe/show_topology_detail_ipv6_all/001_missing_source/expected.json",
+        "iosxe/show_topology_detail_vrf_default_ipv4_topo_t1/001_replication/expected.json",
+        "iosxe/show_topology_detail_vrf_v1_all/001_families/expected.json",
+        "iosxe/show_topology_detail_vrf_v2_ipv4_multicast_all/001_multiple/expected.json",
         # Parallel IS links can repeat a neighbor. Reachability TLVs can repeat
         # prefixes without a path ID, and locator TLVs can split one prefix
         # and algorithm across multiple advertisements. End SID sub-TLVs have
