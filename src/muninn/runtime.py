@@ -417,6 +417,10 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
+        r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? lisp [^\r\n]+\s+)?"
+        r"(?:=+\s+Output for router lisp \d+\s+=+\s+% Extranet table \S+ not found\."
+        r"|(?:=+\s+Output for router lisp \d+ instance-id \d+\s+=+\s+"
+        r"% EID table not enabled for MAC\.\s*)+)(?:\s*\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show wrr-queue bandwidth\s+)?"
         r"wrr-queue bandwidth is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? post\s+)?Stored system POST messages:"
