@@ -15,12 +15,12 @@ class BfdSessionWithNulls(TypedDict):
     state: str
     source_ip: str
     destination_public_ip: str
-    destination_public_port: int
+    destination_public_port: int | None
     encapsulation: str
-    detect_multiplier: int
-    tx_interval_msec: int
-    uptime: str
-    transitions: int
+    detect_multiplier: int | None
+    tx_interval_msec: int | None
+    uptime: str | None
+    transitions: int | None
 
 
 class ShowSdwanBfdSessionsResultWithNulls(TypedDict):

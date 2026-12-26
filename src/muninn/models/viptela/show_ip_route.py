@@ -21,7 +21,7 @@ class RouteModel(MuninnModel):
     tloc_ip: str | None = None
     color: str | None = None
     encap: str | None = None
-    status: list[str]
+    status: list[str] | None = None
 
 
 class ShowIpRouteModel(MuninnModel):

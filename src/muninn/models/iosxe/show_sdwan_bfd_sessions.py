@@ -17,12 +17,12 @@ class BfdSessionModel(MuninnModel):
     state: str
     source_ip: str
     destination_public_ip: str
-    destination_public_port: int
+    destination_public_port: int | None = None
     encapsulation: str
-    detect_multiplier: int
-    tx_interval_msec: int
-    uptime: str
-    transitions: int
+    detect_multiplier: int | None = None
+    tx_interval_msec: int | None = None
+    uptime: str | None = None
+    transitions: int | None = None
 
 
 class ShowSdwanBfdSessionsModel(MuninnModel):

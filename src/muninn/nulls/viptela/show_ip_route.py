@@ -19,7 +19,7 @@ class RouteWithNulls(TypedDict):
     tloc_ip: str | None
     color: str | None
     encap: str | None
-    status: list[str]
+    status: list[str] | None
 
 
 class ShowIpRouteResultWithNulls(TypedDict):

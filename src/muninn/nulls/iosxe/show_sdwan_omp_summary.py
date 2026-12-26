@@ -53,3 +53,22 @@ class ShowSdwanOmpSummaryResultWithNulls(TypedDict):
     vsmart_peers: int | None
     vedge_peers: int | None
     policy_queue: int | None
+    ro_te_routes_sent: int | None
+    routes_ipv6_received: int | None
+    routes_ipv6_sent: int | None
+    ro_te_routes_ipv6_sent: int | None
+    route_prefixes_received: int | None
+    route_ipv6_prefixes_received: int | None
+    link_routes_received: int | None
+    link_routes_sent: int | None
+    services_received_ipv6: int | None
+    services_installed_ipv6: int | None
+    services_sent_ipv6: int | None
+    l2_statuses_received: int | None
+    l2_statuses_installed: int | None
+    l2_statuses_sent: int | None
+    cap_update_sent: int | None
+    cap_update_received: int | None
+    peers_down_in_gr: int | None
+    topology: str | None
+    ribout_generation_paused: bool | None

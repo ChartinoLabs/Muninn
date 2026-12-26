@@ -110,6 +110,7 @@ def _event(rows: deque[str], heading: str) -> ControlEvent:
     return event
 
 
+@register(OS.CISCO_VIPTELA, "show control connection-history")
 @register(OS.CISCO_IOSXE, "show sdwan control connection-history")
 class ShowSdwanControlConnectionHistoryParser(
     BaseParser[
@@ -124,7 +125,7 @@ class ShowSdwanControlConnectionHistoryParser(
     @classmethod
     def parse(cls, output: str) -> ShowSdwanControlConnectionHistoryResult:
         """Parse control connection-history records."""
-        rows = read_rows(output, "sdwan control connection-history")
+        rows = read_rows(output, r"(?:sdwan )?control connection-history")
         result = ShowSdwanControlConnectionHistoryResult(history=[])
         if rows and rows[0] == "Legend for Errors":
             rows.popleft()

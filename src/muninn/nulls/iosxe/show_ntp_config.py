@@ -12,6 +12,7 @@ class NtpServerWithNulls(TypedDict):
     """Server address and explicitly configured options."""
 
     address: str
+    source: str | None
     key: int | None
     prefer: bool | None
 

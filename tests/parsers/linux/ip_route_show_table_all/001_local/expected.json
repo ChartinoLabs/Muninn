@@ -1,0 +1,102 @@
+{
+    "routes": {
+        "default": {
+            "network": "default",
+            "next_hops": [
+                {
+                    "nexthop_if": "enp7s0",
+                    "nexthop_ip": "192.168.1.1",
+                    "protocol": "dhcp",
+                    "metric": 100
+                }
+            ]
+        },
+        "169.254.0.0/16": {
+            "network": "169.254.0.0/16",
+            "next_hops": [
+                {
+                    "nexthop_if": "enp7s0",
+                    "scope": "link",
+                    "metric": 1000
+                }
+            ]
+        },
+        "172.17.0.0/16": {
+            "network": "172.17.0.0/16",
+            "next_hops": [
+                {
+                    "nexthop_if": "docker0",
+                    "protocol": "kernel",
+                    "scope": "link",
+                    "src": "172.17.0.1"
+                }
+            ]
+        },
+        "172.18.0.0/16": {
+            "network": "172.18.0.0/16",
+            "next_hops": [
+                {
+                    "nexthop_if": "br-d19b23fac393",
+                    "protocol": "kernel",
+                    "scope": "link",
+                    "src": "172.18.0.1",
+                    "flags": [
+                        "linkdown"
+                    ]
+                }
+            ]
+        },
+        "192.168.1.0/24": {
+            "network": "192.168.1.0/24",
+            "next_hops": [
+                {
+                    "nexthop_if": "enp7s0",
+                    "protocol": "kernel",
+                    "scope": "link",
+                    "src": "192.168.1.212",
+                    "metric": 100
+                }
+            ]
+        }
+    },
+    "tables": {
+        "local": {
+            "127.0.0.0": {
+                "network": "127.0.0.0",
+                "next_hops": [
+                    {
+                        "nexthop_if": "lo",
+                        "route_type": "broadcast",
+                        "protocol": "kernel",
+                        "scope": "link",
+                        "src": "127.0.0.1"
+                    }
+                ]
+            },
+            "10.233.44.70": {
+                "network": "10.233.44.70",
+                "next_hops": [
+                    {
+                        "nexthop_if": "kube-ipvs0",
+                        "route_type": "local",
+                        "protocol": "kernel",
+                        "scope": "host",
+                        "src": "10.233.44.70"
+                    }
+                ]
+            },
+            "192.168.1.255": {
+                "network": "192.168.1.255",
+                "next_hops": [
+                    {
+                        "nexthop_if": "enp7s0",
+                        "route_type": "broadcast",
+                        "protocol": "kernel",
+                        "scope": "link",
+                        "src": "192.168.1.212"
+                    }
+                ]
+            }
+        }
+    }
+}

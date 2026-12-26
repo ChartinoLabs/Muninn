@@ -51,6 +51,7 @@ class ShowSdwanOmpPeersResult(TypedDict):
     r"show sdwan tenant (?P<tenant>[^\s|]+) omp peers",
     doc_template="show sdwan tenant <tenant> omp peers",
 )
+@register(OS.CISCO_VIPTELA, "show omp peers")
 @register(OS.CISCO_IOSXE, "show sdwan omp peers")
 class ShowSdwanOmpPeersParser(
     BaseParser[ShowSdwanOmpPeersResult, "ShowSdwanOmpPeersResultWithNulls"]
