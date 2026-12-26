@@ -10,6 +10,13 @@ from muninn.parsers.iosxe.show_ip_nhrp import ShowIpNhrpParser
 from muninn.schema import SchemaDoc
 
 
+class MetadataModel(MuninnModel):
+    """MEF state and extension data."""
+
+    state: str | None = None
+    ext_data: str | None = None
+
+
 class MappingModel(MuninnModel):
     """One next-hop mapping."""
 
@@ -22,6 +29,13 @@ class MappingModel(MuninnModel):
     requester: str | None = None
     request_id: int | None = None
     no_socket: bool | None = None
+    metadata_exchange_framework: (
+        dict[
+            Annotated[str, SchemaDoc(text="Metadata Exchange Framework type.")],
+            MetadataModel,
+        ]
+        | None
+    ) = None
 
 
 class ShowIpNhrpModel(MuninnModel):

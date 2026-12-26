@@ -10,6 +10,7 @@ class HttpServerStatusWithNulls(TypedDict):
     """Schema for the plaintext HTTP server section."""
 
     enabled: bool | None
+    status: str | None
     port: int | None
     active_supplementary_listener_ports: list[int] | None
     authentication_method: str | None
@@ -37,6 +38,7 @@ class HttpSecureServerStatusWithNulls(TypedDict):
     """Schema for the HTTPS (HTTP secure) server section."""
 
     enabled: bool | None
+    status: str | None
     capability_present: bool | None
     port: int | None
     ciphersuite: list[str] | None

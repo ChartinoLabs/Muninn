@@ -258,6 +258,16 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_bgp_all_detail/001_basic/expected.json",
         "iosxe/show_bgp_all_detail/001_live_device/expected.json",
         "iosxe/show_bgp_all_detail/002_vpn_with_communities/expected.json",
+        # DNS resolver preference order spans both scoped and unscoped addresses.
+        "iosxe/show_ip_dns_view/001_vrf/expected.json",
+        # Connection history preserves completion order and can repeat endpoints.
+        "iosxe/show_ip_http_server_all/001_compact/expected.json",
+        "iosxe/show_ip_http_server_all/002_aligned/expected.json",
+        # A prefix can have multiple BGP paths through the same next hop.
+        "iosxe/show_ip_bgp_all_neighbors_10.1.1.1_routes/001_families/expected.json",
+        "iosxe/show_ip_bgp_ipv4_mdt_vrf_vpn144/001_mdt/expected.json",
+        # RSVP explicit routes are ordered and can revisit an address.
+        "iosxe/show_ip_rsvp_sender_detail_filter_dst-port_30/001_backup/expected.json",
         # Bindings can repeat the same VLAN, address, MAC and port. Age is
         # a reading, so retain all observations in their printed order.
         "iosxe/show_device-tracking_database/001_mixed_timers/expected.json",

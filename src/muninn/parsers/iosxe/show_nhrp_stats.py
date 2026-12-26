@@ -97,6 +97,12 @@ def _table(lines: list[str]) -> Statistics:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show nhrp stats (?P<tunnel>tunnel ?\d+) detail",
+    doc_template="show nhrp stats <tunnel> detail",
+)
+@register(OS.CISCO_IOSXE, "show nhrp stats detail")
+@register(
+    OS.CISCO_IOSXE,
     r"show ip nhrp stats (?P<tunnel>tunnel ?\d+) detail",
     doc_template="show ip nhrp stats <tunnel> detail",
 )
