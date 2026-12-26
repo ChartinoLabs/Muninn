@@ -1,0 +1,212 @@
+{
+  "os": "cisco_asa",
+  "command": "show vpn-sessiondb webvpn",
+  "schema": {
+    "name": "ShowVpnSessiondbAnyconnectResult",
+    "fields": {
+      "session_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN session index.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "username": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "assigned_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assigned_ipv6": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nac_result": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_encryption": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_hashing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "public_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "license": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "encryption": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AnyConnect protocol name.",
+                  "value": {
+                    "name": "Algorithm",
+                    "fields": {
+                      "count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "algorithm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "hashing": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AnyConnect protocol name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Algorithm"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "bytes_tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bytes_rx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "group_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "login_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inactivity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan_mapping": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "audit_session_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "security_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_zone": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Clientless session with paired encryption and hashing",
+      "input": "\nSession Type: WebVPN\n\nUsername     : admin                  Index        : 3\nPublic IP    : 10.229.20.77\nProtocol     : Clientless\nLicense      : AnyConnect Premium\nEncryption   : Clientless: (1)AES128  Hashing      : Clientless: (1)SHA256\nBytes Tx     : 72214                  Bytes Rx     : 270241\nGroup Policy : WEBVPN_Group_Policy    Tunnel Group : DefaultWEBVPNGroup\nLogin Time   : 10:40:04 UTC Tue May 26 2015\nDuration     : 0h:05m:21s\nInactivity   : 0h:00m:00s\nVLAN Mapping : N/A                    VLAN         : none\nAudt Sess ID : 0a1516010000300055644d84\nSecurity Grp : none\n",
+      "expected": {
+        "session_type": "WebVPN",
+        "sessions": {
+          "3": {
+            "username": "admin",
+            "public_ip": "10.229.20.77",
+            "protocols": [
+              "Clientless"
+            ],
+            "license": "AnyConnect Premium",
+            "encryption": {
+              "Clientless": {
+                "count": 1,
+                "algorithm": "AES128"
+              }
+            },
+            "hashing": {
+              "Clientless": {
+                "count": 1,
+                "algorithm": "SHA256"
+              }
+            },
+            "bytes_tx": 72214,
+            "bytes_rx": 270241,
+            "group_policy": "WEBVPN_Group_Policy",
+            "tunnel_group": "DefaultWEBVPNGroup",
+            "login_time": "10:40:04 UTC Tue May 26 2015",
+            "duration": "0h:05m:21s",
+            "inactivity": "0h:00m:00s",
+            "audit_session_id": "0a1516010000300055644d84"
+          }
+        }
+      }
+    }
+  ]
+}

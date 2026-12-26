@@ -1,0 +1,133 @@
+{
+  "os": "cisco_asa",
+  "command": "show context detail",
+  "schema": {
+    "name": "ShowContextDetailResult",
+    "fields": {
+      "contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Security context name.",
+          "value": {
+            "name": "ContextDetail",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "config_url": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "real_interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mapped_interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "resource_class": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Real and mapped interfaces including an empty system context",
+      "input": "\nciscoasa# show context\nContext \"pod1\", has been created\n  Config URL: disk0:/pod-context/pod1\n  Real Interfaces: Vlan100, Vlan200\n  Mapped Interfaces: Vlan100, Vlan200\n  Class: default, Flags: 0x00000112, ID: 2\n\nContext \"null\", is a system resource\n  Config URL: ... null ...\n  Real Interfaces:\n  Mapped Interfaces:\n  Class: default, Flags: 0x00000114, ID: 4\n\nContext \"admin\", has been created\n  Config URL: disk0:/pod-context/admin.cfg\n  Real Interfaces: Vlan1000, Vlan1001, Vlan1030, Vlan1031, Vlan1032,\n    Vlan993, Vlan994, Vlan995, Vlan996, Vlan997, Vlan998, Vlan999\n  Class: default, Flags: 0x00000111, ID: 1\n\nContext \"pod3\", has been created\n  Config URL: disk0:/pod-context/pod3\n  Real Interfaces: Vlan303, Vlan603\n  Mapped Interfaces: Vlan303, Vlan603\n  Class: default, Flags: 0x00000113, ID: 3\n          ",
+      "expected": {
+        "contexts": {
+          "pod1": {
+            "status": "has been created",
+            "config_url": "disk0:/pod-context/pod1",
+            "real_interfaces": [
+              "Vlan100",
+              "Vlan200"
+            ],
+            "mapped_interfaces": [
+              "Vlan100",
+              "Vlan200"
+            ],
+            "resource_class": "default",
+            "flags": "0x00000112",
+            "id": "2"
+          },
+          "null": {
+            "status": "is a system resource",
+            "real_interfaces": [],
+            "mapped_interfaces": [],
+            "resource_class": "default",
+            "flags": "0x00000114",
+            "id": "4"
+          },
+          "admin": {
+            "status": "has been created",
+            "config_url": "disk0:/pod-context/admin.cfg",
+            "real_interfaces": [
+              "Vlan1000",
+              "Vlan1001",
+              "Vlan1030",
+              "Vlan1031",
+              "Vlan1032",
+              "Vlan993",
+              "Vlan994",
+              "Vlan995",
+              "Vlan996",
+              "Vlan997",
+              "Vlan998",
+              "Vlan999"
+            ],
+            "resource_class": "default",
+            "flags": "0x00000111",
+            "id": "1"
+          },
+          "pod3": {
+            "status": "has been created",
+            "config_url": "disk0:/pod-context/pod3",
+            "real_interfaces": [
+              "Vlan303",
+              "Vlan603"
+            ],
+            "mapped_interfaces": [
+              "Vlan303",
+              "Vlan603"
+            ],
+            "resource_class": "default",
+            "flags": "0x00000113",
+            "id": "3"
+          }
+        }
+      }
+    }
+  ]
+}

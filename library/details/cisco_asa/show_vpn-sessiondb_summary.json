@@ -1,0 +1,119 @@
+{
+  "os": "cisco_asa",
+  "command": "show vpn-sessiondb <summary>",
+  "schema": {
+    "name": "ShowVpnSessiondbResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN session category.",
+          "value": {
+            "name": "Category",
+            "fields": {
+              "active": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cumulative": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peak_concurrent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "inactive": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VPN protocol.",
+                  "value": {
+                    "name": "Counts",
+                    "fields": {
+                      "active": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cumulative": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "peak_concurrent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "inactive": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_active_and_inactive": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_cumulative": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "device_total_vpn_capacity": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "device_load_pct": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Tunnel type.",
+          "value": {
+            "type": "ref",
+            "name": "Counts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tunnel_totals": {
+        "type": {
+          "type": "ref",
+          "name": "Counts"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

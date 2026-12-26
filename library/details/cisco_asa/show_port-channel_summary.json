@@ -1,0 +1,89 @@
+{
+  "os": "cisco_asa",
+  "command": "show port-channel summary",
+  "schema": {
+    "name": "ShowPortChannelSummaryResult",
+    "fields": {
+      "channel_groups_in_use": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Channel group number.",
+          "value": {
+            "name": "ChannelGroup",
+            "fields": {
+              "port_channel": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "span_cluster": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LACP member flags and the printed group total",
+      "input": "Flags:  D - down        P - bundled in port-channel\n        I - stand-alone s - suspended\n        H - Hot-standby (LACP only)\n        U - in use      N - not in use, no aggregation/nameif\n        M - not in use, no aggregation due to minimum links not met\n        w - waiting to be aggregated\nNumber of channel-groups in use: 3\nGroup  Port-channel  Protocol  Span-cluster  Ports\n------+-------------+---------+------------+------------------------------------\n1      Po1(U)            LACP          No     Gi0/0(P)   Gi0/1(P)\n2      Po2(U)            LACP          No     Gi0/2(P)   Gi0/3(P)\n",
+      "expected": {
+        "channel_groups_in_use": 3,
+        "groups": {
+          "1": {
+            "port_channel": "Port-channel1",
+            "flags": "U",
+            "protocol": "LACP",
+            "span_cluster": "No",
+            "ports": {
+              "GigabitEthernet0/0": "P",
+              "GigabitEthernet0/1": "P"
+            }
+          },
+          "2": {
+            "port_channel": "Port-channel2",
+            "flags": "U",
+            "protocol": "LACP",
+            "span_cluster": "No",
+            "ports": {
+              "GigabitEthernet0/2": "P",
+              "GigabitEthernet0/3": "P"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

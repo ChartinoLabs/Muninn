@@ -1,0 +1,117 @@
+{
+  "os": "cisco_asa",
+  "command": "show ospf interface brief",
+  "schema": {
+    "name": "ShowOspfInterfaceBriefResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF area ID, as a number or dotted decimal.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "name": "OspfInterface",
+                "fields": {
+                  "ip_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "subnet_mask": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "cost": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "neighbors_full": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "neighbors_count": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple OSPF processes with decimal and dotted areas",
+      "input": "Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C\nOutside      101   101             10.10.100.10/255.255.255.248    10   P2P 1/1\nTransit      100   100             10.255.111.1/255.255.255.248    10   BDR 1/1\nInside       100   110             10.25.1.17/255.255.255.240    10    DR 2/2\nCustA        101   0.0.1.1         10.200.0.1/255.255.255.240    10    DR 0/0",
+      "expected": {
+        "processes": {
+          "101": {
+            "101": {
+              "Outside": {
+                "ip_address": "10.10.100.10",
+                "subnet_mask": "255.255.255.248",
+                "state": "P2P",
+                "cost": 10,
+                "neighbors_full": 1,
+                "neighbors_count": 1
+              }
+            },
+            "0.0.1.1": {
+              "CustA": {
+                "ip_address": "10.200.0.1",
+                "subnet_mask": "255.255.255.240",
+                "state": "DR",
+                "cost": 10,
+                "neighbors_full": 0,
+                "neighbors_count": 0
+              }
+            }
+          },
+          "100": {
+            "100": {
+              "Transit": {
+                "ip_address": "10.255.111.1",
+                "subnet_mask": "255.255.255.248",
+                "state": "BDR",
+                "cost": 10,
+                "neighbors_full": 1,
+                "neighbors_count": 1
+              }
+            },
+            "110": {
+              "Inside": {
+                "ip_address": "10.25.1.17",
+                "subnet_mask": "255.255.255.240",
+                "state": "DR",
+                "cost": 10,
+                "neighbors_full": 2,
+                "neighbors_count": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

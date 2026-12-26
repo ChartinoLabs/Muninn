@@ -1,0 +1,122 @@
+{
+  "os": "cisco_asa",
+  "command": "ping",
+  "schema": {
+    "name": "PingResult",
+    "fields": {
+      "destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "packets_requested": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packet_size_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "timeout_seconds": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "protocol": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "packets_sent": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packets_received": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "success_rate_percent": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packet_symbols": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rtt_min_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rtt_avg_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rtt_max_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Successful ICMP echo requests",
+      "input": "Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to 192.168.10.45, timeout is 2 seconds:\n!!!!!\nSuccess rate is 100 percent (5/5), round-trip min/avg/max = 1/2/10 ms\n",
+      "expected": {
+        "packets_requested": 5,
+        "packet_size_bytes": 100,
+        "protocol": "ICMP",
+        "destination": "192.168.10.45",
+        "timeout_seconds": 2,
+        "success_rate_percent": 100,
+        "packets_received": 5,
+        "packets_sent": 5,
+        "packet_symbols": "!!!!!",
+        "rtt_min_ms": 1,
+        "rtt_avg_ms": 2,
+        "rtt_max_ms": 10
+      }
+    },
+    {
+      "name": "Mixed echo replies and round trip times",
+      "input": "Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to 10.245.179.14, timeout is 2 seconds:\nQ..U!\nSuccess rate is 20 percent (1/5), round-trip min/avg/max = 9/9/9 ms\n",
+      "expected": {
+        "packets_requested": 5,
+        "packet_size_bytes": 100,
+        "protocol": "ICMP",
+        "destination": "10.245.179.14",
+        "timeout_seconds": 2,
+        "success_rate_percent": 20,
+        "packets_received": 1,
+        "packets_sent": 5,
+        "packet_symbols": "Q..U!",
+        "rtt_min_ms": 9,
+        "rtt_avg_ms": 9,
+        "rtt_max_ms": 9
+      }
+    },
+    {
+      "name": "No successful replies or timing statistics",
+      "input": "Type escape sequence to abort.\nSending 5, 100-byte ICMP Echos to 10.245.179.14, timeout is 2 seconds:\nU..U.\nSuccess rate is 0 percent (0/5)\n",
+      "expected": {
+        "packets_requested": 5,
+        "packet_size_bytes": 100,
+        "protocol": "ICMP",
+        "destination": "10.245.179.14",
+        "timeout_seconds": 2,
+        "success_rate_percent": 0,
+        "packets_received": 0,
+        "packets_sent": 5,
+        "packet_symbols": "U..U."
+      }
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "os": "cisco_asa",
+  "command": "show vpn-sessiondb",
+  "schema": {
+    "name": "ShowVpnSessiondbResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN session category.",
+          "value": {
+            "name": "Category",
+            "fields": {
+              "active": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cumulative": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peak_concurrent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "inactive": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VPN protocol.",
+                  "value": {
+                    "name": "Counts",
+                    "fields": {
+                      "active": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cumulative": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "peak_concurrent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "inactive": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_active_and_inactive": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_cumulative": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "device_total_vpn_capacity": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "device_load_pct": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Tunnel type.",
+          "value": {
+            "type": "ref",
+            "name": "Counts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tunnel_totals": {
+        "type": {
+          "type": "ref",
+          "name": "Counts"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Client and tunnel totals",
+      "input": "---------------------------------------------------------------------------\nVPN Session Summary\n---------------------------------------------------------------------------\n                               Active : Cumulative : Peak Concur : Inactive\n                             ----------------------------------------------\nAnyConnect Client            :     38 :     330351 :         442 :        0\n  SSL/TLS/DTLS               :     38 :     330351 :         442 :        0\nClientless VPN               :      0 :       1040 :           9\n  Browser                    :      0 :       1040 :           9\n---------------------------------------------------------------------------\nTotal Active and Inactive    :     38             Total Cumulative : 331391\nDevice Total VPN Capacity    :   5000\nDevice Load                  :     1%\n---------------------------------------------------------------------------\n---------------------------------------------------------------------------\nTunnels Summary\n---------------------------------------------------------------------------\n                               Active : Cumulative : Peak Concurrent\n                             ----------------------------------------------\nClientless                   :      0 :       1040 :               9\nAnyConnect-Parent            :     38 :     330351 :             442\nSSL-Tunnel                   :     38 :     985244 :             392\nDTLS-Tunnel                  :     37 :    2227003 :             386\n---------------------------------------------------------------------------\nTotals                       :    113 :    3543638\n---------------------------------------------------------------------------\n",
+      "expected": {
+        "sessions": {
+          "AnyConnect Client": {
+            "active": 38,
+            "cumulative": 330351,
+            "peak_concurrent": 442,
+            "inactive": 0,
+            "protocols": {
+              "SSL/TLS/DTLS": {
+                "active": 38,
+                "cumulative": 330351,
+                "peak_concurrent": 442,
+                "inactive": 0
+              }
+            }
+          },
+          "Clientless VPN": {
+            "active": 0,
+            "cumulative": 1040,
+            "peak_concurrent": 9,
+            "protocols": {
+              "Browser": {
+                "active": 0,
+                "cumulative": 1040,
+                "peak_concurrent": 9
+              }
+            }
+          }
+        },
+        "total_active_and_inactive": 38,
+        "total_cumulative": 331391,
+        "device_total_vpn_capacity": 5000,
+        "device_load_pct": 1,
+        "tunnel_totals": {
+          "active": 113,
+          "cumulative": 3543638
+        },
+        "tunnels": {
+          "Clientless": {
+            "active": 0,
+            "cumulative": 1040,
+            "peak_concurrent": 9
+          },
+          "AnyConnect-Parent": {
+            "active": 38,
+            "cumulative": 330351,
+            "peak_concurrent": 442
+          },
+          "SSL-Tunnel": {
+            "active": 38,
+            "cumulative": 985244,
+            "peak_concurrent": 392
+          },
+          "DTLS-Tunnel": {
+            "active": 37,
+            "cumulative": 2227003,
+            "peak_concurrent": 386
+          }
+        }
+      }
+    }
+  ]
+}

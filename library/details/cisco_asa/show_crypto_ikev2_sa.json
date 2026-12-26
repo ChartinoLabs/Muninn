@@ -1,0 +1,201 @@
+{
+  "os": "cisco_asa",
+  "command": "show crypto ikev2 sa",
+  "schema": {
+    "name": "ShowCryptoIkev2SaResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IKE session ID.",
+          "value": {
+            "name": "IkeSession",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ike_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "child_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tunnels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IKE tunnel ID.",
+                  "value": {
+                    "name": "Tunnel",
+                    "fields": {
+                      "local": {
+                        "type": {
+                          "name": "Endpoint",
+                          "fields": {
+                            "address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "port": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "remote": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Endpoint"
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "encryption": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "hash": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "dh_group": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auth_sign": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auth_verify": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "lifetime_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "active_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "child_sas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Inbound ESP SPI.",
+                          "value": {
+                            "name": "ChildSa",
+                            "fields": {
+                              "local_selector": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "remote_selector": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "outbound_spi": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 tunnel with two child associations",
+      "input": "\nIKEv2 SAs:\n\nSession-id:1, Status:UP-ACTIVE, IKE count:1, CHILD count:2\n\nTunnel-id Local                                               Remote                                                  Status         Role\n  3686011 2001:db8:2:1::1/500                                 2001:db8:2:1::2/500                                      READY    INITIATOR\n      Encr: 3DES, Hash: SHA96, DH Grp:2, Auth sign: PSK, Auth verify: PSK\n      Life/Active Time: 43200/880 sec\nChild sa: local selector  2001:db8:1:2::/0 - 2001:db8:1:2:ffff:ffff:ffff:ffff/65535\n          remote selector 2001:db8:3:2::/0 - 2001:db8:3:2:ffff:ffff:ffff:ffff/65535\n          ESP spi in/out: 0xbe064bdc/0x5db6eff3\nChild sa: local selector  2001:db8:1:1::/0 - 2001:db8:1:1:ffff:ffff:ffff:ffff/65535\n          remote selector 2001:db8:3:1::/0 - 2001:db8:3:1:ffff:ffff:ffff:ffff/65535\n          ESP spi in/out: 0x69b865f8/0x978dbbe5\n",
+      "expected": {
+        "sessions": {
+          "1": {
+            "status": "UP-ACTIVE",
+            "ike_count": 1,
+            "child_count": 2,
+            "tunnels": {
+              "3686011": {
+                "local": {
+                  "address": "2001:db8:2:1::1",
+                  "port": 500
+                },
+                "remote": {
+                  "address": "2001:db8:2:1::2",
+                  "port": 500
+                },
+                "status": "READY",
+                "role": "INITIATOR",
+                "encryption": "3DES",
+                "hash": "SHA96",
+                "dh_group": "2",
+                "auth_sign": "PSK",
+                "auth_verify": "PSK",
+                "lifetime_seconds": 43200,
+                "active_seconds": 880,
+                "child_sas": {
+                  "0xbe064bdc": {
+                    "local_selector": "2001:db8:1:2::/0 - 2001:db8:1:2:ffff:ffff:ffff:ffff/65535",
+                    "remote_selector": "2001:db8:3:2::/0 - 2001:db8:3:2:ffff:ffff:ffff:ffff/65535",
+                    "outbound_spi": "0x5db6eff3"
+                  },
+                  "0x69b865f8": {
+                    "local_selector": "2001:db8:1:1::/0 - 2001:db8:1:1:ffff:ffff:ffff:ffff/65535",
+                    "remote_selector": "2001:db8:3:1::/0 - 2001:db8:3:1:ffff:ffff:ffff:ffff/65535",
+                    "outbound_spi": "0x978dbbe5"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

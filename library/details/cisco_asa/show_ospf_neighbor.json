@@ -1,0 +1,96 @@
+{
+  "os": "cisco_asa",
+  "command": "show ospf neighbor",
+  "schema": {
+    "name": "ShowOspfNeighborResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's OSPF router ID.",
+            "value": {
+              "name": "AsaNeighbor",
+              "fields": {
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "role": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "dead_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple neighbors on an interface and an absent role",
+      "input": "Neighbor ID     Pri   State           Dead Time   Address         Interface\n10.10.100.9       0   FULL/  -        0:00:07    10.255.100.9    Outside\n192.168.100.3     1   FULL/DR         0:00:30    192.168.100.3   Transit\n10.25.1.18        1   FULL/BDR        0:00:07    10.253.1.18     Inside\n10.25.1.19        1   FULL/DROTHER    0:00:07    10.253.1.19     Inside\n",
+      "expected": {
+        "neighbors": {
+          "Outside": {
+            "10.10.100.9": {
+              "priority": 0,
+              "state": "FULL",
+              "dead_time": "0:00:07",
+              "address": "10.255.100.9"
+            }
+          },
+          "Transit": {
+            "192.168.100.3": {
+              "priority": 1,
+              "state": "FULL",
+              "role": "DR",
+              "dead_time": "0:00:30",
+              "address": "192.168.100.3"
+            }
+          },
+          "Inside": {
+            "10.25.1.18": {
+              "priority": 1,
+              "state": "FULL",
+              "role": "BDR",
+              "dead_time": "0:00:07",
+              "address": "10.253.1.18"
+            },
+            "10.25.1.19": {
+              "priority": 1,
+              "state": "FULL",
+              "role": "DROTHER",
+              "dead_time": "0:00:07",
+              "address": "10.253.1.19"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,364 @@
+{
+  "os": "cisco_asa",
+  "command": "show vpn-sessiondb anyconnect",
+  "schema": {
+    "name": "ShowVpnSessiondbAnyconnectResult",
+    "fields": {
+      "session_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN session index.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "username": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "assigned_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "assigned_ipv6": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nac_result": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_encryption": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_hashing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "public_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "license": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "encryption": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AnyConnect protocol name.",
+                  "value": {
+                    "name": "Algorithm",
+                    "fields": {
+                      "count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "algorithm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "hashing": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AnyConnect protocol name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Algorithm"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "bytes_tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bytes_rx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "group_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "login_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inactivity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan_mapping": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "audit_session_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "security_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_zone": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Same username and public IP with one unassigned session",
+      "input": "Session Type: AnyConnect\n\nUsername     : smithj                 Index        : 57045\nAssigned IP  : 10.1.2.3               Public IP    : 1.2.3.4\nProtocol     : AnyConnect-Parent SSL-Tunnel DTLS-Tunnel\nLicense      : AnyConnect Premium\nEncryption   : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)AES256  DTLS-Tunnel: (1)AES256\nHashing      : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)SHA1  DTLS-Tunnel: (1)SHA1\nBytes Tx     : 177836286              Bytes Rx     : 12615185\nGroup Policy : GroupPolicy_duo-vpn-users\nTunnel Group : duo-vpn-users\nLogin Time   : 10:14:19 EDT Wed Mar 25 2020\nDuration     : 0h:23m:58s\nInactivity   : 0h:00m:00s\nVLAN Mapping : N/A                    VLAN         : none\nAudt Sess ID : 0ae60f140ded50005e7b673b\nSecurity Grp : none                \n\nUsername     : smithj                 Index        : 47520\nPublic IP    : 1.2.3.4\nProtocol     : AnyConnect-Parent\nLicense      : AnyConnect Premium\nEncryption   : AnyConnect-Parent: (1)none\nHashing      : AnyConnect-Parent: (1)none\nBytes Tx     : 0                      Bytes Rx     : 0\nGroup Policy : GroupPolicy_duo-vpn-users\nTunnel Group : duo-vpn-users\nLogin Time   : 10:13:49 EDT Wed Mar 25 2020\nDuration     : 0h:24m:28s\nInactivity   : 0h:00m:00s\nVLAN Mapping : N/A                    VLAN         : none\nAudt Sess ID : 0ae60f140b9a00005e7b671d\nSecurity Grp : none\n",
+      "expected": {
+        "session_type": "AnyConnect",
+        "sessions": {
+          "57045": {
+            "username": "smithj",
+            "assigned_ip": "10.1.2.3",
+            "public_ip": "1.2.3.4",
+            "protocols": [
+              "AnyConnect-Parent",
+              "SSL-Tunnel",
+              "DTLS-Tunnel"
+            ],
+            "license": "AnyConnect Premium",
+            "encryption": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "AES256"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "AES256"
+              }
+            },
+            "hashing": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA1"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA1"
+              }
+            },
+            "bytes_tx": 177836286,
+            "bytes_rx": 12615185,
+            "group_policy": "GroupPolicy_duo-vpn-users",
+            "tunnel_group": "duo-vpn-users",
+            "login_time": "10:14:19 EDT Wed Mar 25 2020",
+            "duration": "0h:23m:58s",
+            "inactivity": "0h:00m:00s",
+            "audit_session_id": "0ae60f140ded50005e7b673b"
+          },
+          "47520": {
+            "username": "smithj",
+            "public_ip": "1.2.3.4",
+            "protocols": [
+              "AnyConnect-Parent"
+            ],
+            "license": "AnyConnect Premium",
+            "encryption": {
+              "AnyConnect-Parent": {
+                "count": 1
+              }
+            },
+            "hashing": {
+              "AnyConnect-Parent": {
+                "count": 1
+              }
+            },
+            "bytes_tx": 0,
+            "bytes_rx": 0,
+            "group_policy": "GroupPolicy_duo-vpn-users",
+            "tunnel_group": "duo-vpn-users",
+            "login_time": "10:13:49 EDT Wed Mar 25 2020",
+            "duration": "0h:24m:28s",
+            "inactivity": "0h:00m:00s",
+            "audit_session_id": "0ae60f140b9a00005e7b671d"
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv6 public address and dual assigned addresses",
+      "input": "Session Type: AnyConnect\nUsername     : johndoe12              Index        : 38847\nAssigned IP  : 10.10.123.123          Public IP    : 2001:db8:91::7\nAssigned IPv6: 2001:DB8:1234:1::5678\nProtocol     : AnyConnect-Parent SSL-Tunnel DTLS-Tunnel\nLicense      : AnyConnect Premium\nEncryption   : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)AES-GCM-256  DTLS-Tunnel: (1)AES-GCM-256\nHashing      : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)SHA384  DTLS-Tunnel: (1)SHA384\nBytes Tx     : 3145031268             Bytes Rx     : 58022385\nGroup Policy : RAVPN                  Tunnel Group : RAVPN\nLogin Time   : 01:13:32 UTC Fri Jun 5 2020\nDuration     : 4h:55m:35s\nInactivity   : 0h:00m:00s\nVLAN Mapping : N/A                    VLAN         : none\nAudt Sess ID : 0a0edc05097bf0005ed99c3c\nSecurity Grp : none\n",
+      "expected": {
+        "session_type": "AnyConnect",
+        "sessions": {
+          "38847": {
+            "username": "johndoe12",
+            "assigned_ip": "10.10.123.123",
+            "public_ip": "2001:db8:91::7",
+            "assigned_ipv6": "2001:DB8:1234:1::5678",
+            "protocols": [
+              "AnyConnect-Parent",
+              "SSL-Tunnel",
+              "DTLS-Tunnel"
+            ],
+            "license": "AnyConnect Premium",
+            "encryption": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "AES-GCM-256"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "AES-GCM-256"
+              }
+            },
+            "hashing": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA384"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA384"
+              }
+            },
+            "bytes_tx": 3145031268,
+            "bytes_rx": 58022385,
+            "group_policy": "RAVPN",
+            "tunnel_group": "RAVPN",
+            "login_time": "01:13:32 UTC Fri Jun 5 2020",
+            "duration": "4h:55m:35s",
+            "inactivity": "0h:00m:00s",
+            "audit_session_id": "0a0edc05097bf0005ed99c3c"
+          }
+        }
+      }
+    },
+    {
+      "name": "Long username followed by an index on its own line",
+      "input": "Session Type: AnyConnect\nUsername     : longfirstname.longlastname@example.com\nIndex        : 1018\nAssigned IP  : 10.254.254.22          Public IP    : 1.2.3.4\nProtocol     : AnyConnect-Parent SSL-Tunnel DTLS-Tunnel\nLicense      : AnyConnect Premium\nEncryption   : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)AES-GCM-256  DTLS-Tunnel: (1)AES128\nHashing      : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)SHA384  DTLS-Tunnel: (1)SHA1\nBytes Tx     : 17186425               Bytes Rx     : 7094561\nGroup Policy : RAVPN                  Tunnel Group : RAVPN\nLogin Time   : 14:28:09 CDT Tue Mar 17 2020\nDuration     : 2h:21m:21s\nInactivity   : 0h:00m:00s\nVLAN Mapping : N/A                    VLAN         : none\nAudt Sess ID : ac1063fe003fa0005e715555\nSecurity Grp : none\n",
+      "expected": {
+        "session_type": "AnyConnect",
+        "sessions": {
+          "1018": {
+            "username": "longfirstname.longlastname@example.com",
+            "assigned_ip": "10.254.254.22",
+            "public_ip": "1.2.3.4",
+            "protocols": [
+              "AnyConnect-Parent",
+              "SSL-Tunnel",
+              "DTLS-Tunnel"
+            ],
+            "license": "AnyConnect Premium",
+            "encryption": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "AES-GCM-256"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "AES128"
+              }
+            },
+            "hashing": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA384"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA1"
+              }
+            },
+            "bytes_tx": 17186425,
+            "bytes_rx": 7094561,
+            "group_policy": "RAVPN",
+            "tunnel_group": "RAVPN",
+            "login_time": "14:28:09 CDT Tue Mar 17 2020",
+            "duration": "2h:21m:21s",
+            "inactivity": "0h:00m:00s",
+            "audit_session_id": "ac1063fe003fa0005e715555"
+          }
+        }
+      }
+    }
+  ]
+}

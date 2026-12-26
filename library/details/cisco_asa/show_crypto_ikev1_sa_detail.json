@@ -1,0 +1,132 @@
+{
+  "os": "cisco_asa",
+  "command": "show crypto ikev1 sa detail",
+  "schema": {
+    "name": "ShowCryptoIkev1SaDetailResult",
+    "fields": {
+      "associations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Printed IKE number.",
+            "value": {
+              "name": "IkeSa",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "direction": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "rekey": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "encryption": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hash": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "auth": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "lifetime": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Peer associations with repeated column headings",
+      "input": "IKE Peer      Type  Dir   Rky  State      Encrypt Hash  Auth    Lifetime\n1 209.165.200.225 User  Resp  No   AM_Active  3des    SHA   preshrd 86400\nIKE Peer      Type  Dir   Rky  State      Encrypt Hash  Auth    Lifetime\n2 209.165.200.226 User  Resp  No   AM_ACTIVE  3des    SHA   preshrd 86400\nIKE Peer      Type  Dir   Rky  State      Encrypt Hash  Auth    Lifetime\n3 209.165.200.227 User  Resp  No   AM_ACTIVE  3des    SHA   preshrd 86400\nIKE Peer      Type  Dir   Rky  State      Encrypt Hash  Auth    Lifetime\n4 209.165.200.228 User  Resp  No   AM_ACTIVE  3des    SHA   preshrd 86400",
+      "expected": {
+        "associations": {
+          "209.165.200.225": {
+            "1": {
+              "type": "User",
+              "direction": "Resp",
+              "rekey": "No",
+              "state": "AM_Active",
+              "encryption": "3des",
+              "hash": "SHA",
+              "auth": "preshrd",
+              "lifetime": 86400
+            }
+          },
+          "209.165.200.226": {
+            "2": {
+              "type": "User",
+              "direction": "Resp",
+              "rekey": "No",
+              "state": "AM_ACTIVE",
+              "encryption": "3des",
+              "hash": "SHA",
+              "auth": "preshrd",
+              "lifetime": 86400
+            }
+          },
+          "209.165.200.227": {
+            "3": {
+              "type": "User",
+              "direction": "Resp",
+              "rekey": "No",
+              "state": "AM_ACTIVE",
+              "encryption": "3des",
+              "hash": "SHA",
+              "auth": "preshrd",
+              "lifetime": 86400
+            }
+          },
+          "209.165.200.228": {
+            "4": {
+              "type": "User",
+              "direction": "Resp",
+              "rekey": "No",
+              "state": "AM_ACTIVE",
+              "encryption": "3des",
+              "hash": "SHA",
+              "auth": "preshrd",
+              "lifetime": 86400
+            }
+          }
+        }
+      }
+    }
+  ]
+}

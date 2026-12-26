@@ -1,0 +1,107 @@
+{
+  "os": "cisco_asa",
+  "command": "show context",
+  "schema": {
+    "name": "ShowContextResult",
+    "fields": {
+      "contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Security context name.",
+          "value": {
+            "name": "Context",
+            "fields": {
+              "admin": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "resource_class": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "interfaces_truncated": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "url": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_active_security_contexts": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Routed contexts with wrapped and truncated interfaces",
+      "input": "\nciscoasa# show context\nContext Name      Class                Interfaces           Mode         URL\npod1             default              Vlan100,Vlan200      Routed       disk0:/pod-context/pod1\npod2             111                  Vlan300,Vlan400      Routed       disk0:/pod-context/pod2\n*admin            default              Vlan1000,Vlan1001,   Routed       disk0:/pod-context/admin.cfg\n                                        Vlan1030,Vlan1031,\n                                        Vlan1050,Vlan1051,\n                                        Vlan1082,Vlan1083...\nTotal active Security Contexts: 3\n        ",
+      "expected": {
+        "contexts": {
+          "pod1": {
+            "resource_class": "default",
+            "mode": "Routed",
+            "url": "disk0:/pod-context/pod1",
+            "interfaces": [
+              "Vlan100",
+              "Vlan200"
+            ]
+          },
+          "pod2": {
+            "resource_class": "111",
+            "mode": "Routed",
+            "url": "disk0:/pod-context/pod2",
+            "interfaces": [
+              "Vlan300",
+              "Vlan400"
+            ]
+          },
+          "admin": {
+            "admin": true,
+            "resource_class": "default",
+            "mode": "Routed",
+            "url": "disk0:/pod-context/admin.cfg",
+            "interfaces_truncated": true,
+            "interfaces": [
+              "Vlan1000",
+              "Vlan1001",
+              "Vlan1030",
+              "Vlan1031",
+              "Vlan1050",
+              "Vlan1051",
+              "Vlan1082",
+              "Vlan1083"
+            ]
+          }
+        },
+        "total_active_security_contexts": 3
+      }
+    }
+  ]
+}

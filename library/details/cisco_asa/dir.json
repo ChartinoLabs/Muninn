@@ -1,0 +1,268 @@
+{
+  "os": "cisco_asa",
+  "command": "dir",
+  "schema": {
+    "name": "DirResult",
+    "fields": {
+      "directory": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "files": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File or directory name.",
+          "value": {
+            "name": "FileEntry",
+            "fields": {
+              "inode": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "permissions": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "date": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "file_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_size_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "free_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "free_pct": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disk directory with free space in bytes",
+      "input": "\nDirectory of disk0:/\n\n120    -rwx  74369568     19:39:56 Nov 03 2015  asa951-lfbff-k8.spa\n121    -rwx  25025404     19:40:46 Nov 03 2015  asdm-751.bin\n122    -rwx  89           11:48:07 May 04 2016  .boot_string\n11     drwx  4096         19:43:48 Nov 03 2015  log\n23     drwx  4096         19:44:38 Nov 03 2015  crypto_archive\n24     drwx  4096         19:44:40 Nov 03 2015  coredumpinfo\n123    drwx  4096         08:33:16 May 31 2016  LOCAL-CA-SERVER\n124    -rwx  4096         00:00:00 Jan 01 1980  FSCK0000.REC\n125    -rwx  28672        00:00:00 Jan 01 1980  FSCK0001.REC\n126    -rwx  4096         00:00:00 Jan 01 1980  FSCK0002.REC\n127    -rwx  28672        00:00:00 Jan 01 1980  FSCK0003.REC\n128    -rwx  4096         00:00:00 Jan 01 1980  FSCK0004.REC\n129    -rwx  19183882     05:45:32 Feb 12 2016  anyconnect-win-4.2.01035-k9.pkg\n130    -rwx  17469933     05:45:56 Feb 12 2016  anyconnect-macosx-i386-4.2.01035-k9.pkg\n131    -rwx  82330784     05:56:48 Feb 12 2016  asa952-2-lfbff-k8.SPA\n132    -rwx  4102         07:07:44 Feb 12 2016  scp_f1\n133    -rwx  4102         07:09:04 Feb 12 2016  scp_f2\n134    -rwx  2595         07:20:42 Feb 12 2016  general.xml\n\n7859437568 bytes total (4417200128 bytes free)\n",
+      "expected": {
+        "directory": "disk0:/",
+        "files": {
+          "asa951-lfbff-k8.spa": {
+            "inode": 120,
+            "permissions": "-rwx",
+            "size": 74369568,
+            "date": "19:39:56 Nov 03 2015"
+          },
+          "asdm-751.bin": {
+            "inode": 121,
+            "permissions": "-rwx",
+            "size": 25025404,
+            "date": "19:40:46 Nov 03 2015"
+          },
+          ".boot_string": {
+            "inode": 122,
+            "permissions": "-rwx",
+            "size": 89,
+            "date": "11:48:07 May 04 2016"
+          },
+          "log": {
+            "inode": 11,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "19:43:48 Nov 03 2015"
+          },
+          "crypto_archive": {
+            "inode": 23,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "19:44:38 Nov 03 2015"
+          },
+          "coredumpinfo": {
+            "inode": 24,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "19:44:40 Nov 03 2015"
+          },
+          "LOCAL-CA-SERVER": {
+            "inode": 123,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "08:33:16 May 31 2016"
+          },
+          "FSCK0000.REC": {
+            "inode": 124,
+            "permissions": "-rwx",
+            "size": 4096,
+            "date": "00:00:00 Jan 01 1980"
+          },
+          "FSCK0001.REC": {
+            "inode": 125,
+            "permissions": "-rwx",
+            "size": 28672,
+            "date": "00:00:00 Jan 01 1980"
+          },
+          "FSCK0002.REC": {
+            "inode": 126,
+            "permissions": "-rwx",
+            "size": 4096,
+            "date": "00:00:00 Jan 01 1980"
+          },
+          "FSCK0003.REC": {
+            "inode": 127,
+            "permissions": "-rwx",
+            "size": 28672,
+            "date": "00:00:00 Jan 01 1980"
+          },
+          "FSCK0004.REC": {
+            "inode": 128,
+            "permissions": "-rwx",
+            "size": 4096,
+            "date": "00:00:00 Jan 01 1980"
+          },
+          "anyconnect-win-4.2.01035-k9.pkg": {
+            "inode": 129,
+            "permissions": "-rwx",
+            "size": 19183882,
+            "date": "05:45:32 Feb 12 2016"
+          },
+          "anyconnect-macosx-i386-4.2.01035-k9.pkg": {
+            "inode": 130,
+            "permissions": "-rwx",
+            "size": 17469933,
+            "date": "05:45:56 Feb 12 2016"
+          },
+          "asa952-2-lfbff-k8.SPA": {
+            "inode": 131,
+            "permissions": "-rwx",
+            "size": 82330784,
+            "date": "05:56:48 Feb 12 2016"
+          },
+          "scp_f1": {
+            "inode": 132,
+            "permissions": "-rwx",
+            "size": 4102,
+            "date": "07:07:44 Feb 12 2016"
+          },
+          "scp_f2": {
+            "inode": 133,
+            "permissions": "-rwx",
+            "size": 4102,
+            "date": "07:09:04 Feb 12 2016"
+          },
+          "general.xml": {
+            "inode": 134,
+            "permissions": "-rwx",
+            "size": 2595,
+            "date": "07:20:42 Feb 12 2016"
+          }
+        },
+        "total_bytes": 7859437568,
+        "free_bytes": 4417200128
+      }
+    },
+    {
+      "name": "File count, total size, and percentage free",
+      "input": "Directory of disk0:/\n\n97     -rwx  108563072    06:43:00 Jun 30 2018  asa982-lfbff-k8.SPA\n98     -rwx  26970456     06:43:22 Jun 30 2018  asdm-782.bin\n99     -rwx  63           16:06:56 Jun 04 2019  .boot_string\n11     drwx  4096         06:46:42 Jun 30 2018  log\n22     drwx  4096         06:47:34 Jun 30 2018  crypto_archive\n23     drwx  4096         06:47:36 Jun 30 2018  coredumpinfo\n100    -rwx  111505136    02:58:32 May 17 2019  asa992-32-lfbff-k8.SPA\n101    -rwx  29197128     03:00:24 May 17 2019  asdm-791-151.bin\n105    drwx  4096         03:13:54 May 17 2019  snmp\n109    -rwx  18124800     16:43:50 Jun 04 2019  testfile.spa\n\n6 file(s) total size: 294360655 bytes\n7365472256 bytes total (3847725056 bytes free/52% free)\n",
+      "expected": {
+        "directory": "disk0:/",
+        "files": {
+          "asa982-lfbff-k8.SPA": {
+            "inode": 97,
+            "permissions": "-rwx",
+            "size": 108563072,
+            "date": "06:43:00 Jun 30 2018"
+          },
+          "asdm-782.bin": {
+            "inode": 98,
+            "permissions": "-rwx",
+            "size": 26970456,
+            "date": "06:43:22 Jun 30 2018"
+          },
+          ".boot_string": {
+            "inode": 99,
+            "permissions": "-rwx",
+            "size": 63,
+            "date": "16:06:56 Jun 04 2019"
+          },
+          "log": {
+            "inode": 11,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "06:46:42 Jun 30 2018"
+          },
+          "crypto_archive": {
+            "inode": 22,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "06:47:34 Jun 30 2018"
+          },
+          "coredumpinfo": {
+            "inode": 23,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "06:47:36 Jun 30 2018"
+          },
+          "asa992-32-lfbff-k8.SPA": {
+            "inode": 100,
+            "permissions": "-rwx",
+            "size": 111505136,
+            "date": "02:58:32 May 17 2019"
+          },
+          "asdm-791-151.bin": {
+            "inode": 101,
+            "permissions": "-rwx",
+            "size": 29197128,
+            "date": "03:00:24 May 17 2019"
+          },
+          "snmp": {
+            "inode": 105,
+            "permissions": "drwx",
+            "size": 4096,
+            "date": "03:13:54 May 17 2019"
+          },
+          "testfile.spa": {
+            "inode": 109,
+            "permissions": "-rwx",
+            "size": 18124800,
+            "date": "16:43:50 Jun 04 2019"
+          }
+        },
+        "total_bytes": 7365472256,
+        "free_bytes": 3847725056,
+        "free_pct": 52,
+        "file_count": 6,
+        "total_size_bytes": 294360655
+      }
+    }
+  ]
+}

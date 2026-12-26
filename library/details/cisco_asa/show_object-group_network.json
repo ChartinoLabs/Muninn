@@ -1,0 +1,150 @@
+{
+  "os": "cisco_asa",
+  "command": "show object-group network",
+  "schema": {
+    "name": "ShowObjectGroupNetworkResult",
+    "fields": {
+      "object_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Network object group name.",
+          "value": {
+            "name": "NetworkGroup",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "networks": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Network address.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "hosts": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "objects": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Host, subnet, object, and nested group members",
+      "input": "object-group network NETWORK-10.42.89.0_24\n network-object 10.142.89.0 255.255.255.0\nobject-group network network-10.0.0.0_8\n network-object 10.0.0.0 255.0.0.0\nobject-group network SITE-A\n network-object host 10.1.1.22\nobject-group network site-b\n network-object host 10.1.1.33\nobject-group network Lab\n network-object 10.143.185.10 255.255.255.255\n network-object 10.143.185.15 255.255.255.255\nobject-group network Dev\n group-object dev_web-servers\n network-object object DEV_DB\nobject-group network Prod\n description: Prod Environment\n network-object 10.14.88.115 255.255.255.255\n network-object host 10.135.92.6\n network-object object svr01\n group-object prod_dc\nobject-group network dr\n description: dr-network\n network-object 10.210.0.0 255.255.0.0\nobject-group network dr2\n description dr2-network\n network-object 10.211.0.0 255.255.0.0\n",
+      "expected": {
+        "object_groups": {
+          "NETWORK-10.42.89.0_24": {
+            "networks": {
+              "10.142.89.0": [
+                "255.255.255.0"
+              ]
+            }
+          },
+          "network-10.0.0.0_8": {
+            "networks": {
+              "10.0.0.0": [
+                "255.0.0.0"
+              ]
+            }
+          },
+          "SITE-A": {
+            "hosts": [
+              "10.1.1.22"
+            ]
+          },
+          "site-b": {
+            "hosts": [
+              "10.1.1.33"
+            ]
+          },
+          "Lab": {
+            "networks": {
+              "10.143.185.10": [
+                "255.255.255.255"
+              ],
+              "10.143.185.15": [
+                "255.255.255.255"
+              ]
+            }
+          },
+          "Dev": {
+            "groups": [
+              "dev_web-servers"
+            ],
+            "objects": [
+              "DEV_DB"
+            ]
+          },
+          "Prod": {
+            "description": "Prod Environment",
+            "networks": {
+              "10.14.88.115": [
+                "255.255.255.255"
+              ]
+            },
+            "hosts": [
+              "10.135.92.6"
+            ],
+            "objects": [
+              "svr01"
+            ],
+            "groups": [
+              "prod_dc"
+            ]
+          },
+          "dr": {
+            "description": "dr-network",
+            "networks": {
+              "10.210.0.0": [
+                "255.255.0.0"
+              ]
+            }
+          },
+          "dr2": {
+            "description": "dr2-network",
+            "networks": {
+              "10.211.0.0": [
+                "255.255.0.0"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

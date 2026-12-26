@@ -1,0 +1,256 @@
+{
+  "os": "cisco_asa",
+  "command": "show service-policy",
+  "schema": {
+    "name": "ShowServicePolicyResult",
+    "fields": {
+      "global_policy": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service policy name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Class map name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Inspect label including any subprotocol and policy map.",
+              "value": {
+                "name": "Inspection",
+                "fields": {
+                  "packets": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "lock_fail": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "drop": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "reset_drop": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "five_minute_packets_per_second": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "v6_fail_close": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sctp_drop_override": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "tcp_proxy": {
+                    "type": {
+                      "name": "TcpProxy",
+                      "fields": {
+                        "bytes_in_buffer": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "bytes_dropped": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global inspection classes with TCP proxy counters",
+      "input": "\nshow service-policy \n\nGlobal policy: \nService-policy: global_policy\n        Class-map: inspection_default\n        Inspect: ip-options _default_ip_options_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: netbios, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: rtsp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n                tcp-proxy: bytes in buffer 0, bytes dropped 0\n        Inspect: sunrpc, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n                tcp-proxy: bytes in buffer 0, bytes dropped 0\n        Inspect: tftp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: xdmcp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: dns preset_dns_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: ftp, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: h323 h225 _default_h323_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n                tcp-proxy: bytes in buffer 0, bytes dropped 0\n        Inspect: h323 ras _default_h323_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: rsh, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: esmtp _default_esmtp_map, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: sqlnet, packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n        Inspect: sip , packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n                tcp-proxy: bytes in buffer 0, bytes dropped 0\n        Inspect: skinny , packet 0, lock fail 0, drop 0, reset-drop 0, 5-min-pkt-rate 0 pkts/sec, v6-fail-close 0 sctp-drop-override 0\n                tcp-proxy: bytes in buffer 0, bytes dropped 0\n        ",
+      "expected": {
+        "global_policy": {
+          "global_policy": {
+            "inspection_default": {
+              "ip-options _default_ip_options_map": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "netbios": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "rtsp": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0,
+                "tcp_proxy": {
+                  "bytes_in_buffer": 0,
+                  "bytes_dropped": 0
+                }
+              },
+              "sunrpc": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0,
+                "tcp_proxy": {
+                  "bytes_in_buffer": 0,
+                  "bytes_dropped": 0
+                }
+              },
+              "tftp": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "xdmcp": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "dns preset_dns_map": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "ftp": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "h323 h225 _default_h323_map": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0,
+                "tcp_proxy": {
+                  "bytes_in_buffer": 0,
+                  "bytes_dropped": 0
+                }
+              },
+              "h323 ras _default_h323_map": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "rsh": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "esmtp _default_esmtp_map": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "sqlnet": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0
+              },
+              "sip": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0,
+                "tcp_proxy": {
+                  "bytes_in_buffer": 0,
+                  "bytes_dropped": 0
+                }
+              },
+              "skinny": {
+                "packets": 0,
+                "lock_fail": 0,
+                "drop": 0,
+                "reset_drop": 0,
+                "five_minute_packets_per_second": 0,
+                "v6_fail_close": 0,
+                "sctp_drop_override": 0,
+                "tcp_proxy": {
+                  "bytes_in_buffer": 0,
+                  "bytes_dropped": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
