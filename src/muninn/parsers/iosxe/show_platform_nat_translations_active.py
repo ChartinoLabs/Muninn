@@ -264,6 +264,7 @@ def _store_translation(
     r"show ip nat translations(?: vrf (?P<vrf>\S+))?(?: verbose)?",
     doc_template="show ip nat translations [vrf <vrf>] [verbose]",
 )
+@register(OS.CISCO_IOSXE, "show platform software nat fp active translation")
 @register(OS.CISCO_IOSXE, "show platform nat translations active")
 class ShowPlatformNatTranslationsActiveParser(
     BaseParser[
