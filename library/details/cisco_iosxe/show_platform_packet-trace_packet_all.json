@@ -1,0 +1,1419 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform packet-trace packet all",
+  "schema": {
+    "name": "ShowPlatformPacketTracePacketResult",
+    "fields": {
+      "packets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet number from the trace.",
+          "value": {
+            "name": "Packet",
+            "fields": {
+              "cbug_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "input": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "output": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "reason": {
+                "type": {
+                  "name": "ReasonEntry",
+                  "fields": {
+                    "code": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "text": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "state_detail": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "timestamp": {
+                "type": {
+                  "name": "TimestampEntry",
+                  "fields": {
+                    "start_ns": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "start_utc": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "stop_ns": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "stop_utc": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "path_trace": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "Feature",
+                    "fields": {
+                      "feature": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "fields": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Field label within the traced feature.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              "str",
+                              "int",
+                              "bool"
+                            ]
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "classification": {
+                        "type": {
+                          "name": "Classification",
+                          "fields": {
+                            "src": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "dst": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "message": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "tcp": {
+                        "type": {
+                          "name": "TcpEvent",
+                          "fields": {
+                            "name": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "direction": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "state": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "source": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "destination": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "seq": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "data": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ack": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "win": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "iosd_path_flow": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "ref",
+                    "name": "Feature"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "packet_copy_in": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "packet_copy_out": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Forwarded, consumed, and punted packets with IOSd paths",
+      "input": "Packet: 0           CBUG ID: 104\nSummary\n  Input     : INJ.2\n  Output    : GigabitEthernet1\n  State     : FWD\n  Timestamp\n    Start   : 19591545483878568 ns (07/27/2021 09:34:27.497712 UTC)\n    Stop    : 19591545483897048 ns (07/27/2021 09:34:27.497731 UTC)\nPath Trace\n  Feature: IPV4(Output)\n    Input       : internal0/0/rp:0\n    Output      : GigabitEthernet1\n    Source      : 172.20.2.54\n    Destination : 172.20.2.55\n    Protocol    : 6 (TCP)\n      SrcPort   : 22\n      DstPort   : 43520\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Output\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 84\n    cft_pkt_ind_flags     : 0x00000140\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.54\n    tuple.dst_ip          : 172.20.2.55\n    tuple.src_port        : 22\n    tuple.dst_port        : 43520\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\nPacket: 1           CBUG ID: 105\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 11  (For-us data)\n  Timestamp\n    Start   : 19591545484115512 ns (07/27/2021 09:34:27.497949 UTC)\n    Stop    : 19591545484138496 ns (07/27/2021 09:34:27.497972 UTC)\nPath Trace\n  Feature: IPV4(Input)\n    Input       : GigabitEthernet1\n    Output      : <unknown>\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Protocol    : 6 (TCP)\n      SrcPort   : 43520\n      DstPort   : 22\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Input\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 20\n    cft_pkt_ind_flags     : 0x00000002\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.55\n    tuple.dst_ip          : 172.20.2.54\n    tuple.src_port        : 43520\n    tuple.dst_port        : 22\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 1    CBUG ID: 105\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\n\n  Feature: IP\n    Pkt Direction: IN\n    Packet Enqueued in IP layer\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Interface   : GigabitEthernet1\n\n  Feature: TCP\n    Pkt Direction: IN\n    tcp0: I NoTCB 172.20.2.55:43520 172.20.2.54:22 seq 1565917635 ACK 140302929  WIN 63840\n\nPacket: 2           CBUG ID: 106\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 3   (Layer2 control and legacy)\n  Timestamp\n    Start   : 19591545665723976 ns (07/27/2021 09:34:27.679557 UTC)\n    Stop    : 19591545665748044 ns (07/27/2021 09:34:27.679582 UTC)\nPath Trace\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 2    CBUG ID: 106\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\nPacket: 3           CBUG ID: 107\nSummary\n  Input     : GigabitEthernet1\n  Output    : GigabitEthernet1\n  State     : CONS Packet Consumed\n  Timestamp\n    Start   : 19591545845287552 ns (07/27/2021 09:34:27.859121 UTC)\n    Stop    : 19591545845364724 ns (07/27/2021 09:34:27.859198 UTC)\nPath Trace\n  Feature: IPV4(Input)\n    Input       : GigabitEthernet1\n    Output      : <unknown>\n    Source      : 172.20.2.68\n    Destination : 172.20.2.54\n    Protocol    : 1 (ICMP)\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Input\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 44\n    cft_pkt_ind_flags     : 0x00000000\n    cft_pkt_ind_valid     : 0x00000935\n    tuple.src_ip          : 172.20.2.68\n    tuple.dst_ip          : 172.20.2.54\n    tuple.src_port        : 0\n    tuple.dst_port        : 1024\n    tuple.vrfid           : 47016\n    tuple.l4_protocol     : ICMP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 14\n    returned fid          : 0x00000000\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ping\n    Classification ID: [CANA-L7:479]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n  Feature: ICMPV4(Input)\n    Input       : GigabitEthernet1\n    Output      : <unknown>\n    Type        : 8 (Echo)\n    Code        : 0 (No Code)\nPacket: 4           CBUG ID: 108\nSummary\n  Input     : INJ.9\n  Output    : GigabitEthernet1\n  State     : FWD\n  Timestamp\n    Start   : 19591545845712644 ns (07/27/2021 09:34:27.859546 UTC)\n    Stop    : 19591545845732000 ns (07/27/2021 09:34:27.859566 UTC)\nPath Trace\n  Feature: IPV4(Output)\n    Input       : internal0/0/recycle:0\n    Output      : GigabitEthernet1\n    Source      : 172.20.2.54\n    Destination : 172.20.2.68\n    Protocol    : 1 (ICMP)\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Output\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 44\n    cft_pkt_ind_flags     : 0x00000000\n    cft_pkt_ind_valid     : 0x00000935\n    tuple.src_ip          : 172.20.2.54\n    tuple.dst_ip          : 172.20.2.68\n    tuple.src_port        : 1\n    tuple.dst_port        : 0\n    tuple.vrfid           : 65530\n    tuple.l4_protocol     : ICMP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 14\n    returned fid          : 0x00000000\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ping\n    Classification ID: [CANA-L7:479]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\nPacket: 5           CBUG ID: 109\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 11  (For-us data)\n  Timestamp\n    Start   : 19591546227952496 ns (07/27/2021 09:34:28.241786 UTC)\n    Stop    : 19591546228013744 ns (07/27/2021 09:34:28.241847 UTC)\nPath Trace\n  Feature: IPV4(Input)\n    Input       : GigabitEthernet1\n    Output      : <unknown>\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Protocol    : 6 (TCP)\n      SrcPort   : 43520\n      DstPort   : 22\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Input\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 68\n    cft_pkt_ind_flags     : 0x00000002\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.55\n    tuple.dst_ip          : 172.20.2.54\n    tuple.src_port        : 43520\n    tuple.dst_port        : 22\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 5    CBUG ID: 109\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\n\n  Feature: IP\n    Pkt Direction: IN\n    Packet Enqueued in IP layer\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Interface   : GigabitEthernet1\n\n  Feature: TCP\n    Pkt Direction: IN\n    tcp0: I NoTCB 172.20.2.55:43520 172.20.2.54:22 seq 1565917635 DATA 48 ACK 140302929 PSH  WIN 63840\n\nPacket: 6           CBUG ID: 110\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 11  (For-us data)\n  Timestamp\n    Start   : 19591546228029200 ns (07/27/2021 09:34:28.241863 UTC)\n    Stop    : 19591546228037636 ns (07/27/2021 09:34:28.241871 UTC)\nPath Trace\n  Feature: IPV4(Input)\n    Input       : GigabitEthernet1\n    Output      : <unknown>\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Protocol    : 6 (TCP)\n      SrcPort   : 43520\n      DstPort   : 22\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Input\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 84\n    cft_pkt_ind_flags     : 0x00000002\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.55\n    tuple.dst_ip          : 172.20.2.54\n    tuple.src_port        : 43520\n    tuple.dst_port        : 22\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 6    CBUG ID: 110\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\n\n  Feature: IP\n    Pkt Direction: IN\n    Packet Enqueued in IP layer\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Interface   : GigabitEthernet1\n\n  Feature: TCP\n    Pkt Direction: IN\n    tcp0: I NoTCB 172.20.2.55:43520 172.20.2.54:22 seq 1565917683 DATA 64 ACK 140302929 PSH  WIN 63840\n\nPacket: 7           CBUG ID: 111\nSummary\n  Input     : INJ.2\n  Output    : GigabitEthernet1\n  State     : FWD\n  Timestamp\n    Start   : 19591546228922980 ns (07/27/2021 09:34:28.242756 UTC)\n    Stop    : 19591546228941180 ns (07/27/2021 09:34:28.242775 UTC)\nPath Trace\n  Feature: IPV4(Output)\n    Input       : internal0/0/rp:0\n    Output      : GigabitEthernet1\n    Source      : 172.20.2.54\n    Destination : 172.20.2.55\n    Protocol    : 6 (TCP)\n      SrcPort   : 22\n      DstPort   : 43520\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Output\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 20\n    cft_pkt_ind_flags     : 0x00000140\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.54\n    tuple.dst_ip          : 172.20.2.55\n    tuple.src_port        : 22\n    tuple.dst_port        : 43520\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\nPacket: 8           CBUG ID: 112\nSummary\n  Input     : INJ.2\n  Output    : GigabitEthernet1\n  State     : FWD\n  Timestamp\n    Start   : 19591546247232308 ns (07/27/2021 09:34:28.261066 UTC)\n    Stop    : 19591546247257128 ns (07/27/2021 09:34:28.261091 UTC)\nPath Trace\n  Feature: IPV4(Output)\n    Input       : internal0/0/rp:0\n    Output      : GigabitEthernet1\n    Source      : 172.20.2.54\n    Destination : 172.20.2.55\n    Protocol    : 6 (TCP)\n      SrcPort   : 22\n      DstPort   : 43520\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Output\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 84\n    cft_pkt_ind_flags     : 0x00000140\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.54\n    tuple.dst_ip          : 172.20.2.55\n    tuple.src_port        : 22\n    tuple.dst_port        : 43520\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\nPacket: 9           CBUG ID: 113\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 11  (For-us data)\n  Timestamp\n    Start   : 19591546247508160 ns (07/27/2021 09:34:28.261342 UTC)\n    Stop    : 19591546247554520 ns (07/27/2021 09:34:28.261388 UTC)\nPath Trace\n  Feature: IPV4(Input)\n    Input       : GigabitEthernet1\n    Output      : <unknown>\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Protocol    : 6 (TCP)\n      SrcPort   : 43520\n      DstPort   : 22\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Input\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 20\n    cft_pkt_ind_flags     : 0x00000002\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.55\n    tuple.dst_ip          : 172.20.2.54\n    tuple.src_port        : 43520\n    tuple.dst_port        : 22\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 9    CBUG ID: 113\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\n\n  Feature: IP\n    Pkt Direction: IN\n    Packet Enqueued in IP layer\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Interface   : GigabitEthernet1\n\n  Feature: TCP\n    Pkt Direction: IN\n    tcp0: I NoTCB 172.20.2.55:43520 172.20.2.54:22 seq 1565917747 ACK 140302993  WIN 63840\n\nPacket: 10          CBUG ID: 114\nSummary\n  Input     : INJ.2\n  Output    : GigabitEthernet1\n  State     : FWD\n  Timestamp\n    Start   : 19591546247823740 ns (07/27/2021 09:34:28.261657 UTC)\n    Stop    : 19591546247842752 ns (07/27/2021 09:34:28.261676 UTC)\nPath Trace\n  Feature: IPV4(Output)\n    Input       : internal0/0/rp:0\n    Output      : GigabitEthernet1\n    Source      : 172.20.2.54\n    Destination : 172.20.2.55\n    Protocol    : 6 (TCP)\n      SrcPort   : 22\n      DstPort   : 43520\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Output\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 84\n    cft_pkt_ind_flags     : 0x00000140\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.54\n    tuple.dst_ip          : 172.20.2.55\n    tuple.src_port        : 22\n    tuple.dst_port        : 43520\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\nPacket: 11          CBUG ID: 115\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 11  (For-us data)\n  Timestamp\n    Start   : 19591546248064016 ns (07/27/2021 09:34:28.261898 UTC)\n    Stop    : 19591546248087028 ns (07/27/2021 09:34:28.261921 UTC)\nPath Trace\n  Feature: IPV4(Input)\n    Input       : GigabitEthernet1\n    Output      : <unknown>\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Protocol    : 6 (TCP)\n      SrcPort   : 43520\n      DstPort   : 22\n  Feature: CFT\n    API                   : cft_handle_pkt\n    packet capabilities   : 0x000000af\n    input vrf_idx         : 0\n    calling feature       : STILE\n    direction             : Input\n    triplet.vrf_idx       : 0\n    triplet.network_start : 0x00000000\n    triplet.triplet_flags : 0x00000000\n    triplet.counter       : 0\n    cft_bucket_number     : 206290\n    cft_l3_payload_size   : 20\n    cft_pkt_ind_flags     : 0x00000002\n    cft_pkt_ind_valid     : 0x00009bff\n    tuple.src_ip          : 172.20.2.55\n    tuple.dst_ip          : 172.20.2.54\n    tuple.src_port        : 43520\n    tuple.dst_port        : 22\n    tuple.vrfid           : 0\n    tuple.l4_protocol     : TCP\n    tuple.l3_protocol     : IPV4\n    pkt_sb_state          : 0\n    pkt_sb.num_flows      : 0\n    pkt_sb.tuple_epoch    : 0\n    returned cft_error    : 0\n    returned fid          : 0xe9328b50\n  Feature: NBAR\n    Packet number in flow: N/A\n    Classification state: Final\n    Classification name: ssh\n    Classification ID: [IANA-L4:22]\n    Classification source: Unknown\n    Number of matched sub-classifications: 0\n    Number of extracted fields: 0\n    Is PA (split) packet: False\n    TPH-MQC bitmask value: 0x0\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 11    CBUG ID: 115\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\n\n  Feature: IP\n    Pkt Direction: IN\n    Packet Enqueued in IP layer\n    Source      : 172.20.2.55\n    Destination : 172.20.2.54\n    Interface   : GigabitEthernet1\n\n  Feature: TCP\n    Pkt Direction: IN\n    tcp0: I NoTCB 172.20.2.55:43520 172.20.2.54:22 seq 1565917747 ACK 140303057  WIN 63840\n\nPacket: 12          CBUG ID: 116\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 7   (ARP request or response)\n  Timestamp\n    Start   : 19591546313336480 ns (07/27/2021 09:34:28.327170 UTC)\n    Stop    : 19591546313417684 ns (07/27/2021 09:34:28.327251 UTC)\nPath Trace\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 12    CBUG ID: 116\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\nPacket: 13          CBUG ID: 117\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 7   (ARP request or response)\n  Timestamp\n    Start   : 19591546313425888 ns (07/27/2021 09:34:28.327259 UTC)\n    Stop    : 19591546313430732 ns (07/27/2021 09:34:28.327264 UTC)\nPath Trace\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 13    CBUG ID: 117\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\nPacket: 14          CBUG ID: 118\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 7   (ARP request or response)\n  Timestamp\n    Start   : 19591546313663560 ns (07/27/2021 09:34:28.327497 UTC)\n    Stop    : 19591546313685620 ns (07/27/2021 09:34:28.327519 UTC)\nPath Trace\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 14    CBUG ID: 118\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\nPacket: 15          CBUG ID: 119\nSummary\n  Input     : GigabitEthernet1\n  Output    : internal0/0/rp:0\n  State     : PUNT 7   (ARP request or response)\n  Timestamp\n    Start   : 19591546314397664 ns (07/27/2021 09:34:28.328231 UTC)\n    Stop    : 19591546314411992 ns (07/27/2021 09:34:28.328246 UTC)\nPath Trace\n  Feature: QOS\n    Direction   : Ingress\n    Action      : SET\n    Fields      : DSCP\n\nIOSd Path Flow: Packet: 15    CBUG ID: 119\n  Feature: INFRA\n    Pkt Direction: IN\n    Packet Rcvd From DATAPLANE\n",
+      "expected": {
+        "packets": {
+          "0": {
+            "cbug_id": 104,
+            "state": "FWD",
+            "path_trace": [
+              {
+                "feature": "IPV4(Output)",
+                "fields": {
+                  "Input": "internal0/0/rp:0",
+                  "Output": "GigabitEthernet1",
+                  "Source": "172.20.2.54",
+                  "Destination": "172.20.2.55",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 22,
+                  "DstPort": 43520
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Output",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 84,
+                  "cft_pkt_ind_flags": "0x00000140",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.54",
+                  "tuple.dst_ip": "172.20.2.55",
+                  "tuple.src_port": 22,
+                  "tuple.dst_port": 43520,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591545483878568,
+              "start_utc": "07/27/2021 09:34:27.497712 UTC",
+              "stop_ns": 19591545483897048,
+              "stop_utc": "07/27/2021 09:34:27.497731 UTC"
+            },
+            "input": "INJ.2",
+            "output": "GigabitEthernet1"
+          },
+          "1": {
+            "cbug_id": 105,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "IPV4(Input)",
+                "fields": {
+                  "Input": "GigabitEthernet1",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 43520,
+                  "DstPort": 22
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Input",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 20,
+                  "cft_pkt_ind_flags": "0x00000002",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.55",
+                  "tuple.dst_ip": "172.20.2.54",
+                  "tuple.src_port": 43520,
+                  "tuple.dst_port": 22,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              },
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591545484115512,
+              "start_utc": "07/27/2021 09:34:27.497949 UTC",
+              "stop_ns": 19591545484138496,
+              "stop_utc": "07/27/2021 09:34:27.497972 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 11,
+              "text": "For-us data"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              },
+              {
+                "feature": "IP",
+                "fields": {
+                  "Pkt Direction": "IN",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Interface": "GigabitEthernet1"
+                },
+                "message": "Packet Enqueued in IP layer"
+              },
+              {
+                "feature": "TCP",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "tcp": {
+                  "name": "tcp0",
+                  "direction": "I",
+                  "state": "NoTCB",
+                  "source": "172.20.2.55:43520",
+                  "destination": "172.20.2.54:22",
+                  "seq": 1565917635,
+                  "ack": 140302929,
+                  "win": 63840
+                }
+              }
+            ]
+          },
+          "2": {
+            "cbug_id": 106,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591545665723976,
+              "start_utc": "07/27/2021 09:34:27.679557 UTC",
+              "stop_ns": 19591545665748044,
+              "stop_utc": "07/27/2021 09:34:27.679582 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 3,
+              "text": "Layer2 control and legacy"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              }
+            ]
+          },
+          "3": {
+            "cbug_id": 107,
+            "state": "CONS",
+            "path_trace": [
+              {
+                "feature": "IPV4(Input)",
+                "fields": {
+                  "Input": "GigabitEthernet1",
+                  "Source": "172.20.2.68",
+                  "Destination": "172.20.2.54",
+                  "Protocol": "1 (ICMP)"
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Input",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 44,
+                  "cft_pkt_ind_flags": "0x00000000",
+                  "cft_pkt_ind_valid": "0x00000935",
+                  "tuple.src_ip": "172.20.2.68",
+                  "tuple.dst_ip": "172.20.2.54",
+                  "tuple.src_port": 0,
+                  "tuple.dst_port": 1024,
+                  "tuple.vrfid": 47016,
+                  "tuple.l4_protocol": "ICMP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 14,
+                  "returned fid": "0x00000000"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ping",
+                  "Classification ID": "[CANA-L7:479]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              },
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              },
+              {
+                "feature": "ICMPV4(Input)",
+                "fields": {
+                  "Input": "GigabitEthernet1",
+                  "Type": "8 (Echo)",
+                  "Code": "0 (No Code)"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591545845287552,
+              "start_utc": "07/27/2021 09:34:27.859121 UTC",
+              "stop_ns": 19591545845364724,
+              "stop_utc": "07/27/2021 09:34:27.859198 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "GigabitEthernet1",
+            "state_detail": "Packet Consumed"
+          },
+          "4": {
+            "cbug_id": 108,
+            "state": "FWD",
+            "path_trace": [
+              {
+                "feature": "IPV4(Output)",
+                "fields": {
+                  "Input": "internal0/0/recycle:0",
+                  "Output": "GigabitEthernet1",
+                  "Source": "172.20.2.54",
+                  "Destination": "172.20.2.68",
+                  "Protocol": "1 (ICMP)"
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Output",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 44,
+                  "cft_pkt_ind_flags": "0x00000000",
+                  "cft_pkt_ind_valid": "0x00000935",
+                  "tuple.src_ip": "172.20.2.54",
+                  "tuple.dst_ip": "172.20.2.68",
+                  "tuple.src_port": 1,
+                  "tuple.dst_port": 0,
+                  "tuple.vrfid": 65530,
+                  "tuple.l4_protocol": "ICMP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 14,
+                  "returned fid": "0x00000000"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ping",
+                  "Classification ID": "[CANA-L7:479]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591545845712644,
+              "start_utc": "07/27/2021 09:34:27.859546 UTC",
+              "stop_ns": 19591545845732000,
+              "stop_utc": "07/27/2021 09:34:27.859566 UTC"
+            },
+            "input": "INJ.9",
+            "output": "GigabitEthernet1"
+          },
+          "5": {
+            "cbug_id": 109,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "IPV4(Input)",
+                "fields": {
+                  "Input": "GigabitEthernet1",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 43520,
+                  "DstPort": 22
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Input",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 68,
+                  "cft_pkt_ind_flags": "0x00000002",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.55",
+                  "tuple.dst_ip": "172.20.2.54",
+                  "tuple.src_port": 43520,
+                  "tuple.dst_port": 22,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              },
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546227952496,
+              "start_utc": "07/27/2021 09:34:28.241786 UTC",
+              "stop_ns": 19591546228013744,
+              "stop_utc": "07/27/2021 09:34:28.241847 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 11,
+              "text": "For-us data"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              },
+              {
+                "feature": "IP",
+                "fields": {
+                  "Pkt Direction": "IN",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Interface": "GigabitEthernet1"
+                },
+                "message": "Packet Enqueued in IP layer"
+              },
+              {
+                "feature": "TCP",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "tcp": {
+                  "name": "tcp0",
+                  "direction": "I",
+                  "state": "NoTCB",
+                  "source": "172.20.2.55:43520",
+                  "destination": "172.20.2.54:22",
+                  "seq": 1565917635,
+                  "ack": 140302929,
+                  "win": 63840,
+                  "data": 48,
+                  "flags": "PSH"
+                }
+              }
+            ]
+          },
+          "6": {
+            "cbug_id": 110,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "IPV4(Input)",
+                "fields": {
+                  "Input": "GigabitEthernet1",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 43520,
+                  "DstPort": 22
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Input",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 84,
+                  "cft_pkt_ind_flags": "0x00000002",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.55",
+                  "tuple.dst_ip": "172.20.2.54",
+                  "tuple.src_port": 43520,
+                  "tuple.dst_port": 22,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              },
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546228029200,
+              "start_utc": "07/27/2021 09:34:28.241863 UTC",
+              "stop_ns": 19591546228037636,
+              "stop_utc": "07/27/2021 09:34:28.241871 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 11,
+              "text": "For-us data"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              },
+              {
+                "feature": "IP",
+                "fields": {
+                  "Pkt Direction": "IN",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Interface": "GigabitEthernet1"
+                },
+                "message": "Packet Enqueued in IP layer"
+              },
+              {
+                "feature": "TCP",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "tcp": {
+                  "name": "tcp0",
+                  "direction": "I",
+                  "state": "NoTCB",
+                  "source": "172.20.2.55:43520",
+                  "destination": "172.20.2.54:22",
+                  "seq": 1565917683,
+                  "ack": 140302929,
+                  "win": 63840,
+                  "data": 64,
+                  "flags": "PSH"
+                }
+              }
+            ]
+          },
+          "7": {
+            "cbug_id": 111,
+            "state": "FWD",
+            "path_trace": [
+              {
+                "feature": "IPV4(Output)",
+                "fields": {
+                  "Input": "internal0/0/rp:0",
+                  "Output": "GigabitEthernet1",
+                  "Source": "172.20.2.54",
+                  "Destination": "172.20.2.55",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 22,
+                  "DstPort": 43520
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Output",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 20,
+                  "cft_pkt_ind_flags": "0x00000140",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.54",
+                  "tuple.dst_ip": "172.20.2.55",
+                  "tuple.src_port": 22,
+                  "tuple.dst_port": 43520,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546228922980,
+              "start_utc": "07/27/2021 09:34:28.242756 UTC",
+              "stop_ns": 19591546228941180,
+              "stop_utc": "07/27/2021 09:34:28.242775 UTC"
+            },
+            "input": "INJ.2",
+            "output": "GigabitEthernet1"
+          },
+          "8": {
+            "cbug_id": 112,
+            "state": "FWD",
+            "path_trace": [
+              {
+                "feature": "IPV4(Output)",
+                "fields": {
+                  "Input": "internal0/0/rp:0",
+                  "Output": "GigabitEthernet1",
+                  "Source": "172.20.2.54",
+                  "Destination": "172.20.2.55",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 22,
+                  "DstPort": 43520
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Output",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 84,
+                  "cft_pkt_ind_flags": "0x00000140",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.54",
+                  "tuple.dst_ip": "172.20.2.55",
+                  "tuple.src_port": 22,
+                  "tuple.dst_port": 43520,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546247232308,
+              "start_utc": "07/27/2021 09:34:28.261066 UTC",
+              "stop_ns": 19591546247257128,
+              "stop_utc": "07/27/2021 09:34:28.261091 UTC"
+            },
+            "input": "INJ.2",
+            "output": "GigabitEthernet1"
+          },
+          "9": {
+            "cbug_id": 113,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "IPV4(Input)",
+                "fields": {
+                  "Input": "GigabitEthernet1",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 43520,
+                  "DstPort": 22
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Input",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 20,
+                  "cft_pkt_ind_flags": "0x00000002",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.55",
+                  "tuple.dst_ip": "172.20.2.54",
+                  "tuple.src_port": 43520,
+                  "tuple.dst_port": 22,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              },
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546247508160,
+              "start_utc": "07/27/2021 09:34:28.261342 UTC",
+              "stop_ns": 19591546247554520,
+              "stop_utc": "07/27/2021 09:34:28.261388 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 11,
+              "text": "For-us data"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              },
+              {
+                "feature": "IP",
+                "fields": {
+                  "Pkt Direction": "IN",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Interface": "GigabitEthernet1"
+                },
+                "message": "Packet Enqueued in IP layer"
+              },
+              {
+                "feature": "TCP",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "tcp": {
+                  "name": "tcp0",
+                  "direction": "I",
+                  "state": "NoTCB",
+                  "source": "172.20.2.55:43520",
+                  "destination": "172.20.2.54:22",
+                  "seq": 1565917747,
+                  "ack": 140302993,
+                  "win": 63840
+                }
+              }
+            ]
+          },
+          "10": {
+            "cbug_id": 114,
+            "state": "FWD",
+            "path_trace": [
+              {
+                "feature": "IPV4(Output)",
+                "fields": {
+                  "Input": "internal0/0/rp:0",
+                  "Output": "GigabitEthernet1",
+                  "Source": "172.20.2.54",
+                  "Destination": "172.20.2.55",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 22,
+                  "DstPort": 43520
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Output",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 84,
+                  "cft_pkt_ind_flags": "0x00000140",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.54",
+                  "tuple.dst_ip": "172.20.2.55",
+                  "tuple.src_port": 22,
+                  "tuple.dst_port": 43520,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546247823740,
+              "start_utc": "07/27/2021 09:34:28.261657 UTC",
+              "stop_ns": 19591546247842752,
+              "stop_utc": "07/27/2021 09:34:28.261676 UTC"
+            },
+            "input": "INJ.2",
+            "output": "GigabitEthernet1"
+          },
+          "11": {
+            "cbug_id": 115,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "IPV4(Input)",
+                "fields": {
+                  "Input": "GigabitEthernet1",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Protocol": "6 (TCP)",
+                  "SrcPort": 43520,
+                  "DstPort": 22
+                }
+              },
+              {
+                "feature": "CFT",
+                "fields": {
+                  "API": "cft_handle_pkt",
+                  "packet capabilities": "0x000000af",
+                  "input vrf_idx": 0,
+                  "calling feature": "STILE",
+                  "direction": "Input",
+                  "triplet.vrf_idx": 0,
+                  "triplet.network_start": "0x00000000",
+                  "triplet.triplet_flags": "0x00000000",
+                  "triplet.counter": 0,
+                  "cft_bucket_number": 206290,
+                  "cft_l3_payload_size": 20,
+                  "cft_pkt_ind_flags": "0x00000002",
+                  "cft_pkt_ind_valid": "0x00009bff",
+                  "tuple.src_ip": "172.20.2.55",
+                  "tuple.dst_ip": "172.20.2.54",
+                  "tuple.src_port": 43520,
+                  "tuple.dst_port": 22,
+                  "tuple.vrfid": 0,
+                  "tuple.l4_protocol": "TCP",
+                  "tuple.l3_protocol": "IPV4",
+                  "pkt_sb_state": 0,
+                  "pkt_sb.num_flows": 0,
+                  "pkt_sb.tuple_epoch": 0,
+                  "returned cft_error": 0,
+                  "returned fid": "0xe9328b50"
+                }
+              },
+              {
+                "feature": "NBAR",
+                "fields": {
+                  "Classification state": "Final",
+                  "Classification name": "ssh",
+                  "Classification ID": "[IANA-L4:22]",
+                  "Number of matched sub-classifications": 0,
+                  "Number of extracted fields": 0,
+                  "Is PA (split) packet": false,
+                  "TPH-MQC bitmask value": "0x0"
+                }
+              },
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546248064016,
+              "start_utc": "07/27/2021 09:34:28.261898 UTC",
+              "stop_ns": 19591546248087028,
+              "stop_utc": "07/27/2021 09:34:28.261921 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 11,
+              "text": "For-us data"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              },
+              {
+                "feature": "IP",
+                "fields": {
+                  "Pkt Direction": "IN",
+                  "Source": "172.20.2.55",
+                  "Destination": "172.20.2.54",
+                  "Interface": "GigabitEthernet1"
+                },
+                "message": "Packet Enqueued in IP layer"
+              },
+              {
+                "feature": "TCP",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "tcp": {
+                  "name": "tcp0",
+                  "direction": "I",
+                  "state": "NoTCB",
+                  "source": "172.20.2.55:43520",
+                  "destination": "172.20.2.54:22",
+                  "seq": 1565917747,
+                  "ack": 140303057,
+                  "win": 63840
+                }
+              }
+            ]
+          },
+          "12": {
+            "cbug_id": 116,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546313336480,
+              "start_utc": "07/27/2021 09:34:28.327170 UTC",
+              "stop_ns": 19591546313417684,
+              "stop_utc": "07/27/2021 09:34:28.327251 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 7,
+              "text": "ARP request or response"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              }
+            ]
+          },
+          "13": {
+            "cbug_id": 117,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546313425888,
+              "start_utc": "07/27/2021 09:34:28.327259 UTC",
+              "stop_ns": 19591546313430732,
+              "stop_utc": "07/27/2021 09:34:28.327264 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 7,
+              "text": "ARP request or response"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              }
+            ]
+          },
+          "14": {
+            "cbug_id": 118,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546313663560,
+              "start_utc": "07/27/2021 09:34:28.327497 UTC",
+              "stop_ns": 19591546313685620,
+              "stop_utc": "07/27/2021 09:34:28.327519 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 7,
+              "text": "ARP request or response"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              }
+            ]
+          },
+          "15": {
+            "cbug_id": 119,
+            "state": "PUNT",
+            "path_trace": [
+              {
+                "feature": "QOS",
+                "fields": {
+                  "Direction": "Ingress",
+                  "Action": "SET",
+                  "Fields": "DSCP"
+                }
+              }
+            ],
+            "timestamp": {
+              "start_ns": 19591546314397664,
+              "start_utc": "07/27/2021 09:34:28.328231 UTC",
+              "stop_ns": 19591546314411992,
+              "stop_utc": "07/27/2021 09:34:28.328246 UTC"
+            },
+            "input": "GigabitEthernet1",
+            "output": "internal0/0/rp:0",
+            "reason": {
+              "code": 7,
+              "text": "ARP request or response"
+            },
+            "iosd_path_flow": [
+              {
+                "feature": "INFRA",
+                "fields": {
+                  "Pkt Direction": "IN"
+                },
+                "message": "Packet Rcvd From DATAPLANE"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

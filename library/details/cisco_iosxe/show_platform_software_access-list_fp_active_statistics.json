@@ -1,0 +1,177 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software access-list fp active statistics",
+  "schema": {
+    "name": "ShowPlatformSoftwareAccessListStatisticsResult",
+    "fields": {
+      "set_log_threshold": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "FamilyCounters",
+            "fields": {
+              "entry_add": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "entry_delete": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bind": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "unbind": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "resequence": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "delete": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sync_start": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sync_end": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "qfp": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "QFP operation, such as Match Add or Bind.",
+          "value": {
+            "name": "QfpCounters",
+            "fields": {
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "replace": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ack_success": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ack_error": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Forwarding manager message counts by family and QFP operation",
+      "input": "Forwarding Manager Access-list Messaging Statistics\n\nSet Log Threshold: 0, Interval: 0\nIPv4 Access-list Entry Add: 1, Delete: 0\nIPv4 Access-list Bind: 0, Unbind: 0\nIPv4 Access-list Resequence: 0, Delete: 1\nIPv6 Access-list Entry Add: 0, Delete: 0\nIPv6 Access-list Bind: 0, Unbind: 0\nIPv6 Access-list Resequence: 0, Delete: 0\nMAC Access-list Entry Add: 0, Delete: 0\nMAC Access-list Bind: 0, Unbind: 0\nMAC Access-list Delete: 0\nAccess-list Sync Start: 0, End: 0\n\nQFP Match Add: 0, Replace: 0, ACK Success: 0, ACK Error: 0\nQFP Match Delete: 0, ACK Success: 0, ACK Error: 0\nQFP Action Edit: 0, ACK Success: 0, ACK Error: 0\nQFP Action Replace: 0, ACK Success: 0, ACK Error: 0\nQFP Bind: 0, ACK Success: 0, ACK Error: 0\nQFP Unbind: 0, ACK Success: 0, ACK Error: 0\n",
+      "expected": {
+        "set_log_threshold": 0,
+        "interval": 0,
+        "address_families": {
+          "IPv4": {
+            "entry_add": 1,
+            "entry_delete": 0,
+            "bind": 0,
+            "unbind": 0,
+            "resequence": 0,
+            "delete": 1
+          },
+          "IPv6": {
+            "entry_add": 0,
+            "entry_delete": 0,
+            "bind": 0,
+            "unbind": 0,
+            "resequence": 0,
+            "delete": 0
+          },
+          "MAC": {
+            "entry_add": 0,
+            "entry_delete": 0,
+            "bind": 0,
+            "unbind": 0,
+            "delete": 0
+          }
+        },
+        "sync_start": 0,
+        "sync_end": 0,
+        "qfp": {
+          "Match Add": {
+            "count": 0,
+            "ack_success": 0,
+            "ack_error": 0,
+            "replace": 0
+          },
+          "Match Delete": {
+            "count": 0,
+            "ack_success": 0,
+            "ack_error": 0
+          },
+          "Action Edit": {
+            "count": 0,
+            "ack_success": 0,
+            "ack_error": 0
+          },
+          "Action Replace": {
+            "count": 0,
+            "ack_success": 0,
+            "ack_error": 0
+          },
+          "Bind": {
+            "count": 0,
+            "ack_success": 0,
+            "ack_error": 0
+          },
+          "Unbind": {
+            "count": 0,
+            "ack_success": 0,
+            "ack_error": 0
+          }
+        }
+      }
+    }
+  ]
+}

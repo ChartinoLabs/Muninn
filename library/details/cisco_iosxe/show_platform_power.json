@@ -1,0 +1,278 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform power",
+  "schema": {
+    "name": "ShowPlatformPowerResult",
+    "fields": {
+      "chassis_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot identifier, such as `0` or `R0`.",
+          "value": {
+            "name": "PowerSlot",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "allocation_w": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "subslots": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Subslot number within the slot.",
+                  "value": {
+                    "name": "Allocation",
+                    "fields": {
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "allocation_w": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot identifier, such as `0` or `R0`.",
+          "value": {
+            "name": "Supply",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capacity_w": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "load_w": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_load_w": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "total_capacity_w": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "load_capacity_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "power_capacity_w": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "redundant_allocation_w": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "fan_allocation_w": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "fru_allocation_w": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "excess_power_in_reserve_w": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "excess_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "power_redundancy_mode": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "power_allocation_status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Chassis power allocations, supply loads, and reserve",
+      "input": "Chassis type: ASR1006-X           \n\nSlot      Type                State                 Allocation(W) \n--------- ------------------- --------------------- ------------- \n0         ASR1000-SIP40       ok                    64\n 0/0      SPA-8X1GE-V2        inserted              14\n 0/1      SPA-8X1GE-V2        inserted              14\n 0/2      SPA-1X10GE-L-V2     inserted              17.40\n 0/3      SPA-1X10GE-L-V2     inserted              17.40\n1         ASR1000-SIP40       ok                    64\n 1/0      SPA-8X1GE-V2        inserted              14\nR0        ASR1000-RP2         ok, active            105\nR1        ASR1000-RP2         ok, standby           105\nF0        ASR1000-ESP40       ok, active            267\nF1        ASR1000-ESP40       ok, standby           267\nP6        ASR1000X-FAN        ok                    125        \nP7        ASR1000X-FAN        ok                    125        \n\nSlot      Type                State                 Capacity (W) Load (W)     \n--------- ------------------- --------------------- ------------ ------------ \nP0        ASR1000X-AC-1100W   ok                    1100         132          \nP1        ASR1000X-AC-1100W   ok                    1100         204          \nP2        ASR1000X-AC-1100W   ok                    1100         180          \nP3        ASR1000X-AC-1100W   ok                    1100         180          \n\nTotal load: 696 W, total capacity: 4400 W. Load / Capacity is 15%\n\nPower capacity:       4400 W\nRedundant allocation: 0 W\nFan allocation:       250 W\nFRU allocation:       949 W\n--------------------------------------------\nExcess Power in Reserve:   3201 W\nExcess / (Capacity - Redundant) is 72%\n\nPower Redundancy Mode: nplus1\n\nPower Allocation Status: Sufficient\n    ",
+      "expected": {
+        "chassis_type": "ASR1006-X",
+        "slots": {
+          "0": {
+            "type": "ASR1000-SIP40",
+            "state": "ok",
+            "allocation_w": 64.0,
+            "subslots": {
+              "0": {
+                "type": "SPA-8X1GE-V2",
+                "state": "inserted",
+                "allocation_w": 14.0
+              },
+              "1": {
+                "type": "SPA-8X1GE-V2",
+                "state": "inserted",
+                "allocation_w": 14.0
+              },
+              "2": {
+                "type": "SPA-1X10GE-L-V2",
+                "state": "inserted",
+                "allocation_w": 17.4
+              },
+              "3": {
+                "type": "SPA-1X10GE-L-V2",
+                "state": "inserted",
+                "allocation_w": 17.4
+              }
+            }
+          },
+          "1": {
+            "type": "ASR1000-SIP40",
+            "state": "ok",
+            "allocation_w": 64.0,
+            "subslots": {
+              "0": {
+                "type": "SPA-8X1GE-V2",
+                "state": "inserted",
+                "allocation_w": 14.0
+              }
+            }
+          },
+          "R0": {
+            "type": "ASR1000-RP2",
+            "state": "ok, active",
+            "allocation_w": 105.0
+          },
+          "R1": {
+            "type": "ASR1000-RP2",
+            "state": "ok, standby",
+            "allocation_w": 105.0
+          },
+          "F0": {
+            "type": "ASR1000-ESP40",
+            "state": "ok, active",
+            "allocation_w": 267.0
+          },
+          "F1": {
+            "type": "ASR1000-ESP40",
+            "state": "ok, standby",
+            "allocation_w": 267.0
+          },
+          "P6": {
+            "type": "ASR1000X-FAN",
+            "state": "ok",
+            "allocation_w": 125.0
+          },
+          "P7": {
+            "type": "ASR1000X-FAN",
+            "state": "ok",
+            "allocation_w": 125.0
+          }
+        },
+        "power_supplies": {
+          "P0": {
+            "type": "ASR1000X-AC-1100W",
+            "state": "ok",
+            "capacity_w": 1100.0,
+            "load_w": 132.0
+          },
+          "P1": {
+            "type": "ASR1000X-AC-1100W",
+            "state": "ok",
+            "capacity_w": 1100.0,
+            "load_w": 204.0
+          },
+          "P2": {
+            "type": "ASR1000X-AC-1100W",
+            "state": "ok",
+            "capacity_w": 1100.0,
+            "load_w": 180.0
+          },
+          "P3": {
+            "type": "ASR1000X-AC-1100W",
+            "state": "ok",
+            "capacity_w": 1100.0,
+            "load_w": 180.0
+          }
+        },
+        "total_load_w": 696.0,
+        "total_capacity_w": 4400.0,
+        "load_capacity_percent": 15.0,
+        "power_capacity_w": 4400.0,
+        "redundant_allocation_w": 0.0,
+        "fan_allocation_w": 250.0,
+        "fru_allocation_w": 949.0,
+        "excess_power_in_reserve_w": 3201.0,
+        "excess_percent": 72.0,
+        "power_redundancy_mode": "nplus1",
+        "power_allocation_status": "Sufficient"
+      }
+    }
+  ]
+}

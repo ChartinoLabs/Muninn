@@ -1,0 +1,154 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform oir states",
+  "schema": {
+    "name": "ShowPlatformOirStatesResult",
+    "fields": {
+      "cards": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Card number in the chassis.",
+          "value": {
+            "name": "Card",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "provisioned": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "configuration_register": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "frus": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Card number in the chassis.",
+          "value": {
+            "name": "Fru",
+            "fields": {
+              "fru_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fru_ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Provisioned and unprovisioned cards",
+      "input": "Card #  Type  Provisioned  State\n=====================================================\n1       149   Yes          ADDED\n2       150   Yes          ADDED\n3       150   Yes          PROVISIONED\n4       0     No           UNPROVISIONED\n5       0     No           UNPROVISIONED\n6       0     No           UNPROVISIONED\n7       0     No           UNPROVISIONED\n8       0     No           UNPROVISIONED\n\nConfiguration register is 0x102\n",
+      "expected": {
+        "cards": {
+          "1": {
+            "type": "149",
+            "provisioned": "Yes",
+            "state": "ADDED"
+          },
+          "2": {
+            "type": "150",
+            "provisioned": "Yes",
+            "state": "ADDED"
+          },
+          "3": {
+            "type": "150",
+            "provisioned": "Yes",
+            "state": "PROVISIONED"
+          },
+          "4": {
+            "type": "0",
+            "provisioned": "No",
+            "state": "UNPROVISIONED"
+          },
+          "5": {
+            "type": "0",
+            "provisioned": "No",
+            "state": "UNPROVISIONED"
+          },
+          "6": {
+            "type": "0",
+            "provisioned": "No",
+            "state": "UNPROVISIONED"
+          },
+          "7": {
+            "type": "0",
+            "provisioned": "No",
+            "state": "UNPROVISIONED"
+          },
+          "8": {
+            "type": "0",
+            "provisioned": "No",
+            "state": "UNPROVISIONED"
+          }
+        },
+        "configuration_register": "0x102"
+      }
+    },
+    {
+      "name": "Separate card and FRU states",
+      "input": "Card #  Type    Provisioned     State\n=====================================================\n5       8208    Yes             ADDED\n8       8209    Yes             ADDED\n\nConfiguration register is 0x102\n\nCard #  FRU type        FRU ports       State\n=====================================================\n5       4               8               ADDED\n8       4               8               ADDED\n",
+      "expected": {
+        "cards": {
+          "5": {
+            "type": "8208",
+            "provisioned": "Yes",
+            "state": "ADDED"
+          },
+          "8": {
+            "type": "8209",
+            "provisioned": "Yes",
+            "state": "ADDED"
+          }
+        },
+        "configuration_register": "0x102",
+        "frus": {
+          "5": {
+            "fru_type": "4",
+            "fru_ports": 8,
+            "state": "ADDED"
+          },
+          "8": {
+            "fru_type": "4",
+            "fru_ports": 8,
+            "state": "ADDED"
+          }
+        }
+      }
+    }
+  ]
+}

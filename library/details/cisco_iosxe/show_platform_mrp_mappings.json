@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform mrp mappings",
+  "schema": {
+    "name": "ShowPlatformMrpMappingsResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MRP ring ID.",
+          "value": {
+            "name": "Ring",
+            "fields": {
+              "ring_instance": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three ring IDs mapped to MRP instances",
+      "input": "MRP Ring-id Instance Mappings\n-----------------------------\n\nRing-id         Ring-instance\n-------         -------------\n1                       1\n3                       2\n22                     3\n",
+      "expected": {
+        "rings": {
+          "1": {
+            "ring_instance": 1
+          },
+          "3": {
+            "ring_instance": 2
+          },
+          "22": {
+            "ring_instance": 3
+          }
+        }
+      }
+    }
+  ]
+}

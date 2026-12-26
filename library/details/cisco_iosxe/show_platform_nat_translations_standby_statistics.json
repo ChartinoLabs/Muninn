@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform nat translations standby statistics",
+  "schema": {
+    "name": "ShowPlatformNatTranslationsStatisticsResult",
+    "fields": {
+      "nat_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "netflow_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "flow_record": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dynamic_nat_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "static_nat_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_nat_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tcam": {
+        "type": {
+          "name": "TcamUsage",
+          "fields": {
+            "used": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "utilization_percent": {
+              "type": "float",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static NAT with zero entries and allocated TCAM",
+      "input": "NAT Type                : Static\nNetflow Type            : NA\nFlow Record             : Disabled\nDynamic NAT entries     : 0 entries\nStatic NAT entries      : 0 entries\nTotal NAT entries       : 0 entries\nTotal HW Resource (TCAM): 26 of 27648 /0 .09% utilization\n",
+      "expected": {
+        "nat_type": "Static",
+        "flow_record": "Disabled",
+        "tcam": {
+          "used": 26,
+          "total": 27648,
+          "utilization_percent": 0.09
+        },
+        "dynamic_nat_entries": 0,
+        "static_nat_entries": 0,
+        "total_nat_entries": 0
+      }
+    }
+  ]
+}

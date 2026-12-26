@@ -1,0 +1,241 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform packet-trace packet <packet-id>",
+  "schema": {
+    "name": "ShowPlatformPacketTracePacketResult",
+    "fields": {
+      "packets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet number from the trace.",
+          "value": {
+            "name": "Packet",
+            "fields": {
+              "cbug_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "input": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "output": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "reason": {
+                "type": {
+                  "name": "ReasonEntry",
+                  "fields": {
+                    "code": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "text": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "state_detail": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "timestamp": {
+                "type": {
+                  "name": "TimestampEntry",
+                  "fields": {
+                    "start_ns": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "start_utc": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "stop_ns": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "stop_utc": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "path_trace": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "Feature",
+                    "fields": {
+                      "feature": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "fields": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Field label within the traced feature.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              "str",
+                              "int",
+                              "bool"
+                            ]
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "classification": {
+                        "type": {
+                          "name": "Classification",
+                          "fields": {
+                            "src": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "dst": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "message": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "tcp": {
+                        "type": {
+                          "name": "TcpEvent",
+                          "fields": {
+                            "name": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "direction": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "state": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "source": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "destination": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "seq": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "data": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ack": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "win": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "iosd_path_flow": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "ref",
+                    "name": "Feature"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "packet_copy_in": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "packet_copy_out": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
