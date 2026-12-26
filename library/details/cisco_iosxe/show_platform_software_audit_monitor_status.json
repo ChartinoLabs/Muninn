@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software audit monitor status",
+  "schema": {
+    "name": "ShowPlatformSoftwareAuditMonitorStatusResult",
+    "fields": {
+      "rulesets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Audit ruleset name.",
+          "value": {
+            "name": "RulesetEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Monitoring status for five audit rulesets",
+      "input": "BRIEF STATUS DISPLAY :----\n\nAUDIT RULE SET                \t: STATUS\n------------------------------------------------------\nDNS_CLIENT_FILES              \t: disable\nKERNEL_MODULE_MGMT            \t: disable\nSYSTEM_SOFTWARE               \t: disable\nUSER_GROUP_CONFIG_FILES       \t: disable\nUSER_PRIVILEGE_MGMT           \t: disable\n",
+      "expected": {
+        "rulesets": {
+          "DNS_CLIENT_FILES": {
+            "status": "disable"
+          },
+          "KERNEL_MODULE_MGMT": {
+            "status": "disable"
+          },
+          "SYSTEM_SOFTWARE": {
+            "status": "disable"
+          },
+          "USER_GROUP_CONFIG_FILES": {
+            "status": "disable"
+          },
+          "USER_PRIVILEGE_MGMT": {
+            "status": "disable"
+          }
+        }
+      }
+    }
+  ]
+}

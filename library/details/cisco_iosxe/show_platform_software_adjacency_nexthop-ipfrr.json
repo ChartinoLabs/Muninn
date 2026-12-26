@@ -1,0 +1,132 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software adjacency nexthop-ipfrr",
+  "schema": {
+    "name": "ShowPlatformSoftwareAdjacencyNexthopIpfrrResult",
+    "fields": {
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Next-hop protocol.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Adjacency ID as printed, including hex digits.",
+            "value": {
+              "name": "NextHop",
+              "fields": {
+                "primary": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "ifnum": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "adjacency_flag": {
+                  "type": "str",
+                  "required": false,
+                  "description": "Adjacency marker following the address."
+                },
+                "index": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "downloaded": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "resolution": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "resolution_in_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_nexthop_adjacency_triggered": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and IPv6 fast reroute with hexadecimal adjacency IDs",
+      "input": "show platform software adjacency nexthop-ipfrr\n Static Nexthop IP Fast ReRoute:\n Flags: * Primary, - No Adjacency, = Incomplete Adjacency\n        + Adjacency, DL: Adjacency Downloaded\n        Res: Adjacency Resolution, Idx: IPFRR Adjacency Index\n\nProtocol   Adj-ID  Ifnum               Address  Idx    DL  Res  Interface\n *IP           BE     11             100.5.0.2+   1     3    0  Fi0/0/2\n  IP           7C     12             100.6.0.2+   1     3    3  Fi0/0/3\n *IPv6         14     11 2FF:100::2+   2     3    0  Fi0/0/2\n  IPv6         78     12 3FF:100::2+   2     3    3  Fi0/0/3\n\n Static nexthop resolution will be triggered in 247 sec\n Total nexthop adjacency triggered 10",
+      "expected": {
+        "protocols": {
+          "IP": {
+            "BE": {
+              "adjacency_flag": "+",
+              "primary": true,
+              "ifnum": 11,
+              "address": "100.5.0.2",
+              "index": 1,
+              "downloaded": 3,
+              "resolution": 0,
+              "interface": "FiveGigabitEthernet0/0/2"
+            },
+            "7C": {
+              "adjacency_flag": "+",
+              "ifnum": 12,
+              "address": "100.6.0.2",
+              "index": 1,
+              "downloaded": 3,
+              "resolution": 3,
+              "interface": "FiveGigabitEthernet0/0/3"
+            }
+          },
+          "IPv6": {
+            "14": {
+              "adjacency_flag": "+",
+              "primary": true,
+              "ifnum": 11,
+              "address": "2FF:100::2",
+              "index": 2,
+              "downloaded": 3,
+              "resolution": 0,
+              "interface": "FiveGigabitEthernet0/0/2"
+            },
+            "78": {
+              "adjacency_flag": "+",
+              "ifnum": 12,
+              "address": "3FF:100::2",
+              "index": 2,
+              "downloaded": 3,
+              "resolution": 3,
+              "interface": "FiveGigabitEthernet0/0/3"
+            }
+          }
+        },
+        "resolution_in_seconds": 247,
+        "total_nexthop_adjacency_triggered": 10
+      }
+    }
+  ]
+}

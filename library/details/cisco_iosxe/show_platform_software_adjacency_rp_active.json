@@ -1,0 +1,221 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software adjacency rp active",
+  "schema": {
+    "name": "ShowPlatformSoftwareAdjacencyActiveResult",
+    "fields": {
+      "number_of_adjacency_objects": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "adjacencies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hexadecimal adjacency ID.",
+          "value": {
+            "name": "Adjacency",
+            "fields": {
+              "decimal_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "if_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "encap": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "encap_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "encap_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "incomplete_behavior_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fixup": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fixup_flags_2": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nexthop_addr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_frr_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_frr_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "aom_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hw_handle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hw_handle_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "om_handle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RP object manager handles and incomplete adjacencies",
+      "input": "show platform software adjacency RP active\nNumber of adjacency objects: 5\n\nAdjacency id: 0x35 (53)\n  Interface: TenGigabitEthernet0/0/13, IF index: 21, Link Type: MCP_LINK_TAG\n  Encap: 0:0:0:35\n  Encap Length: 4, Encap Type: MCP_ET_ARPA, MTU: 1500\n  Flags: incomplete\n  Incomplete behavior type: Punt\n  Fixup: unknown\n  Fixup_Flags_2: unknown\n  Nexthop addr: 227.0.0.0\n  IP FRR MCP_ADJ_IPFRR_NONE 0\n  OM handle: 0x3480212828\n\nAdjacency id: 0x36 (54)\n  Interface: TenGigabitEthernet0/0/0, IF index: 8, Link Type: MCP_LINK_TAG\n  Encap: 0:0:0:36\n  Encap Length: 4, Encap Type: MCP_ET_ARPA, MTU: 1500\n  Flags: incomplete\n  Incomplete behavior type: Punt\n  Fixup: unknown\n  Fixup_Flags_2: unknown\n  Nexthop addr: 227.0.0.0\n  IP FRR MCP_ADJ_IPFRR_NONE 0\n  OM handle: 0x3480212d20\n\nAdjacency id: 0x37 (55)\n  Interface: TenGigabitEthernet0/0/13, IF index: 21, Link Type: MCP_LINK_IP\n  Encap: 70:79:b3:e3:c:0:14:a2:a0:9:db:d0:8:0\n  Encap Length: 14, Encap Type: MCP_ET_ARPA, MTU: 1500\n  Flags: no-l3-inject\n  Incomplete behavior type: None\n  Fixup: unknown\n  Fixup_Flags_2: unknown\n  Nexthop addr: 13.0.0.3\n  IP FRR MCP_ADJ_IPFRR_NONE 0\n  OM handle: 0x348021e280\n\nAdjacency id: 0x39 (57)\n  Interface: TenGigabitEthernet0/0/13, IF index: 21, Link Type: MCP_LINK_TAG\n  Encap: 70:79:b3:e3:c:0:14:a2:a0:9:db:d0:88:47\n  Encap Length: 14, Encap Type: MCP_ET_ARPA, MTU: 1500\n  Flags: unknown\n  Incomplete behavior type: None\n  Fixup: unknown\n  Fixup_Flags_2: unknown\n  Nexthop addr: 13.0.0.3\n  IP FRR MCP_ADJ_IPFRR_NONE 0\n  OM handle: 0x348021f560\n\nAdjacency id: 0x3a (58)\n  Interface: TenGigabitEthernet0/0/0, IF index: 8, Link Type: MCP_LINK_IP\n  Encap: 14:a2:a0:9:f9:a5:14:a2:a0:9:db:c3:8:0\n  Encap Length: 14, Encap Type: MCP_ET_ARPA, MTU: 1500\n  Flags: no-l3-inject\n  Incomplete behavior type: None\n  Fixup: unknown\n  Fixup_Flags_2: unknown\n  Nexthop addr: 14.0.0.4\n  IP FRR MCP_ADJ_IPFRR_NONE 0\n  OM handle: 0x348021fa30",
+      "expected": {
+        "number_of_adjacency_objects": 5,
+        "adjacencies": {
+          "0x35": {
+            "interface": "TenGigabitEthernet0/0/13",
+            "if_index": 21,
+            "link_type": "MCP_LINK_TAG",
+            "encap": "0:0:0:35",
+            "encap_length": 4,
+            "encap_type": "MCP_ET_ARPA",
+            "mtu": 1500,
+            "flags": [
+              "incomplete"
+            ],
+            "incomplete_behavior_type": "Punt",
+            "nexthop_addr": "227.0.0.0",
+            "ip_frr_type": "MCP_ADJ_IPFRR_NONE",
+            "ip_frr_index": 0,
+            "om_handle": "0x3480212828",
+            "decimal_id": 53
+          },
+          "0x36": {
+            "interface": "TenGigabitEthernet0/0/0",
+            "if_index": 8,
+            "link_type": "MCP_LINK_TAG",
+            "encap": "0:0:0:36",
+            "encap_length": 4,
+            "encap_type": "MCP_ET_ARPA",
+            "mtu": 1500,
+            "flags": [
+              "incomplete"
+            ],
+            "incomplete_behavior_type": "Punt",
+            "nexthop_addr": "227.0.0.0",
+            "ip_frr_type": "MCP_ADJ_IPFRR_NONE",
+            "ip_frr_index": 0,
+            "om_handle": "0x3480212d20",
+            "decimal_id": 54
+          },
+          "0x37": {
+            "interface": "TenGigabitEthernet0/0/13",
+            "if_index": 21,
+            "link_type": "MCP_LINK_IP",
+            "encap": "70:79:b3:e3:c:0:14:a2:a0:9:db:d0:8:0",
+            "encap_length": 14,
+            "encap_type": "MCP_ET_ARPA",
+            "mtu": 1500,
+            "flags": [
+              "no-l3-inject"
+            ],
+            "nexthop_addr": "13.0.0.3",
+            "ip_frr_type": "MCP_ADJ_IPFRR_NONE",
+            "ip_frr_index": 0,
+            "om_handle": "0x348021e280",
+            "decimal_id": 55
+          },
+          "0x39": {
+            "interface": "TenGigabitEthernet0/0/13",
+            "if_index": 21,
+            "link_type": "MCP_LINK_TAG",
+            "encap": "70:79:b3:e3:c:0:14:a2:a0:9:db:d0:88:47",
+            "encap_length": 14,
+            "encap_type": "MCP_ET_ARPA",
+            "mtu": 1500,
+            "nexthop_addr": "13.0.0.3",
+            "ip_frr_type": "MCP_ADJ_IPFRR_NONE",
+            "ip_frr_index": 0,
+            "om_handle": "0x348021f560",
+            "decimal_id": 57
+          },
+          "0x3a": {
+            "interface": "TenGigabitEthernet0/0/0",
+            "if_index": 8,
+            "link_type": "MCP_LINK_IP",
+            "encap": "14:a2:a0:9:f9:a5:14:a2:a0:9:db:c3:8:0",
+            "encap_length": 14,
+            "encap_type": "MCP_ET_ARPA",
+            "mtu": 1500,
+            "flags": [
+              "no-l3-inject"
+            ],
+            "nexthop_addr": "14.0.0.4",
+            "ip_frr_type": "MCP_ADJ_IPFRR_NONE",
+            "ip_frr_index": 0,
+            "om_handle": "0x348021fa30",
+            "decimal_id": 58
+          }
+        }
+      }
+    }
+  ]
+}

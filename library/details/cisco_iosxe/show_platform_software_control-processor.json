@@ -1,0 +1,376 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software control-processor",
+  "schema": {
+    "name": "ShowPlatformSoftwareControlProcessorResult",
+    "fields": {
+      "processors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Control processor name, such as RP0.",
+          "value": {
+            "name": "ProcessorEntry",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "statistics_updated_seconds_ago": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "load_average": {
+                "type": {
+                  "name": "LoadAverage",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "intervals_minutes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Load average interval in minutes.",
+                        "value": {
+                          "name": "LoadSample",
+                          "fields": {
+                            "average": {
+                              "type": "float",
+                              "required": false,
+                              "description": null
+                            },
+                            "status": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "under": {
+                              "type": "float",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "memory_kb": {
+                "type": {
+                  "name": "Memory",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "total": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "used": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "used_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "used_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "committed": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "committed_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "committed_under_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cores": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "CPU name, such as CPU0.",
+                  "value": {
+                    "name": "CpuUtilization",
+                    "fields": {
+                      "user_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "system_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "nice_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "idle_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "irq_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "sirq_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "iowait_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RP load, memory, and utilization for sixteen cores",
+      "input": "RP0: online, statistics updated 2 seconds ago\nLoad Average: healthy\n  1-Min: 0.81, status: healthy, under 32.00\n  5-Min: 1.07, status: healthy, under 32.00\n  15-Min: 0.82, status: healthy, under 32.00\nMemory (kb): healthy\n  Total: 32586296\n  Used: 3321760 (10%), status: healthy\n  Free: 29264536 (90%)\n  Committed: 9506744 (29%), under 95%\nPer-core Statistics\nCPU0: CPU Utilization (percentage of time spent)\n  User:  0.79, System:  1.29, Nice:  0.00, Idle: 97.90\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU1: CPU Utilization (percentage of time spent)\n  User:  0.70, System:  1.20, Nice:  0.00, Idle: 98.10\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU2: CPU Utilization (percentage of time spent)\n  User:  0.10, System:  1.10, Nice:  0.00, Idle: 98.80\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU3: CPU Utilization (percentage of time spent)\n  User:  0.00, System:  0.00, Nice:  0.00, Idle:100.00\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU4: CPU Utilization (percentage of time spent)\n  User:  1.00, System:  0.50, Nice:  0.00, Idle: 98.50\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU5: CPU Utilization (percentage of time spent)\n  User:  0.19, System:  0.00, Nice:  0.00, Idle: 99.80\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU6: CPU Utilization (percentage of time spent)\n  User:  6.78, System:  0.99, Nice:  0.00, Idle: 92.21\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU7: CPU Utilization (percentage of time spent)\n  User:  1.60, System:  1.30, Nice:  0.00, Idle: 97.10\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU8: CPU Utilization (percentage of time spent)\n  User:  0.60, System:  0.20, Nice:  0.00, Idle: 99.20\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU9: CPU Utilization (percentage of time spent)\n  User:  0.00, System:  0.00, Nice:  0.00, Idle:100.00\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU10: CPU Utilization (percentage of time spent)\n  User:  0.30, System:  0.30, Nice:  0.00, Idle: 99.40\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU11: CPU Utilization (percentage of time spent)\n  User:  0.00, System:  0.00, Nice:  0.00, Idle:100.00\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU12: CPU Utilization (percentage of time spent)\n  User:  0.89, System:  0.39, Nice:  0.00, Idle: 98.70\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU13: CPU Utilization (percentage of time spent)\n  User:  0.00, System:  0.00, Nice:  0.00, Idle:100.00\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU14: CPU Utilization (percentage of time spent)\n  User:  0.10, System:  1.10, Nice:  0.00, Idle: 98.80\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\nCPU15: CPU Utilization (percentage of time spent)\n  User:  0.00, System:  0.00, Nice:  0.00, Idle:100.00\n  IRQ:  0.00, SIRQ:  0.00, IOwait:  0.00\n",
+      "expected": {
+        "processors": {
+          "RP0": {
+            "state": "online",
+            "statistics_updated_seconds_ago": 2,
+            "load_average": {
+              "status": "healthy",
+              "intervals_minutes": {
+                "1": {
+                  "average": 0.81,
+                  "status": "healthy",
+                  "under": 32.0
+                },
+                "5": {
+                  "average": 1.07,
+                  "status": "healthy",
+                  "under": 32.0
+                },
+                "15": {
+                  "average": 0.82,
+                  "status": "healthy",
+                  "under": 32.0
+                }
+              }
+            },
+            "memory_kb": {
+              "status": "healthy",
+              "total": 32586296,
+              "used": 3321760,
+              "used_percent": 10,
+              "used_status": "healthy",
+              "free": 29264536,
+              "free_percent": 90,
+              "committed": 9506744,
+              "committed_percent": 29,
+              "committed_under_percent": 95
+            },
+            "cores": {
+              "CPU0": {
+                "user_percent": 0.79,
+                "system_percent": 1.29,
+                "nice_percent": 0.0,
+                "idle_percent": 97.9,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU1": {
+                "user_percent": 0.7,
+                "system_percent": 1.2,
+                "nice_percent": 0.0,
+                "idle_percent": 98.1,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU2": {
+                "user_percent": 0.1,
+                "system_percent": 1.1,
+                "nice_percent": 0.0,
+                "idle_percent": 98.8,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU3": {
+                "user_percent": 0.0,
+                "system_percent": 0.0,
+                "nice_percent": 0.0,
+                "idle_percent": 100.0,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU4": {
+                "user_percent": 1.0,
+                "system_percent": 0.5,
+                "nice_percent": 0.0,
+                "idle_percent": 98.5,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU5": {
+                "user_percent": 0.19,
+                "system_percent": 0.0,
+                "nice_percent": 0.0,
+                "idle_percent": 99.8,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU6": {
+                "user_percent": 6.78,
+                "system_percent": 0.99,
+                "nice_percent": 0.0,
+                "idle_percent": 92.21,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU7": {
+                "user_percent": 1.6,
+                "system_percent": 1.3,
+                "nice_percent": 0.0,
+                "idle_percent": 97.1,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU8": {
+                "user_percent": 0.6,
+                "system_percent": 0.2,
+                "nice_percent": 0.0,
+                "idle_percent": 99.2,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU9": {
+                "user_percent": 0.0,
+                "system_percent": 0.0,
+                "nice_percent": 0.0,
+                "idle_percent": 100.0,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU10": {
+                "user_percent": 0.3,
+                "system_percent": 0.3,
+                "nice_percent": 0.0,
+                "idle_percent": 99.4,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU11": {
+                "user_percent": 0.0,
+                "system_percent": 0.0,
+                "nice_percent": 0.0,
+                "idle_percent": 100.0,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU12": {
+                "user_percent": 0.89,
+                "system_percent": 0.39,
+                "nice_percent": 0.0,
+                "idle_percent": 98.7,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU13": {
+                "user_percent": 0.0,
+                "system_percent": 0.0,
+                "nice_percent": 0.0,
+                "idle_percent": 100.0,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU14": {
+                "user_percent": 0.1,
+                "system_percent": 1.1,
+                "nice_percent": 0.0,
+                "idle_percent": 98.8,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              },
+              "CPU15": {
+                "user_percent": 0.0,
+                "system_percent": 0.0,
+                "nice_percent": 0.0,
+                "idle_percent": 100.0,
+                "irq_percent": 0.0,
+                "sirq_percent": 0.0,
+                "iowait_percent": 0.0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
