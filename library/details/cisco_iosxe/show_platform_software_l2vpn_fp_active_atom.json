@@ -1,0 +1,156 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software l2vpn fp active atom",
+  "schema": {
+    "name": "ShowPlatformSoftwareL2vpnFpActiveAtomResult",
+    "fields": {
+      "number_of_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cross_connects": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AToM cross-connect XID.",
+          "value": {
+            "name": "CrossConnect",
+            "fields": {
+              "ifnumber": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "iw": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "imp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "imp_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hw_info": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "om_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan_info": {
+                "type": {
+                  "name": "VlanInfo",
+                  "fields": {
+                    "out_vlan_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "in_vlan_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "out_ether": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "peer_vlan_id": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "dot1q_any": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ethernet attachment circuit with IP interworking",
+      "input": "show platform software l2vpn fp active atom\nATOM/Local Cross-connect table, Number of entries: 1\n\nAToM Cross-Connect xid 0x34, ifnumber 0x34\n  AC ETHER(IW:IP) -> Imp 0xbd(ATOM_IMP), HW info: 34 (om_id 423 created)\n Interface Name: GigabitEthernet2/0/16",
+      "expected": {
+        "number_of_entries": 1,
+        "cross_connects": {
+          "0x34": {
+            "ifnumber": "0x34",
+            "ac": "ETHER",
+            "iw": "IP",
+            "imp": "0xbd",
+            "imp_type": "ATOM_IMP",
+            "hw_info": "34",
+            "om_id": 423,
+            "state": "created",
+            "interface_name": "GigabitEthernet2/0/16"
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN attachment circuit with tag information",
+      "input": "show platform software l2vpn fp active atom\nATOM/Local Cross-connect table, Number of entries: 1\n\nAToM Cross-Connect xid 0x1c, ifnumber 0x1c\n  AC VLAN(IW:VLAN) -> Imp 0xb4(ATOM_IMP), HW info: 1c (om_id 314 created)\n Interface Name: GigabitEthernet0/0/8.100\n  VLAN Info: outVlan id: 100, inVlan id: 200, outEther: 0x8100, peerVlan id: 0, dot1qAny: 0\n",
+      "expected": {
+        "number_of_entries": 1,
+        "cross_connects": {
+          "0x1c": {
+            "ifnumber": "0x1c",
+            "ac": "VLAN",
+            "iw": "VLAN",
+            "imp": "0xb4",
+            "imp_type": "ATOM_IMP",
+            "hw_info": "1c",
+            "om_id": 314,
+            "state": "created",
+            "interface_name": "GigabitEthernet0/0/8.100",
+            "vlan_info": {
+              "out_vlan_id": 100,
+              "in_vlan_id": 200,
+              "out_ether": "0x8100",
+              "peer_vlan_id": 0,
+              "dot1q_any": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

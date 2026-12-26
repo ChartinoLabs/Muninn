@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software install-manager chassis active r0 operation history summary",
+  "schema": {
+    "name": "ShowPlatformSoftwareInstallManagerHistoryResult",
+    "fields": {
+      "operations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Install operation UUID.",
+          "value": {
+            "name": "Operation",
+            "fields": {
+              "op_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "command": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "start_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "end_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Chassis commit operation",
+      "input": "show platform software install-manager chassis active r0 operation history summary\nOperation Summary:\n-----------------------------------------------------------------------------------------------------\n                     uuid                 op_id      command   status    duration   [start time         - end time]\n-----------------------------------------------------------------------------------------------------\n            2023_02_27_09_02_43_op_commit  1          commit       OK    00:00:11   [2023-02-27 09:02:43 - 2023-02-27 09:02:54]\n-----------------------------------------------------------------------------------------------------",
+      "expected": {
+        "operations": {
+          "2023_02_27_09_02_43_op_commit": {
+            "op_id": 1,
+            "command": "commit",
+            "status": "OK",
+            "duration": "00:00:11",
+            "start_time": "2023-02-27 09:02:43",
+            "end_time": "2023-02-27 09:02:54"
+          }
+        }
+      }
+    }
+  ]
+}
