@@ -1,0 +1,83 @@
+{
+  "os": "cisco_nxos",
+  "command": "show terminal",
+  "schema": {
+    "name": "ShowTerminalResult",
+    "fields": {
+      "tty": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "length_lines": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "width_columns": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "session_timeout_minutes": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "event_manager_cli_event_bypass": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "redirection_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "accounting_log_all_commands": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vlan_mutex_value": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vlan_batch_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Console settings with unlimited length and a trailing prompt",
+      "input": "TTY: /dev/ttyS0 Type: \"vt102\"\nLength: 0 lines, Width: 511 columns\nSession Timeout: 0 minutes\nEvent Manager CLI event bypass: no\nRedirection mode: ascii\nAccounting log all commands (including show commands): no\nVlan mutex value: 1\nVlan batch mode: yes\nP1#",
+      "expected": {
+        "tty": "/dev/ttyS0",
+        "type": "vt102",
+        "length_lines": 0,
+        "width_columns": 511,
+        "session_timeout_minutes": 0,
+        "event_manager_cli_event_bypass": "no",
+        "redirection_mode": "ascii",
+        "accounting_log_all_commands": "no",
+        "vlan_mutex_value": 1,
+        "vlan_batch_mode": "yes"
+      }
+    }
+  ]
+}

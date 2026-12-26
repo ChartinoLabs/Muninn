@@ -1,0 +1,144 @@
+{
+  "os": "cisco_nxos",
+  "command": "show software authenticity running",
+  "schema": {
+    "name": "ShowSoftwareAuthenticityRunningResult",
+    "fields": {
+      "packages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Package filename.",
+          "value": {
+            "name": "Image",
+            "fields": {
+              "image_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "signer": {
+                "type": {
+                  "name": "Signer",
+                  "fields": {
+                    "common_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "organization_unit": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "organization_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "certificate_serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hash_algorithm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "signature_algorithm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "key_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "verifier": {
+                "type": {
+                  "name": "Verifier",
+                  "fields": {
+                    "name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "images": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Image or boot component name.",
+          "value": {
+            "type": "ref",
+            "name": "Image"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NXOS and microloader signer and verifier information",
+      "input": "NXOS IMAGE\n------------------------\nImage type                    : Development\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : Nexus9k\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 6A577E48\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : BIOS\n        Verifier Version      : 01.10\n\nMICROLOADER IMAGE\n------------------------\nImage type                    : Release\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : Nexus9k\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 8aac8a93296c9910d4a4474853d66cb1\n    Hash Algorithm            : HMAC-SHA256\n    Verifier Information\n        Verifier Name         : Hardware Anchor\n        Verifier Version      : F01286R21.05a95e01a2024-10-16\n",
+      "expected": {
+        "images": {
+          "NXOS IMAGE": {
+            "image_type": "Development",
+            "certificate_serial_number": "6A577E48",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "Nexus9k",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "BIOS",
+              "version": "01.10"
+            }
+          },
+          "MICROLOADER IMAGE": {
+            "image_type": "Release",
+            "certificate_serial_number": "8aac8a93296c9910d4a4474853d66cb1",
+            "hash_algorithm": "HMAC-SHA256",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "Nexus9k",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "Hardware Anchor",
+              "version": "F01286R21.05a95e01a2024-10-16"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

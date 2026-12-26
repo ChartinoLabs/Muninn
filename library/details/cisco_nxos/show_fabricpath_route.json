@@ -1,0 +1,154 @@
+{
+  "os": "cisco_nxos",
+  "command": "show fabricpath route",
+  "schema": {
+    "name": "ShowFabricpathRouteResult",
+    "fields": {
+      "topologies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "FabricPath topology name.",
+          "value": {
+            "name": "Topology",
+            "fields": {
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "FabricPath forwarding tag.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "FabricPath switch ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "FabricPath subswitch ID.",
+                      "value": {
+                        "name": "Route",
+                        "fields": {
+                          "next_hop_count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "next_hops": {
+                            "type": {
+                              "type": "list",
+                              "items": {
+                                "name": "NextHop",
+                                "fields": {
+                                  "interface": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "admin_distance": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "uptime": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "protocol": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and remote FabricPath destinations with multiple paths",
+      "input": "FabricPath Unicast Route Table\n'a/b/c' denotes ftag/switch-id/subswitch-id\n'[x/y]' denotes [admin distance/metric]\nftag 0 is local ftag\nsubswitch-id 0 is default subswitch-id\nFabricPath Unicast Route Table for Topology-Default\n0/10/0, number of next-hops: 0\n  via ----, [60/0], 5 day/s 11:35:56, local\n1/20/0, number of next-hops: 1\n  via Po2, [115/40], 5 day/s 11:35:23, isis_l2mp-default\n  via Eth7/2, [115/40], 5 day/s 11:35:28, isis_l2mp-default\n1/35/0, number of next-hops: 0\n  via ----, [60/0], 5 day/s 11:35:26, local\n",
+      "expected": {
+        "topologies": {
+          "Topology-Default": {
+            "routes": {
+              "0": {
+                "10": {
+                  "0": {
+                    "next_hop_count": 0,
+                    "next_hops": [
+                      {
+                        "admin_distance": 60,
+                        "metric": 0,
+                        "uptime": "5 day/s 11:35:56",
+                        "protocol": "local"
+                      }
+                    ]
+                  }
+                }
+              },
+              "1": {
+                "20": {
+                  "0": {
+                    "next_hop_count": 1,
+                    "next_hops": [
+                      {
+                        "interface": "Port-channel2",
+                        "admin_distance": 115,
+                        "metric": 40,
+                        "uptime": "5 day/s 11:35:23",
+                        "protocol": "isis_l2mp-default"
+                      },
+                      {
+                        "interface": "Ethernet7/2",
+                        "admin_distance": 115,
+                        "metric": 40,
+                        "uptime": "5 day/s 11:35:28",
+                        "protocol": "isis_l2mp-default"
+                      }
+                    ]
+                  }
+                },
+                "35": {
+                  "0": {
+                    "next_hop_count": 0,
+                    "next_hops": [
+                      {
+                        "admin_distance": 60,
+                        "metric": 0,
+                        "uptime": "5 day/s 11:35:26",
+                        "protocol": "local"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
