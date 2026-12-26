@@ -1,0 +1,118 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp all instance-id * ipv6 publisher",
+  "schema": {
+    "name": "ShowLispPublisherResult",
+    "fields": {
+      "publishers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Peer IP address with an optional port.",
+          "value": {
+            "name": "Publisher",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pubsub_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer IP address with an optional port.",
+              "value": {
+                "type": "ref",
+                "name": "Publisher"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Publisher tables for two instances",
+      "input": "206-PxTR#show lisp all instance-id * ipv6 publisher\n\n=================================================\nOutput for router lisp 0 instance-id 4100\n=================================================\nLISP Publisher Information\nPublisher                               State                          Session          Type             PubSub State\n23.23.23.23                             ETR Map-Server not found       Down             L                Off\n44.44.44.44                             Reachable                      Up               L                Established\n100.100.100.100                         Reachable                      Up               T                Established\n\n=================================================\nOutput for router lisp 0 instance-id 4101\n=================================================\nLISP Publisher Information\nPublisher                               State                          Session          Type             PubSub State\n23.23.23.23                             ETR Map-Server not found       Down             L                Off\n44.44.44.44                             Reachable                      Up               L                Established\n100.100.100.100                         Reachable                      Up               T                Established",
+      "expected": {
+        "routers": {
+          "0": {
+            "4100": {
+              "23.23.23.23": {
+                "state": "ETR Map-Server not found",
+                "session": "Down",
+                "type": "L",
+                "pubsub_state": "Off"
+              },
+              "44.44.44.44": {
+                "state": "Reachable",
+                "session": "Up",
+                "type": "L",
+                "pubsub_state": "Established"
+              },
+              "100.100.100.100": {
+                "state": "Reachable",
+                "session": "Up",
+                "type": "T",
+                "pubsub_state": "Established"
+              }
+            },
+            "4101": {
+              "23.23.23.23": {
+                "state": "ETR Map-Server not found",
+                "session": "Down",
+                "type": "L",
+                "pubsub_state": "Off"
+              },
+              "44.44.44.44": {
+                "state": "Reachable",
+                "session": "Up",
+                "type": "L",
+                "pubsub_state": "Established"
+              },
+              "100.100.100.100": {
+                "state": "Reachable",
+                "session": "Up",
+                "type": "T",
+                "pubsub_state": "Established"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

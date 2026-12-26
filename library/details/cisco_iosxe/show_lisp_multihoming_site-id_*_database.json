@@ -1,0 +1,342 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp multihoming site-id * database",
+  "schema": {
+    "name": "ShowLispMultihomingSiteIdDatabaseResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "Database",
+              "fields": {
+                "lsbs": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "entries_total": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "no_route": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "inactive": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "do_not_register": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "sites": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "L2 multihoming site ID.",
+                    "value": {
+                      "name": "Site",
+                      "fields": {
+                        "prefixes": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IP or MAC EID prefix or named service.",
+                            "value": {
+                              "name": "Mapping",
+                              "fields": {
+                                "locator_set": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "auto_discover_rlocs": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "last_change": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "domain_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "service_insertion": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "locators": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Routing locator address.",
+                                    "value": {
+                                      "name": "Peer",
+                                      "fields": {
+                                        "priority": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "weight": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "source": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "state": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "map_servers": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Routing locator address.",
+                                    "value": {
+                                      "name": "MapServer",
+                                      "fields": {
+                                        "uptime": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "ack": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "domain_id": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "instances": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "LISP instance ID.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "IP or MAC EID prefix or named service.",
+                              "value": {
+                                "type": "ref",
+                                "name": "Mapping"
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sites": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2 multihoming site ID.",
+          "value": {
+            "type": "ref",
+            "name": "Site"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two sites with configured and discovered locators",
+      "input": "iolxtr11#show lisp multihoming site-id * database\nL2-xTRs-00258, locator-set l2mh-loc-set-600, auto-discover-rlocs\n  Uptime: 01:44:06, Last-change: 01:39:00\n  Domain-ID: local\n  L2 Multihoming Site ID: 600\n  Service-Insertion: N/A\n  Locator       Pri/Wgt  Source     State\n  100.11.11.11   10/50   cfg-intf   site-self, reachable\n  100.22.22.22   10/50   auto-disc  site-other, unknown\nL2-xTRs-002BC, locator-set l2mh-loc-set-700, auto-discover-rlocs\n  Uptime: 01:44:06, Last-change: 01:39:00\n  Domain-ID: local\n  L2 Multihoming Site ID: 700\n  Service-Insertion: N/A\n  Locator       Pri/Wgt  Source     State\n  100.11.11.11   10/50   cfg-intf   site-self, reachable\n  100.22.22.22   10/50   auto-disc  site-other, unknown\niolxtr11#\n",
+      "expected": {
+        "sites": {
+          "600": {
+            "prefixes": {
+              "L2-xTRs-00258": {
+                "auto_discover_rlocs": true,
+                "locator_set": "l2mh-loc-set-600",
+                "uptime": "01:44:06",
+                "last_change": "01:39:00",
+                "domain_id": "local",
+                "locators": {
+                  "100.11.11.11": {
+                    "priority": 10,
+                    "weight": 50,
+                    "source": "cfg-intf",
+                    "state": "site-self, reachable"
+                  },
+                  "100.22.22.22": {
+                    "priority": 10,
+                    "weight": 50,
+                    "source": "auto-disc",
+                    "state": "site-other, unknown"
+                  }
+                }
+              }
+            }
+          },
+          "700": {
+            "prefixes": {
+              "L2-xTRs-002BC": {
+                "auto_discover_rlocs": true,
+                "locator_set": "l2mh-loc-set-700",
+                "uptime": "01:44:06",
+                "last_change": "01:39:00",
+                "domain_id": "local",
+                "locators": {
+                  "100.11.11.11": {
+                    "priority": 10,
+                    "weight": 50,
+                    "source": "cfg-intf",
+                    "state": "site-self, reachable"
+                  },
+                  "100.22.22.22": {
+                    "priority": 10,
+                    "weight": 50,
+                    "source": "auto-disc",
+                    "state": "site-other, unknown"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multihoming database with IPv6 locators",
+      "input": "router#show lisp multihoming site-id * database\nL2-xTRs-00064, locator-set l2mh-loc-set-100, auto-discover-rlocs\n  Uptime: 1d06h, Last-change: 02:17:22\n  Domain-ID: local\n  L2 Multihoming Site ID: 100\n  Service-Insertion: N/A\n  Locator                  Pri/Wgt  Source     State\n  2001:db8:100:11::11       10/10   cfg-intf   site-self, reachable\n  2001:db8:100:22::22       10/10   auto-disc  site-other, unknown\nrouter#\n",
+      "expected": {
+        "sites": {
+          "100": {
+            "prefixes": {
+              "L2-xTRs-00064": {
+                "auto_discover_rlocs": true,
+                "locator_set": "l2mh-loc-set-100",
+                "uptime": "1d06h",
+                "last_change": "02:17:22",
+                "domain_id": "local",
+                "locators": {
+                  "2001:db8:100:11::11": {
+                    "priority": 10,
+                    "weight": 10,
+                    "source": "cfg-intf",
+                    "state": "site-self, reachable"
+                  },
+                  "2001:db8:100:22::22": {
+                    "priority": 10,
+                    "weight": 10,
+                    "source": "auto-disc",
+                    "state": "site-other, unknown"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Mapping database with LSBs and entry counts",
+      "input": "show lisp multihoming site-id * database\nLISP ETR DN Mapping Database for LISP 0 EID-table N/A (IID 16777214), LSBs: 0x3\nEntries total 1, no-route 0, inactive 0, do-not-register 0\n\nL2-xTRs-00064, locator-set l2mh-loc-set-100, auto-discover-rlocs\n  Uptime: 00:02:53, Last-change: 00:01:49\n  Domain-ID: local\n  L2 Multihoming Site ID: 100\n  Service-Insertion: N/A\n  Locator       Pri/Wgt  Source     State\n  100.11.11.11   10/50   cfg-intf   site-self, reachable\n  100.22.22.22   10/50   auto-disc  site-other, unknown\niolxtr11#\n",
+      "expected": {
+        "routers": {
+          "0": {
+            "16777214": {
+              "sites": {
+                "100": {
+                  "prefixes": {
+                    "L2-xTRs-00064": {
+                      "auto_discover_rlocs": true,
+                      "locator_set": "l2mh-loc-set-100",
+                      "uptime": "00:02:53",
+                      "last_change": "00:01:49",
+                      "domain_id": "local",
+                      "locators": {
+                        "100.11.11.11": {
+                          "priority": 10,
+                          "weight": 50,
+                          "source": "cfg-intf",
+                          "state": "site-self, reachable"
+                        },
+                        "100.22.22.22": {
+                          "priority": 10,
+                          "weight": 50,
+                          "source": "auto-disc",
+                          "state": "site-other, unknown"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "lsbs": "0x3",
+              "entries_total": 1,
+              "no_route": 0,
+              "inactive": 0,
+              "do_not_register": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp session redundancy",
+  "schema": {
+    "name": "ShowLispSessionRedundancyResult",
+    "fields": {
+      "passive_sessions": {
+        "type": {
+          "name": "Synchronization",
+          "fields": {
+            "synced": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pending_tcp_action": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pending_checkpoint": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "listeners": {
+        "type": {
+          "type": "ref",
+          "name": "Synchronization"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Passive session and listener counters",
+      "input": "Redundancy for LISP sessions\n\n  Passive sessions\n    Synced/pending TCP action/pending checkpoint: 5/2/3\n\n  Listeners\n    Synced/pending TCP action/pending checkpoint: 7/0/3",
+      "expected": {
+        "passive_sessions": {
+          "synced": 5,
+          "pending_tcp_action": 2,
+          "pending_checkpoint": 3
+        },
+        "listeners": {
+          "synced": 7,
+          "pending_tcp_action": 0,
+          "pending_checkpoint": 3
+        }
+      }
+    }
+  ]
+}

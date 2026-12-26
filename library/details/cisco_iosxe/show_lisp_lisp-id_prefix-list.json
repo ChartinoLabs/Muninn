@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp <lisp-id> prefix-list",
+  "schema": {
+    "name": "ShowLispPrefixListResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router LISP ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Prefix list name.",
+            "value": {
+              "name": "PrefixList",
+              "fields": {
+                "count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "users": {
+                  "type": {
+                    "name": "Users",
+                    "fields": {
+                      "addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Prefix list user role, such as ITR Map Resolver.",
+                          "value": {
+                            "type": "list",
+                            "items": "str"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "imports": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "LISP instance ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Address family, such as `IPv4 Unicast`.",
+                      "value": {
+                        "type": "ref",
+                        "name": "Users"
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "entries": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "name": "PrefixEntry",
+                      "fields": {
+                        "sources": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "publications_sourcing_entry": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "first_added": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "last_verified_by": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "last_verified": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

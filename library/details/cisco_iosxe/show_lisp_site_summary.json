@@ -1,0 +1,224 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp site summary",
+  "schema": {
+    "name": "ShowLispSiteSummaryResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "name": "Summary",
+            "fields": {
+              "sites": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LISP site name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Address family, such as `IPv4 Unicast`.",
+                    "value": {
+                      "name": "SiteCounters",
+                      "fields": {
+                        "configured": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "registered": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "inconsistent": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "site_registration_limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "site_registration_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address_resolution_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "configured_sites": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "registered_sites": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sites_with_inconsistent_registrations": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "EidCounters",
+                    "fields": {
+                      "configured_eid_prefixes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "registered_eid_prefixes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two sites including an unregistered site",
+      "input": "                     ----------- IPv4 ----------- ----------- IPv6 ----------- ----------- MAC -----------\nSite name            Configured Registered Incons Configured Registered Incons Configured Registered Incons\nEdoras                        0          0      0          0          0      0          0          0      0\nShire                         4          2      0          3          2      0          3          1      0\n\nSite-registration limit for router lisp 0:              0\nSite-registration count for router lisp 0:              5\nNumber of address-resolution entries:                   3\nNumber of configured sites:                             2\nNumber of registered sites:                             1\nSites with inconsistent registrations:                  0\nIPv4\n  Number of configured EID prefixes:                    4\n  Number of registered EID prefixes:                    2\nIPv6\n  Number of configured EID prefixes:                    3\n  Number of registered EID prefixes:                    2\nMAC\n  Number of configured EID prefixes:                    3\n  Number of registered EID prefixes:                    1\n",
+      "expected": {
+        "routers": {
+          "0": {
+            "sites": {
+              "Edoras": {
+                "IPv4": {
+                  "configured": 0,
+                  "registered": 0,
+                  "inconsistent": 0
+                },
+                "IPv6": {
+                  "configured": 0,
+                  "registered": 0,
+                  "inconsistent": 0
+                },
+                "MAC": {
+                  "configured": 0,
+                  "registered": 0,
+                  "inconsistent": 0
+                }
+              },
+              "Shire": {
+                "IPv4": {
+                  "configured": 4,
+                  "registered": 2,
+                  "inconsistent": 0
+                },
+                "IPv6": {
+                  "configured": 3,
+                  "registered": 2,
+                  "inconsistent": 0
+                },
+                "MAC": {
+                  "configured": 3,
+                  "registered": 1,
+                  "inconsistent": 0
+                }
+              }
+            },
+            "site_registration_limit": 0,
+            "site_registration_count": 5,
+            "address_resolution_entries": 3,
+            "configured_sites": 2,
+            "registered_sites": 1,
+            "sites_with_inconsistent_registrations": 0,
+            "address_families": {
+              "IPv4": {
+                "configured_eid_prefixes": 4,
+                "registered_eid_prefixes": 2
+              },
+              "IPv6": {
+                "configured_eid_prefixes": 3,
+                "registered_eid_prefixes": 2
+              },
+              "MAC": {
+                "configured_eid_prefixes": 3,
+                "registered_eid_prefixes": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv4 and MAC totals without IPv6 totals",
+      "input": "                     ----------- IPv4 ----------- ----------- IPv6 ----------- ----------- MAC ----------- \nSite name            Configured Registered Incons Configured Registered Incons Configured Registered Incons\nsite_uci                     10         19      0          0          0      0          6         16      0\n\nSite-registration limit for router lisp 0:              0\nSite-registration count for router lisp 0:             35\nNumber of address-resolution entries:                  18\nNumber of configured sites:                             1\nNumber of registered sites:                             1\nSites with inconsistent registrations:                  0\nIPv4\n  Number of configured EID prefixes:                   10\n  Number of registered EID prefixes:                   19\nMAC\n  Number of configured EID prefixes:                    6\n  Number of registered EID prefixes:                   16\n",
+      "expected": {
+        "routers": {
+          "0": {
+            "sites": {
+              "site_uci": {
+                "IPv4": {
+                  "configured": 10,
+                  "registered": 19,
+                  "inconsistent": 0
+                },
+                "IPv6": {
+                  "configured": 0,
+                  "registered": 0,
+                  "inconsistent": 0
+                },
+                "MAC": {
+                  "configured": 6,
+                  "registered": 16,
+                  "inconsistent": 0
+                }
+              }
+            },
+            "site_registration_limit": 0,
+            "site_registration_count": 35,
+            "address_resolution_entries": 18,
+            "configured_sites": 1,
+            "registered_sites": 1,
+            "sites_with_inconsistent_registrations": 0,
+            "address_families": {
+              "IPv4": {
+                "configured_eid_prefixes": 10,
+                "registered_eid_prefixes": 19
+              },
+              "MAC": {
+                "configured_eid_prefixes": 6,
+                "registered_eid_prefixes": 16
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

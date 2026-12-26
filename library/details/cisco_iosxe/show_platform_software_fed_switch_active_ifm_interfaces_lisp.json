@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed switch active ifm interfaces lisp",
+  "schema": {
+    "name": "ShowPlatformSoftwareFedIfmInterfacesResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "if_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LISP base interface",
+      "input": "Interface                         IF_ID               State\n----------------------------------------------------------------------\nLISP0                             0x0000054c          Ready",
+      "expected": {
+        "interfaces": {
+          "LISP0": {
+            "if_id": "0x0000054c",
+            "state": "Ready"
+          }
+        }
+      }
+    }
+  ]
+}

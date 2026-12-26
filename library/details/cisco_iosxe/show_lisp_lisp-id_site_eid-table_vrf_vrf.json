@@ -1,0 +1,86 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp <lisp-id> site eid-table vrf <vrf>",
+  "schema": {
+    "name": "ShowLispServerResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP instance ID.",
+          "value": {
+            "name": "SiteTable",
+            "fields": {
+              "sites": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LISP site name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IP or MAC EID prefix or named service.",
+                    "value": {
+                      "name": "Registration",
+                      "fields": {
+                        "last_register": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "up": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "reliable_transport": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        },
+                        "locators_down_or_unreachable": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        },
+                        "who_last_registered": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "type": "ref",
+              "name": "SiteTable"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

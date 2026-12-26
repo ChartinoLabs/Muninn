@@ -1,0 +1,203 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp prefix-list",
+  "schema": {
+    "name": "ShowLispPrefixListResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router LISP ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Prefix list name.",
+            "value": {
+              "name": "PrefixList",
+              "fields": {
+                "count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "users": {
+                  "type": {
+                    "name": "Users",
+                    "fields": {
+                      "addresses": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Prefix list user role, such as ITR Map Resolver.",
+                          "value": {
+                            "type": "list",
+                            "items": "str"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "imports": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "LISP instance ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Address family, such as `IPv4 Unicast`.",
+                      "value": {
+                        "type": "ref",
+                        "name": "Users"
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "entries": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "name": "PrefixEntry",
+                      "fields": {
+                        "sources": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "publications_sourcing_entry": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "first_added": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "last_verified_by": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "last_verified": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and IPv6 static prefixes with repeated users",
+      "input": "206-PxTR#show lisp prefix-list          \nLISP Prefix List information for router lisp 0\n\nPrefix List: site1\n    Number of entries: 4       \n    Users:\n\tITR Map Resolver    100.100.100.100\n\tITR Map Resolver    44.44.44.44\n\tETR Map Server      100.100.100.100\n\tETR Map Server      44.44.44.44\n\tITR Map Resolver    100.100.100.100\n\tITR Map Resolver    44.44.44.44\n\tETR Map Server      100.100.100.100\n\tETR Map Server      44.44.44.44\n\tITR Map Resolver    100.100.100.100\n\tITR Map Resolver    44.44.44.44\n\tETR Map Server      100.100.100.100\n\tETR Map Server      44.44.44.44\n\tRoute Import        \n\tImport Publication  \n\tImport              \n\tITR Map Resolver    100.100.100.100\n\tITR Map Resolver    44.44.44.44\n\tETR Map Server      100.100.100.100\n\tETR Map Server      100.100.100.100\n\tETR Map Server      44.44.44.44\n\tETR Map Server      44.44.44.44\n    Entries:\n\t2001:192:168:1::/64\n\t    Sources: static\n\t    First added: 22:56:16, last verified: by static, 22:56:16\n\t2001:193:168:1::/64\n\t    Sources: static\n\t    First added: 22:56:16, last verified: by static, 22:56:16\n\t192.168.1.0/24\n\t    Sources: static\n\t    First added: 22:56:16, last verified: by static, 22:56:16\n\t193.168.1.0/24\n\t    Sources: static\n\t    First added: 22:56:16, last verified: by static, 22:56:16\n206-PxTR#\n",
+      "expected": {
+        "routers": {
+          "0": {
+            "site1": {
+              "entries": {
+                "2001:192:168:1::/64": {
+                  "sources": [
+                    "static"
+                  ],
+                  "first_added": "22:56:16",
+                  "last_verified_by": "static",
+                  "last_verified": "22:56:16"
+                },
+                "2001:193:168:1::/64": {
+                  "sources": [
+                    "static"
+                  ],
+                  "first_added": "22:56:16",
+                  "last_verified_by": "static",
+                  "last_verified": "22:56:16"
+                },
+                "192.168.1.0/24": {
+                  "sources": [
+                    "static"
+                  ],
+                  "first_added": "22:56:16",
+                  "last_verified_by": "static",
+                  "last_verified": "22:56:16"
+                },
+                "193.168.1.0/24": {
+                  "sources": [
+                    "static"
+                  ],
+                  "first_added": "22:56:16",
+                  "last_verified_by": "static",
+                  "last_verified": "22:56:16"
+                }
+              },
+              "count": 4,
+              "users": {
+                "addresses": {
+                  "ITR Map Resolver": [
+                    "100.100.100.100",
+                    "44.44.44.44",
+                    "100.100.100.100",
+                    "44.44.44.44",
+                    "100.100.100.100",
+                    "44.44.44.44",
+                    "100.100.100.100",
+                    "44.44.44.44"
+                  ],
+                  "ETR Map Server": [
+                    "100.100.100.100",
+                    "44.44.44.44",
+                    "100.100.100.100",
+                    "44.44.44.44",
+                    "100.100.100.100",
+                    "44.44.44.44",
+                    "100.100.100.100",
+                    "100.100.100.100",
+                    "44.44.44.44",
+                    "44.44.44.44"
+                  ]
+                },
+                "imports": [
+                  "Route Import",
+                  "Import Publication",
+                  "Import"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

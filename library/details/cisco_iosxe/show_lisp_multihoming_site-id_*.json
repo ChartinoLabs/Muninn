@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp multihoming site-id *",
+  "schema": {
+    "name": "ShowLispMultihomingSiteIdResult",
+    "fields": {
+      "top_ids": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP top ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "L2 multihoming site ID.",
+            "value": {
+              "name": "Site",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "peer_sync": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "stp_tracking": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interfaces": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two multihoming sites and Ethernet interfaces",
+      "input": "iolxtr11#show lisp multihoming site-id *\nLISP L2 Multihoming Information for LISP top ID 0\n \nMultihoming Site ID: 123\nMode:                Single-Active\nPeer Sync:           Enabled\nSTP Tracking:        Enabled\nInterface(s):        Ethernet Gi1/0/1\n \nMultihoming Site ID: 456\nMode:                Single-Active\nPeer Sync:           Enabled\nSTP Tracking:        Enabled\nInterface(s):        Ethernet Gi1/0/2\n",
+      "expected": {
+        "top_ids": {
+          "0": {
+            "123": {
+              "mode": "Single-Active",
+              "peer_sync": "Enabled",
+              "stp_tracking": "Enabled",
+              "interface_type": "Ethernet",
+              "interfaces": [
+                "GigabitEthernet1/0/1"
+              ]
+            },
+            "456": {
+              "mode": "Single-Active",
+              "peer_sync": "Enabled",
+              "stp_tracking": "Enabled",
+              "interface_type": "Ethernet",
+              "interfaces": [
+                "GigabitEthernet1/0/2"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

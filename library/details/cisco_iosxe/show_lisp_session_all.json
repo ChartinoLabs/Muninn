@@ -1,0 +1,125 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp session all",
+  "schema": {
+    "name": "LispResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "SessionTable",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "established": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Peer IP address with an optional port.",
+                  "value": {
+                    "name": "Session",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "up_down": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "inbound": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "outbound": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "users": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rtt_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple peer ports and RTT counters",
+      "input": "Sessions for VRF default, total: 7, established: 4\nPeer                           State      Up/Down        In/Out   Users  RTT(ms)\n201.201.201.201:22400          Up         00:06:22       14/16    4      125\n202.202.202.202:13541          Up         00:06:22       12/13    4      125\n203.203.203.203:4342           Up         00:07:19       10/5     4      0\n203.203.203.203:42424          Up         00:07:19        5/10    3      125",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "total": 7,
+            "established": 4,
+            "peers": {
+              "201.201.201.201:22400": {
+                "inbound": 14,
+                "outbound": 16,
+                "users": 4,
+                "rtt_ms": 125,
+                "state": "Up",
+                "up_down": "00:06:22"
+              },
+              "202.202.202.202:13541": {
+                "inbound": 12,
+                "outbound": 13,
+                "users": 4,
+                "rtt_ms": 125,
+                "state": "Up",
+                "up_down": "00:06:22"
+              },
+              "203.203.203.203:4342": {
+                "inbound": 10,
+                "outbound": 5,
+                "users": 4,
+                "rtt_ms": 0,
+                "state": "Up",
+                "up_down": "00:07:19"
+              },
+              "203.203.203.203:42424": {
+                "inbound": 5,
+                "outbound": 10,
+                "users": 3,
+                "rtt_ms": 125,
+                "state": "Up",
+                "up_down": "00:07:19"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

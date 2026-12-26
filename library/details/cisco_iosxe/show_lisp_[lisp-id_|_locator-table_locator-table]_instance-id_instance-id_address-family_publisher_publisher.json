@@ -1,0 +1,162 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp [<lisp-id> | locator-table <locator-table>] instance-id <instance-id> <address-family> publisher <publisher>",
+  "schema": {
+    "name": "ShowLispPublisherDetailResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "PublisherInstance",
+              "fields": {
+                "vrfs": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VRF name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Address family, such as `IPv4 Unicast`.",
+                      "value": {
+                        "name": "PublisherTable",
+                        "fields": {
+                          "publisher_state": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "publisher_epoch": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "entries_total": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "prefixes": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                              "value": {
+                                "name": "PublisherEntry",
+                                "fields": {
+                                  "epoch": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "last_published": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "ttl": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "state": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "locators": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Routing locator address.",
+                                      "value": {
+                                        "name": "PublishedLocator",
+                                        "fields": {
+                                          "priority": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "weight": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "state": {
+                                            "type": "str",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "encap_iid": {
+                                            "type": "str",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "rdp": {
+                                            "type": "str",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "affinity_ids": {
+                                            "type": {
+                                              "type": "list",
+                                              "items": "str"
+                                            },
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "publisher_not_found": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP instance ID.",
+          "value": {
+            "type": "ref",
+            "name": "PublisherInstance"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

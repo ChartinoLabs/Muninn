@@ -1,0 +1,184 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp multihoming site-id * detail",
+  "schema": {
+    "name": "ShowLispMultihomingSiteIdDetailResult",
+    "fields": {
+      "lisp_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP top ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "L2 multihoming site ID.",
+            "value": {
+              "name": "Site",
+              "fields": {
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "peer_sync": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "stp_tracking": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface_status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "l2_host_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "peers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Routing locator address.",
+                    "value": {
+                      "name": "Peer",
+                      "fields": {
+                        "priority": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "weight": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "df_status": {
+                  "type": {
+                    "name": "DfStatus",
+                    "fields": {
+                      "active": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "standby": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two sites with different interface states and DF assignments",
+      "input": "iolxtr11#show lisp multihoming site-id * detail\nLISP L2 Multihoming Information for LISP top ID 0\n \nMultihoming Site ID: 123\n  Mode:                Single-Active\n  Peer Sync:           Enabled\n  STP Tracking:        Enabled\n  Interface(s):        Ethernet Gi1/0/1\n  Interface Status:    Down\n  L2 Host Count:       10\n  Multihoming Peers:\n    Locator       Pri/Wgt  Source     State\n    100.11.11.11   10/50   cfg-intf   site-self, reachable\n  DF Status:\n    Active: 4100\n    Standby: 4101\n \nMultihoming Site ID: 456\n  Mode:                Single-Active\n  Peer Sync:           Enabled\n  STP Tracking:        Enabled\n  Interface Status:    Up\n  L2 Host Count:       10\n  Multihoming Peers:\n    Locator       Pri/Wgt  Source     State\n    100.11.11.11   10/50   cfg-intf   site-self, reachable\n  DF Status:\n    Active: All\n    Standby: None\n",
+      "expected": {
+        "lisp_instances": {
+          "0": {
+            "123": {
+              "mode": "Single-Active",
+              "peer_sync": "Enabled",
+              "stp_tracking": "Enabled",
+              "interface": "GigabitEthernet1/0/1",
+              "interface_status": "Down",
+              "l2_host_count": 10,
+              "interface_type": "Ethernet",
+              "peers": {
+                "100.11.11.11": {
+                  "priority": 10,
+                  "weight": 50,
+                  "source": "cfg-intf",
+                  "state": "site-self, reachable"
+                }
+              },
+              "df_status": {
+                "active": [
+                  "4100"
+                ],
+                "standby": [
+                  "4101"
+                ]
+              }
+            },
+            "456": {
+              "mode": "Single-Active",
+              "peer_sync": "Enabled",
+              "stp_tracking": "Enabled",
+              "interface_status": "Up",
+              "l2_host_count": 10,
+              "peers": {
+                "100.11.11.11": {
+                  "priority": 10,
+                  "weight": 50,
+                  "source": "cfg-intf",
+                  "state": "site-self, reachable"
+                }
+              },
+              "df_status": {
+                "active": [
+                  "All"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp [<lisp-id>] instance-id <instance-id> ethernet server reverse-address-resolution {detail | <mac>}",
+  "schema": {
+    "name": "LispReverseAddressResolutionDetailResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "ReverseRegistrations",
+              "fields": {
+                "sites": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "LISP site name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Hardware address with prefix length.",
+                      "value": {
+                        "name": "HardwareRegistration",
+                        "fields": {
+                          "first_registered": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "last_registered": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "registration_errors": {
+                            "type": {
+                              "name": "RegistrationErrors",
+                              "fields": {
+                                "authentication_failures": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "allowed_locators_mismatch": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "etrs": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Peer IP address with an optional port.",
+                              "value": {
+                                "name": "EtrRegistration",
+                                "fields": {
+                                  "local": {
+                                    "type": "bool",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "last_registered": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "ttl": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "xtr_id": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "site_id": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "registered_addresses": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "l3_instance_id": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "host_addresses": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "message": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

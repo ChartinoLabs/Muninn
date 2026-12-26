@@ -1,0 +1,103 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp <lisp-id> extranet summary",
+  "schema": {
+    "name": "ShowLispExtranetSummaryResult",
+    "fields": {
+      "total_extranets": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "eid_prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Limits",
+            "fields": {
+              "max_allowed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "extranets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Extranet name.",
+          "value": {
+            "name": "Extranet",
+            "fields": {
+              "provider_instances": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LISP instance ID.",
+                  "value": {
+                    "name": "PrefixCounts",
+                    "fields": {
+                      "address_families": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address family, such as `IPv4 Unicast`.",
+                          "value": "int"
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "total": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_subscriber_instances": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "subscriber_eid_prefixes": {
+                "type": {
+                  "type": "ref",
+                  "name": "PrefixCounts"
+                },
+                "required": true,
+                "description": null
+              },
+              "eid_prefixes": {
+                "type": {
+                  "type": "ref",
+                  "name": "PrefixCounts"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

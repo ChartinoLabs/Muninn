@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp <lisp-id> instance-id <instance-id> <address-family> server <address-resolution> <eid> registration-history",
+  "schema": {
+    "name": "ShowLispRegistrationHistoryResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "History",
+              "fields": {
+                "timezone": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "LISP instance ID.",
+                    "value": {
+                      "type": "list",
+                      "items": {
+                        "name": "Event",
+                        "fields": {
+                          "timestamp": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "protocol": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "roam": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "wlc": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "source": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "qualifier": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "eid_prefix": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "locator": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "history": {
+        "type": {
+          "type": "ref",
+          "name": "History"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

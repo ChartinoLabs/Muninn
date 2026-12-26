@@ -1,0 +1,120 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp [<lisp-id> | locator-table <locator-table>] instance-id <instance-id> <service> subscription {detail | <eid-prefix>}",
+  "schema": {
+    "name": "ShowLispSubscriptionDetailResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "Instance",
+              "fields": {
+                "vlans": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VLAN ID.",
+                    "value": {
+                      "name": "SubscriptionTable",
+                      "fields": {
+                        "entries": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "prefixes": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IP or MAC EID prefix or named service.",
+                            "value": {
+                              "name": "Subscription",
+                              "fields": {
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "last_change": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "sources": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "map_servers": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Map-server address.",
+                                    "value": {
+                                      "name": "ServerState",
+                                      "fields": {
+                                        "state": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "vrfs": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VRF name.",
+                    "value": {
+                      "type": "ref",
+                      "name": "SubscriptionTable"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "subscriptions": {
+                  "type": {
+                    "type": "ref",
+                    "name": "SubscriptionTable"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

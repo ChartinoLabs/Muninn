@@ -1,0 +1,356 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp platform",
+  "schema": {
+    "name": "ShowLispPlatformResult",
+    "fields": {
+      "parallel_lisp_instance_limit": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rloc_forwarding_support": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "RlocSupport",
+            "fields": {
+              "local": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "signal_forward_support": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "platform_reported_limits": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Platform forwarding layer, such as L2 or L3.",
+          "value": {
+            "name": "PlatformLimit",
+            "fields": {
+              "limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_current_utilization_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "EidCounters",
+                    "fields": {
+                      "multiplier": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_eid_counter": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_eid_counter": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_eid_idle_counter": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mapping_cache_full": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "software_only_counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "ref",
+            "name": "EidCounters"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "latest_supported_config_style": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_config_style": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Forwarding support and configuration styles",
+      "input": "\n202-XTR#show lisp platform\nParallel LISP instance limit:      2000\nRLOC forwarding support:\nIPv4 RLOC, local:                 OK\nIPv6 RLOC, local:                 OK\nMAC RLOC, local:                  Unsupported\nIPv4 RLOC, remote:                OK\nIPv6 RLOC, remote:                OK\nMAC RLOC, remote:                 Unsupported\nLatest supported config style:     Service and instance\nCurrent config style:              Service and instance",
+      "expected": {
+        "rloc_forwarding_support": {
+          "IPv4": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "IPv6": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "MAC": {
+            "local": "Unsupported",
+            "remote": "Unsupported"
+          }
+        },
+        "parallel_lisp_instance_limit": 2000,
+        "latest_supported_config_style": "Service and instance",
+        "current_config_style": "Service and instance"
+      }
+    },
+    {
+      "name": "L2 and L3 limits with idle counts and cache status",
+      "input": "show lisp platform\n  Parallel LISP instance limit:      2000\n  RLOC forwarding support:\n   IPv4 RLOC, local:                 OK\n   IPv6 RLOC, local:                 OK\n   MAC RLOC, local:                  Unsupported\n   IPv4 RLOC, remote:                OK\n   IPv6 RLOC, remote:                OK\n   MAC RLOC, remote:                 Unsupported\n  Support for signal+forward:\n   IPv4:                             Unsupported\n   IPv6:                             Unsupported\n   MAC:                              Unsupported\n  Platform reported limits:\n   L3 limit:                         2262144\n     Total Current utilization:      10%\n     IPv4 multiplier:                1\n     IPv4 local EID counter:         3\n     IPv4 remote EID counter:        130\n     IPv4 remote EID idle counter:   1\n     IPv4 mapping cache full:        no\n     IPv6 multiplier:                2\n     IPv6 local EID counter:         3\n     IPv6 remote EID counter:        4\n     IPv6 remote EID idle counter:   0\n     IPv6 mapping cache full:        no\n   L2 limit:                         262144\n     Total Current utilization:      0%\n     MAC multiplier:                 1\n     MAC local EID counter:          0\n     MAC remote EID counter:         0\n     MAC remote EID idle counter:    0\n     MAC mapping cache full:         no\n  Latest supported config style:     Service and instance\n  Current config style:              Service and instance",
+      "expected": {
+        "rloc_forwarding_support": {
+          "IPv4": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "IPv6": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "MAC": {
+            "local": "Unsupported",
+            "remote": "Unsupported"
+          }
+        },
+        "parallel_lisp_instance_limit": 2000,
+        "signal_forward_support": {
+          "IPv4": "Unsupported",
+          "IPv6": "Unsupported",
+          "MAC": "Unsupported"
+        },
+        "platform_reported_limits": {
+          "L3": {
+            "address_families": {
+              "IPv4": {
+                "multiplier": 1,
+                "local_eid_counter": 3,
+                "remote_eid_counter": 130,
+                "remote_eid_idle_counter": 1,
+                "mapping_cache_full": "no"
+              },
+              "IPv6": {
+                "multiplier": 2,
+                "local_eid_counter": 3,
+                "remote_eid_counter": 4,
+                "remote_eid_idle_counter": 0,
+                "mapping_cache_full": "no"
+              }
+            },
+            "limit": 2262144,
+            "total_current_utilization_percent": 10
+          },
+          "L2": {
+            "address_families": {
+              "MAC": {
+                "multiplier": 1,
+                "local_eid_counter": 0,
+                "remote_eid_counter": 0,
+                "remote_eid_idle_counter": 0,
+                "mapping_cache_full": "no"
+              }
+            },
+            "limit": 262144,
+            "total_current_utilization_percent": 0
+          }
+        },
+        "latest_supported_config_style": "Service and instance",
+        "current_config_style": "Service and instance"
+      }
+    },
+    {
+      "name": "Software-only EID counters and platform limits",
+      "input": "show lisp platform\n  Parallel LISP instance limit:      2000\n  RLOC forwarding support:\n   IPv4 RLOC, local:                 OK\n   IPv6 RLOC, local:                 OK\n   MAC RLOC, local:                  Unsupported\n   IPv4 RLOC, remote:                OK\n   IPv6 RLOC, remote:                OK\n   MAC RLOC, remote:                 Unsupported\n  Support for signal+forward:\n   IPv4:                             Unsupported\n   IPv6:                             Unsupported\n   MAC:                              Unsupported\n  Platform reported limits:\n   L3 limit:                         2262144\n     Total Current utilization:      10%\n     IPv4 multiplier:                1\n     IPv4 local EID counter:         3\n     IPv4 remote EID counter:        130\n     IPv4 remote EID idle counter:   1\n     IPv4 mapping cache full:        no\n     IPv6 multiplier:                2\n     IPv6 local EID counter:         3\n     IPv6 remote EID counter:        4\n     IPv6 remote EID idle counter:   0\n     IPv6 mapping cache full:        no\n   L2 limit:                         262144\n     Total Current utilization:      0%\n     MAC multiplier:                 1\n     MAC local EID counter:          0\n     MAC remote EID counter:         0\n     MAC remote EID idle counter:    0\n     MAC mapping cache full:         no\n\t Software-only counters:\n     IPv4 local EID counter:         0\n     IPv4 remote EID counter:        0\n     IPv6 local EID counter:         0\n     IPv6 remote EID counter:        0\n     MAC local EID counter:          0\n     MAC remote EID counter:         0\n  Latest supported config style:     Service and instance\n  Current config style:              Service and instance",
+      "expected": {
+        "rloc_forwarding_support": {
+          "IPv4": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "IPv6": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "MAC": {
+            "local": "Unsupported",
+            "remote": "Unsupported"
+          }
+        },
+        "parallel_lisp_instance_limit": 2000,
+        "signal_forward_support": {
+          "IPv4": "Unsupported",
+          "IPv6": "Unsupported",
+          "MAC": "Unsupported"
+        },
+        "platform_reported_limits": {
+          "L3": {
+            "address_families": {
+              "IPv4": {
+                "multiplier": 1,
+                "local_eid_counter": 3,
+                "remote_eid_counter": 130,
+                "remote_eid_idle_counter": 1,
+                "mapping_cache_full": "no"
+              },
+              "IPv6": {
+                "multiplier": 2,
+                "local_eid_counter": 3,
+                "remote_eid_counter": 4,
+                "remote_eid_idle_counter": 0,
+                "mapping_cache_full": "no"
+              }
+            },
+            "limit": 2262144,
+            "total_current_utilization_percent": 10
+          },
+          "L2": {
+            "address_families": {
+              "MAC": {
+                "multiplier": 1,
+                "local_eid_counter": 0,
+                "remote_eid_counter": 0,
+                "remote_eid_idle_counter": 0,
+                "mapping_cache_full": "no"
+              }
+            },
+            "limit": 262144,
+            "total_current_utilization_percent": 0
+          }
+        },
+        "software_only_counters": {
+          "IPv4": {
+            "local_eid_counter": 0,
+            "remote_eid_counter": 0
+          },
+          "IPv6": {
+            "local_eid_counter": 0,
+            "remote_eid_counter": 0
+          },
+          "MAC": {
+            "local_eid_counter": 0,
+            "remote_eid_counter": 0
+          }
+        },
+        "latest_supported_config_style": "Service and instance",
+        "current_config_style": "Service and instance"
+      }
+    },
+    {
+      "name": "Signal and forward support without idle counts",
+      "input": "show lisp platform\n  Parallel LISP instance limit:      2000\n  RLOC forwarding support:           \n   IPv4 RLOC, local:                 OK\n   IPv6 RLOC, local:                 OK\n   MAC RLOC, local:                  Unsupported\n   IPv4 RLOC, remote:                OK\n   IPv6 RLOC, remote:                OK\n   MAC RLOC, remote:                 Unsupported\n  Support for signal+forward:        \n   IPv4:                             OK\n   IPv6:                             OK\n   MAC:                              OK\n  Platform reported limits:          \n   L3 limit:                         32768\n     Total Current utilization:      0%\n     IPv4 multiplier:                1\n     IPv4 local EID counter:         15\n     IPv4 remote EID counter:        21\n     IPv6 multiplier:                2\n     IPv6 local EID counter:         0\n     IPv6 remote EID counter:        0\n   L2 limit:                         32768\n     Total Current utilization:      0%\n     MAC multiplier:                 1\n     MAC local EID counter:          21\n     MAC remote EID counter:         0\n  Latest supported config style:     Service and instance\n  Current config style:              Service and instance\n",
+      "expected": {
+        "rloc_forwarding_support": {
+          "IPv4": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "IPv6": {
+            "local": "OK",
+            "remote": "OK"
+          },
+          "MAC": {
+            "local": "Unsupported",
+            "remote": "Unsupported"
+          }
+        },
+        "parallel_lisp_instance_limit": 2000,
+        "signal_forward_support": {
+          "IPv4": "OK",
+          "IPv6": "OK",
+          "MAC": "OK"
+        },
+        "platform_reported_limits": {
+          "L3": {
+            "address_families": {
+              "IPv4": {
+                "multiplier": 1,
+                "local_eid_counter": 15,
+                "remote_eid_counter": 21
+              },
+              "IPv6": {
+                "multiplier": 2,
+                "local_eid_counter": 0,
+                "remote_eid_counter": 0
+              }
+            },
+            "limit": 32768,
+            "total_current_utilization_percent": 0
+          },
+          "L2": {
+            "address_families": {
+              "MAC": {
+                "multiplier": 1,
+                "local_eid_counter": 21,
+                "remote_eid_counter": 0
+              }
+            },
+            "limit": 32768,
+            "total_current_utilization_percent": 0
+          }
+        },
+        "latest_supported_config_style": "Service and instance",
+        "current_config_style": "Service and instance"
+      }
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp eid-table [vrf] <eid-table> dynamic-eid summary",
+  "schema": {
+    "name": "ShowLispDynamicEidSummaryResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "SummaryInstance",
+              "fields": {
+                "vrfs": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VRF name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Dynamic-EID name.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "IP or MAC EID prefix or named service.",
+                        "value": {
+                          "name": "SummaryEntry",
+                          "fields": {
+                            "interface": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "uptime": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "last_packet": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "pending_ping_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "dynamic_eids": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Dynamic-EID name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IP or MAC EID prefix or named service.",
+                      "value": {
+                        "type": "ref",
+                        "name": "SummaryEntry"
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

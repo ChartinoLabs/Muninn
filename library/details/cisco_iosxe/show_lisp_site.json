@@ -1,0 +1,129 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp site",
+  "schema": {
+    "name": "ShowLispServerResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP instance ID.",
+          "value": {
+            "name": "SiteTable",
+            "fields": {
+              "sites": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LISP site name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IP or MAC EID prefix or named service.",
+                    "value": {
+                      "name": "Registration",
+                      "fields": {
+                        "last_register": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "up": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "reliable_transport": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        },
+                        "locators_down_or_unreachable": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        },
+                        "who_last_registered": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "type": "ref",
+              "name": "SiteTable"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Long IPv6 endpoints on the first and subsequent rows",
+      "input": "LISP Site Registration Information\n* = Some locators are down or unreachable\n# = Some registrations are sourced by reliable transport\n\nSite Name      Last      Up     Who Last             Inst     EID Prefix\n               Register         Registered           ID\nShire          00:50:06  yes#   2222:2222:2222:2222::.27643\n                                                     4100     2001:192:168:1::/64\n               00:50:05  yes#   2333:2333:2333:2333::.27643\n                                                     4101     2001:192:168:2::/64\n               never     no     --                   4100     192.168.1.0/24\n               00:50:10  yes#   11.11.11.11:33079    4100     192.168.1.71/32\n",
+      "expected": {
+        "instances": {
+          "4100": {
+            "sites": {
+              "Shire": {
+                "2001:192:168:1::/64": {
+                  "last_register": "00:50:06",
+                  "up": "yes",
+                  "reliable_transport": true,
+                  "who_last_registered": "2222:2222:2222:2222::.27643"
+                },
+                "192.168.1.0/24": {
+                  "last_register": "never",
+                  "up": "no"
+                },
+                "192.168.1.71/32": {
+                  "last_register": "00:50:10",
+                  "up": "yes",
+                  "reliable_transport": true,
+                  "who_last_registered": "11.11.11.11:33079"
+                }
+              }
+            }
+          },
+          "4101": {
+            "sites": {
+              "Shire": {
+                "2001:192:168:2::/64": {
+                  "last_register": "00:50:05",
+                  "up": "yes",
+                  "reliable_transport": true,
+                  "who_last_registered": "2333:2333:2333:2333::.27643"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

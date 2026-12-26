@@ -1,0 +1,67 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp [<lisp-id> | locator-table <locator-table>] instance-id <instance-id> <service> publisher",
+  "schema": {
+    "name": "ShowLispPublisherResult",
+    "fields": {
+      "publishers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Peer IP address with an optional port.",
+          "value": {
+            "name": "Publisher",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pubsub_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer IP address with an optional port.",
+              "value": {
+                "type": "ref",
+                "name": "Publisher"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

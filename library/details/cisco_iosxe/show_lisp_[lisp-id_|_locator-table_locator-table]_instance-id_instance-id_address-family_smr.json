@@ -1,0 +1,49 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp [<lisp-id> | locator-table <locator-table>] instance-id <instance-id> <address-family> smr",
+  "schema": {
+    "name": "ShowLispSmrResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VRF name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "LISP instance ID.",
+              "value": {
+                "name": "SmrTable",
+                "fields": {
+                  "entries": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "prefixes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                      "value": "str"
+                    },
+                    "required": true,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

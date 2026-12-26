@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp vrf <vrf> session capability <rloc>",
+  "schema": {
+    "name": "ShowLispSessionCapabilityRlocResult",
+    "fields": {
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Peer IP address with an optional port.",
+          "value": {
+            "name": "Exchange",
+            "fields": {
+              "local_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capability_exchange_complete": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capability_sent": {
+                "type": {
+                  "name": "Capabilities",
+                  "fields": {
+                    "flags": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "capabilities": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "capability_received": {
+                "type": {
+                  "type": "ref",
+                  "name": "Capabilities"
+                },
+                "required": false,
+                "description": null
+              },
+              "receive_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "error_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,206 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp multihoming site-id <site-id> database <prefix>",
+  "schema": {
+    "name": "ShowLispMultihomingSiteIdDatabaseResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "Database",
+              "fields": {
+                "lsbs": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "entries_total": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "no_route": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "inactive": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "do_not_register": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "sites": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "L2 multihoming site ID.",
+                    "value": {
+                      "name": "Site",
+                      "fields": {
+                        "prefixes": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IP or MAC EID prefix or named service.",
+                            "value": {
+                              "name": "Mapping",
+                              "fields": {
+                                "locator_set": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "auto_discover_rlocs": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "last_change": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "domain_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "service_insertion": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "locators": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Routing locator address.",
+                                    "value": {
+                                      "name": "Peer",
+                                      "fields": {
+                                        "priority": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "weight": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "source": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "state": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "map_servers": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Routing locator address.",
+                                    "value": {
+                                      "name": "MapServer",
+                                      "fields": {
+                                        "uptime": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "ack": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "domain_id": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "instances": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "LISP instance ID.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "IP or MAC EID prefix or named service.",
+                              "value": {
+                                "type": "ref",
+                                "name": "Mapping"
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sites": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "L2 multihoming site ID.",
+          "value": {
+            "type": "ref",
+            "name": "Site"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,78 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp vrf <vrf> session established",
+  "schema": {
+    "name": "LispResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "SessionTable",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "established": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Peer IP address with an optional port.",
+                  "value": {
+                    "name": "Session",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "up_down": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "inbound": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "outbound": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "users": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rtt_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

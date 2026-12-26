@@ -1,0 +1,264 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp server registration-history",
+  "schema": {
+    "name": "ShowLispRegistrationHistoryResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "History",
+              "fields": {
+                "timezone": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "LISP instance ID.",
+                    "value": {
+                      "type": "list",
+                      "items": {
+                        "name": "Event",
+                        "fields": {
+                          "timestamp": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "protocol": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "roam": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "wlc": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "source": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "qualifier": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "eid_prefix": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "locator": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "history": {
+        "type": {
+          "type": "ref",
+          "name": "History"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple instances and address resolution events",
+      "input": "Map-Server registration history\nRoam = Did host move to a new location?\nWLC = Did registration come from a Wireless Controller?\nPrefix qualifier: + = Register Event, - = Deregister Event, * = AR register event\n\nTimestamp (EST)      Instance Proto Roam WLC Source           \n                                             EID prefix / Locator\n*Dec  1 09:34:15.025 16777214 UDP   No   No  12.1.1.6         \n                                           + 0.0.0.0/0\n*Dec  1 09:34:17.164 16777214 UDP   Yes  No  11.1.2.2         \n                                           + 0.0.0.0/0\n*Dec  1 09:34:17.164 16777214 UDP   Yes  No  10.1.1.1         \n                                           + 0.0.0.0/0\n*Dec  1 09:34:17.164      101 UDP   No   No  10.1.1.1         \n                                           + aabb.cc00.c901/48\n*Dec  1 09:34:17.164     4100 UDP   No   No  10.1.1.1         \n                                           + 192.168.1.71/32\n*Dec  1 09:34:17.164     4100 UDP   No   No  10.1.1.1         \n                                           + 2001:192:168:1::71/128\n*Dec  1 09:34:17.168 16777214 TCP   No   No  11.11.11.11      \n                                           + 0.0.0.0/0\n*Dec  1 09:34:17.168     4100 TCP   No   No  11.11.11.11      \n                                           + 192.168.1.71/32\n*Dec  1 09:34:17.168     4100 TCP   No   No  11.11.11.11      \n                                           + 2001:192:168:1::71/128\n*Dec  1 09:34:17.168      101 TCP   No   No  11.11.11.11      \n                                           + aabb.cc00.c901/48\n*Dec  1 09:34:17.168      101 TCP   No   No  11.11.11.11      \n                                           +*2001:192:168:1::71/128 / aabb.cc00.c901\n*Dec  1 09:34:17.168      101 TCP   No   No  11.11.11.11      \n                                           +*FE80::A8BB:CCFF:FE00:C901/128 / aabb.cc00.c901\n*Dec  1 09:34:17.168      101 TCP   No   No  11.11.11.11      \n                                           +*192.168.1.71/32 / aabb.cc00.c901\n*Dec  1 09:34:20.769 16777214 TCP   Yes  No  66.66.66.66      \n                                           + 0.0.0.0/0\n*Dec  1 09:34:21.286 16777214 TCP   Yes  No  22.22.22.22      \n                                           + 0.0.0.0/0\n*Dec  1 09:42:03.972     4100 TCP   No   No  22.22.22.22      \n                                           + 194.168.1.72/32",
+      "expected": {
+        "history": {
+          "timezone": "EST",
+          "instances": {
+            "16777214": [
+              {
+                "timestamp": "*Dec  1 09:34:15.025",
+                "qualifier": "+",
+                "eid_prefix": "0.0.0.0/0",
+                "protocol": "UDP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "12.1.1.6"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.164",
+                "qualifier": "+",
+                "eid_prefix": "0.0.0.0/0",
+                "protocol": "UDP",
+                "roam": "Yes",
+                "wlc": "No",
+                "source": "11.1.2.2"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.164",
+                "qualifier": "+",
+                "eid_prefix": "0.0.0.0/0",
+                "protocol": "UDP",
+                "roam": "Yes",
+                "wlc": "No",
+                "source": "10.1.1.1"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.168",
+                "qualifier": "+",
+                "eid_prefix": "0.0.0.0/0",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "11.11.11.11"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:20.769",
+                "qualifier": "+",
+                "eid_prefix": "0.0.0.0/0",
+                "protocol": "TCP",
+                "roam": "Yes",
+                "wlc": "No",
+                "source": "66.66.66.66"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:21.286",
+                "qualifier": "+",
+                "eid_prefix": "0.0.0.0/0",
+                "protocol": "TCP",
+                "roam": "Yes",
+                "wlc": "No",
+                "source": "22.22.22.22"
+              }
+            ],
+            "101": [
+              {
+                "timestamp": "*Dec  1 09:34:17.164",
+                "qualifier": "+",
+                "eid_prefix": "aabb.cc00.c901/48",
+                "protocol": "UDP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "10.1.1.1"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.168",
+                "qualifier": "+",
+                "eid_prefix": "aabb.cc00.c901/48",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "11.11.11.11"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.168",
+                "qualifier": "+*",
+                "eid_prefix": "2001:192:168:1::71/128",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "11.11.11.11",
+                "locator": "aabb.cc00.c901"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.168",
+                "qualifier": "+*",
+                "eid_prefix": "FE80::A8BB:CCFF:FE00:C901/128",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "11.11.11.11",
+                "locator": "aabb.cc00.c901"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.168",
+                "qualifier": "+*",
+                "eid_prefix": "192.168.1.71/32",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "11.11.11.11",
+                "locator": "aabb.cc00.c901"
+              }
+            ],
+            "4100": [
+              {
+                "timestamp": "*Dec  1 09:34:17.164",
+                "qualifier": "+",
+                "eid_prefix": "192.168.1.71/32",
+                "protocol": "UDP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "10.1.1.1"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.164",
+                "qualifier": "+",
+                "eid_prefix": "2001:192:168:1::71/128",
+                "protocol": "UDP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "10.1.1.1"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.168",
+                "qualifier": "+",
+                "eid_prefix": "192.168.1.71/32",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "11.11.11.11"
+              },
+              {
+                "timestamp": "*Dec  1 09:34:17.168",
+                "qualifier": "+",
+                "eid_prefix": "2001:192:168:1::71/128",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "11.11.11.11"
+              },
+              {
+                "timestamp": "*Dec  1 09:42:03.972",
+                "qualifier": "+",
+                "eid_prefix": "194.168.1.72/32",
+                "protocol": "TCP",
+                "roam": "No",
+                "wlc": "No",
+                "source": "22.22.22.22"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

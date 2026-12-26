@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp platform smr known-locators",
+  "schema": {
+    "name": "ShowLispPlatformSmrKnownLocatorsResult",
+    "fields": {
+      "masked_smr_bits": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Routing locator address.",
+            "value": {
+              "name": "KnownLocator",
+              "fields": {
+                "known_from": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Locator source type, such as MS.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 locators with nonbreaking column spaces",
+      "input": "Platform requested masked SMR for:\n\u00a0IPv6: 32 bits\n\nLISP known locators in VRF default\n\nRLOC\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0Known from\n2::2\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0MS 3::3\n4::4\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0MS 3::3\n6::6\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0MS 3::3 ",
+      "expected": {
+        "masked_smr_bits": {
+          "IPv6": 32
+        },
+        "vrfs": {
+          "default": {
+            "2::2": {
+              "known_from": {
+                "MS": [
+                  "3::3"
+                ]
+              }
+            },
+            "4::4": {
+              "known_from": {
+                "MS": [
+                  "3::3"
+                ]
+              }
+            },
+            "6::6": {
+              "known_from": {
+                "MS": [
+                  "3::3"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two map servers per locator",
+      "input": "XTR1#sh lisp platform smr known-locators\u00a0\nPlatform requested masked SMR for:\n  IPv6: 32 bits\n\nLISP known locators in VRF default\n\nRLOC                                        Known from\n100:11:11::11                               MS 100:44:44::44, MS 100:55:55::55\n100:22:22::22                               MS 100:44:44::44, MS 100:55:55::55\n100:33:33::33                               MS 100:44:44::44, MS 100:55:55::55",
+      "expected": {
+        "masked_smr_bits": {
+          "IPv6": 32
+        },
+        "vrfs": {
+          "default": {
+            "100:11:11::11": {
+              "known_from": {
+                "MS": [
+                  "100:44:44::44",
+                  "100:55:55::55"
+                ]
+              }
+            },
+            "100:22:22::22": {
+              "known_from": {
+                "MS": [
+                  "100:44:44::44",
+                  "100:55:55::55"
+                ]
+              }
+            },
+            "100:33:33::33": {
+              "known_from": {
+                "MS": [
+                  "100:44:44::44",
+                  "100:55:55::55"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

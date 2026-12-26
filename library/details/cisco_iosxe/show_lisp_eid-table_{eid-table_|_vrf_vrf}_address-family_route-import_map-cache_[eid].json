@@ -1,0 +1,125 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp eid-table {<eid-table> | vrf <vrf>} <address-family> route-import map-cache [<eid>]",
+  "schema": {
+    "name": "ShowLispRouteImportMapCacheResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP instance ID.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "EID table name or VRF.",
+                    "value": {
+                      "name": "ImportTable",
+                      "fields": {
+                        "config": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "entries": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "limit": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "prefixes": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                            "value": {
+                              "name": "ImportedRoute",
+                              "fields": {
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "source": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "rloc_set": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "cache_db": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "eid_table_enabled": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": "bool"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "type": "ref",
+              "name": "Instance"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

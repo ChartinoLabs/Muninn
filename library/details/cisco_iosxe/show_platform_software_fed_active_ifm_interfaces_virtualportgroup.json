@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed active ifm interfaces virtualportgroup",
+  "schema": {
+    "name": "ShowPlatformSoftwareFedIfmInterfacesResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "if_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Virtual port group with blank lines",
+      "input": "Interface                         IF_ID               State             \n\n----------------------------------------------------------------------\n\nVirtualPortGroup1                 0x000000bf          READY  ",
+      "expected": {
+        "interfaces": {
+          "VirtualPortGroup1": {
+            "if_id": "0x000000bf",
+            "state": "READY"
+          }
+        }
+      }
+    }
+  ]
+}

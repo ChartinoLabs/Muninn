@@ -1,0 +1,94 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp eid-table vlan <vlan> ethernet subscriber address-resolution",
+  "schema": {
+    "name": "ShowLispSubscriberResult",
+    "fields": {
+      "entries_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "subscribers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Peer IP address with an optional port.",
+          "value": {
+            "name": "Subscriber",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "affinity_ids": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "SubscriberTable",
+              "fields": {
+                "entries_total": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "subscribers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Peer IP address with an optional port.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Subscriber"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "eid_table_enabled": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Address family, such as `IPv4 Unicast`.",
+                    "value": "bool"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

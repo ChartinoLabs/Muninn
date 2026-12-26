@@ -33,9 +33,14 @@
                           "value": {
                             "name": "Site",
                             "fields": {
+                              "description": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
                               "allowed_configured_locators": {
                                 "type": "str",
-                                "required": true,
+                                "required": false,
                                 "description": null
                               },
                               "allowed_eid_prefixes": {
@@ -114,6 +119,90 @@
                                           "required": false,
                                           "description": null
                                         },
+                                        "skip_publication": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "force_withdraw": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "extranet_iid": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "publish_mode": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "publish_instance_id": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "merged_locators": {
+                                          "type": {
+                                            "type": "dict",
+                                            "key": "str",
+                                            "key_description": "Routing locator address.",
+                                            "value": {
+                                              "type": "dict",
+                                              "key": "str",
+                                              "key_description": "Registering ETR address.",
+                                              "value": {
+                                                "name": "LocatorState",
+                                                "fields": {
+                                                  "root_id": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "local": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "state": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "priority": {
+                                                    "type": "int",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "weight": {
+                                                    "type": "int",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "scope_family": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "scope": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "rdp": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
                                         "registrations": {
                                           "type": {
                                             "type": "dict",
@@ -175,6 +264,21 @@
                                                   "required": false,
                                                   "description": null
                                                 },
+                                                "domain_id": {
+                                                  "type": "str",
+                                                  "required": false,
+                                                  "description": null
+                                                },
+                                                "multihoming_id": {
+                                                  "type": "str",
+                                                  "required": false,
+                                                  "description": null
+                                                },
+                                                "l2_multihoming_site_id": {
+                                                  "type": "str",
+                                                  "required": false,
+                                                  "description": null
+                                                },
                                                 "sourced_by": {
                                                   "type": "str",
                                                   "required": false,
@@ -186,39 +290,8 @@
                                                     "key": "str",
                                                     "key_description": "Routing locator address.",
                                                     "value": {
-                                                      "name": "LocatorState",
-                                                      "fields": {
-                                                        "local": {
-                                                          "type": "str",
-                                                          "required": false,
-                                                          "description": null
-                                                        },
-                                                        "state": {
-                                                          "type": "str",
-                                                          "required": false,
-                                                          "description": null
-                                                        },
-                                                        "priority": {
-                                                          "type": "int",
-                                                          "required": false,
-                                                          "description": null
-                                                        },
-                                                        "weight": {
-                                                          "type": "int",
-                                                          "required": false,
-                                                          "description": null
-                                                        },
-                                                        "scope_family": {
-                                                          "type": "str",
-                                                          "required": false,
-                                                          "description": null
-                                                        },
-                                                        "scope": {
-                                                          "type": "str",
-                                                          "required": false,
-                                                          "description": null
-                                                        }
-                                                      }
+                                                      "type": "ref",
+                                                      "name": "LocatorState"
                                                     }
                                                   },
                                                   "required": false,
@@ -234,7 +307,25 @@
                                     }
                                   }
                                 },
-                                "required": true,
+                                "required": false,
+                                "description": null
+                              },
+                              "requested_eid_prefixes": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "LISP instance ID.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "IP or MAC EID prefix or named service.",
+                                    "value": {
+                                      "type": "ref",
+                                      "name": "Mapping"
+                                    }
+                                  }
+                                },
+                                "required": false,
                                 "description": null
                               }
                             }
@@ -265,7 +356,20 @@
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "sites": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP site name.",
+          "value": {
+            "type": "ref",
+            "name": "Site"
+          }
+        },
+        "required": false,
         "description": null
       }
     }
