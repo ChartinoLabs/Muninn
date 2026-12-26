@@ -115,6 +115,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Internal CEF output chain steps preserve forwarding order.
         "iosxe/show_ipv6_cef_vrf_red_2001_192_168_1__2_internal/"
         "001_local_eid/expected.json",
+        # DHCP trace actions share timestamps and repeat in packet processing order.
+        "iosxe/show_platform_dhcpsnooping_client_stats_44AE.25D3.6006/"
+        "001_packet_trace/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",
