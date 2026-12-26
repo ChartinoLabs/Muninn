@@ -1,0 +1,93 @@
+{
+  "os": "juniper_junos",
+  "command": "show firewall log",
+  "schema": {
+    "name": "ShowFirewallLogResult",
+    "fields": {
+      "log": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "FirewallEvent",
+            "fields": {
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "filter": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "action": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "destination_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated firewall actions on one interface",
+      "input": "\n        show firewall log\n        Log :\n        Time      Filter    Action Interface     Protocol        Src Addr                         Dest Addr\n        10:28:22  pfe       D      ge-0/0/0.0    TCP             10.70.0.2                         10.70.0.1\n        10:15:22  pfe       D      ge-0/0/0.0    TCP             10.70.0.2                         10.70.0.1\n        10:15:19  pfe       D      ge-0/0/0.0    TCP             10.70.0.2                         10.70.0.1\n    ",
+      "expected": {
+        "log": [
+          {
+            "time": "10:28:22",
+            "filter": "pfe",
+            "action": "D",
+            "interface": "ge-0/0/0.0",
+            "protocol": "TCP",
+            "source_address": "10.70.0.2",
+            "destination_address": "10.70.0.1"
+          },
+          {
+            "time": "10:15:22",
+            "filter": "pfe",
+            "action": "D",
+            "interface": "ge-0/0/0.0",
+            "protocol": "TCP",
+            "source_address": "10.70.0.2",
+            "destination_address": "10.70.0.1"
+          },
+          {
+            "time": "10:15:19",
+            "filter": "pfe",
+            "action": "D",
+            "interface": "ge-0/0/0.0",
+            "protocol": "TCP",
+            "source_address": "10.70.0.2",
+            "destination_address": "10.70.0.1"
+          }
+        ]
+      }
+    }
+  ]
+}

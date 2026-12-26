@@ -1,0 +1,77 @@
+{
+  "os": "juniper_junos",
+  "command": "show services accounting memory",
+  "schema": {
+    "name": "ShowServicesAccountingMemoryResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "AccountingMemory",
+            "fields": {
+              "allocation_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "free_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "allocations_per_second": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "frees_per_second": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_memory_used_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_memory_free_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_used_by_jflow_v9_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Memory use including Jflow-v9",
+      "input": "  Memory utilization\n    Service Accounting interface: ms-9/0/0\n    Allocation count: 1, Free count: 0\n    Allocations per second: 0, Frees per second: 0\n    Total memory used (in bytes): 862529184, Total memory free (in bytes): 3164002312\n    Memory used by Jflow-v9 (in bytes): 48",
+      "expected": {
+        "interfaces": {
+          "ms-9/0/0": {
+            "allocation_count": 1,
+            "free_count": 0,
+            "allocations_per_second": 0,
+            "frees_per_second": 0,
+            "total_memory_used_bytes": 862529184,
+            "total_memory_free_bytes": 3164002312,
+            "memory_used_by_jflow_v9_bytes": 48
+          }
+        }
+      }
+    }
+  ]
+}

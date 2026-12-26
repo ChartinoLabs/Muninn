@@ -1,0 +1,159 @@
+{
+  "os": "juniper_junos",
+  "command": "show system users",
+  "schema": {
+    "name": "ShowSystemUsersResult",
+    "fields": {
+      "summary_time": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "users": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "load_average_1m": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "load_average_5m": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "load_average_15m": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Session terminal (TTY).",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "user": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "from_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "login": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "idle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "what": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple remote sessions for one user",
+      "input": "\n        show system users\n        9:38AM  up 209 days, 37 mins, 3 users, load averages: 0.28, 0.39, 0.37\n        USER     TTY      FROM                              LOGIN@  IDLE WHAT\n        cisco     pts/0    10.1.0.1                          2:35AM      - -cl\n        cisco     pts/1    10.1.0.1                          8:31AM     56 -cl\n        cisco     pts/2    10.1.0.1                          7:45AM      3 -cl\n        ",
+      "expected": {
+        "summary_time": "9:38AM",
+        "uptime": "209 days, 37 mins",
+        "users": 3,
+        "load_average_1m": 0.28,
+        "load_average_5m": 0.39,
+        "load_average_15m": 0.37,
+        "sessions": {
+          "pts/0": {
+            "user": "cisco",
+            "login": "2:35AM",
+            "what": "-cl",
+            "from_address": "10.1.0.1"
+          },
+          "pts/1": {
+            "user": "cisco",
+            "login": "8:31AM",
+            "what": "-cl",
+            "from_address": "10.1.0.1",
+            "idle": "56"
+          },
+          "pts/2": {
+            "user": "cisco",
+            "login": "7:45AM",
+            "what": "-cl",
+            "from_address": "10.1.0.1",
+            "idle": "3"
+          }
+        }
+      }
+    },
+    {
+      "name": "Console session with no source address",
+      "input": "\n        11:31PM  up 2 days,  1:04, 1 user, load averages: 0.04, 0.03, 0.01\n        USER     TTY      FROM                              LOGIN@  IDLE WHAT\n        cisco     d0       -                                Mon10PM     - -cli (cli)\n        ",
+      "expected": {
+        "summary_time": "11:31PM",
+        "uptime": "2 days,  1:04",
+        "users": 1,
+        "load_average_1m": 0.04,
+        "load_average_5m": 0.03,
+        "load_average_15m": 0.01,
+        "sessions": {
+          "d0": {
+            "user": "cisco",
+            "login": "Mon10PM",
+            "what": "-cli (cli)"
+          }
+        }
+      }
+    },
+    {
+      "name": "Local and remote sessions with day-scale idle time",
+      "input": "\n        11:36PM  up 2 days,  5 hrs, 2 users, load averages: 0.00, 0.00, 0.00\n        USER     TTY      FROM                              LOGIN@  IDLE WHAT\n        cisco     d0       -                                Mon10PM 2days -cli (cli)\n        cisco     p0       255.255.255.255                     11:36PM     - -cli (cli)\n        ",
+      "expected": {
+        "summary_time": "11:36PM",
+        "uptime": "2 days,  5 hrs",
+        "users": 2,
+        "load_average_1m": 0.0,
+        "load_average_5m": 0.0,
+        "load_average_15m": 0.0,
+        "sessions": {
+          "d0": {
+            "user": "cisco",
+            "login": "Mon10PM",
+            "what": "-cli (cli)",
+            "idle": "2days"
+          },
+          "p0": {
+            "user": "cisco",
+            "login": "11:36PM",
+            "what": "-cli (cli)",
+            "from_address": "255.255.255.255"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "os": "juniper_junos",
+  "command": "show system statistics no-forwarding",
+  "schema": {
+    "name": "ShowSystemStatisticsResult",
+    "fields": {
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol heading as printed.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "ProtocolBlock",
+              "fields": {
+                "counters": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Counter or histogram label.",
+                    "value": {
+                      "type": "list",
+                      "items": {
+                        "name": "Counter",
+                        "fields": {
+                          "value": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes_duped": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "packets_delayed": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "drops": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "attempts": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "groups": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Counter or histogram label.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Counter or histogram label.",
+                      "value": {
+                        "type": "ref",
+                        "name": "Counter"
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,77 @@
+{
+  "os": "juniper_junos",
+  "command": "show services accounting status",
+  "schema": {
+    "name": "ShowServicesAccountingStatusResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "AccountingStatus",
+            "fields": {
+              "export_format": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "route_record_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ifl_to_snmp_index_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "as_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "configuration_set": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "route_record_set": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "ifl_snmp_map_set": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Route records and export configuration status",
+      "input": "  Service Accounting interface: ms-9/0/0\n  Export format: 9, Route record count: 902244\n  IFL to SNMP index count: 296, AS count: 0\n  Configuration set: Yes, Route record set: No, IFL SNMP map set: Yes",
+      "expected": {
+        "interfaces": {
+          "ms-9/0/0": {
+            "export_format": 9,
+            "route_record_count": 902244,
+            "ifl_to_snmp_index_count": 296,
+            "as_count": 0,
+            "configuration_set": true,
+            "route_record_set": false,
+            "ifl_snmp_map_set": true
+          }
+        }
+      }
+    }
+  ]
+}

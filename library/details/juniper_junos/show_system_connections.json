@@ -1,0 +1,86 @@
+{
+  "os": "juniper_junos",
+  "command": "show system connections",
+  "schema": {
+    "name": "ShowSystemConnectionsResult",
+    "fields": {
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Socket protocol and address family.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local socket address with port.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Foreign socket address with port.",
+              "value": {
+                "name": "Connection",
+                "fields": {
+                  "recv_q": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "send_q": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Connected clients and a wildcard listening socket",
+      "input": "\n        show system connections\n        Active Internet connections (including servers)\n        Proto Recv-Q Send-Q  Local Address                                 Foreign Address                               (state)\n        tcp4       0      0  10.1.0.192.22                                  10.1.0.1.56714                                 ESTABLISHED\n        tcp4       0      0  10.1.0.192.22                                  10.1.0.1.56708                                 ESTABLISHED\n        tcp4       0      0  *.33081                                       *.*                                           LISTEN\n        tcp4       0      0  172.16.64.1.6988                                172.16.64.16.43116                              ESTABLISHED\n        ",
+      "expected": {
+        "connections": {
+          "tcp4": {
+            "10.1.0.192.22": {
+              "10.1.0.1.56714": {
+                "recv_q": 0,
+                "send_q": 0,
+                "state": "ESTABLISHED"
+              },
+              "10.1.0.1.56708": {
+                "recv_q": 0,
+                "send_q": 0,
+                "state": "ESTABLISHED"
+              }
+            },
+            "*.33081": {
+              "*.*": {
+                "recv_q": 0,
+                "send_q": 0,
+                "state": "LISTEN"
+              }
+            },
+            "172.16.64.1.6988": {
+              "172.16.64.16.43116": {
+                "recv_q": 0,
+                "send_q": 0,
+                "state": "ESTABLISHED"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

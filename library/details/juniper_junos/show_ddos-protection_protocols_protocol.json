@@ -1,0 +1,338 @@
+{
+  "os": "juniper_junos",
+  "command": "show ddos-protection protocols <protocol>",
+  "schema": {
+    "name": "ShowDdosProtectionProtocolsResult",
+    "fields": {
+      "packet_types": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "modified": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "received_traffic": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "currently_violated": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "currently_tracked_flows": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_detected_flows": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "protocol_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DDoS protocol group.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Packet type within a protocol group.",
+            "value": {
+              "name": "Packet",
+              "fields": {
+                "description": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "individual_policer": {
+                  "type": {
+                    "name": "Policer",
+                    "fields": {
+                      "bandwidth_pps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "burst_packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "recover_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "enabled": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "bypass_aggregate": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "aggregate_policer": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Policer"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "flow_detection": {
+                  "type": {
+                    "name": "FlowDetection",
+                    "fields": {
+                      "detection_mode": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "detect_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "log_flows": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "recover_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "timeout_flows": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "timeout_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "aggregation_levels": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Flow aggregation level.",
+                          "value": {
+                            "name": "Level",
+                            "fields": {
+                              "detection_mode": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "control_mode": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "flow_rate_pps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "system_wide": {
+                  "type": {
+                    "name": "Traffic",
+                    "fields": {
+                      "bandwidth_percent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bandwidth_pps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "burst_percent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "burst_packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "hostbound_queue": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bandwidth_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "policer_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "fpcs_with_excess_traffic": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_violation_started_at": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_violation_ended_at": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_violation_duration": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "violations": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "received": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "arrival_rate_pps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dropped": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_arrival_rate_pps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dropped_by_individual_policers": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dropped_by_aggregate_policer": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dropped_by_flow_suppression": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "flow_counts": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Flow aggregation level.",
+                          "value": {
+                            "name": "FlowCount",
+                            "fields": {
+                              "current": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "total_detected": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "routing_engine": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Traffic"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "fpc_slots": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "FPC slot number.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Traffic"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,437 @@
+{
+  "os": "juniper_junos",
+  "command": "show system queues",
+  "schema": {
+    "name": "ShowSystemQueuesResult",
+    "fields": {
+      "output_interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "QueueEntry",
+            "fields": {
+              "bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "drops": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "input_protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Input protocol queue name.",
+          "value": {
+            "type": "ref",
+            "name": "QueueEntry"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Output and input queues with packet drops",
+      "input": "\n                show system queues\n        output interface            bytes          max  packets      max    drops\n        lsi                             0        12500        0       41        0\n        dsc                             0            0        0        0        0\n        lo0                             0            0        0        0        0\n        gre                             0        12500        0       41        0\n        ipip                            0        12500        0       41        0\n        tap                             0            0        0        0        0\n        pime                            0        12500        0       41        0\n        pimd                            0        12500        0       41        0\n        fxp0                            0     12500000        0    41666        0\n        em1                             0     12500000        0    41666        0\n        mtun                            0        12500        0       41        0\n        demux0                          0            0        0        0        0\n        cbp0                            0     12500000        0    41666        0\n        pip0                            0     12500000        0    41666        0\n        pp0                             0       125000        0      416        0\n        irb                             0     12500000        0    41666        0\n        vtep                            0     12500000        0    41666        0\n        esi                             0     12500000        0    41666        0\n        rbeb                            0     12500000        0    41666        0\n        fti0                            0            0        0        0        0\n        fti1                            0            0        0        0        0\n        fti2                            0            0        0        0        0\n        fti3                            0            0        0        0        0\n        fti4                            0            0        0        0        0\n        fti5                            0            0        0        0        0\n        fti6                            0            0        0        0        0\n        fti7                            0            0        0        0        0\n        jsrv                            0     12500000        0    41666        0\n        lc-0/0/0                        0            0        0        0        0\n        pfh-0/0/0                       0            0        0        0        0\n        pfe-0/0/0                       0            0        0        0        0\n        ge-0/0/0                        0      1250000        0     4166        3\n        ge-0/0/1                        0      1250000        0     4166        3\n        ge-0/0/2                        0      1250000        0     4166      132\n        ge-0/0/3                        0      1250000        0     4166        0\n        ge-0/0/4                        0      1250000        0     4166        0\n        ge-0/0/5                        0      1250000        0     4166        0\n        ge-0/0/6                        0      1250000        0     4166        0\n        ge-0/0/7                        0      1250000        0     4166        0\n        ge-0/0/8                        0      1250000        0     4166        0\n        ge-0/0/9                        0      1250000        0     4166        0\n        input protocol              bytes          max  packets      max    drops\n        splfwdq                         0      1000000        0     1000        0\n        splnetq                         0      1000000        0     1000        0\n        optionq                         0      1000000        0     1000        0\n        icmpq                           0        50000        0       50        0\n        frlmiq                          0            0        0        0        0\n        spppintrq                       0        25000        0     1000        0\n        atmctlpktq                      0            0        0        0        0\n        atmoamq                         0            0        0        0        0\n        tnpintrq                        0      1250000        0     4166        0\n        tagintrq                        0       200000        0      200        0\n        tagfragq                        0       200000        0      200        0\n    ",
+      "expected": {
+        "output_interfaces": {
+          "lsi": {
+            "bytes": 0,
+            "max_bytes": 12500,
+            "packets": 0,
+            "max_packets": 41,
+            "drops": 0
+          },
+          "dsc": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "lo0": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "gre": {
+            "bytes": 0,
+            "max_bytes": 12500,
+            "packets": 0,
+            "max_packets": 41,
+            "drops": 0
+          },
+          "ipip": {
+            "bytes": 0,
+            "max_bytes": 12500,
+            "packets": 0,
+            "max_packets": 41,
+            "drops": 0
+          },
+          "tap": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "pime": {
+            "bytes": 0,
+            "max_bytes": 12500,
+            "packets": 0,
+            "max_packets": 41,
+            "drops": 0
+          },
+          "pimd": {
+            "bytes": 0,
+            "max_bytes": 12500,
+            "packets": 0,
+            "max_packets": 41,
+            "drops": 0
+          },
+          "fxp0": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "em1": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "mtun": {
+            "bytes": 0,
+            "max_bytes": 12500,
+            "packets": 0,
+            "max_packets": 41,
+            "drops": 0
+          },
+          "demux0": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "cbp0": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "pip0": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "pp0": {
+            "bytes": 0,
+            "max_bytes": 125000,
+            "packets": 0,
+            "max_packets": 416,
+            "drops": 0
+          },
+          "irb": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "vtep": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "esi": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "rbeb": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "fti0": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "fti1": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "fti2": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "fti3": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "fti4": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "fti5": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "fti6": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "fti7": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "jsrv": {
+            "bytes": 0,
+            "max_bytes": 12500000,
+            "packets": 0,
+            "max_packets": 41666,
+            "drops": 0
+          },
+          "lc-0/0/0": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "pfh-0/0/0": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "pfe-0/0/0": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "ge-0/0/0": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 3
+          },
+          "ge-0/0/1": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 3
+          },
+          "ge-0/0/2": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 132
+          },
+          "ge-0/0/3": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          },
+          "ge-0/0/4": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          },
+          "ge-0/0/5": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          },
+          "ge-0/0/6": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          },
+          "ge-0/0/7": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          },
+          "ge-0/0/8": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          },
+          "ge-0/0/9": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          }
+        },
+        "input_protocols": {
+          "splfwdq": {
+            "bytes": 0,
+            "max_bytes": 1000000,
+            "packets": 0,
+            "max_packets": 1000,
+            "drops": 0
+          },
+          "splnetq": {
+            "bytes": 0,
+            "max_bytes": 1000000,
+            "packets": 0,
+            "max_packets": 1000,
+            "drops": 0
+          },
+          "optionq": {
+            "bytes": 0,
+            "max_bytes": 1000000,
+            "packets": 0,
+            "max_packets": 1000,
+            "drops": 0
+          },
+          "icmpq": {
+            "bytes": 0,
+            "max_bytes": 50000,
+            "packets": 0,
+            "max_packets": 50,
+            "drops": 0
+          },
+          "frlmiq": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "spppintrq": {
+            "bytes": 0,
+            "max_bytes": 25000,
+            "packets": 0,
+            "max_packets": 1000,
+            "drops": 0
+          },
+          "atmctlpktq": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "atmoamq": {
+            "bytes": 0,
+            "max_bytes": 0,
+            "packets": 0,
+            "max_packets": 0,
+            "drops": 0
+          },
+          "tnpintrq": {
+            "bytes": 0,
+            "max_bytes": 1250000,
+            "packets": 0,
+            "max_packets": 4166,
+            "drops": 0
+          },
+          "tagintrq": {
+            "bytes": 0,
+            "max_bytes": 200000,
+            "packets": 0,
+            "max_packets": 200,
+            "drops": 0
+          },
+          "tagfragq": {
+            "bytes": 0,
+            "max_bytes": 200000,
+            "packets": 0,
+            "max_packets": 200,
+            "drops": 0
+          }
+        }
+      }
+    }
+  ]
+}

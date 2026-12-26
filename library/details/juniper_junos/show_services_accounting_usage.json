@@ -1,0 +1,59 @@
+{
+  "os": "juniper_junos",
+  "command": "show services accounting usage",
+  "schema": {
+    "name": "ShowServicesAccountingUsageResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "AccountingUsage",
+            "fields": {
+              "uptime_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interrupt_time_microseconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "load_5s_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "load_1m_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface uptime and CPU utilization",
+      "input": "  CPU utilization\n    ms-9/0/0\n    Uptime: 79203479 milliseconds, Interrupt time: 0 microseconds\n    Load (5 second): 1%, Load (1 minute): 1%",
+      "expected": {
+        "interfaces": {
+          "ms-9/0/0": {
+            "uptime_ms": 79203479,
+            "interrupt_time_microseconds": 0,
+            "load_5s_percent": 1,
+            "load_1m_percent": 1
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "os": "juniper_junos",
+  "command": "show firewall",
+  "schema": {
+    "name": "ShowFirewallResult",
+    "fields": {
+      "filters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Firewall filter name.",
+          "value": {
+            "name": "FilterEntry",
+            "fields": {
+              "counters": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter or policer name.",
+                  "value": {
+                    "name": "TrafficCounts",
+                    "fields": {
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "policers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter or policer name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TrafficCounts"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Filters with block counters",
+      "input": "\n        show firewall\n\n        Filter: __default_bpdu_filter__\n\n        Filter: ICMP_ACL_filter\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0\n\n        Filter: TCP_ACK-flood_ACL_filter\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0\n\n        Filter: TCP_SYN-flood_ACL_filter\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0\n\n        Filter: UDP_ACL_filter\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0\n\n        Filter: ICMP_ACL_filter_IPv6\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0\n\n        Filter: TCP_ACK-flood_ACL_filter_IPv6\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0\n\n        Filter: TCP_SYN-flood_ACL_filter_IPv6\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0\n\n        Filter: UDP_ACL_filter_IPv6\n        Counters:\n        Name                                                Bytes              Packets\n        block                                                   0                    0",
+      "expected": {
+        "filters": {
+          "__default_bpdu_filter__": {},
+          "ICMP_ACL_filter": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "TCP_ACK-flood_ACL_filter": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "TCP_SYN-flood_ACL_filter": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "UDP_ACL_filter": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "ICMP_ACL_filter_IPv6": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "TCP_ACK-flood_ACL_filter_IPv6": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "TCP_SYN-flood_ACL_filter_IPv6": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "UDP_ACL_filter_IPv6": {
+            "counters": {
+              "block": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Filters with counter and policer sections",
+      "input": "\n        show firewall\n\n        Filter: catch_all                                              \n        Counters:\n        Name                                                Bytes              Packets\n        cflow_counter_v4                              28553344730            151730215\n\n        Filter: local-access-control                                   \n        Counters:\n        Name                                                Bytes              Packets\n        fragment-test                                           0                    0\n        fragment-test2                                          0                    0\n        last_policer                                   1069200810             19016081\n        ntp-deny-count                                          0                    0\n        telnet-deny-count                                    1316                   23\n        traceroute-udp-deny-count                         1385466                 8350\n        Policers:\n        Name                                                Bytes              Packets\n        MINIMUM-RATE-POLICER                              2508396                48164\n\n        Filter: v4_EXT_inbound                                         \n        Counters:\n        Name                                                Bytes              Packets\n        deny-dst-in                                             0                    0\n        deny-p-in                                               0                    0\n        deny-src-in                                             0                    0\n\n        Filter: v4_toIPVPN_inbound                                     \n        Counters:\n        Name                                                Bytes              Packets\n        cflow_counter_v4                                        0                    0\n        deny-dst-in                                             0                    0\n        deny-rsvp-in                                            0                    0\n\n        Filter: v6_catch_all                                           \n        Counters:\n        Name                                                Bytes              Packets\n        cflow_counter_v6                              12001013864            149192171\n\n        Filter: v6_local-access-control                                \n        Counters:\n        Name                                                Bytes              Packets\n        traceroute-udp-deny-count                               0                    0\n        v6_last_policer                                1061535120              7859252\n        Policers:\n        Name                                                Bytes              Packets\n        MINIMUM-RATE-POLICER                                    0                    0\n\n        Filter: __default_bpdu_filter__\n    ",
+      "expected": {
+        "filters": {
+          "catch_all": {
+            "counters": {
+              "cflow_counter_v4": {
+                "bytes": 28553344730,
+                "packets": 151730215
+              }
+            }
+          },
+          "local-access-control": {
+            "counters": {
+              "fragment-test": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "fragment-test2": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "last_policer": {
+                "bytes": 1069200810,
+                "packets": 19016081
+              },
+              "ntp-deny-count": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "telnet-deny-count": {
+                "bytes": 1316,
+                "packets": 23
+              },
+              "traceroute-udp-deny-count": {
+                "bytes": 1385466,
+                "packets": 8350
+              }
+            },
+            "policers": {
+              "MINIMUM-RATE-POLICER": {
+                "bytes": 2508396,
+                "packets": 48164
+              }
+            }
+          },
+          "v4_EXT_inbound": {
+            "counters": {
+              "deny-dst-in": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "deny-p-in": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "deny-src-in": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "v4_toIPVPN_inbound": {
+            "counters": {
+              "cflow_counter_v4": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "deny-dst-in": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "deny-rsvp-in": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "v6_catch_all": {
+            "counters": {
+              "cflow_counter_v6": {
+                "bytes": 12001013864,
+                "packets": 149192171
+              }
+            }
+          },
+          "v6_local-access-control": {
+            "counters": {
+              "traceroute-udp-deny-count": {
+                "bytes": 0,
+                "packets": 0
+              },
+              "v6_last_policer": {
+                "bytes": 1061535120,
+                "packets": 7859252
+              }
+            },
+            "policers": {
+              "MINIMUM-RATE-POLICER": {
+                "bytes": 0,
+                "packets": 0
+              }
+            }
+          },
+          "__default_bpdu_filter__": {}
+        }
+      }
+    }
+  ]
+}

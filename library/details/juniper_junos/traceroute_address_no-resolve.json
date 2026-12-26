@@ -1,0 +1,96 @@
+{
+  "os": "juniper_junos",
+  "command": "traceroute <address> no-resolve",
+  "schema": {
+    "name": "TracerouteNoResolveResult",
+    "fields": {
+      "destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "destination_address": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "max_hops": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packet_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "hops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hop number printed by traceroute.",
+          "value": {
+            "name": "Hop",
+            "fields": {
+              "hostname": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "probes": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "Probe",
+                    "fields": {
+                      "time_ms": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "timed_out": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "sendto_error": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "write_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "write_chars": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "return_code": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

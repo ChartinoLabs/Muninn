@@ -1,0 +1,134 @@
+{
+  "os": "juniper_junos",
+  "command": "show system core-dumps",
+  "schema": {
+    "name": "FileListDetailResult",
+    "fields": {
+      "files": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File path or unmatched path pattern.",
+          "value": {
+            "name": "FileEntry",
+            "fields": {
+              "permissions": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "links": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "owner": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "group": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "modified": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "errors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File path or unmatched path pattern.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "total_files": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Core files and unmatched path patterns",
+      "input": "\n                show system core-dumps\n                -rw-r--r--  1 root  wheel    1252383 Aug 8   2019 /var/crash/core.riot.mpc0.1565307741.1716.gz\n                -rw-r--r--  1 root  wheel    4576464 Aug 8   2019 /var/crash/core.vmxt.mpc0.1565307747.1791.gz\n                -rw-r--r--  1 root  wheel    1139316 Aug 15  2019 /var/crash/core.vmxt.mpc0.1565841060.1528.gz\n                -rw-r--r--  1 root  wheel    1139249 Aug 15  2019 /var/crash/core.vmxt.mpc0.1565841991.4312.gz\n                -rw-r--r--  1 root  wheel    1139299 Aug 15  2019 /var/crash/core.vmxt.mpc0.1565842608.6212.gz\n                -rw-r--r--  1 root  wheel    1139321 Aug 15  2019 /var/crash/core.vmxt.mpc0.1565892564.3392.gz\n                /var/tmp/*core*: No such file or directory\n                /var/tmp/pics/*core*: No such file or directory\n                /var/crash/kernel.*: No such file or directory\n                /var/jails/rest-api/tmp/*core*: No such file or directory\n                /tftpboot/corefiles/*core*: No such file or directory\n                total files: 6\n\n    ",
+      "expected": {
+        "files": {
+          "/var/crash/core.riot.mpc0.1565307741.1716.gz": {
+            "permissions": "-rw-r--r--",
+            "owner": "root",
+            "group": "wheel",
+            "modified": "Aug 8   2019",
+            "links": 1,
+            "size": 1252383
+          },
+          "/var/crash/core.vmxt.mpc0.1565307747.1791.gz": {
+            "permissions": "-rw-r--r--",
+            "owner": "root",
+            "group": "wheel",
+            "modified": "Aug 8   2019",
+            "links": 1,
+            "size": 4576464
+          },
+          "/var/crash/core.vmxt.mpc0.1565841060.1528.gz": {
+            "permissions": "-rw-r--r--",
+            "owner": "root",
+            "group": "wheel",
+            "modified": "Aug 15  2019",
+            "links": 1,
+            "size": 1139316
+          },
+          "/var/crash/core.vmxt.mpc0.1565841991.4312.gz": {
+            "permissions": "-rw-r--r--",
+            "owner": "root",
+            "group": "wheel",
+            "modified": "Aug 15  2019",
+            "links": 1,
+            "size": 1139249
+          },
+          "/var/crash/core.vmxt.mpc0.1565842608.6212.gz": {
+            "permissions": "-rw-r--r--",
+            "owner": "root",
+            "group": "wheel",
+            "modified": "Aug 15  2019",
+            "links": 1,
+            "size": 1139299
+          },
+          "/var/crash/core.vmxt.mpc0.1565892564.3392.gz": {
+            "permissions": "-rw-r--r--",
+            "owner": "root",
+            "group": "wheel",
+            "modified": "Aug 15  2019",
+            "links": 1,
+            "size": 1139321
+          }
+        },
+        "total_files": 6,
+        "errors": {
+          "/var/tmp/*core*": "No such file or directory",
+          "/var/tmp/pics/*core*": "No such file or directory",
+          "/var/crash/kernel.*": "No such file or directory",
+          "/var/jails/rest-api/tmp/*core*": "No such file or directory",
+          "/tftpboot/corefiles/*core*": "No such file or directory"
+        }
+      }
+    }
+  ]
+}

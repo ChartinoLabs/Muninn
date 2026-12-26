@@ -1,0 +1,65 @@
+{
+  "os": "juniper_junos",
+  "command": "show services accounting errors",
+  "schema": {
+    "name": "ShowServicesAccountingErrorsResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "AccountingErrors",
+            "fields": {
+              "service_sets_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_timeout_failures": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "export_packet_failures": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flow_creation_failures": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_overload": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Failure counters and memory overload state",
+      "input": "  Error information\n    Service Accounting interface: ms-9/0/0\n    Service sets dropped: 0, Active timeout failures: 0\n    Export packet failures: 0, Flow creation failures: 0\n    Memory overload: No",
+      "expected": {
+        "interfaces": {
+          "ms-9/0/0": {
+            "service_sets_dropped": 0,
+            "active_timeout_failures": 0,
+            "export_packet_failures": 0,
+            "flow_creation_failures": 0,
+            "memory_overload": false
+          }
+        }
+      }
+    }
+  ]
+}

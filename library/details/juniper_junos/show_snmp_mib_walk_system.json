@@ -1,0 +1,42 @@
+{
+  "os": "juniper_junos",
+  "command": "show snmp mib walk system",
+  "schema": {
+    "name": "ShowSnmpMibWalkSystemResult",
+    "fields": {
+      "objects": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SNMP system object name including instance suffix.",
+          "value": {
+            "type": "union",
+            "options": [
+              "str",
+              "int"
+            ]
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "System MIB on a virtual MX router",
+      "input": "\n            show snmp mib walk system\n        sysDescr.0    = Juniper Networks, Inc. vmx internet router, kernel JUNOS 19.2R1.8, Build date: 2019-06-21 21:03:26 UTC Copyright (c) 1996-2019 Juniper Networks, Inc.\n        sysObjectID.0 = jnxProductNameVMX\n        sysUpTime.0   = 1805867174\n        sysContact.0  = KHK\n        sysName.0     = sr_hktGDS201\n        sysLocation.0 = TH-HK2/floor_1B-002/rack_KHK1104\n        sysServices.0 = 6\n    ",
+      "expected": {
+        "objects": {
+          "sysDescr.0": "Juniper Networks, Inc. vmx internet router, kernel JUNOS 19.2R1.8, Build date: 2019-06-21 21:03:26 UTC Copyright (c) 1996-2019 Juniper Networks, Inc.",
+          "sysObjectID.0": "jnxProductNameVMX",
+          "sysUpTime.0": 1805867174,
+          "sysContact.0": "KHK",
+          "sysName.0": "sr_hktGDS201",
+          "sysLocation.0": "TH-HK2/floor_1B-002/rack_KHK1104",
+          "sysServices.0": 6
+        }
+      }
+    }
+  ]
+}

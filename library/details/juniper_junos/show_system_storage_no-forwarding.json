@@ -1,0 +1,93 @@
+{
+  "os": "juniper_junos",
+  "command": "show system storage no-forwarding",
+  "schema": {
+    "name": "ShowSystemStorageResult",
+    "fields": {
+      "mounts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Path where the filesystem is mounted.",
+          "value": {
+            "name": "FileSystem",
+            "fields": {
+              "filesystem": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "used": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "available": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "capacity_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple tmpfs mounts",
+      "input": "\n                show system storage no-forwarding\n        Filesystem              Size       Used      Avail  Capacity   Mounted on\n        /dev/gpt/junos           20G       1.2G        17G        7%  /.mount\n        /dev/gpt/config         793M        60K       730M        0%  /.mount/config\n        /dev/gpt/var            7.0G       117M       6.3G        2%  /.mount/var\n        tmpfs                   3.2G       196K       3.2G        0%  /.mount/tmp\n        tmpfs                   334M       748K       333M        0%  /.mount/mfs\n    ",
+      "expected": {
+        "mounts": {
+          "/.mount": {
+            "filesystem": "/dev/gpt/junos",
+            "size": "20G",
+            "used": "1.2G",
+            "available": "17G",
+            "capacity_percent": 7
+          },
+          "/.mount/config": {
+            "filesystem": "/dev/gpt/config",
+            "size": "793M",
+            "used": "60K",
+            "available": "730M",
+            "capacity_percent": 0
+          },
+          "/.mount/var": {
+            "filesystem": "/dev/gpt/var",
+            "size": "7.0G",
+            "used": "117M",
+            "available": "6.3G",
+            "capacity_percent": 2
+          },
+          "/.mount/tmp": {
+            "filesystem": "tmpfs",
+            "size": "3.2G",
+            "used": "196K",
+            "available": "3.2G",
+            "capacity_percent": 0
+          },
+          "/.mount/mfs": {
+            "filesystem": "tmpfs",
+            "size": "334M",
+            "used": "748K",
+            "available": "333M",
+            "capacity_percent": 0
+          }
+        }
+      }
+    }
+  ]
+}

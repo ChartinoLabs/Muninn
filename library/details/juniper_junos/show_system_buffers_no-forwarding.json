@@ -1,0 +1,111 @@
+{
+  "os": "juniper_junos",
+  "command": "show system buffers no-forwarding",
+  "schema": {
+    "name": "ShowSystemBuffersResult",
+    "fields": {
+      "mbufs": {
+        "type": {
+          "name": "PoolUsage",
+          "fields": {
+            "current": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cache": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "mbuf_clusters": {
+        "type": {
+          "type": "ref",
+          "name": "PoolUsage"
+        },
+        "required": false,
+        "description": null
+      },
+      "secondary_zone_mbuf_clusters": {
+        "type": {
+          "type": "ref",
+          "name": "PoolUsage"
+        },
+        "required": false,
+        "description": null
+      },
+      "jumbo_clusters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Jumbo cluster page size including the k suffix.",
+          "value": {
+            "type": "ref",
+            "name": "PoolUsage"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "network_allocated_kb": {
+        "type": {
+          "type": "ref",
+          "name": "PoolUsage"
+        },
+        "required": false,
+        "description": null
+      },
+      "mbuf_requests_denied": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Buffer pool named in the requests column.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "jumbo_cluster_requests_denied": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Jumbo cluster page size including the k suffix.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "sfbuf_requests_denied": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sfbuf_requests_delayed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sendfile_io_requests": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

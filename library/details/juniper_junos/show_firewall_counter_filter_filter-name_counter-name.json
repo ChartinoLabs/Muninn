@@ -1,0 +1,61 @@
+{
+  "os": "juniper_junos",
+  "command": "show firewall counter filter <filter-name> <counter-name>",
+  "schema": {
+    "name": "ShowFirewallResult",
+    "fields": {
+      "filters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Firewall filter name.",
+          "value": {
+            "name": "FilterEntry",
+            "fields": {
+              "counters": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter or policer name.",
+                  "value": {
+                    "name": "TrafficCounts",
+                    "fields": {
+                      "bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "policers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Counter or policer name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TrafficCounts"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
