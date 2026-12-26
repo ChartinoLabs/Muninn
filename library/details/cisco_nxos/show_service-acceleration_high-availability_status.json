@@ -1,0 +1,89 @@
+{
+  "os": "cisco_nxos",
+  "command": "show service-acceleration high-availability status",
+  "schema": {
+    "name": "ShowServiceAccelerationHighAvailabilityStatusResult",
+    "fields": {
+      "service_system": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ha_source_interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ha_source_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ha_admin_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "agent_status_for_service_firewall": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "agent_ha_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "Peer",
+            "fields": {
+              "peer_service_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ha_state_with_peer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unavailable HA peer with a local service failure",
+      "input": "show service-acceleration high-availability status\n\n  Service System: hypershield\n    HA Source Interface: loopback1000 (198.18.0.19)\n    HA Admin State: no-shutdown\n    Agent Status for Service Firewall: not-ready\n    Agent HA Status: unavailable\n    Peers:\n      PeerIP              Peer Service State  HA State with Peer  Reason\n      ------------------- ------------------  ------------------  --------------\n      198.18.0.20       ready               ha-unavailable      local service failure\n",
+      "expected": {
+        "service_system": "hypershield",
+        "ha_source_interface": "Loopback1000",
+        "ha_source_address": "198.18.0.19",
+        "ha_admin_state": "no-shutdown",
+        "agent_status_for_service_firewall": "not-ready",
+        "agent_ha_status": "unavailable",
+        "peers": {
+          "198.18.0.20": {
+            "peer_service_state": "ready",
+            "ha_state_with_peer": "ha-unavailable",
+            "reason": "local service failure"
+          }
+        }
+      }
+    }
+  ]
+}

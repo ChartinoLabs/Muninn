@@ -1,0 +1,104 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ipv6 rip route [vrf <vrf>]",
+  "schema": {
+    "name": "ShowIpRipRouteResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "processes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "RIP process name.",
+                  "value": {
+                    "name": "ProcessEntry",
+                    "fields": {
+                      "routes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "RipRoute",
+                            "fields": {
+                              "best": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop_count": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hops": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IPv4 or IPv6 address printed after via.",
+                                  "value": {
+                                    "type": "list",
+                                    "items": {
+                                      "name": "Path",
+                                      "fields": {
+                                        "interface": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "metric": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "tag": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "route_type": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "timeout": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

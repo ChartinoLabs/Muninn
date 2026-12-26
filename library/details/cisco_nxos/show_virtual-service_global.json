@@ -1,0 +1,99 @@
+{
+  "os": "cisco_nxos",
+  "command": "show virtual-service global",
+  "schema": {
+    "name": "ShowVirtualServiceGlobalResult",
+    "fields": {
+      "infrastructure_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_virtual_services_installed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_virtual_services_activated": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "machine_types_supported": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "machine_types_disabled": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "maximum_vcpus_per_virtual_service": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "resource_virtualization_limits": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtualized resource name including its printed unit.",
+          "value": {
+            "name": "Limit",
+            "fields": {
+              "quota": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "committed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "available": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Virtualization limits and committed resources",
+      "input": "\n\nVirtual Service Global State and Virtualization Limits:\n\nInfrastructure version : 1.10\nTotal virtual services installed : 1\nTotal virtual services activated : 1\n\nMachine types supported   : LXC\nMachine types disabled    : KVM\n\nMaximum VCPUs per virtual service : 1\n\nResource virtualization limits:\nName                        Quota    Committed    Available\n-----------------------------------------------------------------------\nsystem CPU (%)                 20            1           19\nmemory (MB)                  3840          500         3340\nbootflash (MB)               8192         1000         7192\n\n",
+      "expected": {
+        "infrastructure_version": "1.10",
+        "total_virtual_services_installed": 1,
+        "total_virtual_services_activated": 1,
+        "machine_types_supported": "LXC",
+        "machine_types_disabled": "KVM",
+        "maximum_vcpus_per_virtual_service": 1,
+        "resource_virtualization_limits": {
+          "system CPU (%)": {
+            "quota": 20,
+            "committed": 1,
+            "available": 19
+          },
+          "memory (MB)": {
+            "quota": 3840,
+            "committed": 500,
+            "available": 3340
+          },
+          "bootflash (MB)": {
+            "quota": 8192,
+            "committed": 1000,
+            "available": 7192
+          }
+        }
+      }
+    }
+  ]
+}

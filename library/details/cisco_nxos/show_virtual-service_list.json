@@ -1,0 +1,58 @@
+{
+  "os": "cisco_nxos",
+  "command": "show virtual-service list",
+  "schema": {
+    "name": "ShowVirtualServiceListResult",
+    "fields": {
+      "virtual_services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual service name.",
+          "value": {
+            "name": "Service",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "package_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Installed and unavailable packages with multiword states",
+      "input": "\nVirtual Service List:\n\nName                    Status             Package Name\n----------------------------------------------------------------------\nguestshell+             Activated          guestshell.ova\nlxc4                    Not Installed      Not Available\nsc_sanity_03            Installed          ft_mv_no_onep.ova\nlxc_upgrade             Activate Failed    c63lxc_no_onep.ova\n",
+      "expected": {
+        "virtual_services": {
+          "guestshell+": {
+            "status": "Activated",
+            "package_name": "guestshell.ova"
+          },
+          "lxc4": {
+            "status": "Not Installed"
+          },
+          "sc_sanity_03": {
+            "status": "Installed",
+            "package_name": "ft_mv_no_onep.ova"
+          },
+          "lxc_upgrade": {
+            "status": "Activate Failed",
+            "package_name": "c63lxc_no_onep.ova"
+          }
+        }
+      }
+    }
+  ]
+}

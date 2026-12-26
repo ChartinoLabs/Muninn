@@ -1,0 +1,87 @@
+{
+  "os": "cisco_nxos",
+  "command": "show fabric multicast ipv4 sa-ad-route [vrf <vrf>]",
+  "schema": {
+    "name": "ShowFabricMulticastIpv4SaAdRouteResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Database",
+            "fields": {
+              "vni": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source prefix or * for all sources.",
+                    "value": {
+                      "name": "Route",
+                      "fields": {
+                        "route_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "interested_fabric_nodes": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Fabric node address or 'This node'.",
+                            "value": {
+                              "name": "InterestedNode",
+                              "fields": {
+                                "role": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "rpf_neighbor": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

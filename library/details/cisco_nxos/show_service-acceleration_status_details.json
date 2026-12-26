@@ -1,0 +1,599 @@
+{
+  "os": "cisco_nxos",
+  "command": "show service-acceleration status details",
+  "schema": {
+    "name": "ShowServiceAccelerationStatusResult",
+    "fields": {
+      "service_system": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "source_interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "source_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dpu_load_balance_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "agent_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "agent_health_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "controller_connection_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "agent_ha_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Accelerated service name.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Affinity",
+            "fields": {
+              "operational_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "affinity_dpu": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "ref",
+            "name": "Affinity"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Firewall status and DPU affinities for VRFs and VLANs",
+      "input": "show service-acceleration status details\n\n  Service System: hypershield\n    Source Interface: loopback100 (198.18.0.15)\n    DPU Load-balance Mode: symmetric-hash\n    Agent Status: firewall-ready,redirect-installed\n    Agent Health Status: ok\n    Controller Connection Status: init\n    Agent HA Status: not-initialized\n    Services:\n      Firewall: in-service\n\n      VRF                              Operational State       Affinity(DPU)\n      ======================================================================\n      vxlan-1001                       forwarding ready        1-2      \n      vxlan-1002                       forwarding ready        1-2      \n      vxlan-1003                       forwarding ready        1-2      \n      vxlan-1004                       forwarding ready        1-2      \n      vxlan-1005                       forwarding ready        1-2      \n      vxlan-1006                       forwarding ready        1-2      \n      vxlan-1007                       forwarding ready        1-2      \n      vxlan-1008                       forwarding ready        1-2      \n      vxlan-1009                       forwarding ready        1-2      \n      vxlan-1010                       forwarding ready        1-2      \n      vxlan-1011                       forwarding ready        1-2      \n      vxlan-1012                       forwarding ready        1-2      \n      vxlan-1013                       forwarding ready        1-2      \n      vxlan-1014                       forwarding ready        1-2      \n      vxlan-1015                       forwarding ready        1-2      \n      vxlan-1016                       forwarding ready        1-2      \n      vxlan-1017                       forwarding ready        1-2      \n      vxlan-1018                       forwarding ready        1-2      \n      vxlan-1019                       forwarding ready        1-2      \n      vxlan-1020                       forwarding ready        1-2      \n\n      VLAN                             Operational State       Affinity(DPU)\n      ======================================================================\n      11                               forwarding ready        1-2      \n      12                               forwarding ready        1-2      \n      13                               forwarding ready        1-2      \n      14                               forwarding ready        1-2      \n      15                               forwarding ready        1-2      \n      21                               forwarding ready        1-2      \n      22                               forwarding ready        1-2      \n      23                               forwarding ready        1-2      \n      24                               forwarding ready        1-2      \n      25                               forwarding ready        1-2      \n      31                               forwarding ready        1-2      \n      32                               forwarding ready        1-2      \n      33                               forwarding ready        1-2      \n      34                               forwarding ready        1-2      \n      35                               forwarding ready        1-2      \n      41                               forwarding ready        1-2      \n      42                               forwarding ready        1-2      \n      43                               forwarding ready        1-2      \n      44                               forwarding ready        1-2      \n      45                               forwarding ready        1-2      \n      51                               forwarding ready        1-2      \n      52                               forwarding ready        1-2      \n      53                               forwarding ready        1-2      \n      54                               forwarding ready        1-2      \n      55                               forwarding ready        1-2      \n      61                               forwarding ready        1-2      \n      62                               forwarding ready        1-2      \n      63                               forwarding ready        1-2      \n      64                               forwarding ready        1-2      \n      65                               forwarding ready        1-2      \n      71                               forwarding ready        1-2      \n      72                               forwarding ready        1-2      \n      73                               forwarding ready        1-2      \n      74                               forwarding ready        1-2      \n      75                               forwarding ready        1-2      \n      81                               forwarding ready        1-2      \n      82                               forwarding ready        1-2      \n      83                               forwarding ready        1-2      \n      84                               forwarding ready        1-2      \n      85                               forwarding ready        1-2      \n      91                               forwarding ready        1-2      \n      92                               forwarding ready        1-2      \n      93                               forwarding ready        1-2      \n      94                               forwarding ready        1-2      \n      95                               forwarding ready        1-2      \n      101                              forwarding ready        1-2      \n      102                              forwarding ready        1-2      \n      103                              forwarding ready        1-2      \n      104                              forwarding ready        1-2      \n      105                              forwarding ready        1-2      \n      111                              forwarding ready        1-2      \n      112                              forwarding ready        1-2      \n      113                              forwarding ready        1-2      \n      114                              forwarding ready        1-2      \n      115                              forwarding ready        1-2      \n      121                              forwarding ready        1-2      \n      122                              forwarding ready        1-2      \n      123                              forwarding ready        1-2      \n      124                              forwarding ready        1-2      \n      125                              forwarding ready        1-2      \n      131                              forwarding ready        1-2      \n      132                              forwarding ready        1-2      \n      133                              forwarding ready        1-2      \n      134                              forwarding ready        1-2      \n      135                              forwarding ready        1-2      \n      141                              forwarding ready        1-2      \n      142                              forwarding ready        1-2      \n      143                              forwarding ready        1-2      \n      144                              forwarding ready        1-2      \n      145                              forwarding ready        1-2      \n      151                              forwarding ready        1-2      \n      152                              forwarding ready        1-2      \n      153                              forwarding ready        1-2      \n      154                              forwarding ready        1-2      \n      155                              forwarding ready        1-2      \n      161                              forwarding ready        1-2      \n      162                              forwarding ready        1-2      \n      163                              forwarding ready        1-2      \n      164                              forwarding ready        1-2      \n      165                              forwarding ready        1-2      \n      171                              forwarding ready        1-2      \n      172                              forwarding ready        1-2      \n      173                              forwarding ready        1-2      \n      174                              forwarding ready        1-2      \n      175                              forwarding ready        1-2      \n      181                              forwarding ready        1-2      \n      182                              forwarding ready        1-2      \n      183                              forwarding ready        1-2      \n      184                              forwarding ready        1-2      \n      185                              forwarding ready        1-2      \n      191                              forwarding ready        1-2      \n      192                              forwarding ready        1-2      \n      193                              forwarding ready        1-2      \n      194                              forwarding ready        1-2      \n      195                              forwarding ready        1-2      \n      201                              forwarding ready        1-2      \n      202                              forwarding ready        1-2      \n      203                              forwarding ready        1-2      \n      204                              forwarding ready        1-2      \n      205                              forwarding ready        1-2\n",
+      "expected": {
+        "service_system": "hypershield",
+        "source_interface": "Loopback100",
+        "source_address": "198.18.0.15",
+        "dpu_load_balance_mode": "symmetric-hash",
+        "agent_status": "firewall-ready,redirect-installed",
+        "agent_health_status": "ok",
+        "controller_connection_status": "init",
+        "agent_ha_status": "not-initialized",
+        "services": {
+          "Firewall": "in-service"
+        },
+        "vrfs": {
+          "vxlan-1001": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1002": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1003": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1004": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1005": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1006": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1007": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1008": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1009": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1010": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1011": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1012": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1013": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1014": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1015": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1016": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1017": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1018": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1019": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "vxlan-1020": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          }
+        },
+        "vlans": {
+          "11": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "12": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "13": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "14": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "15": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "21": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "22": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "23": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "24": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "25": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "31": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "32": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "33": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "34": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "35": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "41": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "42": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "43": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "44": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "45": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "51": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "52": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "53": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "54": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "55": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "61": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "62": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "63": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "64": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "65": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "71": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "72": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "73": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "74": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "75": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "81": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "82": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "83": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "84": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "85": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "91": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "92": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "93": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "94": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "95": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "101": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "102": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "103": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "104": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "105": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "111": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "112": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "113": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "114": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "115": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "121": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "122": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "123": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "124": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "125": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "131": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "132": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "133": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "134": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "135": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "141": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "142": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "143": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "144": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "145": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "151": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "152": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "153": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "154": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "155": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "161": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "162": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "163": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "164": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "165": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "171": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "172": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "173": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "174": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "175": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "181": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "182": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "183": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "184": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "185": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "191": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "192": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "193": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "194": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "195": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "201": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "202": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "203": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "204": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          },
+          "205": {
+            "operational_state": "forwarding ready",
+            "affinity_dpu": "1-2"
+          }
+        }
+      }
+    }
+  ]
+}

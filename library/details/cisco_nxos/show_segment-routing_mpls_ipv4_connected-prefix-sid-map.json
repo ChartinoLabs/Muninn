@@ -1,0 +1,120 @@
+{
+  "os": "cisco_nxos",
+  "command": "show segment-routing mpls ipv4 connected-prefix-sid-map",
+  "schema": {
+    "name": "ShowSegmentRoutingMplsIpv4ConnectedPrefixSidMapResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfEntry",
+            "fields": {
+              "tables": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Prefix-SID mapping table name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                    "value": {
+                      "name": "MappingEntry",
+                      "fields": {
+                        "sid": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "range": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "srgb": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Indexed and absolute prefix SIDs in the base table",
+      "input": "\nnode01# show segment-routing mpls ipv4 connected-prefix-sid-map\n            Segment-Routing Mpls Prefix-SID Mappings\nPrefix-SID mappings for VRF default Table base\n\nPrefix             SID   Type Range SRGB\n13.11.2.0/24       713   Indx 1     Y\n30.7.7.7/32        730   Indx 1     Y\n59.3.24.0/30       759   Indx 1     Y\n150.101.1.0/24     801   Indx 1     Y\n150.101.1.1/32     802   Indx 1     Y\n150.101.2.0/24     803   Indx 1     Y\n1.1.1.1/32         16013 Abs  1     Y\n*SRGB - Indicates whether Prefix-Sid is within configured SRGB\nnode01#\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "tables": {
+              "base": {
+                "13.11.2.0/24": {
+                  "sid": 713,
+                  "type": "Indx",
+                  "range": 1,
+                  "srgb": "Y"
+                },
+                "30.7.7.7/32": {
+                  "sid": 730,
+                  "type": "Indx",
+                  "range": 1,
+                  "srgb": "Y"
+                },
+                "59.3.24.0/30": {
+                  "sid": 759,
+                  "type": "Indx",
+                  "range": 1,
+                  "srgb": "Y"
+                },
+                "150.101.1.0/24": {
+                  "sid": 801,
+                  "type": "Indx",
+                  "range": 1,
+                  "srgb": "Y"
+                },
+                "150.101.1.1/32": {
+                  "sid": 802,
+                  "type": "Indx",
+                  "range": 1,
+                  "srgb": "Y"
+                },
+                "150.101.2.0/24": {
+                  "sid": 803,
+                  "type": "Indx",
+                  "range": 1,
+                  "srgb": "Y"
+                },
+                "1.1.1.1/32": {
+                  "sid": 16013,
+                  "type": "Abs",
+                  "range": 1,
+                  "srgb": "Y"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
