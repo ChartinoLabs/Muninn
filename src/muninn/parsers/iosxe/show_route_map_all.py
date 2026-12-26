@@ -1,4 +1,4 @@
-"""Parser for 'show route-map all' command on IOS-XE."""
+"""Parse IOS-XE route-map clauses from the routing and platform commands."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
@@ -8,6 +8,8 @@ from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
+
+from ._fields import add, cli_lines
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_route_map_all import ShowRouteMapAllResultWithNulls
@@ -37,10 +39,9 @@ class ShowRouteMapAllResult(TypedDict):
 
 
 # Route-map header: route-map NAME, permit/deny, sequence N
-_HEADER_PATTERN = re.compile(
-    r"^route-map\s+(?P<name>\S+),\s+(?P<action>permit|deny),\s+"
-    r"sequence\s+(?P<seq>\d+)"
-)
+_HEADER = r"^route-map\s+(?P<name>\S+),\s+(?P<action>{}),\s+sequence\s+(?P<seq>\d+)"
+_HEADER_PATTERN = re.compile(_HEADER.format("permit|deny"))
+_PLATFORM_HEADER = re.compile(_HEADER.format(r"\S+") + "$")
 
 # Section headers within a route-map entry
 _MATCH_HEADER = re.compile(r"^Match\s+clauses:$")
@@ -77,9 +78,6 @@ def _parse_clauses(lines: list[str], idx: int) -> tuple[list[str], int]:
     while idx < len(lines):
         raw = lines[idx]
         stripped = raw.strip()
-        if not stripped:
-            idx += 1
-            continue
         if not _is_clause_line(raw, stripped):
             break
         clauses.append(stripped)
@@ -98,22 +96,32 @@ def _handle_section(
     lines: list[str],
     idx: int,
     entry: RouteMapClauseEntry,
+    *,
+    strict: bool,
 ) -> tuple[bool, int]:
     """Handle a section line (Match/Set/Policy). Returns (handled, next_idx)."""
     if _MATCH_HEADER.match(stripped):
+        if strict and "match_clauses" in entry:
+            raise ValueError(f"Repeated route-map section: {stripped}")
         clauses, new_idx = _parse_clauses(lines, idx + 1)
         if clauses:
             entry["match_clauses"] = clauses
         return True, new_idx
 
     if _SET_HEADER.match(stripped):
+        if strict and "set_clauses" in entry:
+            raise ValueError(f"Repeated route-map section: {stripped}")
         clauses, new_idx = _parse_clauses(lines, idx + 1)
         if clauses:
             entry["set_clauses"] = clauses
         return True, new_idx
 
-    policy_match = _POLICY_ROUTING.match(stripped)
+    policy_match = (_POLICY_ROUTING.fullmatch if strict else _POLICY_ROUTING.match)(
+        stripped
+    )
     if policy_match:
+        if strict and "policy_routing_packets" in entry:
+            raise ValueError(f"Repeated route-map counters: {stripped}")
         _apply_policy_routing(entry, policy_match)
         return True, idx + 1
 
@@ -124,6 +132,8 @@ def _parse_entry(
     lines: list[str],
     idx: int,
     header_match: re.Match[str],
+    *,
+    strict: bool,
 ) -> tuple[RouteMapClauseEntry, int]:
     """Parse a single route-map entry after the header line.
 
@@ -136,25 +146,24 @@ def _parse_entry(
 
     while idx < len(lines):
         stripped = lines[idx].strip()
-        if not stripped:
-            idx += 1
-            continue
-
-        if _HEADER_PATTERN.match(stripped):
+        if header_match.re.match(stripped):
             break
 
-        handled, idx = _handle_section(stripped, lines, idx, entry)
+        handled, idx = _handle_section(stripped, lines, idx, entry, strict=strict)
         if not handled:
+            if strict:
+                raise ValueError(f"Unexpected route-map row: {stripped}")
             idx += 1
 
     return entry, idx
 
 
+@register(OS.CISCO_IOSXE, "show platform software route-map R0 map")
 @register(OS.CISCO_IOSXE, "show route-map all")
 class ShowRouteMapAllParser(
     BaseParser[ShowRouteMapAllResult, "ShowRouteMapAllResultWithNulls"]
 ):
-    """Parser for 'show route-map all' command.
+    """Parse 'show route-map all' and 'show platform software route-map R0 map'.
 
     Example output:
         route-map RM_BGP_IN, permit, sequence 10
@@ -169,39 +178,51 @@ class ShowRouteMapAllParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowRouteMapAllResult:
-        """Parse 'show route-map all' output.
+        """Parse route-map clauses and optional policy routing counts.
 
         Args:
-            output: Raw CLI output from 'show route-map all' command.
+            output: Raw route-map CLI output.
 
         Returns:
             Parsed route-map data keyed by route-map name and sequence number.
 
         Raises:
-            ValueError: If no route-map entries found in output.
+            ValueError: If entries are missing, malformed, or duplicated.
         """
         route_maps: dict[str, dict[str, RouteMapClauseEntry]] = {}
-        lines = output.splitlines()
+        # Both commands use the same clause syntax. Only the platform echo
+        # distinguishes it from the more permissive show route-map all output.
+        lines = [line for line in output.splitlines() if line.strip()]
+        strict = bool(
+            lines
+            and re.fullmatch(
+                r"(?i)(?:[\w.-]+[>#]\s*)?show platform software route-map R0 map",
+                lines[0].strip(),
+            )
+        )
+        if strict:
+            lines = cli_lines(output, aligned=True)
+        header = _PLATFORM_HEADER if strict else _HEADER_PATTERN
         idx = 0
 
         while idx < len(lines):
             stripped = lines[idx].strip()
-            if not stripped:
-                idx += 1
-                continue
-
-            header_match = _HEADER_PATTERN.match(stripped)
+            header_match = header.match(stripped)
             if not header_match:
+                if strict:
+                    raise ValueError(f"Unexpected route-map header: {stripped}")
                 idx += 1
                 continue
 
             name = header_match.group("name")
             seq = header_match.group("seq")
-            entry, idx = _parse_entry(lines, idx + 1, header_match)
+            entry, idx = _parse_entry(lines, idx + 1, header_match, strict=strict)
 
-            if name not in route_maps:
-                route_maps[name] = {}
-            route_maps[name][seq] = entry
+            sequences = route_maps.setdefault(name, {})
+            if strict:
+                add(sequences, seq, entry, stripped)
+            else:
+                sequences[seq] = entry
 
         if not route_maps:
             msg = "No route-map entries found in output"
