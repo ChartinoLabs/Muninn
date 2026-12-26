@@ -28,3 +28,25 @@ class ShowIpOspfNeighborResultWithNulls(TypedDict):
             OspfNeighborEntryWithNulls,
         ],
     ]
+
+
+class AsaNeighborWithNulls(TypedDict):
+    """ASA adjacency with optional priority, state, role, and timers."""
+
+    priority: int | None
+    state: str | None
+    role: str | None
+    dead_time: str | None
+    address: str | None
+
+
+class ShowOspfNeighborResultWithNulls(TypedDict):
+    """ASA neighbors by local interface and router ID."""
+
+    neighbors: dict[
+        Annotated[str, SchemaDoc(text="Local interface the neighbor is seen on.")],
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's OSPF router ID.")],
+            AsaNeighborWithNulls,
+        ],
+    ]

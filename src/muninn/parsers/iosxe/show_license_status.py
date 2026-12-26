@@ -9,6 +9,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._columns import is_unset
+
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_license_status import ShowLicenseStatusResultWithNulls
 
@@ -203,7 +205,7 @@ def _transport(lines: list[str]) -> list[str]:
     return named
 
 
-def _fields(lines: list[str]) -> dict[str, str]:
+def _fields(lines: list[str], *, asa: bool = False) -> dict[str, str]:
     fields: dict[str, str] = {}
     seen: set[str] = set()
     remaining = iter(lines)
@@ -223,7 +225,7 @@ def _fields(lines: list[str]) -> dict[str, str]:
             msg = f"Duplicate licensing field: {label}"
             raise ValueError(msg)
         seen.add(key)
-        if value not in _PLACEHOLDERS:
+        if value not in _PLACEHOLDERS and not (asa and is_unset(value)):
             fields[key] = value
     return fields
 
@@ -267,7 +269,7 @@ def _parse_policy(lines: list[str], result: ShowLicenseStatusResult) -> None:
 
 
 def _parse_section(
-    name: str, lines: list[str], result: ShowLicenseStatusResult
+    name: str, lines: list[str], result: ShowLicenseStatusResult, *, asa: bool
 ) -> None:
     if not lines:
         msg = f"Missing data for {name}"
@@ -277,7 +279,7 @@ def _parse_section(
     elif name == "Policy":
         _parse_policy(lines, result)
     else:
-        fields = _fields(_transport(lines) if name == "Transport" else lines)
+        fields = _fields(_transport(lines) if name == "Transport" else lines, asa=asa)
         if fields:
             key = name.lower().replace(" ", "_")
             if name in {"Miscellaneous", "Export Authorization Key"}:
@@ -332,27 +334,60 @@ class ShowLicenseStatusParser(
     @classmethod
     def parse(cls, output: str) -> ShowLicenseStatusResult:
         """Parse the report header and labeled sections."""
-        result = ShowLicenseStatusResult()
-        sections: dict[str, list[str]] = {}
-        current = ""
-        for raw in output.splitlines():
-            line = raw.strip()
-            name = line.removesuffix(":")
-            if name in _SECTIONS:
-                if name in sections:
-                    msg = f"Duplicate licensing section: {name}"
-                    raise ValueError(msg)
-                current = name
-                sections[name] = []
-            elif match := _TRUST_LINE.fullmatch(line):
-                current = _parse_trust_line(match[1], sections, result)
-            elif not current:
-                _parse_header(line, result)
-            elif _is_section_data(current, line):
-                sections[current].append(line)
-        for name, lines in sections.items():
-            _parse_section(name, lines, result)
-        if "status" not in result.get("utility", {}):
-            msg = "Missing licensing utility status"
-            raise ValueError(msg)
-        return result
+        return parse_status(output)
+
+
+def _asa_detail(section: str, line: str) -> bool:
+    label = line.partition(":")[0]
+    if section == "License Authorization" and label == "Evaluation Period Remaining":
+        return True
+    return (
+        section in {"Registration", "License Authorization"}
+        and label == "Failure reason"
+    )
+
+
+def _validate_header(line: str, result: ShowLicenseStatusResult, *, asa: bool) -> None:
+    if asa and (
+        not line.startswith("Smart Licensing is ") or "smart_licensing" in result
+    ):
+        raise ValueError(f"Invalid licensing header: {line}")
+
+
+def parse_status(output: str, *, asa: bool = False) -> ShowLicenseStatusResult:
+    """ASA can omit Utility and reports renewal and communication failures."""
+    result = ShowLicenseStatusResult()
+    sections: dict[str, list[str]] = {}
+    current = ""
+    for raw in output.splitlines():
+        line = raw.strip()
+        name = line.removesuffix(":")
+        if not line or line == "Smart Licensing Status" or re.fullmatch(r"=+", line):
+            continue
+        if name in _SECTIONS:
+            if name in sections:
+                msg = f"Duplicate licensing section: {name}"
+                raise ValueError(msg)
+            current = name
+            sections[name] = []
+        elif match := _TRUST_LINE.fullmatch(line):
+            current = _parse_trust_line(match[1], sections, result)
+        elif not current:
+            _validate_header(line, result, asa=asa)
+            _parse_header(line, result)
+        elif _is_section_data(current, line) or (asa and _asa_detail(current, line)):
+            sections[current].append(line)
+        elif asa:
+            raise ValueError(f"Invalid licensing row: {line}")
+    _apply_sections(sections, result, asa=asa)
+    return result
+
+
+def _apply_sections(
+    sections: dict[str, list[str]], result: ShowLicenseStatusResult, *, asa: bool
+) -> None:
+    for name, lines in sections.items():
+        _parse_section(name, lines, result, asa=asa)
+    if not asa and "status" not in result.get("utility", {}):
+        msg = "Missing licensing utility status"
+        raise ValueError(msg)

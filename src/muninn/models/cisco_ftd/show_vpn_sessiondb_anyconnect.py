@@ -24,6 +24,10 @@ class SessionModel(MuninnModel):
 
     username: str
     assigned_ip: str | None = None
+    assigned_ipv6: str | None = None
+    nac_result: str | None = None
+    session_encryption: str | None = None
+    session_hashing: str | None = None
     public_ip: str | None = None
     protocols: list[str] | None = None
     license: str | None = None

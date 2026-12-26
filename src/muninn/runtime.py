@@ -359,6 +359,11 @@ _NO_EIGRP_NEIGHBORS = (
 _NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
 
 _NOTHING_TO_REPORT = {
+    OS.CISCO_ASA: re.compile(
+        r"(?:(?:\S+[>#]\s*)?show crypto ikev2 sa\s+)?"
+        r"There are no IKEv2 SAs(?:\s+\S+[>#])?",
+        re.I,
+    ),
     OS.JUNIPER_JUNOS: re.compile(
         r"(?:\{[^{}]+\}\s+)?(?:(?:\S+[>#]\s*)?show chassis alarms\s+)?"
         r"No alarms currently active(?:\s+\{[^{}]+\})?(?:\s+\S+[>#])?"

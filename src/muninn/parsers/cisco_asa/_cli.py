@@ -10,7 +10,9 @@ _PROMPT = r"[\w./-]+(?:\([\w-]+\))?[#>]"
 def cli_lines(output: str, *, aligned: bool = False) -> list[str]:
     """Keep column spacing while stripping command echoes and trailing prompts."""
     rows = _cli_lines(output, aligned=True)
-    while rows and re.fullmatch(rf"{_PROMPT}\s*sho(?:w)?\s+.+", rows[0].strip(), re.I):
+    while rows and re.fullmatch(
+        rf"(?:{_PROMPT}\s*)?sho(?:w)?\s+.+", rows[0].strip(), re.I
+    ):
         rows.pop(0)
     if rows and re.fullmatch(_PROMPT, rows[-1].strip()):
         rows.pop()

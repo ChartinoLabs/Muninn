@@ -1,11 +1,17 @@
-"""Parse Cisco FTD AnyConnect session records."""
+"""Parse Cisco ASA and FTD client session records."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers._fields import cli_lines, populated
+from muninn.parsers._fields import cli_lines
+from muninn.parsers.cisco_asa._cli import cli_lines as asa_lines
+from muninn.parsers.cisco_asa._vpn_sessiondb import (
+    Algorithm,
+    SessionIndex,
+    session_fields,
+)
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -15,15 +21,7 @@ if TYPE_CHECKING:
         ShowVpnSessiondbAnyconnectResultWithNulls,
     )
 
-SessionIndex = Annotated[str, SchemaDoc("VPN session index.")]
 Protocol = Annotated[str, SchemaDoc("AnyConnect protocol name.")]
-
-
-class Algorithm(TypedDict):
-    """Protocol count and algorithm, when present."""
-
-    count: int
-    algorithm: NotRequired[str]
 
 
 class Session(TypedDict):
@@ -31,6 +29,10 @@ class Session(TypedDict):
 
     username: str
     assigned_ip: NotRequired[str]
+    assigned_ipv6: NotRequired[str]
+    nac_result: NotRequired[str]
+    session_encryption: NotRequired[str]
+    session_hashing: NotRequired[str]
     public_ip: NotRequired[str]
     protocols: NotRequired[list[str]]
     license: NotRequired[str]
@@ -59,19 +61,13 @@ class ShowVpnSessiondbAnyconnectResult(TypedDict):
 
 _LABELS = {
     "Username": "username",
-    "Index": "index",
     "Assigned IP": "assigned_ip",
+    "Assigned IPv6": "assigned_ipv6",
+    "NAC Result": "nac_result",
     "Public IP": "public_ip",
-    "Protocol": "protocols",
     "License": "license",
-    "Encryption": "encryption",
-    "Hashing": "hashing",
-    "Bytes Tx": "bytes_tx",
-    "Bytes Rx": "bytes_rx",
     "Group Policy": "group_policy",
     "Tunnel Group": "tunnel_group",
-    "Login Time": "login_time",
-    "Duration": "duration",
     "Inactivity": "inactivity",
     "VLAN Mapping": "vlan_mapping",
     "VLAN": "vlan",
@@ -81,53 +77,24 @@ _LABELS = {
 }
 
 
-def _algorithms(value: str, line: str) -> dict[str, Algorithm]:
-    result: dict[str, Algorithm] = {}
-    for part in re.split(r"\s{2,}", value):
-        match = re.fullmatch(r"(\S+):\s+\((\d+)\)(\S+)", part)
-        if not match or match[1] in result:
-            raise ValueError(f"Invalid protocol details: {line}")
-        entry = Algorithm(count=int(match[2]))
-        if populated(match[3]):
-            entry["algorithm"] = match[3]
-        result[match[1]] = entry
-    return result
-
-
-def _value(key: str, value: str, line: str) -> object:
-    if key in {"bytes_tx", "bytes_rx", "tunnel_zone"}:
-        if not value.isdecimal():
-            raise ValueError(f"Invalid session counter: {line}")
-        return int(value)
-    if key in {"hashing", "encryption"}:
-        return _algorithms(value, line)
-    if key == "protocols":
-        return value.split()
-    return value
-
-
 def _session(lines: list[str]) -> tuple[str, Session]:
-    fields: dict[str, object] = {}
-    seen = set()
-    for line in lines:
-        # A full first column can leave just one space before the second label.
-        for cell in re.split(
-            r"\s+(?=(?:Index|Public IP|Bytes Rx|Tunnel Group|VLAN|Tunnel Zone)\s+:)",
-            line,
-        ):
-            label, sep, value = cell.partition(":")
-            key = _LABELS.get(label.strip())
-            if not sep or not key or key in seen:
-                raise ValueError(f"Unexpected session field: {line}")
-            seen.add(key)
-            if populated(value.strip()):
-                fields[key] = _value(key, value.strip(), line)
-    index = str(fields.pop("index", ""))
-    if not index.isdecimal() or "username" not in fields:
-        raise ValueError(f"Missing username or session index: {lines[0]}")
+    index, fields = session_fields(lines, _LABELS)
+    if "username" not in fields:
+        raise ValueError(f"Missing username: {lines[0]}")
+    # Keep FTD's per-protocol maps separate from legacy ASA session values.
+    for key in ("encryption", "hashing"):
+        if isinstance(fields.get(key), str):
+            fields["session_" + key] = fields.pop(key)
     return index, cast(Session, fields)
 
 
+@register(OS.CISCO_ASA, "show vpn-sessiondb webvpn")
+@register(
+    OS.CISCO_ASA,
+    r"show vpn-sessiondb anyconnect (?P<sort>sort) inactivity",
+    doc_template="show vpn-sessiondb anyconnect <sort> inactivity",
+)
+@register(OS.CISCO_ASA, "show vpn-sessiondb anyconnect")
 @register(OS.CISCO_FTD, "show vpn-sessiondb anyconnect")
 class ShowVpnSessiondbAnyconnectParser(
     BaseParser[
@@ -144,16 +111,18 @@ class ShowVpnSessiondbAnyconnectParser(
     def parse(cls, output: str) -> ShowVpnSessiondbAnyconnectResult:
         """Keep multiple sessions for the same username separate."""
         lines = cli_lines(output, "show vpn-sessiondb anyconnect")
-        if len(lines) < 2 or not (
+        if lines and not lines[0].strip().startswith("Session Type:"):
+            lines = asa_lines(output)
+        if not lines or not (
             header := re.fullmatch(r"Session Type:\s+(.+)", lines[0].strip())
         ):
-            raise ValueError("Missing VPN session header or sessions")
+            raise ValueError(f"Missing VPN session header: {lines[:1]}")
         sessions: dict[str, Session] = {}
         starts = [
             i for i, line in enumerate(lines) if re.match(r"\s*Username\s*:", line)
         ]
         if not starts or starts[0] != 1:
-            raise ValueError(f"Expected VPN session: {lines[1]}")
+            raise ValueError(f"Expected VPN session: {lines[1:2]}")
         for start, end in zip(starts, [*starts[1:], len(lines)], strict=True):
             index, entry = _session(lines[start:end])
             if index in sessions:

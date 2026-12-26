@@ -91,22 +91,33 @@ class ShowLicenseUsageParser(
     @classmethod
     def parse(cls, output: str) -> ShowLicenseUsageResult:
         """Extract the reported values."""
-        blocks = re.split(
-            r"(?m)^[ \t]*(?:([^\s:()][^:\n()]*) )?\(([^()\n]+)\):[ \t]*\r?$", output
+        return parse_usage(output)
+
+
+def parse_usage(output: str, *, asa: bool = False) -> ShowLicenseUsageResult:
+    """Parse entitlement blocks, checking every ASA column."""
+    blocks = re.split(
+        r"(?m)^[ \t]*(?:([^\s:()][^:\n()]*) )?\(([^()\n]+)\):[ \t]*\r?$", output
+    )
+    if asa:
+        for row in blocks[0].splitlines():
+            if row.strip() and row.strip() != "No licenses in use":
+                raise ValueError(f"Unexpected license usage: {row}")
+    result = _header(blocks[0].splitlines())
+    usage = result["license_usage"]
+    for i in range(1, len(blocks), 3):
+        name, tag, body = blocks[i : i + 3]
+        fields = read_fields(
+            body.splitlines(), _LABELS, {"count"}, strict=asa, unique_labels=asa
         )
-        result = _header(blocks[0].splitlines())
-        usage = result["license_usage"]
-        for i in range(1, len(blocks), 3):
-            name, tag, body = blocks[i : i + 3]
-            fields = read_fields(body.splitlines(), _LABELS, {"count"})
-            tag = tag.strip()
-            if not tag or tag in usage or not fields:
-                raise ValueError(f"Invalid entitlement {tag}")
-            if name:
-                fields["license"] = name.strip()
-            usage[tag] = cast(License, fields)
-        if not usage and not any(
-            line.strip() == "No licenses in use" for line in blocks[0].splitlines()
-        ):
-            raise ValueError("Missing license usage")
-        return result
+        tag = tag.strip()
+        if not tag or tag in usage or not fields:
+            raise ValueError(f"Invalid entitlement {tag}")
+        if name:
+            fields["license"] = name.strip()
+        usage[tag] = cast(License, fields)
+    if not usage and not any(
+        line.strip() == "No licenses in use" for line in blocks[0].splitlines()
+    ):
+        raise ValueError("Missing license usage")
+    return result
