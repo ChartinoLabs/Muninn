@@ -11,7 +11,7 @@ from muninn.schema import SchemaDoc
 
 
 class EspAssociationModel(MuninnModel):
-    """An ESP association keyed by hexadecimal SPI."""
+    """An ESP association keyed by SPI or connection ID."""
 
     spi_decimal: int | None = None
     transform: str | None = None
@@ -22,6 +22,7 @@ class EspAssociationModel(MuninnModel):
     crypto_map: str | None = None
     initiator: bool | None = None
     remaining_key_lifetime: str | None = None
+    remaining_key_lifetime_seconds: int | None = None
     volume_rekey_disabled: bool | None = None
     iv_size_bytes: int | None = None
     replay_detection_support: str | None = None
@@ -48,6 +49,8 @@ class SelectorModel(MuninnModel):
     path_mtu: int | None = None
     ip_mtu: int | None = None
     ip_mtu_idb: str | None = None
+    ipv6_mtu: int | None = None
+    ipv6_mtu_idb: str | None = None
     current_outbound_spi: str | None = None
     pfs: str | None = None
     dh_group: str | None = None
@@ -55,7 +58,10 @@ class SelectorModel(MuninnModel):
     inbound_esp_sas: (
         dict[
             Annotated[
-                str, SchemaDoc(text="ESP security parameter index in hexadecimal.")
+                str,
+                SchemaDoc(
+                    text="Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable."
+                ),
             ],
             EspAssociationModel,
         ]
@@ -64,7 +70,10 @@ class SelectorModel(MuninnModel):
     outbound_esp_sas: (
         dict[
             Annotated[
-                str, SchemaDoc(text="ESP security parameter index in hexadecimal.")
+                str,
+                SchemaDoc(
+                    text="Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable."
+                ),
             ],
             EspAssociationModel,
         ]
