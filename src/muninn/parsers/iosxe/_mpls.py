@@ -69,3 +69,23 @@ def srlgs(lines: MplsLines) -> list[str] | None:
     if not row:
         return None
     return row[1].split() if has_value(row[1]) else []
+
+
+EchoCode = Annotated[str, SchemaDoc("One-character MPLS echo return code.")]
+
+
+def echo_codes(lines: MplsLines) -> dict[EchoCode, str]:
+    """Read the return code legend shared by MPLS ping and traceroute."""
+    codes: dict[str, str] = {}
+    row = lines.take(r"Codes: (.+)")[1]
+    while True:
+        for field in row.removesuffix(",").split(", "):
+            match = re.fullmatch(r"'(.)' - ([^,]+)", field)
+            if not match or match[1] in codes:
+                raise ValueError(f"Invalid or duplicate MPLS code: {row}")
+            codes[match[1]] = match[2]
+        if not row.endswith(","):
+            break
+        row = lines.take(r"'.' - .+")[0]
+    lines.accept(r"Type escape sequence to abort\.")
+    return codes

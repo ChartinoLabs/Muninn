@@ -80,6 +80,8 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # A multicast request can receive identical replies from the same address.
+        "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
         # Registration events can share a timestamp and source within an IID.
         "iosxe/show_lisp_server_registration-history/001_events/expected.json",
         "iosxe/show_lisp_0_instance-id_103_ipv4_server_registration-history/001_banner/expected.json",
@@ -314,7 +316,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_bgp_l2vpn_evpn_evi_11_detail/001_multipath/expected.json",
         "iosxe/show_ip_bgp_l2vpn_evpn_evi_5_route-type_6/001_multicast/expected.json",
         "iosxe/show_ip_bgp_l2vpn_evpn_route-type_1_03AABB00000002000001_0/001_labels/expected.json",
+        "iosxe/show_ip_bgp_l2vpn_evpn_route-type_2_0_022651BDC820_192.168.19.2/001_rr_client/expected.json",
         "iosxe/show_ip_bgp_l2vpn_evpn_route-type_5/001_prefixes/expected.json",
+        "iosxe/show_ip_bgp_l2vpn_evpn_route-type_6/001_igmp/expected.json",
         "iosxe/show_ip_bgp_vpnv4_rd_3-3_11.11.11.11/001_binding_sid/expected.json",
         "iosxe/show_ip_bgp_vpnv4_rd_65109-4093_10.229.11.11/001_reflected/expected.json",
         "iosxe/show_ip_bgp_vpnv4_vrf_VRF1_detail/001_cost/expected.json",
