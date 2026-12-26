@@ -1,0 +1,52 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform uplink",
+  "schema": {
+    "name": "ShowPlatformUplinkResult",
+    "fields": {
+      "uplink_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "UplinkEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active uplink with one continuous separator",
+      "input": "Uplink port             Status\n--------------------------------\nTenGigabitEthernet4/0/6  Up \n",
+      "expected": {
+        "uplink_ports": {
+          "TenGigabitEthernet4/0/6": {
+            "status": "Up"
+          }
+        }
+      }
+    },
+    {
+      "name": "Down uplink with separate column dividers",
+      "input": "Uplink port                     Status\n-----------                     ------\nTenGigabitEthernet1/0/1  Down\n",
+      "expected": {
+        "uplink_ports": {
+          "TenGigabitEthernet1/0/1": {
+            "status": "Down"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software subslot <subslot> module status",
+  "schema": {
+    "name": "ShowPlatformSoftwareSubslotModuleStatusResult",
+    "fields": {
+      "memory": {
+        "type": {
+          "name": "Memory",
+          "fields": {
+            "used_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "shrd_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "buff_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cached_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "cpu": {
+        "type": {
+          "name": "Cpu",
+          "fields": {
+            "usr_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "sys_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "nic_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "idle_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "io_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "irq_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "sirq_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "load_average": {
+        "type": {
+          "name": "LoadAverage",
+          "fields": {
+            "averages": {
+              "type": {
+                "type": "list",
+                "items": "float"
+              },
+              "required": true,
+              "description": null
+            },
+            "running": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "last_pid": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Process ID.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "ppid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "user": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stat": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vsz": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "memory_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "command": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "interrupts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interrupt number.",
+          "value": {
+            "name": "Interrupt",
+            "fields": {
+              "counts": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "CPU column name, such as CPU0.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "controller": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "handler": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interrupt_errors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "system_status": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "System status row label, such as cpu0 or intr.",
+          "value": {
+            "type": "union",
+            "options": [
+              "int",
+              {
+                "type": "list",
+                "items": "int"
+              }
+            ]
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "klm_modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Kernel module name.",
+          "value": {
+            "name": "Module",
+            "fields": {
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reference_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dependencies": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "wddi_memory": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "qnode_status": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

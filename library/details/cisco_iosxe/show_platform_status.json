@@ -1,0 +1,56 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform status",
+  "schema": {
+    "name": "ShowPlatformStatusResult",
+    "fields": {
+      "components": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hardware component name.",
+          "value": {
+            "name": "ComponentAuthEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "issuer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "subject": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Main board certificate and absent linecard",
+      "input": "Main Board Authentication Status:\n---------------------------------\nStatus: Normal\nIssuer: /CN=High Assurance SUDI CA/O=Cisco\nSubject: /serialNumber=PID:IE-3100-3P1U2S SN:FDO2902JF4N/O=Cisco/OU=ACT-2 Lite SUDI/CN=IE-3100-3P1U2S\n\nLinecard Authentication Status:\n---------------------------------\nStatus: Not present",
+      "expected": {
+        "components": {
+          "Main Board": {
+            "status": "Normal",
+            "issuer": "/CN=High Assurance SUDI CA/O=Cisco",
+            "subject": "/serialNumber=PID:IE-3100-3P1U2S SN:FDO2902JF4N/O=Cisco/OU=ACT-2 Lite SUDI/CN=IE-3100-3P1U2S"
+          },
+          "Linecard": {
+            "status": "Not present"
+          }
+        }
+      }
+    }
+  ]
+}

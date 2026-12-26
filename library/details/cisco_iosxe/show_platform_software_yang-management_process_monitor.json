@@ -1,0 +1,194 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software yang-management process monitor",
+  "schema": {
+    "name": "ShowPlatformSoftwareYangManagementProcessMonitorResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Process ID.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "command": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vsz": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rss": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cpu_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "memory_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "elapsed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated command names and elapsed times with day counts",
+      "input": "COMMAND           PID S    VSZ   RSS %CPU %MEM     ELAPSED\nconfd            2357 S 1969908 224620 0.4  2.8   21:44:31\nconfd-startup.s  2361 S   6180  4268  0.0  0.0    21:44:31\nconfd-startup.s  2383 S   6180  3900  0.0  0.0    21:44:31\nconfd-startup.s 32428 S   6180  5652  0.0  0.0    21:44:33\ndmiauthd          551 S 376940 49600  0.0  0.6    21:44:33\nncsshd           1503 S 301344 17592  0.0  0.2    21:44:32\nncsshd           7890 S 301344 16492  0.0  0.2       24:11\nncsshd           7934 S 301344  8392  0.0  0.1       24:11\nncsshd_bp        1013 S 173748 15240  0.0  0.1    21:44:32\nndbmand         32652 S 1552136 188488 0.2  2.4   21:44:33\nnginx            8050 S 106280 13412  0.0  0.1  1-01:47:38\nnginx            8060 S 106796  6980  0.0  0.0  1-01:47:38\nnginx            8061 S  57556  6444  0.0  0.0  1-01:47:38\npubd            30464 S 1976156 208436 0.0  2.6 1-01:48:15",
+      "expected": {
+        "processes": {
+          "2357": {
+            "command": "confd",
+            "state": "S",
+            "vsz": 1969908,
+            "rss": 224620,
+            "cpu_percent": 0.4,
+            "memory_percent": 2.8,
+            "elapsed": "21:44:31"
+          },
+          "2361": {
+            "command": "confd-startup.s",
+            "state": "S",
+            "vsz": 6180,
+            "rss": 4268,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.0,
+            "elapsed": "21:44:31"
+          },
+          "2383": {
+            "command": "confd-startup.s",
+            "state": "S",
+            "vsz": 6180,
+            "rss": 3900,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.0,
+            "elapsed": "21:44:31"
+          },
+          "32428": {
+            "command": "confd-startup.s",
+            "state": "S",
+            "vsz": 6180,
+            "rss": 5652,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.0,
+            "elapsed": "21:44:33"
+          },
+          "551": {
+            "command": "dmiauthd",
+            "state": "S",
+            "vsz": 376940,
+            "rss": 49600,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.6,
+            "elapsed": "21:44:33"
+          },
+          "1503": {
+            "command": "ncsshd",
+            "state": "S",
+            "vsz": 301344,
+            "rss": 17592,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.2,
+            "elapsed": "21:44:32"
+          },
+          "7890": {
+            "command": "ncsshd",
+            "state": "S",
+            "vsz": 301344,
+            "rss": 16492,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.2,
+            "elapsed": "24:11"
+          },
+          "7934": {
+            "command": "ncsshd",
+            "state": "S",
+            "vsz": 301344,
+            "rss": 8392,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.1,
+            "elapsed": "24:11"
+          },
+          "1013": {
+            "command": "ncsshd_bp",
+            "state": "S",
+            "vsz": 173748,
+            "rss": 15240,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.1,
+            "elapsed": "21:44:32"
+          },
+          "32652": {
+            "command": "ndbmand",
+            "state": "S",
+            "vsz": 1552136,
+            "rss": 188488,
+            "cpu_percent": 0.2,
+            "memory_percent": 2.4,
+            "elapsed": "21:44:33"
+          },
+          "8050": {
+            "command": "nginx",
+            "state": "S",
+            "vsz": 106280,
+            "rss": 13412,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.1,
+            "elapsed": "1-01:47:38"
+          },
+          "8060": {
+            "command": "nginx",
+            "state": "S",
+            "vsz": 106796,
+            "rss": 6980,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.0,
+            "elapsed": "1-01:47:38"
+          },
+          "8061": {
+            "command": "nginx",
+            "state": "S",
+            "vsz": 57556,
+            "rss": 6444,
+            "cpu_percent": 0.0,
+            "memory_percent": 0.0,
+            "elapsed": "1-01:47:38"
+          },
+          "30464": {
+            "command": "pubd",
+            "state": "S",
+            "vsz": 1976156,
+            "rss": 208436,
+            "cpu_percent": 0.0,
+            "memory_percent": 2.6,
+            "elapsed": "1-01:48:15"
+          }
+        }
+      }
+    }
+  ]
+}

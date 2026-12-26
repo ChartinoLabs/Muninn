@@ -1,0 +1,107 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software wccp web-cache counters",
+  "schema": {
+    "name": "ShowPlatformSoftwareWccpWebCacheCountersResult",
+    "fields": {
+      "service_group": {
+        "type": {
+          "type": "list",
+          "items": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "counters": {
+        "type": {
+          "name": "Counters",
+          "fields": {
+            "unassigned": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "dropped_due_to_closed_service": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "bypass": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "bypass_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "denied": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "redirect": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "cache_engines": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Cache engine IP address.",
+          "value": {
+            "name": "CacheEngine",
+            "fields": {
+              "obj_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "redirect_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Web-cache service group and cache engine redirect counts",
+      "input": "Service Group (0, 0, 0) counters\nUnassigned count = 0\nDropped due to closed service count = 0\nBypass count = 100\nBypass failed count = 0\nDenied count = 0\nRedirect count = 100\nCE = 60.1.1.2, obj_id = 43, Redirect Packets = 100\n",
+      "expected": {
+        "service_group": [
+          0,
+          0,
+          0
+        ],
+        "counters": {
+          "unassigned": 0,
+          "dropped_due_to_closed_service": 0,
+          "bypass": 100,
+          "bypass_failed": 0,
+          "denied": 0,
+          "redirect": 100
+        },
+        "cache_engines": {
+          "60.1.1.2": {
+            "obj_id": 43,
+            "redirect_packets": 100
+          }
+        }
+      }
+    }
+  ]
+}

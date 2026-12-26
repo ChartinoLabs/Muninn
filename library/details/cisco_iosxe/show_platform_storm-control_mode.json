@@ -1,0 +1,94 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform storm-control mode",
+  "schema": {
+    "name": "ShowPlatformStormControlModeResult",
+    "fields": {
+      "configured_rate_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "tracked_rate_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "tracked_entry_counts": {
+        "type": {
+          "name": "EntryCounts",
+          "fields": {
+            "percentage": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "bps": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pps": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "observed_entry_counts": {
+        "type": {
+          "type": "ref",
+          "name": "EntryCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "counter_consistency": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tracked and observed packet rate counts",
+      "input": "Configured rate mode    : PPS\nTracked rate mode       : PPS\nTracked entry counts:\n  Percentage             : 0\n  BPS                    : 0\n  PPS                    : 23\nObserved entry counts:\n  Percentage             : 0\n  BPS                    : 0\n  PPS                    : 23\nCounter consistency     : OK\n",
+      "expected": {
+        "tracked_entry_counts": {
+          "percentage": 0,
+          "bps": 0,
+          "pps": 23
+        },
+        "observed_entry_counts": {
+          "percentage": 0,
+          "bps": 0,
+          "pps": 23
+        },
+        "configured_rate_mode": "PPS",
+        "tracked_rate_mode": "PPS",
+        "counter_consistency": "OK"
+      }
+    },
+    {
+      "name": "No rate mode and zero tracked and observed entries",
+      "input": "Configured rate mode    : None\nTracked rate mode       : None\nTracked entry counts:\n  Percentage             : 0\n  BPS                    : 0\n  PPS                    : 0\nObserved entry counts:\n  Percentage             : 0\n  BPS                    : 0\n  PPS                    : 0\nCounter consistency     : OK\n",
+      "expected": {
+        "tracked_entry_counts": {
+          "percentage": 0,
+          "bps": 0,
+          "pps": 0
+        },
+        "observed_entry_counts": {
+          "percentage": 0,
+          "bps": 0,
+          "pps": 0
+        },
+        "counter_consistency": "OK"
+      }
+    }
+  ]
+}

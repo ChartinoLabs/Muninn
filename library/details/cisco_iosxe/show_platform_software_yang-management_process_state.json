@@ -1,0 +1,189 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software yang-management process state",
+  "schema": {
+    "name": "ShowPlatformSoftwareYangManagementProcessStateResult",
+    "fields": {
+      "confd_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Process name.",
+          "value": {
+            "name": "ProcessState",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Started ConfD and active processes",
+      "input": "Confd Status: Started\n\n\nProcess              Status              State\n-------------------------------------------------------\nnesd                 Running             Active\nsyncfd               Running             Active\nncsshd               Running             Not Applicable\ndmiauthd             Running             Active\nnginx                Running             Not Applicable\nndbmand              Running             Active\npubd                 Running             Active\ngnmib                Not Running         Not Applicable",
+      "expected": {
+        "processes": {
+          "nesd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "syncfd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "ncsshd": {
+            "status": "Running"
+          },
+          "dmiauthd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "nginx": {
+            "status": "Running"
+          },
+          "ndbmand": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "pubd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "gnmib": {
+            "status": "Not Running"
+          }
+        },
+        "confd_status": "Started"
+      }
+    },
+    {
+      "name": "Stopped ConfD and multiword process statuses",
+      "input": "Confd Status: Not Running\n\n\nProcess              Status              State\n-------------------------------------------------------\nnesd                Not Running            Active\nsyncfd              Not Running            Active\nncsshd              Not Running            Not Applicable\ndmiauthd            Not Running            Active\nnginx               Running                Not Applicable\nndbmand             Not Running            Down\npubd                Running                Reset",
+      "expected": {
+        "processes": {
+          "nesd": {
+            "status": "Not Running",
+            "state": "Active"
+          },
+          "syncfd": {
+            "status": "Not Running",
+            "state": "Active"
+          },
+          "ncsshd": {
+            "status": "Not Running"
+          },
+          "dmiauthd": {
+            "status": "Not Running",
+            "state": "Active"
+          },
+          "nginx": {
+            "status": "Running"
+          },
+          "ndbmand": {
+            "status": "Not Running",
+            "state": "Down"
+          },
+          "pubd": {
+            "status": "Running",
+            "state": "Reset"
+          }
+        },
+        "confd_status": "Not Running"
+      }
+    },
+    {
+      "name": "Unknown ConfD status while processes initialize",
+      "input": "Confd Status: Unknown\n\nProcess              Status              State\n-------------------------------------------------------\nnesd                 Running             Reset\nsyncfd               Running             Reset\nncsshd               Running             Not Applicable\ndmiauthd             Running             Init\nnginx                Running             Not Applicable\nndbmand              Running             Init\npubd                 Running             Init\ngnmib                Not Running         Not Applicable\n",
+      "expected": {
+        "processes": {
+          "nesd": {
+            "status": "Running",
+            "state": "Reset"
+          },
+          "syncfd": {
+            "status": "Running",
+            "state": "Reset"
+          },
+          "ncsshd": {
+            "status": "Running"
+          },
+          "dmiauthd": {
+            "status": "Running",
+            "state": "Init"
+          },
+          "nginx": {
+            "status": "Running"
+          },
+          "ndbmand": {
+            "status": "Running",
+            "state": "Init"
+          },
+          "pubd": {
+            "status": "Running",
+            "state": "Init"
+          },
+          "gnmib": {
+            "status": "Not Running"
+          }
+        }
+      }
+    },
+    {
+      "name": "Console log text adjacent to the ConfD status",
+      "input": "show platform software yang-management process state \n  \n *Sep 30 15:56:14.500: %SYS-5-CONFIG_I: Configured from console by console \n *Sep 30 15:56:15.001: %SYS-5-CONFIG_I: Configured from console by consoleConfd Status: Started \n  \n Process              Status              State       \n ------------------------------------------------------- \n nesd                 Running             Active      \n syncfd               Running             Active      \n ncsshd               Running             Active      \n dmiauthd             Running             Active      \n nginx                Running             Not Applicable \n ndbmand              Running             Active      \n pubd                 Running             Active      \n gnmib                Not Running         Not Applicable",
+      "expected": {
+        "processes": {
+          "nesd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "syncfd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "ncsshd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "dmiauthd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "nginx": {
+            "status": "Running"
+          },
+          "ndbmand": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "pubd": {
+            "status": "Running",
+            "state": "Active"
+          },
+          "gnmib": {
+            "status": "Not Running"
+          }
+        },
+        "confd_status": "Started"
+      }
+    }
+  ]
+}
