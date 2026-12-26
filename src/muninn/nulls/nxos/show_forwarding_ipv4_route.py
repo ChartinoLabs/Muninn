@@ -12,6 +12,7 @@ class PathWithNulls(TypedDict):
     """Interfaces printed for this next hop."""
 
     interfaces: list[str] | None
+    vni: int | None
 
 
 class ForwardingRouteWithNulls(TypedDict):

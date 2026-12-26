@@ -12,6 +12,7 @@ class StaticNextHopWithNulls(TypedDict):
     """Configured next hop and routing table status."""
 
     next_hop: str
+    next_hop_vrf: str | None
     interface: str | None
     status: str | None
     real_next_hop_status: str | None

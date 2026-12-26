@@ -368,6 +368,14 @@ _NOTHING_TO_REPORT = {
         r"|(?:No power info,[^\n]*\n\s*)?(?:Fan:\s+-+\s+Fan\s+Model\s+Hw\s+"
         r"(?:Direction\s+)?Status\s+-+\s*)?Temperature:\s+-+\s+Module\s+Sensor\s+"
         r"MajorThresh\s+MinorThres\s+CurTemp\s+Status(?:\s+\(Celsius\)){3}\s+-+"
+        r"|(?:(?:\S*[#>]\s*)?show ip static-route multicast vrf all\s+)?"
+        r'(?:Mstatic-route for VRF "[^"\n]+"\(\d+\)\s+'
+        r"IPv4 Multicast Static Routes:\s*)+(?:Process finished with exit code 0)?"
+        r"(?:\s+\S*[#>])?"
+        r"|(?:(?:\S*[#>]\s*)?show incompatibility nxos [^\s|]+\s+)?"
+        r"Checking incompatible configuration\(s\):\s+-+\s+"
+        r"No incompatible configurations\s+Checking dynamic incompatibilities:"
+        r"\s+-+\s+No incompatible configurations(?:\s+\S*[#>])?"
         r"|Facility\s+Default Severity\s+Current Session Severity(?:\s+-[- ]*)?"
         r"|OurAddr\s+NeighAddr\s+LD/RD\s+RH/RS\s+Holdown\(mult\)"
         r"\s+State\s+Int\s+Vrf\s+Type(?:\s+BSID)?",
