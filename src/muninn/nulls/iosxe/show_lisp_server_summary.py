@@ -28,6 +28,9 @@ class SummaryWithNulls(TypedDict):
     sites_with_inconsistent_registrations: int | None
     configured_eid_prefixes: int | None
     registered_eid_prefixes: int | None
+    instance_service_limit: int | None
+    registration_history_size: int | None
+    registration_history_limit: int | None
 
 
 class RouterWithNulls(TypedDict):

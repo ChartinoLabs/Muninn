@@ -1,4 +1,4 @@
-"""Parse IOS-XE LISP SMR output."""
+"""Parse IOS-XE LISP smr output."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
@@ -6,12 +6,24 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.registry import register
-from muninn.schema import Prefix, VrfName
+from muninn.schema import (
+    Prefix,
+    VrfName,
+)
 from muninn.tags import ParserTag
 
 from ._fields import add
-from ._lisp_tables import InstanceId, RouterId, reports
-from ._security import IP_ADDRESS, NUMBER
+from ._lisp_reports import (
+    IP_AF,
+    IP_PREFIX,
+    SCOPED,
+    SCOPED_DOC,
+    SERVICE,
+    optional_count,
+    table,
+    tables,
+)
+from ._lisp_tables import InstanceId, RouterId
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_lisp_smr import ShowLispSmrResultWithNulls
@@ -30,41 +42,45 @@ class ShowLispSmrResult(TypedDict):
     routers: dict[RouterId, dict[VrfName, dict[InstanceId, SmrTable]]]
 
 
+_HEADER = r"LISP SMR Table for router lisp (?P<router>\d+) \((\S+)\) IID (?P<iid>\d+)"
+
+
+@register(
+    OS.CISCO_IOSXE,
+    rf"show lisp all instance-id (?P<instance_id>\d+|\*) service {SERVICE} smr",
+    doc_template="show lisp all instance-id <instance-id> service <service> smr",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{SCOPED} {IP_AF} smr",
+    doc_template=f"{SCOPED_DOC} <address-family> smr",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show lisp all instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) smr",
+    r"(?P<service>ethernet|named-services) smr",
     doc_template="show lisp all instance-id <instance-id> <service> smr",
 )
 class ShowLispSmrParser(BaseParser[ShowLispSmrResult, "ShowLispSmrResultWithNulls"]):
-    """Parse LISP SMR reports."""
+    """Parse LISP smr reports."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
     @classmethod
     def parse(cls, output: str) -> ShowLispSmrResult:
-        """Read the reported LISP SMR."""
-        result: ShowLispSmrResult = {"routers": {}}
-        for router, banner, lines in reports(output):
-            row = lines.expect(
-                rf"LISP SMR Table for router lisp {router} \((\S+)\) IID (\d+)"
-            )
-            if banner and banner != row[2]:
-                raise ValueError(f"Inconsistent IID: {row[0]}")
-            table: SmrTable = {"prefixes": {}}
-            if count := lines.expect(rf"Entries: {NUMBER}")[1]:
-                table["entries"] = int(count)
-            header = lines.expect(r"Prefix\s+Producer")[0]
-            while lines.rows:
-                if (
-                    len(lines.next_line) >= header.index("Producer")
-                    and re.fullmatch(rf"{IP_ADDRESS}/\d+", lines.next_line)
-                    and len(lines.rows) > 1
-                ):
-                    address = lines.rows.popleft()
-                    lines.rows[0] = address + " " + lines.next_line
-                prefix = lines.expect(rf"({IP_ADDRESS}/\d+)\s+(.+)")
-                add(table["prefixes"], prefix[1], prefix[2], prefix[0])
-            instances = result["routers"].setdefault(router, {}).setdefault(row[1], {})
-            add(instances, row[2], table, row[0])
+        """Read each producer including multiword descriptions."""
+        result = ShowLispSmrResult(routers={})
+        for header, rows in tables(output, _HEADER):
+            count = optional_count(rows, "Entries:")
+            entry = SmrTable(prefixes={})
+            if count is not None:
+                entry["entries"] = count
+            pattern = rf"({IP_PREFIX}) (.+)"
+            for row in table(rows, "Prefix Producer", count, pattern):
+                match = re.fullmatch(pattern, row)
+                if not match:
+                    raise ValueError(f"Invalid SMR row: {row}")
+                add(entry["prefixes"], match[1], match[2], row)
+            vrfs = result["routers"].setdefault(header[1], {})
+            add(vrfs.setdefault(header[2], {}), header[3], entry, header[0])
         return result

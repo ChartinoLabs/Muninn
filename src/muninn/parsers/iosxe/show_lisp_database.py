@@ -10,6 +10,18 @@ from muninn.schema import AddressFamily, VlanId, VrfName
 from muninn.tags import ParserTag
 
 from ._fields import add
+from ._lisp_reports import (
+    INSTANCE,
+    INSTANCE_DOC,
+    IP_AF,
+    IP_EID,
+    NAME,
+    SCOPED,
+    SCOPED_DOC,
+    SERVICE,
+    TABLE,
+    TABLE_DOC,
+)
 from ._lisp_tables import (
     PRIORITY_WEIGHT,
     Eid,
@@ -48,6 +60,8 @@ class Server(TypedDict):
 class Mapping(TypedDict):
     """Database mapping attributes, locators, and map servers."""
 
+    extranet_iid: NotRequired[str]
+    sourced_by: NotRequired[str]
     dynamic_eid: NotRequired[str]
     flags: NotRequired[list[str]]
     inherited_from_default: NotRequired[bool]
@@ -157,6 +171,11 @@ def _attributes(lines: Lines, entry: Mapping) -> None:
     if site := lines.value(r"Multihoming Site ID: (\S+)"):
         entry["multihoming_site_id"] = site
     _insertion(lines, entry)
+    if row := lines.take(r"Extranet-IID: (\S+)\s+\(Sourced by (.+)\)"):
+        if has_value(row[1]):
+            entry["extranet_iid"] = row[1]
+        if has_value(row[2]):
+            entry["sourced_by"] = row[2]
 
 
 def _insertion(lines: Lines, entry: Mapping) -> None:
@@ -257,66 +276,32 @@ def _header(lines: Lines) -> tuple[str | None, re.Match[str]]:
 
 @register(
     OS.CISCO_IOSXE,
-    r"show lisp instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) database",
-    doc_template="show lisp instance-id <instance-id> <service> database",
+    rf"{SCOPED} {SERVICE} database(?: (?P<prefix>{NAME}))?",
+    doc_template=f"{SCOPED_DOC} <service> database [<prefix>]",
 )
 @register(
     OS.CISCO_IOSXE,
-    r"show lisp (?P<lisp_id>\d+) instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) database",
-    doc_template="show lisp <lisp-id> instance-id <instance-id> <service> database",
+    rf"{TABLE} {SERVICE} database(?: (?P<prefix>{NAME}))?",
+    doc_template=f"{TABLE_DOC} <service> database [<prefix>]",
 )
 @register(
     OS.CISCO_IOSXE,
-    r"show lisp locator-table (?P<locator_table>[^\s|]+) instance-id "
-    r"(?P<instance_id>\d+|\*) (?P<service>[^\s|]+) database",
-    doc_template="show lisp locator-table <locator-table> instance-id <instance-id> "
-    r"<service> database",
+    rf"show lisp locator-table vrf (?P<vrf>{NAME}) instance-id "
+    rf"(?P<instance_id>\d+|\*) {SERVICE} database (?P<prefix>{NAME})",
+    doc_template="show lisp locator-table vrf <vrf> instance-id <instance-id> "
+    "<service> database <prefix>",
 )
 @register(
     OS.CISCO_IOSXE,
-    r"show lisp eid-table vrf (?P<vrf>[^\s|]+) (?P<service>[^\s|]+) "
-    r"database",
-    doc_template="show lisp eid-table vrf <vrf> <service> database",
+    rf"{INSTANCE} {IP_AF} database config-propagation",
+    doc_template=f"{INSTANCE_DOC} <address-family> database config-propagation",
 )
 @register(
     OS.CISCO_IOSXE,
-    r"show lisp eid-table (?P<eid_table>vlan \d+|[^\s|]+) "
-    r"(?P<service>[^\s|]+) database",
-    doc_template="show lisp eid-table <eid-table> <service> database",
-)
-@register(
-    OS.CISCO_IOSXE,
-    r"show lisp instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) database (?P<prefix>[^\s|]+)",
-    doc_template="show lisp instance-id <instance-id> <service> database <prefix>",
-)
-@register(
-    OS.CISCO_IOSXE,
-    r"show lisp (?P<lisp_id>\d+) instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) database (?P<prefix>[^\s|]+)",
-    doc_template="show lisp <lisp-id> instance-id <instance-id> <service> database "
-    r"<prefix>",
-)
-@register(
-    OS.CISCO_IOSXE,
-    r"show lisp locator-table (?P<rloc_vrf>[^\s|]+) instance-id "
-    r"(?P<instance_id>\d+|\*) (?P<service>[^\s|]+) database (?P<prefix>[^\s|]+)",
-    doc_template="show lisp locator-table <rloc-vrf> instance-id <instance-id> "
-    r"<service> database <prefix>",
-)
-@register(
-    OS.CISCO_IOSXE,
-    r"show lisp eid-table (?P<eid_vrf>[^\s|]+) (?P<service>[^\s|]+) "
-    r"database (?P<prefix>[^\s|]+)",
-    doc_template="show lisp eid-table <eid-vrf> <service> database <prefix>",
-)
-@register(
-    OS.CISCO_IOSXE,
-    r"show lisp eid-table vrf (?P<eid_vrf>[^\s|]+) (?P<service>[^\s|]+) "
-    r"database (?P<prefix>[^\s|]+)",
-    doc_template="show lisp eid-table vrf <eid-vrf> <service> database <prefix>",
+    rf"show lisp instance-id (?P<instance_id>\d+) {IP_AF} database "
+    rf"config-propagation (?P<prefix>{IP_EID})",
+    doc_template="show lisp instance-id <instance-id> <address-family> database "
+    "config-propagation <prefix>",
 )
 class ShowLispDatabaseParser(
     BaseParser[ShowLispDatabaseResult, "ShowLispDatabaseResultWithNulls"]

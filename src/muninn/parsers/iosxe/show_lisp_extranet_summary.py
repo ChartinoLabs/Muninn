@@ -82,6 +82,11 @@ def _extranet(lines: Lines) -> Extranet:
     return entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show lisp (?P<lisp_id>\d+) extranet summary",
+    doc_template="show lisp <lisp-id> extranet summary",
+)
 @register(OS.CISCO_IOSXE, "show lisp extranet summary")
 class ShowLispExtranetSummaryParser(
     BaseParser[ShowLispExtranetSummaryResult, "ShowLispExtranetSummaryResultWithNulls"]

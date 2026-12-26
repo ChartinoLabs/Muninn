@@ -22,12 +22,14 @@ class ErrorsModel(MuninnModel):
 class LocatorStateModel(MuninnModel):
     """Locator priority, weight and scope."""
 
+    root_id: str | None = None
     local: str | None = None
     state: str | None = None
     priority: int | None = None
     weight: int | None = None
     scope_family: str | None = None
     scope: str | None = None
+    rdp: str | None = None
 
 
 class RegistrationModel(MuninnModel):
@@ -43,6 +45,9 @@ class RegistrationModel(MuninnModel):
     security_capability: bool | None = None
     xtr_id: str | None = None
     site_id: str | None = None
+    domain_id: str | None = None
+    multihoming_id: str | None = None
+    l2_multihoming_site_id: str | None = None
     sourced_by: str | None = None
     locators: (
         dict[
@@ -66,6 +71,21 @@ class MappingModel(MuninnModel):
     state: str | None = None
     sgt: int | None = None
     registration_errors: ErrorsModel | None = None
+    skip_publication: str | None = None
+    force_withdraw: str | None = None
+    extranet_iid: str | None = None
+    publish_mode: str | None = None
+    publish_instance_id: str | None = None
+    merged_locators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing locator address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Registering ETR address.")],
+                LocatorStateModel,
+            ],
+        ]
+        | None
+    ) = None
     registrations: (
         dict[
             Annotated[str, SchemaDoc(text="Registering ETR address.")],
@@ -78,14 +98,32 @@ class MappingModel(MuninnModel):
 class SiteModel(MuninnModel):
     """Allowed locators and prefixes grouped by instance."""
 
-    allowed_configured_locators: str
-    allowed_eid_prefixes: dict[
-        Annotated[str, SchemaDoc(text="LISP instance ID.")],
+    description: str | None = None
+    allowed_configured_locators: str | None = None
+    allowed_eid_prefixes: (
         dict[
-            Annotated[str, SchemaDoc(text="IP or MAC EID prefix or named service.")],
-            MappingModel,
-        ],
-    ]
+            Annotated[str, SchemaDoc(text="LISP instance ID.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="IP or MAC EID prefix or named service.")
+                ],
+                MappingModel,
+            ],
+        ]
+        | None
+    ) = None
+    requested_eid_prefixes: (
+        dict[
+            Annotated[str, SchemaDoc(text="LISP instance ID.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="IP or MAC EID prefix or named service.")
+                ],
+                MappingModel,
+            ],
+        ]
+        | None
+    ) = None
 
 
 class SiteReportModel(MuninnModel):
@@ -110,7 +148,12 @@ class RouterModel(MuninnModel):
 class ShowLispServerDetailInternalModel(MuninnModel):
     """Site registration details by router."""
 
-    routers: dict[Annotated[str, SchemaDoc(text="Router-lisp ID.")], RouterModel]
+    routers: (
+        dict[Annotated[str, SchemaDoc(text="Router-lisp ID.")], RouterModel] | None
+    ) = None
+    sites: dict[Annotated[str, SchemaDoc(text="LISP site name.")], SiteModel] | None = (
+        None
+    )
 
     @classmethod
     def parse(cls, output: str) -> Self:

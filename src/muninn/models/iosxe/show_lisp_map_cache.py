@@ -11,26 +11,58 @@ from muninn.schema import SchemaDoc
 
 
 class CacheLocatorModel(MuninnModel):
-    """Locator status and encapsulation."""
+    """Locator forwarding attributes, changes and RLOC probes."""
 
     uptime: str | None = None
     state: str | None = None
     priority: int | None = None
     weight: int | None = None
     encap_iid: str | None = None
+    metric: int | None = None
+    last_up_down_state_change: str | None = None
+    up_down_state_change_count: int | None = None
+    last_route_reachability_change: str | None = None
+    route_reachability_change_count: int | None = None
+    last_priority_change: str | None = None
+    last_weight_change: str | None = None
+    last_rloc_probe_sent: str | None = None
+    rtt_ms: int | None = None
+    next_rloc_probe_in: str | None = None
+    affinity_ids: list[str] | None = None
 
 
 class MappingModel(MuninnModel):
-    """A positive or negative mapping cache entry."""
+    """Mapping attributes, traffic counters and forwarding destinations."""
 
     uptime: str | None = None
     expires: str | None = None
     via: str | None = None
-    state: str | None = None
-    negative_cache_action: str | None = None
+    flags: list[str] | None = None
+    detail_state: str | None = None
+    encapsulating_dynamic_eid_traffic: bool | None = None
     sgt: int | None = None
     software_only: bool | None = None
+    negative_cache_action: str | None = None
+    action: str | None = None
+    encapsulating_to_proxy_etr: bool | None = None
+    sources: list[str] | None = None
+    state: str | None = None
+    last_modified: str | None = None
+    map_source: str | None = None
+    activity: str | None = None
+    packets_out: int | None = None
+    bytes_out: int | None = None
+    counters_accurate: bool | None = None
+    approximate_age: str | None = None
+    configured_as_eid_address_space: bool | None = None
     locators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing locator address.")],
+            CacheLocatorModel,
+        ]
+        | None
+    ) = None
+    petrs: (
         dict[
             Annotated[str, SchemaDoc(text="Routing locator address.")],
             CacheLocatorModel,
@@ -42,6 +74,7 @@ class MappingModel(MuninnModel):
 class CacheModel(MuninnModel):
     """EID table IID, reported count, and cached mappings."""
 
+    eid_table: str | None = None
     iid: str
     entries: int | None = None
     mappings: dict[
@@ -62,6 +95,7 @@ class TablesModel(MuninnModel):
 class InstanceModel(MuninnModel):
     """An instance banner can appear on its own."""
 
+    eid_not_found: str | None = None
     address_families: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
@@ -74,10 +108,16 @@ class InstanceModel(MuninnModel):
 class ShowLispMapCacheModel(MuninnModel):
     """Mapping caches by router and instance."""
 
-    routers: dict[
-        Annotated[str, SchemaDoc(text="Router-lisp ID.")],
-        dict[Annotated[str, SchemaDoc(text="LISP instance ID.")], InstanceModel],
-    ]
+    routers: (
+        dict[
+            Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+            dict[Annotated[str, SchemaDoc(text="LISP instance ID.")], InstanceModel],
+        ]
+        | None
+    ) = None
+    instances: (
+        dict[Annotated[str, SchemaDoc(text="LISP instance ID.")], InstanceModel] | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
