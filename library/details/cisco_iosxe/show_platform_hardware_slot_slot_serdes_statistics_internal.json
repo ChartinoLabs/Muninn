@@ -1,0 +1,211 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware slot <slot> serdes statistics internal",
+  "schema": {
+    "name": "ShowSerdesStatisticsInternalResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "warning": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "links": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Processor link name.",
+          "value": {
+            "name": "Link",
+            "fields": {
+              "local_tx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_rx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_tx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_rx": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "from_processor": {
+                "type": {
+                  "name": "Traffic",
+                  "fields": {
+                    "packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "processor": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "drops": {
+                      "type": {
+                        "name": "Counts",
+                        "fields": {
+                          "packets": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "errors": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Counts"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "to_processor": {
+                "type": {
+                  "type": "ref",
+                  "name": "Traffic"
+                },
+                "required": false,
+                "description": null
+              },
+              "errors": {
+                "type": {
+                  "name": "Errors",
+                  "fields": {
+                    "rx_process": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_process": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rx_schedule": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_schedule": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rx_statistics": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_statistics": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rx_parity": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "exception_counts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SerDes exception category.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Link number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Exception counter name.",
+              "value": "int"
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

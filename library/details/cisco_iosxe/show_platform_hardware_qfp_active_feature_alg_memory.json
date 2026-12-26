@@ -1,0 +1,95 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature alg memory",
+  "schema": {
+    "name": "ShowQfpAlgMemoryResult",
+    "fields": {
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory resource name.",
+          "value": {
+            "name": "Pool",
+            "fields": {
+              "num_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "entry_limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "size_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "num_additions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory resource name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "num_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "size_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FTP and SCCP pools and HA hash table",
+      "input": "Pool information:\nPool-Name                Num-Entries  Entry-Limit  Size(bytes)  Num-Additions\n-----------------------------------------------------------------------------\nFTP pool                 640          0            41376        0\nSCCP pool                160          0            8096         0\nTable information:\nHa hash table: Num-Entries: 10000, Size(bytes): 40000\n",
+      "expected": {
+        "pools": {
+          "FTP pool": {
+            "num_entries": 640,
+            "entry_limit": 0,
+            "size_bytes": 41376,
+            "num_additions": 0
+          },
+          "SCCP pool": {
+            "num_entries": 160,
+            "entry_limit": 0,
+            "size_bytes": 8096,
+            "num_additions": 0
+          }
+        },
+        "tables": {
+          "Ha hash table": {
+            "num_entries": 10000,
+            "size_bytes": 40000
+          }
+        }
+      }
+    }
+  ]
+}

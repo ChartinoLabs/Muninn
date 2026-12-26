@@ -1,0 +1,174 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show memory debug leaks",
+  "schema": {
+    "name": "ShowMemoryDebugLeaksResult",
+    "fields": {
+      "tracekey": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory pool name.",
+          "value": {
+            "name": "Pool",
+            "fields": {
+              "blocks": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Block or chunk address.",
+                  "value": {
+                    "name": "Block",
+                    "fields": {
+                      "size": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pid": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "alloc_proc": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "alloc_pc": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "chunk_elements": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Block or chunk address.",
+                  "value": {
+                    "name": "Chunk",
+                    "fields": {
+                      "size": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "parent": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "alloc_pc": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Processor leaks and three empty pools",
+      "input": "show memory debug leaks \nTracekey : 1#8ef8917aab1b4d9d4758e3b7802f1dc0 \n\nAdding blocks for GD... \n\n            lsmpi_io memory \n            \nAddress Size PID Alloc-Proc Name Alloc_pc \n\n            secure Processor memory \n\nAddress Size PID Alloc-Proc Name Alloc_pc \n\n            reserve Processor memory \n            \nAddress Size PID Alloc-Proc Name Alloc_pc \n\n            Processor memory \n\nAddress Size PID Alloc-Proc Name Alloc_pc \n7F7AF0C6BA38 448 86 IOSD ipc task IOSD ipc task :560DB012A000+A66ECD0 \n7F7AF49F3D78 168 0 *Init* Init :560DB012A000+6172177 \n7F7AF49F3E20 168 0 *Init* Init :560DB012A000+6172177 \n7F7B26B56758 360 86 IOSD ipc task IOSD ipc task :560DB012A000+A66ECD0 \n7F7B27184598 448 86 IOSD ipc task IOSD ipc task :560DB012A000+A66ECD0 \n7F7B27188F98 448 86 IOSD ipc task IOSD ipc task :560DB012A000+A66ECD0 \n7F7B275FE3D0 360 86 IOSD ipc task IOSD ipc task :560DB012A000+A66ECD0 \n",
+      "expected": {
+        "pools": {
+          "lsmpi_io": {
+            "blocks": {}
+          },
+          "secure Processor": {
+            "blocks": {}
+          },
+          "reserve Processor": {
+            "blocks": {}
+          },
+          "Processor": {
+            "blocks": {
+              "7F7AF0C6BA38": {
+                "alloc_pc": "560DB012A000+A66ECD0",
+                "size": 448,
+                "pid": 86,
+                "alloc_proc": "IOSD ipc task",
+                "name": "IOSD ipc task"
+              },
+              "7F7AF49F3D78": {
+                "alloc_pc": "560DB012A000+6172177",
+                "size": 168,
+                "pid": 0,
+                "alloc_proc": "*Init*",
+                "name": "Init"
+              },
+              "7F7AF49F3E20": {
+                "alloc_pc": "560DB012A000+6172177",
+                "size": 168,
+                "pid": 0,
+                "alloc_proc": "*Init*",
+                "name": "Init"
+              },
+              "7F7B26B56758": {
+                "alloc_pc": "560DB012A000+A66ECD0",
+                "size": 360,
+                "pid": 86,
+                "alloc_proc": "IOSD ipc task",
+                "name": "IOSD ipc task"
+              },
+              "7F7B27184598": {
+                "alloc_pc": "560DB012A000+A66ECD0",
+                "size": 448,
+                "pid": 86,
+                "alloc_proc": "IOSD ipc task",
+                "name": "IOSD ipc task"
+              },
+              "7F7B27188F98": {
+                "alloc_pc": "560DB012A000+A66ECD0",
+                "size": 448,
+                "pid": 86,
+                "alloc_proc": "IOSD ipc task",
+                "name": "IOSD ipc task"
+              },
+              "7F7B275FE3D0": {
+                "alloc_pc": "560DB012A000+A66ECD0",
+                "size": 360,
+                "pid": 86,
+                "alloc_proc": "IOSD ipc task",
+                "name": "IOSD ipc task"
+              }
+            }
+          }
+        },
+        "tracekey": "1#8ef8917aab1b4d9d4758e3b7802f1dc0"
+      }
+    }
+  ]
+}

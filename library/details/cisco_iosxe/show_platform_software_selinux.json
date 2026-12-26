@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software selinux",
+  "schema": {
+    "name": "ShowPlatformSoftwareSelinuxResult",
+    "fields": {
+      "locations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Location in the SELinux heading.",
+          "value": {
+            "name": "Status",
+            "fields": {
+              "output_number": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "selinux_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_default": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SELinux modes on the active and chassis route processors",
+      "input": "Output 1: \n===================================\nSELINUX STATUS ON ACTIVE\n-----------------------------------\n  SElinux Status   : Enabled\n  Current Mode     : Enforcing\n  System Default   : Enforcing  \n\nOutput 2:\n===================================\nSELINUX STATUS ON chassis 1 route-processor 0\n-----------------------------------\n  SElinux Status   : Enabled\n  Current Mode     : Permissive\n  System Default   : Enforcing\n",
+      "expected": {
+        "locations": {
+          "ACTIVE": {
+            "output_number": 1,
+            "selinux_status": "Enabled",
+            "current_mode": "Enforcing",
+            "system_default": "Enforcing"
+          },
+          "chassis 1 route-processor 0": {
+            "output_number": 2,
+            "selinux_status": "Enabled",
+            "current_mode": "Permissive",
+            "system_default": "Enforcing"
+          }
+        }
+      }
+    }
+  ]
+}

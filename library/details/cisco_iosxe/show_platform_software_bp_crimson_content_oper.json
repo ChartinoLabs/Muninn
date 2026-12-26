@@ -1,0 +1,259 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software bp crimson content oper",
+  "schema": {
+    "name": "ShowBpCrimsonContentOperResult",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BP node ID.",
+          "value": {
+            "name": "OperationalNode",
+            "fields": {
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "negotiation_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "svl_ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Port",
+                    "fields": {
+                      "link": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "if_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "prot": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "speed_gbps": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sync": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "svl_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "slot": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bay": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "dad_ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Port"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Negotiation state and operational SVL and DAD ports",
+      "input": "show platform software bp crimson content oper\nNode    Priority   Negotiation State\n1       1          Done\n\nNode    Domain    Mode\n1       1         Aggregation\n\nOper SVL Ports:\nInterface                     Link   if_id   Status   Prot   Speed    Sync            SVLState   Slot:Bay:Port   Type\nFiftyGigE1/0/1                1      3       Up       P      10gbps   BP-Owns         Created    1:0:1           SFP-10GBase-CU1M\nFiftyGigE1/0/2                1      4       Up       P      10gbps   BP-Owns         Created    1:0:2           SFP-10GBase-CU1M\nFiftyGigE1/0/4                1      107     Up       P      10gbps   BP-Owns         Created    1:0:4           SFP-10GBase-CU1M\n\nOper DAD Ports:\nInterface                     Link   if_id   Status   Prot   Speed    Sync            SVLState   Slot:Bay:Port   Type\nFiftyGigE1/0/3                0      5       Up       M      10gbps   BP-Owns         Created    1:0:3           SFP-10GBase-CU1M\n\nNode    Priority   Negotiation State\n2       1          Done\n\nNode    Domain    Mode\n2       1         Aggregation\n\nOper SVL Ports:\nInterface                     Link   if_id   Status   Prot   Speed    Sync            SVLState   Slot:Bay:Port   Type\nFiftyGigE2/0/1                1      3       Up       P      10gbps   BP-Owns         Created    1:0:1           SFP-10GBase-CU1M\nFiftyGigE2/0/2                1      4       Up       P      10gbps   BP-Owns         Created    1:0:2           SFP-10GBase-CU1M\nFiftyGigE2/0/4                1      107     Up       P      10gbps   BP-Owns         Created    1:0:4           SFP-10GBase-CU1M\n\nOper DAD Ports:\nInterface                     Link   if_id   Status   Prot   Speed    Sync            SVLState   Slot:Bay:Port   Type\nFiftyGigE2/0/3                0      5       Up       M      10gbps   BP-Owns         Created    1:0:3           SFP-10GBase-CU1M",
+      "expected": {
+        "nodes": {
+          "1": {
+            "priority": 1,
+            "negotiation_state": "Done",
+            "domain": "1",
+            "mode": "Aggregation",
+            "svl_ports": {
+              "FiftyGigabitEthernet1/0/1": {
+                "link": "1",
+                "if_id": "3",
+                "status": "Up",
+                "prot": "P",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "1",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              },
+              "FiftyGigabitEthernet1/0/2": {
+                "link": "1",
+                "if_id": "4",
+                "status": "Up",
+                "prot": "P",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "2",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              },
+              "FiftyGigabitEthernet1/0/4": {
+                "link": "1",
+                "if_id": "107",
+                "status": "Up",
+                "prot": "P",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "4",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              }
+            },
+            "dad_ports": {
+              "FiftyGigabitEthernet1/0/3": {
+                "link": "0",
+                "if_id": "5",
+                "status": "Up",
+                "prot": "M",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "3",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              }
+            }
+          },
+          "2": {
+            "priority": 1,
+            "negotiation_state": "Done",
+            "domain": "1",
+            "mode": "Aggregation",
+            "svl_ports": {
+              "FiftyGigabitEthernet2/0/1": {
+                "link": "1",
+                "if_id": "3",
+                "status": "Up",
+                "prot": "P",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "1",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              },
+              "FiftyGigabitEthernet2/0/2": {
+                "link": "1",
+                "if_id": "4",
+                "status": "Up",
+                "prot": "P",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "2",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              },
+              "FiftyGigabitEthernet2/0/4": {
+                "link": "1",
+                "if_id": "107",
+                "status": "Up",
+                "prot": "P",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "4",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              }
+            },
+            "dad_ports": {
+              "FiftyGigabitEthernet2/0/3": {
+                "link": "0",
+                "if_id": "5",
+                "status": "Up",
+                "prot": "M",
+                "sync": "BP-Owns",
+                "svl_state": "Created",
+                "slot": "1",
+                "bay": "0",
+                "port": "3",
+                "type": "SFP-10GBase-CU1M",
+                "speed_gbps": 10
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active infrastructure exmem statistics",
+  "schema": {
+    "name": "ShowQfpExmemStatisticsResult",
+    "fields": {
+      "qfps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "QFP number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Memory type name.",
+            "value": {
+              "name": "Memory",
+              "fields": {
+                "total": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "in_use": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "free": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "lowest_free_water_mark": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "External memory totals for three QFP memory types",
+      "input": "pm9006#show platform hardware qfp active infrastructure exmem statistics\nQFP exmem statistics\n\nType: Name: DRAM, QFP: 0\n  Total: 536870912\n  InUse: 219371520\n  Free: 317499392\n  Lowest free water mark: 301215744\nType: Name: IRAM, QFP: 0\n  Total: 2097152\n  InUse: 423936\n  Free: 1673216\n  Lowest free water mark: 1673216\nType: Name: SRAM, QFP: 0\n  Total: 0\n  InUse: 0\n  Free: 0\n  Lowest free water mark: 0",
+      "expected": {
+        "qfps": {
+          "0": {
+            "DRAM": {
+              "total": 536870912,
+              "in_use": 219371520,
+              "free": 317499392,
+              "lowest_free_water_mark": 301215744
+            },
+            "IRAM": {
+              "total": 2097152,
+              "in_use": 423936,
+              "free": 1673216,
+              "lowest_free_water_mark": 1673216
+            },
+            "SRAM": {
+              "total": 0,
+              "in_use": 0,
+              "free": 0,
+              "lowest_free_water_mark": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

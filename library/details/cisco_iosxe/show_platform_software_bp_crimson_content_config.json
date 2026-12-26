@@ -1,0 +1,150 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software bp crimson content config",
+  "schema": {
+    "name": "ShowBpCrimsonContentConfigResult",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BP node ID.",
+          "value": {
+            "name": "Config",
+            "fields": {
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fips_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "svl_links": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "SVL link ID.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "svl_ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Port",
+                    "fields": {
+                      "link": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "slot": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bay": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Configured node priorities, FIPS keys, and SVL ports",
+      "input": "show platform software bp crimson content config\nNode    Priority\n1       1\n\nFIPSKEY\n4D56F017FFC920A5FA0EF11397788E917931D1D1AE48F9C0\n\nNode    Domain    Mode          Router-ID\n1       1         Aggregation   0.0.0.0                    \n\nConfigured SVL Links:\nLink ID: 1 (no ip configured)\n\nConfigured SVL Ports:\nInterface                     Link    Slot:Bay:Port\nHundredGigE1/0/13             1       1:0:13\nHundredGigE1/0/14             1       1:0:14\n\n\nNode    Priority\n2       1\n\nFIPSKEY\n34293A39A7802377DF8783DF687A44FDBDA3984C2AEACCB0\n\nNode    Domain    Mode          Router-ID\n2       1         Aggregation   0.0.0.0                    \n\nConfigured SVL Links:\nLink ID: 1 (no ip configured)\n\nConfigured SVL Ports:\nInterface                     Link    Slot:Bay:Port\nHundredGigE2/0/13             1       1:0:13\nHundredGigE2/0/14             1       1:0:14",
+      "expected": {
+        "nodes": {
+          "1": {
+            "priority": 1,
+            "fips_key": "4D56F017FFC920A5FA0EF11397788E917931D1D1AE48F9C0",
+            "domain": "1",
+            "mode": "Aggregation",
+            "router_id": "0.0.0.0",
+            "svl_links": {
+              "1": "no ip configured"
+            },
+            "svl_ports": {
+              "HundredGigabitEthernet1/0/13": {
+                "link": "1",
+                "slot": "1",
+                "bay": "0",
+                "port": "13"
+              },
+              "HundredGigabitEthernet1/0/14": {
+                "link": "1",
+                "slot": "1",
+                "bay": "0",
+                "port": "14"
+              }
+            }
+          },
+          "2": {
+            "priority": 1,
+            "fips_key": "34293A39A7802377DF8783DF687A44FDBDA3984C2AEACCB0",
+            "domain": "1",
+            "mode": "Aggregation",
+            "router_id": "0.0.0.0",
+            "svl_links": {
+              "1": "no ip configured"
+            },
+            "svl_ports": {
+              "HundredGigabitEthernet2/0/13": {
+                "link": "1",
+                "slot": "1",
+                "bay": "0",
+                "port": "13"
+              },
+              "HundredGigabitEthernet2/0/14": {
+                "link": "1",
+                "slot": "1",
+                "bay": "0",
+                "port": "14"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

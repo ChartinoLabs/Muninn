@@ -1,0 +1,290 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show memory platform information",
+  "schema": {
+    "name": "ShowMemoryPlatformResult",
+    "fields": {
+      "virtual_memory_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "pages_resident": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "major_page_faults": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "minor_page_faults": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "architecture": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "memory_kb": {
+        "type": {
+          "name": "MemoryKbBlock",
+          "fields": {
+            "physical": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "used": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "inactive": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "inact_dirty": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "inact_clean": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "dirty": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "anonpages": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "bounce": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cached": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "commit_limit": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "committed_as": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "high_total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "high_free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "low_total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "low_free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "mapped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "nfs_unstable": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "page_tables": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "slab": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "writeback": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hugepages_total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hugepages_free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hugepages_rsvd": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hugepage_size": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "swap_kb": {
+        "type": {
+          "name": "SwapKbBlock",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "used": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cached": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "buffers_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "load_average": {
+        "type": {
+          "name": "LoadAverageBlock",
+          "fields": {
+            "one_min": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "five_min": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "fifteen_min": {
+              "type": "float",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Platform memory, swap, and load averages",
+      "input": "pm9005#show memory platform information\n  Virtual memory   : 49030533120\n  Pages resident   : 811621\n  Major page faults: 6958\n  Minor page faults: 80290450\n\n  Architecture     : x86_64\n  Memory (kB)\n    Physical       : 7748808\n    Total          : 7748808\n    Used           : 3087548\n    Free           : 4661260\n    Active         : 2334292\n    Inactive       : 2425116\n    Inact-dirty    : 0\n    Inact-clean    : 0\n    Dirty          : 20\n    AnonPages      : 1192048\n    Bounce         : 0\n    Cached         : 3177472\n    Commit Limit   : 3743332\n    Committed As   : 4204480\n    High Total     : 0\n    High Free      : 0\n    Low Total      : 7748808\n    Low Free       : 4603028\n    Mapped         : 603152\n    NFS Unstable   : 0\n    Page Tables    : 65288\n    Slab           : 447232\n    Writeback      : 0\n    HugePages Total: 128\n    HugePages Free : 0\n    HugePages Rsvd : 0\n    HugePage Size  : 2048\n\n  Swap (kB)\n    Total          : 0\n    Used           : 0\n    Free           : 0\n    Cached         : 0\n\n  Buffers (kB)     : 389964\n\n  Load Average\n    1-Min          : 1.92\n    5-Min          : 2.02\n    15-Min         : 2.07\n    ",
+      "expected": {
+        "virtual_memory_bytes": 49030533120,
+        "pages_resident": 811621,
+        "major_page_faults": 6958,
+        "minor_page_faults": 80290450,
+        "architecture": "x86_64",
+        "buffers_kb": 389964,
+        "memory_kb": {
+          "physical": 7748808,
+          "total": 7748808,
+          "used": 3087548,
+          "free": 4661260,
+          "active": 2334292,
+          "inactive": 2425116,
+          "inact_dirty": 0,
+          "inact_clean": 0,
+          "dirty": 20,
+          "anonpages": 1192048,
+          "bounce": 0,
+          "cached": 3177472,
+          "commit_limit": 3743332,
+          "committed_as": 4204480,
+          "high_total": 0,
+          "high_free": 0,
+          "low_total": 7748808,
+          "low_free": 4603028,
+          "mapped": 603152,
+          "nfs_unstable": 0,
+          "page_tables": 65288,
+          "slab": 447232,
+          "writeback": 0,
+          "hugepages_total": 128,
+          "hugepages_free": 0,
+          "hugepages_rsvd": 0,
+          "hugepage_size": 2048
+        },
+        "swap_kb": {
+          "total": 0,
+          "used": 0,
+          "free": 0,
+          "cached": 0
+        },
+        "load_average": {
+          "one_min": 1.92,
+          "five_min": 2.02,
+          "fifteen_min": 2.07
+        }
+      }
+    }
+  ]
+}

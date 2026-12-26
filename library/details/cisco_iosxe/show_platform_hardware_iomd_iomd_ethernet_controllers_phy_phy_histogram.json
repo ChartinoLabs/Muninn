@@ -1,0 +1,109 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware iomd <iomd> ethernet_controllers phy <phy> histogram",
+  "schema": {
+    "name": "ShowIomdPhyHistogramResult",
+    "fields": {
+      "port": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "phy_port": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "ctrl": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "commands": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "good_eye_ratio_metric": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Signaling rate and modulation.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "sides": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "PHY side.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MDIO port.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Lane offset.",
+              "value": {
+                "name": "Measurement",
+                "fields": {
+                  "inner_eye_height": {
+                    "type": {
+                      "name": "EyeHeight",
+                      "fields": {
+                        "register_value": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "bits": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "value": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "outer_eye_height": {
+                    "type": {
+                      "type": "ref",
+                      "name": "EyeHeight"
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "eye_ratio": {
+                    "type": "float",
+                    "required": false,
+                    "description": null
+                  },
+                  "status": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

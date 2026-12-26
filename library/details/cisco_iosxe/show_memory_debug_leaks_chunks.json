@@ -1,0 +1,203 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show memory debug leaks chunks",
+  "schema": {
+    "name": "ShowMemoryDebugLeaksResult",
+    "fields": {
+      "tracekey": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory pool name.",
+          "value": {
+            "name": "Pool",
+            "fields": {
+              "blocks": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Block or chunk address.",
+                  "value": {
+                    "name": "Block",
+                    "fields": {
+                      "size": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "pid": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "alloc_proc": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "alloc_pc": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "chunk_elements": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Block or chunk address.",
+                  "value": {
+                    "name": "Chunk",
+                    "fields": {
+                      "size": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "parent": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "alloc_pc": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MallocLite chunk elements and empty block tables",
+      "input": "Tracekey : 1#cc860b27cccff1817bea87604823f7be  \n\nAdding blocks for GD...\n\n                 lsmpi_io memory                 \n\n\nAddress        Size  PID   Alloc-Proc        Name               Alloc_pc\n\nChunk Elements:\n\n\nAddress        Size    Parent     Name                Alloc_pc\n\n                 reserve Processor memory                 \n\n\nAddress        Size  PID   Alloc-Proc        Name               Alloc_pc\n\nChunk Elements:\n\n\nAddress        Size    Parent     Name                Alloc_pc\n\n                 Processor memory                 \n\n\nAddress        Size  PID   Alloc-Proc        Name               Alloc_pc\n\nChunk Elements:\n\n\nAddress        Size    Parent     Name                Alloc_pc\n7F129EC22658    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16A7198    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16A8E08    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16A95C0    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16A97C8    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16A9898    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16AAD50    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16AB0F8    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16ABE60    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A16AC478    76 7F129EF46108 (MallocLite)     :55D8C0A61000+E0D8F11\n7F12A423B268    52 7F12A30C6BF8 (MallocLite)     :55D8C0A61000+3865CF7\n7F12A423BF88    52 7F12A30C6BF8 (MallocLite)     :55D8C0A61000+386609A\n7F12A423C208    52 7F12A30C6BF8 (MallocLite)     :55D8C0A61000+3865D1F\n",
+      "expected": {
+        "pools": {
+          "lsmpi_io": {
+            "blocks": {},
+            "chunk_elements": {}
+          },
+          "reserve Processor": {
+            "blocks": {},
+            "chunk_elements": {}
+          },
+          "Processor": {
+            "blocks": {},
+            "chunk_elements": {
+              "7F129EC22658": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16A7198": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16A8E08": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16A95C0": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16A97C8": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16A9898": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16AAD50": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16AB0F8": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16ABE60": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A16AC478": {
+                "parent": "7F129EF46108",
+                "alloc_pc": "55D8C0A61000+E0D8F11",
+                "size": 76,
+                "name": "(MallocLite)"
+              },
+              "7F12A423B268": {
+                "parent": "7F12A30C6BF8",
+                "alloc_pc": "55D8C0A61000+3865CF7",
+                "size": 52,
+                "name": "(MallocLite)"
+              },
+              "7F12A423BF88": {
+                "parent": "7F12A30C6BF8",
+                "alloc_pc": "55D8C0A61000+386609A",
+                "size": 52,
+                "name": "(MallocLite)"
+              },
+              "7F12A423C208": {
+                "parent": "7F12A30C6BF8",
+                "alloc_pc": "55D8C0A61000+3865D1F",
+                "size": 52,
+                "name": "(MallocLite)"
+              }
+            }
+          }
+        },
+        "tracekey": "1#cc860b27cccff1817bea87604823f7be"
+      }
+    }
+  ]
+}

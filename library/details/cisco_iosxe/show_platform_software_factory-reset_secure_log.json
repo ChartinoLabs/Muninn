@@ -1,0 +1,134 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software factory-reset secure log",
+  "schema": {
+    "name": "ShowFactoryResetSecureLogResult",
+    "fields": {
+      "platform": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "start": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "end": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "media": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Storage medium.",
+          "value": {
+            "name": "Sanitization",
+            "fields": {
+              "mid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pnm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sn": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mnm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nist": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MTD and eMMC sanitization with serial number",
+      "input": "Factory reset log:\n#CISCO C9200L DATA SANITIZATION REPORT#\nSTART : 04-07-2022, 12:36:01\n  END : 04-07-2022, 12:38:46\n-MTD-\nPNM : nor\nStatus : SUCCESS\nNIST : PURGE\n-eMMC-\nMID : 'Toshiba'\nPNM : '016GB0'\nSN : 0x00000000\nStatus : SUCCESS\nNIST : PURGE\n",
+      "expected": {
+        "platform": "CISCO C9200L",
+        "start": "04-07-2022, 12:36:01",
+        "end": "04-07-2022, 12:38:46",
+        "media": {
+          "MTD": {
+            "pnm": "nor",
+            "status": "SUCCESS",
+            "nist": "PURGE"
+          },
+          "eMMC": {
+            "mid": "Toshiba",
+            "pnm": "016GB0",
+            "sn": "0x00000000",
+            "status": "SUCCESS",
+            "nist": "PURGE"
+          }
+        }
+      }
+    },
+    {
+      "name": "MTD and eMMC sanitization with MNM field",
+      "input": "Factory reset log:\n#CISCO C9200L DATA SANITIZATION REPORT#\nSTART : 04-07-2022, 12:36:01\n  END : 04-07-2022, 12:38:46\n-MTD-\nPNM : nor\nStatus : SUCCESS\nNIST : PURGE\n-eMMC-\nMID : 'Toshiba'\nPNM : '016GB0'\nMNM : 0x00000000\nStatus : SUCCESS\nNIST : PURGE\n",
+      "expected": {
+        "platform": "CISCO C9200L",
+        "start": "04-07-2022, 12:36:01",
+        "end": "04-07-2022, 12:38:46",
+        "media": {
+          "MTD": {
+            "pnm": "nor",
+            "status": "SUCCESS",
+            "nist": "PURGE"
+          },
+          "eMMC": {
+            "mid": "Toshiba",
+            "pnm": "016GB0",
+            "mnm": "0x00000000",
+            "status": "SUCCESS",
+            "nist": "PURGE"
+          }
+        }
+      }
+    },
+    {
+      "name": "Single eMMC sanitization report",
+      "input": "Factory reset log:\n#CISCO C9200 DATA SANITIZATION REPORT#\nSTART : 13-07-2022, 06:27:18\n  END : 13-07-2022, 06:30:01\n-eMMC-\nMID : 'Micron'\nPNM : 'Q2J55L'\nSN : 0x00000001\nStatus : SUCCESS\nNIST : PURGE\n",
+      "expected": {
+        "platform": "CISCO C9200",
+        "start": "13-07-2022, 06:27:18",
+        "end": "13-07-2022, 06:30:01",
+        "media": {
+          "eMMC": {
+            "mid": "Micron",
+            "pnm": "Q2J55L",
+            "sn": "0x00000001",
+            "status": "SUCCESS",
+            "nist": "PURGE"
+          }
+        }
+      }
+    }
+  ]
+}

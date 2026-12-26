@@ -1,0 +1,60 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software memory <process> switch <state> alloc backtrace",
+  "schema": {
+    "name": "ShowMemoryAllocBacktraceResult",
+    "fields": {
+      "callsites": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Callsite identifier in decimal or hexadecimal.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Thread ID.",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "Backtrace",
+                "fields": {
+                  "tracekey": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "frames": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "allocs": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "frees": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "call_diff": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
