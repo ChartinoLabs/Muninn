@@ -17,10 +17,11 @@ class FileEntryWithNulls(TypedDict):
 
 
 class ShowBootflashResultWithNulls(TypedDict):
-    """Bootflash directory and reported space usage."""
+    """Directory listing and reported space usage."""
 
     files: dict[
-        Annotated[str, SchemaDoc(text="Full bootflash path.")], FileEntryWithNulls
+        Annotated[str, SchemaDoc(text="Full file or directory path.")],
+        FileEntryWithNulls,
     ]
     available_bytes: int | None
     used_bytes: int | None

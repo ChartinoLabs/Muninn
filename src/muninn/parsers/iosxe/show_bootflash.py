@@ -1,4 +1,4 @@
-"""Parse IOS-XE 'show bootflash:' output."""
+"""Parse IOS-XE 'show bootflash:' and 'show usb0:' output."""
 
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_bootflash import ShowBootflashResultWithNulls
 
 
-PathName = Annotated[str, SchemaDoc("Full bootflash path.")]
+PathName = Annotated[str, SchemaDoc("Full file or directory path.")]
 
 
 class FileEntry(TypedDict):
@@ -27,29 +27,31 @@ class FileEntry(TypedDict):
 
 
 class ShowBootflashResult(TypedDict):
-    """Bootflash directory and reported space usage."""
+    """Directory listing and reported space usage."""
 
     files: dict[PathName, FileEntry]
     available_bytes: NotRequired[int]
     used_bytes: NotRequired[int]
 
 
+@register(OS.CISCO_IOSXE, "show usb0:")
 @register(OS.CISCO_IOSXE, "show bootflash:")
 class ShowBootflashParser(
     BaseParser[ShowBootflashResult, "ShowBootflashResultWithNulls"]
 ):
-    """Read bootflash paths and capacity."""
+    """Read file paths and capacity."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.SYSTEM})
 
     @classmethod
     def parse(cls, output: str) -> ShowBootflashResult:
-        """Read bootflash paths and capacity."""
-        lines = Lines("\n".join(cli_lines(output)))
-        lines.expect(r"Bootflash:\s+-#-\s+-+length-+\s+-+date/time-+\s+path")
+        """Preserve path spaces and fractional seconds."""
+        lines = Lines.from_rows(cli_lines(output))
+        lines.expect(r"(?:Bootflash:\s+)?-#-\s+-+length-+\s+-+date/time-+\s+path")
         files: dict[str, FileEntry] = {}
         while row := lines.take(
-            rf"(\d+)\s+{NUMBER}\s+" r"(\w+\s+\d+\s+\d{4}\s+[\d:]+\s+[+-][\d:]+)\s+(/.+)"
+            rf"(\d+)\s+(?:{NUMBER}\s+)?"
+            r"(\w+\s+\d+\s+\d{4}\s+[\d:]+(?:\.\d+)?\s+[+-][\d:]+)\s+(/.+)"
         ):
             entry = FileEntry(index=int(row[1]), date=row[3])
             if row[2]:
