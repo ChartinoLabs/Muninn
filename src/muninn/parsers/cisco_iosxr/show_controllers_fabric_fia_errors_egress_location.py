@@ -53,7 +53,8 @@ def _parse_counter_line(line: str, entry: dict[str, object]) -> None:
 
 @register(
     OS.CISCO_IOSXR,
-    r"show controllers fabric fia errors egress location (?P<location>\S+)",
+    r"show controllers fabric fia errors egress location (?P<location>[^\s|]+)",
+    doc_template="show controllers fabric fia errors egress location <location>",
 )
 class ShowControllersFabricFiaErrorsEgressLocationParser(
     BaseParser[

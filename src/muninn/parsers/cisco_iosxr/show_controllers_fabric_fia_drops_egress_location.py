@@ -38,7 +38,8 @@ class ShowControllersFabricFiaDropsEgressLocationResult(TypedDict):
 
 @register(
     OS.CISCO_IOSXR,
-    r"show controllers fabric fia drops egress location (?P<location>\S+)",
+    r"show controllers fabric fia drops egress location (?P<location>[^\s|]+)",
+    doc_template="show controllers fabric fia drops egress location <location>",
 )
 class ShowControllersFabricFiaDropsEgressLocationParser(
     BaseParser[

@@ -477,6 +477,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # BGP paths can share a next hop. No peer or path ID is printed.
         "cisco_ftd/show_route_bgp/001_basic/expected.json",
         # --- Cisco IOS-XR ---
+        # PLIM and OTN numbers repeat across cards without a printed slot.
+        "cisco_iosxr/show_controllers_hundredgige_all/001_cpak/expected.json",
         # Events can repeat at the same timestamp. Preserve their printed order.
         "cisco_iosxr/show_evpn_ethernet-segment_private/001_gates/expected.json",
         "cisco_iosxr/show_evpn_ethernet-segment_private/002_multihoming/expected.json",

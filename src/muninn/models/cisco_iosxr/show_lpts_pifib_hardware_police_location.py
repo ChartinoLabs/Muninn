@@ -35,6 +35,7 @@ class StatisticsEntryModel(MuninnModel):
     packets_accepted_by_deleted_entries: int | None = None
     packets_dropped_by_deleted_entries: int | None = None
     run_out_of_statistics_counter_errors: int | None = None
+    last_cleared: str | None = None
 
 
 class ShowLptsPifibHardwarePoliceLocationModel(MuninnModel):

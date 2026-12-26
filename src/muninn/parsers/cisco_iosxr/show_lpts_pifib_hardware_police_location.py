@@ -17,6 +17,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._cli_lines import check_new, placeholder, without_prompt
+
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_lpts_pifib_hardware_police_location import (
         ShowLptsPifibHardwarePoliceLocationResultWithNulls,
@@ -48,6 +50,7 @@ class StatisticsEntry(TypedDict, total=False):
     packets_accepted_by_deleted_entries: int
     packets_dropped_by_deleted_entries: int
     run_out_of_statistics_counter_errors: int
+    last_cleared: str
 
 
 class ShowLptsPifibHardwarePoliceLocationResult(TypedDict):
@@ -70,7 +73,7 @@ _BURST_RE = re.compile(r"^\s*Burst\s*=\s*(?P<burst>\d+)ms\b")
 _FLOW_RE = re.compile(
     r"^(?P<flow>\S+)"
     r"\s+(?P<policer_type>\d+)"
-    r"\s+(?P<type>Static|Dynamic)"
+    r"\s+(?P<type>\S+)"
     r"\s+(?P<cur_rate>\d+)"
     r"\s+(?P<def_rate>\d+)"
     r"\s+(?P<accepted>\d+)"
@@ -90,7 +93,7 @@ _AGGREGATE_FLOW_RE = re.compile(
     r"\s+(?P<cur_rate>\d+)"
     r"\s+(?P<burst>\d+)"
     r"\s+(?P<static_avgrate>\d+)"
-    r"\s+(?P<type>[a-z]+)"
+    r"\s+(?P<type>\S+)"
     r"\s+(?P<accepted>\d+)"
     r"\s+(?P<dropped>\d+)"
     r"\s+(?P<tos>\S+)$",
@@ -146,12 +149,17 @@ def _parse_flow_entry(stripped: str, flow_types: dict[str, FlowTypeEntry]) -> bo
 
 def _parse_statistics_line(
     stripped: str,
-    statistics: dict[str, int],
+    statistics: dict[str, int | str],
 ) -> bool:
     """Try to parse a statistics line and update *statistics*.
 
     Returns True if the line was consumed.
     """
+    if cleared := re.fullmatch(r"Statistics last cleared:\s*(.+)", stripped):
+        check_new(statistics, "last_cleared", stripped)
+        if not placeholder(cleared[1]):
+            statistics["last_cleared"] = cleared[1]
+        return True
     for pattern, key in _STAT_PATTERNS:
         m = pattern.match(stripped)
         if m:
@@ -162,7 +170,8 @@ def _parse_statistics_line(
 
 @register(
     OS.CISCO_IOSXR,
-    r"show lpts pifib hardware police location (?P<location>\S+)",
+    r"show lpts pifib hardware police location (?P<location>[^\s|]+)",
+    doc_template="show lpts pifib hardware police location <location>",
 )
 class ShowLptsPifibHardwarePoliceLocationParser(
     BaseParser[
@@ -223,11 +232,11 @@ class ShowLptsPifibHardwarePoliceLocationParser(
         Raises:
             ValueError: If the node or a flow type row cannot be parsed.
         """
-        lines = output.splitlines()
+        lines = without_prompt(output).splitlines()
         node, burst_ms = cls._parse_header(lines)
 
         flow_types: dict[str, FlowTypeEntry] = {}
-        statistics: dict[str, int] = {}
+        statistics: dict[str, int | str] = {}
         in_table = False
 
         for line in lines:

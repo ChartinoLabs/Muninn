@@ -68,6 +68,7 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "arista_eos/show_version/004_ceos_lab/expected.json",
         # IOS-XR controller output uses "None" as a vendor-defined operational
         # mode for flowcontrol (None / Tx / Rx / Both).
+        "cisco_iosxr/show_controllers_hundredgige_all/001_cpak/expected.json",
         "cisco_iosxr/show_controllers_hundredgigabitethernet/001_basic/expected.json",
         "cisco_iosxr/show_controllers_hundredgigabitethernet/002_low_power_optic/expected.json",
         # ``NONE`` is a literal AAA method keyword on IOS (skip authentication),
