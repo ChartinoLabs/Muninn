@@ -1,0 +1,57 @@
+{
+  "os": "cisco_viptela",
+  "command": "show boot-partition",
+  "schema": {
+    "name": "ShowBootPartitionResult",
+    "fields": {
+      "partitions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Boot partition number.",
+          "value": {
+            "name": "BootPartition",
+            "fields": {
+              "active": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "timestamp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active and alternate boot partitions",
+      "input": "vEdge# show boot-partition\nPARTITION  ACTIVE  VERSION  TIMESTAMP                 \n--------------------------------------------------------\n1          X       14.2.4   2014-11-11T18:16:49+00:00\n2          -       14.2.3   2014-11-11T18:35:14+00:00\n",
+      "expected": {
+        "partitions": {
+          "1": {
+            "active": true,
+            "version": "14.2.4",
+            "timestamp": "2014-11-11T18:16:49+00:00"
+          },
+          "2": {
+            "version": "14.2.3",
+            "timestamp": "2014-11-11T18:35:14+00:00"
+          }
+        }
+      }
+    }
+  ]
+}

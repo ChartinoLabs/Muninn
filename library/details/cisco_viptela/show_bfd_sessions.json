@@ -1,0 +1,153 @@
+{
+  "os": "cisco_viptela",
+  "command": "show bfd sessions",
+  "schema": {
+    "name": "ShowSdwanBfdSessionsResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Remote system IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Source TLOC color.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Remote TLOC color.",
+              "value": {
+                "name": "BfdSession",
+                "fields": {
+                  "site_id": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "source_ip": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "destination_public_ip": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "destination_public_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "encapsulation": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "detect_multiplier": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "tx_interval_msec": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "transitions": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two source colors for each BFD peer",
+      "input": "\n    # show bfd sessions\n                                        SOURCE TLOC      REMOTE TLOC                       DST PUBLIC       DST PUBLIC         DETECT      TX                              \n    SYSTEM IP        SITE ID  STATE       COLOR            COLOR            SOURCE IP        IP               PORT        ENCAP  MULTIPLIER  INTERVAL(msec)  UPTIME        TRANSITIONS\n    -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n    172.16.241.1     30001001 up          mpls             mpls             172.16.189.2    172.16.171.2       12346       ipsec  20          1000           0:01:46:50      0           \n    172.16.241.1     30001001 up          private1         mpls             172.16.16.2    172.16.171.2       12346       ipsec  20          1000           0:01:46:51      0           \n    172.16.241.2     30001002 up          mpls             mpls             172.16.189.2    172.16.34.2       12346       ipsec  20          1000           0:01:41:27      2           \n    172.16.241.2     30001002 up          private1         mpls             172.16.16.2    172.16.34.2       12346       ipsec  20          1000           0:01:41:28      2         \n    ",
+      "expected": {
+        "sessions": {
+          "172.16.241.1": {
+            "mpls": {
+              "mpls": {
+                "site_id": 30001001,
+                "state": "up",
+                "source_ip": "172.16.189.2",
+                "destination_public_ip": "172.16.171.2",
+                "destination_public_port": 12346,
+                "encapsulation": "ipsec",
+                "detect_multiplier": 20,
+                "tx_interval_msec": 1000,
+                "transitions": 0,
+                "uptime": "0:01:46:50"
+              }
+            },
+            "private1": {
+              "mpls": {
+                "site_id": 30001001,
+                "state": "up",
+                "source_ip": "172.16.16.2",
+                "destination_public_ip": "172.16.171.2",
+                "destination_public_port": 12346,
+                "encapsulation": "ipsec",
+                "detect_multiplier": 20,
+                "tx_interval_msec": 1000,
+                "transitions": 0,
+                "uptime": "0:01:46:51"
+              }
+            }
+          },
+          "172.16.241.2": {
+            "mpls": {
+              "mpls": {
+                "site_id": 30001002,
+                "state": "up",
+                "source_ip": "172.16.189.2",
+                "destination_public_ip": "172.16.34.2",
+                "destination_public_port": 12346,
+                "encapsulation": "ipsec",
+                "detect_multiplier": 20,
+                "tx_interval_msec": 1000,
+                "transitions": 2,
+                "uptime": "0:01:41:27"
+              }
+            },
+            "private1": {
+              "mpls": {
+                "site_id": 30001002,
+                "state": "up",
+                "source_ip": "172.16.16.2",
+                "destination_public_ip": "172.16.34.2",
+                "destination_public_port": 12346,
+                "encapsulation": "ipsec",
+                "detect_multiplier": 20,
+                "tx_interval_msec": 1000,
+                "transitions": 2,
+                "uptime": "0:01:41:28"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

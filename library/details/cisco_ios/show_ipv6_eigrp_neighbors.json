@@ -1,0 +1,158 @@
+{
+  "os": "cisco_ios",
+  "command": "show ipv6 eigrp neighbors",
+  "schema": {
+    "name": "ShowIpv6EigrpNeighborsResult",
+    "fields": {
+      "virtual_routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "EIGRP virtual router name.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "autonomous_systems": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "EIGRP autonomous system number.",
+                  "value": {
+                    "name": "NeighborTable",
+                    "fields": {
+                      "neighbors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Local interface the neighbor is seen on.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Neighbor's IP address.",
+                            "value": {
+                              "name": "Neighbor",
+                              "fields": {
+                                "handle": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "hold_time_seconds": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "srtt_ms": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "rto": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "queue_count": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "sequence_number": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "name": "VrfEntry",
+                    "fields": {
+                      "autonomous_systems": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "EIGRP autonomous system number.",
+                          "value": {
+                            "type": "ref",
+                            "name": "NeighborTable"
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Named EIGRP instance with wrapped IPv6 neighbors",
+      "input": "\nshow ipv6 eigrp neighbors\nEIGRP-IPv6 VR(test) Address-Family Neighbors for AS(100)\nH   Address                 Interface              Hold Uptime   SRTT   RTO  Q  Seq\n                                                   (sec)         (ms)       Cnt Num\n1   Link-local address:     Gi0/2.90                 14 01:37:31  739  4434  0  7\n    FE80::F816:3EFF:FE39:94CB\n0   Link-local address:     Gi0/3.90                 12 01:40:24  993  5000  0  11\n    FE80::5C00:80FF:FE01:7\n\n    ",
+      "expected": {
+        "virtual_routers": {
+          "test": {
+            "autonomous_systems": {
+              "100": {
+                "neighbors": {
+                  "GigabitEthernet0/2.90": {
+                    "FE80::F816:3EFF:FE39:94CB": {
+                      "handle": 1,
+                      "hold_time_seconds": 14,
+                      "srtt_ms": 739,
+                      "rto": 4434,
+                      "queue_count": 0,
+                      "sequence_number": 7,
+                      "uptime": "01:37:31"
+                    }
+                  },
+                  "GigabitEthernet0/3.90": {
+                    "FE80::5C00:80FF:FE01:7": {
+                      "handle": 0,
+                      "hold_time_seconds": 12,
+                      "srtt_ms": 993,
+                      "rto": 5000,
+                      "queue_count": 0,
+                      "sequence_number": 11,
+                      "uptime": "01:40:24"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

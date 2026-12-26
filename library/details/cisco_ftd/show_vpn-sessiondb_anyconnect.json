@@ -1,0 +1,210 @@
+{
+  "os": "cisco_ftd",
+  "command": "show vpn-sessiondb anyconnect",
+  "schema": {
+    "name": "ShowVpnSessiondbAnyconnectResult",
+    "fields": {
+      "session_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN session index.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "username": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "assigned_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "public_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "license": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "encryption": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AnyConnect protocol name.",
+                  "value": {
+                    "name": "Algorithm",
+                    "fields": {
+                      "count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "algorithm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "hashing": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AnyConnect protocol name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Algorithm"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "bytes_tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bytes_rx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "group_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "login_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inactivity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan_mapping": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "audit_session_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "security_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_zone": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "AnyConnect session with per-protocol algorithms",
+      "input": "Session Type: AnyConnect\n\nUsername     : USER                 Index        : 7033\nAssigned IP  : 10.0.0.1             Public IP    : 1.1.1.1\nProtocol     : AnyConnect-Parent SSL-Tunnel DTLS-Tunnel\nLicense      : AnyConnect Premium\nEncryption   : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)AES-GCM-256  DTLS-Tunnel: (1)AES-GCM-256\nHashing      : AnyConnect-Parent: (1)none  SSL-Tunnel: (1)SHA384  DTLS-Tunnel: (1)SHA384\nBytes Tx     : 67583000               Bytes Rx     : 20229428\nGroup Policy : ABC_GRP_POL           Tunnel Group : DefaultWEBVPNGroup\nLogin Time   : 05:06:11 UTC Fri Oct 20 2023\nDuration     : 12h:51m:51s\nInactivity   : 0h:00m:00s\nVLAN Mapping : N/A                    VLAN         : none\nAudt Sess ID : d05f30eb01b7900065320ac3\nSecurity Grp : none                   Tunnel Zone  : 0\n",
+      "expected": {
+        "session_type": "AnyConnect",
+        "sessions": {
+          "7033": {
+            "username": "USER",
+            "assigned_ip": "10.0.0.1",
+            "public_ip": "1.1.1.1",
+            "protocols": [
+              "AnyConnect-Parent",
+              "SSL-Tunnel",
+              "DTLS-Tunnel"
+            ],
+            "license": "AnyConnect Premium",
+            "encryption": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "AES-GCM-256"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "AES-GCM-256"
+              }
+            },
+            "hashing": {
+              "AnyConnect-Parent": {
+                "count": 1
+              },
+              "SSL-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA384"
+              },
+              "DTLS-Tunnel": {
+                "count": 1,
+                "algorithm": "SHA384"
+              }
+            },
+            "bytes_tx": 67583000,
+            "bytes_rx": 20229428,
+            "group_policy": "ABC_GRP_POL",
+            "tunnel_group": "DefaultWEBVPNGroup",
+            "login_time": "05:06:11 UTC Fri Oct 20 2023",
+            "duration": "12h:51m:51s",
+            "inactivity": "0h:00m:00s",
+            "audit_session_id": "d05f30eb01b7900065320ac3",
+            "tunnel_zone": 0
+          }
+        }
+      }
+    }
+  ]
+}

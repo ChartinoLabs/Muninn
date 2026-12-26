@@ -1,0 +1,78 @@
+{
+  "os": "cisco_ios",
+  "command": "show ntp config",
+  "schema": {
+    "name": "ShowNtpConfigResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NTP peer address.",
+          "value": {
+            "name": "NtpServer",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "key": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prefer": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NTP peer address.",
+            "value": {
+              "type": "ref",
+              "name": "NtpServer"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NTP servers with and without a source interface",
+      "input": "iosv-1#show ntp config\n ntp server 10.16.2.2 source Loopback0\n ntp server 10.36.3.3\n    ",
+      "expected": {
+        "servers": {
+          "10.16.2.2": {
+            "address": "10.16.2.2",
+            "source": "Loopback0"
+          },
+          "10.36.3.3": {
+            "address": "10.36.3.3"
+          }
+        }
+      }
+    }
+  ]
+}

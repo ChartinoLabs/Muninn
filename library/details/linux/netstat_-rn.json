@@ -1,0 +1,128 @@
+{
+  "os": "linux",
+  "command": "netstat -rn",
+  "schema": {
+    "name": "NetstatRnResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Destination address, name or `default`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination network mask.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Numeric gateway, including 0.0.0.0 for direct routes.",
+                "value": {
+                  "name": "KernelRoute",
+                  "fields": {
+                    "flags": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "mss": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "window": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "irtt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Kernel routes with TCP parameters",
+      "input": "\n        Kernel IP routing table\n        Destination     Gateway         Genmask         Flags   MSS Window  irtt Iface\n        0.0.0.0         192.168.1.1     0.0.0.0         UG        0 0          0 wlo1\n        172.17.0.0      0.0.0.0         255.255.0.0     U         0 0          0 docker0\n        192.168.1.0     0.0.0.0         255.255.255.0   U         0 0          0 wlo1\n        192.168.122.0   0.0.0.0         255.255.255.0   U         0 0          0 virbr0\n        10.10.0.0       0.0.0.0         255.255.255.0   U         0 0          0 eth1-05\n    ",
+      "expected": {
+        "routes": {
+          "0.0.0.0": {
+            "0.0.0.0": {
+              "wlo1": {
+                "192.168.1.1": {
+                  "flags": "UG",
+                  "mss": 0,
+                  "window": 0,
+                  "irtt": 0
+                }
+              }
+            }
+          },
+          "172.17.0.0": {
+            "255.255.0.0": {
+              "docker0": {
+                "0.0.0.0": {
+                  "flags": "U",
+                  "mss": 0,
+                  "window": 0,
+                  "irtt": 0
+                }
+              }
+            }
+          },
+          "192.168.1.0": {
+            "255.255.255.0": {
+              "wlo1": {
+                "0.0.0.0": {
+                  "flags": "U",
+                  "mss": 0,
+                  "window": 0,
+                  "irtt": 0
+                }
+              }
+            }
+          },
+          "192.168.122.0": {
+            "255.255.255.0": {
+              "virbr0": {
+                "0.0.0.0": {
+                  "flags": "U",
+                  "mss": 0,
+                  "window": 0,
+                  "irtt": 0
+                }
+              }
+            }
+          },
+          "10.10.0.0": {
+            "255.255.255.0": {
+              "eth1-05": {
+                "0.0.0.0": {
+                  "flags": "U",
+                  "mss": 0,
+                  "window": 0,
+                  "irtt": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

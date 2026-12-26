@@ -1,0 +1,214 @@
+{
+  "os": "cisco_ios",
+  "command": "show key chain",
+  "schema": {
+    "name": "KeyChainResult",
+    "fields": {
+      "key_chains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Key chain name.",
+          "value": {
+            "name": "KeyChain",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "preferred_mkt_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "keys": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key identifier as printed, including any leading zeros.",
+                  "value": {
+                    "name": "Key",
+                    "fields": {
+                      "text": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "cryptographic_algorithm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "lifetime": {
+                        "type": {
+                          "name": "Lifetime",
+                          "fields": {
+                            "start": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "end": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "valid_now": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "accept_lifetime": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Lifetime"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "send_lifetime": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Lifetime"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "send_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "recv_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "include_tcp_options": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "accept_ao_mismatch": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "mkt": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "TCP master key tuple field, such as `send_id`.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "bool"
+                            ]
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple key chains with bounded and infinite lifetimes",
+      "input": "Key-chain cisco:\n    key 1 -- text \"cisco123\"\n        accept lifetime (11:11:11 UTC Mar 1 2001) - (infinite) [valid now]\n        send lifetime (11:11:11 UTC Mar 1 2001) - (infinite) [valid now]\n    key 2 -- text \"cisco234\"\n        accept lifetime (11:22:11 UTC Jan 1 2001) - (22:11:11 UTC Dec 20 2030) [valid now]\n        send lifetime (always valid) - (always valid) [valid now]\n    key 3 -- text \"cisco\"\n        accept lifetime (always valid) - (always valid) [valid now]\n        send lifetime (always valid) - (always valid) [valid now]\nKey-chain bla:\n    key 1 -- text \"cisco123\"\n        accept lifetime (always valid) - (always valid) [valid now]\n        send lifetime (always valid) - (always valid) [valid now]\n    key 2 -- text \"blabla\"\n        accept lifetime (10:10:10 UTC Jan 1 2002) - (06:01:00 UTC Jan 1 2010)\n        send lifetime (10:10:10 UTC Jan 1 2002) - (06:01:00 UTC Jan 1 2010)\n\n",
+      "expected": {
+        "key_chains": {
+          "cisco": {
+            "keys": {
+              "1": {
+                "text": "cisco123",
+                "accept_lifetime": {
+                  "start": "11:11:11 UTC Mar 1 2001",
+                  "end": "infinite",
+                  "valid_now": true
+                },
+                "send_lifetime": {
+                  "start": "11:11:11 UTC Mar 1 2001",
+                  "end": "infinite",
+                  "valid_now": true
+                }
+              },
+              "2": {
+                "text": "cisco234",
+                "accept_lifetime": {
+                  "start": "11:22:11 UTC Jan 1 2001",
+                  "end": "22:11:11 UTC Dec 20 2030",
+                  "valid_now": true
+                },
+                "send_lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                }
+              },
+              "3": {
+                "text": "cisco",
+                "accept_lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                },
+                "send_lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                }
+              }
+            }
+          },
+          "bla": {
+            "keys": {
+              "1": {
+                "text": "cisco123",
+                "accept_lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                },
+                "send_lifetime": {
+                  "start": "always valid",
+                  "end": "always valid",
+                  "valid_now": true
+                }
+              },
+              "2": {
+                "text": "blabla",
+                "accept_lifetime": {
+                  "start": "10:10:10 UTC Jan 1 2002",
+                  "end": "06:01:00 UTC Jan 1 2010"
+                },
+                "send_lifetime": {
+                  "start": "10:10:10 UTC Jan 1 2002",
+                  "end": "06:01:00 UTC Jan 1 2010"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

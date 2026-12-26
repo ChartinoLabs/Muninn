@@ -1,0 +1,65 @@
+{
+  "os": "nokia_sros",
+  "command": "oam mac-ping",
+  "schema": {
+    "name": "OamMacPingResult",
+    "fields": {
+      "replies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry sequence number.",
+          "value": {
+            "name": "MacPingReply",
+            "fields": {
+              "size": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "node_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "diagnostic": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "path": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "rtt_ms": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAC ping with an egress path diagnostic",
+      "input": "Seq Node-id                                                    Path     RTT\n----------------------------------------------------------------------------\n[Send request Seq. 1, Size 126]\n1   192.0.2.4:sap1/1/2:100                 No FIB on Egress In-Band  0.153ms\n",
+      "expected": {
+        "replies": {
+          "1": {
+            "size": 126,
+            "node_id": "192.0.2.4:sap1/1/2:100",
+            "diagnostic": "No FIB on Egress",
+            "path": "In-Band",
+            "rtt_ms": 0.153
+          }
+        }
+      }
+    }
+  ]
+}

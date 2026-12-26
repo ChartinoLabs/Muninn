@@ -1,0 +1,209 @@
+{
+  "os": "linux",
+  "command": "ip route show table all",
+  "schema": {
+    "name": "IpRouteShowTableAllResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Destination IP address, prefix or `default`.",
+          "value": {
+            "name": "RouteEntry",
+            "fields": {
+              "network": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "next_hops": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "TableNextHop",
+                    "fields": {
+                      "nexthop_ip": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "nexthop_if": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "scope": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "src": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "route_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing table name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Destination IP address, prefix or `default`.",
+            "value": {
+              "type": "ref",
+              "name": "RouteEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Explicit local table and unqualified routes",
+      "input": "\n        default via 192.168.1.1 dev enp7s0 proto dhcp metric 100\n        169.254.0.0/16 dev enp7s0 scope link metric 1000\n        172.17.0.0/16 dev docker0 proto kernel scope link src 172.17.0.1\n        172.18.0.0/16 dev br-d19b23fac393 proto kernel scope link src 172.18.0.1 linkdown\n        192.168.1.0/24 dev enp7s0 proto kernel scope link src 192.168.1.212 metric 100 \n        broadcast 127.0.0.0 dev lo table local proto kernel scope link src 127.0.0.1 \n        local 10.233.44.70 dev kube-ipvs0 table local proto kernel scope host src 10.233.44.70\n        broadcast 192.168.1.255 dev enp7s0 table local proto kernel scope link src 192.168.1.212 \n    ",
+      "expected": {
+        "routes": {
+          "default": {
+            "network": "default",
+            "next_hops": [
+              {
+                "nexthop_if": "enp7s0",
+                "nexthop_ip": "192.168.1.1",
+                "protocol": "dhcp",
+                "metric": 100
+              }
+            ]
+          },
+          "169.254.0.0/16": {
+            "network": "169.254.0.0/16",
+            "next_hops": [
+              {
+                "nexthop_if": "enp7s0",
+                "scope": "link",
+                "metric": 1000
+              }
+            ]
+          },
+          "172.17.0.0/16": {
+            "network": "172.17.0.0/16",
+            "next_hops": [
+              {
+                "nexthop_if": "docker0",
+                "protocol": "kernel",
+                "scope": "link",
+                "src": "172.17.0.1"
+              }
+            ]
+          },
+          "172.18.0.0/16": {
+            "network": "172.18.0.0/16",
+            "next_hops": [
+              {
+                "nexthop_if": "br-d19b23fac393",
+                "protocol": "kernel",
+                "scope": "link",
+                "src": "172.18.0.1",
+                "flags": [
+                  "linkdown"
+                ]
+              }
+            ]
+          },
+          "192.168.1.0/24": {
+            "network": "192.168.1.0/24",
+            "next_hops": [
+              {
+                "nexthop_if": "enp7s0",
+                "protocol": "kernel",
+                "scope": "link",
+                "src": "192.168.1.212",
+                "metric": 100
+              }
+            ]
+          }
+        },
+        "tables": {
+          "local": {
+            "127.0.0.0": {
+              "network": "127.0.0.0",
+              "next_hops": [
+                {
+                  "nexthop_if": "lo",
+                  "route_type": "broadcast",
+                  "protocol": "kernel",
+                  "scope": "link",
+                  "src": "127.0.0.1"
+                }
+              ]
+            },
+            "10.233.44.70": {
+              "network": "10.233.44.70",
+              "next_hops": [
+                {
+                  "nexthop_if": "kube-ipvs0",
+                  "route_type": "local",
+                  "protocol": "kernel",
+                  "scope": "host",
+                  "src": "10.233.44.70"
+                }
+              ]
+            },
+            "192.168.1.255": {
+              "network": "192.168.1.255",
+              "next_hops": [
+                {
+                  "nexthop_if": "enp7s0",
+                  "route_type": "broadcast",
+                  "protocol": "kernel",
+                  "scope": "link",
+                  "src": "192.168.1.212"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

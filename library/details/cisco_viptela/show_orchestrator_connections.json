@@ -1,0 +1,145 @@
+{
+  "os": "cisco_viptela",
+  "command": "show orchestrator connections",
+  "schema": {
+    "name": "ShowOrchestratorConnectionsResult",
+    "fields": {
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Orchestrator instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Peer type.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer system IP address.",
+              "value": {
+                "name": "OrchestratorConnection",
+                "fields": {
+                  "protocol": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "site_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "domain_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "private_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "private_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "public_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "public_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "remote_color": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "organization": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Orchestrator connections for three peer types",
+      "input": "\n\n    DCS_vBond1# show orchestrator connections\n                                                                                         PEER                      PEER\n             PEER     PEER     PEER             SITE        DOMAIN      PEER             PRIVATE  PEER             PUBLIC                                   ORGANIZATION\n    INSTANCE TYPE     PROTOCOL SYSTEM IP        ID          ID          PRIVATE IP       PORT     PUBLIC IP        PORT    REMOTE COLOR     STATE           NAME                    UPTIME\n    -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n    0        vedge    dtls     10.114.254.5     202010012   1           10.114.11.1      12346    10.114.11.1      12346   custom1          up              sdwan-svs           25:15:44:55\n    0        vsmart   dtls     10.114.254.51    102030001   1           10.114.5.1       12446    10.114.5.1       12446   default          up              sdwan-svs           26:15:52:20\n    0        vmanage  dtls     10.114.254.21    102030001   0           10.114.2.1       12446    10.114.2.1       12446   default          up              sdwan-svs           25:15:46:00\n",
+      "expected": {
+        "connections": {
+          "0": {
+            "vedge": {
+              "10.114.254.5": {
+                "site_id": 202010012,
+                "domain_id": 1,
+                "private_ip": "10.114.11.1",
+                "private_port": 12346,
+                "public_ip": "10.114.11.1",
+                "public_port": 12346,
+                "remote_color": "custom1",
+                "protocol": "dtls",
+                "state": "up",
+                "organization": "sdwan-svs",
+                "uptime": "25:15:44:55"
+              }
+            },
+            "vsmart": {
+              "10.114.254.51": {
+                "site_id": 102030001,
+                "domain_id": 1,
+                "private_ip": "10.114.5.1",
+                "private_port": 12446,
+                "public_ip": "10.114.5.1",
+                "public_port": 12446,
+                "remote_color": "default",
+                "protocol": "dtls",
+                "state": "up",
+                "organization": "sdwan-svs",
+                "uptime": "26:15:52:20"
+              }
+            },
+            "vmanage": {
+              "10.114.254.21": {
+                "site_id": 102030001,
+                "domain_id": 0,
+                "private_ip": "10.114.2.1",
+                "private_port": 12446,
+                "public_ip": "10.114.2.1",
+                "public_port": 12446,
+                "remote_color": "default",
+                "protocol": "dtls",
+                "state": "up",
+                "organization": "sdwan-svs",
+                "uptime": "25:15:46:00"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

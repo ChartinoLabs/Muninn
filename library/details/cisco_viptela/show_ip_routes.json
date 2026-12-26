@@ -1,0 +1,510 @@
+{
+  "os": "cisco_viptela",
+  "command": "show ip routes",
+  "schema": {
+    "name": "ShowIpRouteResult",
+    "fields": {
+      "vpns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "Route",
+                "fields": {
+                  "protocol": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "protocol_sub_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "next_hop": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "next_hop_vpn": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "tloc_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "color": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "encap": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "status": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static and BGP next hops across VPNs",
+      "input": "vedge# sh ip routes\nCodes Proto-sub-type:\n  IA -> ospf-intra-area, IE -> ospf-inter-area,\n  E1 -> ospf-external1, E2 -> ospf-external2,\n  N1 -> ospf-nssa-external1, N2 -> ospf-nssa-external2,\n  e -> bgp-external, i -> bgp-internal\nCodes Status flags:\n  F -> fib, S -> selected, I -> inactive,\n  B -> blackhole, R -> recursive\n\n                                            PROTOCOL  NEXTHOP     NEXTHOP          NEXTHOP\nVPN    PREFIX              PROTOCOL         SUB TYPE  IF NAME     ADDR             VPN      TLOC IP          COLOR            ENCAP  STATUS\n---------------------------------------------------------------------------------------------------------------------------------------------\n0      0.0.0.0/0           static           -         ge2/3       19.75.2.192      -        -                -                -      F,S\n0      0.0.0.0/0           static           -         ge2/2       19.75.2.176      -        -                -                -      F,S\n0      10.139.1.3/32       connected        -         system      -                -        -                -                -      F,S\n0      19.75.2.176/31      connected        -         ge2/2       -                -        -                -                -      F,S\n0      19.75.2.192/31      connected        -         ge2/3       -                -        -                -                -      F,S\n111    0.0.0.0/0           bgp              e         ge2/1.101   19.75.10.168     -        -                -                -      F,S\n111    10.139.1.3/32       connected        -         loopback0   -                -        -                -                -      F,S\n111    19.75.2.253/32      bgp              e         ge2/1.101   19.75.10.168     -        -                -                -      F,S\n111    19.75.10.168/31     connected        -         ge2/1.101   -                -        -                -                -      F,S\n512    0.0.0.0/0           static           -         mgmt0       172.31.0.1       -        -                -                -      F,S\n512    172.31.0.0/21       connected        -         mgmt0       -                -        -                -                -      F,S\n",
+      "expected": {
+        "vpns": {
+          "0": {
+            "0.0.0.0/0": [
+              {
+                "interface": "ge2/3",
+                "next_hop": "19.75.2.192",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "static"
+              },
+              {
+                "interface": "ge2/2",
+                "next_hop": "19.75.2.176",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "static"
+              }
+            ],
+            "10.139.1.3/32": [
+              {
+                "interface": "system",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "19.75.2.176/31": [
+              {
+                "interface": "ge2/2",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "19.75.2.192/31": [
+              {
+                "interface": "ge2/3",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ]
+          },
+          "111": {
+            "0.0.0.0/0": [
+              {
+                "protocol_sub_type": "e",
+                "interface": "ge2/1.101",
+                "next_hop": "19.75.10.168",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "bgp"
+              }
+            ],
+            "10.139.1.3/32": [
+              {
+                "interface": "loopback0",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "19.75.2.253/32": [
+              {
+                "protocol_sub_type": "e",
+                "interface": "ge2/1.101",
+                "next_hop": "19.75.10.168",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "bgp"
+              }
+            ],
+            "19.75.10.168/31": [
+              {
+                "interface": "ge2/1.101",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ]
+          },
+          "512": {
+            "0.0.0.0/0": [
+              {
+                "interface": "mgmt0",
+                "next_hop": "172.31.0.1",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "static"
+              }
+            ],
+            "172.31.0.0/21": [
+              {
+                "interface": "mgmt0",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "OMP and OSPF paths with full-width loopback names",
+      "input": "vedge# show ip routes\nCodes Proto-sub-type:\n  IA -> ospf-intra-area, IE -> ospf-inter-area,\n  E1 -> ospf-external1, E2 -> ospf-external2,\n  N1 -> ospf-nssa-external1, N2 -> ospf-nssa-external2,\n  e -> bgp-external, i -> bgp-internal\nCodes Status flags:\n  F -> fib, S -> selected, I -> inactive,\n  B -> blackhole, R -> recursive, L -> import\n\n                                            PROTOCOL  NEXTHOP     NEXTHOP          NEXTHOP                                                   \nVPN    PREFIX              PROTOCOL         SUB TYPE  IF NAME     ADDR             VPN      TLOC IP          COLOR            ENCAP  STATUS  \n---------------------------------------------------------------------------------------------------------------------------------------------\n0      0.0.0.0/0           static           -         10ge0/0     10.96.4.2        -        -                -                -      F,S     \n0      0.0.0.0/0           static           -         10ge0/1     10.96.4.9        -        -                -                -      F,S     \n0      10.1.1.65/32        connected        -         system      -                -        -                -                -      F,S     \n0      10.96.4.2/31        connected        -         10ge0/0     -                -        -                -                -      F,S     \n0      10.96.4.8/31        connected        -         10ge0/1     -                -        -                -                -      F,S     \n1      0.0.0.0/0           omp              -         -           -                -        10.1.1.68        biz-internet     ipsec  F,S     \n1      0.0.0.0/0           omp              -         -           -                -        10.1.1.68        public-internet  ipsec  F,S     \n1      0.0.0.0/0           omp              -         -           -                -        10.1.1.68        green            ipsec  F,S     \n1      10.1.1.63/32        ospf             IA        ge2/1       10.26.1.7        -        -                -                -      F,S     \n1      10.1.1.64/32        ospf             IA        ge2/0       10.26.1.5        -        -                -                -      F,S     \n1      10.1.1.65/32        ospf             IA        loopback0   -                -        -                -                -      -       \n1      10.1.1.65/32        connected        -         loopback0   -                -        -                -                -      F,S     \n1      10.1.1.72/32        omp              -         -           -                -        10.1.1.72        public-internet  ipsec  F,S     \n1      10.1.1.72/32        omp              -         -           -                -        10.1.1.72        green            ipsec  F,S     \n1      10.1.1.73/32        omp              -         -           -                -        10.1.1.72        public-internet  ipsec  F,S     \n1      10.1.1.73/32        omp              -         -           -                -        10.1.1.72        green            ipsec  F,S        \n1      10.26.1.0/31        ospf             IA        ge2/0       10.26.1.5        -        -                -                -      F,S     \n1      10.26.1.2/31        ospf             IA        ge2/1       10.26.1.7        -        -                -                -      F,S     \n1      10.26.1.4/31        ospf             IA        ge2/0       -                -        -                -                -      -       \n1      10.26.1.4/31        connected        -         ge2/0       -                -        -                -                -      F,S     \n1      10.26.1.6/31        ospf             IA        ge2/1       -                -        -                -                -      -       \n1      10.26.1.6/31        connected        -         ge2/1       -                -        -                -                -      F,S     \n1      10.26.6.0/24        ospf             IA        ge2/0       10.26.1.5        -        -                -                -      F,S     \n512    0.0.0.0/0           static           -         mgmt0       10.8.1.1         -        -                -                -      F,S     \n512    10.8.1.0/24         connected        -         mgmt0       -                -        -                -                -      F,S     \n65528  192.168.0.0/24      connected        -         loopback65528-                -        -                -                -      F,S     \n65530  192.168.0.0/24      connected        -         loopback65530-                -        -                -                -      F,S     \n65530  192.168.1.0/24      connected        -         loopback65531-                -        -                -                -      F,S",
+      "expected": {
+        "vpns": {
+          "0": {
+            "0.0.0.0/0": [
+              {
+                "interface": "10ge0/0",
+                "next_hop": "10.96.4.2",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "static"
+              },
+              {
+                "interface": "10ge0/1",
+                "next_hop": "10.96.4.9",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "static"
+              }
+            ],
+            "10.1.1.65/32": [
+              {
+                "interface": "system",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "10.96.4.2/31": [
+              {
+                "interface": "10ge0/0",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "10.96.4.8/31": [
+              {
+                "interface": "10ge0/1",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ]
+          },
+          "1": {
+            "0.0.0.0/0": [
+              {
+                "tloc_ip": "10.1.1.68",
+                "color": "biz-internet",
+                "encap": "ipsec",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "omp"
+              },
+              {
+                "tloc_ip": "10.1.1.68",
+                "color": "public-internet",
+                "encap": "ipsec",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "omp"
+              },
+              {
+                "tloc_ip": "10.1.1.68",
+                "color": "green",
+                "encap": "ipsec",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "omp"
+              }
+            ],
+            "10.1.1.63/32": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "ge2/1",
+                "next_hop": "10.26.1.7",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "ospf"
+              }
+            ],
+            "10.1.1.64/32": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "ge2/0",
+                "next_hop": "10.26.1.5",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "ospf"
+              }
+            ],
+            "10.1.1.65/32": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "loopback0",
+                "protocol": "ospf"
+              },
+              {
+                "interface": "loopback0",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "10.1.1.72/32": [
+              {
+                "tloc_ip": "10.1.1.72",
+                "color": "public-internet",
+                "encap": "ipsec",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "omp"
+              },
+              {
+                "tloc_ip": "10.1.1.72",
+                "color": "green",
+                "encap": "ipsec",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "omp"
+              }
+            ],
+            "10.1.1.73/32": [
+              {
+                "tloc_ip": "10.1.1.72",
+                "color": "public-internet",
+                "encap": "ipsec",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "omp"
+              },
+              {
+                "tloc_ip": "10.1.1.72",
+                "color": "green",
+                "encap": "ipsec",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "omp"
+              }
+            ],
+            "10.26.1.0/31": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "ge2/0",
+                "next_hop": "10.26.1.5",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "ospf"
+              }
+            ],
+            "10.26.1.2/31": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "ge2/1",
+                "next_hop": "10.26.1.7",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "ospf"
+              }
+            ],
+            "10.26.1.4/31": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "ge2/0",
+                "protocol": "ospf"
+              },
+              {
+                "interface": "ge2/0",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "10.26.1.6/31": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "ge2/1",
+                "protocol": "ospf"
+              },
+              {
+                "interface": "ge2/1",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "10.26.6.0/24": [
+              {
+                "protocol_sub_type": "IA",
+                "interface": "ge2/0",
+                "next_hop": "10.26.1.5",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "ospf"
+              }
+            ]
+          },
+          "512": {
+            "0.0.0.0/0": [
+              {
+                "interface": "mgmt0",
+                "next_hop": "10.8.1.1",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "static"
+              }
+            ],
+            "10.8.1.0/24": [
+              {
+                "interface": "mgmt0",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ]
+          },
+          "65528": {
+            "192.168.0.0/24": [
+              {
+                "interface": "loopback65528",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ]
+          },
+          "65530": {
+            "192.168.0.0/24": [
+              {
+                "interface": "loopback65530",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ],
+            "192.168.1.0/24": [
+              {
+                "interface": "loopback65531",
+                "status": [
+                  "F",
+                  "S"
+                ],
+                "protocol": "connected"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

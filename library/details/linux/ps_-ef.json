@@ -1,0 +1,100 @@
+{
+  "os": "linux",
+  "command": "ps -ef",
+  "schema": {
+    "name": "PsEfResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Process ID.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "uid": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ppid": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "cpu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stime": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "tty": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "command": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Numeric and named users with multiword command lines",
+      "input": "\n        UID        PID  PPID  C STIME TTY          TIME CMD       \n        root         1     0  0  2019 ?        00:03:36 /sbin/init\n        root         2     0  0  2019 ?        00:00:07 [kthreadd]                  \n        root      1774  1730  0  2019 ?        00:00:00 hald-addon-input: Listening on /dev/input/event2 /dev/input/event0  \n        68        1781  1730  0  2019 ?        00:00:00 hald-addon-acpi: listening on acpid socket /var/run/acpid.socket\n    ",
+      "expected": {
+        "processes": {
+          "1": {
+            "uid": "root",
+            "ppid": 0,
+            "cpu": 0,
+            "stime": "2019",
+            "time": "00:03:36",
+            "command": "/sbin/init"
+          },
+          "2": {
+            "uid": "root",
+            "ppid": 0,
+            "cpu": 0,
+            "stime": "2019",
+            "time": "00:00:07",
+            "command": "[kthreadd]"
+          },
+          "1774": {
+            "uid": "root",
+            "ppid": 1730,
+            "cpu": 0,
+            "stime": "2019",
+            "time": "00:00:00",
+            "command": "hald-addon-input: Listening on /dev/input/event2 /dev/input/event0"
+          },
+          "1781": {
+            "uid": "68",
+            "ppid": 1730,
+            "cpu": 0,
+            "stime": "2019",
+            "time": "00:00:00",
+            "command": "hald-addon-acpi: listening on acpid socket /var/run/acpid.socket"
+          }
+        }
+      }
+    }
+  ]
+}

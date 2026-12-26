@@ -1,0 +1,126 @@
+{
+  "os": "cisco_viptela",
+  "command": "show arp",
+  "schema": {
+    "name": "ShowArpResult",
+    "fields": {
+      "vpns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's IP address.",
+              "value": {
+                "name": "ArpEntry",
+                "fields": {
+                  "mac_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "idle_timer": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single-line ARP heading",
+      "input": "VPN  IF NAME  IP            MAC                STATE    IDLE TIMER  UPTIME\n-----------------------------------------------------------------------------\n0    eth0  10.10.20.70   00:50:56:bf:a0:d3  dynamic  0:00:11:33  0:00:08:28\n",
+      "expected": {
+        "vpns": {
+          "0": {
+            "eth0": {
+              "10.10.20.70": {
+                "mac_address": "00:50:56:bf:a0:d3",
+                "state": "dynamic",
+                "idle_timer": "0:00:11:33",
+                "uptime": "0:00:08:28"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wrapped heading and static ARP entry without an idle timer",
+      "input": "\n     IF\nVPN  NAME  IP            MAC                STATE    IDLE TIMER  UPTIME\n-----------------------------------------------------------------------------\n0    eth0  10.10.20.70   00:50:56:bf:a0:d3  dynamic  0:00:11:33  0:00:08:28\n0    eth0  10.10.20.80   00:50:56:bf:ec:bb  dynamic  0:00:11:27  0:00:08:34\n0    eth0  10.10.20.90   00:50:56:bf:63:f7  static   -           0:01:09:17\n0    eth0  10.10.20.173  00:00:00:00:00:00  dynamic  0:00:01:11  0:00:18:49\n0    eth0  10.10.20.178  52:54:00:17:8e:2a  dynamic  0:00:19:59  0:00:39:46\n0    eth0  10.10.20.181  52:54:00:03:cb:4c  dynamic  0:00:13:39  0:00:06:22\n0    eth0  10.10.20.254  00:50:56:bf:6e:98  dynamic  0:00:11:44  0:00:08:17\n",
+      "expected": {
+        "vpns": {
+          "0": {
+            "eth0": {
+              "10.10.20.70": {
+                "mac_address": "00:50:56:bf:a0:d3",
+                "state": "dynamic",
+                "idle_timer": "0:00:11:33",
+                "uptime": "0:00:08:28"
+              },
+              "10.10.20.80": {
+                "mac_address": "00:50:56:bf:ec:bb",
+                "state": "dynamic",
+                "idle_timer": "0:00:11:27",
+                "uptime": "0:00:08:34"
+              },
+              "10.10.20.90": {
+                "mac_address": "00:50:56:bf:63:f7",
+                "state": "static",
+                "uptime": "0:01:09:17"
+              },
+              "10.10.20.173": {
+                "mac_address": "00:00:00:00:00:00",
+                "state": "dynamic",
+                "idle_timer": "0:00:01:11",
+                "uptime": "0:00:18:49"
+              },
+              "10.10.20.178": {
+                "mac_address": "52:54:00:17:8e:2a",
+                "state": "dynamic",
+                "idle_timer": "0:00:19:59",
+                "uptime": "0:00:39:46"
+              },
+              "10.10.20.181": {
+                "mac_address": "52:54:00:03:cb:4c",
+                "state": "dynamic",
+                "idle_timer": "0:00:13:39",
+                "uptime": "0:00:06:22"
+              },
+              "10.10.20.254": {
+                "mac_address": "00:50:56:bf:6e:98",
+                "state": "dynamic",
+                "idle_timer": "0:00:11:44",
+                "uptime": "0:00:08:17"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

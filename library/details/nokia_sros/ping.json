@@ -1,0 +1,263 @@
+{
+  "os": "nokia_sros",
+  "command": "ping",
+  "schema": {
+    "name": "PingResult",
+    "fields": {
+      "destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "data_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "replies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry sequence number.",
+          "value": {
+            "name": "PingReply",
+            "fields": {
+              "bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ttl": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "time_ms": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "error": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "rapid_results": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "send_errors": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "statistics_destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "packets_transmitted": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packets_bounced": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packets_received": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "duplicates": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packet_loss_percent": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "rtt_min_ms": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "rtt_avg_ms": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "rtt_max_ms": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "rtt_stddev_ms": {
+        "type": "float",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Individual replies and round-trip statistics",
+      "input": "PING 10.252.117.158 56 data bytes\n64 bytes from 10.252.117.158: icmp_seq=1 ttl=255 time=1.93ms.\n64 bytes from 10.252.117.158: icmp_seq=2 ttl=255 time=1.89ms.\n64 bytes from 10.252.117.158: icmp_seq=3 ttl=255 time=1.80ms.\n64 bytes from 10.252.117.158: icmp_seq=4 ttl=255 time=1.84ms.\n64 bytes from 10.252.117.158: icmp_seq=5 ttl=255 time=1.70ms.\n\n---- 10.252.117.158 PING Statistics ----\n5 packets transmitted, 5 packets received, 0.00% packet loss\nround-trip min = 1.70ms, avg = 1.83ms, max = 1.93ms, stddev = 0.079ms\n",
+      "expected": {
+        "destination": "10.252.117.158",
+        "data_bytes": 56,
+        "replies": {
+          "1": {
+            "bytes": 64,
+            "source": "10.252.117.158",
+            "ttl": 255,
+            "time_ms": 1.93
+          },
+          "2": {
+            "bytes": 64,
+            "source": "10.252.117.158",
+            "ttl": 255,
+            "time_ms": 1.89
+          },
+          "3": {
+            "bytes": 64,
+            "source": "10.252.117.158",
+            "ttl": 255,
+            "time_ms": 1.8
+          },
+          "4": {
+            "bytes": 64,
+            "source": "10.252.117.158",
+            "ttl": 255,
+            "time_ms": 1.84
+          },
+          "5": {
+            "bytes": 64,
+            "source": "10.252.117.158",
+            "ttl": 255,
+            "time_ms": 1.7
+          }
+        },
+        "statistics_destination": "10.252.117.158",
+        "packets_transmitted": 5,
+        "packets_received": 5,
+        "packet_loss_percent": 0.0,
+        "rtt_min_ms": 1.7,
+        "rtt_avg_ms": 1.83,
+        "rtt_max_ms": 1.93,
+        "rtt_stddev_ms": 0.079
+      }
+    },
+    {
+      "name": "Per-sequence timeouts and a bounced count",
+      "input": "PING 10.30.99.22 56 data bytes\nRequest timed out. icmp_seq=1.\nRequest timed out. icmp_seq=2.\nRequest timed out. icmp_seq=3.\nRequest timed out. icmp_seq=4.\nRequest timed out. icmp_seq=5.\n\n---- 201.30.99.22 PING Statistics ----\n5 packets transmitted, 5 packets bounced, 0 packets received, 100% packet loss\n",
+      "expected": {
+        "destination": "10.30.99.22",
+        "data_bytes": 56,
+        "replies": {
+          "1": {
+            "error": "Request timed out"
+          },
+          "2": {
+            "error": "Request timed out"
+          },
+          "3": {
+            "error": "Request timed out"
+          },
+          "4": {
+            "error": "Request timed out"
+          },
+          "5": {
+            "error": "Request timed out"
+          }
+        },
+        "statistics_destination": "201.30.99.22",
+        "packets_transmitted": 5,
+        "packets_received": 0,
+        "packets_bounced": 5,
+        "packet_loss_percent": 100.0
+      }
+    },
+    {
+      "name": "Rapid replies and round-trip statistics",
+      "input": "PING 10.42.255.74 56 data bytes\n!!!!!\n---- 10.42.255.74 PING Statistics ----\n5 packets transmitted, 5 packets received, 0.00% packet loss\nround-trip min = 2.36ms, avg = 2.39ms, max = 2.42ms, stddev = 0.025ms\n",
+      "expected": {
+        "destination": "10.42.255.74",
+        "data_bytes": 56,
+        "rapid_results": "!!!!!",
+        "statistics_destination": "10.42.255.74",
+        "packets_transmitted": 5,
+        "packets_received": 5,
+        "packet_loss_percent": 0.0,
+        "rtt_min_ms": 2.36,
+        "rtt_avg_ms": 2.39,
+        "rtt_max_ms": 2.42,
+        "rtt_stddev_ms": 0.025
+      }
+    },
+    {
+      "name": "Bounced probes without reply symbols",
+      "input": "PING 10.30.99.22 56 data bytes\n\n---- 10.30.99.22 PING Statistics ----\n5 packets transmitted, 5 packets bounced, 0 packets received, 100% packet loss\n",
+      "expected": {
+        "destination": "10.30.99.22",
+        "data_bytes": 56,
+        "statistics_destination": "10.30.99.22",
+        "packets_transmitted": 5,
+        "packets_received": 0,
+        "packets_bounced": 5,
+        "packet_loss_percent": 100.0
+      }
+    },
+    {
+      "name": "Rapid output with duplicates and no loss percentage",
+      "input": "PING 10.53.16.134 56 data bytes\n...!!.!.\n---- 189.53.16.134 PING Statistics ----\n5 packets transmitted, 0 packets received, 3 duplicates\n",
+      "expected": {
+        "destination": "10.53.16.134",
+        "data_bytes": 56,
+        "rapid_results": "...!!.!.",
+        "statistics_destination": "189.53.16.134",
+        "packets_transmitted": 5,
+        "packets_received": 0,
+        "duplicates": 3
+      }
+    },
+    {
+      "name": "Repeated send failures for a nonlocal source",
+      "input": "PING 10.52.198.114 56 data bytes\nSend failed. Source IP address is not local to the system\nSend failed. Source IP address is not local to the system\nSend failed. Source IP address is not local to the system\nSend failed. Source IP address is not local to the system\nSend failed. Source IP address is not local to the system\n\n---- 10.52.198.114 PING Statistics ----\n5 packets transmitted, 0 packets received, 100% packet loss\n",
+      "expected": {
+        "destination": "10.52.198.114",
+        "data_bytes": 56,
+        "send_errors": [
+          "Send failed. Source IP address is not local to the system",
+          "Send failed. Source IP address is not local to the system",
+          "Send failed. Source IP address is not local to the system",
+          "Send failed. Source IP address is not local to the system",
+          "Send failed. Source IP address is not local to the system"
+        ],
+        "statistics_destination": "10.52.198.114",
+        "packets_transmitted": 5,
+        "packets_received": 0,
+        "packet_loss_percent": 100.0
+      }
+    }
+  ]
+}
