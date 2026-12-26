@@ -1,0 +1,63 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware crypto-device utilization",
+  "schema": {
+    "name": "ShowPlatformHardwareCryptoDeviceUtilizationResult",
+    "fields": {
+      "intervals": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Measurement interval, such as 5_min.",
+          "value": {
+            "name": "UtilizationEntry",
+            "fields": {
+              "utilization_pct": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "decrypt_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "encrypt_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Crypto utilization and packet counts for three intervals",
+      "input": "Past crypto device utilization:\n 1 min (percentage) : 65%\n       (decrypt pkt): 89846705\n       (encrypt pkt): 176\n 5 min (percentage) : 65%\n       (decrypt pkt): 449245590\n       (encrypt pkt): 879\n15 min (percentage) : 65%\n       (decrypt pkt): 1347755401\n       (encrypt pkt): 2632",
+      "expected": {
+        "intervals": {
+          "1_min": {
+            "utilization_pct": 65,
+            "decrypt_packets": 89846705,
+            "encrypt_packets": 176
+          },
+          "5_min": {
+            "utilization_pct": 65,
+            "decrypt_packets": 449245590,
+            "encrypt_packets": 879
+          },
+          "15_min": {
+            "utilization_pct": 65,
+            "decrypt_packets": 1347755401,
+            "encrypt_packets": 2632
+          }
+        }
+      }
+    }
+  ]
+}

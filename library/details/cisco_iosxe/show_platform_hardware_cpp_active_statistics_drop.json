@@ -1,0 +1,73 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware cpp active statistics drop",
+  "schema": {
+    "name": "ShowPlatformHardwareCppActiveStatisticsDropResult",
+    "fields": {
+      "last_clearing": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_drop_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Global drop reason.",
+          "value": {
+            "name": "DropEntry",
+            "fields": {
+              "packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "octets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Packet and octet drops since the last clearing",
+      "input": "Last clearing of QFP drops statistics : never\n\n-------------------------------------------------------------------------\nGlobal Drop Stats                         Packets                  Octets  \n-------------------------------------------------------------------------\nBadUidbIdx                                     59                   16702  \nIpv4AclLookupMiss                            1000                   34000  \nIpv4NoRoute                                    41                    1968  \nIpv6NoRoute                                    16                     896  \nUnconfiguredIpv4Fia                          2533                  389422  \nUnconfiguredIpv6Fia                          3482                  396913\n",
+      "expected": {
+        "global_drop_stats": {
+          "BadUidbIdx": {
+            "packets": 59,
+            "octets": 16702
+          },
+          "Ipv4AclLookupMiss": {
+            "packets": 1000,
+            "octets": 34000
+          },
+          "Ipv4NoRoute": {
+            "packets": 41,
+            "octets": 1968
+          },
+          "Ipv6NoRoute": {
+            "packets": 16,
+            "octets": 896
+          },
+          "UnconfiguredIpv4Fia": {
+            "packets": 2533,
+            "octets": 389422
+          },
+          "UnconfiguredIpv6Fia": {
+            "packets": 3482,
+            "octets": 396913
+          }
+        },
+        "last_clearing": "never"
+      }
+    }
+  ]
+}

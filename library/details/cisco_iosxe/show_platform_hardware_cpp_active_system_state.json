@@ -1,0 +1,155 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware cpp active system state",
+  "schema": {
+    "name": "ShowPlatformHardwareCppActiveSystemStateResult",
+    "fields": {
+      "registered": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CPP HA client process name.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "platform_state": {
+        "type": {
+          "name": "StateTransition",
+          "fields": {
+            "current": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "next": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "ha_state": {
+        "type": {
+          "name": "HaState",
+          "fields": {
+            "cpp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "direction": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "role": {
+              "type": {
+                "type": "ref",
+                "name": "StateTransition"
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "client_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "image": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "load_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "load_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_threads": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "fault_manager_flags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fault manager flag name.",
+          "value": {
+            "type": "union",
+            "options": [
+              "bool",
+              "str"
+            ]
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HA client processes and active CPP state",
+      "input": "CPP HA client processes registered (5 of 5)\n  cpp_ha : Initialized\n  cpp_cp : Initialized\n  cpp_sp : Initialized\n  FMAN-FP : Initialized\n  cpp_driver0 : Initialized\nPlatform State: curr=ACTIVE_SOLO next=ACTIVE_SOLO\nHA State: CPP=0 dir=BOTH Role: curr=ACTIVE_SOLO next=ACTIVE_SOLO\nClient State: ENABLE\nImage: /tmp/sw/fp/0/0/fp/mount/usr/cpp/bin/qfp-ucode-fugazi\nLoad Cnt: 1 Time: Sep 04, 2025 01:36:17\nActive Threads: 0-15\nFault Manager Flags:\n    ignore_fault:          FALSE\n    ignore_stuck_thread:   FALSE\n    crashdump_in_progress: FALSE\n",
+      "expected": {
+        "registered": 5,
+        "total": 5,
+        "processes": {
+          "cpp_ha": "Initialized",
+          "cpp_cp": "Initialized",
+          "cpp_sp": "Initialized",
+          "FMAN-FP": "Initialized",
+          "cpp_driver0": "Initialized"
+        },
+        "platform_state": {
+          "current": "ACTIVE_SOLO",
+          "next": "ACTIVE_SOLO"
+        },
+        "ha_state": {
+          "cpp": "0",
+          "direction": "BOTH",
+          "role": {
+            "current": "ACTIVE_SOLO",
+            "next": "ACTIVE_SOLO"
+          }
+        },
+        "client_state": "ENABLE",
+        "image": "/tmp/sw/fp/0/0/fp/mount/usr/cpp/bin/qfp-ucode-fugazi",
+        "load_count": 1,
+        "load_time": "Sep 04, 2025 01:36:17",
+        "active_threads": "0-15",
+        "fault_manager_flags": {
+          "ignore_fault": false,
+          "ignore_stuck_thread": false,
+          "crashdump_in_progress": false
+        }
+      }
+    }
+  ]
+}
