@@ -108,7 +108,7 @@ _SETTINGS: Fields = {
     "Squelch Threshold": ("squelch_threshold", str),
     "Last transition recorded": ("last_transition_recorded", str),
 }
-_LOCAL: Fields = {
+LOCAL_FIELDS: Fields = {
     "Signal Type": ("signal_type", str),
     "Mode": ("mode", str),
     "SSM Tx": ("ssm_tx", str),
@@ -186,16 +186,17 @@ def _nominated(rows: list[str]) -> dict[str, NetworkClockInterfaceRow]:
     return entries
 
 
-def _local_interfaces(rows: list[str]) -> dict[str, LocalInterface]:
+def _local_interfaces(rows: list[str], *, t0: bool) -> dict[str, LocalInterface]:
     entries: dict[str, LocalInterface] = {}
-    if rows and SEPARATOR_DASH_RE.fullmatch(rows[0]):
+    if rows and re.fullmatch(r"=+" if t0 else r"-+", rows[0]):
         rows.pop(0)
-    for header, body in blocks(
-        rows, rf"Local Interface:\s*(Internal|{INTERFACE_NAME})"
-    ):
+    prefix = "" if t0 else r"Local Interface:\s*"
+    for header, body in blocks(rows, rf"{prefix}(Internal|{INTERFACE_NAME})"):
+        if t0 and body and SEPARATOR_DASH_RE.fullmatch(body[0]):
+            body.pop(0)
         entry: dict[str, object] = {}
         for line in body:
-            read_field(entry, _LOCAL, line)
+            read_field(entry, LOCAL_FIELDS, line)
         if not entry:
             raise ValueError(f"Missing source details: {header[0]}")
         add(entries, interface(header[1]), cast(LocalInterface, entry), header[0])
@@ -204,6 +205,9 @@ def _local_interfaces(rows: list[str]) -> dict[str, LocalInterface]:
     return entries
 
 
+@register(OS.CISCO_IOSXE, "show network-clocks synchronization global detail")
+@register(OS.CISCO_IOSXE, "show network-clocks synchronization t0")
+@register(OS.CISCO_IOSXE, "show network-clocks synchronization t0 detail")
 @register(OS.CISCO_IOSXE, "show network-clocks synchronization detail")
 class ShowNetworkClocksSynchronizationDetailParser(
     BaseParser[
@@ -219,14 +223,23 @@ class ShowNetworkClocksSynchronizationDetailParser(
     def parse(cls, output: str) -> ShowNetworkClocksSynchronizationDetailResult:
         """Read the reported network-clocks synchronization detail data."""
         result: ShowNetworkClocksSynchronizationDetailResult = {}
-        raw = lines(output, cls.command, aligned=True)
+        command = (
+            r"show network-clocks synchronization "
+            r"(?:global detail|t0(?: detail)?|detail)"
+        )
+        raw = lines(output, command, aligned=True)
         rows = [line.strip() for line in raw]
-        if "Interface:" in rows:
-            split = rows.index("Interface:")
-            result["local_interfaces"] = _local_interfaces(rows[split + 1 :])
+        t0 = "T0 selection process inputs:" in rows
+        local = "T0 selection process inputs:" if t0 else "Interface:"
+        if local in rows:
+            split = rows.index(local)
+            result["local_interfaces"] = _local_interfaces(rows[split + 1 :], t0=t0)
             rows = rows[:split]
-        if "Nominated Interfaces" in rows:
-            split = rows.index("Nominated Interfaces")
+        nominated = "Nominated Interfaces"
+        if "Nominated Interfaces for T0" in rows:
+            nominated = "Nominated Interfaces for T0"
+        if nominated in rows:
+            split = rows.index(nominated)
             result["interfaces"] = _nominated(raw[split + 1 : len(rows)])
             rows = rows[:split]
         if settings := _settings(rows):
