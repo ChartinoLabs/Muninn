@@ -13,6 +13,8 @@ from typing import (
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import CELL, add, system_lines
+from muninn.parsers.iosxe._security import Lines, has_value
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -45,8 +47,8 @@ class MailServer(TypedDict):
     secure: NotRequired[str]
 
 
-class CallHomeSettings(TypedDict, total=False):
-    """Schema for the flat settings block at the top of ``show call-home``."""
+class CommonSettings(TypedDict, total=False):
+    """Settings shared by the summary and detailed reports."""
 
     call_home_feature: str
     call_home_messages_from_address: str
@@ -70,16 +72,21 @@ class CallHomeSettings(TypedDict, total=False):
     aaa_authorization_username: str
     data_privacy: str
     syslog_throttling: str
+
+
+class CallHomeSettings(CommonSettings, total=False):
+    """Schema for the flat settings block at the top of ``show call-home``."""
+
     rate_limit: str
     snapshot_command: str
     mail_servers: dict[MailServerIndex, MailServer]
     snapshot_commands: dict[SnapshotIndex, str]
 
 
-class AlertGroup(TypedDict):
+class AlertGroup(TypedDict, total=False):
     """Schema for a single row in the alert-groups table."""
 
-    state: Literal["enable", "disable"]
+    state: str
     description: str
 
 
@@ -174,7 +181,7 @@ _PROFILE_STATUS_PATTERN = re.compile(
 )
 
 
-def _normalize_key(value: str) -> str:
+def normalize_key(value: str) -> str:
     """Lowercase, strip punctuation, collapse whitespace to underscores."""
     normalized = value.strip().lower()
     normalized = normalized.replace("'", "")
@@ -231,7 +238,7 @@ def _parse_settings_line(
     if ":" not in stripped:
         return nested_setting
     key_text, value_text = (part.strip() for part in stripped.split(":", 1))
-    normalized = _normalize_key(key_text)
+    normalized = normalize_key(key_text)
     indent = len(line) - len(line.lstrip())
 
     if indent > 4 and nested_setting == "http_secure":
@@ -285,6 +292,44 @@ def _maybe_record_profile(
     profiles[name] = attrs
 
 
+PROFILE_STATUS = r"Profile:\s*(.+?)\s+\(status:\s*([^)]+)\)"
+
+
+def read_profiles(lines: Lines) -> dict[str, str]:
+    """Read profile status rows in Call Home transport settings."""
+    profiles: dict[str, str] = {}
+    while row := lines.take(PROFILE_STATUS):
+        add(profiles, row[1], row[2], row[0])
+    return profiles
+
+
+def read_alert_groups(lines: Lines) -> dict[str, AlertGroup]:
+    """Read the standalone or detailed table, keeping blank cells in place."""
+    header = lines.expect(r"Keyword\s+State\s+Description")[0]
+    lines.expect(r"-+\s+-+\s+-+")
+    groups: dict[str, AlertGroup] = {}
+    while lines.rows and lines.next_line != "Profiles:":
+        line = lines.rows.popleft()
+        row = re.fullmatch(rf"(\S+)\s+({CELL})(?:\s+(.+))?", line)
+        if not row or row.start(2) < header.index("State"):
+            raise ValueError(f"Invalid alert group: {line}")
+        entry = AlertGroup()
+        shift = max(0, len(row[1]) + 1 - header.index("State"))
+        if row.start(2) >= header.index("Description") + shift:
+            description = line[row.start(2) :]
+        else:
+            if has_value(row[2]):
+                entry["state"] = row[2].lower()
+            description = row[3]
+        if description and has_value(description):
+            entry["description"] = description
+        add(groups, normalize_key(row[1]), entry, line)
+    if not groups:
+        raise ValueError("Missing alert groups")
+    return groups
+
+
+@register(OS.CISCO_IOSXE, "show call-home alert-group")
 @register(OS.CISCO_IOS, "show call-home")
 @register(OS.CISCO_IOSXE, "show call-home")
 class ShowCallHomeParser(BaseParser[ShowCallHomeResult, "ShowCallHomeResultWithNulls"]):
@@ -300,6 +345,16 @@ class ShowCallHomeParser(BaseParser[ShowCallHomeResult, "ShowCallHomeResultWithN
     @classmethod
     def parse(cls, output: str) -> ShowCallHomeResult:
         """Parse raw ``show call-home`` output into structured data."""
+        lines = Lines("\n".join(system_lines(output, "show call-home alert-group")))
+        if (
+            lines.next_line == "Available alert groups:"
+            and "Profiles:" not in lines.rows
+        ):
+            lines.rows.popleft()
+            groups = read_alert_groups(lines)
+            lines.finish()
+            return {"alert_groups": groups}
+
         result: ShowCallHomeResult = {}
 
         # Profile status lives in the settings block as lines like
@@ -380,8 +435,8 @@ class ShowCallHomeParser(BaseParser[ShowCallHomeResult, "ShowCallHomeResultWithN
         if match is None:
             return
 
-        keyword = _normalize_key(match.group("keyword"))
-        state = cast(Literal["enable", "disable"], match.group("state").lower())
+        keyword = normalize_key(match.group("keyword"))
+        state = match.group("state").lower()
         alert_groups[keyword] = {
             "state": state,
             "description": match.group("description").strip(),

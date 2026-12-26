@@ -431,6 +431,8 @@ _NOTHING_TO_REPORT = {
         r"% EID table not enabled for MAC\.\s*)+)(?:\s*\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show avc sd-service info summary\s+)?"
         r"SD-AVC is disabled(?:\s+\S+[#>])?"
+        r"|(?:(?:\S+[#>]\s*)?show cloud-mgmt config updater\s+)?"
+        r"service cloud-mgmt connect is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show wrr-queue bandwidth\s+)?"
         r"wrr-queue bandwidth is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? post\s+)?Stored system POST messages:"

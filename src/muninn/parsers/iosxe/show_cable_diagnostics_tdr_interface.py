@@ -89,6 +89,11 @@ def _cable(speed: str) -> Cable:
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show cable tdr interface (?P<interface>(?!.*\|){INTERFACE_ARGUMENT})",
+    doc_template="show cable tdr interface <interface>",
+)
+@register(
+    OS.CISCO_IOSXE,
     rf"show cable-diagnostics tdr interface (?P<interface>{INTERFACE_ARGUMENT})",
     doc_template="show cable-diagnostics tdr interface <interface>",
 )
