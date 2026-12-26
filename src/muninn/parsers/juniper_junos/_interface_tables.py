@@ -2,35 +2,20 @@
 
 import re
 from collections.abc import Iterator
-from typing import Annotated, NotRequired, TypedDict, TypeVar, cast
+from typing import Annotated, NotRequired, TypedDict, cast
 
-from muninn.os import OS
 from muninn.parsers._fields import populated
+from muninn.parsers.juniper_junos._output import (
+    counters as counters,
+    insert as insert,
+    interface_name as interface_name,
+    lines_for as lines_for,
+    number as number,
+    table_rows as data_rows,
+)
 from muninn.schema import SchemaDoc
-from muninn.utils import canonical_interface_name
 
 QueueNumber = Annotated[str, SchemaDoc("Interface queue number.")]
-_T = TypeVar("_T")
-
-
-def interface_name(value: str) -> str:
-    """Keep Junos interface names in their native form."""
-    return canonical_interface_name(value, os=OS.JUNIPER_JUNOS)
-
-
-def lines_for(output: str, command: str) -> list[str]:
-    """Strip Junos prompts and the initial command echo, keeping column offsets."""
-    lines = [line.rstrip() for line in output.splitlines() if line.strip()]
-    prompt = re.compile(r"\{(?:master|primary)(?::\w+)?\}")
-    if lines and prompt.fullmatch(lines[0].strip()):
-        lines.pop(0)
-    if lines and re.fullmatch(rf"(?:\S*\s*[>#]\s*)?{command}", lines[0].strip()):
-        lines.pop(0)
-    if lines and re.fullmatch(r"[^\s>#]*\s*[>#]", lines[-1].strip()):
-        lines.pop()
-    if lines and prompt.fullmatch(lines[-1].strip()):
-        lines.pop()
-    return lines
 
 
 def interface_rows(lines: list[str]) -> Iterator[str]:
@@ -57,16 +42,8 @@ def interface_rows(lines: list[str]) -> Iterator[str]:
 def table_rows(output: str, command: str, heading: str) -> tuple[str, list[str]]:
     """Require a column heading and at least one data row."""
     lines = lines_for(output, command)
-    if len(lines) < 2 or " ".join(lines[0].split()) != heading:
-        raise ValueError(f"Expected table with heading {heading!r}")
-    return lines[0], list(interface_rows(lines[1:]))
-
-
-def insert(entries: dict[str, _T], key: str, value: _T, line: str) -> None:
-    """Reject duplicate identifiers before inserting a row."""
-    if key in entries:
-        raise ValueError(f"Duplicate {key}: {line}")
-    entries[key] = value
+    rows = data_rows(lines, heading)
+    return lines[0], list(interface_rows(rows))
 
 
 def blocks(lines: list[str], prefix: str) -> Iterator[list[str]]:
@@ -142,24 +119,6 @@ class LacpStatistics(TypedDict):
 
 
 LACP_HEADING = "LACP Statistics: LACP Rx LACP Tx Unknown Rx Illegal Rx"
-
-
-def number(value: str, line: str) -> int:
-    """Read a numeric value with the full offending row in errors."""
-    if not value.isdecimal():
-        raise ValueError(f"Invalid counter: {line}")
-    return int(value)
-
-
-def counters(line: str, values: list[str], fields: tuple[str, ...]) -> dict[str, int]:
-    """Read a fixed number of counter columns, allowing missing values."""
-    if len(values) != len(fields):
-        raise ValueError(f"Wrong counter column count: {line}")
-    return {
-        key: number(value, line)
-        for key, value in zip(fields, values, strict=True)
-        if populated(value)
-    }
 
 
 def counter_columns(

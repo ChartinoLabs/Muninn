@@ -6,13 +6,13 @@ from typing import Annotated, TypeVar, cast
 
 from muninn.schema import SchemaDoc
 
+from ._output import NUMBER as NUMBER, PLACEHOLDER as PLACEHOLDER
+
 InstanceName = Annotated[str, SchemaDoc("OSPF routing instance name.")]
 TopologyName = Annotated[str, SchemaDoc("OSPF topology name.")]
 LsaType = Annotated[str, SchemaDoc("Link state advertisement type.")]
 _T = TypeVar("_T")
 
-PLACEHOLDER = r"(?i:--?|n/a|none|unknown|not set)"
-NUMBER = rf"(?:\d+|{PLACEHOLDER})"
 _PROMPT = r"[\w.@:-]+[>#]"
 _ECHO = re.compile(rf"(?:{_PROMPT}\s*)?show ospf3?\s+.+", re.IGNORECASE)
 

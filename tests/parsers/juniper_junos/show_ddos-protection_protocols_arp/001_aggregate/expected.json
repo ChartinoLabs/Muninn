@@ -1,0 +1,64 @@
+{
+    "packet_types": 1,
+    "modified": 0,
+    "received_traffic": 0,
+    "currently_violated": 0,
+    "currently_tracked_flows": 0,
+    "total_detected_flows": 0,
+    "protocol_groups": {
+        "ARP": {
+            "aggregate": {
+                "description": "Aggregate for all arp traffic",
+                "aggregate_policer": {
+                    "bandwidth_pps": 20000,
+                    "burst_packets": 20000,
+                    "recover_time_seconds": 300,
+                    "enabled": true
+                },
+                "flow_detection": {
+                    "detection_mode": "Automatic",
+                    "detect_time_seconds": 3,
+                    "log_flows": true,
+                    "recover_time_seconds": 60,
+                    "timeout_flows": false,
+                    "timeout_time_seconds": 300,
+                    "aggregation_levels": {
+                        "Subscriber": {
+                            "detection_mode": "Automatic",
+                            "control_mode": "Drop",
+                            "flow_rate_pps": 10
+                        },
+                        "Logical interface": {
+                            "detection_mode": "Automatic",
+                            "control_mode": "Drop",
+                            "flow_rate_pps": 10
+                        },
+                        "Physical interface": {
+                            "detection_mode": "Automatic",
+                            "control_mode": "Drop",
+                            "flow_rate_pps": 20000
+                        }
+                    }
+                },
+                "system_wide": {
+                    "bandwidth_status": "never violated",
+                    "received": 0,
+                    "arrival_rate_pps": 0,
+                    "dropped": 0,
+                    "max_arrival_rate_pps": 0
+                },
+                "routing_engine": {
+                    "bandwidth_pps": 20000,
+                    "burst_packets": 20000,
+                    "state": "enabled",
+                    "policer_status": "never violated",
+                    "received": 0,
+                    "arrival_rate_pps": 0,
+                    "dropped": 0,
+                    "max_arrival_rate_pps": 0,
+                    "dropped_by_individual_policers": 0
+                }
+            }
+        }
+    }
+}

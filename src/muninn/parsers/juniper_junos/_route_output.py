@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from typing import Annotated, TypedDict, TypeVar, cast
 
 from muninn.parsers._fields import populated
+from muninn.parsers.juniper_junos._output import NUMBER, blocks as blocks
 from muninn.schema import SchemaDoc
 
 TableName = Annotated[str, SchemaDoc("Routing table name.")]
@@ -39,27 +40,8 @@ def insert_unique(entries: dict[str, _T], key: str, value: _T, line: str) -> Non
     entries[key] = value
 
 
-def blocks(
-    lines: list[str], header: re.Pattern[str]
-) -> Iterator[tuple[re.Match[str], list[str]]]:
-    """Group lines by a full heading match, rejecting orphan rows."""
-    current = None
-    rows: list[str] = []
-    for line in lines:
-        if match := header.fullmatch(line):
-            if current:
-                yield current, rows
-            current, rows = match, []
-        elif current:
-            rows.append(line)
-        else:
-            raise ValueError(f"Unexpected line before heading: {line}")
-    if current:
-        yield current, rows
-
-
 # A missing numeric column must still consume its place in the row.
-COUNT = r"(?:\d+|--?|(?i:n/a|none|unknown|not set))"
+COUNT = NUMBER
 
 
 def counters(keys: tuple[str, ...], values: tuple[str, ...]) -> dict[str, int]:

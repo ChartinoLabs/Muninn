@@ -632,6 +632,23 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # with identical build information in the detail capture.
         "juniper_junos/show_version_detail/001_builds/expected.json",
         "juniper_junos/show_version_invoke-on_all-routing-engines/001_re0/expected.json",
+        # Log events can repeat within the same second.
+        "juniper_junos/show_firewall_log/001_denied/expected.json",
+        "juniper_junos/show_log_messages/001_syslog/expected.json",
+        # Flow records lack IDs and can share endpoints and labels.
+        "juniper_junos/show_services_accounting_aggregation_template_template-name_xflow2_extensive/"
+        "001_ipv6/expected.json",
+        "juniper_junos/show_services_accounting_aggregation_template_template-name_xflow2_extensive/"
+        "002_mpls/expected.json",
+        "juniper_junos/show_services_accounting_aggregation_template_template-name_xflow2_extensive/"
+        "003_labels/expected.json",
+        "juniper_junos/show_services_accounting_aggregation_template_template-name_xflow2_extensive/"
+        "004_multiple/expected.json",
+        # PF_KEY prints multiple unnamed blocks with identical headings.
+        "juniper_junos/show_system_statistics/001_protocols/expected.json",
+        # Probe order matters and timeouts have no identifier.
+        "juniper_junos/traceroute_10.121.0.1_no-resolve/001_errors/expected.json",
+        "juniper_junos/traceroute_10.135.0.2_no-resolve/001_hops/expected.json",
         # routes uses list-of-dicts because a prefix can have multiple routes
         # from the same protocol; next_hops has no natural unique key for ECMP.
         "juniper_junos/show_route/001_basic/expected.json",

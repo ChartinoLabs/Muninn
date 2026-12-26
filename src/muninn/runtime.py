@@ -360,9 +360,12 @@ _NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
 
 _NOTHING_TO_REPORT = {
     OS.JUNIPER_JUNOS: re.compile(
-        r"\{master\}|"
         r"(?:\{[^{}]+\}\s+)?(?:(?:\S+[>#]\s*)?show chassis alarms\s+)?"
-        r"No alarms currently active(?:\s+\{[^{}]+\})?(?:\s+\S+[>#])?",
+        r"No alarms currently active(?:\s+\{[^{}]+\})?(?:\s+\S+[>#])?"
+        r"|(?:\{(?:master|primary)(?::\S+)?\}\s+)?"
+        r"(?:(?:\S+>\s*)?(?:show log|file list) \S+\s+)?"
+        r"(?:\{(?:master|primary)(?::\S+)?\}|/\S+: No such file or directory)"
+        r"(?:\s+\{(?:master|primary)(?::\S+)?\})?(?:\s+\S+@\S+>)?",
         re.I,
     ),
     OS.CISCO_ACI: re.compile(r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?", re.I),
