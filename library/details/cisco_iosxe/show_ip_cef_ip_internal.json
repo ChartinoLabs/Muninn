@@ -293,6 +293,94 @@
                         "type": {
                           "name": "Subblocks",
                           "fields": {
+                            "lisp": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "LISP subblock name.",
+                                "value": {
+                                  "name": "LispSubblock",
+                                  "fields": {
+                                    "sc": {
+                                      "type": {
+                                        "type": "list",
+                                        "items": "str"
+                                      },
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "description": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "state": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "inheritance": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "pointer": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "locks": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "lisp_eid_attributes": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "LISP EID attribute name.",
+                                "value": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "adjacency_source": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Adjacency"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "dependent_covered_prefix_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "cover": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "ipl_sources": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ipl_flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
                             "rr_sources": {
                               "type": "int",
                               "required": false,
@@ -599,45 +687,105 @@
                                         },
                                         "recursive": {
                                           "type": {
-                                            "name": "Recursion",
-                                            "fields": {
-                                              "via": {
-                                                "type": "str",
-                                                "required": true,
-                                                "description": null
+                                            "type": "union",
+                                            "options": [
+                                              {
+                                                "name": "Recursion",
+                                                "fields": {
+                                                  "via": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "table": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "label": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "fib": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "terminal_fibs": {
+                                                    "type": "int",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "bslbl": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "path_list_id": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  }
+                                                }
                                               },
-                                              "table": {
-                                                "type": "str",
-                                                "required": true,
-                                                "description": null
-                                              },
-                                              "label": {
-                                                "type": "str",
-                                                "required": true,
-                                                "description": null
-                                              },
-                                              "fib": {
-                                                "type": "str",
-                                                "required": true,
-                                                "description": null
-                                              },
-                                              "terminal_fibs": {
-                                                "type": "int",
-                                                "required": true,
-                                                "description": null
-                                              },
-                                              "bslbl": {
-                                                "type": "str",
-                                                "required": true,
-                                                "description": null
-                                              },
-                                              "path_list_id": {
-                                                "type": "str",
-                                                "required": false,
-                                                "description": null
+                                              {
+                                                "name": "Ipv6Recursion",
+                                                "fields": {
+                                                  "via": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "next_hop": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "table": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "fib": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "terminal_fibs": {
+                                                    "type": "int",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "prefixes": {
+                                                    "type": {
+                                                      "type": "dict",
+                                                      "key": "str",
+                                                      "key_description": "Address family, such as `IPv4 Unicast`.",
+                                                      "value": {
+                                                        "type": "dict",
+                                                        "key": "str",
+                                                        "key_description": "VRF name.",
+                                                        "value": "str"
+                                                      }
+                                                    },
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "path_list_id": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  }
+                                                }
                                               }
-                                            }
+                                            ]
                                           },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "disposition": {
+                                          "type": "str",
                                           "required": false,
                                           "description": null
                                         },

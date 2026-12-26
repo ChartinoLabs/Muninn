@@ -1,0 +1,215 @@
+{
+  "os": "cisco_ios",
+  "command": "show isdn status",
+  "schema": {
+    "name": "ShowIsdnStatusResult",
+    "fields": {
+      "global_switch_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "IsdnInterface",
+            "fields": {
+              "dsl": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "switch_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "layer_1_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "layer_2": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Layer 2 terminal endpoint identifier.",
+                  "value": {
+                    "name": "Layer2",
+                    "fields": {
+                      "ces": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sapi": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "active_layer_3_calls": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "calls": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "ISDN call ID.",
+                  "value": {
+                    "name": "Call",
+                    "fields": {
+                      "sapi": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ces": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "b_channel": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "call_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "active_dsl": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_ccbs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "free_channel_mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "l2_discards": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "l2_session_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_allocated_isdn_ccbs": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple serial interfaces and one active voice call",
+      "input": "Global ISDN Switchtype = primary-ni\nISDN Serial0/2/0:23 interface\n        dsl 0, interface ISDN Switchtype = primary-ni\n    Layer 1 Status:\n        ACTIVE\n    Layer 2 Status:\n        TEI = 0, Ces = 1, SAPI = 0, State = MULTIPLE_FRAME_ESTABLISHED\n    Layer 3 Status:\n        1 Active Layer 3 Call(s)\n        CCB:callid=97E3, sapi=0, ces=0, B-chan=23, calltype=VOICE\n    Active dsl 0 CCBs = 1\n    The Free Channel Mask:  0x803FFFFF\n    Number of L2 Discards = 0, L2 Session ID = 10\nISDN Serial0/2/1:23 interface\n        dsl 1, interface ISDN Switchtype = primary-ni\n    Layer 1 Status:\n        ACTIVE\n    Layer 2 Status:\n        TEI = 0, Ces = 1, SAPI = 0, State = MULTIPLE_FRAME_ESTABLISHED\n    Layer 3 Status:\n        0 Active Layer 3 Call(s)\n    Active dsl 1 CCBs = 0\n    The Free Channel Mask:  0x807FFFFF\n    Number of L2 Discards = 0, L2 Session ID = 6\nISDN Serial0/3/0:23 interface\n        dsl 2, interface ISDN Switchtype = primary-ni\n    Layer 1 Status:\n        ACTIVE\n    Layer 2 Status:\n        TEI = 0, Ces = 1, SAPI = 0, State = MULTIPLE_FRAME_ESTABLISHED\n    Layer 3 Status:\n        0 Active Layer 3 Call(s)\n    Active dsl 2 CCBs = 0\n    The Free Channel Mask:  0x807FFFFF\n    Number of L2 Discards = 0, L2 Session ID = 1\n    Total Allocated ISDN CCBs = 1\n",
+      "expected": {
+        "interfaces": {
+          "Serial0/2/0:23": {
+            "dsl": 0,
+            "switch_type": "primary-ni",
+            "layer_1_status": "ACTIVE",
+            "layer_2": {
+              "0": {
+                "ces": 1,
+                "sapi": 0,
+                "state": "MULTIPLE_FRAME_ESTABLISHED"
+              }
+            },
+            "active_layer_3_calls": 1,
+            "calls": {
+              "97E3": {
+                "sapi": 0,
+                "ces": 0,
+                "b_channel": 23,
+                "call_type": "VOICE"
+              }
+            },
+            "active_dsl": 0,
+            "active_ccbs": 1,
+            "free_channel_mask": "0x803FFFFF",
+            "l2_discards": 0,
+            "l2_session_id": "10"
+          },
+          "Serial0/2/1:23": {
+            "dsl": 1,
+            "switch_type": "primary-ni",
+            "layer_1_status": "ACTIVE",
+            "layer_2": {
+              "0": {
+                "ces": 1,
+                "sapi": 0,
+                "state": "MULTIPLE_FRAME_ESTABLISHED"
+              }
+            },
+            "active_layer_3_calls": 0,
+            "active_dsl": 1,
+            "active_ccbs": 0,
+            "free_channel_mask": "0x807FFFFF",
+            "l2_discards": 0,
+            "l2_session_id": "6"
+          },
+          "Serial0/3/0:23": {
+            "dsl": 2,
+            "switch_type": "primary-ni",
+            "layer_1_status": "ACTIVE",
+            "layer_2": {
+              "0": {
+                "ces": 1,
+                "sapi": 0,
+                "state": "MULTIPLE_FRAME_ESTABLISHED"
+              }
+            },
+            "active_layer_3_calls": 0,
+            "active_dsl": 2,
+            "active_ccbs": 0,
+            "free_channel_mask": "0x807FFFFF",
+            "l2_discards": 0,
+            "l2_session_id": "1"
+          }
+        },
+        "global_switch_type": "primary-ni",
+        "total_allocated_isdn_ccbs": 1
+      }
+    }
+  ]
+}

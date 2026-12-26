@@ -1,0 +1,82 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show logging count",
+  "schema": {
+    "name": "ShowLoggingCountResult",
+    "fields": {
+      "facilities": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Logging facility.",
+          "value": {
+            "name": "Facility",
+            "fields": {
+              "messages": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Message name within a logging facility.",
+                  "value": {
+                    "name": "Message",
+                    "fields": {
+                      "severity": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "occurrences": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_time": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Message occurrences and SYS facility total",
+      "input": "Facility       Message Name                     Sev Occur      Last Time\n==================================================================================\nSYS            CONFIG_I                           5    1 *May  1 06:13:57.803\nSYS            LOGGINGHOST_STARTSTOP              6    2 *May  1 06:13:56.862\n-------------  -------------------------------  ----------------------------------\nSYS TOTAL                                              3\n",
+      "expected": {
+        "facilities": {
+          "SYS": {
+            "messages": {
+              "CONFIG_I": {
+                "severity": 5,
+                "occurrences": 1,
+                "last_time": "*May  1 06:13:57.803"
+              },
+              "LOGGINGHOST_STARTSTOP": {
+                "severity": 6,
+                "occurrences": 2,
+                "last_time": "*May  1 06:13:56.862"
+              }
+            },
+            "total": 3
+          }
+        }
+      }
+    }
+  ]
+}

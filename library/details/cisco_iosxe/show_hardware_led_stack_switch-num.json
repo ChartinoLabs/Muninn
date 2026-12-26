@@ -1,0 +1,212 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hardware led <stack> <switch-num>",
+  "schema": {
+    "name": "ShowHardwareLedResult",
+    "fields": {
+      "current_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "switch": {
+        "type": {
+          "name": "Switch",
+          "fields": {
+            "leds": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Indicator label printed on the panel.",
+                "value": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "modes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Port LED mode, such as STATUS or SPEED.",
+                "value": {
+                  "name": "PortMode",
+                  "fields": {
+                    "count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "interfaces": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Interface name.",
+                        "value": {
+                          "name": "PortLed",
+                          "fields": {
+                            "state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "group_leds": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Indicator label printed on the panel.",
+                "value": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "model": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "line_cards": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Module number.",
+                "value": {
+                  "name": "Panel",
+                  "fields": {
+                    "leds": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Indicator label printed on the panel.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "modes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Port LED mode, such as STATUS or SPEED.",
+                        "value": {
+                          "type": "ref",
+                          "name": "PortMode"
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "group_leds": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Indicator label printed on the panel.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "supervisors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Supervisor role.",
+                "value": {
+                  "type": "ref",
+                  "name": "Panel"
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "modules": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Module number.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Supervisor role.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Panel"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "management_interfaces": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Interface name.",
+                "value": {
+                  "name": "ManagementLed",
+                  "fields": {
+                    "label": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "led_auto_off": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "led_hardware_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "type": "ref",
+            "name": "Switch"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

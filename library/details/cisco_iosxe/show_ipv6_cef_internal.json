@@ -1,0 +1,1032 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 cef internal",
+  "schema": {
+    "name": "ShowIpCefInternalResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "InternalTable",
+            "fields": {
+              "summary": {
+                "type": {
+                  "name": "CefTable",
+                  "fields": {
+                    "prefixes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "non_forwarding": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "table_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "epoch": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "epoch_entries": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "prefixes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "InternalPrefix",
+                    "fields": {
+                      "epoch": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "intf_rcv": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "rib": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "reference_count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "sharing": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "sources": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "feature_space": {
+                        "type": {
+                          "name": "FeatureSpace",
+                          "fields": {
+                            "iprm": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "broker": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "distribution_priority": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "lfd_prefix": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "local_label_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "local_labels": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "CEF local label type, such as dflt or sr.",
+                                "value": {
+                                  "name": "LocalLabel",
+                                  "fields": {
+                                    "scope": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "label": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "flags": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "contains_path_extension_list": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "chains": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "CEF local label type, such as dflt or sr.",
+                                "value": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Label chain type, such as disposition or label switch.",
+                                  "value": {
+                                    "name": "Chain",
+                                    "fields": {
+                                      "pointer": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "steps": {
+                                        "type": {
+                                          "type": "list",
+                                          "items": {
+                                            "name": "Step",
+                                            "fields": {
+                                              "label": {
+                                                "type": "str",
+                                                "required": false,
+                                                "description": null
+                                              },
+                                              "adjacency": {
+                                                "type": {
+                                                  "name": "Adjacency",
+                                                  "fields": {
+                                                    "protocol": {
+                                                      "type": "str",
+                                                      "required": true,
+                                                      "description": null
+                                                    },
+                                                    "type": {
+                                                      "type": "str",
+                                                      "required": true,
+                                                      "description": null
+                                                    },
+                                                    "interface": {
+                                                      "type": "str",
+                                                      "required": true,
+                                                      "description": null
+                                                    },
+                                                    "address": {
+                                                      "type": "str",
+                                                      "required": false,
+                                                      "description": null
+                                                    },
+                                                    "pointer": {
+                                                      "type": "str",
+                                                      "required": false,
+                                                      "description": null
+                                                    }
+                                                  }
+                                                },
+                                                "required": false,
+                                                "description": null
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "frr": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "frr_pointer": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "branches": {
+                                        "type": {
+                                          "type": "dict",
+                                          "key": "str",
+                                          "key_description": "Forwarding role, such as primary or repair.",
+                                          "value": {
+                                            "type": "list",
+                                            "items": {
+                                              "type": "ref",
+                                              "name": "Step"
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "action": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "lookup_tables": {
+                                        "type": {
+                                          "type": "dict",
+                                          "key": "str",
+                                          "key_description": "Address family, such as `IPv4 Unicast`.",
+                                          "value": "str"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "subblocks": {
+                        "type": {
+                          "name": "Subblocks",
+                          "fields": {
+                            "lisp": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "LISP subblock name.",
+                                "value": {
+                                  "name": "LispSubblock",
+                                  "fields": {
+                                    "sc": {
+                                      "type": {
+                                        "type": "list",
+                                        "items": "str"
+                                      },
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "description": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "state": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "inheritance": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "pointer": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "locks": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "lisp_eid_attributes": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "LISP EID attribute name.",
+                                "value": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "adjacency_source": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Adjacency"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "dependent_covered_prefix_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "cover": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "ipl_sources": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ipl_flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "rr_sources": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rr_flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "non_eos_chain_loadinfo": {
+                              "type": {
+                                "name": "LoadInfo",
+                                "fields": {
+                                  "pointer": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "sharing": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "flags": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "locks": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "special_source": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "gsb": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "GSB chain name.",
+                                "value": {
+                                  "name": "GsbChain",
+                                  "fields": {
+                                    "index": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "pointer": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "interface_source": {
+                              "type": {
+                                "name": "InterfaceSource",
+                                "fields": {
+                                  "interface": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "flags": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "flags3": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": "str"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "covered_dependent_prefixes": {
+                              "type": {
+                                "name": "Dependents",
+                                "fields": {
+                                  "count": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "need_deagg": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "notify_cover_updated": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "notify_cover_spupdated": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "ifnums": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "name": "InterfaceNumber",
+                            "fields": {
+                              "if_number": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "address": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "path_lists": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "CEF path list pointer.",
+                          "value": {
+                            "name": "PathList",
+                            "fields": {
+                              "locks": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "sharing": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "flags_hex": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": true,
+                                "description": null
+                              },
+                              "address_families": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Path pointer within a CEF path list.",
+                                    "value": {
+                                      "name": "Path",
+                                      "fields": {
+                                        "share": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "type": {
+                                          "type": "str",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "flags": {
+                                          "type": {
+                                            "type": "list",
+                                            "items": "str"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "mpls_short_path_extensions": {
+                                          "type": {
+                                            "name": "Extensions",
+                                            "fields": {
+                                              "flags": {
+                                                "type": {
+                                                  "type": "list",
+                                                  "items": "str"
+                                                },
+                                                "required": false,
+                                                "description": null
+                                              },
+                                              "moi_flags": {
+                                                "type": "str",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "label": {
+                                                "type": "str",
+                                                "required": false,
+                                                "description": null
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "next_hop": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "interface": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "label": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "repair": {
+                                          "type": "bool",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "repair_path": {
+                                          "type": {
+                                            "name": "RepairPath",
+                                            "fields": {
+                                              "type": {
+                                                "type": "str",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "next_hop": {
+                                                "type": "str",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "interface": {
+                                                "type": "str",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "path_id": {
+                                                "type": "str",
+                                                "required": false,
+                                                "description": null
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "adjacency": {
+                                          "type": {
+                                            "type": "ref",
+                                            "name": "Adjacency"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "recursive": {
+                                          "type": {
+                                            "type": "union",
+                                            "options": [
+                                              {
+                                                "name": "Recursion",
+                                                "fields": {
+                                                  "via": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "table": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "label": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "fib": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "terminal_fibs": {
+                                                    "type": "int",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "bslbl": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "path_list_id": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  }
+                                                }
+                                              },
+                                              {
+                                                "name": "Ipv6Recursion",
+                                                "fields": {
+                                                  "via": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "next_hop": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "table": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "fib": {
+                                                    "type": "str",
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "terminal_fibs": {
+                                                    "type": "int",
+                                                    "required": false,
+                                                    "description": null
+                                                  },
+                                                  "prefixes": {
+                                                    "type": {
+                                                      "type": "dict",
+                                                      "key": "str",
+                                                      "key_description": "Address family, such as `IPv4 Unicast`.",
+                                                      "value": {
+                                                        "type": "dict",
+                                                        "key": "str",
+                                                        "key_description": "VRF name.",
+                                                        "value": "str"
+                                                      }
+                                                    },
+                                                    "required": true,
+                                                    "description": null
+                                                  },
+                                                  "path_list_id": {
+                                                    "type": "str",
+                                                    "required": false,
+                                                    "description": null
+                                                  }
+                                                }
+                                              }
+                                            ]
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "disposition": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "action": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "glean": {
+                                          "type": "bool",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "output_chain": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Chain"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "ref",
+            "name": "InternalPrefix"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default VRF with four special prefixes",
+      "input": "IPv6 CEF is enabled and running centrally.\nVRF Default\n 4 prefixes (4/0 fwd/non-fwd)\n Table id 0x1E000000\n Database epoch:        0 (4 entries at this epoch)\n\n::/0, epoch 0, flags [DefRtHndlr, defrt], refcnt 4, per-destination sharing\n  sources: DRH \n  ifnums: (none)\n  path list 7FCDF9805F40, 4 locks, per-destination, flags 0x41 [shble, hwcn]\n    path 7FCDF98063E8, share 1/1, type special prefix, for IPv6\n      no route\n  output chain:\n    no route\n::/127, epoch 0, flags [att, dscrd], RIB[C], refcnt 4, per-destination sharing\n  sources: RIB \n  feature space:\n    IPRM: 0x00038002\n  ifnums: (none)\n  path list 7FCDF84DDDA8, 7 locks, per-destination, flags 0x41 [shble, hwcn]\n    path 7FCDF84DE868, share 1/1, type special prefix, for IPv6\n      discard\n  output chain:\n    discard\nFE80::/10, epoch 0, flags [att, rcv, local], intf-rcv, RIB[C], refcnt 4, per-destination sharing\n  sources: RIB \n  feature space:\n    IPRM: 0x00038002\n  ifnums: (none)\n  path list 7FCDF84DDCF8, 10 locks, per-destination, flags 0x41 [shble, hwcn]\n    path 7FCDF84DE798, share 1/1, type receive, for IPv6\n      receive for Null0\n  output chain:\n    receive\nFF00::/8, epoch 0, RIB[C], refcnt 4, per-destination sharing\n  sources: Spc, RIB \n  feature space:\n    IPRM: 0x00038002\n  subblocks:\n    Special source: multicast\n  ifnums: (none)\n  path list 7FCDF84DDAE8, 2 locks, per-destination, flags 0x42 [nonsh, hwcn]\n    path 7FCDF84DE528, share 1/1, type special prefix, for IPv6\n      multicast\n  output chain:\n    multicast",
+      "expected": {
+        "status": "enabled and running centrally.",
+        "vrfs": {
+          "Default": {
+            "summary": {
+              "prefixes": 4,
+              "forwarding": 4,
+              "non_forwarding": 0,
+              "table_id": "0x1E000000",
+              "epoch": 0,
+              "epoch_entries": 4
+            },
+            "prefixes": {
+              "::/0": {
+                "epoch": 0,
+                "reference_count": 4,
+                "sharing": "per-destination",
+                "sources": [
+                  "DRH"
+                ],
+                "flags": [
+                  "DefRtHndlr",
+                  "defrt"
+                ],
+                "ifnums": {},
+                "path_lists": {
+                  "7FCDF9805F40": {
+                    "locks": 4,
+                    "sharing": "per-destination",
+                    "flags_hex": "0x41",
+                    "flags": [
+                      "shble",
+                      "hwcn"
+                    ],
+                    "address_families": {
+                      "IPv6": {
+                        "7FCDF98063E8": {
+                          "share": "1/1",
+                          "type": "special prefix",
+                          "action": "no route"
+                        }
+                      }
+                    }
+                  }
+                },
+                "output_chain": {
+                  "action": "no route"
+                }
+              },
+              "::/127": {
+                "epoch": 0,
+                "reference_count": 4,
+                "sharing": "per-destination",
+                "sources": [
+                  "RIB"
+                ],
+                "flags": [
+                  "att",
+                  "dscrd"
+                ],
+                "rib": "C",
+                "feature_space": {
+                  "iprm": "0x00038002"
+                },
+                "ifnums": {},
+                "path_lists": {
+                  "7FCDF84DDDA8": {
+                    "locks": 7,
+                    "sharing": "per-destination",
+                    "flags_hex": "0x41",
+                    "flags": [
+                      "shble",
+                      "hwcn"
+                    ],
+                    "address_families": {
+                      "IPv6": {
+                        "7FCDF84DE868": {
+                          "share": "1/1",
+                          "type": "special prefix",
+                          "action": "discard"
+                        }
+                      }
+                    }
+                  }
+                },
+                "output_chain": {
+                  "action": "discard"
+                }
+              },
+              "FE80::/10": {
+                "epoch": 0,
+                "reference_count": 4,
+                "sharing": "per-destination",
+                "sources": [
+                  "RIB"
+                ],
+                "flags": [
+                  "att",
+                  "rcv",
+                  "local"
+                ],
+                "intf_rcv": true,
+                "rib": "C",
+                "feature_space": {
+                  "iprm": "0x00038002"
+                },
+                "ifnums": {},
+                "path_lists": {
+                  "7FCDF84DDCF8": {
+                    "locks": 10,
+                    "sharing": "per-destination",
+                    "flags_hex": "0x41",
+                    "flags": [
+                      "shble",
+                      "hwcn"
+                    ],
+                    "address_families": {
+                      "IPv6": {
+                        "7FCDF84DE798": {
+                          "share": "1/1",
+                          "type": "receive",
+                          "action": "receive",
+                          "interface": "Null0"
+                        }
+                      }
+                    }
+                  }
+                },
+                "output_chain": {
+                  "action": "receive"
+                }
+              },
+              "FF00::/8": {
+                "epoch": 0,
+                "reference_count": 4,
+                "sharing": "per-destination",
+                "sources": [
+                  "Spc",
+                  "RIB"
+                ],
+                "rib": "C",
+                "feature_space": {
+                  "iprm": "0x00038002"
+                },
+                "subblocks": {
+                  "special_source": "multicast"
+                },
+                "ifnums": {},
+                "path_lists": {
+                  "7FCDF84DDAE8": {
+                    "locks": 2,
+                    "sharing": "per-destination",
+                    "flags_hex": "0x42",
+                    "flags": [
+                      "nonsh",
+                      "hwcn"
+                    ],
+                    "address_families": {
+                      "IPv6": {
+                        "7FCDF84DE528": {
+                          "share": "1/1",
+                          "type": "special prefix",
+                          "action": "multicast"
+                        }
+                      }
+                    }
+                  }
+                },
+                "output_chain": {
+                  "action": "multicast"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

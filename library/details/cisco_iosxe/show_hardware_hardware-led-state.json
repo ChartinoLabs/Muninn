@@ -1,0 +1,174 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hardware hardware-led-state",
+  "schema": {
+    "name": "ShowHardwareHardwareLedStateResult",
+    "fields": {
+      "leds": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Indicator label printed on the panel.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceLed",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "media": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Fiber port and PoE indicator",
+      "input": "SYSTEM:  GREEN\nEXPRESS-SETUP:  BLACK\nPOE:  BLACK\nDC-A:  GREEN\nDC-B:  BLACK\nALARM-OUT:  GREEN\nALARM-IN1:  GREEN\nALARM-IN2:  GREEN\nEIP-NET-LED:  BLACK\nGi1/1 GREEN(Fiber)\nGi1/2 BLACK\nGi1/3 BLACK\nGi1/4 BLACK\nGi1/5 BLACK\nGi1/6 BLACK\nGi1/7 BLACK\nGi1/8 BLACK\nGi1/9 BLACK\nGi1/10 BLACK\nGi1/11 BLACK\nGi1/12 BLACK\nGi1/13 BLACK\nGi1/14 BLACK\nGi1/15 BLACK\nGi1/16 BLACK\nGi1/17 BLACK\nGi1/18 BLACK\nGi1/19 BLACK\nGi1/20 BLACK\n",
+      "expected": {
+        "leds": {
+          "SYSTEM": "GREEN",
+          "EXPRESS-SETUP": "BLACK",
+          "POE": "BLACK",
+          "DC-A": "GREEN",
+          "DC-B": "BLACK",
+          "ALARM-OUT": "GREEN",
+          "ALARM-IN1": "GREEN",
+          "ALARM-IN2": "GREEN",
+          "EIP-NET-LED": "BLACK"
+        },
+        "interfaces": {
+          "GigabitEthernet1/1": {
+            "state": "GREEN",
+            "media": "Fiber"
+          },
+          "GigabitEthernet1/2": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/3": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/4": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/5": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/6": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/7": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/8": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/9": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/10": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/11": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/12": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/13": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/14": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/15": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/16": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/17": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/18": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/19": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/20": {
+            "state": "BLACK"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ten ports without a PoE indicator",
+      "input": "SYSTEM:  GREEN\nEXPRESS-SETUP:  BLACK\nDC-A:  GREEN\nDC-B:  BLACK\nALARM-OUT:  BLACK\nALARM-IN1:  GREEN\nALARM-IN2:  GREEN\nEIP-NET-LED:  BLACK\nGi1/1 BLACK\nGi1/2 GREEN(Fiber)\nGi1/3 BLACK\nGi1/4 BLACK\nGi1/5 BLACK\nGi1/6 BLACK\nGi1/7 BLACK\nGi1/8 BLACK\nGi1/9 BLACK\nGi1/10 BLACK\n",
+      "expected": {
+        "leds": {
+          "SYSTEM": "GREEN",
+          "EXPRESS-SETUP": "BLACK",
+          "DC-A": "GREEN",
+          "DC-B": "BLACK",
+          "ALARM-OUT": "BLACK",
+          "ALARM-IN1": "GREEN",
+          "ALARM-IN2": "GREEN",
+          "EIP-NET-LED": "BLACK"
+        },
+        "interfaces": {
+          "GigabitEthernet1/1": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/2": {
+            "state": "GREEN",
+            "media": "Fiber"
+          },
+          "GigabitEthernet1/3": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/4": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/5": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/6": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/7": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/8": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/9": {
+            "state": "BLACK"
+          },
+          "GigabitEthernet1/10": {
+            "state": "BLACK"
+          }
+        }
+      }
+    }
+  ]
+}

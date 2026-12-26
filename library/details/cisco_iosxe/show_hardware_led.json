@@ -1,0 +1,2641 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hardware led",
+  "schema": {
+    "name": "ShowHardwareLedResult",
+    "fields": {
+      "current_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "switch": {
+        "type": {
+          "name": "Switch",
+          "fields": {
+            "leds": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Indicator label printed on the panel.",
+                "value": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "modes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Port LED mode, such as STATUS or SPEED.",
+                "value": {
+                  "name": "PortMode",
+                  "fields": {
+                    "count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "interfaces": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Interface name.",
+                        "value": {
+                          "name": "PortLed",
+                          "fields": {
+                            "state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "group_leds": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Indicator label printed on the panel.",
+                "value": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "model": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "line_cards": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Module number.",
+                "value": {
+                  "name": "Panel",
+                  "fields": {
+                    "leds": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Indicator label printed on the panel.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "modes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Port LED mode, such as STATUS or SPEED.",
+                        "value": {
+                          "type": "ref",
+                          "name": "PortMode"
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "group_leds": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Indicator label printed on the panel.",
+                        "value": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "supervisors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Supervisor role.",
+                "value": {
+                  "type": "ref",
+                  "name": "Panel"
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "modules": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Module number.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Supervisor role.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Panel"
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "management_interfaces": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Interface name.",
+                "value": {
+                  "name": "ManagementLed",
+                  "fields": {
+                    "label": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "led_auto_off": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "led_hardware_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "type": "ref",
+            "name": "Switch"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Line cards and supervisor uplink groups",
+      "input": "show hardware led\nSWITCH: C9404R\nSYSTEM: GREEN\n\nLine Card : 1\nPORT STATUS: (48) Gi1/0/1:ACT_GREEN Gi1/0/2:BLACK Gi1/0/3:BLACK Gi1/0/4:BLACK Gi1/0/5:BLACK Gi1/0/6:BLACK Gi1/0/7:BLACK Gi1/0/8:BLACK Gi1/0/9:BLACK Gi1/0/10:BLACK Gi1/0/11:BLACK Gi1/0/12:BLACK Gi1/0/13:ACT_GREEN Gi1/0/14:BLACK Gi1/0/15:BLACK Gi1/0/16:BLACK Gi1/0/17:BLACK Gi1/0/18:ACT_GREEN Gi1/0/19:ACT_GREEN Gi1/0/20:BLACK Gi1/0/21:BLACK Gi1/0/22:BLACK Gi1/0/23:BLACK Gi1/0/24:BLACK Gi1/0/25:BLACK Gi1/0/26:BLACK Gi1/0/27:BLACK Gi1/0/28:BLACK Gi1/0/29:BLACK Gi1/0/30:BLACK Gi1/0/31:BLACK Gi1/0/32:BLACK Gi1/0/33:BLACK Gi1/0/34:BLACK Gi1/0/35:BLACK Gi1/0/36:BLACK Gi1/0/37:BLACK Gi1/0/38:BLACK Gi1/0/39:BLACK Gi1/0/40:BLACK Gi1/0/41:BLACK Gi1/0/42:BLACK Gi1/0/43:BLACK Gi1/0/44:BLACK Gi1/0/45:BLACK Gi1/0/46:BLACK Gi1/0/47:BLACK Gi1/0/48:ACT_GREEN\nBEACON: BLACK\nSTATUS: GREEN\n\nSUPERVISOR: ACTIVE\nPORT STATUS: (11) Te2/0/1:BLACK Te2/0/2:BLACK Te2/0/3:BLACK Te2/0/4:BLACK Te2/0/5:BLACK Te2/0/6:BLACK Te2/0/7:BLACK Te2/0/8:BLACK Fo2/0/9:BLACK Fo2/0/10:BLACK\nBEACON: BLACK\nSTATUS: GREEN\nGROUP LED: UPLINK-G1:GREEN UPLINK-G2:BLACK UPLINK-G3:BLACK UPLINK-G4:BLACK\n\nSUPERVISOR: STANDBY\nPORT STATUS: (11) Te3/0/1:BLACK Te3/0/2:BLACK Te3/0/3:BLACK Te3/0/4:BLACK Te3/0/5:BLACK Te3/0/6:BLACK Te3/0/7:BLACK Te3/0/8:BLACK Fo3/0/9:BLACK Fo3/0/10:BLACK\nBEACON: BLACK\nSTATUS: GREEN\nGROUP LED: UPLINK-G1:GREEN UPLINK-G2:BLACK UPLINK-G3:BLACK UPLINK-G4:BLACK\n\nLine Card : 4\nPORT STATUS: (48) Gi4/0/1:ACT_GREEN Gi4/0/2:BLACK Gi4/0/3:BLACK Gi4/0/4:BLACK Gi4/0/5:BLACK Gi4/0/6:BLACK Gi4/0/7:BLACK Gi4/0/8:BLACK Gi4/0/9:BLACK Gi4/0/10:BLACK Gi4/0/11:BLACK Gi4/0/12:BLACK Gi4/0/13:BLACK Gi4/0/14:ACT_GREEN Gi4/0/15:BLACK Gi4/0/16:BLACK Gi4/0/17:BLACK Gi4/0/18:ACT_GREEN Gi4/0/19:ACT_GREEN Gi4/0/20:BLACK Gi4/0/21:BLACK Gi4/0/22:BLACK Gi4/0/23:BLACK Gi4/0/24:BLACK Gi4/0/25:BLACK Gi4/0/26:BLACK Gi4/0/27:BLACK Gi4/0/28:BLACK Gi4/0/29:BLACK Gi4/0/30:BLACK Gi4/0/31:BLACK Gi4/0/32:BLACK Gi4/0/33:BLACK Gi4/0/34:BLACK Gi4/0/35:BLACK Gi4/0/36:BLACK Gi4/0/37:BLACK Gi4/0/38:BLACK Gi4/0/39:BLACK Gi4/0/40:BLACK Gi4/0/41:BLACK Gi4/0/42:BLACK Gi4/0/43:BLACK Gi4/0/44:BLACK Gi4/0/45:BLACK Gi4/0/46:BLACK Gi4/0/47:BLACK Gi4/0/48:BLACK\nBEACON: BLACK\nSTATUS: GREEN\n\nRJ45 CONSOLE: GREEN\nFANTRAY STATUS: GREEN\nFANTRAY BEACON: BLACK\nPOWER-SUPPLY 1 BEACON: BLACK ",
+      "expected": {
+        "switch": {
+          "model": "C9404R",
+          "leds": {
+            "SYSTEM": "GREEN",
+            "RJ45 CONSOLE": "GREEN",
+            "FANTRAY STATUS": "GREEN",
+            "FANTRAY BEACON": "BLACK",
+            "POWER-SUPPLY 1 BEACON": "BLACK"
+          },
+          "line_cards": {
+            "1": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 48,
+                  "interfaces": {
+                    "GigabitEthernet1/0/1": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet1/0/2": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/3": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/4": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/5": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/6": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/7": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/8": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/9": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/10": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/11": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/12": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/13": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet1/0/14": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/15": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/16": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/17": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/18": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet1/0/19": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet1/0/20": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/21": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/22": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/23": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/24": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/25": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/26": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/27": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/28": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/29": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/30": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/31": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/32": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/33": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/34": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/35": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/36": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/37": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/38": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/39": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/40": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/41": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/42": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/43": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/44": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/45": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/46": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/47": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet1/0/48": {
+                      "state": "ACT_GREEN"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "BLACK",
+                "STATUS": "GREEN"
+              }
+            },
+            "4": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 48,
+                  "interfaces": {
+                    "GigabitEthernet4/0/1": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet4/0/2": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/3": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/4": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/5": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/6": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/7": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/8": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/9": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/10": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/11": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/12": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/13": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/14": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet4/0/15": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/16": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/17": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/18": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet4/0/19": {
+                      "state": "ACT_GREEN"
+                    },
+                    "GigabitEthernet4/0/20": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/21": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/22": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/23": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/24": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/25": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/26": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/27": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/28": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/29": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/30": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/31": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/32": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/33": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/34": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/35": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/36": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/37": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/38": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/39": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/40": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/41": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/42": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/43": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/44": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/45": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/46": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/47": {
+                      "state": "BLACK"
+                    },
+                    "GigabitEthernet4/0/48": {
+                      "state": "BLACK"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "BLACK",
+                "STATUS": "GREEN"
+              }
+            }
+          },
+          "supervisors": {
+            "ACTIVE": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 11,
+                  "interfaces": {
+                    "TenGigabitEthernet2/0/1": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet2/0/2": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet2/0/3": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet2/0/4": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet2/0/5": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet2/0/6": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet2/0/7": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet2/0/8": {
+                      "state": "BLACK"
+                    },
+                    "FortyGigabitEthernet2/0/9": {
+                      "state": "BLACK"
+                    },
+                    "FortyGigabitEthernet2/0/10": {
+                      "state": "BLACK"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "BLACK",
+                "STATUS": "GREEN"
+              },
+              "group_leds": {
+                "UPLINK-G1": "GREEN",
+                "UPLINK-G2": "BLACK",
+                "UPLINK-G3": "BLACK",
+                "UPLINK-G4": "BLACK"
+              }
+            },
+            "STANDBY": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 11,
+                  "interfaces": {
+                    "TenGigabitEthernet3/0/1": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet3/0/2": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet3/0/3": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet3/0/4": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet3/0/5": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet3/0/6": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet3/0/7": {
+                      "state": "BLACK"
+                    },
+                    "TenGigabitEthernet3/0/8": {
+                      "state": "BLACK"
+                    },
+                    "FortyGigabitEthernet3/0/9": {
+                      "state": "BLACK"
+                    },
+                    "FortyGigabitEthernet3/0/10": {
+                      "state": "BLACK"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "BLACK",
+                "STATUS": "GREEN"
+              },
+              "group_leds": {
+                "UPLINK-G1": "GREEN",
+                "UPLINK-G2": "BLACK",
+                "UPLINK-G3": "BLACK",
+                "UPLINK-G4": "BLACK"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two chassis with supervisor slots and fan trays",
+      "input": "Switch 1:\nSWITCH: C9610R\nSYSTEM: GREEN\nBEACON: OFF\n\nLine Card : 1 \nPORT STATUS: (104) Hu1/1/0/1:GREEN Hu1/1/0/2:GREEN Hu1/1/0/3:GREEN Hu1/1/0/4:GREEN Hu1/1/0/5:GREEN Hu1/1/0/6:OFF Hu1/1/0/7:OFF Hu1/1/0/8:OFF Hu1/1/0/9:OFF Hu1/1/0/10:OFF Hu1/1/0/11:OFF Hu1/1/0/12:GREEN Hu1/1/0/13:OFF Hu1/1/0/14:OFF Hu1/1/0/15:OFF Hu1/1/0/16:OFF Hu1/1/0/17:GREEN Hu1/1/0/18:OFF Hu1/1/0/19:OFF Hu1/1/0/20:OFF Hu1/1/0/21:GREEN Hu1/1/0/22:GREEN Hu1/1/0/23:GREEN Hu1/1/0/24:GREEN Hu1/1/0/25:OFF Hu1/1/0/26:OFF Fou1/1/0/27:OFF Hu1/1/0/28:OFF Hu1/1/0/29:OFF Hu1/1/0/30:OFF Fou1/1/0/31:OFF Hu1/1/0/32:OFF \nBEACON: OFF\nSTATUS: GREEN\n\nMODULE: slot 5\nSUPERVISOR: ACTIVE \nPORT STATUS: (0) \nBEACON: OFF\nSTATUS: GREEN\nSYSTEM: GREEN\nACTIVE: GREEN\n\nGigabitEthernet0/0 (MGMT): GREEN\n\nTenGigabitEthernet0/1 (SFP MGMT): OFF \n\nFANTRAY 1 STATUS: GREEN\nFANTRAY 1 BEACON: OFF\nFANTRAY 2 STATUS: GREEN\nFANTRAY 2 BEACON: OFF\nFANTRAY 3 STATUS: GREEN\nFANTRAY 3 BEACON: OFF\nFANTRAY 4 STATUS: GREEN\nFANTRAY 4 BEACON: OFF\nACTIVE SSD:  OFF\n\nCHASSIS FANTRAY STATUS: GREEN\n\nSwitch 2:\nSWITCH: C9610R\nSYSTEM: GREEN\nBEACON: OFF\n\nLine Card : 1 \nPORT STATUS: (104) Hu2/1/0/1:GREEN Hu2/1/0/2:GREEN Hu2/1/0/3:GREEN Hu2/1/0/4:GREEN Hu2/1/0/5:GREEN Hu2/1/0/6:OFF Hu2/1/0/7:OFF Hu2/1/0/8:OFF Hu2/1/0/9:OFF Hu2/1/0/10:OFF Hu2/1/0/11:GREEN Hu2/1/0/12:GREEN Hu2/1/0/13:OFF Hu2/1/0/14:OFF Hu2/1/0/15:OFF Hu2/1/0/16:OFF Hu2/1/0/17:GREEN Hu2/1/0/18:OFF Hu2/1/0/19:OFF Hu2/1/0/20:OFF Hu2/1/0/21:GREEN Hu2/1/0/22:GREEN Hu2/1/0/23:GREEN Hu2/1/0/24:GREEN Hu2/1/0/25:OFF Hu2/1/0/26:OFF Fou2/1/0/27:OFF Hu2/1/0/28:OFF Hu2/1/0/29:OFF Hu2/1/0/30:OFF Fou2/1/0/31:OFF Hu2/1/0/32:OFF \nBEACON: OFF\nSTATUS: GREEN\n\nMODULE: slot 5\nSUPERVISOR: STANDBY \nPORT STATUS: (0) \nBEACON: OFF\nSTATUS: GREEN\nSYSTEM: GREEN\nACTIVE: AMBER\n\nFANTRAY 1 STATUS: GREEN\nFANTRAY 1 BEACON: OFF\nFANTRAY 2 STATUS: GREEN\nFANTRAY 2 BEACON: OFF\nFANTRAY 3 STATUS: GREEN\nFANTRAY 3 BEACON: OFF\nFANTRAY 4 STATUS: GREEN\nFANTRAY 4 BEACON: OFF\nACTIVE SSD: OFF\n\nCHASSIS FANTRAY STATUS: GREEN",
+      "expected": {
+        "switches": {
+          "1": {
+            "model": "C9610R",
+            "leds": {
+              "SYSTEM": "GREEN",
+              "BEACON": "OFF",
+              "FANTRAY 1 STATUS": "GREEN",
+              "FANTRAY 1 BEACON": "OFF",
+              "FANTRAY 2 STATUS": "GREEN",
+              "FANTRAY 2 BEACON": "OFF",
+              "FANTRAY 3 STATUS": "GREEN",
+              "FANTRAY 3 BEACON": "OFF",
+              "FANTRAY 4 STATUS": "GREEN",
+              "FANTRAY 4 BEACON": "OFF",
+              "ACTIVE SSD": "OFF",
+              "CHASSIS FANTRAY STATUS": "GREEN"
+            },
+            "line_cards": {
+              "1": {
+                "modes": {
+                  "PORT STATUS": {
+                    "count": 104,
+                    "interfaces": {
+                      "HundredGigabitEthernet1/1/0/1": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/2": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/3": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/4": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/5": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/6": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/7": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/8": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/9": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/10": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/11": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/12": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/13": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/14": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/15": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/16": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/17": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/18": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/19": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/20": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/21": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/22": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/23": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/24": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet1/1/0/25": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/26": {
+                        "state": "OFF"
+                      },
+                      "FourHundredGigabitEthernet1/1/0/27": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/28": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/29": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/30": {
+                        "state": "OFF"
+                      },
+                      "FourHundredGigabitEthernet1/1/0/31": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet1/1/0/32": {
+                        "state": "OFF"
+                      }
+                    }
+                  }
+                },
+                "leds": {
+                  "BEACON": "OFF",
+                  "STATUS": "GREEN"
+                }
+              }
+            },
+            "modules": {
+              "5": {
+                "ACTIVE": {
+                  "modes": {
+                    "PORT STATUS": {
+                      "count": 0,
+                      "interfaces": {}
+                    }
+                  },
+                  "leds": {
+                    "BEACON": "OFF",
+                    "STATUS": "GREEN",
+                    "SYSTEM": "GREEN",
+                    "ACTIVE": "GREEN"
+                  }
+                }
+              }
+            },
+            "management_interfaces": {
+              "GigabitEthernet0/0": {
+                "label": "MGMT",
+                "state": "GREEN"
+              },
+              "TenGigabitEthernet0/1": {
+                "label": "SFP MGMT",
+                "state": "OFF"
+              }
+            }
+          },
+          "2": {
+            "model": "C9610R",
+            "leds": {
+              "SYSTEM": "GREEN",
+              "BEACON": "OFF",
+              "FANTRAY 1 STATUS": "GREEN",
+              "FANTRAY 1 BEACON": "OFF",
+              "FANTRAY 2 STATUS": "GREEN",
+              "FANTRAY 2 BEACON": "OFF",
+              "FANTRAY 3 STATUS": "GREEN",
+              "FANTRAY 3 BEACON": "OFF",
+              "FANTRAY 4 STATUS": "GREEN",
+              "FANTRAY 4 BEACON": "OFF",
+              "ACTIVE SSD": "OFF",
+              "CHASSIS FANTRAY STATUS": "GREEN"
+            },
+            "line_cards": {
+              "1": {
+                "modes": {
+                  "PORT STATUS": {
+                    "count": 104,
+                    "interfaces": {
+                      "HundredGigabitEthernet2/1/0/1": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/2": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/3": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/4": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/5": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/6": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/7": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/8": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/9": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/10": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/11": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/12": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/13": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/14": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/15": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/16": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/17": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/18": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/19": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/20": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/21": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/22": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/23": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/24": {
+                        "state": "GREEN"
+                      },
+                      "HundredGigabitEthernet2/1/0/25": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/26": {
+                        "state": "OFF"
+                      },
+                      "FourHundredGigabitEthernet2/1/0/27": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/28": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/29": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/30": {
+                        "state": "OFF"
+                      },
+                      "FourHundredGigabitEthernet2/1/0/31": {
+                        "state": "OFF"
+                      },
+                      "HundredGigabitEthernet2/1/0/32": {
+                        "state": "OFF"
+                      }
+                    }
+                  }
+                },
+                "leds": {
+                  "BEACON": "OFF",
+                  "STATUS": "GREEN"
+                }
+              }
+            },
+            "modules": {
+              "5": {
+                "STANDBY": {
+                  "modes": {
+                    "PORT STATUS": {
+                      "count": 0,
+                      "interfaces": {}
+                    }
+                  },
+                  "leds": {
+                    "BEACON": "OFF",
+                    "STATUS": "GREEN",
+                    "SYSTEM": "GREEN",
+                    "ACTIVE": "AMBER"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Standalone panel with blank TenGigabitEthernet port states",
+      "input": "show hardware led\n\nSYSTEM: GREEN\n\nEXPRESS-SETUP: BLACK\n\nPOE: BLACK\n\nDC-A: GREEN\n\nDC-B: GREEN\n\nALARM-OUT: GREEN\n\nALARM-IN1: GREEN\n\nALARM-IN2: GREEN\n\nCONSOLE: BLACK\n\nSTATUS: (26) Te1/1: Te1/2: Gi1/3:BLACK-BLACK Gi1/4:BLACK-BLACK Gi1/5:BLACK-BLACK Gi1/6:BLACK-BLACK Gi1/7:BLACK Gi1/8:BLACK Gi1/9:BLACK Gi1/10:BLACK Gi2/1:BLACK-BLACK Gi2/2:BLACK-BLACK Gi2/3:BLACK-BLACK Gi2/4:BLACK-BLACK Gi2/5:BLACK Gi2/6:BLACK Gi2/7:BLACK Gi2/8:BLACK Gi2/9:BLACK Gi2/10:BLACK Gi2/11:BLACK Gi2/12:BLACK Gi2/13:BLACK Gi2/14:BLACK Gi2/15:BLACK Gi2/16:BLACK",
+      "expected": {
+        "switch": {
+          "leds": {
+            "SYSTEM": "GREEN",
+            "EXPRESS-SETUP": "BLACK",
+            "POE": "BLACK",
+            "DC-A": "GREEN",
+            "DC-B": "GREEN",
+            "ALARM-OUT": "GREEN",
+            "ALARM-IN1": "GREEN",
+            "ALARM-IN2": "GREEN",
+            "CONSOLE": "BLACK"
+          },
+          "modes": {
+            "STATUS": {
+              "count": 26,
+              "interfaces": {
+                "TenGigabitEthernet1/1": {},
+                "TenGigabitEthernet1/2": {},
+                "GigabitEthernet1/3": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet1/4": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet1/5": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet1/6": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet1/7": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet1/8": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet1/9": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet1/10": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/1": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet2/2": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet2/3": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet2/4": {
+                  "state": "BLACK-BLACK"
+                },
+                "GigabitEthernet2/5": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/6": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/7": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/8": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/9": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/10": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/11": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/12": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/13": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/14": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/15": {
+                  "state": "BLACK"
+                },
+                "GigabitEthernet2/16": {
+                  "state": "BLACK"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Two switches with port status and power supply beacons",
+      "input": "show hardware led\nSWITCH: 1\nSYSTEM: GREEN\nBEACON: OFF\nPORT STATUS: (124) Hu1/0/1:GREEN Hu1/0/2:OFF Hu1/0/3:GREEN Hu1/0/4:OFF Hu1/0/5:OFF Hu1/0/6:GREEN Hu1/0/7:OFF Hu1/0/8:OFF Hu1/0/9:OFF Hu1/0/10:GREEN Hu1/0/11:GREEN Hu1/0/12:GREEN Hu1/0/13:GREEN Hu1/0/14:GREEN Fou1/0/15:GREEN Fou1/0/16:GREEN Fou1/0/17:GREEN Fou1/0/18:GREEN Fou1/0/19:GREEN Fou1/0/20:GREEN Fou1/0/21:GREEN Fou1/0/22:GREEN Hu1/0/23:GREEN Hu1/0/24:GREEN Hu1/0/25:OFF Hu1/0/26:GREEN Hu1/0/27:GREEN Hu1/0/28:GREEN Hu1/0/29:GREEN Hu1/0/30:GREEN Hu1/0/31:OFF Hu1/0/32:GREEN Hu1/0/33:GREEN Hu1/0/34:GREEN Hu1/0/35:GREEN Hu1/0/36:GREEN\n\nRJ45 CONSOLE: GREEN\nFANTRAY 1 STATUS: GREEN\nFANTRAY 2 STATUS: GREEN\nFANTRAY 3 STATUS: GREEN\nFANTRAY 4 STATUS: GREEN\nFANTRAY 5 STATUS: GREEN\nFANTRAY 6 STATUS: GREEN\nPOWER-SUPPLY 1 BEACON: OFF\nPOWER-SUPPLY 2 BEACON: OFF\nSYSTEM PSU: AMBER\nSYSTEM FAN: GREEN\n\nSWITCH: 2\nSYSTEM: GREEN\nBEACON: OFF\nPORT STATUS: (124) Hu2/0/1:GREEN Hu2/0/2:OFF Hu2/0/3:GREEN Hu2/0/4:OFF Hu2/0/5:OFF Hu2/0/6:GREEN Hu2/0/7:OFF Hu2/0/8:OFF Hu2/0/9:OFF Hu2/0/10:GREEN Hu2/0/11:GREEN Hu2/0/12:GREEN Hu2/0/13:GREEN Hu2/0/14:GREEN Fou2/0/15:GREEN Fou2/0/16:GREEN Fou2/0/17:GREEN Fou2/0/18:GREEN Fou2/0/19:GREEN Fou2/0/20:GREEN Fou2/0/21:GREEN Fou2/0/22:GREEN Hu2/0/23:GREEN Hu2/0/24:GREEN Hu2/0/25:OFF Hu2/0/26:GREEN Hu2/0/27:GREEN Hu2/0/28:GREEN Hu2/0/29:GREEN Hu2/0/30:GREEN Hu2/0/31:OFF Hu2/0/32:GREEN Hu2/0/33:GREEN Hu2/0/34:GREEN Hu2/0/35:GREEN Hu2/0/36:GREEN\n\nRJ45 CONSOLE: GREEN\nFANTRAY 1 STATUS: GREEN\nFANTRAY 2 STATUS: GREEN\nFANTRAY 3 STATUS: GREEN\nFANTRAY 4 STATUS: GREEN\nFANTRAY 5 STATUS: GREEN\nFANTRAY 6 STATUS: GREEN\nPOWER-SUPPLY 1 BEACON: OFF\nPOWER-SUPPLY 2 BEACON: OFF\nSYSTEM PSU: AMBER\nSYSTEM FAN: GREEN",
+      "expected": {
+        "switches": {
+          "1": {
+            "leds": {
+              "SYSTEM": "GREEN",
+              "BEACON": "OFF",
+              "RJ45 CONSOLE": "GREEN",
+              "FANTRAY 1 STATUS": "GREEN",
+              "FANTRAY 2 STATUS": "GREEN",
+              "FANTRAY 3 STATUS": "GREEN",
+              "FANTRAY 4 STATUS": "GREEN",
+              "FANTRAY 5 STATUS": "GREEN",
+              "FANTRAY 6 STATUS": "GREEN",
+              "POWER-SUPPLY 1 BEACON": "OFF",
+              "POWER-SUPPLY 2 BEACON": "OFF",
+              "SYSTEM PSU": "AMBER",
+              "SYSTEM FAN": "GREEN"
+            },
+            "modes": {
+              "PORT STATUS": {
+                "count": 124,
+                "interfaces": {
+                  "HundredGigabitEthernet1/0/1": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/2": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/3": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/4": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/5": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/6": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/7": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/8": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/9": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/10": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/11": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/12": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/13": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/14": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/15": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/16": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/17": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/18": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/19": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/20": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/21": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet1/0/22": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/23": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/24": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/25": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/26": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/27": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/28": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/29": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/30": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/31": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet1/0/32": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/33": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/34": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/35": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet1/0/36": {
+                    "state": "GREEN"
+                  }
+                }
+              }
+            }
+          },
+          "2": {
+            "leds": {
+              "SYSTEM": "GREEN",
+              "BEACON": "OFF",
+              "RJ45 CONSOLE": "GREEN",
+              "FANTRAY 1 STATUS": "GREEN",
+              "FANTRAY 2 STATUS": "GREEN",
+              "FANTRAY 3 STATUS": "GREEN",
+              "FANTRAY 4 STATUS": "GREEN",
+              "FANTRAY 5 STATUS": "GREEN",
+              "FANTRAY 6 STATUS": "GREEN",
+              "POWER-SUPPLY 1 BEACON": "OFF",
+              "POWER-SUPPLY 2 BEACON": "OFF",
+              "SYSTEM PSU": "AMBER",
+              "SYSTEM FAN": "GREEN"
+            },
+            "modes": {
+              "PORT STATUS": {
+                "count": 124,
+                "interfaces": {
+                  "HundredGigabitEthernet2/0/1": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/2": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/3": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/4": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/5": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/6": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/7": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/8": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/9": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/10": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/11": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/12": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/13": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/14": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/15": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/16": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/17": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/18": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/19": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/20": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/21": {
+                    "state": "GREEN"
+                  },
+                  "FourHundredGigabitEthernet2/0/22": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/23": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/24": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/25": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/26": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/27": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/28": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/29": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/30": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/31": {
+                    "state": "OFF"
+                  },
+                  "HundredGigabitEthernet2/0/32": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/33": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/34": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/35": {
+                    "state": "GREEN"
+                  },
+                  "HundredGigabitEthernet2/0/36": {
+                    "state": "GREEN"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Five port modes with automatic LED shutoff",
+      "input": "Current Mode: STATUS\n\nSWITCH: 1\nSYSTEM: GREEN\nMASTER: BLACK\nSTATUS: (40) Gi1/0/1:BLACK Gi1/0/2:BLACK Gi1/0/3:BLACK Gi1/0/4:BLACK Gi1/0/5:BLACK Gi1/0/6:BLACK Gi1/0/7:BLACK Gi1/0/8:BLACK Gi1/0/9:BLACK Gi1/0/10:BLACK Gi1/0/11:BLACK Gi1/0/12:BLACK Gi1/0/13:BLACK Gi1/0/14:BLACK Gi1/0/15:BLACK Gi1/0/16:BLACK Gi1/0/17:BLACK Gi1/0/18:BLACK Gi1/0/19:BLACK Gi1/0/20:BLACK Gi1/0/21:BLACK Gi1/0/22:BLACK Gi1/0/23:BLACK Gi1/0/24:BLACK Gi1/1/1:BLACK Gi1/1/2:BLACK Gi1/1/3:BLACK Gi1/1/4:BLACK Te1/1/1:BLACK Te1/1/2:BLACK Te1/1/3:BLACK Te1/1/4:BLACK Te1/1/5:BLACK Te1/1/6:BLACK Te1/1/7:BLACK Te1/1/8:BLACK Fo1/1/1:BLACK Fo1/1/2:BLACK Twe1/1/1:BLACK Twe1/1/2:BLACK \nDUPLEX: (40) Gi1/0/1:BLACK Gi1/0/2:BLACK Gi1/0/3:BLACK Gi1/0/4:BLACK Gi1/0/5:BLACK Gi1/0/6:BLACK Gi1/0/7:BLACK Gi1/0/8:BLACK Gi1/0/9:BLACK Gi1/0/10:BLACK Gi1/0/11:BLACK Gi1/0/12:BLACK Gi1/0/13:BLACK Gi1/0/14:BLACK Gi1/0/15:BLACK Gi1/0/16:BLACK Gi1/0/17:BLACK Gi1/0/18:BLACK Gi1/0/19:BLACK Gi1/0/20:BLACK Gi1/0/21:BLACK Gi1/0/22:BLACK Gi1/0/23:BLACK Gi1/0/24:BLACK Gi1/1/1:BLACK Gi1/1/2:BLACK Gi1/1/3:BLACK Gi1/1/4:BLACK Te1/1/1:BLACK Te1/1/2:BLACK Te1/1/3:BLACK Te1/1/4:BLACK Te1/1/5:BLACK Te1/1/6:BLACK Te1/1/7:BLACK Te1/1/8:BLACK Fo1/1/1:BLACK Fo1/1/2:BLACK Twe1/1/1:BLACK Twe1/1/2:BLACK \nSPEED: (40) Gi1/0/1:BLACK Gi1/0/2:BLACK Gi1/0/3:BLACK Gi1/0/4:BLACK Gi1/0/5:BLACK Gi1/0/6:BLACK Gi1/0/7:BLACK Gi1/0/8:BLACK Gi1/0/9:BLACK Gi1/0/10:BLACK Gi1/0/11:BLACK Gi1/0/12:BLACK Gi1/0/13:BLACK Gi1/0/14:BLACK Gi1/0/15:BLACK Gi1/0/16:BLACK Gi1/0/17:BLACK Gi1/0/18:BLACK Gi1/0/19:BLACK Gi1/0/20:BLACK Gi1/0/21:BLACK Gi1/0/22:BLACK Gi1/0/23:BLACK Gi1/0/24:BLACK Gi1/1/1:BLACK Gi1/1/2:BLACK Gi1/1/3:BLACK Gi1/1/4:BLACK Te1/1/1:BLACK Te1/1/2:BLACK Te1/1/3:BLACK Te1/1/4:BLACK Te1/1/5:BLACK Te1/1/6:BLACK Te1/1/7:BLACK Te1/1/8:BLACK Fo1/1/1:BLACK Fo1/1/2:BLACK Twe1/1/1:BLACK Twe1/1/2:BLACK \nSTACK: (40) Gi1/0/1:BLACK Gi1/0/2:BLACK Gi1/0/3:BLACK Gi1/0/4:BLACK Gi1/0/5:BLACK Gi1/0/6:BLACK Gi1/0/7:BLACK Gi1/0/8:BLACK Gi1/0/9:BLACK Gi1/0/10:BLACK Gi1/0/11:BLACK Gi1/0/12:BLACK Gi1/0/13:BLACK Gi1/0/14:BLACK Gi1/0/15:BLACK Gi1/0/16:BLACK Gi1/0/17:BLACK Gi1/0/18:BLACK Gi1/0/19:BLACK Gi1/0/20:BLACK Gi1/0/21:BLACK Gi1/0/22:BLACK Gi1/0/23:BLACK Gi1/0/24:BLACK Gi1/1/1:BLACK Gi1/1/2:BLACK Gi1/1/3:BLACK Gi1/1/4:BLACK Te1/1/1:BLACK Te1/1/2:BLACK Te1/1/3:BLACK Te1/1/4:BLACK Te1/1/5:BLACK Te1/1/6:BLACK Te1/1/7:BLACK Te1/1/8:BLACK Fo1/1/1:BLACK Fo1/1/2:BLACK Twe1/1/1:BLACK Twe1/1/2:BLACK \nPOE: (40) Gi1/0/1:BLACK Gi1/0/2:BLACK Gi1/0/3:BLACK Gi1/0/4:BLACK Gi1/0/5:BLACK Gi1/0/6:BLACK Gi1/0/7:BLACK Gi1/0/8:BLACK Gi1/0/9:BLACK Gi1/0/10:BLACK Gi1/0/11:BLACK Gi1/0/12:BLACK Gi1/0/13:BLACK Gi1/0/14:BLACK Gi1/0/15:BLACK Gi1/0/16:BLACK Gi1/0/17:BLACK Gi1/0/18:BLACK Gi1/0/19:BLACK Gi1/0/20:BLACK Gi1/0/21:BLACK Gi1/0/22:BLACK Gi1/0/23:BLACK Gi1/0/24:BLACK Gi1/1/1:BLACK Gi1/1/2:BLACK Gi1/1/3:BLACK Gi1/1/4:BLACK Te1/1/1:BLACK Te1/1/2:BLACK Te1/1/3:BLACK Te1/1/4:BLACK Te1/1/5:BLACK Te1/1/6:BLACK Te1/1/7:BLACK Te1/1/8:BLACK Fo1/1/1:BLACK Fo1/1/2:BLACK Twe1/1/1:BLACK Twe1/1/2:BLACK \nSTACK POWER: BLACK\nXPS: BLACK\n\nRJ45 CONSOLE: GREEN\nUSB CONSOLE: BLACK\nBEACON: BLACK\n\nLED auto-off: Enabled\nLED Hardware State: OFF",
+      "expected": {
+        "current_mode": "STATUS",
+        "switches": {
+          "1": {
+            "leds": {
+              "SYSTEM": "GREEN",
+              "MASTER": "BLACK",
+              "STACK POWER": "BLACK",
+              "XPS": "BLACK",
+              "RJ45 CONSOLE": "GREEN",
+              "USB CONSOLE": "BLACK",
+              "BEACON": "BLACK"
+            },
+            "modes": {
+              "STATUS": {
+                "count": 40,
+                "interfaces": {
+                  "GigabitEthernet1/0/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/4": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/5": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/6": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/7": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/8": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/9": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/10": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/11": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/12": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/13": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/14": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/15": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/16": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/17": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/18": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/19": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/20": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/21": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/22": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/23": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/24": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/5": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/6": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/7": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/8": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/2": {
+                    "state": "BLACK"
+                  }
+                }
+              },
+              "DUPLEX": {
+                "count": 40,
+                "interfaces": {
+                  "GigabitEthernet1/0/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/4": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/5": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/6": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/7": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/8": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/9": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/10": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/11": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/12": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/13": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/14": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/15": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/16": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/17": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/18": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/19": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/20": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/21": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/22": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/23": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/24": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/5": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/6": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/7": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/8": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/2": {
+                    "state": "BLACK"
+                  }
+                }
+              },
+              "SPEED": {
+                "count": 40,
+                "interfaces": {
+                  "GigabitEthernet1/0/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/4": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/5": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/6": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/7": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/8": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/9": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/10": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/11": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/12": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/13": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/14": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/15": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/16": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/17": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/18": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/19": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/20": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/21": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/22": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/23": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/24": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/5": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/6": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/7": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/8": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/2": {
+                    "state": "BLACK"
+                  }
+                }
+              },
+              "STACK": {
+                "count": 40,
+                "interfaces": {
+                  "GigabitEthernet1/0/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/4": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/5": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/6": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/7": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/8": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/9": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/10": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/11": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/12": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/13": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/14": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/15": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/16": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/17": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/18": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/19": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/20": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/21": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/22": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/23": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/24": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/5": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/6": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/7": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/8": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/2": {
+                    "state": "BLACK"
+                  }
+                }
+              },
+              "POE": {
+                "count": 40,
+                "interfaces": {
+                  "GigabitEthernet1/0/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/4": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/5": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/6": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/7": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/8": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/9": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/10": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/11": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/12": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/13": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/14": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/15": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/16": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/17": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/18": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/19": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/20": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/21": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/22": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/23": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/0/24": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "GigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/3": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/4": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/5": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/6": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/7": {
+                    "state": "BLACK"
+                  },
+                  "TenGigabitEthernet1/1/8": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "FortyGigabitEthernet1/1/2": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/1": {
+                    "state": "BLACK"
+                  },
+                  "TwentyFiveGigE1/1/2": {
+                    "state": "BLACK"
+                  }
+                }
+              }
+            },
+            "led_auto_off": "Enabled",
+            "led_hardware_state": "OFF"
+          }
+        }
+      }
+    },
+    {
+      "name": "Offline standby supervisor and management ports",
+      "input": "SWITCH: C9606R\nSYSTEM: GREEN\n\nLine Card : 1 \nPORT STATUS: (68) Fif1/0/1:OFF Fif1/0/2:GREEN Fif1/0/3:AMBER Fif1/0/4:OFF Fif1/0/5:OFF Fif1/0/6:OFF Fif1/0/7:OFF Fif1/0/8:OFF Fif1/0/9:GREEN Fif1/0/10:AMBER Fif1/0/11:OFF Fif1/0/12:OFF Fif1/0/13:OFF Fif1/0/14:OFF Fif1/0/15:GREEN Fif1/0/16:AMBER Fif1/0/17:OFF Fif1/0/18:OFF Fif1/0/19:GREEN Fif1/0/20:AMBER Fif1/0/21:GREEN Fif1/0/22:OFF Fif1/0/23:OFF Fif1/0/24:OFF Fif1/0/25:OFF Fif1/0/26:OFF Fif1/0/27:OFF Fif1/0/28:OFF Fif1/0/29:OFF Fif1/0/30:OFF Fif1/0/31:OFF Fif1/0/32:OFF Fif1/0/33:OFF Fif1/0/34:OFF Fif1/0/35:OFF Fif1/0/36:OFF Fif1/0/37:OFF Fif1/0/38:OFF Fif1/0/39:OFF Fif1/0/40:OFF TwoH1/0/41:OFF TwoH1/0/42:OFF Fou1/0/43:GREEN Fou1/0/44:AMBER \nBEACON: OFF\nSTATUS: GREEN\n\nLine Card : 2 \nPORT STATUS: (104) Hu2/0/1:OFF Hu2/0/2:OFF Hu2/0/3:OFF Hu2/0/4:GREEN Hu2/0/5:AMBER Hu2/0/6:OFF Hu2/0/7:OFF Hu2/0/8:OFF Hu2/0/9:OFF Hu2/0/10:OFF Hu2/0/11:OFF Hu2/0/12:OFF Hu2/0/13:OFF Hu2/0/14:OFF Hu2/0/15:OFF Hu2/0/16:OFF Hu2/0/17:OFF Hu2/0/18:OFF Hu2/0/19:OFF Hu2/0/20:OFF Hu2/0/21:OFF Hu2/0/22:OFF Hu2/0/23:OFF Hu2/0/24:OFF Hu2/0/25:OFF Hu2/0/26:OFF Fou2/0/27:GREEN Hu2/0/28:OFF Hu2/0/29:OFF Hu2/0/30:OFF Fou2/0/31:AMBER Hu2/0/32:OFF \nBEACON: OFF\nSTATUS: GREEN\n\nMODULE: slot 3\nSUPERVISOR: STANDBY \nPORT STATUS: (0) \nBEACON: The standby Route-Processor is currently offline\n\n\nMODULE: slot 4\nSUPERVISOR: ACTIVE \nPORT STATUS: (0) \nBEACON: OFF\nSTATUS: GREEN\nSYSTEM: GREEN\nACTIVE: GREEN\n\nLine Card : 5 \nPORT STATUS: (48) Fif5/0/1:GREEN Fif5/0/2:AMBER Fif5/0/3:AMBER Fif5/0/4:OFF Fif5/0/5:GREEN Fif5/0/6:AMBER Fif5/0/7:GREEN Fif5/0/8:AMBER Fif5/0/9:OFF Fif5/0/10:OFF Fif5/0/11:OFF Fif5/0/12:OFF Fif5/0/13:OFF Fif5/0/14:OFF Fif5/0/15:OFF Fif5/0/16:OFF Fif5/0/17:OFF Fif5/0/18:OFF Fif5/0/19:OFF Fif5/0/20:OFF Fif5/0/21:OFF Fif5/0/22:OFF Fif5/0/23:OFF Fif5/0/24:OFF Fif5/0/25:OFF Fif5/0/26:OFF Fif5/0/27:OFF Fif5/0/28:OFF Fif5/0/29:OFF Fif5/0/30:OFF Fif5/0/31:OFF Fif5/0/32:OFF Fif5/0/33:OFF Fif5/0/34:OFF Fif5/0/35:OFF Fif5/0/36:OFF Fif5/0/37:OFF Fif5/0/38:OFF Fif5/0/39:OFF Fif5/0/40:OFF Fif5/0/41:OFF Fif5/0/42:OFF Fif5/0/43:OFF Fif5/0/44:OFF Fif5/0/45:OFF Fif5/0/46:OFF Fif5/0/47:OFF Fif5/0/48:OFF \nBEACON: OFF\nSTATUS: GREEN\n\nLine Card : 6 \nPORT STATUS: (68) Fif6/0/1:OFF Fif6/0/2:OFF Fif6/0/3:OFF Fif6/0/4:OFF Fif6/0/5:OFF Fif6/0/6:OFF Fif6/0/7:OFF Fif6/0/8:OFF Fif6/0/9:OFF Fif6/0/10:OFF Fif6/0/11:OFF Fif6/0/12:OFF Fif6/0/13:OFF Fif6/0/14:OFF Fif6/0/15:OFF Fif6/0/16:OFF Fif6/0/17:OFF Fif6/0/18:OFF Fif6/0/19:OFF Fif6/0/20:OFF Fif6/0/21:OFF Fif6/0/22:OFF Fif6/0/23:OFF Fif6/0/24:OFF Fif6/0/25:GREEN Fif6/0/26:OFF Fif6/0/27:OFF Fif6/0/28:OFF Fif6/0/29:OFF Fif6/0/30:OFF Fif6/0/31:OFF Fif6/0/32:OFF Fif6/0/33:OFF Fif6/0/34:OFF Fif6/0/35:OFF Fif6/0/36:OFF Fif6/0/37:OFF Fif6/0/38:OFF Fif6/0/39:OFF Fif6/0/40:OFF Fif6/0/41:OFF Fif6/0/42:OFF Fif6/0/43:OFF Fif6/0/44:OFF Fif6/0/45:OFF Fif6/0/46:OFF Fif6/0/47:OFF Fif6/0/48:OFF Fif6/0/49:OFF Fif6/0/50:OFF Fif6/0/51:OFF Fif6/0/52:OFF Fif6/0/53:OFF Fif6/0/54:OFF Fif6/0/55:OFF Fif6/0/56:OFF Hu6/0/57:OFF Hu6/0/58:OFF Hu6/0/59:OFF Hu6/0/60:OFF \nBEACON: OFF\nSTATUS: GREEN\n\nGigabitEthernet0/0 (MGMT): GREEN\n\nTenGigabitEthernet0/1 (SFP MGMT): OFF \n\nTenGigabitEthernet0/2 (SFP MGMT): OFF \nFANTRAY STATUS: GREEN\nFANTRAY BEACON: OFF",
+      "expected": {
+        "switch": {
+          "model": "C9606R",
+          "leds": {
+            "SYSTEM": "GREEN",
+            "FANTRAY STATUS": "GREEN",
+            "FANTRAY BEACON": "OFF"
+          },
+          "line_cards": {
+            "1": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 68,
+                  "interfaces": {
+                    "Fif1/0/1": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/2": {
+                      "state": "GREEN"
+                    },
+                    "Fif1/0/3": {
+                      "state": "AMBER"
+                    },
+                    "Fif1/0/4": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/5": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/6": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/7": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/8": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/9": {
+                      "state": "GREEN"
+                    },
+                    "Fif1/0/10": {
+                      "state": "AMBER"
+                    },
+                    "Fif1/0/11": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/12": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/13": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/14": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/15": {
+                      "state": "GREEN"
+                    },
+                    "Fif1/0/16": {
+                      "state": "AMBER"
+                    },
+                    "Fif1/0/17": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/18": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/19": {
+                      "state": "GREEN"
+                    },
+                    "Fif1/0/20": {
+                      "state": "AMBER"
+                    },
+                    "Fif1/0/21": {
+                      "state": "GREEN"
+                    },
+                    "Fif1/0/22": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/23": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/24": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/25": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/26": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/27": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/28": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/29": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/30": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/31": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/32": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/33": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/34": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/35": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/36": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/37": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/38": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/39": {
+                      "state": "OFF"
+                    },
+                    "Fif1/0/40": {
+                      "state": "OFF"
+                    },
+                    "TwoH1/0/41": {
+                      "state": "OFF"
+                    },
+                    "TwoH1/0/42": {
+                      "state": "OFF"
+                    },
+                    "FourHundredGigabitEthernet1/0/43": {
+                      "state": "GREEN"
+                    },
+                    "FourHundredGigabitEthernet1/0/44": {
+                      "state": "AMBER"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "OFF",
+                "STATUS": "GREEN"
+              }
+            },
+            "2": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 104,
+                  "interfaces": {
+                    "HundredGigabitEthernet2/0/1": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/2": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/3": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/4": {
+                      "state": "GREEN"
+                    },
+                    "HundredGigabitEthernet2/0/5": {
+                      "state": "AMBER"
+                    },
+                    "HundredGigabitEthernet2/0/6": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/7": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/8": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/9": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/10": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/11": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/12": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/13": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/14": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/15": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/16": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/17": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/18": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/19": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/20": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/21": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/22": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/23": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/24": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/25": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/26": {
+                      "state": "OFF"
+                    },
+                    "FourHundredGigabitEthernet2/0/27": {
+                      "state": "GREEN"
+                    },
+                    "HundredGigabitEthernet2/0/28": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/29": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet2/0/30": {
+                      "state": "OFF"
+                    },
+                    "FourHundredGigabitEthernet2/0/31": {
+                      "state": "AMBER"
+                    },
+                    "HundredGigabitEthernet2/0/32": {
+                      "state": "OFF"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "OFF",
+                "STATUS": "GREEN"
+              }
+            },
+            "5": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 48,
+                  "interfaces": {
+                    "Fif5/0/1": {
+                      "state": "GREEN"
+                    },
+                    "Fif5/0/2": {
+                      "state": "AMBER"
+                    },
+                    "Fif5/0/3": {
+                      "state": "AMBER"
+                    },
+                    "Fif5/0/4": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/5": {
+                      "state": "GREEN"
+                    },
+                    "Fif5/0/6": {
+                      "state": "AMBER"
+                    },
+                    "Fif5/0/7": {
+                      "state": "GREEN"
+                    },
+                    "Fif5/0/8": {
+                      "state": "AMBER"
+                    },
+                    "Fif5/0/9": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/10": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/11": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/12": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/13": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/14": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/15": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/16": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/17": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/18": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/19": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/20": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/21": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/22": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/23": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/24": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/25": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/26": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/27": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/28": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/29": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/30": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/31": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/32": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/33": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/34": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/35": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/36": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/37": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/38": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/39": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/40": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/41": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/42": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/43": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/44": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/45": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/46": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/47": {
+                      "state": "OFF"
+                    },
+                    "Fif5/0/48": {
+                      "state": "OFF"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "OFF",
+                "STATUS": "GREEN"
+              }
+            },
+            "6": {
+              "modes": {
+                "PORT STATUS": {
+                  "count": 68,
+                  "interfaces": {
+                    "Fif6/0/1": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/2": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/3": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/4": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/5": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/6": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/7": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/8": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/9": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/10": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/11": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/12": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/13": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/14": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/15": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/16": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/17": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/18": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/19": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/20": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/21": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/22": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/23": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/24": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/25": {
+                      "state": "GREEN"
+                    },
+                    "Fif6/0/26": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/27": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/28": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/29": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/30": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/31": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/32": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/33": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/34": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/35": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/36": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/37": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/38": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/39": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/40": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/41": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/42": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/43": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/44": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/45": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/46": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/47": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/48": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/49": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/50": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/51": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/52": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/53": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/54": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/55": {
+                      "state": "OFF"
+                    },
+                    "Fif6/0/56": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet6/0/57": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet6/0/58": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet6/0/59": {
+                      "state": "OFF"
+                    },
+                    "HundredGigabitEthernet6/0/60": {
+                      "state": "OFF"
+                    }
+                  }
+                }
+              },
+              "leds": {
+                "BEACON": "OFF",
+                "STATUS": "GREEN"
+              }
+            }
+          },
+          "modules": {
+            "3": {
+              "STANDBY": {
+                "modes": {
+                  "PORT STATUS": {
+                    "count": 0,
+                    "interfaces": {}
+                  }
+                },
+                "leds": {
+                  "BEACON": "The standby Route-Processor is currently offline"
+                }
+              }
+            },
+            "4": {
+              "ACTIVE": {
+                "modes": {
+                  "PORT STATUS": {
+                    "count": 0,
+                    "interfaces": {}
+                  }
+                },
+                "leds": {
+                  "BEACON": "OFF",
+                  "STATUS": "GREEN",
+                  "SYSTEM": "GREEN",
+                  "ACTIVE": "GREEN"
+                }
+              }
+            }
+          },
+          "management_interfaces": {
+            "GigabitEthernet0/0": {
+              "label": "MGMT",
+              "state": "GREEN"
+            },
+            "TenGigabitEthernet0/1": {
+              "label": "SFP MGMT",
+              "state": "OFF"
+            },
+            "TenGigabitEthernet0/2": {
+              "label": "SFP MGMT",
+              "state": "OFF"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
