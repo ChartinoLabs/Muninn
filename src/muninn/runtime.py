@@ -442,6 +442,10 @@ _NOTHING_TO_REPORT = {
         r"|(?:(?:\S+[#>]\s*)?show platform hardware qfp active datapath "
         r"infrastructure sw-hqf\s+)?Name\s+: Pri1 Pri2 None / Inflight pkts"
         r"(?:\s+[\w.-]+[#>])?"
+        r"|(?:(?:\S+[#>]\s*)?show uac (?:active-port|active-vlan|uplink(?: db)?)\s+)?"
+        r"Uplink Autoconfig:\s+(?:Disable|Enable\s+(?:IfName\s+UID|VlanID)"
+        r"\s+State\s+L2\s+Created\s+SVI\s+IPAssign\s+IPState\s+Route\s+Static\s+Score)"
+        r"(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show wrr-queue bandwidth\s+)?"
         r"wrr-queue bandwidth is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? (?:diagnostic )?post\s+)?"
@@ -724,8 +728,9 @@ _FEATURE_OFF = re.compile(
 )
 # Within a reply already known to be empty, these words mean a feature is off.
 _OFF_WORDS = re.compile(
-    r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+\s+)?"
-    r"(?P<reply>[^\n]*\bnot (?:be )?(?:active|running|enabled|configured)\b[^\n]*)",
+    r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+\s+|(?:\S+[#>]\s*)?show [^\n]+\n\s*)?"
+    r"(?P<reply>[^\n]*\bnot (?:be )?(?:active|running|enabled|configured)\b[^\n]*"
+    r"|[^\n]+:\s+Disable)(?:\s+\S+[#>])?",
     re.I,
 )
 
