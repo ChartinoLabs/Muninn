@@ -1,8 +1,4 @@
-"""Parser for 'show platform software infractructure inject' on IOS-XE.
-
-Note: The command contains a typo in the actual IOS-XE CLI — it is
-"infractructure" (missing an 's'), not "infrastructure".
-"""
+"""Parse IOS-XE injection counters under both command spellings."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
@@ -265,6 +261,7 @@ def _split_sections(
     return sections
 
 
+@register(OS.CISCO_IOSXE, "show platform software infrastructure inject")
 @register(OS.CISCO_IOSXE, "show platform software infractructure inject")
 class ShowPlatformSoftwareInfractructureInjectParser(
     BaseParser[
