@@ -1,0 +1,137 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show logging onboard switch <switch> <feature> detail",
+  "schema": {
+    "name": "ShowLoggingOnboardSensorsResult",
+    "fields": {
+      "feature": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "summary": {
+        "type": {
+          "name": "SensorSummary",
+          "fields": {
+            "number_of_sensors": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "sensors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Sensor ID, or sensor name if the ID is absent.",
+                "value": {
+                  "name": "Sensor",
+                  "fields": {
+                    "name": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "normal_range_min": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "normal_range_max": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "maximum_sensor_value": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "maximum_sensor_value_volts": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "total_duration": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Sensor value in the duration table.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sensor ID, or sensor name if the ID is absent.",
+                  "value": "str"
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "continuous": {
+        "type": {
+          "name": "ContinuousSensors",
+          "fields": {
+            "sensors": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Sensor ID, or sensor name if the ID is absent.",
+                "value": "str"
+              },
+              "required": true,
+              "description": null
+            },
+            "sensor_voltage_volts": {
+              "type": "int",
+              "required": false,
+              "description": "Voltage printed in the time series heading."
+            },
+            "temperature_celsius": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Date and time of the log entry.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sensor ID, or sensor name if the ID is absent.",
+                  "value": "int"
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "voltage_volts": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Date and time of the log entry.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sensor ID, or sensor name if the ID is absent.",
+                  "value": "int"
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,115 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd cache",
+  "schema": {
+    "name": "ShowMdnsSdCacheResult",
+    "fields": {
+      "cache": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "mDNS service name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address advertising the service.",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "CacheRecord",
+                "fields": {
+                  "type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "ttl": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "remaining": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "vlan_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "record_data": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local PTR records with TTL and remaining time",
+      "input": "\n                                                    mDNS CACHE \n=================================================================================================================================\n[<NAME>]                                          [<TYPE>]    [<TTL>/Remaining]   [Vlan-Id/If-name] [Mac Address] [<RR Record Data>]\n\n_ssh._tcp.local                                   \tPTR \t  4500/4480\t            146\t            0242.2d01.2e01\tvlan146-macbook-ssh-session-v146-host-1._ssh._tcp.local\n_afpovertcp._tcp.local                            \tPTR \t  4500/4480\t            146\t            0242.2d01.2e01\tvlan146-macbook-afp-server-v146-host-1._afpovertcp._tcp.local\n_airplay._tcp.local                               \tPTR \t  4500/4480\t            146\t            0242.2d01.2e01\tvlan146-AppleTV-v146-host-1._airplay._tcp.local             \n_daap._tcp.local                                  \tPTR \t  4500/4480\t            146\t            0242.2d01.2e01\tvlan146-macbook-AirTunes-v146-host-1._daap._tcp.local       \n     \n\n",
+      "expected": {
+        "cache": {
+          "_ssh._tcp.local": {
+            "0242.2d01.2e01": [
+              {
+                "type": "PTR",
+                "ttl": 4500,
+                "remaining": 4480,
+                "vlan_id": "146",
+                "record_data": "vlan146-macbook-ssh-session-v146-host-1._ssh._tcp.local"
+              }
+            ]
+          },
+          "_afpovertcp._tcp.local": {
+            "0242.2d01.2e01": [
+              {
+                "type": "PTR",
+                "ttl": 4500,
+                "remaining": 4480,
+                "vlan_id": "146",
+                "record_data": "vlan146-macbook-afp-server-v146-host-1._afpovertcp._tcp.local"
+              }
+            ]
+          },
+          "_airplay._tcp.local": {
+            "0242.2d01.2e01": [
+              {
+                "type": "PTR",
+                "ttl": 4500,
+                "remaining": 4480,
+                "vlan_id": "146",
+                "record_data": "vlan146-AppleTV-v146-host-1._airplay._tcp.local"
+              }
+            ]
+          },
+          "_daap._tcp.local": {
+            "0242.2d01.2e01": [
+              {
+                "type": "PTR",
+                "ttl": 4500,
+                "remaining": 4480,
+                "vlan_id": "146",
+                "record_data": "vlan146-macbook-AirTunes-v146-host-1._daap._tcp.local"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

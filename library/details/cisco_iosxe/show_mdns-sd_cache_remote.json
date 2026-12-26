@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd cache remote",
+  "schema": {
+    "name": "ShowMdnsSdCacheRemoteResult",
+    "fields": {
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "mDNS service name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VLAN ID.",
+            "value": {
+              "name": "RemoteService",
+              "fields": {
+                "ttl": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remaining": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "location_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "user_role": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Remote printer without a user role",
+      "input": "-----------------------------------------------------------------------------------\nService Name              TTL         Vlan ID    Location ID      User Role\n-----------------------------------------------------------------------------------\nPrinter1_ipp._tcp.local   300/150     100        Default          none\n\n",
+      "expected": {
+        "services": {
+          "Printer1_ipp._tcp.local": {
+            "100": {
+              "ttl": 300,
+              "remaining": 150,
+              "location_id": "Default"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
