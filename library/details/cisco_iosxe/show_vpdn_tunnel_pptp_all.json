@@ -1,0 +1,143 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vpdn tunnel pptp all",
+  "schema": {
+    "name": "ShowVpdnTunnelPptpAllResult",
+    "fields": {
+      "total_tunnels": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local PPTP tunnel ID.",
+          "value": {
+            "name": "PptpTunnel",
+            "fields": {
+              "active_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time_since_change": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote": {
+                "type": {
+                  "name": "Endpoint",
+                  "fields": {
+                    "tunnel_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "address": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "port": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "local": {
+                "type": {
+                  "type": "ref",
+                  "name": "Endpoint"
+                },
+                "required": false,
+                "description": null
+              },
+              "vpdn_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "packets_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bytes_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bytes_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_clearing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PPTP tunnel waiting for a connection",
+      "input": "PPTP Tunnel Information Total tunnels 1 sessions 1\n\nTunnel id 40512, 1 active sessions\n  Tunnel state is wt-cnnct, time since change 00:00:10\n  Remote tunnel name is 100.1.1.1\n    Internet Address 100.1.1.1, port 1723\n  Local tunnel name is PG2\n    Internet Address 11.1.1.1, port 0\n  VPDN group: PPTP\n  0 packets sent, 0 received, 0 bytes sent, 0 received\n  Last clearing of \"show vpdn\" counters never\n",
+      "expected": {
+        "total_tunnels": 1,
+        "total_sessions": 1,
+        "tunnels": {
+          "40512": {
+            "active_sessions": 1,
+            "state": "wt-cnnct",
+            "time_since_change": "00:00:10",
+            "remote": {
+              "tunnel_name": "100.1.1.1",
+              "address": "100.1.1.1",
+              "port": 1723
+            },
+            "local": {
+              "tunnel_name": "PG2",
+              "address": "11.1.1.1",
+              "port": 0
+            },
+            "vpdn_group": "PPTP",
+            "packets_sent": 0,
+            "packets_received": 0,
+            "bytes_sent": 0,
+            "bytes_received": 0,
+            "last_clearing": "never"
+          }
+        }
+      }
+    }
+  ]
+}

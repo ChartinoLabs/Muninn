@@ -1,0 +1,90 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vpdn group-select summary",
+  "schema": {
+    "name": "ShowVpdnGroupSelectSummaryResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VPDN group name.",
+          "value": {
+            "name": "GroupEntry",
+            "fields": {
+              "remote_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "direction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "VPDN group name.",
+            "value": {
+              "type": "ref",
+              "name": "GroupEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Group selection with and without an explicit VRF",
+      "input": "show vpdn group-select summary\n\nVPDN Group      Vrf        Remote Name   Source-IP       Protocol Direction\n vg_ip2                                   0.0.0.0         l2tp     request-dialin\n vg_ip3                                   10.0.0.3        l2tp     request-dialin\n vg_lts1_ip2    lts1                      10.1.1.2        l2tp     accept-dialin\n",
+      "expected": {
+        "groups": {
+          "vg_ip2": {
+            "source_ip": "0.0.0.0",
+            "protocol": "l2tp",
+            "direction": "request-dialin"
+          },
+          "vg_ip3": {
+            "source_ip": "10.0.0.3",
+            "protocol": "l2tp",
+            "direction": "request-dialin"
+          }
+        },
+        "vrfs": {
+          "lts1": {
+            "vg_lts1_ip2": {
+              "source_ip": "10.1.1.2",
+              "protocol": "l2tp",
+              "direction": "accept-dialin"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

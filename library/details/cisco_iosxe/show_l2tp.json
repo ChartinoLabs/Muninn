@@ -1,0 +1,155 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2tp",
+  "schema": {
+    "name": "ShowL2tpResult",
+    "fields": {
+      "total_tunnels": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local tunnel ID.",
+          "value": {
+            "name": "L2tpTunnelEntry",
+            "fields": {
+              "local_tunnel_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "remote_tunnel_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vpdn_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local session ID.",
+          "value": {
+            "name": "L2tpSessionEntry",
+            "fields": {
+              "local_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "remote_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tunnel_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vcid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "circuit": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_change": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "unique_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tunnel and circuit with an abbreviated interface",
+      "input": "show l2tp\n\nL2TP Tunnel and Session Information Total tunnels 1 sessions 1\n\nLocTunID   RemTunID   Remote Name   State  Remote Address  Sessn L2TP Class/\n                                                           Count VPDN Group\n3217474068 2611998623 fg4           est    100.3.1.1       1     l2tp_class_1\n\nLocID      RemID      TunID      Username, Intf/      State  Last Chg Uniq ID\n                                 Vcid, Circuit\n2409671146 3648835555 3217474068 101, Gi0/0/0         est    00:00:22 0\n",
+      "expected": {
+        "total_tunnels": 1,
+        "total_sessions": 1,
+        "tunnels": {
+          "3217474068": {
+            "local_tunnel_id": 3217474068,
+            "remote_tunnel_id": 2611998623,
+            "remote_name": "fg4",
+            "state": "est",
+            "remote_address": "100.3.1.1",
+            "session_count": 1,
+            "vpdn_group": "l2tp_class_1"
+          }
+        },
+        "sessions": {
+          "2409671146": {
+            "local_id": 2409671146,
+            "remote_id": 3648835555,
+            "tunnel_id": 3217474068,
+            "vcid": "101",
+            "circuit": "GigabitEthernet0/0/0",
+            "state": "est",
+            "last_change": "00:00:22",
+            "unique_id": 0
+          }
+        }
+      }
+    }
+  ]
+}

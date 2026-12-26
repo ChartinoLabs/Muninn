@@ -1,0 +1,235 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map session out",
+  "schema": {
+    "name": "ShowPolicyMapSessionOutResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SSS session identifier.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "service_policies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Output service policy name.",
+                  "value": {
+                    "name": "ServicePolicy",
+                    "fields": {
+                      "direction": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "classes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Class map name.",
+                          "value": {
+                            "name": "ClassMap",
+                            "fields": {
+                              "match_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "match": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "bytes": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "interval_seconds": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "offered_rate_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "drop_rate_bps": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "queueing": {
+                                "type": {
+                                  "name": "Queueing",
+                                  "fields": {
+                                    "queue_limit_packets": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "queue_depth": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "total_drops": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "no_buffer_drops": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "pkts_output": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "bytes_output": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "shape": {
+                                "type": {
+                                  "name": "Shape",
+                                  "fields": {
+                                    "type": {
+                                      "type": "str",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "cir": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "bc": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "be": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "target_rate": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Session output queue and shaping counters",
+      "input": " SSS session identifier 16 -\n\n  Service-policy output: ShaperDT\n\n    Class-map: class-default (match-any)\n      0 packets, 0 bytes\n      30 second offered rate 0000 bps, drop rate 0000 bps\n      Match: any\n      Queueing\n      queue limit 64 packets\n      (queue depth/total drops/no-buffer drops) 0/0/0\n      (pkts output/bytes output) 0/0\n      shape (average) cir 10000, bc 40, be 40\n      target shape rate 10000\n",
+      "expected": {
+        "sessions": {
+          "16": {
+            "service_policies": {
+              "ShaperDT": {
+                "direction": "output",
+                "classes": {
+                  "class-default": {
+                    "packets": 0,
+                    "bytes": 0,
+                    "interval_seconds": 30,
+                    "offered_rate_bps": 0,
+                    "drop_rate_bps": 0,
+                    "match_type": "match-any",
+                    "match": [
+                      "any"
+                    ],
+                    "queueing": {
+                      "queue_limit_packets": 64,
+                      "queue_depth": 0,
+                      "total_drops": 0,
+                      "no_buffer_drops": 0,
+                      "pkts_output": 0,
+                      "bytes_output": 0
+                    },
+                    "shape": {
+                      "type": "average",
+                      "cir": 10000,
+                      "bc": 40,
+                      "be": 40,
+                      "target_rate": 10000
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Class with an access group match only",
+      "input": " SSS session identifier 17 -\n\n  Service-policy output: MultiMatchPolicy\n\n    Class-map: class-voice (match-any)\n      Match: access-group name VOICE_TRAFFIC\n",
+      "expected": {
+        "sessions": {
+          "17": {
+            "service_policies": {
+              "MultiMatchPolicy": {
+                "direction": "output",
+                "classes": {
+                  "class-voice": {
+                    "match_type": "match-any",
+                    "match": [
+                      "access-group name VOICE_TRAFFIC"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

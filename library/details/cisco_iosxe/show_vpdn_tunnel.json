@@ -1,0 +1,143 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vpdn tunnel",
+  "schema": {
+    "name": "ShowL2tpResult",
+    "fields": {
+      "total_tunnels": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local tunnel ID.",
+          "value": {
+            "name": "L2tpTunnelEntry",
+            "fields": {
+              "local_tunnel_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "remote_tunnel_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vpdn_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local session ID.",
+          "value": {
+            "name": "L2tpSessionEntry",
+            "fields": {
+              "local_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "remote_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tunnel_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vcid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "circuit": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_change": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "unique_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tunnel to a remote LAC",
+      "input": "L2TP Tunnel and Session Information Total tunnels 1 sessions 1\n\nLocTunID   RemTunID   Remote Name   State  Remote Address  Sessn L2TP Class/\n                                                           Count VPDN Group\n7658       8656       LAC           est    18.18.18.1      1     1\n",
+      "expected": {
+        "total_tunnels": 1,
+        "total_sessions": 1,
+        "tunnels": {
+          "7658": {
+            "local_tunnel_id": 7658,
+            "remote_tunnel_id": 8656,
+            "remote_name": "LAC",
+            "state": "est",
+            "remote_address": "18.18.18.1",
+            "session_count": 1,
+            "vpdn_group": "1"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2tp tunnel",
+  "schema": {
+    "name": "ShowL2tpResult",
+    "fields": {
+      "total_tunnels": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local tunnel ID.",
+          "value": {
+            "name": "L2tpTunnelEntry",
+            "fields": {
+              "local_tunnel_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "remote_tunnel_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "session_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vpdn_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local session ID.",
+          "value": {
+            "name": "L2tpSessionEntry",
+            "fields": {
+              "local_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "remote_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tunnel_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vcid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "circuit": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_change": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "unique_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tunnel to a remote LAC with sixteen sessions",
+      "input": "L2TP Tunnel Information Total tunnels 1 sessions 16\n\nLocTunID   RemTunID   Remote Name   State  Remote Address  Sessn L2TP Class/\n                                                           Count VPDN Group \n11367      26859      LAC           est    99.1.1.1        16    airtel ",
+      "expected": {
+        "total_tunnels": 1,
+        "total_sessions": 16,
+        "tunnels": {
+          "11367": {
+            "local_tunnel_id": 11367,
+            "remote_tunnel_id": 26859,
+            "remote_name": "LAC",
+            "state": "est",
+            "remote_address": "99.1.1.1",
+            "session_count": 16,
+            "vpdn_group": "airtel"
+          }
+        }
+      }
+    },
+    {
+      "name": "Compact tunnel table with long tunnel IDs",
+      "input": "L2TP Tunnel Information Total tunnels 1 sessions 1\n\nLocTunID RemTunID Remote Name State Remote Address Sessn L2TP Class/\nCount VPDN Group\n2311074340 2784131943 fsw-TSN-2 est 150.0.0.1 1 l2tp_default_class",
+      "expected": {
+        "total_tunnels": 1,
+        "total_sessions": 1,
+        "tunnels": {
+          "2311074340": {
+            "local_tunnel_id": 2311074340,
+            "remote_tunnel_id": 2784131943,
+            "remote_name": "fsw-TSN-2",
+            "state": "est",
+            "remote_address": "150.0.0.1",
+            "session_count": 1,
+            "vpdn_group": "l2tp_default_class"
+          }
+        }
+      }
+    }
+  ]
+}

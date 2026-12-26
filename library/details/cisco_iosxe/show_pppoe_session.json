@@ -1,0 +1,153 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show pppoe session",
+  "schema": {
+    "name": "ShowPppoeSessionResult",
+    "fields": {
+      "client_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions_in_state": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "PPPoE session state as printed in the summary.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "sessions_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "PPPoE session ID on the port.",
+            "value": {
+              "name": "PppoeSession",
+              "fields": {
+                "uniq_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "rem_mac": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "loc_mac": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vt": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "va": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "va_st": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Client session and partially established sessions",
+      "input": "show pppoe session\n\n     1 client session\n\nUniq ID  PPPoE  RemMAC          Port                    VT  VA         State\n           SID  LocMAC                                      VA-st      Type\n    N/A      3  f80b.cb77.4409  Gi0/0/3               Di100 Vi3        UP\n                4403.a743.55ed                              UP\n\n    639  17658  80b7.092d.32e6  Gi0/1/0                  4  N/A        LCP\n                bcd2.95c3.80c8\n\n     78  16095  80b7.092d.32e5  Gi0/1/1                  1  Vi2.1      PTA\n                bcd2.95c3.80c9                              UP\n",
+      "expected": {
+        "sessions": {
+          "GigabitEthernet0/0/3": {
+            "3": {
+              "rem_mac": "f80b.cb77.4409",
+              "vt": "Dialer100",
+              "va": "Virtual-Access3",
+              "state": "UP",
+              "loc_mac": "4403.a743.55ed",
+              "va_st": "UP"
+            }
+          },
+          "GigabitEthernet0/1/0": {
+            "17658": {
+              "uniq_id": "639",
+              "rem_mac": "80b7.092d.32e6",
+              "vt": "4",
+              "state": "LCP",
+              "loc_mac": "bcd2.95c3.80c8"
+            }
+          },
+          "GigabitEthernet0/1/1": {
+            "16095": {
+              "uniq_id": "78",
+              "rem_mac": "80b7.092d.32e5",
+              "vt": "1",
+              "va": "Virtual-Access2.1",
+              "state": "PTA",
+              "loc_mac": "bcd2.95c3.80c9",
+              "va_st": "UP"
+            }
+          }
+        },
+        "client_sessions": 1
+      }
+    },
+    {
+      "name": "Locally terminated session on a VLAN subinterface",
+      "input": "show pppoe session\n     1 session  in LOCALLY_TERMINATED (PTA) State\n     1 session  total\n\nUniq ID  PPPoE  RemMAC          Port                    VT  VA         State\n           SID  LocMAC                                      VA-st      Type\n     72     72  c884.a1f5.fb00  Gi0/0/0.555              1  Vi2.1      PTA  \n                c884.a1f5.f700  VLAN: 555                   UP              \n\n",
+      "expected": {
+        "sessions": {
+          "GigabitEthernet0/0/0.555": {
+            "72": {
+              "uniq_id": "72",
+              "rem_mac": "c884.a1f5.fb00",
+              "vt": "1",
+              "va": "Virtual-Access2.1",
+              "state": "PTA",
+              "loc_mac": "c884.a1f5.f700",
+              "vlan": 555,
+              "va_st": "UP"
+            }
+          }
+        },
+        "sessions_in_state": {
+          "LOCALLY_TERMINATED (PTA)": 1
+        },
+        "sessions_total": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show subscriber default-session",
+  "schema": {
+    "name": "ShowSubscriberDefaultSessionResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Unique subscriber session ID.",
+          "value": {
+            "name": "DefaultSession",
+            "fields": {
+              "lite_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default session with no lite sessions",
+      "input": "ASR_CC01#show subscriber default-session\nUID     Lite-sessions  Interface\n50      0              GigabitEthernet0/3/0\nASR_CC01#\n",
+      "expected": {
+        "sessions": {
+          "50": {
+            "lite_sessions": 0,
+            "interface": "GigabitEthernet0/3/0"
+          }
+        }
+      }
+    }
+  ]
+}

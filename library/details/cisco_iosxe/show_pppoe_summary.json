@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show pppoe summary",
+  "schema": {
+    "name": "ShowPppoeSummaryResult",
+    "fields": {
+      "client_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "name": "SessionCounts",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pta": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "fwded": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "trans": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "ref",
+            "name": "SessionCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Session counts by interface and state",
+      "input": "show pppoe summary\n    PTA  : Locally terminated sessions\n    FWDED: Forwarded sessions\n    TRANS: All other sessions (in transient state)\n\n                                TOTAL     PTA   FWDED   TRANS\nTOTAL                               2       2       0       0\nGigabitEthernet0/1/0                1       1       0       0\nGigabitEthernet0/1/1                1       1       0       0",
+      "expected": {
+        "total": {
+          "total": 2,
+          "pta": 2,
+          "fwded": 0,
+          "trans": 0
+        },
+        "interfaces": {
+          "GigabitEthernet0/1/0": {
+            "total": 1,
+            "pta": 1,
+            "fwded": 0,
+            "trans": 0
+          },
+          "GigabitEthernet0/1/1": {
+            "total": 1,
+            "pta": 1,
+            "fwded": 0,
+            "trans": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Client session count only",
+      "input": "show pppoe summary\n1 client session",
+      "expected": {
+        "client_sessions": 1
+      }
+    }
+  ]
+}

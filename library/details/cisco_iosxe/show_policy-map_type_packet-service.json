@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show policy-map type packet-service",
+  "schema": {
+    "name": "ShowPolicyMapTypePacketServiceResult",
+    "fields": {
+      "policy_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet service policy map name.",
+          "value": {
+            "name": "PacketServicePolicy",
+            "fields": {
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Packet service class name.",
+                  "value": {
+                    "name": "PacketServiceClass",
+                    "fields": {
+                      "capture": {
+                        "type": {
+                          "name": "Capture",
+                          "fields": {
+                            "name": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "limit_packet_rate": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ip_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Packet capture settings for IPv6, MAC, and IPv4 classes",
+      "input": "Policy Map type packet-service epc_policy_match_any_IPV6_test\n    Class epc_class_match_any_IPV6_test\n    capture\n        name match_any_IPV6_test\n        limit packet-rate 1000\n        ip_type ipv6\n\nPolicy Map type packet-service epc_policy_match_any_MAC_test1\n    Class epc_class_match_any_MAC_test1\n    capture\n        name match_any_MAC_test1\n        limit packet-rate 1000\n        ip_type mac\n\nPolicy Map type packet-service epc_policy_match_any_IPV4_test\n    Class epc_class_match_any_IPV4_test\n    capture\n        name match_any_IPV4_test\n        limit packet-rate 1000\n        ip_type ipv4",
+      "expected": {
+        "policy_maps": {
+          "epc_policy_match_any_IPV6_test": {
+            "classes": {
+              "epc_class_match_any_IPV6_test": {
+                "capture": {
+                  "name": "match_any_IPV6_test",
+                  "limit_packet_rate": 1000,
+                  "ip_type": "ipv6"
+                }
+              }
+            }
+          },
+          "epc_policy_match_any_MAC_test1": {
+            "classes": {
+              "epc_class_match_any_MAC_test1": {
+                "capture": {
+                  "name": "match_any_MAC_test1",
+                  "limit_packet_rate": 1000,
+                  "ip_type": "mac"
+                }
+              }
+            }
+          },
+          "epc_policy_match_any_IPV4_test": {
+            "classes": {
+              "epc_class_match_any_IPV4_test": {
+                "capture": {
+                  "name": "match_any_IPV4_test",
+                  "limit_packet_rate": 1000,
+                  "ip_type": "ipv4"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

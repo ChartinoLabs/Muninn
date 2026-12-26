@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show l2tp session packets",
+  "schema": {
+    "name": "ShowL2tpSessionPacketsResult",
+    "fields": {
+      "total_tunnels": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local L2TP session ID.",
+          "value": {
+            "name": "SessionPackets",
+            "fields": {
+              "remote_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tunnel_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pkts_in": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pkts_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bytes_in": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bytes_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Packet and byte counters on two tunnels",
+      "input": "\nL2TP Session Information Total tunnels 2 sessions 2\n\nLocID      RemID      TunID      Pkts-In    Pkts-Out   Bytes-In   Bytes-Out\n507155526  4194000749 609164     182805     183322     181342560  182588712 \n3606667104 3753675524 800171     182898     183391     181434816  182657436\n",
+      "expected": {
+        "total_tunnels": 2,
+        "total_sessions": 2,
+        "sessions": {
+          "507155526": {
+            "remote_id": 4194000749,
+            "tunnel_id": 609164,
+            "pkts_in": 182805,
+            "pkts_out": 183322,
+            "bytes_in": 181342560,
+            "bytes_out": 182588712
+          },
+          "3606667104": {
+            "remote_id": 3753675524,
+            "tunnel_id": 800171,
+            "pkts_in": 182898,
+            "pkts_out": 183391,
+            "bytes_in": 181434816,
+            "bytes_out": 182657436
+          }
+        }
+      }
+    }
+  ]
+}
