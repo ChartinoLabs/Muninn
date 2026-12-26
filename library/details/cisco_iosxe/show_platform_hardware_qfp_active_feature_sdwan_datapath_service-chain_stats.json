@@ -1,0 +1,75 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature sdwan datapath service-chain stats",
+  "schema": {
+    "name": "ShowQfpSdwanServiceChainStatsResult",
+    "fields": {
+      "service_chains": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SD-WAN service chain ID.",
+          "value": {
+            "name": "Chain",
+            "fields": {
+              "global_stats": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "services": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Service name within the chain.",
+                  "value": {
+                    "name": "Packets",
+                    "fields": {
+                      "tx_pkt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_pkt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Firewall and IDS counters for one service chain",
+      "input": "Service-Chain ID: 1\n  Global stats: 56068\n  Service: Firewall\n    Tx pkt: 56068\n    Rx pkt: 56068\n  Service: IDS\n    Tx pkt: 56068\n    Rx pkt: 56068\n",
+      "expected": {
+        "service_chains": {
+          "1": {
+            "global_stats": 56068,
+            "services": {
+              "Firewall": {
+                "tx_pkt": 56068,
+                "rx_pkt": 56068
+              },
+              "IDS": {
+                "tx_pkt": 56068,
+                "rx_pkt": 56068
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

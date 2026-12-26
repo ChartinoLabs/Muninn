@@ -1,0 +1,252 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature sdwan datapath fec session summary",
+  "schema": {
+    "name": "ShowQfpSdwanFecSessionSummaryResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "FEC tunnel index.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tx_data": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_parity": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_data": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_parity": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reconstruct": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "windows": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Open FEC window number.",
+                  "value": {
+                    "name": "Window",
+                    "fields": {
+                      "flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cnt": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "isn": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tos": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "parity_len": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "fec_len": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "fec_data": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Five FEC tunnels with open windows",
+      "input": "show platform hardware qfp active feature sdwan datapath fec session summary\nTUN_IDX Flags   Tx_data   Tx_parity Rx_data   Rx_parity ReConstruct \n----------------------------------------------------------------------\n29      0x0     0         0         5764      1441      1         \n\n     TX Win and Rx Wins open :\n     WinNo Flags   Cnt   ISN       TOS   ParityLen FecLen    FecData \n     ------------------------------------------------------------------\n     0     0X1     0     0         0     0         0         0x0\n\n34      0x0     0         0         4615      1153      2         \n\n     TX Win and Rx Wins open :\n     WinNo Flags   Cnt   ISN       TOS   ParityLen FecLen    FecData \n     ------------------------------------------------------------------\n     0     0X1     0     0         0     0         0         0x0\n\n     129   0X2     3     4612      0     0         56        0xC8556540\n54      0x0     0         0         75        19        1         \n\n     TX Win and Rx Wins open :\n     WinNo Flags   Cnt   ISN       TOS   ParityLen FecLen    FecData \n     ------------------------------------------------------------------\n     0     0X1     0     0         0     0         0         0x0\n\n     435   0X6     2     327372    0     0         0         0xC86F50B0\n     454   0X2     1     327448    0     0         578       0xC8584B00\n68      0x0     0         0         6802      1700      0         \n\n     TX Win and Rx Wins open :\n     WinNo Flags   Cnt   ISN       TOS   ParityLen FecLen    FecData \n     ------------------------------------------------------------------\n     0     0X1     0     0         0     0         0         0x0\n\n     164   0X2     2     6800      0     0         0         0xC84A2F00\n73      0x0     0         0         11846     2961      1         \n\n     TX Win and Rx Wins open :\n     WinNo Flags   Cnt   ISN       TOS   ParityLen FecLen    FecData \n     ------------------------------------------------------------------\n     0     0X1     0     0         0     0         0         0x0\n\n     401   0X2     2     11844     0     0         0         0xC8422F20\n",
+      "expected": {
+        "sessions": {
+          "29": {
+            "flags": "0x0",
+            "tx_data": 0,
+            "tx_parity": 0,
+            "rx_data": 5764,
+            "rx_parity": 1441,
+            "reconstruct": 1,
+            "windows": {
+              "0": {
+                "flags": "0X1",
+                "cnt": 0,
+                "isn": 0,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0x0"
+              }
+            }
+          },
+          "34": {
+            "flags": "0x0",
+            "tx_data": 0,
+            "tx_parity": 0,
+            "rx_data": 4615,
+            "rx_parity": 1153,
+            "reconstruct": 2,
+            "windows": {
+              "0": {
+                "flags": "0X1",
+                "cnt": 0,
+                "isn": 0,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0x0"
+              },
+              "129": {
+                "flags": "0X2",
+                "cnt": 3,
+                "isn": 4612,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 56,
+                "fec_data": "0xC8556540"
+              }
+            }
+          },
+          "54": {
+            "flags": "0x0",
+            "tx_data": 0,
+            "tx_parity": 0,
+            "rx_data": 75,
+            "rx_parity": 19,
+            "reconstruct": 1,
+            "windows": {
+              "0": {
+                "flags": "0X1",
+                "cnt": 0,
+                "isn": 0,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0x0"
+              },
+              "435": {
+                "flags": "0X6",
+                "cnt": 2,
+                "isn": 327372,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0xC86F50B0"
+              },
+              "454": {
+                "flags": "0X2",
+                "cnt": 1,
+                "isn": 327448,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 578,
+                "fec_data": "0xC8584B00"
+              }
+            }
+          },
+          "68": {
+            "flags": "0x0",
+            "tx_data": 0,
+            "tx_parity": 0,
+            "rx_data": 6802,
+            "rx_parity": 1700,
+            "reconstruct": 0,
+            "windows": {
+              "0": {
+                "flags": "0X1",
+                "cnt": 0,
+                "isn": 0,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0x0"
+              },
+              "164": {
+                "flags": "0X2",
+                "cnt": 2,
+                "isn": 6800,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0xC84A2F00"
+              }
+            }
+          },
+          "73": {
+            "flags": "0x0",
+            "tx_data": 0,
+            "tx_parity": 0,
+            "rx_data": 11846,
+            "rx_parity": 2961,
+            "reconstruct": 1,
+            "windows": {
+              "0": {
+                "flags": "0X1",
+                "cnt": 0,
+                "isn": 0,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0x0"
+              },
+              "401": {
+                "flags": "0X2",
+                "cnt": 2,
+                "isn": 11844,
+                "tos": 0,
+                "parity_len": 0,
+                "fec_len": 0,
+                "fec_data": "0xC8422F20"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

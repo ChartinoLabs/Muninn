@@ -1,0 +1,108 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active infrastructure punt statistics type per-cause clear",
+  "schema": {
+    "name": "ShowQfpPuntStatisticsPerCauseClearResult",
+    "fields": {
+      "punt": {
+        "type": {
+          "name": "CauseStats",
+          "fields": {
+            "number_of_causes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter ID with leading zeros.",
+                "value": {
+                  "name": "Cause",
+                  "fields": {
+                    "cause_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets_transmitted": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "inject": {
+        "type": {
+          "type": "ref",
+          "name": "CauseStats"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Punt and inject causes with overlapping counter IDs",
+      "input": "Global Per Cause Statistics\n\n  Number of punt causes =   165\n\n  Per Punt Cause Statistics\n                                                        Packets               Packets\n  Counter ID  Punt Cause Name                           Received              Transmitted\n  ------------------------------------------------------------------------------------------------\n  003         Layer2 control and legacy                 859                   859\n  007         ARP request or response                   2424                  2424\n  021         RP<->QFP keepalive                        303                   303\n  055         For-us control                            4                     4\n\n\n  Number of inject causes = 56\n\n  Per Inject Cause Statistics\n                                                        Packets               Packets\n  Counter ID  Inject Cause Name                         Received              Transmitted\n  ------------------------------------------------------------------------------------------------\n  005         QFP <->RP keepalive                       303                   0\n  007         QFP adjacency-id lookup                   3                     3",
+      "expected": {
+        "punt": {
+          "counters": {
+            "003": {
+              "cause_name": "Layer2 control and legacy",
+              "packets_received": 859,
+              "packets_transmitted": 859
+            },
+            "007": {
+              "cause_name": "ARP request or response",
+              "packets_received": 2424,
+              "packets_transmitted": 2424
+            },
+            "021": {
+              "cause_name": "RP<->QFP keepalive",
+              "packets_received": 303,
+              "packets_transmitted": 303
+            },
+            "055": {
+              "cause_name": "For-us control",
+              "packets_received": 4,
+              "packets_transmitted": 4
+            }
+          },
+          "number_of_causes": 165
+        },
+        "inject": {
+          "counters": {
+            "005": {
+              "cause_name": "QFP <->RP keepalive",
+              "packets_received": 303,
+              "packets_transmitted": 0
+            },
+            "007": {
+              "cause_name": "QFP adjacency-id lookup",
+              "packets_received": 3,
+              "packets_transmitted": 3
+            }
+          },
+          "number_of_causes": 56
+        }
+      }
+    }
+  ]
+}

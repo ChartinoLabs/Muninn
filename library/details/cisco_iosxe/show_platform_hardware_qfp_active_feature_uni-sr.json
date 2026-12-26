@@ -1,0 +1,185 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature uni-sr",
+  "schema": {
+    "name": "ShowQfpUniSrResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Replica rule hardware address.",
+            "value": {
+              "name": "ReflectRule",
+              "fields": {
+                "vif_name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vif_if_handle": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ingress_name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ingress_if_handle": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "replica_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "hash_val": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "prefix": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "replica_nodes": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Replica rule hardware address.",
+                    "value": {
+                      "name": "ReplicaNode",
+                      "fields": {
+                        "source_filter": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "translated_source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "translated_destination": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "match": {
+                          "type": {
+                            "name": "MatchCounts",
+                            "fields": {
+                              "octets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "packets": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three reflect rules with filtered and multiple replica nodes",
+      "input": "Vif1:\n  unicast service reflect info:\n    vif name: Vif1\n    vif if_handle: 5997\n    replica count: 1\n    replica rule HW addr: 0x00000000e9d2fd00\n    hash val: 10\n    prefix: 33.0.0.0/24\n    replica node info:\n      source filter: 66.1.1.0/24\n      translated source: 122.2.2.0\n      translated destination: 233.23.2.0/24\n      replica rule HW addr: 0x00000000ed1a5500\n      match: octets 0 packets 0\n  unicast service reflect info:\n    vif name: Vif1\n    vif if_handle: 5997\n    replica count: 1\n    replica rule HW addr: 0x00000000e9d2fd60\n    hash val: 4\n    prefix: 200.0.0.0/24\n    replica node info:\n      translated source: 100.1.1.1\n      translated destination: 225.225.225.0/24\n      replica rule HW addr: 0x00000000ed1a55c0\n      match: octets 0 packets 0\n  unicast service reflect info:\n    vif name: Vif1\n    vif if_handle: 5997\n    ingress name: GigabitEthernet5\n    ingress if_handle: 10\n    replica count: 2\n    replica rule HW addr: 0x00000000e9d2fd30\n    hash val: 2\n    prefix: 66.0.0.7/32\n    replica node info:\n      translated source: 10.1.1.3\n      translated destination: 239.4.4.0/32\n      replica rule HW addr: 0x00000000ed1a5580\n      match: octets 0 packets 0\n    replica node info:\n      translated source: 10.1.1.2\n      translated destination: 239.3.3.0/32\n      replica rule HW addr: 0x00000000ed1a5540\n      match: octets 0 packets 0\n",
+      "expected": {
+        "interfaces": {
+          "Vif1": {
+            "0x00000000e9d2fd00": {
+              "vif_name": "Vif1",
+              "vif_if_handle": 5997,
+              "replica_count": 1,
+              "hash_val": 10,
+              "prefix": "33.0.0.0/24",
+              "replica_nodes": {
+                "0x00000000ed1a5500": {
+                  "source_filter": "66.1.1.0/24",
+                  "translated_source": "122.2.2.0",
+                  "translated_destination": "233.23.2.0/24",
+                  "match": {
+                    "octets": 0,
+                    "packets": 0
+                  }
+                }
+              }
+            },
+            "0x00000000e9d2fd60": {
+              "vif_name": "Vif1",
+              "vif_if_handle": 5997,
+              "replica_count": 1,
+              "hash_val": 4,
+              "prefix": "200.0.0.0/24",
+              "replica_nodes": {
+                "0x00000000ed1a55c0": {
+                  "translated_source": "100.1.1.1",
+                  "translated_destination": "225.225.225.0/24",
+                  "match": {
+                    "octets": 0,
+                    "packets": 0
+                  }
+                }
+              }
+            },
+            "0x00000000e9d2fd30": {
+              "vif_name": "Vif1",
+              "vif_if_handle": 5997,
+              "ingress_name": "GigabitEthernet5",
+              "ingress_if_handle": 10,
+              "replica_count": 2,
+              "hash_val": 2,
+              "prefix": "66.0.0.7/32",
+              "replica_nodes": {
+                "0x00000000ed1a5580": {
+                  "translated_source": "10.1.1.3",
+                  "translated_destination": "239.4.4.0/32",
+                  "match": {
+                    "octets": 0,
+                    "packets": 0
+                  }
+                },
+                "0x00000000ed1a5540": {
+                  "translated_source": "10.1.1.2",
+                  "translated_destination": "239.3.3.0/32",
+                  "match": {
+                    "octets": 0,
+                    "packets": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

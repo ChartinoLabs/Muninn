@@ -1,0 +1,141 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active interface all statistics drop_summary",
+  "schema": {
+    "name": "ShowQfpInterfaceAllStatisticsResult",
+    "fields": {
+      "receive_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic classification as printed.",
+          "value": {
+            "name": "Traffic",
+            "fields": {
+              "packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "octets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "transmit_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic classification as printed.",
+          "value": {
+            "type": "ref",
+            "name": "Traffic"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "input_drop_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface packet drop reason.",
+          "value": {
+            "type": "ref",
+            "name": "Traffic"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "output_drop_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface packet drop reason.",
+          "value": {
+            "type": "ref",
+            "name": "Traffic"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "drop_stats_summary": {
+        "type": {
+          "name": "DropSummary",
+          "fields": {
+            "notes": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "interfaces": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Interface name.",
+                "value": {
+                  "name": "InterfaceDrops",
+                  "fields": {
+                    "rx_pkts": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_pkts": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface drops with a wrapped statistics note",
+      "input": "pm9008#show platform hardware qfp active interface all statistics drop_summary\n----------------------------------------------------------------\nDrop Stats Summary:\nnote: 1) these drop stats are only updated when PAL\n         reads the interface stats.\n      2) the interface stats include the subinterface\n\nInterface                                       Rx Pkts             Tx Pkts\n---------------------------------------------------------------------------\nGigabitEthernet0/0/0                                 16                   0\nGigabitEthernet0/0/1                            1526420                   0\nGigabitEthernet0/0/2                              12994                   6",
+      "expected": {
+        "drop_stats_summary": {
+          "interfaces": {
+            "GigabitEthernet0/0/0": {
+              "rx_pkts": 16,
+              "tx_pkts": 0
+            },
+            "GigabitEthernet0/0/1": {
+              "rx_pkts": 1526420,
+              "tx_pkts": 0
+            },
+            "GigabitEthernet0/0/2": {
+              "rx_pkts": 12994,
+              "tx_pkts": 6
+            }
+          },
+          "notes": [
+            "these drop stats are only updated when PAL reads the interface stats.",
+            "the interface stats include the subinterface"
+          ]
+        }
+      }
+    }
+  ]
+}

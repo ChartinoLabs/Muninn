@@ -1,0 +1,303 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature td datapath statistics",
+  "schema": {
+    "name": "ShowQfpTdDatapathStatisticsResult",
+    "fields": {
+      "pool_usage": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "TD memory pool name.",
+          "value": {
+            "name": "PoolUsage",
+            "fields": {
+              "alloc": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fail": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "receive": {
+        "type": {
+          "name": "Receive",
+          "fields": {
+            "alg_proc_csum": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "off_csum": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "lisp_seg": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "out_of_order": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "retrans": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "overlap": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "dup_ack": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "send": {
+        "type": {
+          "name": "Send",
+          "fields": {
+            "rx_ack": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "rst": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hold_rst": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tx_hold_rexmit": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tx_rexmit": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tx_seg": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "events_errors": {
+        "type": {
+          "name": "EventsErrors",
+          "fields": {
+            "tcp_fixup_drop": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "invalid_sync": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "invalid_opt": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tcp_invalid_rx": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "invalid_tx": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pkt_err": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "mem_err": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pa_err": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hex_limit": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tcp_flag_noack": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "punt_err": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "l2_not_supported": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "first_pkt_non_syn": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Pool usage and receive, send, and error counters",
+      "input": "show platform hardware qfp active feature td datapath statistics\n\nPool Usage\nvtcp info alloc:             2 free:                 0 fail:                 0\npkt buf alloc:               0 free:                 0 fail:                 0\nbuf size alloc:              0 free:                 0\n\nReceive\nalg_proc_csum:               0 off_csum:             0 lisp_seg:             0\nout of order:                0 retrans:              0 overlap:              0\ndup ack:                     2\n\nSend\nrx ack:                      0 rst:                  0 hold_rst:             0\ntx_hold_rexmit:              0 tx_rexmit:            0 tx_seg:               0\n\nEvents Errors\ntcp_fixup_drop:              0 invalid_sync:         0 invalid_opt:          0\ntcp_invalid_rx:              0 invalid_tx:           0 pkt_err:              0\nmem_err:                     0 pa_err:               0 hex_limit:            0\ntcp_flag_noack:              0  punt_err:            0\n\nR1#",
+      "expected": {
+        "pool_usage": {
+          "vtcp info": {
+            "alloc": 2,
+            "free": 0,
+            "fail": 0
+          },
+          "pkt buf": {
+            "alloc": 0,
+            "free": 0,
+            "fail": 0
+          },
+          "buf size": {
+            "alloc": 0,
+            "free": 0
+          }
+        },
+        "receive": {
+          "alg_proc_csum": 0,
+          "off_csum": 0,
+          "lisp_seg": 0,
+          "out_of_order": 0,
+          "retrans": 0,
+          "overlap": 0,
+          "dup_ack": 2
+        },
+        "send": {
+          "rx_ack": 0,
+          "rst": 0,
+          "hold_rst": 0,
+          "tx_hold_rexmit": 0,
+          "tx_rexmit": 0,
+          "tx_seg": 0
+        },
+        "events_errors": {
+          "tcp_fixup_drop": 0,
+          "invalid_sync": 0,
+          "invalid_opt": 0,
+          "tcp_invalid_rx": 0,
+          "invalid_tx": 0,
+          "pkt_err": 0,
+          "mem_err": 0,
+          "pa_err": 0,
+          "hex_limit": 0,
+          "tcp_flag_noack": 0,
+          "punt_err": 0
+        }
+      }
+    },
+    {
+      "name": "Additional L2 and first packet counters",
+      "input": "show platform hardware qfp active feature td datapath statistics\n\nPool Usage\n\nvtcp info alloc:             2 free:                 0 fail:                 0\n\npkt buf alloc:               0 free:                 0 fail:                 0\n\nbuf size alloc:              0 free:                 0 \n\n\n\nReceive \n\nalg_proc_csum:               0 off_csum:             0 lisp_seg:             0\n\nout of order:                0 retrans:              0 overlap:              0\n\ndup ack:                     3 \n\n\n\nSend \n\nrx ack:                      0 rst:                  0 hold_rst:             0\n\ntx_hold_rexmit:              0 tx_rexmit:            0 tx_seg:               0\n\n\n\nEvents Errors\n\ntcp_fixup_drop:              0 invalid_sync:         0 invalid_opt:          0\n\ntcp_invalid_rx:              0 invalid_tx:           0 pkt_err:              0\n\nmem_err:                     0 pa_err:               0 hex_limit:            0\n\ntcp_flag_noack:              0 punt_err:             0 L2_not_supported      0\n\nfirst_pkt_non_syn:          0\n\n\n\nD1#",
+      "expected": {
+        "pool_usage": {
+          "vtcp info": {
+            "alloc": 2,
+            "free": 0,
+            "fail": 0
+          },
+          "pkt buf": {
+            "alloc": 0,
+            "free": 0,
+            "fail": 0
+          },
+          "buf size": {
+            "alloc": 0,
+            "free": 0
+          }
+        },
+        "receive": {
+          "alg_proc_csum": 0,
+          "off_csum": 0,
+          "lisp_seg": 0,
+          "out_of_order": 0,
+          "retrans": 0,
+          "overlap": 0,
+          "dup_ack": 3
+        },
+        "send": {
+          "rx_ack": 0,
+          "rst": 0,
+          "hold_rst": 0,
+          "tx_hold_rexmit": 0,
+          "tx_rexmit": 0,
+          "tx_seg": 0
+        },
+        "events_errors": {
+          "tcp_fixup_drop": 0,
+          "invalid_sync": 0,
+          "invalid_opt": 0,
+          "tcp_invalid_rx": 0,
+          "invalid_tx": 0,
+          "pkt_err": 0,
+          "mem_err": 0,
+          "pa_err": 0,
+          "hex_limit": 0,
+          "tcp_flag_noack": 0,
+          "punt_err": 0,
+          "l2_not_supported": 0,
+          "first_pkt_non_syn": 0
+        }
+      }
+    }
+  ]
+}

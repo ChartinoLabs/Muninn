@@ -1,0 +1,205 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active interface all statistics",
+  "schema": {
+    "name": "ShowQfpInterfaceAllStatisticsResult",
+    "fields": {
+      "receive_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic classification as printed.",
+          "value": {
+            "name": "Traffic",
+            "fields": {
+              "packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "octets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "transmit_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic classification as printed.",
+          "value": {
+            "type": "ref",
+            "name": "Traffic"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "input_drop_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface packet drop reason.",
+          "value": {
+            "type": "ref",
+            "name": "Traffic"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "output_drop_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface packet drop reason.",
+          "value": {
+            "type": "ref",
+            "name": "Traffic"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "drop_stats_summary": {
+        "type": {
+          "name": "DropSummary",
+          "fields": {
+            "notes": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "interfaces": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Interface name.",
+                "value": {
+                  "name": "InterfaceDrops",
+                  "fields": {
+                    "rx_pkts": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_pkts": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Traffic and drop counters followed by a subinterface summary",
+      "input": "show platform hardware qfp active interface all statistics\n\n----------------------------------------------------------------\nReceive Stats                             Packets        Octets \n----------------------------------------------------------------\n  Ipv4                                       9             810\n  Ipv6                                       0               0\n  Tag                                        0               0\n  McastIpv4                                  0               0\n  McastIpv6                                  0               0\n  Other                                      2             136\n----------------------------------------------------------------\nTransmit Stats                            Packets        Octets \n----------------------------------------------------------------\n  Ipv4                                       0               0\n  Ipv6                                       1             154\n  Tag                                        0               0\n  McastIpv4                                  0               0\n  McastIpv6                                  0               0\n  Other                                      0               0\n----------------------------------------------------------------\nInput Drop Stats                          Packets        Octets  \n---------------------------------------------------------------\nIpv4NoRoute                                   182         22996  \nMplsIpv6FragReq                                 1          1515  \nUnconfiguredIpv4Fia                           550         49120  \n----------------------------------------------------------------\nOutput Drop Stats                         Packets        Octets  \n---------------------------------------------------------------\nIpv4NoRoute                                    13          3721  \n----------------------------------------------------------------\nDrop Stats Summary:\nnote: 1) these drop stats are only updated when PAL reads the interface stats.\n      2) the interface stats include the subinterface\nInterface                                       Rx Pkts             Tx Pkts\n---------------------------------------------------------------------------\nGigabitEthernet0/0/0.775                           3209                  20\n\n",
+      "expected": {
+        "receive_stats": {
+          "Ipv4": {
+            "packets": 9,
+            "octets": 810
+          },
+          "Ipv6": {
+            "packets": 0,
+            "octets": 0
+          },
+          "Tag": {
+            "packets": 0,
+            "octets": 0
+          },
+          "McastIpv4": {
+            "packets": 0,
+            "octets": 0
+          },
+          "McastIpv6": {
+            "packets": 0,
+            "octets": 0
+          },
+          "Other": {
+            "packets": 2,
+            "octets": 136
+          }
+        },
+        "transmit_stats": {
+          "Ipv4": {
+            "packets": 0,
+            "octets": 0
+          },
+          "Ipv6": {
+            "packets": 1,
+            "octets": 154
+          },
+          "Tag": {
+            "packets": 0,
+            "octets": 0
+          },
+          "McastIpv4": {
+            "packets": 0,
+            "octets": 0
+          },
+          "McastIpv6": {
+            "packets": 0,
+            "octets": 0
+          },
+          "Other": {
+            "packets": 0,
+            "octets": 0
+          }
+        },
+        "input_drop_stats": {
+          "Ipv4NoRoute": {
+            "packets": 182,
+            "octets": 22996
+          },
+          "MplsIpv6FragReq": {
+            "packets": 1,
+            "octets": 1515
+          },
+          "UnconfiguredIpv4Fia": {
+            "packets": 550,
+            "octets": 49120
+          }
+        },
+        "output_drop_stats": {
+          "Ipv4NoRoute": {
+            "packets": 13,
+            "octets": 3721
+          }
+        },
+        "drop_stats_summary": {
+          "interfaces": {
+            "GigabitEthernet0/0/0.775": {
+              "rx_pkts": 3209,
+              "tx_pkts": 20
+            }
+          },
+          "notes": [
+            "these drop stats are only updated when PAL reads the interface stats.",
+            "the interface stats include the subinterface"
+          ]
+        }
+      }
+    }
+  ]
+}
