@@ -1,0 +1,133 @@
+{
+  "os": "juniper_junos",
+  "command": "show rsvp session transit",
+  "schema": {
+    "name": "ShowRsvpSessionResult",
+    "fields": {
+      "directions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Session direction, such as Transit.",
+          "value": {
+            "name": "RsvpDirection",
+            "fields": {
+              "session_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_displayed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "up": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "down": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sessions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Destination IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Label-switched path name.",
+                      "value": {
+                        "name": "SessionEntry",
+                        "fields": {
+                          "state": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "active_route": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "style": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "label_in": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                "str"
+                              ]
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "label_out": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                "str"
+                              ]
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "One transit session without ingress or egress headings",
+      "input": "\n        show rsvp session transit\n        Transit RSVP: 1 sessions\n        To              From            State   Rt Style Labelin Labelout LSPname\n        10.64.4.4         10.16.2.2         Up       0  1 FF      22       22 test_lsp_01\n        Total 1 displayed, Up 1, Down 0",
+      "expected": {
+        "directions": {
+          "Transit": {
+            "session_count": 1,
+            "total_displayed": 1,
+            "up": 1,
+            "down": 0,
+            "sessions": {
+              "10.64.4.4": {
+                "10.16.2.2": {
+                  "test_lsp_01": {
+                    "state": "Up",
+                    "active_route": 0,
+                    "style": "1 FF",
+                    "label_in": 22,
+                    "label_out": 22
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "os": "juniper_junos",
+  "command": "show rsvp neighbor",
+  "schema": {
+    "name": "ShowRsvpNeighborResult",
+    "fields": {
+      "learned": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "RsvpNeighborEntry",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbor_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "idle_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "up_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "down_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_changed_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hello_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "messages_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_instance": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_instance": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "refresh_reduction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_end": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ack_extension": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "enhanced_frr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "total_lsps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "phop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pphop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nhop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nnhop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbor counts with zero and elapsed idle times",
+      "input": "\n    show rsvp neighbor\n    RSVP neighbor: 4 learned\n    Address            Idle Up/Dn LastChange HelloInt HelloTx/Rx MsgRcvd\n    10.34.3.252      15:55  0/0       15:52        9   106/0    0\n    10.169.14.240    34:15  0/0       34:13        9   229/0    0\n    10.169.14.157        0  1/0       34:13        9   230/229  333\n    192.168.145.218       0  1/0       15:55        9   105/105  197",
+      "expected": {
+        "learned": 4,
+        "neighbors": {
+          "10.34.3.252": {
+            "address": "10.34.3.252",
+            "idle_seconds": "15:55",
+            "up_count": 0,
+            "down_count": 0,
+            "last_changed_time": "15:52",
+            "hello_interval_seconds": 9,
+            "hello_sent": 106,
+            "hello_received": 0,
+            "messages_received": 0
+          },
+          "10.169.14.240": {
+            "address": "10.169.14.240",
+            "idle_seconds": "34:15",
+            "up_count": 0,
+            "down_count": 0,
+            "last_changed_time": "34:13",
+            "hello_interval_seconds": 9,
+            "hello_sent": 229,
+            "hello_received": 0,
+            "messages_received": 0
+          },
+          "10.169.14.157": {
+            "address": "10.169.14.157",
+            "idle_seconds": 0,
+            "up_count": 1,
+            "down_count": 0,
+            "last_changed_time": "34:13",
+            "hello_interval_seconds": 9,
+            "hello_sent": 230,
+            "hello_received": 229,
+            "messages_received": 333
+          },
+          "192.168.145.218": {
+            "address": "192.168.145.218",
+            "idle_seconds": 0,
+            "up_count": 1,
+            "down_count": 0,
+            "last_changed_time": "15:55",
+            "hello_interval_seconds": 9,
+            "hello_sent": 105,
+            "hello_received": 105,
+            "messages_received": 197
+          }
+        }
+      }
+    }
+  ]
+}

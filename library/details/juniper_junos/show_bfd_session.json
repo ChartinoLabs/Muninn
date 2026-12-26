@@ -1,0 +1,294 @@
+{
+  "os": "juniper_junos",
+  "command": "show bfd session",
+  "schema": {
+    "name": "ShowBfdSessionResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "BfdPeer",
+            "fields": {
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "BfdSessionEntry",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "detect_time": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "transmit_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "multiplier": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "clients": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "BFD client protocol.",
+                          "value": {
+                            "name": "BfdClient",
+                            "fields": {
+                              "intervals": {
+                                "type": {
+                                  "name": "ClientIntervals",
+                                  "fields": {
+                                    "tx_interval": {
+                                      "type": "float",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "rx_interval": {
+                                      "type": "float",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "realms": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Client protocol realm.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "OSPF area ID, as a number or dotted decimal.",
+                                    "value": {
+                                      "type": "ref",
+                                      "name": "ClientIntervals"
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "session_up_time": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_down_time": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "previous_up_time": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_diagnostic": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_diagnostic": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "min_async_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "min_slow_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "adaptive_async_tx_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "adaptive_async_rx_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_min_tx_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_min_rx_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_multiplier": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_min_tx_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_min_rx_interval": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_multiplier": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_discriminator": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_discriminator": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "echo_mode": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_control_plane_independent": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "without_interface": {
+                "type": {
+                  "type": "ref",
+                  "name": "BfdSessionEntry"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_clients": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cumulative_transmit_rate_pps": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "cumulative_receive_rate_pps": {
+        "type": "float",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BFD peers with and without an interface",
+      "input": "\nAddress                  State     Interface      Time     Interval  Multiplier\n10.0.0.1             Up                       1.500     0.500        3\n10.0.0.2               Up        ge-0/0/0.0     1.500     0.500        3\n\n2 sessions, 2 clients\nCumulative transmit rate 4.0 pps, cumulative receive rate 4.0 pps\n",
+      "expected": {
+        "sessions": {
+          "10.0.0.1": {
+            "without_interface": {
+              "state": "Up",
+              "detect_time": 1.5,
+              "transmit_interval": 0.5,
+              "multiplier": 3
+            }
+          },
+          "10.0.0.2": {
+            "interfaces": {
+              "ge-0/0/0.0": {
+                "state": "Up",
+                "detect_time": 1.5,
+                "transmit_interval": 0.5,
+                "multiplier": 3
+              }
+            }
+          }
+        },
+        "total_sessions": 2,
+        "total_clients": 2,
+        "cumulative_transmit_rate_pps": 4.0,
+        "cumulative_receive_rate_pps": 4.0
+      }
+    },
+    {
+      "name": "Zero BFD sessions and a master prompt",
+      "input": "\n\n0 sessions, 0 clients\n\nCumulative transmit rate 0.0 pps, cumulative receive rate 0.0 pps\n\n\n\n{master}",
+      "expected": {
+        "sessions": {},
+        "total_sessions": 0,
+        "total_clients": 0,
+        "cumulative_transmit_rate_pps": 0.0,
+        "cumulative_receive_rate_pps": 0.0
+      }
+    }
+  ]
+}

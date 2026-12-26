@@ -1,0 +1,246 @@
+{
+  "os": "juniper_junos",
+  "command": "show rsvp neighbor detail",
+  "schema": {
+    "name": "ShowRsvpNeighborResult",
+    "fields": {
+      "learned": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "RsvpNeighborEntry",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbor_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "idle_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "up_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "down_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_changed_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hello_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "messages_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_instance": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_instance": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "refresh_reduction": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_end": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ack_extension": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "enhanced_frr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "total_lsps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "phop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pphop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nhop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nnhop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Down node neighbors and active neighbors with FRR counts",
+      "input": "\n        show rsvp neighbor detail\n        RSVP neighbor: 4 learned\n        Address: 10.34.3.252 status: Down (Node neighbor)\n        Last changed time: 27:54, Idle: 27:55 sec, Up cnt: 0, Down cnt: 0\n        Message received: 0\n        Hello: sent 187, received: 0, interval: 9 sec\n        Remote instance: 0x0, Local instance: 0xf81317e\n        Refresh reduction:  not operational\n            Remote end: disabled, Ack-extension: disabled\n        Enhanced FRR: Disabled\n\n        Address: 10.169.14.240 status: Down (Node neighbor)\n        Last changed time: 46:15, Idle: 46:15 sec, Up cnt: 0, Down cnt: 0\n        Message received: 0\n        Hello: sent 309, received: 0, interval: 9 sec\n        Remote instance: 0x0, Local instance: 0x1a61c152\n        Refresh reduction:  not operational\n            Remote end: disabled, Ack-extension: disabled\n        Enhanced FRR: Disabled\n\n        Address: 10.169.14.157 via: ge-0/0/0.0 status: Up\n        Last changed time: 46:15, Idle: 0 sec, Up cnt: 1, Down cnt: 0\n        Message received: 695\n        Hello: sent 310, received: 309, interval: 9 sec\n        Remote instance: 0xe6740271, Local instance: 0xb6ab962a\n        Refresh reduction:  operational\n            Remote end: enabled, Ack-extension: enabled\n        Enhanced FRR: Enabled\n            LSPs (total 30): Phop 30, PPhop 0, Nhop 0, NNhop 0\n\n        Address: 192.168.145.218 via: ge-0/0/1.1 status: Up\n        Last changed time: 27:57, Idle: 0 sec, Up cnt: 1, Down cnt: 0\n        Message received: 557\n        Hello: sent 183, received: 183, interval: 9 sec\n        Remote instance: 0xa1a75540, Local instance: 0x41ad0a42\n        Refresh reduction:  operational\n            Remote end: enabled, Ack-extension: enabled\n        Enhanced FRR: Enabled\n            LSPs (total 30): Phop 0, PPhop 0, Nhop 30, NNhop 0",
+      "expected": {
+        "learned": 4,
+        "neighbors": {
+          "10.34.3.252": {
+            "address": "10.34.3.252",
+            "status": "Down",
+            "neighbor_type": "Node neighbor",
+            "last_changed_time": "27:54",
+            "idle_seconds": "27:55",
+            "up_count": 0,
+            "down_count": 0,
+            "messages_received": 0,
+            "hello_sent": 187,
+            "hello_received": 0,
+            "hello_interval_seconds": 9,
+            "remote_instance": "0x0",
+            "local_instance": "0xf81317e",
+            "refresh_reduction": "not operational",
+            "remote_end": "disabled",
+            "ack_extension": "disabled",
+            "enhanced_frr": "Disabled"
+          },
+          "10.169.14.240": {
+            "address": "10.169.14.240",
+            "status": "Down",
+            "neighbor_type": "Node neighbor",
+            "last_changed_time": "46:15",
+            "idle_seconds": "46:15",
+            "up_count": 0,
+            "down_count": 0,
+            "messages_received": 0,
+            "hello_sent": 309,
+            "hello_received": 0,
+            "hello_interval_seconds": 9,
+            "remote_instance": "0x0",
+            "local_instance": "0x1a61c152",
+            "refresh_reduction": "not operational",
+            "remote_end": "disabled",
+            "ack_extension": "disabled",
+            "enhanced_frr": "Disabled"
+          },
+          "10.169.14.157": {
+            "address": "10.169.14.157",
+            "interface": "ge-0/0/0.0",
+            "status": "Up",
+            "last_changed_time": "46:15",
+            "idle_seconds": 0,
+            "up_count": 1,
+            "down_count": 0,
+            "messages_received": 695,
+            "hello_sent": 310,
+            "hello_received": 309,
+            "hello_interval_seconds": 9,
+            "remote_instance": "0xe6740271",
+            "local_instance": "0xb6ab962a",
+            "refresh_reduction": "operational",
+            "remote_end": "enabled",
+            "ack_extension": "enabled",
+            "enhanced_frr": "Enabled",
+            "total_lsps": 30,
+            "phop": 30,
+            "pphop": 0,
+            "nhop": 0,
+            "nnhop": 0
+          },
+          "192.168.145.218": {
+            "address": "192.168.145.218",
+            "interface": "ge-0/0/1.1",
+            "status": "Up",
+            "last_changed_time": "27:57",
+            "idle_seconds": 0,
+            "up_count": 1,
+            "down_count": 0,
+            "messages_received": 557,
+            "hello_sent": 183,
+            "hello_received": 183,
+            "hello_interval_seconds": 9,
+            "remote_instance": "0xa1a75540",
+            "local_instance": "0x41ad0a42",
+            "refresh_reduction": "operational",
+            "remote_end": "enabled",
+            "ack_extension": "enabled",
+            "enhanced_frr": "Enabled",
+            "total_lsps": 30,
+            "phop": 0,
+            "pphop": 0,
+            "nhop": 30,
+            "nnhop": 0
+          }
+        }
+      }
+    }
+  ]
+}

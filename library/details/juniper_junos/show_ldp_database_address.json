@@ -1,0 +1,81 @@
+{
+  "os": "juniper_junos",
+  "command": "show ldp database <address>",
+  "schema": {
+    "name": "ShowLdpDatabaseSessionResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local LDP router ID and label space ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Peer LDP router ID and label space ID separated by a colon.",
+            "value": {
+              "name": "DatabaseSession",
+              "fields": {
+                "input": {
+                  "type": {
+                    "name": "LabelDatabase",
+                    "fields": {
+                      "labels_received": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "labels_advertised": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "labels": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                          "value": {
+                            "name": "LabelBinding",
+                            "fields": {
+                              "label": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "output": {
+                  "type": {
+                    "type": "ref",
+                    "name": "LabelDatabase"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
