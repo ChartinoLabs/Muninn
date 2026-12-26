@@ -72,6 +72,7 @@ _LIST_FIELDS: frozenset[str] = frozenset(
 )
 
 
+@register(OS.PALOALTO_PANOS, "test security-policy-match")
 @register(
     OS.PALOALTO_PANOS,
     r"test security-policy-match (?P<arguments>.+)",

@@ -669,6 +669,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Only the onlink flag differs.
         "linux/ip_route_show/001_mixed_routes/expected.json",
         "linux/ip_route_show/002_linkdown_routes/expected.json",
+        "linux/ip_route_show_table_all/001_local/expected.json",
         # --- Nokia SR OS ---
         # BGP paths can share a next hop and have no path ID.
         "nokia_sros/show_router_bgp_routes_vpn-ipv4/001_vpn_routes/expected.json",
@@ -678,7 +679,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "paloalto_panos/show_routing_route/002_host_and_internal_routes/expected.json",
         "paloalto_panos/show_routing_route/003_bgp_and_ospf_routes/expected.json",
         # --- Viptela ---
+        # Ordered events can repeat or share a timestamp across peers.
+        "viptela/show_control_connection-history/001_errors/expected.json",
+        "viptela/show_reboot_history/001_activation/expected.json",
         # Connected paths lack a next-hop address and paths can share an interface.
+        "viptela/show_ip_routes/001_bgp/expected.json",
+        "viptela/show_ip_routes/002_multipath/expected.json",
         "viptela/show_ip_route/001_lab_manager/expected.json",
         "viptela/show_ip_route/002_lab_controller/expected.json",
         "viptela/show_ip_route/003_lab_validator/expected.json",

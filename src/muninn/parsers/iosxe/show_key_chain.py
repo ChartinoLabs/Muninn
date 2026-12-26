@@ -106,6 +106,7 @@ def _tcp_field(line: str, key: Key) -> None:
         )
 
 
+@register(OS.CISCO_IOS, "show key chain")
 @register(OS.CISCO_IOSXE, "show key chain")
 class ShowKeyChainParser(BaseParser[KeyChainResult, "KeyChainResultWithNulls"]):
     """Parse key chains, including MacSEC and TCP chains."""

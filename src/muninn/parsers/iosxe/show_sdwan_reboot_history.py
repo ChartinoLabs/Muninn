@@ -28,6 +28,7 @@ class ShowSdwanRebootHistoryResult(TypedDict):
     history: list[Reboot]
 
 
+@register(OS.CISCO_VIPTELA, "show reboot history")
 @register(OS.CISCO_IOSXE, "show sdwan reboot history")
 class ShowSdwanRebootHistoryParser(
     BaseParser[ShowSdwanRebootHistoryResult, "ShowSdwanRebootHistoryResultWithNulls"]

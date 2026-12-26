@@ -56,6 +56,25 @@ class ShowSdwanOmpSummaryModel(MuninnModel):
     vsmart_peers: int | None = None
     vedge_peers: int | None = None
     policy_queue: int | None = None
+    ro_te_routes_sent: int | None = None
+    routes_ipv6_received: int | None = None
+    routes_ipv6_sent: int | None = None
+    ro_te_routes_ipv6_sent: int | None = None
+    route_prefixes_received: int | None = None
+    route_ipv6_prefixes_received: int | None = None
+    link_routes_received: int | None = None
+    link_routes_sent: int | None = None
+    services_received_ipv6: int | None = None
+    services_installed_ipv6: int | None = None
+    services_sent_ipv6: int | None = None
+    l2_statuses_received: int | None = None
+    l2_statuses_installed: int | None = None
+    l2_statuses_sent: int | None = None
+    cap_update_sent: int | None = None
+    cap_update_received: int | None = None
+    peers_down_in_gr: int | None = None
+    topology: str | None = None
+    ribout_generation_paused: bool | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

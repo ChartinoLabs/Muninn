@@ -684,6 +684,7 @@ def _parse_session_block(
 @register(
     OS.CISCO_IOSXE, rf"show crypto session remote (?P<remote>{IPV4_ADDRESS}) detail"
 )
+@register(OS.CISCO_IOS, "show crypto session")
 @register(OS.CISCO_IOSXE, "show crypto session")
 @register(OS.CISCO_IOSXE, "show crypto session detail")
 @register(OS.CISCO_IOS, "show crypto session detail")

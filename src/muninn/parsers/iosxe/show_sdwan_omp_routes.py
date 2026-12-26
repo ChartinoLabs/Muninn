@@ -103,6 +103,7 @@ def _path(match: re.Match[str], tenant: str | None) -> OmpRoutePath:
 )
 @register(OS.CISCO_IOSXE, r"show sdwan omp routes vpn (?P<vpn>\d+)")
 @register(OS.CISCO_IOSXE, r"show sdwan omp routes (?P<prefix>\d[\d./]+)")
+@register(OS.CISCO_VIPTELA, "show omp routes")
 @register(OS.CISCO_IOSXE, "show sdwan omp routes")
 class ShowSdwanOmpRoutesParser(
     BaseParser[ShowSdwanOmpRoutesResult, "ShowSdwanOmpRoutesResultWithNulls"]

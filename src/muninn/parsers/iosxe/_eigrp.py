@@ -10,7 +10,7 @@ AsNumber = Annotated[str, SchemaDoc("EIGRP autonomous system number.")]
 
 _HEADER = re.compile(
     r"(?:IP-EIGRP|EIGRP-IPv[46](?::\(\d+\))?)"
-    r"(?:\s+VR\(\S+\)\s+Address-Family)?"
+    r"(?:\s+VR\((?P<vr>\S+)\)\s+Address-Family)?"
     r"\s+Neighbors for (?:AS\(\s*(?P<asn>\d+(?:\.\d+)?)\s*\)|process (?P<process>\d+))"
     r"(?:\s+VRF\((?P<vrf>[^)]*)\))?",
     re.IGNORECASE,
@@ -40,7 +40,9 @@ def _is_heading(line: str) -> bool:
     )
 
 
-def neighbor_lines(output: str, result: dict) -> Iterator[tuple[dict, str]]:
+def neighbor_lines(
+    output: str, result: dict, *, named: bool = False
+) -> Iterator[tuple[dict, str]]:
     """Select the neighbor table for each row using only printed AS and VRF keys."""
     # Named mode can wrap the VRF onto a separate line.
     output = re.sub(r"[ \t]*\r?\n[ \t]+VRF\(", " VRF(", output)
@@ -51,8 +53,12 @@ def neighbor_lines(output: str, result: dict) -> Iterator[tuple[dict, str]]:
             continue
         if header := _HEADER.fullmatch(line):
             scope = result
+            if named and header["vr"]:
+                scope = scope.setdefault("virtual_routers", {}).setdefault(
+                    header["vr"], {}
+                )
             if vrf := header["vrf"]:
-                scope = result.setdefault("vrfs", {}).setdefault(vrf, {})
+                scope = scope.setdefault("vrfs", {}).setdefault(vrf, {})
             number = header["asn"] or header["process"]
             table = scope.setdefault("autonomous_systems", {}).setdefault(
                 number, {"neighbors": {}}

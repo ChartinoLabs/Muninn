@@ -22,6 +22,7 @@ class ShowSdwanOmpTlocPathsResult(TypedDict):
     tloc_paths: dict[TlocAddress, dict[Color, list[str]]]
 
 
+@register(OS.CISCO_VIPTELA, "show omp tloc-paths")
 @register(OS.CISCO_IOSXE, "show sdwan omp tloc-paths")
 class ShowSdwanOmpTlocPathsParser(
     BaseParser[ShowSdwanOmpTlocPathsResult, "ShowSdwanOmpTlocPathsResultWithNulls"]

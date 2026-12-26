@@ -14,6 +14,7 @@ class NtpServerModel(MuninnModel):
     """Server address and explicitly configured options."""
 
     address: str
+    source: str | None = None
     key: int | None = None
     prefer: bool | None = None
 

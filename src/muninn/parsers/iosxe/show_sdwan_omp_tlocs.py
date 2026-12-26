@@ -196,6 +196,7 @@ def _read_paths(rows: deque[str], tloc: Tloc) -> None:
             _add_path(rows, peers)
 
 
+@register(OS.CISCO_VIPTELA, "show omp tlocs")
 @register(OS.CISCO_IOSXE, "show sdwan omp tlocs")
 class ShowSdwanOmpTlocsParser(
     BaseParser[ShowSdwanOmpTlocsResult, "ShowSdwanOmpTlocsResultWithNulls"]
@@ -212,7 +213,7 @@ class ShowSdwanOmpTlocsParser(
         # IOS-XE 17.15 prints a stray ")" before one of the labels.
         rows = deque(
             row.lstrip(") ")
-            for row in read_rows(output)
+            for row in read_rows(output, r"(?:sdwan )?omp tlocs")
             if not SEPARATOR_DASH_RE.fullmatch(row)
         )
         result = ShowSdwanOmpTlocsResult(tlocs={})

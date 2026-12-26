@@ -60,6 +60,7 @@ def _match_bfd_line(line: str, result: dict[str, int]) -> None:
             return
 
 
+@register(OS.CISCO_VIPTELA, "show bfd summary")
 @register(OS.CISCO_IOSXE, "show sdwan bfd summary")
 class ShowSdwanBfdSummaryParser(
     BaseParser[ShowSdwanBfdSummaryResult, "ShowSdwanBfdSummaryResultWithNulls"]
