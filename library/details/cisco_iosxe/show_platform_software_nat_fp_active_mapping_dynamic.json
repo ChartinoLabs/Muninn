@@ -1,0 +1,106 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software nat fp active mapping dynamic",
+  "schema": {
+    "name": "ShowPlatformSoftwareNatFpActiveMappingDynamicResult",
+    "fields": {
+      "mappings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NAT mapping ID.",
+          "value": {
+            "name": "DynamicMapping",
+            "fields": {
+              "domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lookup": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "pool_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "route_map_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_stats_update": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_refcount_value": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pool_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cgm_class_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cgm_class_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dynamic_pat": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic mapping with a route map and CGM classification",
+      "input": "Dump NAT dynamic mapping config\n\nMapping id: 2\n  Domain: INSIDE, Lookup: LOOKUP_LOCAL\n  Flags: routemap\n  Pool name: xyz, Pool id: 2\n  Route-map name: NAT-MAP\n    CGM class group: INSIDE_SRC_CG, CGM class id: 268435458\n  Dynamic PAT: No\n  Last stats update: 02/20 03:56:32.711040681\n  Last refcount value: 5\n",
+      "expected": {
+        "mappings": {
+          "2": {
+            "domain": "INSIDE",
+            "lookup": "LOOKUP_LOCAL",
+            "flags": [
+              "routemap"
+            ],
+            "pool_name": "xyz",
+            "pool_id": 2,
+            "route_map_name": "NAT-MAP",
+            "cgm_class_group": "INSIDE_SRC_CG",
+            "cgm_class_id": 268435458,
+            "dynamic_pat": "No",
+            "last_stats_update": "02/20 03:56:32.711040681",
+            "last_refcount_value": 5
+          }
+        }
+      }
+    }
+  ]
+}

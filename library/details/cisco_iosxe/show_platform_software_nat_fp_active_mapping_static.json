@@ -1,0 +1,149 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software nat fp active mapping static",
+  "schema": {
+    "name": "ShowPlatformSoftwareNatFpActiveMappingStaticResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "VrfMappings",
+            "fields": {
+              "mappings": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "NAT mapping ID.",
+                  "value": {
+                    "name": "StaticMapping",
+                    "fields": {
+                      "domain": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "lookup": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "pool_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "route_map_name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_stats_update": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_refcount_value": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "vrf_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "table_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "global_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "global_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "network_mask": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ig_is_interface_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static mapping in a named VRF with zero ports",
+      "input": "show platform software nat fp active mapping static\n\nDump NAT static mapping config\n\nMapping id: 1\n  VRF name: green, VRF id: 502, Table id: 502\n  Domain: INSIDE, Lookup: LOOKUP_LOCAL, Proto: none\n  Flags: Unknown\n  Local addr: 20.1.1.2, Local port: 0\n  Global addr: 200.1.1.2, Global port: 0\n  Network mask: 255.255.255.255\n  Pool ID: 0\n  IG is interface address: No\n  Route-map name:\n  Last stats update: 01/01 00:00:00.000\n  Last refcount value: 0\n",
+      "expected": {
+        "vrfs": {
+          "green": {
+            "mappings": {
+              "1": {
+                "vrf_id": 502,
+                "table_id": 502,
+                "domain": "INSIDE",
+                "lookup": "LOOKUP_LOCAL",
+                "local_address": "20.1.1.2",
+                "local_port": 0,
+                "global_address": "200.1.1.2",
+                "global_port": 0,
+                "network_mask": "255.255.255.255",
+                "pool_id": 0,
+                "ig_is_interface_address": "No",
+                "last_stats_update": "01/01 00:00:00.000",
+                "last_refcount_value": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

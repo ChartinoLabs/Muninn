@@ -1,0 +1,322 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software nat fp active translation",
+  "schema": {
+    "name": "ShowPlatformNatTranslationsActiveResult",
+    "fields": {
+      "translations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol in lowercase or `static` when the protocol column shows `---`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Inside global IPv4 address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Inside global port or ICMP identifier, or `no_port` when absent.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Outside global IPv4 address or `N/A` when absent.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Outside global port or ICMP identifier, or `no_port` when absent.",
+                  "value": {
+                    "name": "NatTranslationEntry",
+                    "fields": {
+                      "protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "inside_global": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "inside_local": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "outside_local": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outside_global": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "inside_global_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "inside_local_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "outside_local_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "outside_global_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "created": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_used": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "timeout": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "map_id_in": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rule_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "alg_application_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "wlan_flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mac_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "input_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "output_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "entry_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "use_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "in_packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "in_bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "out_packets": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "out_bytes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_translations": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "UDP, TCP, and ICMP translations with a printed total",
+      "input": "Pro  Inside global         Inside local          Outside local         Outside global\nudp  110.100.1.1:49186     5.0.0.2:49186         110.1.1.1:33438       110.1.1.1:33438\nudp  110.100.1.1:49187     5.0.0.2:49187         110.1.1.1:33439       110.1.1.1:33439\nudp  110.100.1.1:49185     5.0.0.2:49185         110.1.1.1:33437       110.1.1.1:33437\ntcp  120.100.1.1:60371     5.0.0.2:60371         120.1.1.1:23          120.1.1.1:23\nudp  120.100.1.1:49193     5.0.0.2:49193         120.1.1.1:33438       120.1.1.1:33438\nudp  120.100.1.1:49194     5.0.0.2:49194         120.1.1.1:33439       120.1.1.1:33439\nudp  120.100.1.1:49192     5.0.0.2:49192         120.1.1.1:33437       120.1.1.1:33437\nicmp 120.100.1.1:8         5.0.0.2:8             120.1.1.1:8           120.1.1.8\nTotal number of translations: 8",
+      "expected": {
+        "translations": {
+          "udp": {
+            "110.100.1.1": {
+              "49186": {
+                "110.1.1.1": {
+                  "33438": {
+                    "protocol": "udp",
+                    "inside_global": "110.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "110.1.1.1",
+                    "outside_global": "110.1.1.1",
+                    "inside_global_port": 49186,
+                    "inside_local_port": 49186,
+                    "outside_local_port": 33438,
+                    "outside_global_port": 33438
+                  }
+                }
+              },
+              "49187": {
+                "110.1.1.1": {
+                  "33439": {
+                    "protocol": "udp",
+                    "inside_global": "110.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "110.1.1.1",
+                    "outside_global": "110.1.1.1",
+                    "inside_global_port": 49187,
+                    "inside_local_port": 49187,
+                    "outside_local_port": 33439,
+                    "outside_global_port": 33439
+                  }
+                }
+              },
+              "49185": {
+                "110.1.1.1": {
+                  "33437": {
+                    "protocol": "udp",
+                    "inside_global": "110.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "110.1.1.1",
+                    "outside_global": "110.1.1.1",
+                    "inside_global_port": 49185,
+                    "inside_local_port": 49185,
+                    "outside_local_port": 33437,
+                    "outside_global_port": 33437
+                  }
+                }
+              }
+            },
+            "120.100.1.1": {
+              "49193": {
+                "120.1.1.1": {
+                  "33438": {
+                    "protocol": "udp",
+                    "inside_global": "120.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "120.1.1.1",
+                    "outside_global": "120.1.1.1",
+                    "inside_global_port": 49193,
+                    "inside_local_port": 49193,
+                    "outside_local_port": 33438,
+                    "outside_global_port": 33438
+                  }
+                }
+              },
+              "49194": {
+                "120.1.1.1": {
+                  "33439": {
+                    "protocol": "udp",
+                    "inside_global": "120.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "120.1.1.1",
+                    "outside_global": "120.1.1.1",
+                    "inside_global_port": 49194,
+                    "inside_local_port": 49194,
+                    "outside_local_port": 33439,
+                    "outside_global_port": 33439
+                  }
+                }
+              },
+              "49192": {
+                "120.1.1.1": {
+                  "33437": {
+                    "protocol": "udp",
+                    "inside_global": "120.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "120.1.1.1",
+                    "outside_global": "120.1.1.1",
+                    "inside_global_port": 49192,
+                    "inside_local_port": 49192,
+                    "outside_local_port": 33437,
+                    "outside_global_port": 33437
+                  }
+                }
+              }
+            }
+          },
+          "tcp": {
+            "120.100.1.1": {
+              "60371": {
+                "120.1.1.1": {
+                  "23": {
+                    "protocol": "tcp",
+                    "inside_global": "120.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "120.1.1.1",
+                    "outside_global": "120.1.1.1",
+                    "inside_global_port": 60371,
+                    "inside_local_port": 60371,
+                    "outside_local_port": 23,
+                    "outside_global_port": 23
+                  }
+                }
+              }
+            }
+          },
+          "icmp": {
+            "120.100.1.1": {
+              "8": {
+                "120.1.1.8": {
+                  "no_port": {
+                    "protocol": "icmp",
+                    "inside_global": "120.100.1.1",
+                    "inside_local": "5.0.0.2",
+                    "outside_local": "120.1.1.1",
+                    "outside_global": "120.1.1.8",
+                    "inside_global_port": 8,
+                    "inside_local_port": 8,
+                    "outside_local_port": 8
+                  }
+                }
+              }
+            }
+          }
+        },
+        "total_translations": 8
+      }
+    }
+  ]
+}

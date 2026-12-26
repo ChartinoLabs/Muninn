@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software nat fp active interface",
+  "schema": {
+    "name": "ShowPlatformSoftwareNatFpActiveInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "NatInterface",
+            "fields": {
+              "interface_handle": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "static_host_allowed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "qfp_handle": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Outside and inside NAT interfaces with QFP handles",
+      "input": "Dump NAT interface config\n\nName: GigabitEthernet0/0/2, Inteface handle: 10\n  Domain: OUTSIDE, Static-host allowed: No\n  QFP handle: 9\n\nName: GigabitEthernet0/0/4, Inteface handle: 12\n  Domain: INSIDE, Static-host allowed: No\n  QFP handle: 11\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/2": {
+            "interface_handle": 10,
+            "domain": "OUTSIDE",
+            "static_host_allowed": "No",
+            "qfp_handle": 9
+          },
+          "GigabitEthernet0/0/4": {
+            "interface_handle": 12,
+            "domain": "INSIDE",
+            "static_host_allowed": "No",
+            "qfp_handle": 11
+          }
+        }
+      }
+    }
+  ]
+}

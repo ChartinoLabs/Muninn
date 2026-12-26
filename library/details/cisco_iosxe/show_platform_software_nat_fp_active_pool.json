@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software nat fp active pool",
+  "schema": {
+    "name": "ShowPlatformSoftwareNatFpActivePoolResult",
+    "fields": {
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NAT pool ID.",
+          "value": {
+            "name": "Pool",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "acct_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address_range_blocks": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address_ranges": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "First address in the pool range.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "last_stats_update": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_refcount_value": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single-address pool with no accounting name",
+      "input": "Dump NAT pool config\n\nID: 3, Name: abc, Type: Generic, Mask: 255.255.255.0\n  Flags: Unknown, Acct name:\n    Address range blocks: 1\n    Start: 42.0.0.3, End: 42.0.0.3\n  Last stats update: 02/20 03:57:22.711119081\n  Last refcount value: 1\n",
+      "expected": {
+        "pools": {
+          "3": {
+            "name": "abc",
+            "type": "Generic",
+            "mask": "255.255.255.0",
+            "address_range_blocks": 1,
+            "last_stats_update": "02/20 03:57:22.711119081",
+            "last_refcount_value": 1,
+            "address_ranges": {
+              "42.0.0.3": "42.0.0.3"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
