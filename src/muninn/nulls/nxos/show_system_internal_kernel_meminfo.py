@@ -10,8 +10,48 @@ class ShowSystemInternalKernelMeminfoResultWithNulls(TypedDict):
     """Memory sizes in KiB and huge page pool size in pages."""
 
     mem_total_kb: int | None
+    mem_free_kb: int | None
+    mem_available_kb: int | None
+    buffers_kb: int | None
+    cached_kb: int | None
+    swap_cached_kb: int | None
+    active_kb: int | None
+    inactive_kb: int | None
+    active_anon_kb: int | None
+    inactive_anon_kb: int | None
+    active_file_kb: int | None
+    inactive_file_kb: int | None
+    unevictable_kb: int | None
+    mlocked_kb: int | None
     swap_total_kb: int | None
+    swap_free_kb: int | None
+    dirty_kb: int | None
+    writeback_kb: int | None
+    anon_pages_kb: int | None
+    mapped_kb: int | None
+    shmem_kb: int | None
+    k_reclaimable_kb: int | None
+    slab_kb: int | None
+    s_reclaimable_kb: int | None
+    s_unreclaim_kb: int | None
+    kernel_stack_kb: int | None
+    page_tables_kb: int | None
+    nfs_unstable_kb: int | None
+    bounce_kb: int | None
+    writeback_tmp_kb: int | None
     commit_limit_kb: int | None
+    committed_as_kb: int | None
     vmalloc_total_kb: int | None
+    vmalloc_used_kb: int | None
+    vmalloc_chunk_kb: int | None
+    percpu_kb: int | None
+    hardware_corrupted_kb: int | None
     huge_pages_total: int | None
+    huge_pages_free: int | None
+    huge_pages_rsvd: int | None
+    huge_pages_surp: int | None
     huge_page_size_kb: int | None
+    hugetlb_kb: int | None
+    direct_map4k_kb: int | None
+    direct_map2m_kb: int | None
+    direct_map1g_kb: int | None

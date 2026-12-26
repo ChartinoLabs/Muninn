@@ -15,11 +15,51 @@ class ShowSystemInternalKernelMeminfoModel(MuninnModel):
     """Memory sizes in KiB and huge page pool size in pages."""
 
     mem_total_kb: int | None = None
+    mem_free_kb: int | None = None
+    mem_available_kb: int | None = None
+    buffers_kb: int | None = None
+    cached_kb: int | None = None
+    swap_cached_kb: int | None = None
+    active_kb: int | None = None
+    inactive_kb: int | None = None
+    active_anon_kb: int | None = None
+    inactive_anon_kb: int | None = None
+    active_file_kb: int | None = None
+    inactive_file_kb: int | None = None
+    unevictable_kb: int | None = None
+    mlocked_kb: int | None = None
     swap_total_kb: int | None = None
+    swap_free_kb: int | None = None
+    dirty_kb: int | None = None
+    writeback_kb: int | None = None
+    anon_pages_kb: int | None = None
+    mapped_kb: int | None = None
+    shmem_kb: int | None = None
+    k_reclaimable_kb: int | None = None
+    slab_kb: int | None = None
+    s_reclaimable_kb: int | None = None
+    s_unreclaim_kb: int | None = None
+    kernel_stack_kb: int | None = None
+    page_tables_kb: int | None = None
+    nfs_unstable_kb: int | None = None
+    bounce_kb: int | None = None
+    writeback_tmp_kb: int | None = None
     commit_limit_kb: int | None = None
+    committed_as_kb: int | None = None
     vmalloc_total_kb: int | None = None
+    vmalloc_used_kb: int | None = None
+    vmalloc_chunk_kb: int | None = None
+    percpu_kb: int | None = None
+    hardware_corrupted_kb: int | None = None
     huge_pages_total: int | None = None
+    huge_pages_free: int | None = None
+    huge_pages_rsvd: int | None = None
+    huge_pages_surp: int | None = None
     huge_page_size_kb: int | None = None
+    hugetlb_kb: int | None = None
+    direct_map4k_kb: int | None = None
+    direct_map2m_kb: int | None = None
+    direct_map1g_kb: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
