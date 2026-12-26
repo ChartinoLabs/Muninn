@@ -1,0 +1,129 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto datapath ipv4 snapshot non-zero",
+  "schema": {
+    "name": "ShowCryptoDatapathIpv4SnapshotNonZeroResult",
+    "fields": {
+      "statistics": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Statistics category, such as Success or Punt.",
+          "value": {
+            "name": "Snapshot",
+            "fields": {
+              "snapshot_at": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "operations": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Crypto datapath operation name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Counter label as printed, including truncated labels.",
+                    "value": "int"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 crypto statistics with truncated labels and an empty error category",
+      "input": "Router# show crypto datapath ipv4 snapshot non-zero\n \nSuccess Statistics: Snapshot at 21:34:30 PST Mar 4 2006 \n  crypto check input core \n    2nd round ok:            245      1st round ok:            118 \n  post crypto ip encrypt \n    post encrypt ipflowok:   230 \n  crypto ceal post encrypt switch \n    post encrypt ipflowok-2: 230 \nError Statistics: Snapshot at 21:34:30 PST Mar 4 2006 \nPunt Statistics: Snapshot at 21:34:30 PST Mar 4 2006 \n  crypto ceal post decrypt switch \n    fs to ps:                245 \nInternal Statistics: Snapshot at 21:34:30 PST Mar 4 2006 \n  crypto check input \n    check input core not con 378      check input core consume 623 \n  crypto check input core \n    came back from ce:       245      deny pak:                15 \n  crypto ipsec les fs \n    not esp or ah:           1113 \n  post crypto ip decrypt \n    decrypt switch:          245 \n  crypto decrypt ipsec sa check \n    check ident success:     245 \n  crypto ceal post decrypt switch \n    fs:                      245 \n  crypto ceal post decrypt fs \n    les ip turbo fs:         245      tunnel ip les fs:        245 \n  crypto ceal post decrypt ps \n    proc inline:             245 \n  crypto ceal punt to process inline \n    coalesce:                245      simple enq:              245 \n  crypto ceal post encrypt switch \n    ps:                      230 \n  crypto ceal post encrypt ps \n    ps coalesce:             230      simple enq:              230 \n  crypto engine ps vec \n    ip encrypt:              230 \n  crypto send epa packets \n    ucast next hop:          230      ip ps send:              230\n",
+      "expected": {
+        "statistics": {
+          "Success": {
+            "snapshot_at": "21:34:30 PST Mar 4 2006",
+            "operations": {
+              "crypto check input core": {
+                "2nd round ok": 245,
+                "1st round ok": 118
+              },
+              "post crypto ip encrypt": {
+                "post encrypt ipflowok": 230
+              },
+              "crypto ceal post encrypt switch": {
+                "post encrypt ipflowok-2": 230
+              }
+            }
+          },
+          "Error": {
+            "snapshot_at": "21:34:30 PST Mar 4 2006"
+          },
+          "Punt": {
+            "snapshot_at": "21:34:30 PST Mar 4 2006",
+            "operations": {
+              "crypto ceal post decrypt switch": {
+                "fs to ps": 245
+              }
+            }
+          },
+          "Internal": {
+            "snapshot_at": "21:34:30 PST Mar 4 2006",
+            "operations": {
+              "crypto check input": {
+                "check input core not con": 378,
+                "check input core consume": 623
+              },
+              "crypto check input core": {
+                "came back from ce": 245,
+                "deny pak": 15
+              },
+              "crypto ipsec les fs": {
+                "not esp or ah": 1113
+              },
+              "post crypto ip decrypt": {
+                "decrypt switch": 245
+              },
+              "crypto decrypt ipsec sa check": {
+                "check ident success": 245
+              },
+              "crypto ceal post decrypt switch": {
+                "fs": 245
+              },
+              "crypto ceal post decrypt fs": {
+                "les ip turbo fs": 245,
+                "tunnel ip les fs": 245
+              },
+              "crypto ceal post decrypt ps": {
+                "proc inline": 245
+              },
+              "crypto ceal punt to process inline": {
+                "coalesce": 245,
+                "simple enq": 245
+              },
+              "crypto ceal post encrypt switch": {
+                "ps": 230
+              },
+              "crypto ceal post encrypt ps": {
+                "ps coalesce": 230,
+                "simple enq": 230
+              },
+              "crypto engine ps vec": {
+                "ip encrypt": 230
+              },
+              "crypto send epa packets": {
+                "ucast next hop": 230,
+                "ip ps send": 230
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show controllers ethernet-controller <interface> phy detail",
+  "schema": {
+    "name": "ShowControllersEthernetControllerPhyDetailResult",
+    "fields": {
+      "interface": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "if_id": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "registers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hexadecimal PHY register address.",
+          "value": {
+            "name": "Register",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "value": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bits": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "devices": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Device identifier printed after Dev.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Hexadecimal PHY register address.",
+            "value": {
+              "type": "ref",
+              "name": "Register"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
