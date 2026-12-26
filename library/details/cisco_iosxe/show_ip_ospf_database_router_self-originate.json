@@ -1,0 +1,265 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip ospf database router self-originate",
+  "schema": {
+    "name": "ShowIpOspfDatabaseRouterResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "AreaEntry",
+                    "fields": {
+                      "routers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Advertising router's OSPF router ID.",
+                          "value": {
+                            "name": "RouterLsaEntry",
+                            "fields": {
+                              "exception_flag": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "ls_age": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "options": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "ls_type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "link_state_id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "advertising_router": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "ls_seq_number": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "checksum": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "length": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "num_links": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "area_border_router": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "as_boundary_router": {
+                                "type": "bool",
+                                "required": false,
+                                "description": null
+                              },
+                              "links": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "Neighbor's router ID, designated router's address or subnet number.",
+                                  "value": {
+                                    "name": "LinkEntry",
+                                    "fields": {
+                                      "type": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "link_id": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "link_data": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "tos_metrics": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "mtid_count": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "mtid_metrics": {
+                                        "type": {
+                                          "type": "dict",
+                                          "key": "str",
+                                          "key_description": "OSPF multi-topology ID.",
+                                          "value": "int"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "metric": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Maximum link cost exception and CPU load",
+      "input": "\nLoad for five secs: 1%/0%; one minute: 1%; five minutes: 1%\nTime source is NTP, 00:59:52.329 EST Thu May 30 2019\n\n\n            OSPF Router with ID (10.169.197.254) (Process ID 65109)\n\n                Router Link States (Area 8)\n\n  Exception Flag: Announcing maximum link costs for topology Base with MTID 0\n  LS age: 1141\n  Options: (No TOS-capability, DC)\n  LS Type: Router Links\n  Link State ID: 10.169.197.254\n  Advertising Router: 10.169.197.254\n  LS Seq Number: 80000031\n  Checksum: 0x1D38\n  Length: 60\n  Number of Links: 3\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.169.197.254\n     (Link Data) Network Mask: 255.255.255.255\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1\n\n    Link connected to: another Router (point-to-point)\n     (Link ID) Neighboring Router ID: 10.169.197.252\n     (Link Data) Router Interface address: 10.169.197.94\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 65535\n\n    Link connected to: a Stub Network\n     (Link ID) Network/subnet number: 10.169.197.92\n     (Link Data) Network Mask: 255.255.255.252\n      Number of MTID metrics: 0\n       TOS 0 Metrics: 1000\n        ",
+      "expected": {
+        "processes": {
+          "65109": {
+            "router_id": "10.169.197.254",
+            "areas": {
+              "8": {
+                "routers": {
+                  "10.169.197.254": {
+                    "exception_flag": "Announcing maximum link costs for topology Base with MTID 0",
+                    "ls_age": 1141,
+                    "options": "No TOS-capability, DC",
+                    "ls_type": "Router Links",
+                    "link_state_id": "10.169.197.254",
+                    "advertising_router": "10.169.197.254",
+                    "ls_seq_number": "80000031",
+                    "checksum": "0x1D38",
+                    "length": 60,
+                    "num_links": 3,
+                    "links": {
+                      "10.169.197.254": {
+                        "type": "stub",
+                        "link_id": "10.169.197.254",
+                        "link_data": "255.255.255.255",
+                        "mtid_count": 0,
+                        "metric": 1
+                      },
+                      "10.169.197.252": {
+                        "type": "point-to-point",
+                        "link_id": "10.169.197.252",
+                        "link_data": "10.169.197.94",
+                        "mtid_count": 0,
+                        "metric": 65535
+                      },
+                      "10.169.197.92": {
+                        "type": "stub",
+                        "link_id": "10.169.197.92",
+                        "link_data": "255.255.255.252",
+                        "mtid_count": 0,
+                        "metric": 1000
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "load": {
+          "five_seconds_percent": 1,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 1,
+          "five_minutes_percent": 1
+        },
+        "time_source": "NTP, 00:59:52.329 EST Thu May 30 2019"
+      }
+    }
+  ]
+}

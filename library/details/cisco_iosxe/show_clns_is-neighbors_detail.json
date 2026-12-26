@@ -1,0 +1,386 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show clns is-neighbors detail",
+  "schema": {
+    "name": "ShowClnsIsNeighborsDetailResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor system ID or hostname.",
+            "value": {
+              "name": "Neighbor",
+              "fields": {
+                "interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Local interface the neighbor is seen on.",
+                    "value": {
+                      "name": "InterfaceEntry",
+                      "fields": {
+                        "adjacencies": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "CLNS adjacency type.",
+                            "value": {
+                              "name": "Adjacency",
+                              "fields": {
+                                "state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "priority": {
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "int",
+                                      "str"
+                                    ]
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "circuit_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "format": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "area_addresses": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "ip_addresses": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "ipv6_addresses": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "nsf_capable": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "topology": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "bfd_enabled": {
+                                  "type": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "Address family, such as `IPv4 Unicast`.",
+                                    "value": "int"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "interface_name": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor system ID or hostname.",
+          "value": {
+            "type": "ref",
+            "name": "Neighbor"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dual-stack neighbors including an initializing adjacency",
+      "input": "\nshow clns is-neighbors detail\n\nTag test:\nSystem Id       Interface     State  Type Priority  Circuit Id         Format\nR2_xr           Gi2.115       Up     L1L2 64/64     R1_xe.01           Phase V\n  Area Address(es): 49.0001\n  IP Address(es):  10.12.115.2*\n  IPv6 Address(es): FE80::F816:3EFF:FE67:2452\n  Uptime: 3d04h\n  NSF capable\n  Topology: IPv4, IPv6\n  Interface name: GigabitEthernet2.115\nR3_nx           Gi3.115       Up     L1L2 64/64     R1_xe.02           Phase V\n  Area Address(es): 49.0001\n  IP Address(es):  10.13.115.3*\n  IPv6 Address(es): FE80::5C01:FF:FE02:7\n  Uptime: 3d04h\n  NSF capable\n  Topology: IPv4, IPv6\n  Interface name: GigabitEthernet3.115\n\nTag test1:\nSystem Id       Interface     State  Type Priority  Circuit Id         Format\n2222.22ff.4444  Gi2.415       Init   L1L2 128/128    2222.22ff.4444.01  Phase V\n  Area Address(es): 49.0001\n  IP Address(es):  10.12.115.2*\n  IPv6 Address(es): FE80::F816:3EFF:FE67:2452\n  Uptime: 3d04h\n  NSF capable\n  Topology: IPv4, IPv6\n  Interface name: GigabitEthernet2.415\nR3_nx           Gi3.415       Up     L1L2 64/64     R1_xe.02           Phase V\n  Area Address(es): 49.0001\n  IP Address(es):  10.13.115.3*\n  IPv6 Address(es): FE80::5C01:FF:FE02:7\n  Uptime: 3d04h\n  NSF capable\n  Topology: IPv4, IPv6\n  Interface name: GigabitEthernet3.415\n    ",
+      "expected": {
+        "tags": {
+          "test": {
+            "R2_xr": {
+              "interfaces": {
+                "GigabitEthernet2.115": {
+                  "adjacencies": {
+                    "L1L2": {
+                      "state": "Up",
+                      "circuit_id": "R1_xe.01",
+                      "format": "Phase V",
+                      "priority": "64/64",
+                      "area_addresses": [
+                        "49.0001"
+                      ],
+                      "ip_addresses": [
+                        "10.12.115.2*"
+                      ],
+                      "ipv6_addresses": [
+                        "FE80::F816:3EFF:FE67:2452"
+                      ],
+                      "uptime": "3d04h",
+                      "nsf_capable": true,
+                      "topology": [
+                        "IPv4",
+                        "IPv6"
+                      ],
+                      "interface_name": "GigabitEthernet2.115"
+                    }
+                  }
+                }
+              }
+            },
+            "R3_nx": {
+              "interfaces": {
+                "GigabitEthernet3.115": {
+                  "adjacencies": {
+                    "L1L2": {
+                      "state": "Up",
+                      "circuit_id": "R1_xe.02",
+                      "format": "Phase V",
+                      "priority": "64/64",
+                      "area_addresses": [
+                        "49.0001"
+                      ],
+                      "ip_addresses": [
+                        "10.13.115.3*"
+                      ],
+                      "ipv6_addresses": [
+                        "FE80::5C01:FF:FE02:7"
+                      ],
+                      "uptime": "3d04h",
+                      "nsf_capable": true,
+                      "topology": [
+                        "IPv4",
+                        "IPv6"
+                      ],
+                      "interface_name": "GigabitEthernet3.115"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "test1": {
+            "2222.22ff.4444": {
+              "interfaces": {
+                "GigabitEthernet2.415": {
+                  "adjacencies": {
+                    "L1L2": {
+                      "state": "Init",
+                      "circuit_id": "2222.22ff.4444.01",
+                      "format": "Phase V",
+                      "priority": "128/128",
+                      "area_addresses": [
+                        "49.0001"
+                      ],
+                      "ip_addresses": [
+                        "10.12.115.2*"
+                      ],
+                      "ipv6_addresses": [
+                        "FE80::F816:3EFF:FE67:2452"
+                      ],
+                      "uptime": "3d04h",
+                      "nsf_capable": true,
+                      "topology": [
+                        "IPv4",
+                        "IPv6"
+                      ],
+                      "interface_name": "GigabitEthernet2.415"
+                    }
+                  }
+                }
+              }
+            },
+            "R3_nx": {
+              "interfaces": {
+                "GigabitEthernet3.415": {
+                  "adjacencies": {
+                    "L1L2": {
+                      "state": "Up",
+                      "circuit_id": "R1_xe.02",
+                      "format": "Phase V",
+                      "priority": "64/64",
+                      "area_addresses": [
+                        "49.0001"
+                      ],
+                      "ip_addresses": [
+                        "10.13.115.3*"
+                      ],
+                      "ipv6_addresses": [
+                        "FE80::5C01:FF:FE02:7"
+                      ],
+                      "uptime": "3d04h",
+                      "nsf_capable": true,
+                      "topology": [
+                        "IPv4",
+                        "IPv6"
+                      ],
+                      "interface_name": "GigabitEthernet3.415"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Untagged neighbors with BFD and split priority",
+      "input": "System Id       Interface     State  Type Priority  Circuit Id         Format\nCIP-DC1-FBS-02  Po1.10        Up     L1L2 64/64     CIP-DC1-FBS-02.01  Phase V\n  Area Address(es): 49.0000\n  IP Address(es):  100.64.253.11*\n  Uptime: 11w6d\n  NSF capable\n  BFD enabled: (MTID:0, ipv4)\n  Interface name: Port-channel1.10\nCIP-DC1-FIS-01  Gi1/0/3       Up     L1L2 0 /0      1F                 Phase V\n  Area Address(es): 49.0000\n  IP Address(es):  100.64.245.3*\n  Uptime: 11w6d\n  NSF capable\n  BFD enabled: (MTID:0, ipv4)\n  Interface name: GigabitEthernet1/0/3\n\n",
+      "expected": {
+        "neighbors": {
+          "CIP-DC1-FBS-02": {
+            "interfaces": {
+              "Port-channel1.10": {
+                "adjacencies": {
+                  "L1L2": {
+                    "state": "Up",
+                    "circuit_id": "CIP-DC1-FBS-02.01",
+                    "format": "Phase V",
+                    "priority": "64/64",
+                    "area_addresses": [
+                      "49.0000"
+                    ],
+                    "ip_addresses": [
+                      "100.64.253.11*"
+                    ],
+                    "uptime": "11w6d",
+                    "nsf_capable": true,
+                    "bfd_enabled": {
+                      "ipv4": 0
+                    },
+                    "interface_name": "Port-channel1.10"
+                  }
+                }
+              }
+            }
+          },
+          "CIP-DC1-FIS-01": {
+            "interfaces": {
+              "GigabitEthernet1/0/3": {
+                "adjacencies": {
+                  "L1L2": {
+                    "state": "Up",
+                    "circuit_id": "1F",
+                    "format": "Phase V",
+                    "priority": "0/0",
+                    "area_addresses": [
+                      "49.0000"
+                    ],
+                    "ip_addresses": [
+                      "100.64.245.3*"
+                    ],
+                    "uptime": "11w6d",
+                    "nsf_capable": true,
+                    "bfd_enabled": {
+                      "ipv4": 0
+                    },
+                    "interface_name": "GigabitEthernet1/0/3"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Single-level priority and IPv6 topology",
+      "input": "R2#show clns is-neighbors detail\n\nTag VRF1:\nSystem Id       Interface     State  Type Priority  Circuit Id         Format\nR7              Gi4           Up     L2   64        R2.01              Phase V\n  Area Address(es): 49.0002\n  IP Address(es):  10.229.7.7*\n  IPv6 Address(es): FE80::5C00:C0FF:FEFF:60D\n  Uptime: 00:24:24\n  NSF capable\n  Topology: IPv4, IPv6\n  Interface name: GigabitEthernet4\n\n    ",
+      "expected": {
+        "tags": {
+          "VRF1": {
+            "R7": {
+              "interfaces": {
+                "GigabitEthernet4": {
+                  "adjacencies": {
+                    "L2": {
+                      "state": "Up",
+                      "circuit_id": "R2.01",
+                      "format": "Phase V",
+                      "priority": 64,
+                      "area_addresses": [
+                        "49.0002"
+                      ],
+                      "ip_addresses": [
+                        "10.229.7.7*"
+                      ],
+                      "ipv6_addresses": [
+                        "FE80::5C00:C0FF:FEFF:60D"
+                      ],
+                      "uptime": "00:24:24",
+                      "nsf_capable": true,
+                      "topology": [
+                        "IPv4",
+                        "IPv6"
+                      ],
+                      "interface_name": "GigabitEthernet4"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

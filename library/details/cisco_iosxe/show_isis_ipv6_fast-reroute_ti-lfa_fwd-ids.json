@@ -1,0 +1,198 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis ipv6 fast-reroute ti-lfa fwd-ids",
+  "schema": {
+    "name": "ShowIsisIpv6FastRerouteTiLfaFwdIdsResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "SRv6 forwarding ID.",
+            "value": {
+              "name": "ForwardingEntry",
+              "fields": {
+                "via": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interface_index": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "compressed": {
+                  "type": {
+                    "name": "CompressedList",
+                    "fields": {
+                      "sid_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sids": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Index of the compressed SID.",
+                          "value": {
+                            "name": "CompressedSid",
+                            "fields": {
+                              "sid": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "msd_sl": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "end_pop": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "uncompressed": {
+                  "type": {
+                    "name": "UncompressedList",
+                    "fields": {
+                      "sid_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "nodes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Node in the uncompressed SID list.",
+                          "value": {
+                            "name": "NodeSid",
+                            "fields": {
+                              "node_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "sid": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "behavior": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "flavors": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SRv6 forwarding IDs with compressed and uncompressed lists",
+      "input": "Tag 1:\n\nSRv6-Fwd-Id: 25165861 via FE80::250:56FF:FE9A:8110 GigabitEthernet3.1 (15)\n  Uncompressed SID List, SID count: 1\n    P node: P2.00-00 SID F:1:2:: uN (PSP/USD)\n  Compressed SID List, SID count: 1\n    SID[1]: F:1:2::, MSD SL:16 End-POP:16\n\nSRv6-Fwd-Id: 25165860 via FE80::250:56FF:FE9A:E650 GigabitEthernet4.1 (17)\n  Uncompressed SID List, SID count: 1\n    P node: P2.00-00 SID F:1:2:: uN (PSP/USD)\n  Compressed SID List, SID count: 1\n    SID[1]: F:1:2::, MSD SL:16 End-POP:16\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "25165861": {
+              "via": "FE80::250:56FF:FE9A:8110",
+              "interface": "GigabitEthernet3.1",
+              "interface_index": 15,
+              "uncompressed": {
+                "sid_count": 1,
+                "nodes": {
+                  "P2.00-00": {
+                    "node_type": "P",
+                    "sid": "F:1:2::",
+                    "behavior": "uN",
+                    "flavors": "PSP/USD"
+                  }
+                }
+              },
+              "compressed": {
+                "sid_count": 1,
+                "sids": {
+                  "1": {
+                    "sid": "F:1:2::",
+                    "msd_sl": 16,
+                    "end_pop": 16
+                  }
+                }
+              }
+            },
+            "25165860": {
+              "via": "FE80::250:56FF:FE9A:E650",
+              "interface": "GigabitEthernet4.1",
+              "interface_index": 17,
+              "uncompressed": {
+                "sid_count": 1,
+                "nodes": {
+                  "P2.00-00": {
+                    "node_type": "P",
+                    "sid": "F:1:2::",
+                    "behavior": "uN",
+                    "flavors": "PSP/USD"
+                  }
+                }
+              },
+              "compressed": {
+                "sid_count": 1,
+                "sids": {
+                  "1": {
+                    "sid": "F:1:2::",
+                    "msd_sl": 16,
+                    "end_pop": 16
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

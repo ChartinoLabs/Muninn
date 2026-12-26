@@ -1,0 +1,186 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing traffic-eng first-hop-resolution",
+  "schema": {
+    "name": "ShowSegmentRoutingTrafficEngFirstHopResolutionResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Label of the first-hop resolution entry.",
+          "value": {
+            "name": "Resolution",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "via": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "route_entry": {
+                "type": {
+                  "name": "RouteEntry",
+                  "fields": {
+                    "primary": {
+                      "type": {
+                        "name": "Hop",
+                        "fields": {
+                          "next_hop": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "interface": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "labels": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "repair": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Hop"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "weight": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "old_route_entry": {
+                "type": {
+                  "type": "ref",
+                  "name": "RouteEntry"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Resolved IPv4 and IPv6 routes and an unresolved label",
+      "input": "show segment-routing traffic-eng first-hop-resolution\nEntry: 26, Resolved via fib\n Route entry:\n  Primary: 1.2.3.4 via Et1/2\n   Labels: pop (implicit-null)\n  Repair: 110.1.1.4 via MP6\n   Labels: 20444\n  Weight: 1\n\n Old Route entry:\n  Primary: 1.2.3.4 via Et1/2\n   Labels: pop (implicit-null)\n  Repair: 110.1.1.4 via MP6\n   Labels: 20444\n\nEntry: 16106, Unresolved via fib\nEntry: 16230, Resolved via igp\n Route entry:\n  Primary: 110.1.1.4 via Et0/1\n   Labels: 16230\n  Repair: 1.2.3.4 via Et1/2\n   Labels: 16230\n\n Old Route entry:\n  Primary: 110.1.1.4 via Et0/1\n   Labels: 16230\n  Repair: 1.2.3.4 via Et1/2\n   Labels: 16230\n\nEntry: 1640, Resolved via igp\n Route entry:\n  Primary: 2001:0db8:85a3:0000:0000:8a2e:0370:7334 via Et0/1\n   Labels: 1640\n  Repair: ::2 via Et1/2\n   Labels: 1640\n\n Old Route entry:\n  Primary: 2001:0db8:85a3:0000:0000:8a2e:0370:7334 via Et0/1\n   Labels: 1640\n  Repair: ::2 via Et1/2\n   Labels: 1640\n   ",
+      "expected": {
+        "entries": {
+          "26": {
+            "state": "Resolved",
+            "via": "fib",
+            "route_entry": {
+              "primary": {
+                "next_hop": "1.2.3.4",
+                "interface": "Ethernet1/2",
+                "labels": "pop (implicit-null)"
+              },
+              "repair": {
+                "next_hop": "110.1.1.4",
+                "interface": "MP6",
+                "labels": "20444"
+              },
+              "weight": 1
+            },
+            "old_route_entry": {
+              "primary": {
+                "next_hop": "1.2.3.4",
+                "interface": "Ethernet1/2",
+                "labels": "pop (implicit-null)"
+              },
+              "repair": {
+                "next_hop": "110.1.1.4",
+                "interface": "MP6",
+                "labels": "20444"
+              }
+            }
+          },
+          "16106": {
+            "state": "Unresolved",
+            "via": "fib"
+          },
+          "16230": {
+            "state": "Resolved",
+            "via": "igp",
+            "route_entry": {
+              "primary": {
+                "next_hop": "110.1.1.4",
+                "interface": "Ethernet0/1",
+                "labels": "16230"
+              },
+              "repair": {
+                "next_hop": "1.2.3.4",
+                "interface": "Ethernet1/2",
+                "labels": "16230"
+              }
+            },
+            "old_route_entry": {
+              "primary": {
+                "next_hop": "110.1.1.4",
+                "interface": "Ethernet0/1",
+                "labels": "16230"
+              },
+              "repair": {
+                "next_hop": "1.2.3.4",
+                "interface": "Ethernet1/2",
+                "labels": "16230"
+              }
+            }
+          },
+          "1640": {
+            "state": "Resolved",
+            "via": "igp",
+            "route_entry": {
+              "primary": {
+                "next_hop": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+                "interface": "Ethernet0/1",
+                "labels": "1640"
+              },
+              "repair": {
+                "next_hop": "::2",
+                "interface": "Ethernet1/2",
+                "labels": "1640"
+              }
+            },
+            "old_route_entry": {
+              "primary": {
+                "next_hop": "2001:0db8:85a3:0000:0000:8a2e:0370:7334",
+                "interface": "Ethernet0/1",
+                "labels": "1640"
+              },
+              "repair": {
+                "next_hop": "::2",
+                "interface": "Ethernet1/2",
+                "labels": "1640"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

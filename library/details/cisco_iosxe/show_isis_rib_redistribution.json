@@ -1,0 +1,688 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis rib redistribution",
+  "schema": {
+    "name": "ShowIsisRibRedistributionResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "topologies": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "IS-IS topology ID (TID).",
+                          "value": {
+                            "name": "TopologyEntry",
+                            "fields": {
+                              "name": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "topoid": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "levels": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "IS-IS level as printed in the heading.",
+                                  "value": {
+                                    "type": "dict",
+                                    "key": "str",
+                                    "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                                    "value": {
+                                      "name": "RouteEntry",
+                                      "fields": {
+                                        "protocol": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "metric": {
+                                          "type": {
+                                            "type": "union",
+                                            "options": [
+                                              "int",
+                                              "str"
+                                            ]
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "type": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "prefix_sid": {
+                                          "type": {
+                                            "name": "Sid",
+                                            "fields": {
+                                              "index": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "r_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "n_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "p_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "e_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "v_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "l_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "strict_spf_sid": {
+                                          "type": {
+                                            "type": "ref",
+                                            "name": "Sid"
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "flex_algorithms": {
+                                          "type": {
+                                            "type": "dict",
+                                            "key": "str",
+                                            "key_description": "IS-IS algorithm identifier.",
+                                            "value": {
+                                              "name": "FlexSid",
+                                              "fields": {
+                                                "index": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "r_flag": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "n_flag": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "p_flag": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "e_flag": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "v_flag": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "l_flag": {
+                                                  "type": "int",
+                                                  "required": true,
+                                                  "description": null
+                                                },
+                                                "map": {
+                                                  "type": "str",
+                                                  "required": false,
+                                                  "description": null
+                                                },
+                                                "prefix_metric": {
+                                                  "type": "int",
+                                                  "required": false,
+                                                  "description": null
+                                                },
+                                                "advertisement": {
+                                                  "type": "str",
+                                                  "required": false,
+                                                  "description": null
+                                                }
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "prefix_attributes": {
+                                          "type": {
+                                            "name": "PrefixAttributes",
+                                            "fields": {
+                                              "x_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "r_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              },
+                                              "n_flag": {
+                                                "type": "int",
+                                                "required": true,
+                                                "description": null
+                                              }
+                                            }
+                                          },
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "source_router_id": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two redistribution RIBs with both levels and flex algorithms",
+      "input": "IPv4 redistribution RIB for IS-IS process 1\n\nIPV4 unicast base topology (TID 0, TOPOID 0x0) =================\n====== Level 1 ======\n12.1.0.0/24\n  [Connected/10] \n22.22.22.22/32\n  [Connected/10]  prefix-SID index: 22, R:0 N:1 P:0 E:0 V:0 L:0\n  strict-SPF SID index: 202, R:0 N:1 P:0 E:0 V:0 L:0\n  flex-algo 129 SID index: 122, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  flex-algo 150 SID index: 222, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  flex-algo 190 SID index: 290, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  flex-algo 200 SID index: 322, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  prefix attr: X:0 R:0 N:1\n  source router id: 22.22.22.22\n24.1.0.0/24\n  [Connected/10] \n====== Level 2 ======\n1.1.1.1/32\n  [ISIS/20] isis prefix-SID index: 11, R:1 N:1 P:1 E:0 V:0 L:0\n  strict-SPF SID index: 101, R:1 N:1 P:1 E:0 V:0 L:0\n  flex-algo 129 SID index: 111, R:0 N:1 P:0 E:0 V:0 L:0 map 0x0\n    prefix-metric: 20, not advertised\n  flex-algo 150 SID index: 211, R:0 N:1 P:0 E:0 V:0 L:0 map 0x0\n    prefix-metric: 20, not advertised\n  flex-algo 200 SID index: 201, R:0 N:1 P:0 E:0 V:0 L:0 map 0x0\n    prefix-metric: 20, not advertised\n  prefix attr: X:0 R:1 N:1\n  source router id: 1.1.1.1\n12.1.0.0/24\n  [Connected/10] \n12.3.0.0/24\n  [ISIS/20] isis\n  prefix attr: X:0 R:1 N:0\n13.1.0.0/24\n  [ISIS/20] isis\n  prefix attr: X:0 R:1 N:0\n22.22.22.22/32\n  [Connected/10]  prefix-SID index: 22, R:0 N:1 P:0 E:0 V:0 L:0\n  strict-SPF SID index: 202, R:0 N:1 P:0 E:0 V:0 L:0\n  flex-algo 129 SID index: 122, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  flex-algo 150 SID index: 222, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  flex-algo 190 SID index: 290, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  flex-algo 200 SID index: 322, R:0 N:1 P:0 E:0 V:0 L:0 map 0x1\n    prefix-metric: 0, not advertised\n  prefix attr: X:0 R:0 N:1\n  source router id: 22.22.22.22\n24.1.0.0/24\n  [Connected/10] \n24.2.0.0/24\n  [Connected/0] external \n44.44.44.44/32\n  [ISIS/0] external  prefix-SID index: 44, R:1 N:0 P:1 E:0 V:0 L:0\n  strict-SPF SID index: 404, R:1 N:0 P:1 E:0 V:0 L:0\n  flex-algo 200 SID index: 204, R:1 N:0 P:1 E:0 V:0 L:0 map 0x0\n    prefix-metric: 20, not advertised\n  prefix attr: X:1 R:0 N:0\n45.2.0.0/24\n  [ISIS/0] external \n  prefix attr: X:1 R:0 N:0\n          \n          \nIPv4 redistribution RIB for IS-IS process 2\n          \nIPV4 unicast base topology (TID 0, TOPOID 0x0) =================\n====== Level 1 ======\n12.2.0.0/24\n  [Connected/10] \n24.2.0.0/24\n  [Connected/10] \n====== Level 2 ======\n12.2.0.0/24\n  [Connected/10] \n24.2.0.0/24\n  [Connected/10] \n44.44.44.44/32\n  [ISIS/20] isis prefix-SID index: 44, R:1 N:1 P:1 E:0 V:0 L:0\n  strict-SPF SID index: 404, R:1 N:1 P:1 E:0 V:0 L:0\n  flex-algo 160 SID index: 344, R:0 N:1 P:0 E:0 V:0 L:0 map 0x0\n    prefix-metric: 20, not advertised\n  flex-algo 200 SID index: 204, R:0 N:1 P:0 E:0 V:0 L:0 map 0x0\n    prefix-metric: 20, not advertised\n  prefix attr: X:0 R:1 N:1\n45.2.0.0/24\n  [ISIS/20] isis\n  prefix attr: X:0 R:1 N:0\n\n",
+      "expected": {
+        "processes": {
+          "1": {
+            "address_families": {
+              "IPv4": {
+                "topologies": {
+                  "0": {
+                    "name": "IPV4 unicast base",
+                    "topoid": "0x0",
+                    "levels": {
+                      "1": {
+                        "12.1.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        },
+                        "22.22.22.22/32": {
+                          "protocol": "Connected",
+                          "metric": 10,
+                          "prefix_sid": {
+                            "index": 22,
+                            "r_flag": 0,
+                            "n_flag": 1,
+                            "p_flag": 0,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "strict_spf_sid": {
+                            "index": 202,
+                            "r_flag": 0,
+                            "n_flag": 1,
+                            "p_flag": 0,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "flex_algorithms": {
+                            "129": {
+                              "index": 122,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            },
+                            "150": {
+                              "index": 222,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            },
+                            "190": {
+                              "index": 290,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            },
+                            "200": {
+                              "index": 322,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            }
+                          },
+                          "prefix_attributes": {
+                            "x_flag": 0,
+                            "r_flag": 0,
+                            "n_flag": 1
+                          },
+                          "source_router_id": "22.22.22.22"
+                        },
+                        "24.1.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        }
+                      },
+                      "2": {
+                        "1.1.1.1/32": {
+                          "protocol": "ISIS",
+                          "metric": 20,
+                          "type": "isis",
+                          "prefix_sid": {
+                            "index": 11,
+                            "r_flag": 1,
+                            "n_flag": 1,
+                            "p_flag": 1,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "strict_spf_sid": {
+                            "index": 101,
+                            "r_flag": 1,
+                            "n_flag": 1,
+                            "p_flag": 1,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "flex_algorithms": {
+                            "129": {
+                              "index": 111,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x0",
+                              "prefix_metric": 20,
+                              "advertisement": "not advertised"
+                            },
+                            "150": {
+                              "index": 211,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x0",
+                              "prefix_metric": 20,
+                              "advertisement": "not advertised"
+                            },
+                            "200": {
+                              "index": 201,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x0",
+                              "prefix_metric": 20,
+                              "advertisement": "not advertised"
+                            }
+                          },
+                          "prefix_attributes": {
+                            "x_flag": 0,
+                            "r_flag": 1,
+                            "n_flag": 1
+                          },
+                          "source_router_id": "1.1.1.1"
+                        },
+                        "12.1.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        },
+                        "12.3.0.0/24": {
+                          "protocol": "ISIS",
+                          "metric": 20,
+                          "type": "isis",
+                          "prefix_attributes": {
+                            "x_flag": 0,
+                            "r_flag": 1,
+                            "n_flag": 0
+                          }
+                        },
+                        "13.1.0.0/24": {
+                          "protocol": "ISIS",
+                          "metric": 20,
+                          "type": "isis",
+                          "prefix_attributes": {
+                            "x_flag": 0,
+                            "r_flag": 1,
+                            "n_flag": 0
+                          }
+                        },
+                        "22.22.22.22/32": {
+                          "protocol": "Connected",
+                          "metric": 10,
+                          "prefix_sid": {
+                            "index": 22,
+                            "r_flag": 0,
+                            "n_flag": 1,
+                            "p_flag": 0,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "strict_spf_sid": {
+                            "index": 202,
+                            "r_flag": 0,
+                            "n_flag": 1,
+                            "p_flag": 0,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "flex_algorithms": {
+                            "129": {
+                              "index": 122,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            },
+                            "150": {
+                              "index": 222,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            },
+                            "190": {
+                              "index": 290,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            },
+                            "200": {
+                              "index": 322,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x1",
+                              "prefix_metric": 0,
+                              "advertisement": "not advertised"
+                            }
+                          },
+                          "prefix_attributes": {
+                            "x_flag": 0,
+                            "r_flag": 0,
+                            "n_flag": 1
+                          },
+                          "source_router_id": "22.22.22.22"
+                        },
+                        "24.1.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        },
+                        "24.2.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 0,
+                          "type": "external"
+                        },
+                        "44.44.44.44/32": {
+                          "protocol": "ISIS",
+                          "metric": 0,
+                          "type": "external",
+                          "prefix_sid": {
+                            "index": 44,
+                            "r_flag": 1,
+                            "n_flag": 0,
+                            "p_flag": 1,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "strict_spf_sid": {
+                            "index": 404,
+                            "r_flag": 1,
+                            "n_flag": 0,
+                            "p_flag": 1,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "flex_algorithms": {
+                            "200": {
+                              "index": 204,
+                              "r_flag": 1,
+                              "n_flag": 0,
+                              "p_flag": 1,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x0",
+                              "prefix_metric": 20,
+                              "advertisement": "not advertised"
+                            }
+                          },
+                          "prefix_attributes": {
+                            "x_flag": 1,
+                            "r_flag": 0,
+                            "n_flag": 0
+                          }
+                        },
+                        "45.2.0.0/24": {
+                          "protocol": "ISIS",
+                          "metric": 0,
+                          "type": "external",
+                          "prefix_attributes": {
+                            "x_flag": 1,
+                            "r_flag": 0,
+                            "n_flag": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "2": {
+            "address_families": {
+              "IPv4": {
+                "topologies": {
+                  "0": {
+                    "name": "IPV4 unicast base",
+                    "topoid": "0x0",
+                    "levels": {
+                      "1": {
+                        "12.2.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        },
+                        "24.2.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        }
+                      },
+                      "2": {
+                        "12.2.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        },
+                        "24.2.0.0/24": {
+                          "protocol": "Connected",
+                          "metric": 10
+                        },
+                        "44.44.44.44/32": {
+                          "protocol": "ISIS",
+                          "metric": 20,
+                          "type": "isis",
+                          "prefix_sid": {
+                            "index": 44,
+                            "r_flag": 1,
+                            "n_flag": 1,
+                            "p_flag": 1,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "strict_spf_sid": {
+                            "index": 404,
+                            "r_flag": 1,
+                            "n_flag": 1,
+                            "p_flag": 1,
+                            "e_flag": 0,
+                            "v_flag": 0,
+                            "l_flag": 0
+                          },
+                          "flex_algorithms": {
+                            "160": {
+                              "index": 344,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x0",
+                              "prefix_metric": 20,
+                              "advertisement": "not advertised"
+                            },
+                            "200": {
+                              "index": 204,
+                              "r_flag": 0,
+                              "n_flag": 1,
+                              "p_flag": 0,
+                              "e_flag": 0,
+                              "v_flag": 0,
+                              "l_flag": 0,
+                              "map": "0x0",
+                              "prefix_metric": 20,
+                              "advertisement": "not advertised"
+                            }
+                          },
+                          "prefix_attributes": {
+                            "x_flag": 0,
+                            "r_flag": 1,
+                            "n_flag": 1
+                          }
+                        },
+                        "45.2.0.0/24": {
+                          "protocol": "ISIS",
+                          "metric": 20,
+                          "type": "isis",
+                          "prefix_attributes": {
+                            "x_flag": 0,
+                            "r_flag": 1,
+                            "n_flag": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

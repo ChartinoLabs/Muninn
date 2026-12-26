@@ -1,0 +1,113 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing mpls connected-prefix-sid-map local ipv4",
+  "schema": {
+    "name": "ShowSegmentRoutingMplsConnectedPrefixSidMapResult",
+    "fields": {
+      "algorithms": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Algorithm printed in the map heading.",
+          "value": {
+            "name": "AlgorithmMaps",
+            "fields": {
+              "connected": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "PrefixSid",
+                    "fields": {
+                      "sid": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "range": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "srgb": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "protocol_advertisements": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising protocol.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF area ID, as a number or dotted decimal.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Source router ID.",
+                        "value": {
+                          "type": "ref",
+                          "name": "PrefixSid"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local prefix SID and an empty second algorithm map",
+      "input": "\nshow segment-routing mpls connected-prefix-sid-map local ipv4\n\n       PREFIX_SID_CONN_MAP ALGO_0\n\nPrefix/masklen   SID Type Range Flags SRGB\n    10.4.1.1/32     1 Indx     1         Y\n\n        PREFIX_SID_CONN_MAP ALGO_1\n\nPrefix/masklen   SID Type Range Flags SRGB\n        ",
+      "expected": {
+        "algorithms": {
+          "ALGO_0": {
+            "connected": {
+              "10.4.1.1/32": {
+                "sid": 1,
+                "range": 1,
+                "type": "Indx",
+                "srgb": "Y"
+              }
+            }
+          },
+          "ALGO_1": {
+            "connected": {}
+          }
+        }
+      }
+    }
+  ]
+}

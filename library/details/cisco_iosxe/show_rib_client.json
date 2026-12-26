@@ -1,0 +1,83 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show rib client",
+  "schema": {
+    "name": "ShowRibClientResult",
+    "fields": {
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "RIB client handle.",
+          "value": {
+            "name": "RibClient",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "walkq": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "walkq_by_owner": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RIB client handles with multiword names and walk queue counters",
+      "input": "Client name          Handle     WalkQ  WalkQ by Owner\nNAT_ROUTE              1          0      0   \nOMP                    2          0      0   \nOMP TLOC/Network       3          0      0   \nIP Static Route        4          0      0   \nIP Static Default Ne   5          0      0   \nApp Route              6          0      0   \nNVE MGR rwatch         7          0      0   \n",
+      "expected": {
+        "clients": {
+          "1": {
+            "name": "NAT_ROUTE",
+            "walkq": 0,
+            "walkq_by_owner": 0
+          },
+          "2": {
+            "name": "OMP",
+            "walkq": 0,
+            "walkq_by_owner": 0
+          },
+          "3": {
+            "name": "OMP TLOC/Network",
+            "walkq": 0,
+            "walkq_by_owner": 0
+          },
+          "4": {
+            "name": "IP Static Route",
+            "walkq": 0,
+            "walkq_by_owner": 0
+          },
+          "5": {
+            "name": "IP Static Default Ne",
+            "walkq": 0,
+            "walkq_by_owner": 0
+          },
+          "6": {
+            "name": "App Route",
+            "walkq": 0,
+            "walkq_by_owner": 0
+          },
+          "7": {
+            "name": "NVE MGR rwatch",
+            "walkq": 0,
+            "walkq_by_owner": 0
+          }
+        }
+      }
+    }
+  ]
+}

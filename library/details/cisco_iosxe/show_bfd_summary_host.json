@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bfd summary host",
+  "schema": {
+    "name": "ShowBfdSummaryHostResult",
+    "fields": {
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Host category for the BFD sessions.",
+          "value": {
+            "name": "SessionCounts",
+            "fields": {
+              "session": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "up": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "down": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "type": "ref",
+          "name": "SessionCounts"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Software and hardware BFD sessions with a total",
+      "input": "\nHost Session Up Down\nSoftware 3 3 0\nHardware 0 0 0\n\nTotal 3 3 0",
+      "expected": {
+        "hosts": {
+          "Software": {
+            "session": 3,
+            "up": 3,
+            "down": 0
+          },
+          "Hardware": {
+            "session": 0,
+            "up": 0,
+            "down": 0
+          }
+        },
+        "total": {
+          "session": 3,
+          "up": 3,
+          "down": 0
+        }
+      }
+    }
+  ]
+}

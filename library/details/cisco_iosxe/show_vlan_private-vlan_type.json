@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan private-vlan type",
+  "schema": {
+    "name": "ShowVlanPrivateVlanTypeResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "PrivateVlan",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Primary, community, and isolated VLANs",
+      "input": "Vlan Type\n---- -----------------\n500  primary          \n501  community        \n502  isolated",
+      "expected": {
+        "vlans": {
+          "500": {
+            "type": "primary"
+          },
+          "501": {
+            "type": "community"
+          },
+          "502": {
+            "type": "isolated"
+          }
+        }
+      }
+    }
+  ]
+}

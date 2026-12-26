@@ -1,0 +1,76 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlans dot1q <vlan> second-dot1q <inner-vlan>",
+  "schema": {
+    "name": "ShowVlansDot1qResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "VlanStatistics",
+            "fields": {
+              "inner_vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "name": "TrafficCounters",
+                    "fields": {
+                      "packets_input": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes_input": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packets_output": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bytes_output": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "oversubscription_drops": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TrafficCounters"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

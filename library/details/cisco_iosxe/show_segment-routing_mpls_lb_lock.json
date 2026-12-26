@@ -1,0 +1,44 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing mpls lb lock",
+  "schema": {
+    "name": "ShowSegmentRoutingMplsLbLockResult",
+    "fields": {
+      "block": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "min_label": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_label": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lock_users": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local block range with no lock users",
+      "input": "\nshow segment-routing mpls lb lock\nSR LB (15000, 15999) Lock Users :\n    ",
+      "expected": {
+        "block": "LB",
+        "lock_users": [],
+        "min_label": 15000,
+        "max_label": 15999
+      }
+    }
+  ]
+}

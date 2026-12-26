@@ -1,0 +1,103 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show performance-measurement responder interfaces",
+  "schema": {
+    "name": "ShowPerformanceMeasurementResponderInterfacesResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "ResponderInterface",
+            "fields": {
+              "interface_handle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_ipv4_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_ipv6_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_rate_pps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rate_high_water_mark_pps": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cleanup_time_remaining_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "loss_color_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "loss_color_inact_remain_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface rates with and without loss color fields",
+      "input": "\nInterface Name: Ethernet0/1\n  Interface Handle        : 0x3\n  Local IPV4 Address      : 110.1.1.3\n  Local IPV6 Address      : ::\n  Current rate            : 0 pkts/sec\n  Rate high water mark    : 0 pkts/sec\n  Cleanup time remaining  : 3595 sec\n  Loss color type         : dual-color gre\n  Loss color inact remain : 1006 sec\nInterface Name: Ethernet1/2\n  Interface Handle        : 0x8\n  Local IPV4 Address      : 1.2.3.3\n  Local IPV6 Address      : 1:2:3:3::1\n  Current rate            : 0 pkts/sec\n  Rate high water mark    : 0 pkts/sec\n  Cleanup time remaining  : 3595 sec\n",
+      "expected": {
+        "interfaces": {
+          "Ethernet0/1": {
+            "interface_handle": "0x3",
+            "local_ipv4_address": "110.1.1.3",
+            "local_ipv6_address": "::",
+            "current_rate_pps": 0,
+            "rate_high_water_mark_pps": 0,
+            "cleanup_time_remaining_seconds": 3595,
+            "loss_color_type": "dual-color gre",
+            "loss_color_inact_remain_seconds": 1006
+          },
+          "Ethernet1/2": {
+            "interface_handle": "0x8",
+            "local_ipv4_address": "1.2.3.3",
+            "local_ipv6_address": "1:2:3:3::1",
+            "current_rate_pps": 0,
+            "rate_high_water_mark_pps": 0,
+            "cleanup_time_remaining_seconds": 3595
+          }
+        }
+      }
+    }
+  ]
+}

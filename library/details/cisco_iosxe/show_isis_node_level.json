@@ -1,0 +1,276 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis node <level>",
+  "schema": {
+    "name": "ShowIsisNodeResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS level as printed in the heading.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "IS-IS system ID or hostname.",
+              "value": {
+                "name": "IsisNode",
+                "fields": {
+                  "ip_router_id": {
+                    "type": {
+                      "name": "NodeAddress",
+                      "fields": {
+                        "address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "lsp": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_interface_address": {
+                    "type": {
+                      "type": "ref",
+                      "name": "NodeAddress"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_pq_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_prefix_sid": {
+                    "type": {
+                      "name": "Sid",
+                      "fields": {
+                        "index": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "r_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "n_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "p_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "e_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "v_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "l_flag": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ip_strict_spf_sid": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Sid"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "adjacency_sids": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IS-IS system ID or hostname.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Adjacency SID value.",
+                        "value": "int"
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "lsp_index": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "srgb": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Segment routing block index.",
+                      "value": {
+                        "name": "NodeBlock",
+                        "fields": {
+                          "start": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "range": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "lsp": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "srlb": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Segment routing block index.",
+                      "value": {
+                        "type": "ref",
+                        "name": "NodeBlock"
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "sr_capable": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "strict_spf_capable": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "capabilities_lsp": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sr_endpoint": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "policies": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Interface name.",
+                      "value": {
+                        "name": "NodePolicy",
+                        "fields": {
+                          "ifnum": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "metric": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "flag": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "sr_flex_algorithms": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "flex_algorithms": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IS-IS algorithm identifier.",
+                      "value": {
+                        "name": "FlexDefinition",
+                        "fields": {
+                          "metric_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "algorithm_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "priority": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "affinity": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Affinity constraint such as Include-any.",
+                              "value": "str"
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

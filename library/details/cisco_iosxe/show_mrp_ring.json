@@ -1,0 +1,600 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mrp ring",
+  "schema": {
+    "name": "ShowMrpRingResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MRP ring number.",
+          "value": {
+            "name": "MrpRing",
+            "fields": {
+              "configured": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "profile_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "operational_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "license": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "gateway_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "best_manager": {
+                "type": {
+                  "name": "BestManager",
+                  "fields": {
+                    "mac_address": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "priority": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "network_topology": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "network_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Port number within the ring.",
+                  "value": {
+                    "name": "RingPort",
+                    "fields": {
+                      "mac_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vlan_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "topology_change_request_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "topology_change_repeat_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "short_test_frame_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "default_test_frame_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "operational_test_frame_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "test_monitoring_interval_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "test_monitoring_extended_interval_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_down_timer_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_up_timer_interval_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_change_count_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Open and closed rings with unconfigured ring numbers",
+      "input": "MRP ring 1 not configured\nMRP ring 2 not configured\n\nMRP ring 3\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 36864\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:05\n Priority       : 36864\n\nNetwork Topology: Ring\nNetwork Status  : CLOSED\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:05          MAC Address    :04:A7:41:4D:20:06\n Interface      :Gi1/0/5                    Interface      :Gi1/0/6\n Status         :Forwarding                 Status         :Blocked\n\nVLAN ID     : 131\nDomain Name : RING3\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFC\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\n\nMRP ring 4\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 40960\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:07\n Priority       : 40960\n\nNetwork Topology: Ring\nNetwork Status  : OPEN\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:07          MAC Address    :04:A7:41:4D:20:08\n Interface      :Gi1/0/7                    Interface      :Gi1/0/8\n Status         :Forwarding                 Status         :Forwarding\n\nVLAN ID     : 141\nDomain Name : RING4\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-AAAAAAAAAAAE\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\n\nMRP ring 5\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 40960\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:09\n Priority       : 40960\n\nNetwork Topology: Ring\nNetwork Status  : CLOSED\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:09          MAC Address    :04:A7:41:4D:20:0A\n Interface      :Gi1/0/9                    Interface      :Gi1/0/10\n Status         :Forwarding                 Status         :Blocked\n\nVLAN ID     : 151\nDomain Name : RING5\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFA\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\n\nMRP ring 6\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 40960\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:0B\n Priority       : 40960\n\nNetwork Topology: Ring\nNetwork Status  : CLOSED\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:0B          MAC Address    :04:A7:41:4D:20:0C\n Interface      :Gi1/0/11                   Interface      :Gi1/0/12\n Status         :Forwarding                 Status         :Blocked\n\nVLAN ID     : 161\nDomain Name : RING6\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF9\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\n\nMRP ring 7\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 40960\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:0D\n Priority       : 40960\n\nNetwork Topology: Ring\nNetwork Status  : CLOSED\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:0D          MAC Address    :04:A7:41:4D:20:0E\n Interface      :Gi1/0/13                   Interface      :Gi1/0/14\n Status         :Forwarding                 Status         :Blocked\n\nVLAN ID     : 171\nDomain Name : RING7\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF8\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\n\nMRP ring 8\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 40960\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:0F\n Priority       : 40960\n\nNetwork Topology: Ring\nNetwork Status  : CLOSED\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:0F          MAC Address    :04:A7:41:4D:20:10\n Interface      :Gi1/0/15                   Interface      :Gi1/0/16\n Status         :Forwarding                 Status         :Blocked\n\nVLAN ID     : 181\nDomain Name : RING8\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF7\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\n\nMRP ring 9\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 40960\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:11\n Priority       : 40960\n\nNetwork Topology: Ring\nNetwork Status  : CLOSED\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:12          MAC Address    :04:A7:41:4D:20:11\n Interface      :Gi1/0/18                   Interface      :Gi1/0/17\n Status         :Forwarding                 Status         :Blocked\n\nVLAN ID     : 191\nDomain Name : RING9\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF6\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\nMRP ring 10 not configured\nMRP ring 11 not configured\n\nMRP ring 12\n\nProfile         : 200 ms\nMode            : Auto-Manager\nPriority        : 40960\nOperational Mode: Manager\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nBest Manager    :\n MAC Address    : 04:A7:41:4D:20:17\n Priority       : 40960\n\nNetwork Topology: Ring\nNetwork Status  : CLOSED\nPort1:                                     Port2:\n MAC Address    :04:A7:41:4D:20:17          MAC Address    :04:A7:41:4D:20:18\n Interface      :Gi1/0/23                   Interface      :Gi1/0/24\n Status         :Forwarding                 Status         :Blocked\n\nVLAN ID     : 221\nDomain Name : RING12\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF3\n\nTopology Change Request Interval        : 10ms\nTopology Change Repeat Count            : 3\nShort Test Frame Interval               : 10ms\nDefault Test Frame Interval             : 20ms\nOperational Test Frame Interval         : 20ms\nTest Monitoring Interval Count          : 3\nTest Monitoring Extended Interval Count : N/A\nMRP ring 13 not configured\nMRP ring 14 not configured\nMRP ring 15 not configured\nMRP ring 16 not configured\nMRP ring 17 not configured\nMRP ring 18 not configured\nMRP ring 19 not configured\nMRP ring 20 not configured\nMRP ring 21 not configured\nMRP ring 22 not configured\n\n",
+      "expected": {
+        "rings": {
+          "1": {
+            "configured": false
+          },
+          "2": {
+            "configured": false
+          },
+          "3": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 36864,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:05",
+              "priority": 36864
+            },
+            "network_topology": "Ring",
+            "network_status": "CLOSED",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:05",
+                "interface": "GigabitEthernet1/0/5",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:06",
+                "interface": "GigabitEthernet1/0/6",
+                "status": "Blocked"
+              }
+            },
+            "vlan_id": "131",
+            "domain_name": "RING3",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFC",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "4": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 40960,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:07",
+              "priority": 40960
+            },
+            "network_topology": "Ring",
+            "network_status": "OPEN",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:07",
+                "interface": "GigabitEthernet1/0/7",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:08",
+                "interface": "GigabitEthernet1/0/8",
+                "status": "Forwarding"
+              }
+            },
+            "vlan_id": "141",
+            "domain_name": "RING4",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-AAAAAAAAAAAE",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "5": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 40960,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:09",
+              "priority": 40960
+            },
+            "network_topology": "Ring",
+            "network_status": "CLOSED",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:09",
+                "interface": "GigabitEthernet1/0/9",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:0A",
+                "interface": "GigabitEthernet1/0/10",
+                "status": "Blocked"
+              }
+            },
+            "vlan_id": "151",
+            "domain_name": "RING5",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFA",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "6": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 40960,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:0B",
+              "priority": 40960
+            },
+            "network_topology": "Ring",
+            "network_status": "CLOSED",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:0B",
+                "interface": "GigabitEthernet1/0/11",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:0C",
+                "interface": "GigabitEthernet1/0/12",
+                "status": "Blocked"
+              }
+            },
+            "vlan_id": "161",
+            "domain_name": "RING6",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF9",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "7": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 40960,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:0D",
+              "priority": 40960
+            },
+            "network_topology": "Ring",
+            "network_status": "CLOSED",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:0D",
+                "interface": "GigabitEthernet1/0/13",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:0E",
+                "interface": "GigabitEthernet1/0/14",
+                "status": "Blocked"
+              }
+            },
+            "vlan_id": "171",
+            "domain_name": "RING7",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF8",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "8": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 40960,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:0F",
+              "priority": 40960
+            },
+            "network_topology": "Ring",
+            "network_status": "CLOSED",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:0F",
+                "interface": "GigabitEthernet1/0/15",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:10",
+                "interface": "GigabitEthernet1/0/16",
+                "status": "Blocked"
+              }
+            },
+            "vlan_id": "181",
+            "domain_name": "RING8",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF7",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "9": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 40960,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:11",
+              "priority": 40960
+            },
+            "network_topology": "Ring",
+            "network_status": "CLOSED",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:12",
+                "interface": "GigabitEthernet1/0/18",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:11",
+                "interface": "GigabitEthernet1/0/17",
+                "status": "Blocked"
+              }
+            },
+            "vlan_id": "191",
+            "domain_name": "RING9",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF6",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "10": {
+            "configured": false
+          },
+          "11": {
+            "configured": false
+          },
+          "12": {
+            "profile_ms": 200,
+            "mode": "Auto-Manager",
+            "priority": 40960,
+            "operational_mode": "Manager",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "best_manager": {
+              "mac_address": "04:A7:41:4D:20:17",
+              "priority": 40960
+            },
+            "network_topology": "Ring",
+            "network_status": "CLOSED",
+            "ports": {
+              "1": {
+                "mac_address": "04:A7:41:4D:20:17",
+                "interface": "GigabitEthernet1/0/23",
+                "status": "Forwarding"
+              },
+              "2": {
+                "mac_address": "04:A7:41:4D:20:18",
+                "interface": "GigabitEthernet1/0/24",
+                "status": "Blocked"
+              }
+            },
+            "vlan_id": "221",
+            "domain_name": "RING12",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFF3",
+            "topology_change_request_interval_ms": 10,
+            "topology_change_repeat_count": 3,
+            "short_test_frame_interval_ms": 10,
+            "default_test_frame_interval_ms": 20,
+            "operational_test_frame_interval_ms": 20,
+            "test_monitoring_interval_count": 3
+          },
+          "13": {
+            "configured": false
+          },
+          "14": {
+            "configured": false
+          },
+          "15": {
+            "configured": false
+          },
+          "16": {
+            "configured": false
+          },
+          "17": {
+            "configured": false
+          },
+          "18": {
+            "configured": false
+          },
+          "19": {
+            "configured": false
+          },
+          "20": {
+            "configured": false
+          },
+          "21": {
+            "configured": false
+          },
+          "22": {
+            "configured": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Client link timers and unconfigured rings",
+      "input": "MRP ring 1\n\nMode            : Client\nFrom            : CLI\nLicense         : Not Applicable\nGateway         :\n Status         : Disabled\nVLAN ID     : 1\nDomain Name : Cisco MRP Ring 1\nDomain ID   : FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFE\n\nLink Down Timer Interval        : 20 ms\nLink Up Timer Interval          : 20 ms\nLink Change (Up or Down) count  :  4 ms\nMRP ring 2 not configured\nMRP ring 3 not configured\nMRP ring 4 not configured\nMRP ring 5 not configured\nMRP ring 6 not configured\nMRP ring 7 not configured\nMRP ring 8 not configured\nMRP ring 9 not configured\nMRP ring 10 not configured\nMRP ring 11 not configured\nMRP ring 12 not configured\nMRP ring 13 not configured\nMRP ring 14 not configured\nMRP ring 15 not configured\nMRP ring 16 not configured\nMRP ring 17 not configured\nMRP ring 18 not configured\nMRP ring 19 not configured\nMRP ring 20 not configured\nMRP ring 21 not configured\nMRP ring 22 not configured\n\n",
+      "expected": {
+        "rings": {
+          "1": {
+            "mode": "Client",
+            "source": "CLI",
+            "gateway_status": "Disabled",
+            "vlan_id": "1",
+            "domain_name": "Cisco MRP Ring 1",
+            "domain_id": "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFE",
+            "link_down_timer_interval_ms": 20,
+            "link_up_timer_interval_ms": 20,
+            "link_change_count_ms": 4
+          },
+          "2": {
+            "configured": false
+          },
+          "3": {
+            "configured": false
+          },
+          "4": {
+            "configured": false
+          },
+          "5": {
+            "configured": false
+          },
+          "6": {
+            "configured": false
+          },
+          "7": {
+            "configured": false
+          },
+          "8": {
+            "configured": false
+          },
+          "9": {
+            "configured": false
+          },
+          "10": {
+            "configured": false
+          },
+          "11": {
+            "configured": false
+          },
+          "12": {
+            "configured": false
+          },
+          "13": {
+            "configured": false
+          },
+          "14": {
+            "configured": false
+          },
+          "15": {
+            "configured": false
+          },
+          "16": {
+            "configured": false
+          },
+          "17": {
+            "configured": false
+          },
+          "18": {
+            "configured": false
+          },
+          "19": {
+            "configured": false
+          },
+          "20": {
+            "configured": false
+          },
+          "21": {
+            "configured": false
+          },
+          "22": {
+            "configured": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing mpls gb lock",
+  "schema": {
+    "name": "ShowSegmentRoutingMplsLbLockResult",
+    "fields": {
+      "block": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "min_label": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_label": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lock_users": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global block range with no lock users",
+      "input": "\nshow segment-routing mpls gb lock\nSR GB (9000, 10000) Lock Users :\n    ",
+      "expected": {
+        "block": "GB",
+        "lock_users": [],
+        "min_label": 9000,
+        "max_label": 10000
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show vlan virtual-port",
+  "schema": {
+    "name": "ShowVlanVirtualPortResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis slot number.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "total_chassis_virtual_ports": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Virtual port counts for three slots and the chassis",
+      "input": "Slot 2\n-------\nTotal slot virtual ports 2800\n\nSlot 4\n-------\nTotal slot virtual ports 1\n\nSlot 5\n-------\nTotal slot virtual ports 13800\n\nTotal chassis virtual ports 16601",
+      "expected": {
+        "total_chassis_virtual_ports": 16601,
+        "slots": {
+          "2": 2800,
+          "4": 1,
+          "5": 13800
+        }
+      }
+    },
+    {
+      "name": "Zero chassis ports without slot counts",
+      "input": "\nTotal chassis virtual ports 0    \n",
+      "expected": {
+        "total_chassis_virtual_ports": 0
+      }
+    }
+  ]
+}

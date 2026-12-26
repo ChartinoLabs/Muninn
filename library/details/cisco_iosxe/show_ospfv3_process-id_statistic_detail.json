@@ -1,0 +1,173 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ospfv3 <process-id> statistic detail",
+  "schema": {
+    "name": "ShowOspfv3StatisticDetailResult",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "name": "ProcessEntry",
+            "fields": {
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "FamilyEntry",
+                    "fields": {
+                      "router_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "areas": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF area ID, as a number or dotted decimal.",
+                          "value": {
+                            "name": "AreaEntry",
+                            "fields": {
+                              "spf_executions": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "spf": {
+                                "type": {
+                                  "type": "dict",
+                                  "key": "str",
+                                  "key_description": "SPF execution number.",
+                                  "value": {
+                                    "name": "SpfEntry",
+                                    "fields": {
+                                      "executed_ago": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "spf_type": {
+                                        "type": "str",
+                                        "required": true,
+                                        "description": null
+                                      },
+                                      "calculation_time_ms": {
+                                        "type": {
+                                          "name": "CalculationTime",
+                                          "fields": {
+                                            "spt": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "prefix": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "d_int": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "sum": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "d_sum": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "ext": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "d_ext": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            },
+                                            "total": {
+                                              "type": "int",
+                                              "required": false,
+                                              "description": null
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "lsids_processed": {
+                                        "type": {
+                                          "type": "dict",
+                                          "key": "str",
+                                          "key_description": "LS type abbreviation.",
+                                          "value": "int"
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "change_record": {
+                                        "type": "str",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "lsas_changed": {
+                                        "type": "int",
+                                        "required": false,
+                                        "description": null
+                                      },
+                                      "changed_lsas": {
+                                        "type": {
+                                          "type": "dict",
+                                          "key": "str",
+                                          "key_description": "Advertising router's OSPF router ID.",
+                                          "value": {
+                                            "type": "dict",
+                                            "key": "str",
+                                            "key_description": "OSPF link state ID.",
+                                            "value": {
+                                              "type": "list",
+                                              "items": "str"
+                                            }
+                                          }
+                                        },
+                                        "required": false,
+                                        "description": null
+                                      }
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

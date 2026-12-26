@@ -1,0 +1,113 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show prp channel detail",
+  "schema": {
+    "name": "ShowPrpChannelDetailResult",
+    "fields": {
+      "channels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "PrpChannel",
+            "fields": {
+              "layer_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "port_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "PrpMember",
+                    "fields": {
+                      "member_number": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "logical_slot_port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PRP channel with two member interfaces",
+      "input": "PRP-channel: PR1\n------------\nLayer type = L2 \nPorts: 2    Maxports = 2\nPort state = prp-channel is Inuse\nProtocol = Enabled  \nPorts in the group:\n1) Port: Gi1/1\nLogical slot/port = 1/1 Port state = Inuse \n    Protocol = Enabled\n2) Port: Gi1/2\nLogical slot/port = 1/2 Port state = Inuse \n    Protocol = Enabled\n\n\n",
+      "expected": {
+        "channels": {
+          "PR1": {
+            "layer_type": "L2",
+            "ports": 2,
+            "max_ports": 2,
+            "port_state": "Inuse",
+            "protocol": "Enabled",
+            "interfaces": {
+              "GigabitEthernet1/1": {
+                "member_number": 1,
+                "logical_slot_port": "1/1",
+                "port_state": "Inuse",
+                "protocol": "Enabled"
+              },
+              "GigabitEthernet1/2": {
+                "member_number": 2,
+                "logical_slot_port": "1/2",
+                "port_state": "Inuse",
+                "protocol": "Enabled"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

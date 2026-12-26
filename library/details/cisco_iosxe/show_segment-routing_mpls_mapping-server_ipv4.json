@@ -1,0 +1,121 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show segment-routing mpls mapping-server ipv4",
+  "schema": {
+    "name": "ShowSegmentRoutingMplsMappingServerResult",
+    "fields": {
+      "algorithms": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Algorithm printed in the map heading.",
+          "value": {
+            "name": "ExportMaps",
+            "fields": {
+              "export": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "PrefixSid",
+                    "fields": {
+                      "sid": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "range": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "flags": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "srgb": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "remote_export": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Advertising protocol.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF area ID, as a number or dotted decimal.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Source router ID.",
+                        "value": {
+                          "type": "ref",
+                          "name": "PrefixSid"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Remote OSPF prefix SID and empty export tables",
+      "input": "\nshow segment-routing mpls mapping-server ipv4\n\n        PREFIX_SID_EXPORT_MAP ALGO_0\n\nPrefix/masklen   SID Type Range Flags SRGB\n\n        PREFIX_SID_REMOTE_EXPORT_MAP ALGO_0\n\nPrefix/masklen   SID Type Range Flags SRGB Source\n192.168.111.1/32  5001 Indx     1         Y  OSPF Area 8 10.229.11.11\n\n        PREFIX_SID_EXPORT_MAP ALGO_1\n\nPrefix/masklen   SID Type Range Flags SRGB\n\n        PREFIX_SID_REMOTE_EXPORT_MAP ALGO_1\n\nPrefix/masklen   SID Type Range Flags SRGB Source\n        ",
+      "expected": {
+        "algorithms": {
+          "ALGO_0": {
+            "export": {},
+            "remote_export": {
+              "192.168.111.1/32": {
+                "OSPF": {
+                  "8": {
+                    "10.229.11.11": {
+                      "sid": 5001,
+                      "range": 1,
+                      "type": "Indx",
+                      "srgb": "Y"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "ALGO_1": {
+            "export": {},
+            "remote_export": {}
+          }
+        }
+      }
+    }
+  ]
+}

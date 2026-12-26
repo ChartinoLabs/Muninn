@@ -1,0 +1,373 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis node locators",
+  "schema": {
+    "name": "ShowIsisNodeLocatorsResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS level as printed in the heading.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "IS-IS system ID or hostname.",
+              "value": {
+                "name": "NodeEntry",
+                "fields": {
+                  "srv6_locator_cache": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Multi-topology label such as MT-2.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                        "value": {
+                          "name": "LocatorEntry",
+                          "fields": {
+                            "algorithm": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "lsp": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "index": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "seq": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "metric": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "metric_algorithm": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "end_sid": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "behavior": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "flavors": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SRv6 caches with multiple locators and repeated tags",
+      "input": "\nTag 1:\n\nISIS level-1 node information for R1.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:A1::/48, Algorithm: 0\n    LSP 0, Index 1, Seq 0xD\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:A1:: uN (PSP/USD)\n\nISIS level-1 node information for R2.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:99::/48, Algorithm: 0\n    LSP 1, Index 13, Seq 0xB\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:99:: uN (PSP/USD)\n (MT-2) FCCC:CCC1:B1::/48, Algorithm: 0\n    LSP 0, Index 4, Seq 0xB\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:B1:: uN (PSP/USD)\n\nISIS level-1 node information for R3.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:C1::/48, Algorithm: 0\n    LSP 0, Index 9, Seq 0x8\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:C1:: uN (PSP/USD)\n\nISIS level-1 node information for R4.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:D1::/48, Algorithm: 0\n    LSP 0, Index 3, Seq 0xA\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:D1:: uN (PSP/USD)\n\nISIS level-1 node information for R5.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:E1::/48, Algorithm: 0\n    LSP 0, Index 5, Seq 0x8\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:E1:: uN (PSP/USD)\n\nISIS level-1 node information for R6.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:101::/48, Algorithm: 0\n    LSP 0, Index 10, Seq 0x8\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:101:: uN (PSP/USD)\n\nISIS level-1 node information for R8.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:102::/48, Algorithm: 0\n    LSP 0, Index 2, Seq 0x9\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:102:: uN (PSP/USD)\n\nISIS level-1 node information for R9.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:103::/48, Algorithm: 0\n    LSP 0, Index 7, Seq 0x9\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:103:: uN (PSP/USD)\n\nISIS level-1 node information for R10.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:104::/48, Algorithm: 0\n    LSP 0, Index 8, Seq 0x9\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:104:: uN (PSP/USD)\n\nISIS level-1 node information for R11.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:105::/48, Algorithm: 0\n    LSP 0, Index 12, Seq 0x8\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:105:: uN (PSP/USD)\n\nISIS level-1 node information for R12.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:106::/48, Algorithm: 0\n    LSP 0, Index 11, Seq 0x8\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:106:: uN (PSP/USD)\n\nISIS level-1 node information for R13.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:107::/48, Algorithm: 0\n    LSP 0, Index 6, Seq 0xA\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:107:: uN (PSP/USD)\n\nTag 1:\n\nISIS level-2 node information for R1.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:A1::/48, Algorithm: 0\n    LSP 0, Index 15, Seq 0x4\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:A1:: uN (PSP/USD)\n\nISIS level-2 node information for R2.00\n SRv6 locator cache:\n (MT-2) FCCC:CCC1:99::/48, Algorithm: 0\n    LSP 0, Index 18, Seq 0x5\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:99:: uN (PSP/USD)\n (MT-2) FCCC:CCC1:B1::/48, Algorithm: 0\n    LSP 0, Index 18, Seq 0x5\n    Metric: 0, Algoritm: 0\n    End SID: FCCC:CCC1:B1:: uN (PSP/USD)\n\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "level-1": {
+              "R1.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:A1::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 1,
+                      "seq": "0xD",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:A1::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R2.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:99::/48": {
+                      "algorithm": 0,
+                      "lsp": 1,
+                      "index": 13,
+                      "seq": "0xB",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:99::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    },
+                    "FCCC:CCC1:B1::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 4,
+                      "seq": "0xB",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:B1::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R3.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:C1::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 9,
+                      "seq": "0x8",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:C1::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R4.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:D1::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 3,
+                      "seq": "0xA",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:D1::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R5.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:E1::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 5,
+                      "seq": "0x8",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:E1::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R6.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:101::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 10,
+                      "seq": "0x8",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:101::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R8.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:102::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 2,
+                      "seq": "0x9",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:102::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R9.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:103::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 7,
+                      "seq": "0x9",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:103::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R10.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:104::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 8,
+                      "seq": "0x9",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:104::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R11.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:105::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 12,
+                      "seq": "0x8",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:105::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R12.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:106::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 11,
+                      "seq": "0x8",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:106::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R13.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:107::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 6,
+                      "seq": "0xA",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:107::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              }
+            },
+            "level-2": {
+              "R1.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:A1::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 15,
+                      "seq": "0x4",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:A1::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              },
+              "R2.00": {
+                "srv6_locator_cache": {
+                  "MT-2": {
+                    "FCCC:CCC1:99::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 18,
+                      "seq": "0x5",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:99::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    },
+                    "FCCC:CCC1:B1::/48": {
+                      "algorithm": 0,
+                      "lsp": 0,
+                      "index": 18,
+                      "seq": "0x5",
+                      "metric": 0,
+                      "metric_algorithm": 0,
+                      "end_sid": "FCCC:CCC1:B1::",
+                      "behavior": "uN",
+                      "flavors": "PSP/USD"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

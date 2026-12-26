@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show isis ipv6 microloop-avoidance",
+  "schema": {
+    "name": "ShowIsisMicroloopAvoidanceResult",
+    "fields": {
+      "tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS algorithm number.",
+            "value": {
+              "name": "AlgorithmEntry",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "delay": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "running_l1": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "bool",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "running_l2": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "bool",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Both running states reported",
+      "input": "Tag: 1\nAlgo  State            Delay  Running(L1/L2)\n0     Segment-Routing  5000   FALSE/TRUE\n\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "0": {
+              "state": "Segment-Routing",
+              "delay": 5000,
+              "running_l1": false,
+              "running_l2": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Level two running state unavailable",
+      "input": "Tag: 1\nAlgo  State            Delay  Running(L1/L2)\n0     Segment-Routing  5000   TRUE/NA\n\n",
+      "expected": {
+        "tags": {
+          "1": {
+            "0": {
+              "state": "Segment-Routing",
+              "delay": 5000,
+              "running_l1": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}
