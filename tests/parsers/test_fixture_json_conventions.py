@@ -102,6 +102,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_flow_monitor_M1_cache_sort_counter_bytes_layer2_long_top_5_format_table/001_ipv6/expected.json",
         "iosxe/show_flow_monitor_M1_cache_sort_highest_datalink_mac_source_address_input_top_15_format_table/001_input/expected.json",
         "iosxe/show_flow_monitor_M1_cache_sort_lowest_datalink_mac_destination_address_output_top_15_format_table/001_output/expected.json",
+        # IPsec message types repeat with distinct counts and no further identifier.
+        "iosxe/show_platform_hardware_qfp_active_feature_ipsec_state/001_license/expected.json",
+        "iosxe/show_platform_hardware_qfp_active_feature_ipsec_state/002_unlimited/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",
