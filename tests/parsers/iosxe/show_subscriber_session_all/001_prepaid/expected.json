@@ -1,0 +1,138 @@
+{
+    "sessions": {
+        "2": {
+            "type": "IPv4",
+            "state": "authen",
+            "identity": "rouble-pppoe",
+            "ipv4_address": "10.0.0.2",
+            "uptime": "00:01:37",
+            "last_changed": "00:00:02",
+            "switch_id": "4102",
+            "policy": {
+                "authentication_status": "authen",
+                "active_services": [
+                    "keepAliveSvc",
+                    "transparent-service"
+                ],
+                "executions": [
+                    {
+                        "condition_map": "CONDA",
+                        "match_type": "match-all",
+                        "match": "identifier source-ip-address 10.0.0.2 255.255.255.255",
+                        "result": "TRUE"
+                    },
+                    {
+                        "rule_map": "START_RULE",
+                        "condition": "CONDA",
+                        "event": "session-start",
+                        "actions": {
+                            "1": "authorize aaa list author_list identifier source-ip-address"
+                        }
+                    },
+                    {
+                        "rule_map": "default-internal-rule",
+                        "condition": "always",
+                        "event": "service-start",
+                        "actions": {
+                            "1": "service-policy type service identifier service-name"
+                        }
+                    },
+                    {
+                        "rule_map": "default-internal-rule",
+                        "condition": "always",
+                        "event": "service-start",
+                        "actions": {
+                            "1": "service-policy type service identifier service-name"
+                        }
+                    }
+                ]
+            },
+            "classifiers": {
+                "0": {
+                    "direction": "In",
+                    "packets": 9,
+                    "bytes": 1026,
+                    "priority": 0,
+                    "definition": "Match Any"
+                },
+                "1": {
+                    "direction": "Out",
+                    "packets": 17,
+                    "bytes": 1938,
+                    "priority": 0,
+                    "definition": "Match Any"
+                },
+                "2": {
+                    "direction": "In",
+                    "packets": 8,
+                    "bytes": 800,
+                    "priority": 0,
+                    "definition": "Match ACL 102"
+                }
+            },
+            "template_id": "9",
+            "features": {
+                "static_routes": {
+                    "0": {
+                        "configuration_status": "This feature is enabled",
+                        "source": "Peruser"
+                    }
+                },
+                "prepaid_time_monitor": {
+                    "2": {
+                        "direction": "In",
+                        "threshold": 380,
+                        "quota": 400,
+                        "session_time": 73,
+                        "source": "transparent-service"
+                    }
+                },
+                "prepaid_volume_monitor": {
+                    "2": {
+                        "direction": "In",
+                        "packets": 0,
+                        "bytes": 0,
+                        "source": "transparent-service",
+                        "usage_since_last_update": 0,
+                        "total": 0,
+                        "threshold": 300,
+                        "quota": 500,
+                        "post_tariff_threshold": 800,
+                        "post_tariff_quota": 1000,
+                        "current_states": "Start Tariff-switched"
+                    }
+                },
+                "keepalive": {
+                    "0": {
+                        "idle_period": 60,
+                        "attempts": 5,
+                        "interval": 1,
+                        "protocol": "ICMP",
+                        "source": "keepAliveSvc"
+                    }
+                }
+            },
+            "configuration_sources": {
+                "SVC": {
+                    "transparent-service": {
+                        "active_time": "00:01:13"
+                    },
+                    "keepAliveSvc": {
+                        "active_time": "00:00:02"
+                    }
+                },
+                "USR": {
+                    "Peruser": {
+                        "active_time": "00:01:37"
+                    }
+                },
+                "INT": {
+                    "FastEthernet0/3/0": {
+                        "active_time": "00:01:37"
+                    }
+                }
+            }
+        }
+    },
+    "total_sessions": 1
+}
