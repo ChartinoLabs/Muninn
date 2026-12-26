@@ -368,6 +368,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # events uses list-of-dicts; no natural unique key for event log entries
         # (same event_type can repeat at the same timestamp).
         "iosxe/show_license_eventlog/001_basic/expected.json",
+        "iosxe/show_license_eventlog_2/001_endpoint_usage/expected.json",
+        # RADIUS AVPs can repeat even with the same type, vendor, and subtype.
+        "iosxe/show_monitor_capture_test_buffer_display-filter_radius_detailed/001_radius/expected.json",
         # PID 0 accounting names may repeat. Preserve the printed sort order.
         "iosxe/show_processes_memory/001_basic/expected.json",
         "iosxe/show_processes_memory/001_live_device/expected.json",
