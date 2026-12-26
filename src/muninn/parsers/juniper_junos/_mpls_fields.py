@@ -2,40 +2,19 @@
 
 import re
 from functools import cache
-from typing import TypeVar, get_type_hints
+from typing import get_type_hints
 
-from muninn.os import OS
 from muninn.parsers._fields import populated
-from muninn.utils import canonical_interface_name
-
-_T = TypeVar("_T")
-_TERMINAL = r"[^\s#>]*[>#]"
-_PROMPT = re.compile(r"\{(?:master|primary)(?::\S+)?\}")
+from muninn.parsers.juniper_junos._output import (
+    insert as insert,
+    interface_name,
+    lines_for,
+)
 
 
 def junos_lines(output: str, command: str) -> list[str]:
-    """Remove blank lines, surrounding role prompts, and an optional command echo."""
-    lines = [line.strip() for line in output.splitlines() if line.strip()]
-    if lines and _PROMPT.fullmatch(lines[0]):
-        lines.pop(0)
-    if lines and re.fullmatch(_TERMINAL, lines[0]):
-        lines.pop(0)
-    if lines and re.fullmatch(
-        rf"(?:{_TERMINAL}\s*)?{command}", lines[0], re.IGNORECASE
-    ):
-        lines.pop(0)
-    if lines and re.fullmatch(_TERMINAL, lines[-1]):
-        lines.pop()
-    if lines and _PROMPT.fullmatch(lines[-1]):
-        lines.pop()
-    return lines
-
-
-def insert(entries: dict[str, _T], key: str, value: _T, line: str) -> None:
-    """Keep each printed identifier unique within its parent."""
-    if key in entries:
-        raise ValueError(f"Duplicate {key}: {line}")
-    entries[key] = value
+    """Read unindented rows with a case-insensitive command echo."""
+    return [line.strip() for line in lines_for(output, rf"(?i:{command})")]
 
 
 @cache
@@ -53,7 +32,7 @@ def store_fields(entry: dict[str, object], match: re.Match[str], schema: type) -
         value: object = raw
         try:
             if field == "interface":
-                value = canonical_interface_name(raw, os=OS.JUNIPER_JUNOS)
+                value = interface_name(raw)
             elif kind is float:
                 value = float(raw)
             elif kind is int or (kind == (int | str) and raw.isdecimal()):

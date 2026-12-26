@@ -17,6 +17,14 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
     ("junos", "monitor interface traffic", EmptyOutputError, "\n\n{master}"),
+    ("juniper_junos", "show log messages", EmptyOutputError, "\n\n\n\n{master}"),
+    (
+        "juniper_junos",
+        "file list filename999",
+        EmptyOutputError,
+        "\n        root@junos_vmx1> file list filename999\n"
+        "        /root/filename999: No such file or directory\n        ",
+    ),
     (
         "juniper_junos",
         "show chassis alarms",

@@ -41,6 +41,7 @@ _TS = r"\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2}\s+\S+"
 _TS_AGO = rf"(?P<time>{_TS})\s+\((?P<ago>[^)]+)\)"
 
 
+@register(OS.JUNIPER_JUNOS, "show system uptime no-forwarding")
 @register(OS.JUNIPER_JUNOS, "show system uptime")
 class ShowSystemUptimeParser(
     BaseParser[ShowSystemUptimeResult, "ShowSystemUptimeResultWithNulls"]
