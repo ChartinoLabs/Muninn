@@ -1,0 +1,116 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless interface summary",
+  "schema": {
+    "name": "ShowWirelessInterfaceSummaryResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "WirelessInterface",
+            "fields": {
+              "interface_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vlan_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_netmask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nat_ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipv6_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Management VLAN with a NAT address column",
+      "input": "show wireless interface summary\n\nWireless Interface Summary\n\n\nInterface Name Interface Type VLAN ID IP Address     IP Netmask     NAT-IP Address   MAC Address\n--------------------------------------------------------------------------------------------------\n\nVlan121        Management     121     192.0.2.10     255.255.255.0  0.0.0.0          001e.496d.ccff\n\n",
+      "expected": {
+        "interfaces": {
+          "Vlan121": {
+            "interface_type": "Management",
+            "vlan_id": 121,
+            "ip_address": "192.0.2.10",
+            "ip_netmask": "255.255.255.0",
+            "nat_ip_address": "0.0.0.0",
+            "mac_address": "001e.496d.ccff"
+          }
+        }
+      }
+    },
+    {
+      "name": "Physical interface with IPv6 continuation",
+      "input": "Device# show wireless interface summary\n\nInterface Name   Interface Type VLAN ID IP Address   IP Netmask     NAT-IP Address   MAC Address\n--------------------------------------------------------------------------------------------------\nGigabitEthernet0 Management     0       0.0.0.0     255.255.255.0  0.0.0.0          d4c9.3ce6.b854\n                                      fd09:9:2:49::54/64\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0": {
+            "interface_type": "Management",
+            "vlan_id": 0,
+            "ip_address": "0.0.0.0",
+            "ip_netmask": "255.255.255.0",
+            "nat_ip_address": "0.0.0.0",
+            "mac_address": "d4c9.3ce6.b854",
+            "ipv6_addresses": [
+              "fd09:9:2:49::54/64"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "IPv6 continuation without a NAT address column",
+      "input": "Device# show wireless interface summary\n\nWireless Interface Summary\n\n\nInterface Name Interface Type VLAN ID IP Address      IP Netmask     MAC Address\n--------------------------------------------------------------------------------\nVlan147        Management     147     192.0.2.147     255.255.255.0  0200.0000.0147\n                                      2001:db8:147::2/64\n",
+      "expected": {
+        "interfaces": {
+          "Vlan147": {
+            "interface_type": "Management",
+            "vlan_id": 147,
+            "ip_address": "192.0.2.147",
+            "ip_netmask": "255.255.255.0",
+            "mac_address": "0200.0000.0147",
+            "ipv6_addresses": [
+              "2001:db8:147::2/64"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

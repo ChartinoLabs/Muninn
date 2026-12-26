@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ap status",
+  "schema": {
+    "name": "ShowApStatusResult",
+    "fields": {
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "name": "ApStatus",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "country": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and FlexConnect AP status",
+      "input": "AP Name                             Status     Mode              Country   \n-------------------------------------------------------------------------\nAP002C.C862.E708                    Enabled    Local             US        \nAP188B.4500.5EE8                    Enabled    FlexConnect       IN\n",
+      "expected": {
+        "aps": {
+          "AP002C.C862.E708": {
+            "status": "Enabled",
+            "mode": "Local",
+            "country": "US"
+          },
+          "AP188B.4500.5EE8": {
+            "status": "Enabled",
+            "mode": "FlexConnect",
+            "country": "IN"
+          }
+        }
+      }
+    }
+  ]
+}

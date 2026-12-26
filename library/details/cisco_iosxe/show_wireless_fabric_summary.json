@@ -1,0 +1,136 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless fabric summary",
+  "schema": {
+    "name": "ShowWirelessFabricSummaryResult",
+    "fields": {
+      "fabric_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "control_plane": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Control plane name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Control plane IP address.",
+            "value": {
+              "name": "ControlNode",
+              "fields": {
+                "key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "fabric_vnid_mapping": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Name in the fabric VNID mapping.",
+          "value": {
+            "name": "VnidMapping",
+            "fields": {
+              "l2_vnid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "l3_vnid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "subnet": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "control_plane_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two control nodes sharing a name and sparse VNID mappings",
+      "input": "Fabric Status      : Enabled\n\n\nControl-plane:\nName                             IP-address        Key                              Status\n--------------------------------------------------------------------------------------------\ndefault-control-plane            10.10.90.16       099fff                           Up\ndefault-control-plane            10.10.90.22       099fff                           Up\n\n\nFabric VNID Mapping:\n Name               L2-VNID        L3-VNID        IP Address             Subnet        Control plane name\n----------------------------------------------------------------------------------------------------------------------\n Data                8192           0                                  0.0.0.0            default-control-plane\n Guest               8189           0                                  0.0.0.0            default-control-plane\n Voice               8191           0                                  0.0.0.0            default-control-plane\n Fabric_B_INFRA_VN     8188           4097           10.10.40.0          255.255.254.0      default-control-plane\n Physical_Security     8190           0                                  0.0.0.0            default-control-plane",
+      "expected": {
+        "fabric_status": "Enabled",
+        "control_plane": {
+          "default-control-plane": {
+            "10.10.90.16": {
+              "key": "099fff",
+              "status": "Up"
+            },
+            "10.10.90.22": {
+              "key": "099fff",
+              "status": "Up"
+            }
+          }
+        },
+        "fabric_vnid_mapping": {
+          "Data": {
+            "l2_vnid": 8192,
+            "l3_vnid": 0,
+            "subnet": "0.0.0.0",
+            "control_plane_name": "default-control-plane"
+          },
+          "Guest": {
+            "l2_vnid": 8189,
+            "l3_vnid": 0,
+            "subnet": "0.0.0.0",
+            "control_plane_name": "default-control-plane"
+          },
+          "Voice": {
+            "l2_vnid": 8191,
+            "l3_vnid": 0,
+            "subnet": "0.0.0.0",
+            "control_plane_name": "default-control-plane"
+          },
+          "Fabric_B_INFRA_VN": {
+            "l2_vnid": 8188,
+            "l3_vnid": 4097,
+            "ip_address": "10.10.40.0",
+            "subnet": "255.255.254.0",
+            "control_plane_name": "default-control-plane"
+          },
+          "Physical_Security": {
+            "l2_vnid": 8190,
+            "l3_vnid": 0,
+            "subnet": "0.0.0.0",
+            "control_plane_name": "default-control-plane"
+          }
+        }
+      }
+    }
+  ]
+}

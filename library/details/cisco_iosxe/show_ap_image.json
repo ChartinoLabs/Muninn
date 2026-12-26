@@ -1,0 +1,163 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ap image",
+  "schema": {
+    "name": "ShowApImageResult",
+    "fields": {
+      "total_number_of_aps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_aps": {
+        "type": {
+          "name": "ImageCounts",
+          "fields": {
+            "initiated": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "downloading": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "predownloading": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "completed_downloading": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "completed_predownloading": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "not_supported": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "failed_to_predownload": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "predownload_in_progress": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "name": "ApImage",
+            "fields": {
+              "primary_image": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "backup_image": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "predownload_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "predownload_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_retry_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "retry_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "method": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Image versions and download totals with no pending retry",
+      "input": "Total number of APs  : 5\n\n\nNumber of APs \n        Initiated                  : 0\n        Downloading                : 0\n        Predownloading             : 0\n        Completed downloading      : 4\n        Completed predownloading   : 0\n        Not Supported              : 0\n        Failed to Predownload      : 0\n        Predownload in progress    : No\nAP Name                           Primary Image          Backup Image            Predownload Status   Predownload Version  Next Retry Time   Retry Count   Method\n------------------------------------------------------------------------------------------------------------------------------------------------------------------\nAP002a.106d.2e10                  17.13.0.44             0.0.0.0                    None                  0.0.0.0             N/A                 0           N/A\nwsimap-0001                       17.13.0.44             8.3.15.109                 None                  0.0.0.0             N/A                 0           N/A\nAP501C.B0BC.1448                  17.13.0.44             17.13.0.30                 None                  0.0.0.0             N/A                 0           N/A\nAP4001.7AB2.C1B6                  17.13.0.44             17.13.0.30                 None                  0.0.0.0             N/A                 0           N/A\nAPF4DB.E651.2280                  17.13.0.44             17.13.0.30                 None                  0.0.0.0             N/A                 0           N/A",
+      "expected": {
+        "total_number_of_aps": 5,
+        "number_of_aps": {
+          "initiated": 0,
+          "downloading": 0,
+          "predownloading": 0,
+          "completed_downloading": 4,
+          "completed_predownloading": 0,
+          "not_supported": 0,
+          "failed_to_predownload": 0
+        },
+        "aps": {
+          "AP002a.106d.2e10": {
+            "primary_image": "17.13.0.44",
+            "backup_image": "0.0.0.0",
+            "predownload_version": "0.0.0.0",
+            "retry_count": 0
+          },
+          "wsimap-0001": {
+            "primary_image": "17.13.0.44",
+            "backup_image": "8.3.15.109",
+            "predownload_version": "0.0.0.0",
+            "retry_count": 0
+          },
+          "AP501C.B0BC.1448": {
+            "primary_image": "17.13.0.44",
+            "backup_image": "17.13.0.30",
+            "predownload_version": "0.0.0.0",
+            "retry_count": 0
+          },
+          "AP4001.7AB2.C1B6": {
+            "primary_image": "17.13.0.44",
+            "backup_image": "17.13.0.30",
+            "predownload_version": "0.0.0.0",
+            "retry_count": 0
+          },
+          "APF4DB.E651.2280": {
+            "primary_image": "17.13.0.44",
+            "backup_image": "17.13.0.30",
+            "predownload_version": "0.0.0.0",
+            "retry_count": 0
+          }
+        },
+        "predownload_in_progress": "No"
+      }
+    }
+  ]
+}

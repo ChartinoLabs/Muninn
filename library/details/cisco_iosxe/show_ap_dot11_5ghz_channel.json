@@ -1,0 +1,444 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ap dot11 5ghz channel",
+  "schema": {
+    "name": "ShowApDot115GhzChannelResult",
+    "fields": {
+      "automatic_channel_assignment": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "channel_assignment_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "channel_update_interval_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "channel_update_interval_hours": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "anchor_time_hour": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "channel_update_contribution": {
+        "type": {
+          "name": "Contribution",
+          "fields": {
+            "noise": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "interference": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "load": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "device_aware": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "cleanair_event_driven_rrm_option": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "zero_wait_dfs": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "channel_assignment_leader": {
+        "type": {
+          "name": "ChannelLeader",
+          "fields": {
+            "name": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "ipv4_address": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "ipv6_address": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "last_run_seconds_ago": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "dca_sensitivity": {
+        "type": {
+          "name": "Sensitivity",
+          "fields": {
+            "level": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "threshold_db": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "dca_802_11n_ac_channel_width": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dca_802_11n_ac_channel_width_mhz": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dbs_max_channel_width_mhz": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dca_minimum_energy_limit_dbm": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dca_aggressive_on_startup": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "channel_energy_levels": {
+        "type": {
+          "name": "EnergyLevels",
+          "fields": {
+            "minimum_dbm": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "average_dbm": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "maximum_dbm": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "channel_dwell_times": {
+        "type": {
+          "name": "DwellTimes",
+          "fields": {
+            "minimum": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "average": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "maximum": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "auto_rf_channel_list": {
+        "type": {
+          "name": "AutoRfChannels",
+          "fields": {
+            "allowed_channel_list": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "unused_channel_list": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Leader with two addresses and a seconds interval",
+      "input": "Leader Automatic Channel Assignment\n  Channel Assignment Mode                    : AUTO\n  Channel Update Interval                    : 600 seconds\n  Anchor time (Hour of the day)              : 0\n  Channel Update Contribution\n    Noise                                    : Enable\n    Interference                             : Enable\n    Load                                     : Disable\n    Device Aware                             : Disable\n  CleanAir Event-driven RRM option           : Disabled\n  Zero Wait DFS                              : Disabled\n  Channel Assignment Leader                  : vidya-ewlc-5 (9.4.62.51) (2001:9:4:62::51)\n  Last Run                                   : 691 seconds ago\n\n  DCA Sensitivity Level                      : MEDIUM : 15 dB\n  DCA 802.11n/ac Channel Width               : best\n  DBS Max Channel Width                      : 40 MHz\n  DCA Minimum Energy Limit                   : -95 dBm\n  Channel Energy Levels\n    Minimum                                  : -68 dBm\n    Average                                  : -66 dBm\n    Maximum                                  : -64 dBm\n  Channel Dwell Times\n    Minimum                                  : 2 days 2 hours 52 minutes 25 seconds \n    Average                                  : 3 days 11 hours 58 minutes 52 seconds \n    Maximum                                  : 3 days 23 hours 13 minutes 12 seconds \n  802.11a 5 GHz Auto-RF Channel List\n    Allowed Channel List                     : 36,40,44,48,149,153,157,161\n    Unused Channel List                      : 52,56,60,64,100,104,108,112,116,120,124,128,132,136,140,144,165,169,173\n",
+      "expected": {
+        "automatic_channel_assignment": "Leader",
+        "channel_assignment_mode": "AUTO",
+        "channel_update_interval_seconds": 600,
+        "anchor_time_hour": 0,
+        "channel_update_contribution": {
+          "noise": "Enable",
+          "interference": "Enable",
+          "load": "Disable",
+          "device_aware": "Disable"
+        },
+        "cleanair_event_driven_rrm_option": "Disabled",
+        "zero_wait_dfs": "Disabled",
+        "channel_assignment_leader": {
+          "name": "vidya-ewlc-5",
+          "ipv4_address": "9.4.62.51",
+          "ipv6_address": "2001:9:4:62::51"
+        },
+        "last_run_seconds_ago": 691,
+        "dca_sensitivity": {
+          "level": "MEDIUM",
+          "threshold_db": 15
+        },
+        "dca_802_11n_ac_channel_width": "best",
+        "dbs_max_channel_width_mhz": 40,
+        "dca_minimum_energy_limit_dbm": -95,
+        "channel_energy_levels": {
+          "minimum_dbm": -68,
+          "average_dbm": -66,
+          "maximum_dbm": -64
+        },
+        "channel_dwell_times": {
+          "minimum": "2 days 2 hours 52 minutes 25 seconds",
+          "average": "3 days 11 hours 58 minutes 52 seconds",
+          "maximum": "3 days 23 hours 13 minutes 12 seconds"
+        },
+        "auto_rf_channel_list": {
+          "allowed_channel_list": [
+            36,
+            40,
+            44,
+            48,
+            149,
+            153,
+            157,
+            161
+          ],
+          "unused_channel_list": [
+            52,
+            56,
+            60,
+            64,
+            100,
+            104,
+            108,
+            112,
+            116,
+            120,
+            124,
+            128,
+            132,
+            136,
+            140,
+            144,
+            165,
+            169,
+            173
+          ]
+        }
+      }
+    },
+    {
+      "name": "Local channel assignment with aggressive startup",
+      "input": "Local Automatic Channel Assignment\n  Channel Assignment Mode                    : AUTO\n  Channel Update Interval                    : 600 seconds\n  Anchor time (Hour of the day)              : 0\n  Channel Update Contribution\n    Noise                                    : Enable\n    Interference                             : Enable\n    Load                                     : Disable\n    Device Aware                             : Disable\n  CleanAir Event-driven RRM option           : Disabled\n  Zero Wait DFS                              : Disabled\n  Channel Assignment Leader                  : ewlc_2 (9.2.45.15)\n\n  DCA Sensitivity Level                      : MEDIUM : 15 dB\n  DCA 802.11n/ac Channel Width               : best\n  DBS Max Channel Width                      : 40 MHz\n  DCA Minimum Energy Limit                   : -95 dBm\n  DCA Aggressive on startup                  : Enabled\n  Channel Energy Levels\n    Minimum                                  : -86 dBm\n    Average                                  : -80 dBm\n    Maximum                                  : -74 dBm\n  Channel Dwell Times\n    Minimum                                  : 1 hour 38 minutes 0 second \n    Average                                  : 8 days 12 hours 26 minutes 20 seconds \n    Maximum                                  : 19 days 23 hours 19 minutes 57 seconds \n  802.11a 5 GHz Auto-RF Channel List\n    Allowed Channel List                     : 36,40,44,48,52,56,60,64,100,104,108,112,116,120,124,128,132,136,140,144,149,153,157,161\n    Unused Channel List                      : 165,169,173\n",
+      "expected": {
+        "automatic_channel_assignment": "Local",
+        "channel_assignment_mode": "AUTO",
+        "channel_update_interval_seconds": 600,
+        "anchor_time_hour": 0,
+        "channel_update_contribution": {
+          "noise": "Enable",
+          "interference": "Enable",
+          "load": "Disable",
+          "device_aware": "Disable"
+        },
+        "cleanair_event_driven_rrm_option": "Disabled",
+        "zero_wait_dfs": "Disabled",
+        "channel_assignment_leader": {
+          "name": "ewlc_2",
+          "ipv4_address": "9.2.45.15"
+        },
+        "dca_sensitivity": {
+          "level": "MEDIUM",
+          "threshold_db": 15
+        },
+        "dca_802_11n_ac_channel_width": "best",
+        "dbs_max_channel_width_mhz": 40,
+        "dca_minimum_energy_limit_dbm": -95,
+        "dca_aggressive_on_startup": "Enabled",
+        "channel_energy_levels": {
+          "minimum_dbm": -86,
+          "average_dbm": -80,
+          "maximum_dbm": -74
+        },
+        "channel_dwell_times": {
+          "minimum": "1 hour 38 minutes 0 second",
+          "average": "8 days 12 hours 26 minutes 20 seconds",
+          "maximum": "19 days 23 hours 19 minutes 57 seconds"
+        },
+        "auto_rf_channel_list": {
+          "allowed_channel_list": [
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            100,
+            104,
+            108,
+            112,
+            116,
+            120,
+            124,
+            128,
+            132,
+            136,
+            140,
+            144,
+            149,
+            153,
+            157,
+            161
+          ],
+          "unused_channel_list": [
+            165,
+            169,
+            173
+          ]
+        }
+      }
+    },
+    {
+      "name": "Hour interval and fixed channel width",
+      "input": "Leader Automatic Channel Assignment\n  Channel Assignment Mode                    : AUTO\n  Channel Update Interval                    : 12 Hours\n  Anchor time (Hour of the day)              : 7\n  Channel Update Contribution\n    Noise                                    : Enable\n    Interference                             : Enable\n    Load                                     : Disable\n    Device Aware                             : Disable\n  CleanAir Event-driven RRM option           : Disabled\n  Channel Assignment Leader                  : sj-00a-ewlc1 (10.7.5.133)\n  Last Run                                   : 15995 seconds ago\n  DCA Sensitivity Level                      : MEDIUM : 15 dB\n  DCA 802.11n/ac Channel Width               : 80 MHz\n  DBS Max Channel Width                      : 80 MHz\n  DCA Minimum Energy Limit                   : -95 dBm\n  Channel Energy Levels\n    Minimum                                  : -94 dBm\n    Average                                  : -82 dBm\n    Maximum                                  : -81 dBm\n  Channel Dwell Times\n    Minimum                                  : 4 hours 9 minutes 54 seconds \n    Average                                  : 4 hours 24 minutes 54 seconds \n    Maximum                                  : 4 hours 26 minutes 35 seconds \n  802.11a 5 GHz Auto-RF Channel List\n    Allowed Channel List                     : 36,40,44,48,52,56,60,64,100,104,108,112,116,120,124,128,132,136,140,144,149,153,157,161\n    Unused Channel List                      : 165        ",
+      "expected": {
+        "automatic_channel_assignment": "Leader",
+        "channel_assignment_mode": "AUTO",
+        "channel_update_interval_hours": 12,
+        "anchor_time_hour": 7,
+        "channel_update_contribution": {
+          "noise": "Enable",
+          "interference": "Enable",
+          "load": "Disable",
+          "device_aware": "Disable"
+        },
+        "cleanair_event_driven_rrm_option": "Disabled",
+        "channel_assignment_leader": {
+          "name": "sj-00a-ewlc1",
+          "ipv4_address": "10.7.5.133"
+        },
+        "last_run_seconds_ago": 15995,
+        "dca_sensitivity": {
+          "level": "MEDIUM",
+          "threshold_db": 15
+        },
+        "dca_802_11n_ac_channel_width_mhz": 80,
+        "dbs_max_channel_width_mhz": 80,
+        "dca_minimum_energy_limit_dbm": -95,
+        "channel_energy_levels": {
+          "minimum_dbm": -94,
+          "average_dbm": -82,
+          "maximum_dbm": -81
+        },
+        "channel_dwell_times": {
+          "minimum": "4 hours 9 minutes 54 seconds",
+          "average": "4 hours 24 minutes 54 seconds",
+          "maximum": "4 hours 26 minutes 35 seconds"
+        },
+        "auto_rf_channel_list": {
+          "allowed_channel_list": [
+            36,
+            40,
+            44,
+            48,
+            52,
+            56,
+            60,
+            64,
+            100,
+            104,
+            108,
+            112,
+            116,
+            120,
+            124,
+            128,
+            132,
+            136,
+            140,
+            144,
+            149,
+            153,
+            157,
+            161
+          ],
+          "unused_channel_list": [
+            165
+          ]
+        }
+      }
+    }
+  ]
+}

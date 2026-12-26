@@ -1,0 +1,355 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ap summary",
+  "schema": {
+    "name": "ShowApSummaryResult",
+    "fields": {
+      "number_of_aps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "name": "AccessPoint",
+            "fields": {
+              "slots": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ap_model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ethernet_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "radio_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "country": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "regulatory_domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Registered APs with location before country",
+      "input": "Number of APs: 2\n\nAP Name                            Slots    AP Model              Ethernet MAC    Radio MAC       Location                          Country     IP Address                                 State         \n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\nAP002C.C862.E708                     2      AIR-AP1815I-A-K9      002c.c862.e708  002c.c88a.fd20  default location                  US          9.4.57.241                                 Registered    \nAP188B.4500.5EE8                     2      AIR-AP1852I-D-K9      188b.4500.5ee8  188b.4501.e4e0  default location                  IN          9.4.57.239                                 Registered\n",
+      "expected": {
+        "number_of_aps": 2,
+        "aps": {
+          "AP002C.C862.E708": {
+            "slots": 2,
+            "ap_model": "AIR-AP1815I-A-K9",
+            "ethernet_mac": "002c.c862.e708",
+            "radio_mac": "002c.c88a.fd20",
+            "location": "default location",
+            "country": "US",
+            "ip_address": "9.4.57.241",
+            "state": "Registered"
+          },
+          "AP188B.4500.5EE8": {
+            "slots": 2,
+            "ap_model": "AIR-AP1852I-D-K9",
+            "ethernet_mac": "188b.4500.5ee8",
+            "radio_mac": "188b.4501.e4e0",
+            "location": "default location",
+            "country": "IN",
+            "ip_address": "9.4.57.239",
+            "state": "Registered"
+          }
+        }
+      }
+    },
+    {
+      "name": "Explicit zero AP count with the regulatory domain heading",
+      "input": "Number of APs: 0\n\nCC = Country Code\nRD = Regulatory Domain\n\nAP Name                          Slots AP Model             Ethernet MAC   Radio MAC      CC   RD   IP Address                                State        Location\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\n",
+      "expected": {
+        "number_of_aps": 0,
+        "aps": {}
+      }
+    },
+    {
+      "name": "IPv4 and IPv6 addresses with country and regulatory domain",
+      "input": "Number of APs: 5\n\nCC = Country Code\nRD = Regulatory Domain\n\nAP Name                          Slots AP Model             Ethernet MAC   Radio MAC      CC   RD   IP Address                                State        Location\n---------------------------------------------------------------------------------------------------------------------------------------------------------------------\nAP002A.1087.CA0A                 2     AIR-AP2802E-D-K9     002a.1087.ca0a 00a2.eefd.9f20 IN   -D   2001:9:3:13:c822:82c8:32da:484d           Registered   default location\nAP687D.B402.BB44                 2     C9120AXE-D           687d.b402.bb44 687d.b475.dba0 IN   -D   9.3.13.220                                Registered   default location\nAP687D.B402.EF8C                 2     C9120AXE-D           687d.b402.ef8c 687d.b477.7de0 IN   -D   9.3.13.199                                Registered   default location\nAP7061.7B5F.1136                 2     AIR-AP3802E-D-K9     7061.7b5f.1136 9077.ee00.c7c0 IN   -D   2001:9:3:13:cc12:f0c6:3777:b777           Registered   default location\nAPA4B2.3987.937C                 2     C9120AXE-D           a4b2.3987.937c a4b2.3983.7580 IN   -D   9.3.13.200                                Registered   default location",
+      "expected": {
+        "number_of_aps": 5,
+        "aps": {
+          "AP002A.1087.CA0A": {
+            "slots": 2,
+            "ap_model": "AIR-AP2802E-D-K9",
+            "ethernet_mac": "002a.1087.ca0a",
+            "radio_mac": "00a2.eefd.9f20",
+            "country": "IN",
+            "regulatory_domain": "-D",
+            "ip_address": "2001:9:3:13:c822:82c8:32da:484d",
+            "state": "Registered",
+            "location": "default location"
+          },
+          "AP687D.B402.BB44": {
+            "slots": 2,
+            "ap_model": "C9120AXE-D",
+            "ethernet_mac": "687d.b402.bb44",
+            "radio_mac": "687d.b475.dba0",
+            "country": "IN",
+            "regulatory_domain": "-D",
+            "ip_address": "9.3.13.220",
+            "state": "Registered",
+            "location": "default location"
+          },
+          "AP687D.B402.EF8C": {
+            "slots": 2,
+            "ap_model": "C9120AXE-D",
+            "ethernet_mac": "687d.b402.ef8c",
+            "radio_mac": "687d.b477.7de0",
+            "country": "IN",
+            "regulatory_domain": "-D",
+            "ip_address": "9.3.13.199",
+            "state": "Registered",
+            "location": "default location"
+          },
+          "AP7061.7B5F.1136": {
+            "slots": 2,
+            "ap_model": "AIR-AP3802E-D-K9",
+            "ethernet_mac": "7061.7b5f.1136",
+            "radio_mac": "9077.ee00.c7c0",
+            "country": "IN",
+            "regulatory_domain": "-D",
+            "ip_address": "2001:9:3:13:cc12:f0c6:3777:b777",
+            "state": "Registered",
+            "location": "default location"
+          },
+          "APA4B2.3987.937C": {
+            "slots": 2,
+            "ap_model": "C9120AXE-D",
+            "ethernet_mac": "a4b2.3987.937c",
+            "radio_mac": "a4b2.3983.7580",
+            "country": "IN",
+            "regulatory_domain": "-D",
+            "ip_address": "9.3.13.200",
+            "state": "Registered",
+            "location": "default location"
+          }
+        }
+      }
+    },
+    {
+      "name": "Partial AP inventory with a repeated heading",
+      "input": "Number of APs: 149\n\nAP Name                            Slots    AP Model  Ethernet MAC    Radio MAC       Location                          Country     IP Address                                 State\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\na121-cap22                       2      9130AXI   a4b2.32ff.2db9  2c57.41ff.b979      Fab A                             UK          10.6.33.106                               Registered\na132-cap15                       2      9130AXI   a4b2.32ff.b3d5  2c57.41ff.f2c0      Fab A                             UK          10.6.32.146                               Registered\na111-cap27                       2      9130AXI   a4b2.32ff.b3ed  2c57.41ff.f380      Fab A                             UK          10.6.32.118                               Registered\na112-cap11                       2      9130AXI   a4b2.32ff.b362  2c57.41ff.f720      Fab A                             UK          10.6.33.160                               Registered\na112-cap10                       2      9130AXI   a4b2.32ff.b5b1  2c57.41ff.d1a0      Fab A                             UK          10.6.33.102                               Registered\na112-cap17                       2      9130AXI   a4b2.32ff.b5c5  2c57.41ff.d240      Fab A                             UK          10.6.32.203                               Registered\na112-cap14                       2      9130AXI   a4b2.32ff.b5c9  2c57.41ff.d260      Fab A                             UK          10.6.32.202                               Registered\na122-cap09                       2      9130AXI   a4b2.32ff.b5e1  2c57.41ff.d320      Fab A                             UK          10.6.33.133                               Registered\na131-cap43                       2      9130AXI   a4b2.32ff.b5e5  2c57.41ff.d340      Fab A                             UK          10.6.33.93                                Registered\na122-cap08                       2      9130AXI   a4b2.32ff.b5e9  2c57.41ff.d360      Fab A                             UK          10.6.32.166                               Registered\n\n\nAP Name                            Slots    AP Model  Ethernet MAC    Radio MAC       Location                          Country     IP Address                                 State\n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\na122-cap05                       2      9130AXI   a4b2.32ff.b5f5  2c57.41ff.d3c0      Fab A                             UK          10.6.33.117                               Registered\na112-cap02                       2      9130AXI   a4b2.32ff.b50a  2c57.41ff.d460      Fab A                             UK          10.6.33.152                               Registered\na112-cap08                       2      9130AXI   a4b2.32ff.b50e  2c57.41ff.d480      Fab A                             UK          10.6.32.200                               Registered\na112-cap21                       2      9130AXI   a4b2.32ff.b51a  2c57.41ff.d4e0      Fab A                             UK          10.6.32.199                               Registered\na121-cap40                       2      9130AXI   a4b2.32ff.b522  2c57.41ff.d520      Fab A                             UK          10.6.33.123                               Registered\na121-cap28                       2      9130AXI   a4b2.32ff.b532  2c57.41ff.d5a0      Fab A                             UK          10.6.32.152                               Registered\na112-cap22                       2      9130AXI   a4b2.32ff.b546  2c57.41ff.d640      Fab A                             UK          10.6.32.191                               Registered\n",
+      "expected": {
+        "number_of_aps": 149,
+        "aps": {
+          "a121-cap22": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.2db9",
+            "radio_mac": "2c57.41ff.b979",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.106",
+            "state": "Registered"
+          },
+          "a132-cap15": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b3d5",
+            "radio_mac": "2c57.41ff.f2c0",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.146",
+            "state": "Registered"
+          },
+          "a111-cap27": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b3ed",
+            "radio_mac": "2c57.41ff.f380",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.118",
+            "state": "Registered"
+          },
+          "a112-cap11": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b362",
+            "radio_mac": "2c57.41ff.f720",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.160",
+            "state": "Registered"
+          },
+          "a112-cap10": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b5b1",
+            "radio_mac": "2c57.41ff.d1a0",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.102",
+            "state": "Registered"
+          },
+          "a112-cap17": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b5c5",
+            "radio_mac": "2c57.41ff.d240",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.203",
+            "state": "Registered"
+          },
+          "a112-cap14": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b5c9",
+            "radio_mac": "2c57.41ff.d260",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.202",
+            "state": "Registered"
+          },
+          "a122-cap09": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b5e1",
+            "radio_mac": "2c57.41ff.d320",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.133",
+            "state": "Registered"
+          },
+          "a131-cap43": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b5e5",
+            "radio_mac": "2c57.41ff.d340",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.93",
+            "state": "Registered"
+          },
+          "a122-cap08": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b5e9",
+            "radio_mac": "2c57.41ff.d360",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.166",
+            "state": "Registered"
+          },
+          "a122-cap05": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b5f5",
+            "radio_mac": "2c57.41ff.d3c0",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.117",
+            "state": "Registered"
+          },
+          "a112-cap02": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b50a",
+            "radio_mac": "2c57.41ff.d460",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.152",
+            "state": "Registered"
+          },
+          "a112-cap08": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b50e",
+            "radio_mac": "2c57.41ff.d480",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.200",
+            "state": "Registered"
+          },
+          "a112-cap21": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b51a",
+            "radio_mac": "2c57.41ff.d4e0",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.199",
+            "state": "Registered"
+          },
+          "a121-cap40": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b522",
+            "radio_mac": "2c57.41ff.d520",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.33.123",
+            "state": "Registered"
+          },
+          "a121-cap28": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b532",
+            "radio_mac": "2c57.41ff.d5a0",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.152",
+            "state": "Registered"
+          },
+          "a112-cap22": {
+            "slots": 2,
+            "ap_model": "9130AXI",
+            "ethernet_mac": "a4b2.32ff.b546",
+            "radio_mac": "2c57.41ff.d640",
+            "location": "Fab A",
+            "country": "UK",
+            "ip_address": "10.6.32.191",
+            "state": "Registered"
+          }
+        }
+      }
+    }
+  ]
+}

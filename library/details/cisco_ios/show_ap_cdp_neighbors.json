@@ -1,0 +1,107 @@
+{
+  "os": "cisco_ios",
+  "command": "show ap cdp neighbors",
+  "schema": {
+    "name": "ShowApCdpNeighborResult",
+    "fields": {
+      "number_of_neighbors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's device ID, usually its hostname.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "ap_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "neighbor_ip_count": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "neighbor_ips": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbor address column and IPv6 AP address",
+      "input": "Number of neighbors: 4\n\nAP Name                          AP IP                                     Neighbor Name                              Neighbor IP        Neighbor Port\n-------------------------------------------------------------------------------------------------------------------------------------------------------------\nAP-INDOOR-01                     192.0.2.1                                 sw-test-123.local.lan                      192.0.2.101       GigabitEthernet1/0/1     \nAP-INDOOR-02                     192.0.2.2                                 sw_test                                    192.0.2.103       Ethernet1/1     \nAP-OUTDOOR-01                    192.0.2.3                                 sw456.example.lan                          192.2.0.67        TenGigabitEthernet1/0/10.45     \nAP-OUTDOOR-02                    2001:db8:abc:def::1234                    sw456.example.lan                          192.2.0.67        TenGigabitEthernet1/0/10.45     \n",
+      "expected": {
+        "number_of_neighbors": 4,
+        "neighbors": {
+          "AP-INDOOR-01": {
+            "sw-test-123.local.lan": {
+              "GigabitEthernet1/0/1": {
+                "ap_ip": "192.0.2.1",
+                "neighbor_ips": [
+                  "192.0.2.101"
+                ]
+              }
+            }
+          },
+          "AP-INDOOR-02": {
+            "sw_test": {
+              "Ethernet1/1": {
+                "ap_ip": "192.0.2.2",
+                "neighbor_ips": [
+                  "192.0.2.103"
+                ]
+              }
+            }
+          },
+          "AP-OUTDOOR-01": {
+            "sw456.example.lan": {
+              "TenGigabitEthernet1/0/10.45": {
+                "ap_ip": "192.0.2.3",
+                "neighbor_ips": [
+                  "192.2.0.67"
+                ]
+              }
+            }
+          },
+          "AP-OUTDOOR-02": {
+            "sw456.example.lan": {
+              "TenGigabitEthernet1/0/10.45": {
+                "ap_ip": "2001:db8:abc:def::1234",
+                "neighbor_ips": [
+                  "192.2.0.67"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

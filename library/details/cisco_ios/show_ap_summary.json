@@ -1,0 +1,94 @@
+{
+  "os": "cisco_ios",
+  "command": "show ap summary",
+  "schema": {
+    "name": "ShowApSummaryResult",
+    "fields": {
+      "number_of_aps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "name": "AccessPoint",
+            "fields": {
+              "slots": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ap_model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ethernet_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "radio_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "country": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "regulatory_domain": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single AP with the location column before country",
+      "input": "Number of APs: 1\n\nAP Name                            Slots    AP Model  Ethernet MAC    Radio MAC       Location                          Country     IP Address                                 State         \n-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\ndevice-name                         2      9120AXI   0000.0000.000a  000a.000a.0000  default location                  US          1.1.1.1                            Registered\n",
+      "expected": {
+        "number_of_aps": 1,
+        "aps": {
+          "device-name": {
+            "slots": 2,
+            "ap_model": "9120AXI",
+            "ethernet_mac": "0000.0000.000a",
+            "radio_mac": "000a.000a.0000",
+            "location": "default location",
+            "country": "US",
+            "ip_address": "1.1.1.1",
+            "state": "Registered"
+          }
+        }
+      }
+    }
+  ]
+}

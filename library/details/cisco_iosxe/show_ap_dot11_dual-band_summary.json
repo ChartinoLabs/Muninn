@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ap dot11 dual-band summary",
+  "schema": {
+    "name": "ShowApDot11DualBandSummaryResult",
+    "fields": {
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "AP radio slot number.",
+            "value": {
+              "name": "Radio",
+              "fields": {
+                "mac_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "admin_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "oper_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "width": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "tx_power_level": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "tx_power_dbm": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "channel": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "subband": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two slots on a down AP with unavailable power on the monitor radio",
+      "input": "AP Name                           Mac Address     Slot  Admin State   Oper State     Width  Txpwr           Mode    Subband    channel \n---------------------------------------------------------------------------------------------------------------------------------------------------------\naa-test-4800                 64d8.14ff.fd0d  0     Enabled       Down           20     *1/8 (23 dBm)   Local   All        (6)*\naa-test-4800                 64d8.14ff.fd0d  2     Enabled       Down           20     N/A             Monitor All        N/A\n",
+      "expected": {
+        "aps": {
+          "aa-test-4800": {
+            "0": {
+              "mac_address": "64d8.14ff.fd0d",
+              "admin_state": "Enabled",
+              "oper_state": "Down",
+              "width": 20,
+              "tx_power_level": "*1/8",
+              "tx_power_dbm": 23,
+              "mode": "Local",
+              "subband": "All",
+              "channel": "(6)*"
+            },
+            "2": {
+              "mac_address": "64d8.14ff.fd0d",
+              "admin_state": "Enabled",
+              "oper_state": "Down",
+              "width": 20,
+              "mode": "Monitor",
+              "subband": "All"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

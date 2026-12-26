@@ -1,0 +1,139 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless mobility summary",
+  "schema": {
+    "name": "ShowWirelessMobilitySummaryResult",
+    "fields": {
+      "wireless_management_vlan": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "wireless_management_ip_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "wireless_management_ipv6_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mobility_control_message_dscp_value": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mobility_keepalive_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mobility_keepalive_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mobility_group_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mobility_multicast_ipv4_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mobility_multicast_ipv6_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mobility_mac_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mobility_domain_identifier": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "controllers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Mobility controller IP address.",
+          "value": {
+            "name": "Controller",
+            "fields": {
+              "public_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "multicast_ipv4": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "multicast_ipv6": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pmtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Management settings and local mobility controller",
+      "input": "Mobility Summary\n\nWireless Management VLAN: 299\nWireless Management IP Address: 10.10.7.177\nWireless Management IPv6 Address: \nMobility Control Message DSCP Value: 48\nMobility Keepalive Interval/Count: 10/3\nMobility Group Name: b80-mobility\nMobility Multicast Ipv4 address: 0.0.0.0\nMobility Multicast Ipv6 address: ::\nMobility MAC Address: 58bf.eaff.eb40\nMobility Domain Identifier: 0x61b3\n\nControllers configured in the Mobility Domain:\n\n IP                                        Public Ip                                  MAC Address         Group Name                       Multicast IPv4    Multicast IPv6                              Status                       PMTU \n--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n10.10.7.177                               N/A                                        58bf.eaff.eb40      b80-mobility                0.0.0.0           ::                                          N/A                          N/A\n",
+      "expected": {
+        "wireless_management_vlan": 299,
+        "wireless_management_ip_address": "10.10.7.177",
+        "mobility_control_message_dscp_value": 48,
+        "mobility_keepalive_interval": 10,
+        "mobility_keepalive_count": 3,
+        "mobility_group_name": "b80-mobility",
+        "mobility_multicast_ipv4_address": "0.0.0.0",
+        "mobility_multicast_ipv6_address": "::",
+        "mobility_mac_address": "58bf.eaff.eb40",
+        "mobility_domain_identifier": "0x61b3",
+        "controllers": {
+          "10.10.7.177": {
+            "mac_address": "58bf.eaff.eb40",
+            "group_name": "b80-mobility",
+            "multicast_ipv4": "0.0.0.0",
+            "multicast_ipv6": "::"
+          }
+        }
+      }
+    }
+  ]
+}
