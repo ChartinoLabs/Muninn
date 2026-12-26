@@ -604,6 +604,13 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # The gateway alone does not identify a path.
         "aci/show_ip_route/001_aci_pervasive_overlay_vrf/expected.json",
         # --- Juniper Junos ---
+        # OSPF next hops can lack addresses and identical backup hops can recur.
+        "juniper_junos/show_ospf3_route_2001_30___64/001_multipath/expected.json",
+        "juniper_junos/show_ospf3_route_network_extensive/001_networks/expected.json",
+        "juniper_junos/show_ospf_route_10.135.0.0_24/001_multipath/expected.json",
+        "juniper_junos/show_ospf_route_brief/001_forwarding/expected.json",
+        "juniper_junos/show_ospf_route_detail/001_attributes/expected.json",
+        "juniper_junos/show_ospf_route_network_extensive/001_networks/expected.json",
         # routes uses list-of-dicts because a prefix can have multiple routes
         # from the same protocol; next_hops has no natural unique key for ECMP.
         "juniper_junos/show_route/001_basic/expected.json",

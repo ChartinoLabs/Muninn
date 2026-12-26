@@ -50,6 +50,13 @@ _NA_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
 # (e.g. OSPF authentication type, interface reason) rather than a null placeholder.
 _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
     {
+        # Junos prints None as the OSPF authentication or protection mode.
+        "juniper_junos/show_ospf3_interface_extensive/001_loopback/expected.json",
+        "juniper_junos/show_ospf3_interface_extensive/002_passive/expected.json",
+        "juniper_junos/show_ospf_interface_detail/001_timers/expected.json",
+        "juniper_junos/show_ospf_interface_extensive/001_passive/expected.json",
+        "juniper_junos/show_ospf_overview/001_basic/expected.json",
+        "juniper_junos/show_ospf_overview/002_spring/expected.json",
         # NONE is an explicit flow control, FEC, loopback, or test mode.
         "iosxe/show_controllers_ethernet-controller_Gi1_0_24_mac/001_gigabit/expected.json",
         "iosxe/show_controllers_ethernet-controller_Te1_0_1_mac/001_fec/expected.json",
