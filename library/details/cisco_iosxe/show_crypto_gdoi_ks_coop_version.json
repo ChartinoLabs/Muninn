@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ks coop version",
+  "schema": {
+    "name": "ShowCryptoGdoiKsCoopVersionResult",
+    "fields": {
+      "infra_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Cooperative key server client name.",
+          "value": {
+            "name": "Client",
+            "fields": {
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Infrastructure and three cooperative client versions",
+      "input": "Cooperative key server infra Version : 2.0.0 \nClient : KS_POLICY_CLIENT Version : 2.0.0 \nClient : GROUP_MEMBER_CLIENT Version : 2.0.1 \nClient : SID_CLIENT Version : 1.0.1\n\n",
+      "expected": {
+        "infra_version": "2.0.0",
+        "clients": {
+          "KS_POLICY_CLIENT": {
+            "version": "2.0.0"
+          },
+          "GROUP_MEMBER_CLIENT": {
+            "version": "2.0.1"
+          },
+          "SID_CLIENT": {
+            "version": "1.0.1"
+          }
+        }
+      }
+    }
+  ]
+}

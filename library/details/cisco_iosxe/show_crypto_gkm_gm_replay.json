@@ -1,0 +1,126 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gkm gm replay",
+  "schema": {
+    "name": "ShowCryptoGkmGmReplayResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GKM group name.",
+          "value": {
+            "name": "TimebasedReplay",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "replay_value_seconds": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "output_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "input_error_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "output_error_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "time_sync_error": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_time_delta_seconds": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "tbar_sample_packets_per_minute": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tbar_errors_detected": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled groups and time-based replay measurements",
+      "input": "Anti-replay Information For Group bw600:\nTimebased Replay:\n         is not enabled\n \nAnti-replay Information For Group GKM_GROUP_1:\nTimebased Replay:\n         is not enabled\n \nAnti-replay Information For Group bw6000_gike:\nTimebased Replay:\n         is not enabled\n \nAnti-replay Information For Group bw600-IPV6_gike:\nTimebased Replay:\n         is not enabled\n \nAnti-replay Information For Group bw6000:\nTimebased Replay:\nReplay Value : 3611735.21 secs\nInput Packets : 2209247136 Output Packets : 396920861\nInput Error Packets : 0 Output Error Packets : 0\nTime Sync Error : 0 Max time delta : 0.00 secs\n         \n \nTBAR Error History (sampled at 10pak/min):\n    No TBAR errors detected\n \nAnti-replay Information For Group bw600-IPV6:\nTimebased Replay:\nReplay Value : 3611735.40 secs\nInput Packets : 2753845832 Output Packets : 3668218697\nInput Error Packets : 0 Output Error Packets : 0\nTime Sync Error : 0 Max time delta : 0.00 secs\n \n \nTBAR Error History (sampled at 10pak/min):\n    No TBAR errors detected\n \nAnti-replay Information For Group bw-suiteB:\nTimebased Replay:\n         is not enabled\n \nAnti-replay Information For Group bw-suiteB-v6:\nTimebased Replay:\n         is not enabled\n \nAnti-replay Information For Group bw6000_eft:\nTimebased Replay:\n         is not enabled\n\n",
+      "expected": {
+        "groups": {
+          "bw600": {
+            "status": "not enabled"
+          },
+          "GKM_GROUP_1": {
+            "status": "not enabled"
+          },
+          "bw6000_gike": {
+            "status": "not enabled"
+          },
+          "bw600-IPV6_gike": {
+            "status": "not enabled"
+          },
+          "bw6000": {
+            "replay_value_seconds": 3611735.21,
+            "input_packets": 2209247136,
+            "output_packets": 396920861,
+            "input_error_packets": 0,
+            "output_error_packets": 0,
+            "time_sync_error": 0,
+            "max_time_delta_seconds": 0.0,
+            "tbar_sample_packets_per_minute": 10,
+            "tbar_errors_detected": false
+          },
+          "bw600-IPV6": {
+            "replay_value_seconds": 3611735.4,
+            "input_packets": 2753845832,
+            "output_packets": 3668218697,
+            "input_error_packets": 0,
+            "output_error_packets": 0,
+            "time_sync_error": 0,
+            "max_time_delta_seconds": 0.0,
+            "tbar_sample_packets_per_minute": 10,
+            "tbar_errors_detected": false
+          },
+          "bw-suiteB": {
+            "status": "not enabled"
+          },
+          "bw-suiteB-v6": {
+            "status": "not enabled"
+          },
+          "bw6000_eft": {
+            "status": "not enabled"
+          }
+        }
+      }
+    }
+  ]
+}

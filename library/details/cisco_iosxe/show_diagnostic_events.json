@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show diagnostic events",
+  "schema": {
+    "name": "ShowDiagnosticEventsResult",
+    "fields": {
+      "events": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "DiagnosticEvent",
+            "fields": {
+              "time_stamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "et": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "card": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "event_message": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Timestamped test events for one card",
+      "input": "Time Stamp         ET [Card] Event Message\n------------------ -- ------ --------------------------------------------------\n10/15 23:40:20.565 I  [1]    TestPhyLoopback Passed\n10/18 11:45:35.492 I  [1]    TestGoldPktLoopback Passed\n10/18 11:45:35.493 I  [1]    TestFantray Passed\n10/18 11:45:38.819 I  [1]    TestPhyLoopback Passed\n10/18 11:45:38.820 I  [1]    TestThermal Passed\n ",
+      "expected": {
+        "events": [
+          {
+            "time_stamp": "10/15 23:40:20.565",
+            "et": "I",
+            "card": "1",
+            "event_message": "TestPhyLoopback Passed"
+          },
+          {
+            "time_stamp": "10/18 11:45:35.492",
+            "et": "I",
+            "card": "1",
+            "event_message": "TestGoldPktLoopback Passed"
+          },
+          {
+            "time_stamp": "10/18 11:45:35.493",
+            "et": "I",
+            "card": "1",
+            "event_message": "TestFantray Passed"
+          },
+          {
+            "time_stamp": "10/18 11:45:38.819",
+            "et": "I",
+            "card": "1",
+            "event_message": "TestPhyLoopback Passed"
+          },
+          {
+            "time_stamp": "10/18 11:45:38.820",
+            "et": "I",
+            "card": "1",
+            "event_message": "TestThermal Passed"
+          }
+        ]
+      }
+    }
+  ]
+}

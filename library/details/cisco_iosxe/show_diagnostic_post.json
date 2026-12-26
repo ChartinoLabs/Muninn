@@ -1,0 +1,570 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show diagnostic post",
+  "schema": {
+    "name": "ShowPostResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number or chassis model.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "PostEvent",
+              "fields": {
+                "timestamp": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "module": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "test": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "phase": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "switch_headers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number or chassis model.",
+          "value": {
+            "name": "TimedHeader",
+            "fields": {
+              "load": {
+                "type": {
+                  "type": "ref",
+                  "name": "CpuLoad"
+                },
+                "required": false,
+                "description": null
+              },
+              "time_source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three switches with system and per-switch load and clock readings",
+      "input": "Load for five secs: 0%/2%; one minute: 0%; five minutes: 4%\nTime source is NTP, .08:55:28.918 UTC Mon Mar 13 2023\n\nStored system POST messages:\n\nSwitch 1\n---------\nLoad for five secs: 0%/0%; one minute: 0%; five minutes: 0%\nTime source is NTP, .08:55:28.919 UTC Mon Mar 13 2023\n\nPOST: MBIST Tests : Begin\nPOST: MBIST Tests : End, Status Passed\n\nPOST: CRYPTO Tests : Begin\nPOST: CRYPTO Tests : End, Status Passed\n\nPOST: PHY Loopback: loopback Test : Begin\nPOST: PHY Loopback: loopback Test : End, Status Passed\n\nPOST: SIF Tests : Begin\nPOST: SIF Tests : End, Status Passed\n\nPOST: Inline Power Controller Tests : Begin\nPOST: Inline Power Controller Tests : End, Status Passed\n\nPOST: Thermal, Temperature Tests : Begin\nPOST: Thermal, Temperature Tests : End, Status Passed\n\nPOST: Thermal, Fan Tests : Begin\nPOST: Thermal, Fan Tests : End, Status Passed\n\nSwitch 2\n---------\nLoad for five secs: 0%/0%; one minute: 2%; five minutes: 0%\nTime source is NTP, .08:55:28.973 UTC Mon Mar 13 2023\n\nPOST: MBIST Tests : Begin\nPOST: MBIST Tests : End, Status Passed\n\nPOST: CRYPTO Tests : Begin\nPOST: CRYPTO Tests : End, Status Passed\n\nPOST: PHY Loopback: loopback Test : Begin\nPOST: PHY Loopback: loopback Test : End, Status Passed\n\nPOST: SIF Tests : Begin\nPOST: SIF Tests : End, Status Passed\n\nPOST: Inline Power Controller Tests : Begin\nPOST: Inline Power Controller Tests : End, Status Passed\n\nPOST: Thermal, Temperature Tests : Begin\nPOST: Thermal, Temperature Tests : End, Status Passed\n\nPOST: Thermal, Fan Tests : Begin\nPOST: Thermal, Fan Tests : End, Status Passed\n\nSwitch 3\n---------\nLoad for five secs: 0%/0%; one minute: 0%; five minutes: 0%\nTime source is NTP, .08:55:29.033 UTC Mon Mar 13 2023\n\nPOST: MBIST Tests : Begin\nPOST: MBIST Tests : End, Status Passed\n\nPOST: CRYPTO Tests : Begin\nPOST: CRYPTO Tests : End, Status Passed\n\nPOST: PHY Loopback: loopback Test : Begin\nPOST: PHY Loopback: loopback Test : End, Status Passed\n\nPOST: SIF Tests : Begin\nPOST: SIF Tests : End, Status Passed\n\nPOST: Inline Power Controller Tests : Begin\nPOST: Inline Power Controller Tests : End, Status Passed\n\nPOST: Thermal, Temperature Tests : Begin\nPOST: Thermal, Temperature Tests : End, Status Passed\n\nPOST: Thermal, Fan Tests : Begin\nPOST: Thermal, Fan Tests : End, Status Passed\n\nstack3-nyquist-1#",
+      "expected": {
+        "switches": {
+          "1": [
+            {
+              "test": "MBIST Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "MBIST Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "Begin"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "End",
+              "status": "Passed"
+            }
+          ],
+          "2": [
+            {
+              "test": "MBIST Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "MBIST Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "Begin"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "End",
+              "status": "Passed"
+            }
+          ],
+          "3": [
+            {
+              "test": "MBIST Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "MBIST Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "Begin"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "End",
+              "status": "Passed"
+            }
+          ]
+        },
+        "load": {
+          "five_seconds_percent": 0,
+          "five_seconds_interrupt_percent": 2,
+          "one_minute_percent": 0,
+          "five_minutes_percent": 4
+        },
+        "time_source": "NTP",
+        "time": ".08:55:28.918 UTC Mon Mar 13 2023",
+        "switch_headers": {
+          "1": {
+            "load": {
+              "five_seconds_percent": 0,
+              "five_seconds_interrupt_percent": 0,
+              "one_minute_percent": 0,
+              "five_minutes_percent": 0
+            },
+            "time_source": "NTP",
+            "time": ".08:55:28.919 UTC Mon Mar 13 2023"
+          },
+          "2": {
+            "load": {
+              "five_seconds_percent": 0,
+              "five_seconds_interrupt_percent": 0,
+              "one_minute_percent": 2,
+              "five_minutes_percent": 0
+            },
+            "time_source": "NTP",
+            "time": ".08:55:28.973 UTC Mon Mar 13 2023"
+          },
+          "3": {
+            "load": {
+              "five_seconds_percent": 0,
+              "five_seconds_interrupt_percent": 0,
+              "one_minute_percent": 0,
+              "five_minutes_percent": 0
+            },
+            "time_source": "NTP",
+            "time": ".08:55:29.033 UTC Mon Mar 13 2023"
+          }
+        }
+      }
+    },
+    {
+      "name": "Stored tests for three switches without load headers",
+      "input": "Stored system POST messages:\n\nSwitch 1\n---------\n\nPOST: MBIST Tests : Begin\nPOST: MBIST Tests : End, Status Passed\n\nPOST: CRYPTO Tests : Begin\nPOST: CRYPTO Tests : End, Status Passed\n\nPOST: PHY Loopback: loopback Test : Begin\nPOST: PHY Loopback: loopback Test : End, Status Passed\n\nPOST: SIF Tests : Begin\nPOST: SIF Tests : End, Status Passed\n\nPOST: Inline Power Controller Tests : Begin\nPOST: Inline Power Controller Tests : End, Status Passed\n\nPOST: Thermal, Temperature Tests : Begin\nPOST: Thermal, Temperature Tests : End, Status Passed\n\nPOST: Thermal, Fan Tests : Begin\nPOST: Thermal, Fan Tests : End, Status Passed\n\nSwitch 2\n---------\n\nPOST: MBIST Tests : Begin\nPOST: MBIST Tests : End, Status Passed\n\nPOST: CRYPTO Tests : Begin\nPOST: CRYPTO Tests : End, Status Passed\n\nPOST: PHY Loopback: loopback Test : Begin\nPOST: PHY Loopback: loopback Test : End, Status Passed\n\nPOST: SIF Tests : Begin\nPOST: SIF Tests : End, Status Passed\n\nPOST: Inline Power Controller Tests : Begin\nPOST: Inline Power Controller Tests : End, Status Passed\n\nPOST: Thermal, Temperature Tests : Begin\nPOST: Thermal, Temperature Tests : End, Status Passed\n\nPOST: Thermal, Fan Tests : Begin\nPOST: Thermal, Fan Tests : End, Status Passed\n\nSwitch 3\n---------\n\nPOST: MBIST Tests : Begin\nPOST: MBIST Tests : End, Status Passed\n\nPOST: CRYPTO Tests : Begin\nPOST: CRYPTO Tests : End, Status Passed\n\nPOST: PHY Loopback: loopback Test : Begin\nPOST: PHY Loopback: loopback Test : End, Status Passed\n\nPOST: SIF Tests : Begin\nPOST: SIF Tests : End, Status Passed\n\nPOST: Inline Power Controller Tests : Begin\nPOST: Inline Power Controller Tests : End, Status Passed\n\nPOST: Thermal, Temperature Tests : Begin\nPOST: Thermal, Temperature Tests : End, Status Passed\n\nPOST: Thermal, Fan Tests : Begin\nPOST: Thermal, Fan Tests : End, Status Passed",
+      "expected": {
+        "switches": {
+          "1": [
+            {
+              "test": "MBIST Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "MBIST Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "Begin"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "End",
+              "status": "Passed"
+            }
+          ],
+          "2": [
+            {
+              "test": "MBIST Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "MBIST Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "Begin"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "End",
+              "status": "Passed"
+            }
+          ],
+          "3": [
+            {
+              "test": "MBIST Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "MBIST Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "CRYPTO Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "Begin"
+            },
+            {
+              "test": "PHY Loopback: loopback Test",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "SIF Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Inline Power Controller Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Temperature Tests",
+              "phase": "End",
+              "status": "Passed"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "Begin"
+            },
+            {
+              "test": "Thermal, Fan Tests",
+              "phase": "End",
+              "status": "Passed"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

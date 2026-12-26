@@ -4,6 +4,45 @@
   "schema": {
     "name": "ShowPostResult",
     "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "switches": {
         "type": {
           "type": "dict",
@@ -44,6 +83,38 @@
           }
         },
         "required": true,
+        "description": null
+      },
+      "switch_headers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number or chassis model.",
+          "value": {
+            "name": "TimedHeader",
+            "fields": {
+              "load": {
+                "type": {
+                  "type": "ref",
+                  "name": "CpuLoad"
+                },
+                "required": false,
+                "description": null
+              },
+              "time_source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
         "description": null
       }
     }

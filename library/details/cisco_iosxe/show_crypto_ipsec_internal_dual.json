@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ipsec internal dual",
+  "schema": {
+    "name": "ShowCryptoIpsecInternalDualResult",
+    "fields": {
+      "success": {
+        "type": {
+          "name": "SuccessStatistics",
+          "fields": {
+            "apply_traffic_filter_success": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "remove_traffic_filter_success": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "error": {
+        "type": {
+          "name": "ErrorStatistics",
+          "fields": {
+            "no_ipv6_enabled": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "apply_traffic_filter_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ipv4_ace_create_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ipv4_acl_insert_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ipv6_ace_create_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ipv6_acl_insert_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "invalid_parameters": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "acl_retrieval_failed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dual stack traffic filter and ACL counters",
+      "input": "  ==== IPSEC Dual Stack Statistics ====\n\nSUCCESS Statistics\n\n  Apply traffic filter success   : 154\n  Remove traffic filter success  : 154\n\nERROR Statistics\n\n  No IPv6 enabled                : 0\n  Apply traffic filter failed    : 6\n  IPv4 ace create failed         : 70\n  IPv4 ACL insert failed         : 8\n  IPv6 ace create failed         : 9\n  IPv6 ACL insert failed         : 100\n  Invalid parameters             : 11\n  ACL retrieval failed           : 4",
+      "expected": {
+        "success": {
+          "apply_traffic_filter_success": 154,
+          "remove_traffic_filter_success": 154
+        },
+        "error": {
+          "no_ipv6_enabled": 0,
+          "apply_traffic_filter_failed": 6,
+          "ipv4_ace_create_failed": 70,
+          "ipv4_acl_insert_failed": 8,
+          "ipv6_ace_create_failed": 9,
+          "ipv6_acl_insert_failed": 100,
+          "invalid_parameters": 11,
+          "acl_retrieval_failed": 4
+        }
+      }
+    }
+  ]
+}

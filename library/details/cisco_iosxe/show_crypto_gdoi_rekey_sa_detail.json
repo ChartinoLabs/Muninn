@@ -1,0 +1,196 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi rekey sa detail",
+  "schema": {
+    "name": "ShowCryptoGdoiRekeySaDetailResult",
+    "fields": {
+      "kek_sa_db_stats": {
+        "type": {
+          "name": "DatabaseStats",
+          "fields": {
+            "num_active": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "num_malloc": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "num_free": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "kek_policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hexadecimal security parameter index.",
+          "value": {
+            "name": "KekPolicy",
+            "fields": {
+              "transport_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "management_alg": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "encrypt_alg": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "crypto_iv_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "key_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "orig_life_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "sig_hash_algorithm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sig_key_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sig_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "acknowledgement": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ike_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "conn_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "seq_num": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prev_seq_num": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "handle": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unicast rekey policy and KEK database counts",
+      "input": "KEK SA DB STATS:\n    num_active = 1\n    num_malloc = 107\n    num_free = 105\n\n  KEK POLICY (transport type : Unicast)\n   Local addr/port : 26.26.26.1/848\n   Remote addr/port : 15.15.15.1/848\n    spi : 0x5C78568A11D464C47E9268A1D9A8787D\n    management alg     : disabled    encrypt alg       : AES       \n    crypto iv length   : 16          key size          : 32      \n    orig life(sec)     : 0         \n    sig hash algorithm : enabled     sig key length    : 294     \n    sig size           : 256\n    acknowledgement    : Cisco\n    conn_id (IKEv1)    : 1138\n    seq num            : 0           prev seq num      : 0       \n    handle             : 40000072  \n    Interface          : GigabitEthernet\n    Group Name         : GV-GROUP1           \n",
+      "expected": {
+        "kek_sa_db_stats": {
+          "num_active": 1,
+          "num_malloc": 107,
+          "num_free": 105
+        },
+        "kek_policies": {
+          "0x5C78568A11D464C47E9268A1D9A8787D": {
+            "local_address": "26.26.26.1",
+            "local_port": 848,
+            "remote_address": "15.15.15.1",
+            "remote_port": 848,
+            "transport_type": "Unicast",
+            "management_alg": "disabled",
+            "encrypt_alg": "AES",
+            "crypto_iv_length": 16,
+            "key_size": 32,
+            "orig_life_seconds": 0,
+            "sig_hash_algorithm": "enabled",
+            "sig_key_length": 294,
+            "sig_size": 256,
+            "acknowledgement": "Cisco",
+            "ike_version": "IKEv1",
+            "conn_id": "1138",
+            "seq_num": 0,
+            "prev_seq_num": 0,
+            "handle": "40000072",
+            "interface": "GigabitEthernet",
+            "group_name": "GV-GROUP1"
+          }
+        }
+      }
+    }
+  ]
+}
