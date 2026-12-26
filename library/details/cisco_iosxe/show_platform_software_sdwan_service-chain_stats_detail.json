@@ -1,0 +1,469 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software sdwan service-chain stats detail",
+  "schema": {
+    "name": "ShowPlatformSoftwareSdwanServiceChainStatsDetailResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service chain VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Service chain name.",
+            "value": {
+              "name": "ChainStats",
+              "fields": {
+                "label": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "track_object": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "services": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Service name in the chain.",
+                    "value": {
+                      "name": "ServiceStats",
+                      "fields": {
+                        "tx": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rx": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "ha_pairs": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "HA pair number.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Address family, such as `IPv4 Unicast`.",
+                              "value": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "HA role as printed, such as active or backup.",
+                                "value": {
+                                  "name": "RoleStats",
+                                  "fields": {
+                                    "tx": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "rx": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "tx_tracker": {
+                                      "type": {
+                                        "name": "Tracker",
+                                        "fields": {
+                                          "sent": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "dropped": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "rtt": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "rx_tracker": {
+                                      "type": {
+                                        "type": "ref",
+                                        "name": "Tracker"
+                                      },
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active and backup tracker statistics with optional track object",
+      "input": "Service Chain: SC2\n   vrf: 201\n   label: 1015\n   state: up\n   track obj: 20\n   description:\n\n   service: FW\n      tx: 570100617 rx: 578128069\n      ha_pair 1: ipv4\n         active\n            tx: 117406980 rx: 118944824\n            tx tracker: sent: 6978 dropped: 15 rtt: 1\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n         backup\n            tx: 0 rx: 0\n            tx tracker: sent: 0 dropped: 0 rtt: 0\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n      ha_pair 2: ipv6\n         active\n            tx: 452693637 rx: 459183245\n            tx tracker: sent: 6980 dropped: 14 rtt: 1\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n         backup\n            tx: 0 rx: 0\n            tx tracker: sent: 0 dropped: 0 rtt: 0\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n\nService Chain: SC3\n   vrf: 301\n   label: 1016\n   state: up\n   description:\n\n   service: NETSVC2\n      tx: 0 rx: 0\n      ha_pair 1: ipv4\n         active\n            tx: 0 rx: 0\n            tx tracker: sent: 7250 dropped: 5 rtt: 1\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n         backup\n            tx: 0 rx: 0\n            tx tracker: sent: 0 dropped: 0 rtt: 0\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n      ha_pair 2: ipv6\n         active\n            tx: 0 rx: 0\n            tx tracker: sent: 7248 dropped: 6 rtt: 1\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n         backup\n            tx: 0 rx: 0\n            tx tracker: sent: 0 dropped: 0 rtt: 0\n            rx tracker: sent: 0 dropped: 0 rtt: 0\n\n+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++",
+      "expected": {
+        "vrfs": {
+          "201": {
+            "SC2": {
+              "label": 1015,
+              "state": "up",
+              "track_object": 20,
+              "services": {
+                "FW": {
+                  "tx": 570100617,
+                  "rx": 578128069,
+                  "ha_pairs": {
+                    "1": {
+                      "ipv4": {
+                        "active": {
+                          "tx": 117406980,
+                          "rx": 118944824,
+                          "tx_tracker": {
+                            "sent": 6978,
+                            "dropped": 15,
+                            "rtt": 1
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        },
+                        "backup": {
+                          "tx": 0,
+                          "rx": 0,
+                          "tx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        }
+                      }
+                    },
+                    "2": {
+                      "ipv6": {
+                        "active": {
+                          "tx": 452693637,
+                          "rx": 459183245,
+                          "tx_tracker": {
+                            "sent": 6980,
+                            "dropped": 14,
+                            "rtt": 1
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        },
+                        "backup": {
+                          "tx": 0,
+                          "rx": 0,
+                          "tx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "301": {
+            "SC3": {
+              "label": 1016,
+              "state": "up",
+              "services": {
+                "NETSVC2": {
+                  "tx": 0,
+                  "rx": 0,
+                  "ha_pairs": {
+                    "1": {
+                      "ipv4": {
+                        "active": {
+                          "tx": 0,
+                          "rx": 0,
+                          "tx_tracker": {
+                            "sent": 7250,
+                            "dropped": 5,
+                            "rtt": 1
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        },
+                        "backup": {
+                          "tx": 0,
+                          "rx": 0,
+                          "tx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        }
+                      }
+                    },
+                    "2": {
+                      "ipv6": {
+                        "active": {
+                          "tx": 0,
+                          "rx": 0,
+                          "tx_tracker": {
+                            "sent": 7248,
+                            "dropped": 6,
+                            "rtt": 1
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        },
+                        "backup": {
+                          "tx": 0,
+                          "rx": 0,
+                          "tx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          },
+                          "rx_tracker": {
+                            "sent": 0,
+                            "dropped": 0,
+                            "rtt": 0
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Repeated HA pair numbers for different address families",
+      "input": "-----------------------------------------------------------------\n                     SDWAN Service-chain stats                   \n-----------------------------------------------------------------\nSummary: SC1, VRF: 101, Label: 1014, Status: Up \n\n    Service: FW Sent: 3151958519 Rcvd: 3126458239\n\tHA Pair 1: IPv4\n\t    Active Sent: 482171293  Rcvd: 478822507 \n\t    Backup Sent: 0          Rcvd: 0         \n\n\tHA Pair 1: IPv6\n\t    Active Sent: 2669787226 Rcvd: 2647635732\n\t    Backup Sent: 0          Rcvd: 0         \n\n    Service: IDS Sent: 3126458239 Rcvd: 3112732446\n\tHA Pair 1: IPv4\n\t    Active Sent: 478822507  Rcvd: 477120521 \n\t    Backup Sent: 0          Rcvd: 0         \n\n\tHA Pair 1: IPv6\n\t    Active Sent: 2647635732 Rcvd: 2635611925\n\t    Backup Sent: 0          Rcvd: 0         \n\n    Service: IDP Sent: 3112732446 Rcvd: 3112465840\n\tHA Pair 1: IPv4\n\t    Active Sent: 477120521  Rcvd: 477093880 \n\t    Backup Sent: 0          Rcvd: 0         \n\n\tHA Pair 1: IPv6\n\t    Active Sent: 2635611925 Rcvd: 2635371960\n\t    Backup Sent: 0          Rcvd: 0         \n\n    Service: NETSVC1 Sent: 3112465840 Rcvd: 3112208949\n\tHA Pair 1: IPv4\n\t    Active Sent: 477093880  Rcvd: 477064465 \n\t    Backup Sent: 0          Rcvd: 0         \n\n\tHA Pair 1: IPv6\n\t    Active Sent: 2635371960 Rcvd: 2635144484\n\t    Backup Sent: 0          Rcvd: 0         \nSummary: SC2, VRF: 1105, Label: 1015, Status: Up \n\n    Service: FW Sent: 2223835339 Rcvd: 2223834038\n\tHA Pair 1: Tunnel IPv4\n\t    Active Sent: 1122691294 Rcvd: 1122690650\n\t    Backup Sent: 0          Rcvd: 0         \n\n\tHA Pair 1: Tunnel IPv6\n\t    Active Sent: 1101144045 Rcvd: 1101143388\n\t    Backup Sent: 0          Rcvd: 0\n",
+      "expected": {
+        "vrfs": {
+          "101": {
+            "SC1": {
+              "label": 1014,
+              "state": "Up",
+              "services": {
+                "FW": {
+                  "tx": 3151958519,
+                  "rx": 3126458239,
+                  "ha_pairs": {
+                    "1": {
+                      "IPv4": {
+                        "Active": {
+                          "tx": 482171293,
+                          "rx": 478822507
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      },
+                      "IPv6": {
+                        "Active": {
+                          "tx": 2669787226,
+                          "rx": 2647635732
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                "IDS": {
+                  "tx": 3126458239,
+                  "rx": 3112732446,
+                  "ha_pairs": {
+                    "1": {
+                      "IPv4": {
+                        "Active": {
+                          "tx": 478822507,
+                          "rx": 477120521
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      },
+                      "IPv6": {
+                        "Active": {
+                          "tx": 2647635732,
+                          "rx": 2635611925
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                "IDP": {
+                  "tx": 3112732446,
+                  "rx": 3112465840,
+                  "ha_pairs": {
+                    "1": {
+                      "IPv4": {
+                        "Active": {
+                          "tx": 477120521,
+                          "rx": 477093880
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      },
+                      "IPv6": {
+                        "Active": {
+                          "tx": 2635611925,
+                          "rx": 2635371960
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                "NETSVC1": {
+                  "tx": 3112465840,
+                  "rx": 3112208949,
+                  "ha_pairs": {
+                    "1": {
+                      "IPv4": {
+                        "Active": {
+                          "tx": 477093880,
+                          "rx": 477064465
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      },
+                      "IPv6": {
+                        "Active": {
+                          "tx": 2635371960,
+                          "rx": 2635144484
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1105": {
+            "SC2": {
+              "label": 1015,
+              "state": "Up",
+              "services": {
+                "FW": {
+                  "tx": 2223835339,
+                  "rx": 2223834038,
+                  "ha_pairs": {
+                    "1": {
+                      "Tunnel IPv4": {
+                        "Active": {
+                          "tx": 1122691294,
+                          "rx": 1122690650
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      },
+                      "Tunnel IPv6": {
+                        "Active": {
+                          "tx": 1101144045,
+                          "rx": 1101143388
+                        },
+                        "Backup": {
+                          "tx": 0,
+                          "rx": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

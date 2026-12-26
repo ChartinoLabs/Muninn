@@ -1,0 +1,171 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software sdwan service-chain database",
+  "schema": {
+    "name": "ShowPlatformSoftwareSdwanServiceChainDatabaseResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service chain VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Service chain name.",
+            "value": {
+              "name": "Chain",
+              "fields": {
+                "label": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "services": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Service name in the chain.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Entry sequence number.",
+                      "value": {
+                        "name": "Service",
+                        "fields": {
+                          "state": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "ha_pairs": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "HA pair number.",
+                              "value": {
+                                "name": "Transport",
+                                "fields": {
+                                  "role": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "tx": {
+                                    "type": {
+                                      "name": "Endpoint",
+                                      "fields": {
+                                        "interface": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "ip_address": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "state": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "currently_active": {
+                                          "type": "bool",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "rx": {
+                                    "type": {
+                                      "type": "ref",
+                                      "name": "Endpoint"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active transport selection across two HA pairs",
+      "input": "Legend: * - Currently Active\n---------------------------------------------------------------------------------\n                     SDWAN Service-chain database details                        \n---------------------------------------------------------------------------------\n\n Chain-Name: SC1, VRF: 101, Label: 0x80041B, State: Up\n  Services:\n   IDS, State: Up\n   Sequence   1\n    Transport HA pair-1:\n     Active   Tx (GigabitEthernet3, 192.168.40.42  ): Down\n              Rx (GigabitEthernet3, 192.168.40.42  ): Down\n    Transport HA pair-2:\n     Active   Tx (GigabitEthernet4, 192.168.140.42 ): Up*\n              Rx (GigabitEthernet4, 192.168.140.42 ): Up*\n",
+      "expected": {
+        "vrfs": {
+          "101": {
+            "SC1": {
+              "label": "0x80041B",
+              "state": "Up",
+              "services": {
+                "IDS": {
+                  "1": {
+                    "state": "Up",
+                    "ha_pairs": {
+                      "1": {
+                        "role": "Active",
+                        "tx": {
+                          "interface": "GigabitEthernet3",
+                          "ip_address": "192.168.40.42",
+                          "state": "Down"
+                        },
+                        "rx": {
+                          "interface": "GigabitEthernet3",
+                          "ip_address": "192.168.40.42",
+                          "state": "Down"
+                        }
+                      },
+                      "2": {
+                        "role": "Active",
+                        "tx": {
+                          "interface": "GigabitEthernet4",
+                          "ip_address": "192.168.140.42",
+                          "state": "Up",
+                          "currently_active": true
+                        },
+                        "rx": {
+                          "interface": "GigabitEthernet4",
+                          "ip_address": "192.168.140.42",
+                          "state": "Up",
+                          "currently_active": true
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

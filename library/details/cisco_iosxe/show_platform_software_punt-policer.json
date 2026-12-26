@@ -1,0 +1,1542 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software punt-policer",
+  "schema": {
+    "name": "ShowPlatformSoftwarePuntPolicerResult",
+    "fields": {
+      "punt_causes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Punt cause number.",
+          "value": {
+            "name": "Cause",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "normal": {
+                "type": {
+                  "name": "Policer",
+                  "fields": {
+                    "config_rate_pps": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "conform_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "dropped_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "config_burst_packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "config_alert": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "high": {
+                "type": {
+                  "type": "ref",
+                  "name": "Policer"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Normal and high priority punt rates, bursts, alerts, and counters",
+      "input": "pm9004#show platform software punt-policer\n\nPer Punt-Cause Policer Configuration and Packet Counters\n\n\nPunt                                Config Rate(pps)     Conform Packets                   Dropped Packets               Config Burst(pkts)  Config Alert\nCause  Description                   Normal   High     Normal           High             Normal           High             Normal   High     Normal   High\n-------------------------------------------------------------------------------------------------------------------------------------------------------------\n  2    IPv4 Options                  4000     3000     0                0                0                0                4000     3000     Off      Off\n  3    Layer2 control and legacy     40000    10000    298852           3586680          0                0                40000    10000    Off      Off\n  4    PPP Control                   2000     1000     0                0                0                0                2000     1000     Off      Off\n  5    CLNS IS-IS Control            40000    10000    0                0                0                0                40000    10000    Off      Off\n  6    HDLC keepalives               2000     1000     0                0                0                0                2000     1000     Off      Off\n  7    ARP request or response       2000     1000     0                123723           0                0                2000     1000     Off      Off\n  8    Reverse ARP request or repso  2000     1000     0                0                0                0                2000     1000     Off      Off\n  9    Frame-relay LMI Control       2000     1000     0                0                0                0                2000     1000     Off      Off\n 10    Incomplete adjacency          2000     1000     0                15371            0                0                2000     1000     Off      Off\n 11    For-us data                   40000    5000     14762            24837888         0                0                40000    5000     Off      Off\n 12    Mcast Directly Connected Sou  2000     1000     0                0                0                0                2000     1000     Off      Off\n 13    Mcast IPv4 Options data pack  2000     1000     0                0                0                0                2000     1000     Off      Off\n 15    MPLS TTL expired              5120     2000     0                0                0                0                5120     2000     Off      Off\n 16    MPLS Reserved label (ie: 0-1  5120     2000     0                0                0                0                5120     2000     Off      Off\n 18    IPV6 Hop-by-hop Options       2000     1000     0                0                0                0                2000     1000     Off      Off\n 19    Mcast Internal Copy           2000     1000     0                0                0                0                2000     1000     Off      Off\n 23    Mcast IGMP Unroutable         2000     1000     0                0                0                0                2000     1000     Off      Off\n 24    Glean adjacency               2000     5000     0                46158            0                0                2000     5000     Off      Off\n 25    Mcast PIM signaling           2000     1000     0                0                0                0                2000     1000     Off      Off\n 27    Subscriber session control    10000    40000    0                102452           0                0                10000    40000    Off      Off\n 29    RP handled ICMP               2000     1000     0                0                0                0                2000     1000     Off      Off\n 30    RP injected For-us data       20000    1000     0                0                0                0                20000    1000     Off      Off\n 32    SBC RTP DTMF                  2000     1000     0                0                0                0                2000     1000     Off      Off\n 33    Pseudowire VCCV control chan  2000     1000     0                0                0                0                2000     1000     Off      Off\n 35    Ethernet slow protocol (ie:   2000     1000     0                0                0                0                2000     1000     Off      Off\n 44    L2TP session                  1048     1000     0                0                0                0                1048     1000     Off      Off\n 45    BFD control                   2000     5000     0                18               0                0                2000     5000     Off      Off\n 51    DMVPN NHRP redirect           2000     1000     0                0                0                0                2000     1000     Off      Off\n 52    PFR monitored prefix logging  2000     1000     0                0                0                0                2000     1000     Off      Off\n 53    PFR top talkers logging       2000     1000     0                0                0                0                2000     1000     Off      Off\n 54    PFR top talkers application   2000     1000     0                0                0                0                2000     1000     Off      Off\n 55    For-us control                20000    20000    0                443111           0                0                20000    20000    Off      Off\n 56    RP injected for-us control    2000     2000     512              0                0                0                2000     2000     Off      Off\n 58    Layer2 bridge domain data pa  2000     1000     0                0                0                0                2000     1000     Off      Off\n 60    IP subnet or broadcast packe  2000     1000     2304             0                0                0                2000     1000     Off      Off\n 61    Ethernet CFM packet           2000     1000     0                0                0                0                2000     1000     Off      Off\n 62    Ethernet CFM notify packet    2000     1000     0                0                0                0                2000     1000     Off      Off\n 63    LISP LSB NOTIFICATION         2000     1000     0                0                0                0                2000     1000     Off      Off\n 64    Service Engine packet         5000     1000     0                0                0                0                5000     1000     Off      Off\n 65    L2BD Control packet from FIA  2000     1000     0                0                0                0                2000     1000     Off      Off\n 66    L2BD Control Message from CP  2000     1000     0                0                0                0                2000     1000     Off      Off\n 67    MFR_LIP_CONTROL               2000     1000     0                0                0                0                2000     1000     Off      Off\n 69    OTV Control packet            2000     1000     0                0                0                0                2000     1000     Off      Off\n 70    OTV ARP packet                2000     1000     0                0                0                0                2000     1000     Off      Off\n 73    STP BPDU's                    2000     4000     0                0                0                0                2000     4000     Off      Off\n 74    ACL log                       2000     1000     0                0                0                0                2000     1000     Off      Off\n 75    EPC                           40000    1000     0                0                0                0                40000    1000     Off      Off\n 76    Lisp Dynamic eid              2000     1000     0                0                0                0                2000     1000     Off      Off\n 77    L2 Control packet             2000     1000     0                0                0                0                2000     1000     Off      Off\n 79    dhcp snoop                    2000     1000     0                0                0                0                2000     1000     Off      Off\n 80    Metric Mediation Agent recor  2400     1000     0                0                0                0                24000    1000     Off      Off\n 81    IPv6 DMVPN NHRP redirect      2000     1000     0                0                0                0                2000     1000     Off      Off\n 82    Ethernet CFM packet from cor  2000     1000     0                0                0                0                2000     1000     Off      Off\n 83    Ethernet CFM punt fwd packet  2000     1000     0                0                0                0                2000     1000     Off      Off\n 84    PTP punt fwd packet           8192     8192     0                0                0                0                8192     8192     Off      Off\n 85    ISDN D-Channel raw packet     2000     1000     0                0                0                0                2000     1000     Off      Off\n 87    IPv6 FHS SG dropped packet    2000     2000     0                0                0                0                2000     2000     Off      Off\n 88    IPv6 FHS Data glean packet    2000     1000     0                0                0                0                2000     1000     Off      Off\n 89    SBC DSP pkts                  2000     1000     0                0                0                0                2000     1000     Off      Off\n 90    Raw Socket Data packet        2000     1000     0                0                0                0                2000     1000     Off      Off\n 91    SSLVPN session control        2000     5000     0                0                0                0                2000     5000     Off      Off\n 92    ICMP unreachables for ACL de  2000     1000     0                0                0                0                2000     1000     Off      Off\n 93    CENT Smart Probe packet       2000     1000     0                0                0                0                2000     1000     Off      Off\n 95    Autonomic Network Channel Di  2000     1000     0                0                0                0                2000     1000     Off      Off\n 97    Packets to LFTS               2000     1000     30424            0                0                0                2000     1000     Off      Off\n 98    VLAN Auto Sense FSOL          2000     1000     0                0                0                0                2000     1000     Off      Off\n102    Source Verify inconclusive    2000     1000     0                0                0                0                2000     1000     Off      Off\n104    mpls receive adj              2000     2000     0                0                0                0                2000     2000     Off      Off\n105    MKA EAPoL packet              2000     1000     0                0                0                0                2000     1000     Off      Off\n106    ICMP Unreachable              1048     1000     0                0                0                0                1048     1000     Off      Off\n112    QoS CAC Flow Report           2000     1000     0                0                0                0                2000     1000     Off      Off\n113    Active identity               2000     1000     0                0                0                0                2000     1000     Off      Off\n114    BGP Overlay Tunnel packet     2000     1000     0                0                0                0                2000     1000     Off      Off\n115    Lisp gsmr enabled             2000     1000     0                0                0                0                2000     1000     Off      Off\n120    SBC RTP FWD DTMF              2000     1000     0                0                0                0                2000     1000     Off      Off\n121    Path Manager                  2000     1000     0                0                0                0                2000     1000     Off      Off\n127    Path Manager TTL expired      2000     1000     0                0                0                0                2000     1000     Off      Off\n128    L3 PTP message                2000     1000     0                0                0                0                2000     1000     Off      Off\n140    EFP dot1x Packets             2000     1000     0                0                0                0                2000     1000     Off      Off\n141    DMVPN GAL label check         2000     1000     0                0                0                0                2000     1000     Off      Off\n143    epbr packets                  2000     1000     0                0                0                0                2000     1000     Off      Off\n144    PMIPv6 control packets        2000     5000     0                0                0                0                2000     5000     Off      Off\n147    Mcast UDLR                    2000     1000     0                0                0                0                2000     1000     Off      Off\n148    L2BD SISF ctrl                2000     4000     0                0                0                0                2000     4000     Off      Off\n150    SR TWAMP PROBE                2000     1000     0                0                0                0                2000     1000     Off      Off\n156    BFD L2 control                2000     5000     0                0                0                0                2000     5000     Off      Off",
+      "expected": {
+        "punt_causes": {
+          "2": {
+            "normal": {
+              "config_rate_pps": 4000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 4000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 3000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 3000,
+              "config_alert": "Off"
+            },
+            "description": "IPv4 Options"
+          },
+          "3": {
+            "normal": {
+              "config_rate_pps": 40000,
+              "conform_packets": 298852,
+              "dropped_packets": 0,
+              "config_burst_packets": 40000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 10000,
+              "conform_packets": 3586680,
+              "dropped_packets": 0,
+              "config_burst_packets": 10000,
+              "config_alert": "Off"
+            },
+            "description": "Layer2 control and legacy"
+          },
+          "4": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "PPP Control"
+          },
+          "5": {
+            "normal": {
+              "config_rate_pps": 40000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 40000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 10000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 10000,
+              "config_alert": "Off"
+            },
+            "description": "CLNS IS-IS Control"
+          },
+          "6": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "HDLC keepalives"
+          },
+          "7": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 123723,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "ARP request or response"
+          },
+          "8": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Reverse ARP request or repso"
+          },
+          "9": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Frame-relay LMI Control"
+          },
+          "10": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 15371,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Incomplete adjacency"
+          },
+          "11": {
+            "normal": {
+              "config_rate_pps": 40000,
+              "conform_packets": 14762,
+              "dropped_packets": 0,
+              "config_burst_packets": 40000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 5000,
+              "conform_packets": 24837888,
+              "dropped_packets": 0,
+              "config_burst_packets": 5000,
+              "config_alert": "Off"
+            },
+            "description": "For-us data"
+          },
+          "12": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Mcast Directly Connected Sou"
+          },
+          "13": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Mcast IPv4 Options data pack"
+          },
+          "15": {
+            "normal": {
+              "config_rate_pps": 5120,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 5120,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "description": "MPLS TTL expired"
+          },
+          "16": {
+            "normal": {
+              "config_rate_pps": 5120,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 5120,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "description": "MPLS Reserved label (ie: 0-1"
+          },
+          "18": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "IPV6 Hop-by-hop Options"
+          },
+          "19": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Mcast Internal Copy"
+          },
+          "23": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Mcast IGMP Unroutable"
+          },
+          "24": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 5000,
+              "conform_packets": 46158,
+              "dropped_packets": 0,
+              "config_burst_packets": 5000,
+              "config_alert": "Off"
+            },
+            "description": "Glean adjacency"
+          },
+          "25": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Mcast PIM signaling"
+          },
+          "27": {
+            "normal": {
+              "config_rate_pps": 10000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 10000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 40000,
+              "conform_packets": 102452,
+              "dropped_packets": 0,
+              "config_burst_packets": 40000,
+              "config_alert": "Off"
+            },
+            "description": "Subscriber session control"
+          },
+          "29": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "RP handled ICMP"
+          },
+          "30": {
+            "normal": {
+              "config_rate_pps": 20000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 20000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "RP injected For-us data"
+          },
+          "32": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "SBC RTP DTMF"
+          },
+          "33": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Pseudowire VCCV control chan"
+          },
+          "35": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Ethernet slow protocol (ie:"
+          },
+          "44": {
+            "normal": {
+              "config_rate_pps": 1048,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1048,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "L2TP session"
+          },
+          "45": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 5000,
+              "conform_packets": 18,
+              "dropped_packets": 0,
+              "config_burst_packets": 5000,
+              "config_alert": "Off"
+            },
+            "description": "BFD control"
+          },
+          "51": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "DMVPN NHRP redirect"
+          },
+          "52": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "PFR monitored prefix logging"
+          },
+          "53": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "PFR top talkers logging"
+          },
+          "54": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "PFR top talkers application"
+          },
+          "55": {
+            "normal": {
+              "config_rate_pps": 20000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 20000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 20000,
+              "conform_packets": 443111,
+              "dropped_packets": 0,
+              "config_burst_packets": 20000,
+              "config_alert": "Off"
+            },
+            "description": "For-us control"
+          },
+          "56": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 512,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "description": "RP injected for-us control"
+          },
+          "58": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Layer2 bridge domain data pa"
+          },
+          "60": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 2304,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "IP subnet or broadcast packe"
+          },
+          "61": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Ethernet CFM packet"
+          },
+          "62": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Ethernet CFM notify packet"
+          },
+          "63": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "LISP LSB NOTIFICATION"
+          },
+          "64": {
+            "normal": {
+              "config_rate_pps": 5000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 5000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Service Engine packet"
+          },
+          "65": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "L2BD Control packet from FIA"
+          },
+          "66": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "L2BD Control Message from CP"
+          },
+          "67": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "MFR_LIP_CONTROL"
+          },
+          "69": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "OTV Control packet"
+          },
+          "70": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "OTV ARP packet"
+          },
+          "73": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 4000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 4000,
+              "config_alert": "Off"
+            },
+            "description": "STP BPDU's"
+          },
+          "74": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "ACL log"
+          },
+          "75": {
+            "normal": {
+              "config_rate_pps": 40000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 40000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "EPC"
+          },
+          "76": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Lisp Dynamic eid"
+          },
+          "77": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "L2 Control packet"
+          },
+          "79": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "dhcp snoop"
+          },
+          "80": {
+            "normal": {
+              "config_rate_pps": 2400,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 24000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Metric Mediation Agent recor"
+          },
+          "81": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "IPv6 DMVPN NHRP redirect"
+          },
+          "82": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Ethernet CFM packet from cor"
+          },
+          "83": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Ethernet CFM punt fwd packet"
+          },
+          "84": {
+            "normal": {
+              "config_rate_pps": 8192,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 8192,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 8192,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 8192,
+              "config_alert": "Off"
+            },
+            "description": "PTP punt fwd packet"
+          },
+          "85": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "ISDN D-Channel raw packet"
+          },
+          "87": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "description": "IPv6 FHS SG dropped packet"
+          },
+          "88": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "IPv6 FHS Data glean packet"
+          },
+          "89": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "SBC DSP pkts"
+          },
+          "90": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Raw Socket Data packet"
+          },
+          "91": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 5000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 5000,
+              "config_alert": "Off"
+            },
+            "description": "SSLVPN session control"
+          },
+          "92": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "ICMP unreachables for ACL de"
+          },
+          "93": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "CENT Smart Probe packet"
+          },
+          "95": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Autonomic Network Channel Di"
+          },
+          "97": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 30424,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Packets to LFTS"
+          },
+          "98": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "VLAN Auto Sense FSOL"
+          },
+          "102": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Source Verify inconclusive"
+          },
+          "104": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "description": "mpls receive adj"
+          },
+          "105": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "MKA EAPoL packet"
+          },
+          "106": {
+            "normal": {
+              "config_rate_pps": 1048,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1048,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "ICMP Unreachable"
+          },
+          "112": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "QoS CAC Flow Report"
+          },
+          "113": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Active identity"
+          },
+          "114": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "BGP Overlay Tunnel packet"
+          },
+          "115": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Lisp gsmr enabled"
+          },
+          "120": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "SBC RTP FWD DTMF"
+          },
+          "121": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Path Manager"
+          },
+          "127": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Path Manager TTL expired"
+          },
+          "128": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "L3 PTP message"
+          },
+          "140": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "EFP dot1x Packets"
+          },
+          "141": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "DMVPN GAL label check"
+          },
+          "143": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "epbr packets"
+          },
+          "144": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 5000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 5000,
+              "config_alert": "Off"
+            },
+            "description": "PMIPv6 control packets"
+          },
+          "147": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "Mcast UDLR"
+          },
+          "148": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 4000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 4000,
+              "config_alert": "Off"
+            },
+            "description": "L2BD SISF ctrl"
+          },
+          "150": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 1000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 1000,
+              "config_alert": "Off"
+            },
+            "description": "SR TWAMP PROBE"
+          },
+          "156": {
+            "normal": {
+              "config_rate_pps": 2000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 2000,
+              "config_alert": "Off"
+            },
+            "high": {
+              "config_rate_pps": 5000,
+              "conform_packets": 0,
+              "dropped_packets": 0,
+              "config_burst_packets": 5000,
+              "config_alert": "Off"
+            },
+            "description": "BFD L2 control"
+          }
+        }
+      }
+    }
+  ]
+}

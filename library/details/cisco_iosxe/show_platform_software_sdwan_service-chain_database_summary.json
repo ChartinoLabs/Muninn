@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software sdwan service-chain database summary",
+  "schema": {
+    "name": "ShowPlatformSoftwareSdwanServiceChainDatabaseSummaryResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service chain VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Service chain name.",
+            "value": {
+              "name": "ChainSummary",
+              "fields": {
+                "number_of_services": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "label": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service counts and labels in three VRFs",
+      "input": "-------------------------------------------------------------\nSC#   VRF    #Svcs  Label       Status\n-------------------------------------------------------------\nSC1   101    4      1014      Up    \nSC2   1105   1      1015      Up    \nSC3   2      1      1016      Up\n",
+      "expected": {
+        "vrfs": {
+          "101": {
+            "SC1": {
+              "number_of_services": 4,
+              "label": 1014,
+              "status": "Up"
+            }
+          },
+          "1105": {
+            "SC2": {
+              "number_of_services": 1,
+              "label": 1015,
+              "status": "Up"
+            }
+          },
+          "2": {
+            "SC3": {
+              "number_of_services": 1,
+              "label": 1016,
+              "status": "Up"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,611 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software status control-processor brief",
+  "schema": {
+    "name": "ShowPlatformSoftwareStatusControlProcessorBriefResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Control processor slot identifier.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "load_average": {
+                "type": {
+                  "name": "LoadAverage",
+                  "fields": {
+                    "one_min": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "five_min": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "fifteen_min": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "memory": {
+                "type": {
+                  "name": "Memory",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "total_kb": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "used_kb": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "used_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free_kb": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "committed_kb": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "committed_percent": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cpu_utilization": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "CPU core number.",
+                  "value": {
+                    "name": "Utilization",
+                    "fields": {
+                      "user": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "system": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "nice": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "idle": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "irq": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "sirq": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "iowait": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single RP with sixteen CPUs and unknown load status",
+      "input": "Load Average\n Slot  Status  1-Min  5-Min 15-Min\n  RP0 Unknown   0.66   0.60   0.39\n\nMemory (kB)\n Slot  Status    Total     Used (Pct)     Free (Pct) Committed (Pct)\n  RP0 Healthy 32423072  5849484 (18%) 26573588 (82%)  11294396 (35%)\n\nCPU Utilization\n Slot  CPU   User System   Nice   Idle    IRQ   SIRQ IOwait\n  RP0    0   0.70   0.20   0.00  99.10   0.00   0.00   0.00\n         1   1.00   0.30   0.00  98.69   0.00   0.00   0.00\n         2   0.10   0.20   0.00  99.70   0.00   0.00   0.00\n         3   1.20   0.10   0.00  98.60   0.00   0.10   0.00\n         4   1.20   0.40   0.00  98.39   0.00   0.00   0.00\n         5   0.39   0.69   0.00  98.90   0.00   0.00   0.00\n         6   0.50   0.50   0.00  99.00   0.00   0.00   0.00\n         7   0.20   0.50   0.00  99.30   0.00   0.00   0.00\n         8   0.59   0.49   0.00  98.90   0.00   0.00   0.00\n         9   1.50   0.40   0.00  98.10   0.00   0.00   0.00\n        10   2.49   0.19   0.00  97.30   0.00   0.00   0.00\n        11   0.20   0.60   0.00  99.20   0.00   0.00   0.00\n        12   0.30   0.40   0.00  99.19   0.00   0.00   0.10\n        13   0.09   0.19   0.00  99.70   0.00   0.00   0.00\n        14   0.30   0.30   0.00  99.40   0.00   0.00   0.00\n        15   0.70   0.30   0.00  99.00   0.00   0.00   0.00",
+      "expected": {
+        "slots": {
+          "RP0": {
+            "load_average": {
+              "one_min": 0.66,
+              "five_min": 0.6,
+              "fifteen_min": 0.39
+            },
+            "memory": {
+              "total_kb": 32423072,
+              "used_kb": 5849484,
+              "used_percent": 18,
+              "free_kb": 26573588,
+              "free_percent": 82,
+              "committed_kb": 11294396,
+              "committed_percent": 35,
+              "status": "Healthy"
+            },
+            "cpu_utilization": {
+              "0": {
+                "user": 0.7,
+                "system": 0.2,
+                "nice": 0.0,
+                "idle": 99.1,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "1": {
+                "user": 1.0,
+                "system": 0.3,
+                "nice": 0.0,
+                "idle": 98.69,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "2": {
+                "user": 0.1,
+                "system": 0.2,
+                "nice": 0.0,
+                "idle": 99.7,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "3": {
+                "user": 1.2,
+                "system": 0.1,
+                "nice": 0.0,
+                "idle": 98.6,
+                "irq": 0.0,
+                "sirq": 0.1,
+                "iowait": 0.0
+              },
+              "4": {
+                "user": 1.2,
+                "system": 0.4,
+                "nice": 0.0,
+                "idle": 98.39,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "5": {
+                "user": 0.39,
+                "system": 0.69,
+                "nice": 0.0,
+                "idle": 98.9,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "6": {
+                "user": 0.5,
+                "system": 0.5,
+                "nice": 0.0,
+                "idle": 99.0,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "7": {
+                "user": 0.2,
+                "system": 0.5,
+                "nice": 0.0,
+                "idle": 99.3,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "8": {
+                "user": 0.59,
+                "system": 0.49,
+                "nice": 0.0,
+                "idle": 98.9,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "9": {
+                "user": 1.5,
+                "system": 0.4,
+                "nice": 0.0,
+                "idle": 98.1,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "10": {
+                "user": 2.49,
+                "system": 0.19,
+                "nice": 0.0,
+                "idle": 97.3,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "11": {
+                "user": 0.2,
+                "system": 0.6,
+                "nice": 0.0,
+                "idle": 99.2,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "12": {
+                "user": 0.3,
+                "system": 0.4,
+                "nice": 0.0,
+                "idle": 99.19,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.1
+              },
+              "13": {
+                "user": 0.09,
+                "system": 0.19,
+                "nice": 0.0,
+                "idle": 99.7,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "14": {
+                "user": 0.3,
+                "system": 0.3,
+                "nice": 0.0,
+                "idle": 99.4,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "15": {
+                "user": 0.7,
+                "system": 0.3,
+                "nice": 0.0,
+                "idle": 99.0,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Five RP slots with four CPUs each",
+      "input": "Load Average\n Slot  Status  1-Min  5-Min 15-Min\n1-RP0 Healthy   0.26   0.35   0.33\n2-RP0 Healthy   0.17   0.24   0.23\n3-RP0 Healthy   0.07   0.09   0.12\n4-RP0 Healthy   0.08   0.24   0.27\n5-RP0 Healthy   0.15   0.15   0.14\n\nMemory (kB)\n Slot  Status    Total     Used (Pct)     Free (Pct) Committed (Pct)\n1-RP0 Healthy  4010000  2553084 (64%)  1456916 (36%)   3536536 (88%)\n2-RP0 Healthy  4010000  2449072 (61%)  1560928 (39%)   3433136 (86%)\n3-RP0 Healthy  4010000  1591792 (40%)  2418208 (60%)   1940852 (48%)\n4-RP0 Healthy  4010000  1598624 (40%)  2411376 (60%)   1950012 (49%)\n5-RP0 Healthy  4010000  1599180 (40%)  2410820 (60%)   1948956 (49%)\n\nCPU Utilization\n Slot  CPU   User System   Nice   Idle    IRQ   SIRQ IOwait\n1-RP0    0   3.89   2.09   0.00  93.80   0.00   0.19   0.00\n         1   5.70   1.00   0.00  93.20   0.00   0.10   0.00\n         2   4.89   0.89   0.00  94.10   0.00   0.09   0.00\n         3   4.70   1.40   0.00  93.80   0.00   0.00   0.10\n2-RP0    0   3.30   1.70   0.00  94.99   0.00   0.00   0.00\n         1   3.30   1.30   0.00  95.39   0.00   0.00   0.00\n         2   3.70   1.70   0.00  94.60   0.00   0.00   0.00\n         3   1.90   1.20   0.00  96.89   0.00   0.00   0.00\n3-RP0    0   1.90   3.50   0.00  94.60   0.00   0.00   0.00\n         1   3.40   3.40   0.00  93.20   0.00   0.00   0.00\n         2   3.30   2.70   0.00  94.00   0.00   0.00   0.00\n         3   1.90   2.60   0.00  95.49   0.00   0.00   0.00\n4-RP0    0   2.89   3.29   0.00  93.70   0.00   0.00   0.09\n         1   1.90   3.40   0.00  94.70   0.00   0.00   0.00\n         2   2.90   3.80   0.00  93.30   0.00   0.00   0.00\n         3   3.80   4.20   0.00  92.00   0.00   0.00   0.00\n5-RP0    0   1.80   0.80   0.00  97.39   0.00   0.00   0.00\n         1   1.40   0.50   0.00  98.10   0.00   0.00   0.00\n         2   1.90   1.30   0.00  96.80   0.00   0.00   0.00\n         3   2.09   0.79   0.00  97.10   0.00   0.00   0.00",
+      "expected": {
+        "slots": {
+          "1-RP0": {
+            "load_average": {
+              "one_min": 0.26,
+              "five_min": 0.35,
+              "fifteen_min": 0.33,
+              "status": "Healthy"
+            },
+            "memory": {
+              "total_kb": 4010000,
+              "used_kb": 2553084,
+              "used_percent": 64,
+              "free_kb": 1456916,
+              "free_percent": 36,
+              "committed_kb": 3536536,
+              "committed_percent": 88,
+              "status": "Healthy"
+            },
+            "cpu_utilization": {
+              "0": {
+                "user": 3.89,
+                "system": 2.09,
+                "nice": 0.0,
+                "idle": 93.8,
+                "irq": 0.0,
+                "sirq": 0.19,
+                "iowait": 0.0
+              },
+              "1": {
+                "user": 5.7,
+                "system": 1.0,
+                "nice": 0.0,
+                "idle": 93.2,
+                "irq": 0.0,
+                "sirq": 0.1,
+                "iowait": 0.0
+              },
+              "2": {
+                "user": 4.89,
+                "system": 0.89,
+                "nice": 0.0,
+                "idle": 94.1,
+                "irq": 0.0,
+                "sirq": 0.09,
+                "iowait": 0.0
+              },
+              "3": {
+                "user": 4.7,
+                "system": 1.4,
+                "nice": 0.0,
+                "idle": 93.8,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.1
+              }
+            }
+          },
+          "2-RP0": {
+            "load_average": {
+              "one_min": 0.17,
+              "five_min": 0.24,
+              "fifteen_min": 0.23,
+              "status": "Healthy"
+            },
+            "memory": {
+              "total_kb": 4010000,
+              "used_kb": 2449072,
+              "used_percent": 61,
+              "free_kb": 1560928,
+              "free_percent": 39,
+              "committed_kb": 3433136,
+              "committed_percent": 86,
+              "status": "Healthy"
+            },
+            "cpu_utilization": {
+              "0": {
+                "user": 3.3,
+                "system": 1.7,
+                "nice": 0.0,
+                "idle": 94.99,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "1": {
+                "user": 3.3,
+                "system": 1.3,
+                "nice": 0.0,
+                "idle": 95.39,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "2": {
+                "user": 3.7,
+                "system": 1.7,
+                "nice": 0.0,
+                "idle": 94.6,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "3": {
+                "user": 1.9,
+                "system": 1.2,
+                "nice": 0.0,
+                "idle": 96.89,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              }
+            }
+          },
+          "3-RP0": {
+            "load_average": {
+              "one_min": 0.07,
+              "five_min": 0.09,
+              "fifteen_min": 0.12,
+              "status": "Healthy"
+            },
+            "memory": {
+              "total_kb": 4010000,
+              "used_kb": 1591792,
+              "used_percent": 40,
+              "free_kb": 2418208,
+              "free_percent": 60,
+              "committed_kb": 1940852,
+              "committed_percent": 48,
+              "status": "Healthy"
+            },
+            "cpu_utilization": {
+              "0": {
+                "user": 1.9,
+                "system": 3.5,
+                "nice": 0.0,
+                "idle": 94.6,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "1": {
+                "user": 3.4,
+                "system": 3.4,
+                "nice": 0.0,
+                "idle": 93.2,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "2": {
+                "user": 3.3,
+                "system": 2.7,
+                "nice": 0.0,
+                "idle": 94.0,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "3": {
+                "user": 1.9,
+                "system": 2.6,
+                "nice": 0.0,
+                "idle": 95.49,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              }
+            }
+          },
+          "4-RP0": {
+            "load_average": {
+              "one_min": 0.08,
+              "five_min": 0.24,
+              "fifteen_min": 0.27,
+              "status": "Healthy"
+            },
+            "memory": {
+              "total_kb": 4010000,
+              "used_kb": 1598624,
+              "used_percent": 40,
+              "free_kb": 2411376,
+              "free_percent": 60,
+              "committed_kb": 1950012,
+              "committed_percent": 49,
+              "status": "Healthy"
+            },
+            "cpu_utilization": {
+              "0": {
+                "user": 2.89,
+                "system": 3.29,
+                "nice": 0.0,
+                "idle": 93.7,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.09
+              },
+              "1": {
+                "user": 1.9,
+                "system": 3.4,
+                "nice": 0.0,
+                "idle": 94.7,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "2": {
+                "user": 2.9,
+                "system": 3.8,
+                "nice": 0.0,
+                "idle": 93.3,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "3": {
+                "user": 3.8,
+                "system": 4.2,
+                "nice": 0.0,
+                "idle": 92.0,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              }
+            }
+          },
+          "5-RP0": {
+            "load_average": {
+              "one_min": 0.15,
+              "five_min": 0.15,
+              "fifteen_min": 0.14,
+              "status": "Healthy"
+            },
+            "memory": {
+              "total_kb": 4010000,
+              "used_kb": 1599180,
+              "used_percent": 40,
+              "free_kb": 2410820,
+              "free_percent": 60,
+              "committed_kb": 1948956,
+              "committed_percent": 49,
+              "status": "Healthy"
+            },
+            "cpu_utilization": {
+              "0": {
+                "user": 1.8,
+                "system": 0.8,
+                "nice": 0.0,
+                "idle": 97.39,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "1": {
+                "user": 1.4,
+                "system": 0.5,
+                "nice": 0.0,
+                "idle": 98.1,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "2": {
+                "user": 1.9,
+                "system": 1.3,
+                "nice": 0.0,
+                "idle": 96.8,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              },
+              "3": {
+                "user": 2.09,
+                "system": 0.79,
+                "nice": 0.0,
+                "idle": 97.1,
+                "irq": 0.0,
+                "sirq": 0.0,
+                "iowait": 0.0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
