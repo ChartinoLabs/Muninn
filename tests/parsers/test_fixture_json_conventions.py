@@ -626,6 +626,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "juniper_junos/show_ospf_route_brief/001_forwarding/expected.json",
         "juniper_junos/show_ospf_route_detail/001_attributes/expected.json",
         "juniper_junos/show_ospf_route_network_extensive/001_networks/expected.json",
+        # Alarms can share a timestamp and class, and have no unique alarm ID.
+        "juniper_junos/show_chassis_alarms/001_multiple/expected.json",
+        # As in show version, packages can repeat. BFDD also prints twice
+        # with identical build information in the detail capture.
+        "juniper_junos/show_version_detail/001_builds/expected.json",
+        "juniper_junos/show_version_invoke-on_all-routing-engines/001_re0/expected.json",
         # routes uses list-of-dicts because a prefix can have multiple routes
         # from the same protocol; next_hops has no natural unique key for ECMP.
         "juniper_junos/show_route/001_basic/expected.json",
