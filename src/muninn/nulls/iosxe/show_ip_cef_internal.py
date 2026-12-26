@@ -103,6 +103,17 @@ class FeatureSpaceWithNulls(TypedDict):
     )
 
 
+class LispSubblockWithNulls(TypedDict):
+    """LISP ownership and optional EID or SMR details."""
+
+    sc: list[str]
+    description: str | None
+    state: str | None
+    inheritance: str | None
+    pointer: str | None
+    locks: int | None
+
+
 class LoadInfoWithNulls(TypedDict):
     """Load sharing on the non-EOS chain."""
 
@@ -139,6 +150,20 @@ class DependentsWithNulls(TypedDict):
 class SubblocksWithNulls(TypedDict):
     """Source and dependency information for one prefix."""
 
+    lisp: (
+        dict[
+            Annotated[str, SchemaDoc(text="LISP subblock name.")], LispSubblockWithNulls
+        ]
+        | None
+    )
+    lisp_eid_attributes: (
+        dict[Annotated[str, SchemaDoc(text="LISP EID attribute name.")], str] | None
+    )
+    adjacency_source: AdjacencyWithNulls | None
+    dependent_covered_prefix_type: str | None
+    cover: str | None
+    ipl_sources: int | None
+    ipl_flags: list[str] | None
     rr_sources: int | None
     rr_flags: list[str] | None
     non_eos_chain_loadinfo: LoadInfoWithNulls | None
@@ -187,6 +212,21 @@ class RecursionWithNulls(TypedDict):
     path_list_id: str | None
 
 
+class Ipv6RecursionWithNulls(TypedDict):
+    """Recursive lookup and terminal FIB prefix by address family and VRF."""
+
+    via: str
+    next_hop: str | None
+    table: str
+    fib: str
+    terminal_fibs: int | None
+    prefixes: dict[
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+        dict[Annotated[str, SchemaDoc(text="VRF name.")], str],
+    ]
+    path_list_id: str | None
+
+
 class PathWithNulls(TypedDict):
     """One path, with any forwarding and repair details."""
 
@@ -200,7 +240,8 @@ class PathWithNulls(TypedDict):
     repair: bool | None
     repair_path: RepairPathWithNulls | None
     adjacency: AdjacencyWithNulls | None
-    recursive: RecursionWithNulls | None
+    recursive: Ipv6RecursionWithNulls | RecursionWithNulls | None
+    disposition: str | None
     action: str | None
     glean: bool | None
 
@@ -222,7 +263,7 @@ class PathListWithNulls(TypedDict):
 
 
 class InternalPrefixWithNulls(TypedDict):
-    """IPv4 internal forwarding entry."""
+    """Internal forwarding entry."""
 
     epoch: int
     flags: list[str] | None
