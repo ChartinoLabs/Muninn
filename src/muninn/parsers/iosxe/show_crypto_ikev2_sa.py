@@ -276,6 +276,16 @@ def family_sections(output: str) -> dict[str, list[str]]:
     return sections
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show crypto ikev2 sa local (?P<local>{IPV4_ADDRESS}) detail",
+    doc_template="show crypto ikev2 sa local <local> detail",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show crypto ikev2 sa remote (?P<remote>{IPV4_ADDRESS}) detail",
+    doc_template="show crypto ikev2 sa remote <remote> detail",
+)
 @register(OS.CISCO_IOSXE, rf"show crypto ikev2 sa remote (?P<remote>{IPV4_ADDRESS})")
 @register(OS.CISCO_IOSXE, rf"show crypto ikev2 sa local (?P<local>{IPV4_ADDRESS})")
 @register(OS.CISCO_IOSXE, "show crypto ikev2 sa")

@@ -245,6 +245,11 @@ def _parse_interface(lines: list[str], entry: InterfaceEntry) -> None:
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show crypto ipsec sa peer (?P<peer>{IPV4_ADDRESS}) detail",
+    doc_template="show crypto ipsec sa peer <peer> detail",
+)
+@register(
+    OS.CISCO_IOSXE,
     rf"show crypto ipsec sa interface (?P<interface>{INTERFACE_ARGUMENT})",
 )
 @register(OS.CISCO_IOSXE, rf"show crypto ipsec sa peer (?P<peer>{IPV4_ADDRESS})")
