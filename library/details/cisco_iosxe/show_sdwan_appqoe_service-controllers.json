@@ -1,0 +1,104 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe service-controllers",
+  "schema": {
+    "name": "ShowSdwanAppqoeServiceControllersResult",
+    "fields": {
+      "service_health_status": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Application optimizer name.",
+          "value": {
+            "name": "Health",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "load_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "service_controllers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Controller LAN IP address.",
+          "value": {
+            "name": "Controller",
+            "fields": {
+              "system_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "site_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sn_lan_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service controller addresses and site ID",
+      "input": "LAN IP           System IP           Site ID  SN LAN IP\n-------------------------------------------------------------\n192.168.2.1      30.0.0.30                30  192.168.2.2\n",
+      "expected": {
+        "service_controllers": {
+          "192.168.2.1": {
+            "system_ip": "30.0.0.30",
+            "site_id": 30,
+            "sn_lan_ip": "192.168.2.2"
+          }
+        }
+      }
+    },
+    {
+      "name": "Optimizer health preceding the service controller table",
+      "input": "Service health status:\nTCP : Green (0%)\nSSL : Green (0%)\nDRE : Green (37%)\n\n\nService controllers :\nLAN IP           System IP           Site ID  SN LAN IP\n-------------------------------------------------------------\n8.3.2.1          25.0.0.25                25  192.168.2.2\n",
+      "expected": {
+        "service_controllers": {
+          "8.3.2.1": {
+            "system_ip": "25.0.0.25",
+            "site_id": 25,
+            "sn_lan_ip": "192.168.2.2"
+          }
+        },
+        "service_health_status": {
+          "TCP": {
+            "load_percent": 0,
+            "status": "Green"
+          },
+          "SSL": {
+            "load_percent": 0,
+            "status": "Green"
+          },
+          "DRE": {
+            "load_percent": 37,
+            "status": "Green"
+          }
+        }
+      }
+    }
+  ]
+}

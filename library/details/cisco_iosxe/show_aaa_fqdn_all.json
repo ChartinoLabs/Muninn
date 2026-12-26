@@ -1,0 +1,73 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aaa fqdn all",
+  "schema": {
+    "name": "ShowAaaFqdnAllResult",
+    "fields": {
+      "fqdns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fully qualified domain name.",
+          "value": {
+            "name": "AaaFqdn",
+            "fields": {
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipv4_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ipv6_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RADIUS name with IPv4 and an empty IPv6 list",
+      "input": "FQDN Name : fqdnname\nProtocol  : RADIUS\nIPv4s     : 11.15.24.213\nIPv6s     :\nGroups    : FQDNNAME radius",
+      "expected": {
+        "fqdns": {
+          "fqdnname": {
+            "protocol": "RADIUS",
+            "ipv4_addresses": [
+              "11.15.24.213"
+            ],
+            "ipv6_addresses": [],
+            "groups": [
+              "FQDNNAME",
+              "radius"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

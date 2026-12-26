@@ -1,0 +1,96 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show macro auto interface",
+  "schema": {
+    "name": "ShowMacroAutoInterfaceResult",
+    "fields": {
+      "auto_smart_ports": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "fallback_protocol": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "fallback_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "SmartPort",
+            "fields": {
+              "auto_smart_port": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "fallback": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "macro_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Enabled and disabled ports with and without macros",
+      "input": " Global Auto Smart Port Status\n Auto Smart Ports Enabled\n Fallback : CDP  Disabled\nInterface     Auto Smart Port   Fallback    Macro Description(s)      \n--------------------------------------------------------------\nVl1           TRUE              None        No Macro Applied\nGi0/0         TRUE              None        No Macro Applied          \nGi1/0/1       TRUE              None        No Macro Applied\nGi1/0/37      FALSE             None        CISCO_LAST_RESORT_EVENT\nAp1/0/1       TRUE              None        CISCO_LAST_RESORT_EVENT\nTu2           TRUE              None        No Macro Applied  \n",
+      "expected": {
+        "interfaces": {
+          "VLAN1": {
+            "auto_smart_port": true,
+            "macro_description": "No Macro Applied"
+          },
+          "GigabitEthernet0/0": {
+            "auto_smart_port": true,
+            "macro_description": "No Macro Applied"
+          },
+          "GigabitEthernet1/0/1": {
+            "auto_smart_port": true,
+            "macro_description": "No Macro Applied"
+          },
+          "GigabitEthernet1/0/37": {
+            "auto_smart_port": false,
+            "macro_description": "CISCO_LAST_RESORT_EVENT"
+          },
+          "AppGigabitEthernet1/0/1": {
+            "auto_smart_port": true,
+            "macro_description": "CISCO_LAST_RESORT_EVENT"
+          },
+          "Tunnel2": {
+            "auto_smart_port": true,
+            "macro_description": "No Macro Applied"
+          }
+        },
+        "auto_smart_ports": "Enabled",
+        "fallback_protocol": "CDP",
+        "fallback_status": "Disabled"
+      }
+    }
+  ]
+}

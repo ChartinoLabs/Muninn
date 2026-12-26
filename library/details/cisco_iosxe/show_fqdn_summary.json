@@ -1,0 +1,69 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show fqdn summary",
+  "schema": {
+    "name": "ShowFqdnSummaryResult",
+    "fields": {
+      "ttl_timeout_factor": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "registered_fqdns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Registered fully qualified domain name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "type": "list",
+              "items": "str"
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Numeric timeout factor without registrations",
+      "input": "9300L-HA-UUT1#show fqdn summary\nFQDN ttl timeout factor: 10\nRegistered FQDNs:",
+      "expected": {
+        "registered_fqdns": {},
+        "ttl_timeout_factor": 10
+      }
+    },
+    {
+      "name": "Infinite timeout factor and ACL module registrations",
+      "input": "FQDN ttl timeout factor: Infinite\nRegistered FQDNs:\n FQDN: host1.demo1.msft.com\n   Registered Module IDs for IPv4: FQDN ACL Mgr,\n   Registered Module IDs for IPv6:\n FQDN: host1.demo2.msft.com\n   Registered Module IDs for IPv4: FQDN ACL Mgr,\n   Registered Module IDs for IPv6:\n",
+      "expected": {
+        "registered_fqdns": {
+          "host1.demo1.msft.com": {
+            "IPv4": [
+              "FQDN ACL Mgr"
+            ],
+            "IPv6": []
+          },
+          "host1.demo2.msft.com": {
+            "IPv4": [
+              "FQDN ACL Mgr"
+            ],
+            "IPv6": []
+          }
+        },
+        "ttl_timeout_factor": "Infinite"
+      }
+    }
+  ]
+}

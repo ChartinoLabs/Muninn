@@ -1,0 +1,116 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show connection name",
+  "schema": {
+    "name": "ShowConnectionNameResult",
+    "fields": {
+      "last_clearing_of_qfp_drops_statistics": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "connections": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Connection number.",
+          "value": {
+            "name": "Connection",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "segments": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Segment number within a connection.",
+                  "value": {
+                    "name": "Segment",
+                    "fields": {
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "channel": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "tdm_timeslots_in_use": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "total_timeslots": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "internal_switching_elements": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "E1 segments with timeslot ranges and a switching element",
+      "input": "Last clearing of QFP drops statistics : never\nConnection: 1 - 1\n Current State: UP\n Segment 1: E1 0/3/0 00\n  TDM timeslots in use: 1-24 (24 total)\n Segment 2: E1 0/3/1 00\n  TDM timeslots in use: 1-24\nInternal Switching Elements: VIC TDM Switch\n",
+      "expected": {
+        "connections": {
+          "1": {
+            "name": "1",
+            "current_state": "UP",
+            "segments": {
+              "1": {
+                "interface": "E1 0/3/0",
+                "channel": "00",
+                "tdm_timeslots_in_use": "1-24",
+                "total_timeslots": 24
+              },
+              "2": {
+                "interface": "E1 0/3/1",
+                "channel": "00",
+                "tdm_timeslots_in_use": "1-24"
+              }
+            },
+            "internal_switching_elements": "VIC TDM Switch"
+          }
+        },
+        "last_clearing_of_qfp_drops_statistics": "never"
+      }
+    }
+  ]
+}

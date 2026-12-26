@@ -1,0 +1,165 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe rm-statistics",
+  "schema": {
+    "name": "ShowSdwanAppqoeRmStatisticsResult",
+    "fields": {
+      "times_sessions_health_changed_yellow": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "times_sessions_health_changed_green": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "times_service_mem_health_changed_yellow": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "times_service_mem_health_changed_green": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "overall_health_changed_yellow": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "overall_health_changed_green": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dre_reserve_failures_due_to_health_status": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Resource manager client name.",
+          "value": {
+            "name": "SessionCounters",
+            "fields": {
+              "tcp_session_alloc": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tcp_session_free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ssl_session_alloc": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ssl_session_free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dre_session_alloc": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dre_session_free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "http_session_alloc": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "http_session_free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Health transitions and per-client session counters",
+      "input": " Times Sessions Health Changed Yellow      : 0\n Times Sessions Health Changed Green       : 0\n Times Service mem Health Changed Yellow   : 0\n Times Service mem Health Changed Green    : 0\n Overall Health Changed Yellow             : 0\n Overall Health Changed Green              : 0\n DRE Reserve Failures Due to Health Status : 2444848\nClient: TCP\n TCP Session Alloc  : 4042094\n TCP Session Free   : 4040165\n SSL Session Alloc  : 0\n SSL Session Free   : 0\n DRE Session Alloc  : 0\n DRE Session Free   : 0\n HTTP Session Alloc  : 0\n HTTP Session Free   : 0\n\nClient: SSL\n TCP Session Alloc  : 0\n TCP Session Free   : 0\n SSL Session Alloc  : 6485189\n SSL Session Free   : 6490830\n DRE Session Alloc  : 0\n DRE Session Free   : 0\n HTTP Session Alloc  : 0\n HTTP Session Free   : 0\n\nClient: DRE\n TCP Session Alloc  : 0\n TCP Session Free   : 0\n SSL Session Alloc  : 0\n SSL Session Free   : 0\n DRE Session Alloc  : 1588688\n DRE Session Free   : 1594329\n HTTP Session Alloc  : 0\n HTTP Session Free   : 0\n\nClient: HTTP\n TCP Session Alloc  : 0\n TCP Session Free   : 0\n SSL Session Alloc  : 0\n SSL Session Free   : 0\n DRE Session Alloc  : 0\n DRE Session Free   : 0\n HTTP Session Alloc  : 0\n HTTP Session Free   : 0\n\nClient: AD\n TCP Session Alloc  : 0\n TCP Session Free   : 0\n SSL Session Alloc  : 0\n SSL Session Free   : 0\n DRE Session Alloc  : 0\n DRE Session Free   : 0\n HTTP Session Alloc  : 0\n HTTP Session Free   : 0\n",
+      "expected": {
+        "times_sessions_health_changed_yellow": 0,
+        "times_sessions_health_changed_green": 0,
+        "times_service_mem_health_changed_yellow": 0,
+        "times_service_mem_health_changed_green": 0,
+        "overall_health_changed_yellow": 0,
+        "overall_health_changed_green": 0,
+        "dre_reserve_failures_due_to_health_status": 2444848,
+        "clients": {
+          "TCP": {
+            "tcp_session_alloc": 4042094,
+            "tcp_session_free": 4040165,
+            "ssl_session_alloc": 0,
+            "ssl_session_free": 0,
+            "dre_session_alloc": 0,
+            "dre_session_free": 0,
+            "http_session_alloc": 0,
+            "http_session_free": 0
+          },
+          "SSL": {
+            "tcp_session_alloc": 0,
+            "tcp_session_free": 0,
+            "ssl_session_alloc": 6485189,
+            "ssl_session_free": 6490830,
+            "dre_session_alloc": 0,
+            "dre_session_free": 0,
+            "http_session_alloc": 0,
+            "http_session_free": 0
+          },
+          "DRE": {
+            "tcp_session_alloc": 0,
+            "tcp_session_free": 0,
+            "ssl_session_alloc": 0,
+            "ssl_session_free": 0,
+            "dre_session_alloc": 1588688,
+            "dre_session_free": 1594329,
+            "http_session_alloc": 0,
+            "http_session_free": 0
+          },
+          "HTTP": {
+            "tcp_session_alloc": 0,
+            "tcp_session_free": 0,
+            "ssl_session_alloc": 0,
+            "ssl_session_free": 0,
+            "dre_session_alloc": 0,
+            "dre_session_free": 0,
+            "http_session_alloc": 0,
+            "http_session_free": 0
+          },
+          "AD": {
+            "tcp_session_alloc": 0,
+            "tcp_session_free": 0,
+            "ssl_session_alloc": 0,
+            "ssl_session_free": 0,
+            "dre_session_alloc": 0,
+            "dre_session_free": 0,
+            "http_session_alloc": 0,
+            "http_session_free": 0
+          }
+        }
+      }
+    }
+  ]
+}

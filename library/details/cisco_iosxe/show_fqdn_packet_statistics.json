@@ -1,0 +1,144 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show fqdn packet statistics",
+  "schema": {
+    "name": "ShowFqdnPacketStatisticsResult",
+    "fields": {
+      "total_dns_packets_received": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "received_by_address_family": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "total_for_registered_fqdns": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_with_induced_latency": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dns_packet_latency": {
+        "type": {
+          "name": "DnsLatency",
+          "fields": {
+            "min_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "avg_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_dns_packets_injected": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "injected_by_ack": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "with_parse_error": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "with_no_answer": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "with_no_a_aaaa_record": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "with_fqdn_not_registered": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "with_fqdn_already_cached": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_dropped_by_nack": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "average_input_rate_1_minute_pps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "average_input_rate_5_minutes_pps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "average_input_rate_1_hour_pps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DNS packet counts, latency, and input rates",
+      "input": "show fqdn packet statistics\n Total DNS Pkts Rcvd                      : 226\n     IPv4 DNS Pkts Rcvd                   : 226\n     IPv6 DNS Pkts Rcvd                   : 0\n Total DNS Pkts for registered FQDNs      : 6\n Total DNS Pkts with induced latency      : 6\n DNS Packet Latency:\n     Min                                  : 12 ms\n     Max                                  : 3001 ms\n     Avg                                  : 1506 ms\n Total DNS Pkts Injected                  : 226\n     DNS Pkts Injected by Ack             : 6\n     DNS Pkts with parse error            : 0\n     DNS Pkts with no answer              : 220\n     DNS Pkts with no A/AAAA Record       : 0\n     DNS Pkts with FQDN not registered    : 0\n     DNS Pkts with FQDN already cached    : 0\n Total DNS Pkts Dropped by Nack           : 0\n Average Input rate - 1 min               : 3 pps\n Average Input rate - 5 min               : 3 pps\n Average Input rate - 1 hr                : 3 pps\n",
+      "expected": {
+        "received_by_address_family": {
+          "IPv4": 226,
+          "IPv6": 0
+        },
+        "dns_packet_latency": {
+          "min_ms": 12,
+          "max_ms": 3001,
+          "avg_ms": 1506
+        },
+        "total_dns_packets_received": 226,
+        "total_for_registered_fqdns": 6,
+        "total_with_induced_latency": 6,
+        "total_dns_packets_injected": 226,
+        "injected_by_ack": 6,
+        "with_parse_error": 0,
+        "with_no_answer": 220,
+        "with_no_a_aaaa_record": 0,
+        "with_fqdn_not_registered": 0,
+        "with_fqdn_already_cached": 0,
+        "total_dropped_by_nack": 0,
+        "average_input_rate_1_minute_pps": 3,
+        "average_input_rate_5_minutes_pps": 3,
+        "average_input_rate_1_hour_pps": 3
+      }
+    }
+  ]
+}

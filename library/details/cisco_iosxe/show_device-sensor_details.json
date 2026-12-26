@@ -1,0 +1,84 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device-sensor details",
+  "schema": {
+    "name": "ShowDeviceSensorDetailsResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Sensor protocol name.",
+          "value": {
+            "name": "SensorProtocol",
+            "fields": {
+              "registration": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "proto_tlv_limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "protocol_filters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Sensor protocol name.",
+          "value": {
+            "type": "list",
+            "items": "str"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Registered sensor protocols with empty filters",
+      "input": "       Device-Sensor Details         \n--------------------------------------\n\nStatus = Enabled \n\nProtocols:\n-----------\nCDP            registered  Proto Tlv Limit = 128\nLLDP           registered  Proto Tlv Limit = 128\nDHCP           registered  Proto Tlv Limit = 128\nDHCPv6         registered  Proto Tlv Limit = 128\n\nProtocol Filter Configuration:\n---------------------------------\nCDP             None\nLLDP            None\nDHCP            None\nDHCPv6          None",
+      "expected": {
+        "status": "Enabled",
+        "protocols": {
+          "CDP": {
+            "registration": "registered",
+            "proto_tlv_limit": 128
+          },
+          "LLDP": {
+            "registration": "registered",
+            "proto_tlv_limit": 128
+          },
+          "DHCP": {
+            "registration": "registered",
+            "proto_tlv_limit": 128
+          },
+          "DHCPv6": {
+            "registration": "registered",
+            "proto_tlv_limit": 128
+          }
+        },
+        "protocol_filters": {
+          "CDP": [],
+          "LLDP": [],
+          "DHCP": [],
+          "DHCPv6": []
+        }
+      }
+    }
+  ]
+}

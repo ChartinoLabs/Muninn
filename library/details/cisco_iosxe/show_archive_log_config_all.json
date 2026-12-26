@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show archive log config all",
+  "schema": {
+    "name": "ShowArchiveLogConfigResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Configuration log index.",
+          "value": {
+            "name": "LogEntry",
+            "fields": {
+              "session": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "user": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "line": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "logged_command": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Four logged configuration commands from one session",
+      "input": " idx   sess           user@line      Logged command\n   97     1           vty0@vty0     |logging enable\n   98     1           vty0@vty0     |logging size 1000\n   99     1           vty0@vty0     |memory free low-watermark processor 603789\n  100     1           vty0@vty0     |redundancy  ",
+      "expected": {
+        "entries": {
+          "97": {
+            "logged_command": "logging enable",
+            "session": "1",
+            "user": "vty0",
+            "line": "vty0"
+          },
+          "98": {
+            "logged_command": "logging size 1000",
+            "session": "1",
+            "user": "vty0",
+            "line": "vty0"
+          },
+          "99": {
+            "logged_command": "memory free low-watermark processor 603789",
+            "session": "1",
+            "user": "vty0",
+            "line": "vty0"
+          },
+          "100": {
+            "logged_command": "redundancy",
+            "session": "1",
+            "user": "vty0",
+            "line": "vty0"
+          }
+        }
+      }
+    }
+  ]
+}

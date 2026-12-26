@@ -1,0 +1,316 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show service-insertion type appqoe cluster-summary",
+  "schema": {
+    "name": "ShowServiceInsertionTypeAppqoeClusterSummaryResult",
+    "fields": {
+      "service_contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service context name.",
+          "value": {
+            "name": "Context",
+            "fields": {
+              "enabled": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "cluster_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "service_controller_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Service controller group name.",
+                  "value": {
+                    "name": "Controller",
+                    "fields": {
+                      "ip": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "vrfs": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "VRF name.",
+                          "value": {
+                            "name": "ControllerAddress",
+                            "fields": {
+                              "ip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "system_ip": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "site_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "service_node_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Service node group name.",
+                  "value": {
+                    "name": "Group",
+                    "fields": {
+                      "id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "service_nodes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Service node IP address.",
+                          "value": {
+                            "name": "Node",
+                            "fields": {
+                              "system_ip": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "site_id": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "error": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Integrated service node without a VRF or group ID",
+      "input": "show service-insertion type appqoe cluster-summary\nService Context                             : appqoe/1\n Enabled                                    : TRUE\n Cluster type                               : Integrated Service-node\n\n Service Controller Group      : ACG-APPQOE\n   Service Controller IP       : 192.168.2.1\n   Service Controller System IP: 30.0.0.30\n   Service Controller Site ID  : 30\n\n Service Node Group            : SNG-APPQOE\n\n ---------------------------------------------------------------------------- ----\n| Service Node IP |    System IP    |  Site Id  |  Status |         Error          |\n ----------------------------------------------------------------------------------\n| 192.168.2.2     | 30.0.0.30       | 30        | GREEN   |                        |\n ----------------------------------------------------------------------------------\n",
+      "expected": {
+        "service_contexts": {
+          "appqoe/1": {
+            "enabled": true,
+            "cluster_type": "Integrated Service-node",
+            "service_controller_groups": {
+              "ACG-APPQOE": {
+                "ip": "192.168.2.1",
+                "system_ip": "30.0.0.30",
+                "site_id": 30
+              }
+            },
+            "service_node_groups": {
+              "SNG-APPQOE": {
+                "service_nodes": {
+                  "192.168.2.2": {
+                    "system_ip": "30.0.0.30",
+                    "site_id": 30,
+                    "status": "GREEN"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Service controller with a VRF and numbered node groups",
+      "input": "show service-insertion type appqoe cluster-summary\nService Context                             : appqoe/1\n Enabled                                    : TRUE\n Cluster type                               : Service-controller\n\n Service Controller Group      : ACG-APPQOE\n   Service Controller IP       : 26.126.0.254   VRF : 65500\n   Service Controller System IP: 26.0.0.26\n   Service Controller Site ID  : 26\n\n Service Node Group : SNG-APPQOE2 ID: 2\n\n ---------------------------------------------------------------------------- ----\n| Service Node IP |    System IP    |  Site Id  |  Status |         Error          |\n ----------------------------------------------------------------------------------\n| 26.126.0.3      | 26.1.0.3        | 26        | GREEN   |                        |\n ----------------------------------------------------------------------------------\n Service Node Group : SNG-APPQOE1 ID: 1\n\n ---------------------------------------------------------------------------- ----\n| Service Node IP |    System IP    |  Site Id  |  Status |         Error          |\n ----------------------------------------------------------------------------------\n| 26.126.0.1      | 26.1.0.1        | 26        | GREEN   |                        |\n ----------------------------------------------------------------------------------\n| 26.126.0.2      | 26.1.0.2        | 26        | GREEN   |                        |\n ----------------------------------------------------------------------------------\n",
+      "expected": {
+        "service_contexts": {
+          "appqoe/1": {
+            "enabled": true,
+            "cluster_type": "Service-controller",
+            "service_controller_groups": {
+              "ACG-APPQOE": {
+                "vrfs": {
+                  "65500": {
+                    "ip": "26.126.0.254"
+                  }
+                },
+                "system_ip": "26.0.0.26",
+                "site_id": 26
+              }
+            },
+            "service_node_groups": {
+              "SNG-APPQOE2": {
+                "id": "2",
+                "service_nodes": {
+                  "26.126.0.3": {
+                    "system_ip": "26.1.0.3",
+                    "site_id": 26,
+                    "status": "GREEN"
+                  }
+                }
+              },
+              "SNG-APPQOE1": {
+                "id": "1",
+                "service_nodes": {
+                  "26.126.0.1": {
+                    "system_ip": "26.1.0.1",
+                    "site_id": 26,
+                    "status": "GREEN"
+                  },
+                  "26.126.0.2": {
+                    "system_ip": "26.1.0.2",
+                    "site_id": 26,
+                    "status": "GREEN"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wider service node table including a down member",
+      "input": "show service-insertion type appqoe cluster-summary\nService Context                             : appqoe/1\n Enabled                                    : TRUE\n Cluster type                               : Service-controller\n\n Service Controller Group      : ACG-APPQOE\n   Service Controller IP       : 140.140.140.253   VRF : 65500\n   Service Controller System IP: 140.0.0.140\n   Service Controller Site ID  : 140\n\n Service Node Group : SNG-APPQOE1 ID: 1\n\n ---------------------------------------------------------------------------------------\n|   Service Node IP    |    System IP    |  Site Id  |  Status |         Error          |\n ---------------------------------------------------------------------------------------\n| 140.140.0.5          | 140.1.0.5       | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.6          | 140.1.0.6       | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.7          | 140.1.0.7       | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n Service Node Group : SNG-APPQOE2 ID: 2\n\n ---------------------------------------------------------------------------------------\n|   Service Node IP    |    System IP    |  Site Id  |  Status |         Error          |\n ---------------------------------------------------------------------------------------\n| 140.140.0.2          | 0.0.0.0         | 0         | DOWN    |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.3          | 140.1.0.3       | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.4          | 140.1.0.4       | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n Service Node Group : SNG-APPQOE3 ID: 3\n\n ---------------------------------------------------------------------------------------\n|   Service Node IP    |    System IP    |  Site Id  |  Status |         Error          |\n ---------------------------------------------------------------------------------------\n| 140.140.0.18         | 140.1.0.18      | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.19         | 140.1.0.19      | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.20         | 140.1.0.20      | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.22         | 140.1.0.22      | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.23         | 140.1.0.23      | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n| 140.140.0.24         | 140.1.0.24      | 140       | GREEN   |                        |\n ---------------------------------------------------------------------------------------\n\n",
+      "expected": {
+        "service_contexts": {
+          "appqoe/1": {
+            "enabled": true,
+            "cluster_type": "Service-controller",
+            "service_controller_groups": {
+              "ACG-APPQOE": {
+                "vrfs": {
+                  "65500": {
+                    "ip": "140.140.140.253"
+                  }
+                },
+                "system_ip": "140.0.0.140",
+                "site_id": 140
+              }
+            },
+            "service_node_groups": {
+              "SNG-APPQOE1": {
+                "id": "1",
+                "service_nodes": {
+                  "140.140.0.5": {
+                    "system_ip": "140.1.0.5",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.6": {
+                    "system_ip": "140.1.0.6",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.7": {
+                    "system_ip": "140.1.0.7",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  }
+                }
+              },
+              "SNG-APPQOE2": {
+                "id": "2",
+                "service_nodes": {
+                  "140.140.0.2": {
+                    "system_ip": "0.0.0.0",
+                    "site_id": 0,
+                    "status": "DOWN"
+                  },
+                  "140.140.0.3": {
+                    "system_ip": "140.1.0.3",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.4": {
+                    "system_ip": "140.1.0.4",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  }
+                }
+              },
+              "SNG-APPQOE3": {
+                "id": "3",
+                "service_nodes": {
+                  "140.140.0.18": {
+                    "system_ip": "140.1.0.18",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.19": {
+                    "system_ip": "140.1.0.19",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.20": {
+                    "system_ip": "140.1.0.20",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.22": {
+                    "system_ip": "140.1.0.22",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.23": {
+                    "system_ip": "140.1.0.23",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  },
+                  "140.140.0.24": {
+                    "system_ip": "140.1.0.24",
+                    "site_id": 140,
+                    "status": "GREEN"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

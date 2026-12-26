@@ -1,0 +1,105 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show fqdn database",
+  "schema": {
+    "name": "ShowFqdnDatabaseResult",
+    "fields": {
+      "fqdns": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Cached FQDN or wildcard pattern.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Cached IP address with any printed prefix length.",
+              "value": {
+                "name": "CachedAddress",
+                "fields": {
+                  "ttl": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "matched_fqdn": {
+                    "type": {
+                      "type": "union",
+                      "options": [
+                        "int",
+                        "str"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Cached IP address with any printed prefix length.",
+            "value": {
+              "type": "ref",
+              "name": "CachedAddress"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two cached names sharing IPv4 and IPv6 addresses",
+      "input": "================ Cached FQDN entries =================\nFQDN Name: *.msft404.com\nIP Address                    Type       TTL          matched FQDN\n4.1.1.24                      IPv4       67/100       1\n2001:db8:4:1::1/64            IPv6       72/100       2\n\nFQDN Name: cisco.msf04.com\nIP Address                    Type       TTL          matched FQDN\n4.1.1.24                      IPv4       67/100       1\n2001:db8:4:1::1/64            IPv6       77/99        1\n\n",
+      "expected": {
+        "fqdns": {
+          "*.msft404.com": {
+            "IPv4": {
+              "4.1.1.24": {
+                "ttl": "67/100",
+                "matched_fqdn": 1
+              }
+            },
+            "IPv6": {
+              "2001:db8:4:1::1/64": {
+                "ttl": "72/100",
+                "matched_fqdn": 2
+              }
+            }
+          },
+          "cisco.msf04.com": {
+            "IPv4": {
+              "4.1.1.24": {
+                "ttl": "67/100",
+                "matched_fqdn": 1
+              }
+            },
+            "IPv6": {
+              "2001:db8:4:1::1/64": {
+                "ttl": "77/99",
+                "matched_fqdn": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

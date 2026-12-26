@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe service-chain status",
+  "schema": {
+    "name": "ShowSdwanAppqoeServiceChainStatusResult",
+    "fields": {
+      "services": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service name in the service chain.",
+          "value": {
+            "name": "Service",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service chain with two connections up and one down",
+      "input": "Service                   State\n-------                   -----\nSNORT Connection          UP\nDRE   Connection          UP\nHTTPOPT   Connection    DOWN\n",
+      "expected": {
+        "services": {
+          "SNORT Connection": {
+            "state": "UP"
+          },
+          "DRE Connection": {
+            "state": "UP"
+          },
+          "HTTPOPT Connection": {
+            "state": "DOWN"
+          }
+        }
+      }
+    }
+  ]
+}

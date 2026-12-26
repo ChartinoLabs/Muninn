@@ -1,0 +1,722 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show service-insertion type appqoe service-node-group",
+  "schema": {
+    "name": "ShowServiceInsertionTypeAppqoeServiceNodeGroupResult",
+    "fields": {
+      "service_node_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service node group name.",
+          "value": {
+            "name": "ServiceNodeGroup",
+            "fields": {
+              "service_context": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "member_service_node_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "service_nodes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Service node IP address.",
+                  "value": {
+                    "name": "ServiceNode",
+                    "fields": {
+                      "auto_discovered": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      },
+                      "sn_belongs_to_sng": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_status_of_sn": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "system_ip": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "site_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "error": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "time_current_status_was_reached": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cluster_protocol": {
+                        "type": {
+                          "name": "ClusterProtocol",
+                          "fields": {
+                            "vpath_version": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bitmap_received": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "incarnation_number": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "last_sent_sequence_number": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "last_received_sequence_number": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "last_received_ack_number": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "health_markers": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Application optimizer name.",
+                          "value": {
+                            "name": "HealthMarker",
+                            "fields": {
+                              "load_state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "load_percent": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple groups with VPATH version 1 and optimizer health",
+      "input": "Service Node Group name         : SNG-APPQOE1\n    Service Context             : appqoe/1\n    Member Service Node count   : 2\n\n\nService Node (SN)                   : 26.126.0.1\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE1\nCurrent status of SN                : Alive\nSystem IP                           : 26.1.0.1\nSite ID                             : 26\nTime current status was reached               : Mon Aug 23 12:48:32 2021\n\nCluster protocol VPATH version                : 1 (Bitmap recvd: 1)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1631666073\nCluster protocol last received sequence number: 664135\nCluster protocol last received ack number     : 1631666072\n\nHealth Markers:\n              AO       Load State\n\n             tcp          GREEN 43%\n             ssl          GREEN 43%\n             dre          GREEN 50%\n            http  RED/NOT AVAILABLE\n\nService Node (SN)                   : 26.126.0.2\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE1\nCurrent status of SN                : Alive\nSystem IP                           : 26.1.0.2\nSite ID                             : 26\nTime current status was reached               : Mon Aug 23 12:48:32 2021\n\nCluster protocol VPATH version                : 1 (Bitmap recvd: 1)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1631666074\nCluster protocol last received sequence number: 662799\nCluster protocol last received ack number     : 1631666073\n\nHealth Markers:\n              AO       Load State\n\n             tcp          GREEN 43%\n             ssl          GREEN 43%\n             dre          GREEN 50%\n            http  RED/NOT AVAILABLE\n\nService Node Group name         : SNG-APPQOE2\n    Service Context             : appqoe/1\n    Member Service Node count   : 1\n\n\nService Node (SN)                   : 26.126.0.3\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE2\nCurrent status of SN                : Alive\nSystem IP                           : 26.1.0.3\nSite ID                             : 26\nTime current status was reached               : Mon Aug 23 12:48:32 2021\n\nCluster protocol VPATH version                : 1 (Bitmap recvd: 1)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1631666075\nCluster protocol last received sequence number: 661599\nCluster protocol last received ack number     : 1631666074\n\nHealth Markers:\n              AO       Load State\n\n             tcp          GREEN 31%\n             ssl          GREEN 37%\n             dre          GREEN 37%\n            http  RED/NOT AVAILABLE\n",
+      "expected": {
+        "service_node_groups": {
+          "SNG-APPQOE1": {
+            "service_context": "appqoe/1",
+            "member_service_node_count": 2,
+            "service_nodes": {
+              "26.126.0.1": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE1",
+                "current_status_of_sn": "Alive",
+                "system_ip": "26.1.0.1",
+                "site_id": 26,
+                "time_current_status_was_reached": "Mon Aug 23 12:48:32 2021",
+                "cluster_protocol": {
+                  "vpath_version": 1,
+                  "bitmap_received": 1,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1631666073,
+                  "last_received_sequence_number": 664135,
+                  "last_received_ack_number": 1631666072
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 43
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 43
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 50
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "26.126.0.2": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE1",
+                "current_status_of_sn": "Alive",
+                "system_ip": "26.1.0.2",
+                "site_id": 26,
+                "time_current_status_was_reached": "Mon Aug 23 12:48:32 2021",
+                "cluster_protocol": {
+                  "vpath_version": 1,
+                  "bitmap_received": 1,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1631666074,
+                  "last_received_sequence_number": 662799,
+                  "last_received_ack_number": 1631666073
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 43
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 43
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 50
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              }
+            }
+          },
+          "SNG-APPQOE2": {
+            "service_context": "appqoe/1",
+            "member_service_node_count": 1,
+            "service_nodes": {
+              "26.126.0.3": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE2",
+                "current_status_of_sn": "Alive",
+                "system_ip": "26.1.0.3",
+                "site_id": 26,
+                "time_current_status_was_reached": "Mon Aug 23 12:48:32 2021",
+                "cluster_protocol": {
+                  "vpath_version": 1,
+                  "bitmap_received": 1,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1631666075,
+                  "last_received_sequence_number": 661599,
+                  "last_received_ack_number": 1631666074
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 31
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 37
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 37
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VPATH version 2, UTD channel health, and a dead node",
+      "input": "Service Node Group name         : SNG-APPQOE1\n    Service Context             : appqoe/1\n    Member Service Node count   : 3\n\n\nService Node (SN)                   : 140.140.0.5\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE1\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.5\nSite ID                             : 140\nTime current status was reached               : Sat Mar  2 15:26:08 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961090\nCluster protocol last received sequence number: 789566\nCluster protocol last received ack number     : 1717961089\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.6\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE1\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.6\nSite ID                             : 140\nTime current status was reached               : Sat Mar  2 15:26:09 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961091\nCluster protocol last received sequence number: 786167\nCluster protocol last received ack number     : 1717961090\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.7\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE1\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.7\nSite ID                             : 140\nTime current status was reached               : Sat Mar  2 15:26:09 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961092\nCluster protocol last received sequence number: 780014\nCluster protocol last received ack number     : 1717961091\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node Group name         : SNG-APPQOE2\n    Service Context             : appqoe/1\n    Member Service Node count   : 3\n\n\nService Node (SN)                   : 140.140.0.2\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE2\nCurrent status of SN                : Dead\nSystem IP                           : 0.0.0.0\nSite ID                             : 0\nError                               : Un-known site-id\nTime current status was reached               : Sat Mar  2 15:25:05 2024\n\nCluster protocol VPATH version                : 0 (Bitmap recvd: 0)\nCluster protocol incarnation number           : 0\nCluster protocol last sent sequence number    : 1717961092\nCluster protocol last received sequence number: 0\nCluster protocol last received ack number     : 0\n\nHealth Markers:\n              AO       Load State\n\n             tcp  RED/NOT AVAILABLE\n             ssl  RED/NOT AVAILABLE\n             dre  RED/NOT AVAILABLE\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.3\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE2\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.3\nSite ID                             : 140\nTime current status was reached               : Sat Mar  2 15:26:08 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961093\nCluster protocol last received sequence number: 796029\nCluster protocol last received ack number     : 1717961092\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.4\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE2\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.4\nSite ID                             : 140\nTime current status was reached               : Sat Mar  2 15:26:08 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961094\nCluster protocol last received sequence number: 792468\nCluster protocol last received ack number     : 1717961093\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node Group name         : SNG-APPQOE3\n    Service Context             : appqoe/1\n    Member Service Node count   : 6\n\n\nService Node (SN)                   : 140.140.0.18\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE3\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.18\nSite ID                             : 140\nTime current status was reached               : Sun Mar  3 11:05:06 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961095\nCluster protocol last received sequence number: 425912\nCluster protocol last received ack number     : 1717961094\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.19\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE3\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.19\nSite ID                             : 140\nTime current status was reached               : Sun Mar  3 11:05:12 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961096\nCluster protocol last received sequence number: 425885\nCluster protocol last received ack number     : 1717961095\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.20\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE3\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.20\nSite ID                             : 140\nTime current status was reached               : Sun Mar  3 11:05:06 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961097\nCluster protocol last received sequence number: 425913\nCluster protocol last received ack number     : 1717961096\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.22\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE3\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.22\nSite ID                             : 140\nTime current status was reached               : Sun Mar  3 11:05:08 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961098\nCluster protocol last received sequence number: 425905\nCluster protocol last received ack number     : 1717961097\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.23\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE3\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.23\nSite ID                             : 140\nTime current status was reached               : Sun Mar  3 11:05:11 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961099\nCluster protocol last received sequence number: 425889\nCluster protocol last received ack number     : 1717961098\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\nService Node (SN)                   : 140.140.0.24\nAuto discovered                     : No\nSN belongs to SNG                   : SNG-APPQOE3\nCurrent status of SN                : Alive\nSystem IP                           : 140.1.0.24\nSite ID                             : 140\nTime current status was reached               : Sun Mar  3 11:05:12 2024\n\nCluster protocol VPATH version                : 2 (Bitmap recvd: 3)\nCluster protocol incarnation number           : 1\nCluster protocol last sent sequence number    : 1717961100\nCluster protocol last received sequence number: 425885\nCluster protocol last received ack number     : 1717961099\n\nHealth Markers:\n              AO       Load State\n\n             tcp           GREEN 0%\n             ssl           GREEN 0%\n             dre           GREEN 0%\n            http  RED/NOT AVAILABLE\n        utd chnl  RED/NOT AVAILABLE\n\n\n\n",
+      "expected": {
+        "service_node_groups": {
+          "SNG-APPQOE1": {
+            "service_context": "appqoe/1",
+            "member_service_node_count": 3,
+            "service_nodes": {
+              "140.140.0.5": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE1",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.5",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sat Mar  2 15:26:08 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961090,
+                  "last_received_sequence_number": 789566,
+                  "last_received_ack_number": 1717961089
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.6": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE1",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.6",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sat Mar  2 15:26:09 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961091,
+                  "last_received_sequence_number": 786167,
+                  "last_received_ack_number": 1717961090
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.7": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE1",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.7",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sat Mar  2 15:26:09 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961092,
+                  "last_received_sequence_number": 780014,
+                  "last_received_ack_number": 1717961091
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              }
+            }
+          },
+          "SNG-APPQOE2": {
+            "service_context": "appqoe/1",
+            "member_service_node_count": 3,
+            "service_nodes": {
+              "140.140.0.2": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE2",
+                "current_status_of_sn": "Dead",
+                "system_ip": "0.0.0.0",
+                "site_id": 0,
+                "error": "Un-known site-id",
+                "time_current_status_was_reached": "Sat Mar  2 15:25:05 2024",
+                "cluster_protocol": {
+                  "vpath_version": 0,
+                  "bitmap_received": 0,
+                  "incarnation_number": 0,
+                  "last_sent_sequence_number": 1717961092,
+                  "last_received_sequence_number": 0,
+                  "last_received_ack_number": 0
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "ssl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "dre": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.3": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE2",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.3",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sat Mar  2 15:26:08 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961093,
+                  "last_received_sequence_number": 796029,
+                  "last_received_ack_number": 1717961092
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.4": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE2",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.4",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sat Mar  2 15:26:08 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961094,
+                  "last_received_sequence_number": 792468,
+                  "last_received_ack_number": 1717961093
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              }
+            }
+          },
+          "SNG-APPQOE3": {
+            "service_context": "appqoe/1",
+            "member_service_node_count": 6,
+            "service_nodes": {
+              "140.140.0.18": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE3",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.18",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sun Mar  3 11:05:06 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961095,
+                  "last_received_sequence_number": 425912,
+                  "last_received_ack_number": 1717961094
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.19": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE3",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.19",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sun Mar  3 11:05:12 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961096,
+                  "last_received_sequence_number": 425885,
+                  "last_received_ack_number": 1717961095
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.20": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE3",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.20",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sun Mar  3 11:05:06 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961097,
+                  "last_received_sequence_number": 425913,
+                  "last_received_ack_number": 1717961096
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.22": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE3",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.22",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sun Mar  3 11:05:08 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961098,
+                  "last_received_sequence_number": 425905,
+                  "last_received_ack_number": 1717961097
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.23": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE3",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.23",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sun Mar  3 11:05:11 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961099,
+                  "last_received_sequence_number": 425889,
+                  "last_received_ack_number": 1717961098
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              },
+              "140.140.0.24": {
+                "auto_discovered": false,
+                "sn_belongs_to_sng": "SNG-APPQOE3",
+                "current_status_of_sn": "Alive",
+                "system_ip": "140.1.0.24",
+                "site_id": 140,
+                "time_current_status_was_reached": "Sun Mar  3 11:05:12 2024",
+                "cluster_protocol": {
+                  "vpath_version": 2,
+                  "bitmap_received": 3,
+                  "incarnation_number": 1,
+                  "last_sent_sequence_number": 1717961100,
+                  "last_received_sequence_number": 425885,
+                  "last_received_ack_number": 1717961099
+                },
+                "health_markers": {
+                  "tcp": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "ssl": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "dre": {
+                    "load_state": "GREEN",
+                    "load_percent": 0
+                  },
+                  "http": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  },
+                  "utd chnl": {
+                    "load_state": "RED/NOT AVAILABLE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

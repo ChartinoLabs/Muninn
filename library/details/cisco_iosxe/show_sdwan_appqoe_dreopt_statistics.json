@@ -1,0 +1,106 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe dreopt statistics",
+  "schema": {
+    "name": "ShowSdwanAppqoeDreoptStatisticsResult",
+    "fields": {
+      "total_connections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_concurrent_connections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_active_connections": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_connection_resets": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_original_bytes_gb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_optimized_bytes_gb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "overall_reduction_ratio_percent": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "disk_size_used_percent": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cache_details": {
+        "type": {
+          "name": "CacheDetails",
+          "fields": {
+            "cache_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "cache_size_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cache_used_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "oldest_data_in_cache": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "replaced_last_hour_size_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Data reduction and cache statistics with mixed units",
+      "input": "Total connections                  : 1149291\nMax concurrent connections         : 739\nCurrent active connections         : 619\nTotal connection resets            : 0\nTotal original bytes               : 1205 GB\nTotal optimized bytes              : 672 GB\nOverall reduction ratio            : 44%\nDisk size used                     : 94%\nCache details:\n  Cache status                       : Active\n  Cache Size                         : 59132 MB\n  Cache used                         : 94%\n  Oldest data in cache               : 02:04:31\n  Replaced(last hour): size          : 0 MB\n\n\n",
+      "expected": {
+        "total_connections": 1149291,
+        "max_concurrent_connections": 739,
+        "current_active_connections": 619,
+        "total_connection_resets": 0,
+        "total_original_bytes_gb": 1205,
+        "total_optimized_bytes_gb": 672,
+        "overall_reduction_ratio_percent": 44,
+        "disk_size_used_percent": 94,
+        "cache_details": {
+          "cache_status": "Active",
+          "cache_size_mb": 59132,
+          "cache_used_percent": 94,
+          "oldest_data_in_cache": "02:04:31",
+          "replaced_last_hour_size_mb": 0
+        }
+      }
+    }
+  ]
+}

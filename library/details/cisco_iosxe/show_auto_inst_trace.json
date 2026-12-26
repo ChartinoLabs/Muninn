@@ -1,0 +1,83 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show auto inst trace",
+  "schema": {
+    "name": "ShowAutoInstTraceResult",
+    "fields": {
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry sequence number.",
+          "value": {
+            "name": "TraceEvent",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "code": {
+                "type": "int",
+                "required": false,
+                "description": "Unlabeled number following the trace sequence."
+              },
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "AutoInstall startup trace with concurrent timestamps",
+      "input": "[02/13/25 01:31:07.833 UTC 1 351] IPv6 RA other-config-flag notify for Gi0/0 flg 0\n[02/13/25 01:31:07.971 UTC 2 351] IPv6 RA other-config-flag notify for Bl0/4 flg 0\n[02/13/25 01:31:10.636 UTC 3 603] autoinstall: start-up config empty\n[02/13/25 01:31:10.648 UTC 4 603] autoinstall: autoinstall starting\n[02/13/25 01:31:10.648 UTC 5 603] No startup-config, starting autoinstall...\n[02/13/25 01:31:10.656 UTC 6 603] Guest Shell initialize started...\n[02/13/25 01:31:10.656 UTC 7 603] AUTO IP disabled: AUTO IP is not supported in this platform or in ",
+      "expected": {
+        "events": {
+          "1": {
+            "timestamp": "02/13/25 01:31:07.833 UTC",
+            "code": 351,
+            "message": "IPv6 RA other-config-flag notify for Gi0/0 flg 0"
+          },
+          "2": {
+            "timestamp": "02/13/25 01:31:07.971 UTC",
+            "code": 351,
+            "message": "IPv6 RA other-config-flag notify for Bl0/4 flg 0"
+          },
+          "3": {
+            "timestamp": "02/13/25 01:31:10.636 UTC",
+            "code": 603,
+            "message": "autoinstall: start-up config empty"
+          },
+          "4": {
+            "timestamp": "02/13/25 01:31:10.648 UTC",
+            "code": 603,
+            "message": "autoinstall: autoinstall starting"
+          },
+          "5": {
+            "timestamp": "02/13/25 01:31:10.648 UTC",
+            "code": 603,
+            "message": "No startup-config, starting autoinstall..."
+          },
+          "6": {
+            "timestamp": "02/13/25 01:31:10.656 UTC",
+            "code": 603,
+            "message": "Guest Shell initialize started..."
+          },
+          "7": {
+            "timestamp": "02/13/25 01:31:10.656 UTC",
+            "code": 603,
+            "message": "AUTO IP disabled: AUTO IP is not supported in this platform or in"
+          }
+        }
+      }
+    }
+  ]
+}

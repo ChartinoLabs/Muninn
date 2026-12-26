@@ -1,0 +1,180 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe aoim-statistics",
+  "schema": {
+    "name": "ShowSdwanAppqoeAoimStatisticsResult",
+    "fields": {
+      "total_number_of_peer_syncs": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_number_of_peer_syncs_in_progress": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_peer_re_syncs_needed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_passthrough_connections_due_to_peer_version_mismatch": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "aoim_db_size_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "local_ao_statistics": {
+        "type": {
+          "name": "LocalStatistics",
+          "fields": {
+            "number_of_aos": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "aos": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Application optimizer name.",
+                "value": {
+                  "name": "OptimizerInfo",
+                  "fields": {
+                    "version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "registered": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "incompatible": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "peer_statistics": {
+        "type": {
+          "name": "PeerStatistics",
+          "fields": {
+            "number_of_peers": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "peers": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "AOIM peer ID.",
+                "value": {
+                  "name": "Peer",
+                  "fields": {
+                    "peer_num_aos": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "aos": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Application optimizer name.",
+                        "value": {
+                          "type": "ref",
+                          "name": "OptimizerInfo"
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local registration and AO compatibility for two peers",
+      "input": "SN12#show sdwan appqoe aoim-statistics \n==========================================================\n              AOIM Statistics\n==========================================================\n Total Number Of Peer Syncs      : 2\n Current Number Of Peer Syncs in Progress      : 0\n Number Of Peer Re-Syncs Needed      : 0\n Total Passthrough Connections Due to Peer Version Mismatch   : 0\n AOIM DB Size (Bytes): 4194304\n\n LOCAL AO Statistics\n----------------------------------------\n Number Of AOs      : 2\n AO             Version   Registered\n SSL             1.2        Y   \n DRE             0.23       Y   \n\n PEER Statistics\n----------------------------------------\n Number Of Peers      : 2\n Peer ID: 10.220.100.214\n Peer Num AOs      : 2 \n AO             Version   InCompatible\n SSL             1.2        N   \n DRE             0.23       N   \n Peer ID: 10.220.100.212\n Peer Num AOs      : 2 \n AO             Version   InCompatible\n SSL             1.2        N   \n DRE             0.23       N   \n",
+      "expected": {
+        "total_number_of_peer_syncs": 2,
+        "current_number_of_peer_syncs_in_progress": 0,
+        "number_of_peer_re_syncs_needed": 0,
+        "total_passthrough_connections_due_to_peer_version_mismatch": 0,
+        "aoim_db_size_bytes": 4194304,
+        "local_ao_statistics": {
+          "number_of_aos": 2,
+          "aos": {
+            "SSL": {
+              "version": "1.2",
+              "registered": true
+            },
+            "DRE": {
+              "version": "0.23",
+              "registered": true
+            }
+          }
+        },
+        "peer_statistics": {
+          "number_of_peers": 2,
+          "peers": {
+            "10.220.100.214": {
+              "peer_num_aos": 2,
+              "aos": {
+                "SSL": {
+                  "version": "1.2",
+                  "incompatible": false
+                },
+                "DRE": {
+                  "version": "0.23",
+                  "incompatible": false
+                }
+              }
+            },
+            "10.220.100.212": {
+              "peer_num_aos": 2,
+              "aos": {
+                "SSL": {
+                  "version": "1.2",
+                  "incompatible": false
+                },
+                "DRE": {
+                  "version": "0.23",
+                  "incompatible": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

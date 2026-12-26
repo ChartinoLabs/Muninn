@@ -1,0 +1,245 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto autovpn session peerno <peer-number>",
+  "schema": {
+    "name": "ShowCryptoAutovpnSessionResult",
+    "fields": {
+      "local_information": {
+        "type": {
+          "name": "LocalInformation",
+          "fields": {
+            "device_number": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "role": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "local_wans": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "WAN label in a registry table, such as WAN-1.",
+                "value": {
+                  "name": "LocalWan",
+                  "fields": {
+                    "interface": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "private": {
+                      "type": {
+                        "name": "Endpoint",
+                        "fields": {
+                          "address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "port": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "nat_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "registries": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "VPN registry number.",
+                "value": {
+                  "name": "Registry",
+                  "fields": {
+                    "endpoint": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Endpoint"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "local_wans": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "WAN label in a registry table, such as WAN-1.",
+                        "value": {
+                          "name": "Registration",
+                          "fields": {
+                            "status": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "public": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Endpoint"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AutoVPN peer number.",
+          "value": {
+            "name": "Peer",
+            "fields": {
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_wans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "WAN label in a registry table, such as WAN-1.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VPN registry number.",
+                    "value": {
+                      "name": "PeerWan",
+                      "fields": {
+                        "private": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Endpoint"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "public": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Endpoint"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AutoVPN peer number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local WAN number in the session table.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer WAN number in the session table.",
+              "value": {
+                "name": "Session",
+                "fields": {
+                  "local": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Endpoint"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "peer": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Endpoint"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "session_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "initiator": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

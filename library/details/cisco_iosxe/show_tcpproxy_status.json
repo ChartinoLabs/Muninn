@@ -1,0 +1,75 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show tcpproxy status",
+  "schema": {
+    "name": "ShowTcpproxyStatusResult",
+    "fields": {
+      "configuration": {
+        "type": {
+          "name": "Configuration",
+          "fields": {
+            "vpg_name": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "vpg_ip_addr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "vpg_ip_mask": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "sng_name": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "sng_ip_addr": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "status": {
+        "type": {
+          "name": "Status",
+          "fields": {
+            "operational_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Virtual port group and service node group configuration",
+      "input": "\n==========================================================\n            TCP Proxy Status\n==========================================================\n\nConfiguration\n-------------\nVPG Name            : VirtualPortGroup2\nVPG IP Addr         : 192.168.2.1\nVPG IP Mask         : 255.255.255.0\nSNG Name            : SNG-APPQOE\nSNG IP Addr         : 192.168.2.2\n\nStatus\n------\nOperational State   : RUNNING\n        ",
+      "expected": {
+        "configuration": {
+          "vpg_name": "VirtualPortGroup2",
+          "vpg_ip_addr": "192.168.2.1",
+          "vpg_ip_mask": "255.255.255.0",
+          "sng_name": "SNG-APPQOE",
+          "sng_ip_addr": "192.168.2.2"
+        },
+        "status": {
+          "operational_state": "RUNNING"
+        }
+      }
+    }
+  ]
+}

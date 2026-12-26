@@ -1,0 +1,557 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aaa user all",
+  "schema": {
+    "name": "ShowAaaUserAllResult",
+    "fields": {
+      "users": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Unique ID in the AAA user heading.",
+          "value": {
+            "name": "AaaUser",
+            "fields": {
+              "in_use": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "types_without_data": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "records": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "AAA record type, such as NET.",
+                  "value": {
+                    "name": "UserRecord",
+                    "fields": {
+                      "user_name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "unique_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "start_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "stop_only": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "stop_has_been_sent": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "method_list": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "attributes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Address at the start of an attribute row.",
+                          "value": {
+                            "name": "Attribute",
+                            "fields": {
+                              "metadata": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": true,
+                                "description": "Two unlabeled columns after the address."
+                              },
+                              "name": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "id": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "length": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "value": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "hex_value": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "accounting": {
+                "type": {
+                  "name": "Accounting",
+                  "fields": {
+                    "log": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "events_recorded": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "update_methods": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "update_interval": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "outstanding_stop_records": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "dynamic_attributes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Address at the start of an attribute row.",
+                        "value": {
+                          "type": "ref",
+                          "name": "Attribute"
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": {
+                  "name": "UserInterface",
+                  "fields": {
+                    "tty_number": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "stop_received": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "till_call_start": {
+                      "type": {
+                        "name": "TrafficCounts",
+                        "fields": {
+                          "bytes_in": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes_out": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "packets_in": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "packets_out": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "till_service_up": {
+                      "type": {
+                        "type": "ref",
+                        "name": "TrafficCounts"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "cumulative": {
+                      "type": {
+                        "type": "ref",
+                        "name": "TrafficCounts"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "start_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "component": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "authentication": {
+                "type": {
+                  "name": "Authentication",
+                  "fields": {
+                    "service": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "method": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "general": {
+                "type": {
+                  "name": "General",
+                  "fields": {
+                    "unique_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "session_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "attributes": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Address at the start of an attribute row.",
+                        "value": {
+                          "type": "ref",
+                          "name": "Attribute"
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "sections_without_data": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active AAA user with NET, accounting, and general attributes",
+      "input": "==========================================================\n            Show AAA USER ALL\n==========================================================\n--------------------------------------------------\nUnique id 13 is currently in use.\n  No data for type 0\n  No data for type EXEC\n  No data for type CONN\n  NET: Username=(n/a)\n    Session Id=00000FA3 Unique Id=0000000D\n    Start Sent=0 Stop Only=N\n    stop_has_been_sent=N\n    Method List=0\n    Attribute list:\n      7F0DC20E8250 0 00000001 session-id(408) 4 4003(FA3)\n--------\n  No data for type CMD\n  No data for type SYSTEM\n  No data for type VRRS\n  No data for type RM CALL\n  No data for type RM VPDN\n  No data for type AUTH PROXY\n  No data for type DOT1X\n  No data for type CALL\n  No data for type VPDN-TUNNEL\n  No data for type VPDN-TUNNEL-LINK\n  No data for type IPSEC-TUNNEL\n  No data for type MCAST\n  No data for type RESOURCE\n  No data for type SSG\n  No data for type IDENTITY\n  No data for type ConnectedApps\nAccounting:\n  log=0x18001\n  Events recorded :\n    CALL START\n    INTERIM START\n    INTERIM STOP\n  update method(s) :\n    NONE\n  update interval = 0\n  Outstanding Stop Records : 0\n  Dynamic attribute list:\n    7F0DC20E8250 0 00000001 connect-progress(75) 4 Term Serv Auth\n    7F0DC20E8290 0 00000001 pre-session-time(334) 4 3670(E56)\n    7F0DC20E82D0 0 00000001 elapsed_time(414) 4 0(0)\n    7F0DC20E8310 0 00000001 pre-bytes-in(330) 4 0(0)\n    7F0DC20E8350 0 00000001 pre-bytes-out(331) 4 0(0)\n    7F0DC20E80F8 0 00000001 pre-paks-in(332) 4 0(0)\n    7F0DC20E8138 0 00000001 pre-paks-out(333) 4 0(0)\nDebg: No data available\nRadi: No data available\nInterface:\n  TTY Num = 0\n  Stop Received = 0\n  Byte/Packet Counts till Call Start:\n    Start Bytes In = 0             Start Bytes Out = 0         \n    Start Paks  In = 0             Start Paks  Out = 0         \n  Byte/Packet Counts till Service Up:\n    Pre Bytes In = 0             Pre Bytes Out = 0         \n    Pre Paks  In = 0             Pre Paks  Out = 0         \n  Cumulative Byte/Packet Counts :\n    Bytes In = 0             Bytes Out = 0         \n    Paks  In = 0             Paks  Out = 0         \n  StartTime = 11:47:09 UTC Aug 1 2021\n  Component = Exec\nAuthen: service=LOGIN type=ASCII method=LOCAL\nKerb: No data available\nMeth: No data available\nPreauth: No Preauth data.\nGeneral:\n  Unique Id = 0000000D\n  Session Id = 00000FA3\n  Attribute List:\n    7F0DC20E80F8 0 00000081 interface(221) 4 tty0\n    7F0DC20E8138 0 00000001 port-type(225) 4 Async\n    7F0DC20E8178 0 00000081 clid(36) 5 async\nPerU: No data available\nService Profile: No Service Profile data.\nUnkn: No data available\nUnkn: No data available\n",
+      "expected": {
+        "users": {
+          "13": {
+            "in_use": true,
+            "types_without_data": [
+              "0",
+              "EXEC",
+              "CONN",
+              "CMD",
+              "SYSTEM",
+              "VRRS",
+              "RM CALL",
+              "RM VPDN",
+              "AUTH PROXY",
+              "DOT1X",
+              "CALL",
+              "VPDN-TUNNEL",
+              "VPDN-TUNNEL-LINK",
+              "IPSEC-TUNNEL",
+              "MCAST",
+              "RESOURCE",
+              "SSG",
+              "IDENTITY",
+              "ConnectedApps"
+            ],
+            "records": {
+              "NET": {
+                "session_id": "00000FA3",
+                "unique_id": "0000000D",
+                "start_sent": 0,
+                "stop_only": "N",
+                "stop_has_been_sent": "N",
+                "method_list": "0",
+                "attributes": {
+                  "7F0DC20E8250": {
+                    "metadata": [
+                      "0",
+                      "00000001"
+                    ],
+                    "name": "session-id",
+                    "id": "408",
+                    "length": 4,
+                    "value": 4003,
+                    "hex_value": "FA3"
+                  }
+                }
+              }
+            },
+            "accounting": {
+              "log": "0x18001",
+              "events_recorded": [
+                "CALL START",
+                "INTERIM START",
+                "INTERIM STOP"
+              ],
+              "update_methods": [],
+              "update_interval": 0,
+              "outstanding_stop_records": 0,
+              "dynamic_attributes": {
+                "7F0DC20E8250": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "connect-progress",
+                  "id": "75",
+                  "length": 4,
+                  "value": "Term Serv Auth"
+                },
+                "7F0DC20E8290": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "pre-session-time",
+                  "id": "334",
+                  "length": 4,
+                  "value": 3670,
+                  "hex_value": "E56"
+                },
+                "7F0DC20E82D0": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "elapsed_time",
+                  "id": "414",
+                  "length": 4,
+                  "value": 0,
+                  "hex_value": "0"
+                },
+                "7F0DC20E8310": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "pre-bytes-in",
+                  "id": "330",
+                  "length": 4,
+                  "value": 0,
+                  "hex_value": "0"
+                },
+                "7F0DC20E8350": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "pre-bytes-out",
+                  "id": "331",
+                  "length": 4,
+                  "value": 0,
+                  "hex_value": "0"
+                },
+                "7F0DC20E80F8": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "pre-paks-in",
+                  "id": "332",
+                  "length": 4,
+                  "value": 0,
+                  "hex_value": "0"
+                },
+                "7F0DC20E8138": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "pre-paks-out",
+                  "id": "333",
+                  "length": 4,
+                  "value": 0,
+                  "hex_value": "0"
+                }
+              }
+            },
+            "sections_without_data": [
+              "Debg",
+              "Radi",
+              "Kerb",
+              "Meth",
+              "Preauth",
+              "PerU",
+              "Service Profile",
+              "Unkn",
+              "Unkn"
+            ],
+            "interface": {
+              "tty_number": 0,
+              "stop_received": 0,
+              "till_call_start": {
+                "bytes_in": 0,
+                "bytes_out": 0,
+                "packets_in": 0,
+                "packets_out": 0
+              },
+              "till_service_up": {
+                "bytes_in": 0,
+                "bytes_out": 0,
+                "packets_in": 0,
+                "packets_out": 0
+              },
+              "cumulative": {
+                "bytes_in": 0,
+                "bytes_out": 0,
+                "packets_in": 0,
+                "packets_out": 0
+              },
+              "start_time": "11:47:09 UTC Aug 1 2021",
+              "component": "Exec"
+            },
+            "authentication": {
+              "service": "LOGIN",
+              "type": "ASCII",
+              "method": "LOCAL"
+            },
+            "general": {
+              "unique_id": "0000000D",
+              "session_id": "00000FA3",
+              "attributes": {
+                "7F0DC20E80F8": {
+                  "metadata": [
+                    "0",
+                    "00000081"
+                  ],
+                  "name": "interface",
+                  "id": "221",
+                  "length": 4,
+                  "value": "tty0"
+                },
+                "7F0DC20E8138": {
+                  "metadata": [
+                    "0",
+                    "00000001"
+                  ],
+                  "name": "port-type",
+                  "id": "225",
+                  "length": 4,
+                  "value": "Async"
+                },
+                "7F0DC20E8178": {
+                  "metadata": [
+                    "0",
+                    "00000081"
+                  ],
+                  "name": "clid",
+                  "id": "36",
+                  "length": 5,
+                  "value": "async"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

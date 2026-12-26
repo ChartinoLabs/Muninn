@@ -1,0 +1,140 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show service-group stats",
+  "schema": {
+    "name": "ShowServiceGroupStatsResult",
+    "fields": {
+      "global_statistics": {
+        "type": {
+          "name": "GlobalStatistics",
+          "fields": {
+            "number_of_groups": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "number_of_members": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service group number.",
+          "value": {
+            "name": "GroupStatistics",
+            "fields": {
+              "number_of_interfaces": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "number_of_members": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "service_instance": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sub_interface": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "members_joined": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "members_left": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Membership statistics for five service instance groups",
+      "input": "Service Group global statistics:\n  Number of groups:                       5\n  Number of members:                      8005\nService Group 1 statistics:\n  Number of Interfaces:                   1\n  Number of members:                      3000\n    Service Instance                      3000\n  Members joined:                         13000\n  Members left:                           10000\nService Group 2 statistics:\n  Number of Interfaces:                   1\n  Number of members:                      2000\n    Service Instance                      2000\n  Members joined:                         10000\n  Members left:                           8000\nService Group 3 statistics:\n  Number of Interfaces:                   1\n  Number of members:                      3000\n    Service Instance                      3000\n  Members joined:                         9000\n  Members left:                           6000\nService Group 10 statistics:\n  Number of Interfaces:                   1\n  Number of members:                      3\n    Service Instance                      3\n  Members joined:                         8003\n  Members left:                           8000\nService Group 20 statistics:\n  Number of Interfaces:                   1\n  Number of members:                      2\n    Service Instance                      2\n  Members joined:                         8002\n  Members left:                           8000\n    ",
+      "expected": {
+        "global_statistics": {
+          "number_of_groups": 5,
+          "number_of_members": 8005
+        },
+        "groups": {
+          "1": {
+            "number_of_interfaces": 1,
+            "number_of_members": 3000,
+            "service_instance": 3000,
+            "members_joined": 13000,
+            "members_left": 10000
+          },
+          "2": {
+            "number_of_interfaces": 1,
+            "number_of_members": 2000,
+            "service_instance": 2000,
+            "members_joined": 10000,
+            "members_left": 8000
+          },
+          "3": {
+            "number_of_interfaces": 1,
+            "number_of_members": 3000,
+            "service_instance": 3000,
+            "members_joined": 9000,
+            "members_left": 6000
+          },
+          "10": {
+            "number_of_interfaces": 1,
+            "number_of_members": 3,
+            "service_instance": 3,
+            "members_joined": 8003,
+            "members_left": 8000
+          },
+          "20": {
+            "number_of_interfaces": 1,
+            "number_of_members": 2,
+            "service_instance": 2,
+            "members_joined": 8002,
+            "members_left": 8000
+          }
+        }
+      }
+    },
+    {
+      "name": "Sub-interface membership changes for one group",
+      "input": "Service Group global statistics:\n  Number of groups:                       1\n  Number of members:                      2\nService Group 1 statistics:\n  Number of Interfaces:                   1\n  Number of members:                      2\n    Sub-interface                         2\n  Members joined:                         103\n  Members left:                           101\n    ",
+      "expected": {
+        "global_statistics": {
+          "number_of_groups": 1,
+          "number_of_members": 2
+        },
+        "groups": {
+          "1": {
+            "number_of_interfaces": 1,
+            "number_of_members": 2,
+            "sub_interface": 2,
+            "members_joined": 103,
+            "members_left": 101
+          }
+        }
+      }
+    }
+  ]
+}

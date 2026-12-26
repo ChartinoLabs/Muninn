@@ -1,0 +1,61 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp extranet <extranet-name> instance-id <instance-id>",
+  "schema": {
+    "name": "ShowLispExtranetResult",
+    "fields": {
+      "home_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP instance ID.",
+          "value": {
+            "name": "PolicyTable",
+            "fields": {
+              "roles": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Provider or subscriber role.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "LISP instance ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Extranet policy source.",
+                      "value": {
+                        "name": "Policy",
+                        "fields": {
+                          "eid_prefixes": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

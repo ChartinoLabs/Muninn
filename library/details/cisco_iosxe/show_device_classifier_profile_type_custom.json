@@ -1,0 +1,65 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show device classifier profile type custom",
+  "schema": {
+    "name": "ShowDeviceClassifierProfileTypeCustomResult",
+    "fields": {
+      "profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Custom classifier profile name.",
+          "value": {
+            "name": "CustomProfile",
+            "fields": {
+              "valid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mcon": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two custom profiles with the same ID",
+      "input": "Valid     Type       Profile Name                                mCon  ID\n----------------------------------------------------------------------------\nValid     Custom      DEVICE_TYPE_A                               0     0\nValid     Custom      DEVICE_TYPE_B                               0     0",
+      "expected": {
+        "profiles": {
+          "DEVICE_TYPE_A": {
+            "valid": "Valid",
+            "type": "Custom",
+            "mcon": 0,
+            "id": "0"
+          },
+          "DEVICE_TYPE_B": {
+            "valid": "Valid",
+            "type": "Custom",
+            "mcon": 0,
+            "id": "0"
+          }
+        }
+      }
+    }
+  ]
+}

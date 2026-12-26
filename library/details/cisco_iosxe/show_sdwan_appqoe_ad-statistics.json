@@ -1,0 +1,111 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe ad-statistics",
+  "schema": {
+    "name": "ShowSdwanAppqoeAdStatisticsResult",
+    "fields": {
+      "auto_discovery_option_length_mismatch": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "auto_discovery_option_version_mismatch": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "tcp_option_length_mismatch": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "ad_role_set_to_none": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "edge": {
+        "type": {
+          "name": "EdgeStatistics",
+          "fields": {
+            "ad_negotiation_start": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ad_negotiation_done": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "rcvd_syn_ack_without_ad_options": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "aoim_sync_needed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "core": {
+        "type": {
+          "name": "CoreStatistics",
+          "fields": {
+            "ad_negotiation_start": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ad_negotiation_done": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "rcvd_ack_without_ad_options": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "aoim_sync_needed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Auto-discovery negotiations for edge and core roles",
+      "input": " Auto-Discovery Option Length Mismatch       : 0\n Auto-Discovery Option Version Mismatch      : 0\n Tcp Option Length Mismatch                  : 0\n AD Role set to NONE                         : 2446380\n [Edge] AD Negotiation Start                 : 1583895\n [Edge] AD Negotiation Done                  : 1576350\n [Edge] Rcvd SYN-ACK w/o AD options          : 7155\n [Edge] AOIM sync Needed                     : 13\n [Core] AD Negotiation Start                 : 0\n [Core] AD Negotiation Done                  : 0\n [Core] Rcvd ACK w/o AD options              : 0\n [Core] AOIM sync Needed                     : 0\n",
+      "expected": {
+        "auto_discovery_option_length_mismatch": 0,
+        "auto_discovery_option_version_mismatch": 0,
+        "tcp_option_length_mismatch": 0,
+        "ad_role_set_to_none": 2446380,
+        "edge": {
+          "ad_negotiation_start": 1583895,
+          "ad_negotiation_done": 1576350,
+          "rcvd_syn_ack_without_ad_options": 7155,
+          "aoim_sync_needed": 13
+        },
+        "core": {
+          "ad_negotiation_start": 0,
+          "ad_negotiation_done": 0,
+          "rcvd_ack_without_ad_options": 0,
+          "aoim_sync_needed": 0
+        }
+      }
+    }
+  ]
+}

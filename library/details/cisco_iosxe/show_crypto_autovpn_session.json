@@ -1,0 +1,680 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto autovpn session",
+  "schema": {
+    "name": "ShowCryptoAutovpnSessionResult",
+    "fields": {
+      "local_information": {
+        "type": {
+          "name": "LocalInformation",
+          "fields": {
+            "device_number": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "role": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "local_wans": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "WAN label in a registry table, such as WAN-1.",
+                "value": {
+                  "name": "LocalWan",
+                  "fields": {
+                    "interface": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "private": {
+                      "type": {
+                        "name": "Endpoint",
+                        "fields": {
+                          "address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "port": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "nat_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "registries": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "VPN registry number.",
+                "value": {
+                  "name": "Registry",
+                  "fields": {
+                    "endpoint": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Endpoint"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "local_wans": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "WAN label in a registry table, such as WAN-1.",
+                        "value": {
+                          "name": "Registration",
+                          "fields": {
+                            "status": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "public": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Endpoint"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AutoVPN peer number.",
+          "value": {
+            "name": "Peer",
+            "fields": {
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peer_wans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "WAN label in a registry table, such as WAN-1.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VPN registry number.",
+                    "value": {
+                      "name": "PeerWan",
+                      "fields": {
+                        "private": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Endpoint"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "public": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Endpoint"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AutoVPN peer number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local WAN number in the session table.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Peer WAN number in the session table.",
+              "value": {
+                "name": "Session",
+                "fields": {
+                  "local": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Endpoint"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "peer": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Endpoint"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "session_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "initiator": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Spoke with two WANs, two learned peers, and four sessions",
+      "input": "Local Information:\n  Device Number: 2102, ID: 21020000000000000000000000000000, Role: Spoke\n\n  Local-WAN info learnt from VPN Registries:\n   Local-WAN      Interface            Private-IP:Port         NAT-Type\n   -------------------------------------------------------------------------\n   WAN-1                   gi2           10.10.10.2:4500       Friendly\n   WAN-2                   gi4           11.11.11.2:4500       Friendly\n\n  VPN Registry-1     10.124.22.98:9350\n   Local-WAN        Status            Public-IP:Port\n   ---------------------------------------------------\n   WAN-1             Connected        10.74.9.190:5064\n   WAN-2             Connected        10.74.9.190:5065\n\n  VPN Registry-2     10.124.22.98:9351\n   Local-WAN        Status            Public-IP:Port\n   ---------------------------------------------------\n   WAN-1             Connected        10.74.9.190:5064\n   WAN-2             Connected        10.74.9.190:5065\n\nPeers learnt from VPN Registries:\n\n  Peer Number: 2103, ID: 21030000000000000000000000000000, Role:Hub\n  Peer-WAN  Priv-IP:port(From Reg1) Priv-IP:port(From Reg2) Pub-IP:port(From Reg1) Pub-IP:port(From Reg2)\n  -------------------------------------------------------------------------------------------------------\n  WAN-1        10.10.10.3:4500           10.10.10.3:4500       10.74.9.190:5062       10.74.9.190:5062\n  WAN-2        11.11.11.3:4500           11.11.11.3:4500       10.74.9.190:5063       10.74.9.190:5063\n\n  Peer Number: 2104, ID: 21040000000000000000000000000000, Role:Hub\n  Peer-WAN  Priv-IP:port(From Reg1) Priv-IP:port(From Reg2) Pub-IP:port(From Reg1) Pub-IP:port(From Reg2)\n  -------------------------------------------------------------------------------------------------------\n  WAN-1        10.10.10.3:4500           10.10.10.3:4500       10.74.9.190:5062       10.74.9.190:5062\n  WAN-2        11.11.11.3:4500           11.11.11.3:4500       10.74.9.190:5063       10.74.9.190:5063\n\nSession Details:\n  Peer-No    Local-IP:Port        Peer-IP:Port         Local-WAN# Peer-WAN#  Session-Type    State      Interface    Initiator\n  ----------------------------------------------------------------------------------------------------------------------------\n  2103       10.10.10.2:4500        10.10.10.3:4500        0         0       Private       Connectin       Vi1          Yes\n  2103       10.10.10.2:4500        11.11.11.3:4500        0         1       Private       Connectin       Vi2          Yes\n  2103       11.11.11.2:4500        10.10.10.3:4500        1         0       Private       Connectin       Vi3          Yes\n  2103       11.11.11.2:4500        11.11.11.3:4500        1         1       Private       Connectin       Vi4          Yes\n",
+      "expected": {
+        "sessions": {
+          "2103": {
+            "0": {
+              "0": {
+                "local": {
+                  "address": "10.10.10.2",
+                  "port": 4500
+                },
+                "peer": {
+                  "address": "10.10.10.3",
+                  "port": 4500
+                },
+                "session_type": "Private",
+                "state": "Connectin",
+                "interface": "Virtual-Access1",
+                "initiator": "Yes"
+              },
+              "1": {
+                "local": {
+                  "address": "10.10.10.2",
+                  "port": 4500
+                },
+                "peer": {
+                  "address": "11.11.11.3",
+                  "port": 4500
+                },
+                "session_type": "Private",
+                "state": "Connectin",
+                "interface": "Virtual-Access2",
+                "initiator": "Yes"
+              }
+            },
+            "1": {
+              "0": {
+                "local": {
+                  "address": "11.11.11.2",
+                  "port": 4500
+                },
+                "peer": {
+                  "address": "10.10.10.3",
+                  "port": 4500
+                },
+                "session_type": "Private",
+                "state": "Connectin",
+                "interface": "Virtual-Access3",
+                "initiator": "Yes"
+              },
+              "1": {
+                "local": {
+                  "address": "11.11.11.2",
+                  "port": 4500
+                },
+                "peer": {
+                  "address": "11.11.11.3",
+                  "port": 4500
+                },
+                "session_type": "Private",
+                "state": "Connectin",
+                "interface": "Virtual-Access4",
+                "initiator": "Yes"
+              }
+            }
+          }
+        },
+        "local_information": {
+          "device_number": "2102",
+          "id": "21020000000000000000000000000000",
+          "role": "Spoke",
+          "local_wans": {
+            "WAN-1": {
+              "interface": "GigabitEthernet2",
+              "private": {
+                "address": "10.10.10.2",
+                "port": 4500
+              },
+              "nat_type": "Friendly"
+            },
+            "WAN-2": {
+              "interface": "GigabitEthernet4",
+              "private": {
+                "address": "11.11.11.2",
+                "port": 4500
+              },
+              "nat_type": "Friendly"
+            }
+          },
+          "registries": {
+            "1": {
+              "local_wans": {
+                "WAN-1": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5064
+                  }
+                },
+                "WAN-2": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5065
+                  }
+                }
+              },
+              "endpoint": {
+                "address": "10.124.22.98",
+                "port": 9350
+              }
+            },
+            "2": {
+              "local_wans": {
+                "WAN-1": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5064
+                  }
+                },
+                "WAN-2": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5065
+                  }
+                }
+              },
+              "endpoint": {
+                "address": "10.124.22.98",
+                "port": 9351
+              }
+            }
+          }
+        },
+        "peers": {
+          "2103": {
+            "peer_wans": {
+              "WAN-1": {
+                "1": {
+                  "private": {
+                    "address": "10.10.10.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5062
+                  }
+                },
+                "2": {
+                  "private": {
+                    "address": "10.10.10.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5062
+                  }
+                }
+              },
+              "WAN-2": {
+                "1": {
+                  "private": {
+                    "address": "11.11.11.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5063
+                  }
+                },
+                "2": {
+                  "private": {
+                    "address": "11.11.11.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5063
+                  }
+                }
+              }
+            },
+            "id": "21030000000000000000000000000000",
+            "role": "Hub"
+          },
+          "2104": {
+            "peer_wans": {
+              "WAN-1": {
+                "1": {
+                  "private": {
+                    "address": "10.10.10.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5062
+                  }
+                },
+                "2": {
+                  "private": {
+                    "address": "10.10.10.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5062
+                  }
+                }
+              },
+              "WAN-2": {
+                "1": {
+                  "private": {
+                    "address": "11.11.11.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5063
+                  }
+                },
+                "2": {
+                  "private": {
+                    "address": "11.11.11.3",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5063
+                  }
+                }
+              }
+            },
+            "id": "21040000000000000000000000000000",
+            "role": "Hub"
+          }
+        }
+      }
+    },
+    {
+      "name": "Hub with registered WANs and an empty session table",
+      "input": "Local Information:\n  Device Number: 2103, ID: 21030000000000000000000000000000, Role: Hub\n\n  Local-WAN info learnt from VPN Registries:\n   Local-WAN      Interface            Private-IP:Port         NAT-Type\n   -------------------------------------------------------------------------\n   WAN-1                   gi2           10.10.10.3:4500       Friendly\n   WAN-2                   gi4           11.11.11.3:4500       Friendly\n\n  VPN Registry-1     10.124.22.98:9350\n   Local-WAN        Status            Public-IP:Port\n   ---------------------------------------------------\n   WAN-1             Connected        10.74.9.190:5062\n   WAN-2             Connected        10.74.9.190:5063\n\n  VPN Registry-2     10.124.22.98:9351\n   Local-WAN        Status            Public-IP:Port\n   ---------------------------------------------------\n   WAN-1             Connected        10.74.9.190:5062\n   WAN-2             Connected        10.74.9.190:5063\n\nSession Details:\n  Peer-No    Local-IP:Port        Peer-IP:Port         Local-WAN# Peer-WAN#  Session-Type    State      Interface    Initiator\n  ----------------------------------------------------------------------------------------------------------------------------",
+      "expected": {
+        "sessions": {},
+        "local_information": {
+          "device_number": "2103",
+          "id": "21030000000000000000000000000000",
+          "role": "Hub",
+          "local_wans": {
+            "WAN-1": {
+              "interface": "GigabitEthernet2",
+              "private": {
+                "address": "10.10.10.3",
+                "port": 4500
+              },
+              "nat_type": "Friendly"
+            },
+            "WAN-2": {
+              "interface": "GigabitEthernet4",
+              "private": {
+                "address": "11.11.11.3",
+                "port": 4500
+              },
+              "nat_type": "Friendly"
+            }
+          },
+          "registries": {
+            "1": {
+              "local_wans": {
+                "WAN-1": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5062
+                  }
+                },
+                "WAN-2": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5063
+                  }
+                }
+              },
+              "endpoint": {
+                "address": "10.124.22.98",
+                "port": 9350
+              }
+            },
+            "2": {
+              "local_wans": {
+                "WAN-1": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5062
+                  }
+                },
+                "WAN-2": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.190",
+                    "port": 5063
+                  }
+                }
+              },
+              "endpoint": {
+                "address": "10.124.22.98",
+                "port": 9351
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Spoke with a full interface name and two connected sessions",
+      "input": "Local Information:\n  Device Number: 2003, ID: 20030000000000000000000000000000, Role: Spoke\n\n  Local-WAN info learnt from VPN Registries:\n   Local-WAN             Interface                    Private-IP:Port     NAT-Type\n   ----------------------------------------------------------------------------------------\n   WAN-1          TenGigabitEthernet0/0/9           21.21.21.2:4500       Friendly\n\n  VPN Registry-1     10.124.22.98:9350 \n   Local-WAN        Status            Public-IP:Port\n   ---------------------------------------------------\n   WAN-1             Connected        10.74.9.192:5065 \n\n  VPN Registry-2     10.124.22.98:9351 \n   Local-WAN        Status            Public-IP:Port\n   ---------------------------------------------------\n   WAN-1             Connected        10.74.9.192:5065 \n\nPeers learnt from VPN Registries:\n\n  Peer Number: 2009, ID: 20090000000000000000000000000000, Role:Hub\n  Peer-WAN  Priv-IP:port(From Reg1) Priv-IP:port(From Reg2) Pub-IP:port(From Reg1) Pub-IP:port(From Reg2)\n  -------------------------------------------------------------------------------------------------------\n  WAN-1        23.23.23.2:4500           23.23.23.2:4500       10.74.9.192:5440       10.74.9.192:5440 \n\nSession Details:\n  Peer-No    Local-IP:Port        Peer-IP:Port         Local-WAN# Peer-WAN#  Session-Type    State      Interface    Initiator\n  ----------------------------------------------------------------------------------------------------------------------------\n  2009       21.21.21.2:4500        23.23.23.2:4500        1         1       Private        Connected       Vi1          Yes\n  2009       21.21.21.2:4500        24.24.24.2:4500        1         2       Private        Connected       Vi2          Yes ",
+      "expected": {
+        "sessions": {
+          "2009": {
+            "1": {
+              "1": {
+                "local": {
+                  "address": "21.21.21.2",
+                  "port": 4500
+                },
+                "peer": {
+                  "address": "23.23.23.2",
+                  "port": 4500
+                },
+                "session_type": "Private",
+                "state": "Connected",
+                "interface": "Virtual-Access1",
+                "initiator": "Yes"
+              },
+              "2": {
+                "local": {
+                  "address": "21.21.21.2",
+                  "port": 4500
+                },
+                "peer": {
+                  "address": "24.24.24.2",
+                  "port": 4500
+                },
+                "session_type": "Private",
+                "state": "Connected",
+                "interface": "Virtual-Access2",
+                "initiator": "Yes"
+              }
+            }
+          }
+        },
+        "local_information": {
+          "device_number": "2003",
+          "id": "20030000000000000000000000000000",
+          "role": "Spoke",
+          "local_wans": {
+            "WAN-1": {
+              "interface": "TenGigabitEthernet0/0/9",
+              "private": {
+                "address": "21.21.21.2",
+                "port": 4500
+              },
+              "nat_type": "Friendly"
+            }
+          },
+          "registries": {
+            "1": {
+              "local_wans": {
+                "WAN-1": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.192",
+                    "port": 5065
+                  }
+                }
+              },
+              "endpoint": {
+                "address": "10.124.22.98",
+                "port": 9350
+              }
+            },
+            "2": {
+              "local_wans": {
+                "WAN-1": {
+                  "status": "Connected",
+                  "public": {
+                    "address": "10.74.9.192",
+                    "port": 5065
+                  }
+                }
+              },
+              "endpoint": {
+                "address": "10.124.22.98",
+                "port": 9351
+              }
+            }
+          }
+        },
+        "peers": {
+          "2009": {
+            "peer_wans": {
+              "WAN-1": {
+                "1": {
+                  "private": {
+                    "address": "23.23.23.2",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.192",
+                    "port": 5440
+                  }
+                },
+                "2": {
+                  "private": {
+                    "address": "23.23.23.2",
+                    "port": 4500
+                  },
+                  "public": {
+                    "address": "10.74.9.192",
+                    "port": 5440
+                  }
+                }
+              }
+            },
+            "id": "20090000000000000000000000000000",
+            "role": "Hub"
+          }
+        }
+      }
+    }
+  ]
+}

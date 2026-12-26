@@ -1,0 +1,148 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe rm-resources",
+  "schema": {
+    "name": "ShowSdwanAppqoeRmResourcesResult",
+    "fields": {
+      "rm_global_resources": {
+        "type": {
+          "name": "GlobalResources",
+          "fields": {
+            "max_services_memory_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "available_system_memory_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "used_services_memory_kb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "used_services_memory_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "system_memory_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "num_sessions_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "overall_htx_health_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "registered_service_resources": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Registered service name.",
+          "value": {
+            "name": "ServiceResources",
+            "fields": {
+              "max_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "used_sessions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_per_session": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global memory health with unindented TCP and SSL resources",
+      "input": "\n==========================================================\n            RM Resources \n==========================================================\nRM Global Resources :\nMax Services Memory (KB)    : 6410098\nAvailable System Memory(KB) : 12820196\nUsed Services Memory (KB)   : 0\nUsed Services Memory (%)    : 0\nSystem Memory Status        : GREEN\nNum sessions Status         : GREEN\nOverall HTX health Status   : GREEN\n\nRegistered Service Resources :\nTCP Resources:\nMax Sessions                : 11000\nUsed Sessions               : 0\nMemory Per Session          : 128\nSSL Resources:\nMax Sessions                : 11000\nUsed Sessions               : 0\nMemory Per Session          : 50\n        ",
+      "expected": {
+        "rm_global_resources": {
+          "max_services_memory_kb": 6410098,
+          "available_system_memory_kb": 12820196,
+          "used_services_memory_kb": 0,
+          "used_services_memory_percent": 0,
+          "system_memory_status": "GREEN",
+          "num_sessions_status": "GREEN",
+          "overall_htx_health_status": "GREEN"
+        },
+        "registered_service_resources": {
+          "TCP": {
+            "max_sessions": 11000,
+            "used_sessions": 0,
+            "memory_per_session": 128
+          },
+          "SSL": {
+            "max_sessions": 11000,
+            "used_sessions": 0,
+            "memory_per_session": 50
+          }
+        }
+      }
+    },
+    {
+      "name": "Memory and session limits for TCP, SSL, DRE, and HTTP",
+      "input": "==========================================================\n              RM Resources\n==========================================================\nRM Global Resources :\n Max Services Memory (KB)    : 6261122\n Available System Memory(KB) : 0\n Used Services Memory (KB)   : 12522244\n Used Services Memory (%)    : 0\n System Memory Status        : GREEN\n Num sessions Status         : GREEN\n Overall HTX health Status   : GREEN\n\nRegistered Service Resources :\nTCP Resources:\n Max Sessions                : 40000\n Used Sessions               : 1\n Memory Per Session          : 64\nSSL Resources:\n Max Sessions                : 40000\n Used Sessions               : 0\n Memory Per Session          : 50\nDRE Resources:\n Max Sessions                : 36000\n Used Sessions               : 0\n Memory Per Session          : 50\nHTTP Resources:\n Max Sessions                : 0\n Used Sessions               : 0\n Memory Per Session          : 0\n\n\n",
+      "expected": {
+        "rm_global_resources": {
+          "max_services_memory_kb": 6261122,
+          "available_system_memory_kb": 0,
+          "used_services_memory_kb": 12522244,
+          "used_services_memory_percent": 0,
+          "system_memory_status": "GREEN",
+          "num_sessions_status": "GREEN",
+          "overall_htx_health_status": "GREEN"
+        },
+        "registered_service_resources": {
+          "TCP": {
+            "max_sessions": 40000,
+            "used_sessions": 1,
+            "memory_per_session": 64
+          },
+          "SSL": {
+            "max_sessions": 40000,
+            "used_sessions": 0,
+            "memory_per_session": 50
+          },
+          "DRE": {
+            "max_sessions": 36000,
+            "used_sessions": 0,
+            "memory_per_session": 50
+          },
+          "HTTP": {
+            "max_sessions": 0,
+            "used_sessions": 0,
+            "memory_per_session": 0
+          }
+        }
+      }
+    }
+  ]
+}

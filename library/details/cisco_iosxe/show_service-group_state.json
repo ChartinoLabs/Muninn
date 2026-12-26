@@ -1,0 +1,82 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show service-group state",
+  "schema": {
+    "name": "ShowServiceGroupStateResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service group number.",
+          "value": {
+            "name": "GroupState",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service group state with CPU load and time source",
+      "input": "Load for five secs: 98%/0%; one minute: 98%; five minutes: 96%\nTime source is NTP, 18:59:13.897 EST Web Nov 9 2016\n\nGroup    State\n    1       Up\n    ",
+      "expected": {
+        "groups": {
+          "1": {
+            "state": "Up"
+          }
+        },
+        "load": {
+          "five_seconds_percent": 98,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 98,
+          "five_minutes_percent": 96
+        },
+        "time_source": "NTP, 18:59:13.897 EST Web Nov 9 2016"
+      }
+    }
+  ]
+}

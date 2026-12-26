@@ -1,0 +1,94 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show lisp instance-id <instance-id> dn statistics",
+  "schema": {
+    "name": "ShowLispDnStatisticsResult",
+    "fields": {
+      "routers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router-lisp ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "LISP instance ID.",
+            "value": {
+              "name": "Statistics",
+              "fields": {
+                "active_dn_iaf_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "active_dn_local_eid_map_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "active_dn_etr_ems_registration_link_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "map_register": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Map message transport protocol.",
+                    "value": {
+                      "name": "Messages",
+                      "fields": {
+                        "send": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "recv": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "map_notify": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Map message transport protocol.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Messages"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LISP instance ID.",
+          "value": {
+            "type": "ref",
+            "name": "Statistics"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

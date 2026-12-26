@@ -1,0 +1,263 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ldap server <name> summary",
+  "schema": {
+    "name": "ShowLdapServerResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "LDAP server name.",
+          "value": {
+            "name": "LdapServer",
+            "fields": {
+              "server_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "listening_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bind_root_dn": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "server_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cipher_suite": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "authentication_sequence": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "authentication_procedure": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "base_dn": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "request_timeout": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "deadtime_minutes": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "statistics": {
+                "type": {
+                  "name": "LdapStatistics",
+                  "fields": {
+                    "total_messages": {
+                      "type": {
+                        "name": "Messages",
+                        "fields": {
+                          "sent": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "received": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "response_delay": {
+                      "type": {
+                        "name": "ResponseDelay",
+                        "fields": {
+                          "average_ms": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "maximum_ms": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "total_search": {
+                      "type": {
+                        "name": "SearchTotals",
+                        "fields": {
+                          "request": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "result_entry": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "result_done": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "total_bind": {
+                      "type": {
+                        "name": "OperationTotals",
+                        "fields": {
+                          "request": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "response": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "total_extended": {
+                      "type": {
+                        "type": "ref",
+                        "name": "OperationTotals"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "total_compare": {
+                      "type": {
+                        "type": "ref",
+                        "name": "OperationTotals"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "search": {
+                      "type": {
+                        "name": "Outcomes",
+                        "fields": {
+                          "success": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "failures": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "bind": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Outcomes"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "missing_attrs_in_entry": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "connection": {
+                      "type": {
+                        "name": "Connections",
+                        "fields": {
+                          "closes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "aborts": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "fails": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "timeouts": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "active_connections": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

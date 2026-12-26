@@ -1,0 +1,161 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe dreopt status",
+  "schema": {
+    "name": "ShowSdwanAppqoeDreoptStatusResult",
+    "fields": {
+      "dre_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dre_uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "health_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "health_status_change_reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_health_status_change_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_health_status_notification_sent_time_seconds": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "dre_cache_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "disk_cache_usage_percent": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "disk_latency_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_alarms": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "configuration": {
+        "type": {
+          "name": "Configuration",
+          "fields": {
+            "profile_type": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "maximum_connections": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "maximum_fanout": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "disk_size_gb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "memory_size_mb": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "cpu_cores": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "disk_encryption": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DRE configuration and elapsed time since notification",
+      "input": "DRE ID                                           : 52:54:dd:bd:23:b2-0184aba9c593-79a4a29c\nDRE uptime                                       : 07:10:46:10\nHealth status                                    : GREEN\nHealth status change reason                      : None\nLast health status change time                   : 07:10:46:10\nLast health status notification sent time        : 1 second\nDRE cache status                                 : Active\nDisk cache usage                                 : 0%\nDisk latency                                     : 0 ms\nActive alarms:\n  None\n\nConfiguration:\n  Profile type                               : S\n  Maximum connections                        : 750\n  Maximum fanout                             : 35\n  Disk size                                  : 60 GB\n  Memory size                                : 2048 MB\n  CPU cores                                  : 1\n  Disk encryption                            : ON\n",
+      "expected": {
+        "dre_id": "52:54:dd:bd:23:b2-0184aba9c593-79a4a29c",
+        "dre_uptime": "07:10:46:10",
+        "health_status": "GREEN",
+        "last_health_status_change_time": "07:10:46:10",
+        "last_health_status_notification_sent_time_seconds": 1,
+        "dre_cache_status": "Active",
+        "disk_cache_usage_percent": 0,
+        "disk_latency_ms": 0,
+        "active_alarms": [],
+        "configuration": {
+          "profile_type": "S",
+          "maximum_connections": 750,
+          "maximum_fanout": 35,
+          "disk_size_gb": 60,
+          "memory_size_mb": 2048,
+          "cpu_cores": 1,
+          "disk_encryption": "ON"
+        }
+      }
+    },
+    {
+      "name": "DRE health with a blank notification time",
+      "input": "DRE ID                                           : 52:54:dd:69:25:93-018dca8bbb74-03cf18f0\nDRE uptime                                       : 02:08:44:32\nHealth status                                    : GREEN\nHealth status change reason                      : None\nLast health status change time                   : 02:08:44:32\nLast health status notification sent time        :\nDRE cache status                                 : Active\nDisk cache usage                                 : 2%\nDisk latency                                     : 0 ms\nActive alarms:\n  None\n\nConfiguration:\n  Profile type                               : S\n  Maximum connections                        : 750\n  Maximum fanout                             : 35\n  Disk size                                  : 60 GB\n  Memory size                                : 2048 MB\n  CPU cores                                  : 1\n  Disk encryption                            : ON\n",
+      "expected": {
+        "dre_id": "52:54:dd:69:25:93-018dca8bbb74-03cf18f0",
+        "dre_uptime": "02:08:44:32",
+        "health_status": "GREEN",
+        "last_health_status_change_time": "02:08:44:32",
+        "dre_cache_status": "Active",
+        "disk_cache_usage_percent": 2,
+        "disk_latency_ms": 0,
+        "active_alarms": [],
+        "configuration": {
+          "profile_type": "S",
+          "maximum_connections": 750,
+          "maximum_fanout": 35,
+          "disk_size_gb": 60,
+          "memory_size_mb": 2048,
+          "cpu_cores": 1,
+          "disk_encryption": "ON"
+        }
+      }
+    }
+  ]
+}

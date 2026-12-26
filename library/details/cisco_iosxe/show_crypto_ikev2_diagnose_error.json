@@ -1,0 +1,102 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto ikev2 diagnose error",
+  "schema": {
+    "name": "ShowCryptoIkev2DiagnoseErrorResult",
+    "fields": {
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_entry": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "deleted": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "max_allow": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "errors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Number printed in parentheses after Error.",
+          "value": {
+            "name": "ExitPathError",
+            "fields": {
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "traceback": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled exit path table with one recorded error",
+      "input": "Exit Path Table - status: disable, current entry 1, deleted 0, max allow 50\n\nError(1): A supplied parameter is incorrect\n\n-Traceback= 1#331406e74d9f0b63997a672584b5e8c5 :5DE32C0BE000+C2CDC54 :5DE32C0BE000+C2FC4EA :5DE32C0BE000+C2F4C61 :5DE32C0BE000+7B5771C :5DE32C0BE000+7AFB3A4 :5DE32C0BE000+7AF3119 :5DE32C0BE000+7AF243F :5DE32C0BE000+7AEDE90\n\n\n",
+      "expected": {
+        "errors": {
+          "1": {
+            "message": "A supplied parameter is incorrect",
+            "traceback": "1#331406e74d9f0b63997a672584b5e8c5 :5DE32C0BE000+C2CDC54 :5DE32C0BE000+C2FC4EA :5DE32C0BE000+C2F4C61 :5DE32C0BE000+7B5771C :5DE32C0BE000+7AFB3A4 :5DE32C0BE000+7AF3119 :5DE32C0BE000+7AF243F :5DE32C0BE000+7AEDE90"
+          }
+        },
+        "status": "disable",
+        "current_entry": 1,
+        "deleted": 0,
+        "max_allow": 50
+      }
+    },
+    {
+      "name": "IKEv2 errors with tracebacks wrapped inside offsets",
+      "input": "Exit Path Table - status: enable, current entry 2, deleted 0, max allow 50\n\n\n\nError(12): Detected an invalid IKE SPI\n\n\n\n-Traceback= 1#9de6b87c8b70a12e54d1e886d6f158f7  :AAAACA784000+129007E0 :AAAACA784000+1294E0C0 :AAAACA784000+1294\nF6E4 :AAAACA784000+1290B508 :AAAACA784000+12998B94 :AAAACA784000+88A2CC8\n\n\n\nError(8): A supplied parameter is incorrect\n\n\n\n-Traceback= 1#9de6b87c8b70a12e54d1e886d6f158f7  :AAAACA784000+129007E0 :AAAACA784000+129C73FC :AAAACA784000+1290\nE664 :AAAACA784000+1290B508 :AAAACA784000+12998B94 :AAAACA784000+88A2CC8\n\n\n",
+      "expected": {
+        "errors": {
+          "12": {
+            "message": "Detected an invalid IKE SPI",
+            "traceback": "1#9de6b87c8b70a12e54d1e886d6f158f7  :AAAACA784000+129007E0 :AAAACA784000+1294E0C0 :AAAACA784000+1294F6E4 :AAAACA784000+1290B508 :AAAACA784000+12998B94 :AAAACA784000+88A2CC8"
+          },
+          "8": {
+            "message": "A supplied parameter is incorrect",
+            "traceback": "1#9de6b87c8b70a12e54d1e886d6f158f7  :AAAACA784000+129007E0 :AAAACA784000+129C73FC :AAAACA784000+1290E664 :AAAACA784000+1290B508 :AAAACA784000+12998B94 :AAAACA784000+88A2CC8"
+          }
+        },
+        "status": "enable",
+        "current_entry": 2,
+        "deleted": 0,
+        "max_allow": 50
+      }
+    },
+    {
+      "name": "Disabled exit path table with zero entries",
+      "input": "Exit Path Table - status: disable, current entry 0, deleted 0, max allow 50\n\n\n",
+      "expected": {
+        "errors": {},
+        "status": "disable",
+        "current_entry": 0,
+        "deleted": 0,
+        "max_allow": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show archive log config statistics",
+  "schema": {
+    "name": "ShowArchiveLogConfigStatisticsResult",
+    "fields": {
+      "session_info": {
+        "type": {
+          "name": "SessionInfo",
+          "fields": {
+            "sessions_tracked": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "memory_held_bytes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_memory_allocated_bytes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_memory_freed_bytes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "log_queue_info": {
+        "type": {
+          "name": "LogQueueInfo",
+          "fields": {
+            "entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "memory_held_bytes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_memory_allocated_bytes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_memory_freed_bytes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Session tracking and log queue memory",
+      "input": "Config Log Session Info:\n        Number of sessions being tracked: 1\n        Memory being held: 3934 bytes\n        Total memory allocated for session tracking: 15724 bytes\n        Total memory freed from session tracking: 11790 bytes\n\nConfig Log log-queue Info:\n        Number of entries in the log-queue: 472\n        Memory being held by the log-queue: 186617 bytes\n        Total memory allocated for log entries: 186617 bytes\n        Total memory freed from log entries: 0 bytes\n",
+      "expected": {
+        "session_info": {
+          "sessions_tracked": 1,
+          "memory_held_bytes": 3934,
+          "total_memory_allocated_bytes": 15724,
+          "total_memory_freed_bytes": 11790
+        },
+        "log_queue_info": {
+          "entries": 472,
+          "memory_held_bytes": 186617,
+          "total_memory_allocated_bytes": 186617,
+          "total_memory_freed_bytes": 0
+        }
+      }
+    }
+  ]
+}

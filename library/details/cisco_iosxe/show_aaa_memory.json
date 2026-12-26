@@ -1,0 +1,210 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show aaa memory",
+  "schema": {
+    "name": "ShowAaaMemoryResult",
+    "fields": {
+      "allocators": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AAA allocator name.",
+          "value": {
+            "name": "Allocator",
+            "fields": {
+              "in_use": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "allocated": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "in_use_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_allocated_mb": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "total_allocated_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_allocated_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "low_memory_statistics": {
+        "type": {
+          "name": "LowMemoryStatistics",
+          "fields": {
+            "authentication_threshold_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "accounting_threshold_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unique_id_failures": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "local_server_packets_dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "coa_packets_dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "pod_packets_dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Chunk and other allocators with low-memory statistics",
+      "input": "sh aaa memory \n  Allocator-Name                  In-use/Allocated            Count\n  ----------------------------------------------------------------------------\n  AAA Acct Rec ch           :        252/10248      (  2%) [      3] Chunk\n  AAA Acct AVLnod           :         84/4556       (  1%) [      3] Chunk\n  AAA AttrL Hdr             :        736/65756      (  1%) [     23] Chunk\n  AAA AttrL Sub             :       6256/65756      (  9%) [     23] Chunk\n  AAA DB Elt Chun           :        228/65756      (  0%) [      3] Chunk\n  AAA Acct DB chu           :        564/31412      (  1%) [      3] Chunk\n  AAA Unique Id Hash Table  :       4096/4148       ( 98%) [      1] \n  AAA chunk                 :          0/17800      (  0%) [      0] Chunk\n  AAA Large Chunk           :          0/65756      (  0%) [      0] Chunk\n  AAA Huge Chunk            :          0/65756      (  0%) [      0] Chunk\n  AAA Interface Struct      :        960/1116       ( 86%) [      3] \n  AAA General DB            :       2100/2256       ( 93%) [      3] \n  AAA String Malloc         :        188/240        ( 78%) [      1] \n\n  Total allocated: 0.398 Mb, 408 Kb, 418356 bytes\n\n\nAAA Low Memory Statistics:\n__________________________\n  Authentication low-memory threshold      : 3%\n  Accounting low-memory threshold          : 2%\n\n\n  AAA Unique ID Failure                    : 0\n  Local server  Packet dropped             : 0\n  CoA  Packet dropped                      : 0\n  PoD  Packet dropped                      : 0\n\n",
+      "expected": {
+        "allocators": {
+          "AAA Acct Rec ch": {
+            "in_use": 252,
+            "allocated": 10248,
+            "in_use_percent": 2,
+            "count": 3,
+            "type": "Chunk"
+          },
+          "AAA Acct AVLnod": {
+            "in_use": 84,
+            "allocated": 4556,
+            "in_use_percent": 1,
+            "count": 3,
+            "type": "Chunk"
+          },
+          "AAA AttrL Hdr": {
+            "in_use": 736,
+            "allocated": 65756,
+            "in_use_percent": 1,
+            "count": 23,
+            "type": "Chunk"
+          },
+          "AAA AttrL Sub": {
+            "in_use": 6256,
+            "allocated": 65756,
+            "in_use_percent": 9,
+            "count": 23,
+            "type": "Chunk"
+          },
+          "AAA DB Elt Chun": {
+            "in_use": 228,
+            "allocated": 65756,
+            "in_use_percent": 0,
+            "count": 3,
+            "type": "Chunk"
+          },
+          "AAA Acct DB chu": {
+            "in_use": 564,
+            "allocated": 31412,
+            "in_use_percent": 1,
+            "count": 3,
+            "type": "Chunk"
+          },
+          "AAA Unique Id Hash Table": {
+            "in_use": 4096,
+            "allocated": 4148,
+            "in_use_percent": 98,
+            "count": 1
+          },
+          "AAA chunk": {
+            "in_use": 0,
+            "allocated": 17800,
+            "in_use_percent": 0,
+            "count": 0,
+            "type": "Chunk"
+          },
+          "AAA Large Chunk": {
+            "in_use": 0,
+            "allocated": 65756,
+            "in_use_percent": 0,
+            "count": 0,
+            "type": "Chunk"
+          },
+          "AAA Huge Chunk": {
+            "in_use": 0,
+            "allocated": 65756,
+            "in_use_percent": 0,
+            "count": 0,
+            "type": "Chunk"
+          },
+          "AAA Interface Struct": {
+            "in_use": 960,
+            "allocated": 1116,
+            "in_use_percent": 86,
+            "count": 3
+          },
+          "AAA General DB": {
+            "in_use": 2100,
+            "allocated": 2256,
+            "in_use_percent": 93,
+            "count": 3
+          },
+          "AAA String Malloc": {
+            "in_use": 188,
+            "allocated": 240,
+            "in_use_percent": 78,
+            "count": 1
+          }
+        },
+        "total_allocated_mb": 0.398,
+        "total_allocated_kb": 408,
+        "total_allocated_bytes": 418356,
+        "low_memory_statistics": {
+          "authentication_threshold_percent": 3,
+          "accounting_threshold_percent": 2,
+          "unique_id_failures": 0,
+          "local_server_packets_dropped": 0,
+          "coa_packets_dropped": 0,
+          "pod_packets_dropped": 0
+        }
+      }
+    }
+  ]
+}

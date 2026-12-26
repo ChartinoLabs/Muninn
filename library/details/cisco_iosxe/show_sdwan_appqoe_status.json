@@ -1,0 +1,62 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan appqoe status",
+  "schema": {
+    "name": "ShowSdwanAppqoeStatusResult",
+    "fields": {
+      "appqoe_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "service_status": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AppQoE service name.",
+          "value": {
+            "name": "ServiceStatus",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "error": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service states with a missing CA trust point",
+      "input": "APPQOE Status : YELLOW\n\nService Status:\n\n  SSLPROXY : YELLOW\n\nError : CA trust point missing\n\n  TCPPROXY : GREEN\n\nError :\n\n  SERVICE CHAIN : GREEN\n\nError :\n\n  RESOURCE MANAGER : GREEN\n\nError :\n",
+      "expected": {
+        "appqoe_status": "YELLOW",
+        "service_status": {
+          "SSLPROXY": {
+            "status": "YELLOW",
+            "error": "CA trust point missing"
+          },
+          "TCPPROXY": {
+            "status": "GREEN"
+          },
+          "SERVICE CHAIN": {
+            "status": "GREEN"
+          },
+          "RESOURCE MANAGER": {
+            "status": "GREEN"
+          }
+        }
+      }
+    }
+  ]
+}
