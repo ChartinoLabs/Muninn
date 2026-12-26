@@ -1,0 +1,67 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd statistics cache vlan <vlan>",
+  "schema": {
+    "name": "ShowMdnsSdStatisticsCacheResult",
+    "fields": {
+      "all_vlans": {
+        "type": {
+          "name": "CacheStatistics",
+          "fields": {
+            "number_of_service_types": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "records_by_type": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "DNS record type.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "top_service_types_by_instances": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Service type name.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "top_advertisers_by_records": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Advertiser MAC address.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "ref",
+            "name": "CacheStatistics"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

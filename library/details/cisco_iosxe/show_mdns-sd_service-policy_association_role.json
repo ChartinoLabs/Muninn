@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd service-policy association role",
+  "schema": {
+    "name": "ShowMdnsSdServicePolicyAssociationRoleResult",
+    "fields": {
+      "clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Client MAC address.",
+          "value": {
+            "name": "RolePolicy",
+            "fields": {
+              "service_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lg_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Role policy for a client and location group",
+      "input": "====================== Role policy association ======================== \nMac               Service-policy           Lg-Id      Role\n0242.6601.0205    ISE_POLICY_1             4096       Teacher",
+      "expected": {
+        "clients": {
+          "0242.6601.0205": {
+            "service_policy": "ISE_POLICY_1",
+            "lg_id": 4096,
+            "role": "Teacher"
+          }
+        }
+      }
+    }
+  ]
+}

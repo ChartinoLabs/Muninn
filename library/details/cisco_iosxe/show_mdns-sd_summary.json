@@ -1,0 +1,295 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd summary",
+  "schema": {
+    "name": "ShowMdnsSdSummaryResult",
+    "fields": {
+      "mdns_gateway": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rate_limit_pps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rate_limit_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "airprint_helper": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sdg_agent_ip": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "source_interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cache_sync_periodicity_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cache_sync_periodicity_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_response_timer": {
+        "type": {
+          "name": "Timer",
+          "fields": {
+            "state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "default": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "active_query_timer": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_query_timer_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_query_timer_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mdns_query_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "service_enumeration_period": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sso": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "service_record_ttl": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ingress_client_query_suppression": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "service_receiver_purge_timer": {
+        "type": {
+          "type": "ref",
+          "name": "Timer"
+        },
+        "required": false,
+        "description": null
+      },
+      "query_response_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "any_query_forward": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "next_advertisement_to_sdg": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "next_query_to_sdg": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "remote_cache": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "remote_cache_max_limit": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "remote_cache_max_limit_default": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "remote_cache_purge_timer": {
+        "type": {
+          "type": "ref",
+          "name": "Timer"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SDG agent with a disabled response timer and compact purge interval",
+      "input": "Global mDNS Gateway\nmDNS Gateway : Enabled\nRate Limit PPS : 60\nRate Limit Mode : default\nAirPrint Helper : Disabled\nMode : SDG-Agent\nSDG Agent IP               : 40.1.3.1\nSource Interface           : Vl1301\nCache-Sync Periodicity Minutes : 30 \nCache-Sync Periodicity Mode : default\nActive Response Timer : Disabled\nActive Query Timer : Enabled \nActive Query Timer Minutes :  30  \nActive Query Timer Mode : default\nmDNS Query Type : PTR only\nService Enumeration period : Default\nSSO : Inactive\nService Record TTL : original\nIngress-client query-suppression : Disabled\nService Receiver Purge Timer : 40sec\nQuery Response Mode : Recurring (default)\nANY Query Forward : Disabled\nNext Advertisement to SDG : 00:00:06\nNext Query to SDG : 00:00:06",
+      "expected": {
+        "mdns_gateway": "Enabled",
+        "rate_limit_pps": 60,
+        "rate_limit_mode": "default",
+        "airprint_helper": "Disabled",
+        "mode": "SDG-Agent",
+        "sdg_agent_ip": "40.1.3.1",
+        "source_interface": "VLAN1301",
+        "cache_sync_periodicity_minutes": 30,
+        "cache_sync_periodicity_mode": "default",
+        "active_response_timer": {
+          "state": "Disabled"
+        },
+        "active_query_timer": "Enabled",
+        "active_query_timer_minutes": 30,
+        "active_query_timer_mode": "default",
+        "mdns_query_type": "PTR only",
+        "service_enumeration_period": "Default",
+        "sso": "Inactive",
+        "service_record_ttl": "original",
+        "ingress_client_query_suppression": "Disabled",
+        "service_receiver_purge_timer": {
+          "seconds": 40
+        },
+        "query_response_mode": "Recurring (default)",
+        "any_query_forward": "Disabled",
+        "next_advertisement_to_sdg": "00:00:06",
+        "next_query_to_sdg": "00:00:06"
+      }
+    },
+    {
+      "name": "SDG agent with a timed response and enhanced record TTL",
+      "input": "Global mDNS Gateway\nmDNS Gateway : Enabled\nRate Limit PPS : 60\nRate Limit Mode : default\nAirPrint Helper : Disabled\nMode : SDG-Agent\nSDG Agent IP               : 40.1.3.1\nSource Interface           : Vl1301\nCache-Sync Periodicity Minutes : 30 \nCache-Sync Periodicity Mode : default\nActive Response Timer : 20 Seconds\nActive Query Timer : Enabled \nActive Query Timer Minutes :  30  \nActive Query Timer Mode : default\nmDNS Query Type : PTR only\nService Enumeration period : Default\nSSO : Inactive\nService Record TTL : Enhanced (default)\nIngress-client query-suppression : Disabled\nService Receiver Purge Timer : 60 Seconds\nQuery Response Mode : Recurring (default)\nANY Query Forward : Disabled\nNext Advertisement to SDG : 00:00:06\nNext Query to SDG : 00:00:06",
+      "expected": {
+        "mdns_gateway": "Enabled",
+        "rate_limit_pps": 60,
+        "rate_limit_mode": "default",
+        "airprint_helper": "Disabled",
+        "mode": "SDG-Agent",
+        "sdg_agent_ip": "40.1.3.1",
+        "source_interface": "VLAN1301",
+        "cache_sync_periodicity_minutes": 30,
+        "cache_sync_periodicity_mode": "default",
+        "active_response_timer": {
+          "seconds": 20
+        },
+        "active_query_timer": "Enabled",
+        "active_query_timer_minutes": 30,
+        "active_query_timer_mode": "default",
+        "mdns_query_type": "PTR only",
+        "service_enumeration_period": "Default",
+        "sso": "Inactive",
+        "service_record_ttl": "Enhanced (default)",
+        "ingress_client_query_suppression": "Disabled",
+        "service_receiver_purge_timer": {
+          "seconds": 60
+        },
+        "query_response_mode": "Recurring (default)",
+        "any_query_forward": "Disabled",
+        "next_advertisement_to_sdg": "00:00:06",
+        "next_query_to_sdg": "00:00:06"
+      }
+    },
+    {
+      "name": "Remote cache settings and default timer values",
+      "input": "Global mDNS Gateway\n==============================================\nmDNS Gateway : Enabled\nRate Limit PPS : 60\nAirPrint Helper : Disabled\nMode : SDG-Agent\nSource Interface : Vl140\nCache-Sync Periodicity Minutes : 30\nQuery Response Mode : Recurring (default)\nActive Response Timer : 15 Seconds (default)\nService Receiver Purge Timer : 120 Seconds (default) \nActive Query Timer : Enabled\nmDNS Query Type : PTR only\nService Record TTL : Enhanced (default)\nRemote cache : Enabled (default)\nRemote cache max limit : 1000 (default)\nRemote cache purge timer : 300 Seconds (default) \nService Enumeration period : Default\nIngress-client query-suppression : Disabled\nSSO : Inactive",
+      "expected": {
+        "mdns_gateway": "Enabled",
+        "rate_limit_pps": 60,
+        "airprint_helper": "Disabled",
+        "mode": "SDG-Agent",
+        "source_interface": "VLAN140",
+        "cache_sync_periodicity_minutes": 30,
+        "query_response_mode": "Recurring (default)",
+        "active_response_timer": {
+          "default": true,
+          "seconds": 15
+        },
+        "service_receiver_purge_timer": {
+          "default": true,
+          "seconds": 120
+        },
+        "active_query_timer": "Enabled",
+        "mdns_query_type": "PTR only",
+        "service_record_ttl": "Enhanced (default)",
+        "remote_cache": "Enabled (default)",
+        "remote_cache_max_limit_default": true,
+        "remote_cache_max_limit": 1000,
+        "remote_cache_purge_timer": {
+          "default": true,
+          "seconds": 300
+        },
+        "service_enumeration_period": "Default",
+        "ingress_client_query_suppression": "Disabled",
+        "sso": "Inactive"
+      }
+    },
+    {
+      "name": "Gateway summary ending with SSO state",
+      "input": "Global mDNS Gateway\nmDNS Gateway : Enabled\nRate Limit PPS : 60\nRate Limit Mode : default\nAirPrint Helper : Disabled\nMode : SDG-Agent\nSDG Agent IP               : 40.1.3.1\nSource Interface           : Vl1301\nCache-Sync Periodicity Minutes : 30 \nCache-Sync Periodicity Mode : default\nActive Response Timer : Disabled\nActive Query Timer : Enabled \nActive Query Timer Minutes :  30  \nActive Query Timer Mode : default\nmDNS Query Type : PTR only\nService Enumeration period : Default\nSSO : Inactive",
+      "expected": {
+        "mdns_gateway": "Enabled",
+        "rate_limit_pps": 60,
+        "rate_limit_mode": "default",
+        "airprint_helper": "Disabled",
+        "mode": "SDG-Agent",
+        "sdg_agent_ip": "40.1.3.1",
+        "source_interface": "VLAN1301",
+        "cache_sync_periodicity_minutes": 30,
+        "cache_sync_periodicity_mode": "default",
+        "active_response_timer": {
+          "state": "Disabled"
+        },
+        "active_query_timer": "Enabled",
+        "active_query_timer_minutes": 30,
+        "active_query_timer_mode": "default",
+        "mdns_query_type": "PTR only",
+        "service_enumeration_period": "Default",
+        "sso": "Inactive"
+      }
+    }
+  ]
+}

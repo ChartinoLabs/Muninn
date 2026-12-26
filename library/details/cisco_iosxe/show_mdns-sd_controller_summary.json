@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd controller summary",
+  "schema": {
+    "name": "ShowMdnsSdControllerSummaryResult",
+    "fields": {
+      "controllers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "mDNS controller name.",
+          "value": {
+            "name": "Controller",
+            "fields": {
+              "controller_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "filter_list": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dead_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "service_buffer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Controller summary with a loopback interface and filter list",
+      "input": "Controller Summary\n=====================================\nController Name : DNAC\nController IP : 11.12.13.14\nState : UP\nPort : 9991\nInterface : Loopback0\nFilter List : policy-con\nDead Time : 00:00:00\nService Buffer : Enabled",
+      "expected": {
+        "controllers": {
+          "DNAC": {
+            "controller_ip": "11.12.13.14",
+            "state": "UP",
+            "port": 9991,
+            "interface": "Loopback0",
+            "filter_list": "policy-con",
+            "dead_time": "00:00:00",
+            "service_buffer": "Enabled"
+          }
+        }
+      }
+    }
+  ]
+}

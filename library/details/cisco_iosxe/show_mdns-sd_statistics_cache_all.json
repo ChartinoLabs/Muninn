@@ -1,0 +1,98 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd statistics cache all",
+  "schema": {
+    "name": "ShowMdnsSdStatisticsCacheResult",
+    "fields": {
+      "all_vlans": {
+        "type": {
+          "name": "CacheStatistics",
+          "fields": {
+            "number_of_service_types": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "records_by_type": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "DNS record type.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "top_service_types_by_instances": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Service type name.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "top_advertisers_by_records": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Advertiser MAC address.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "ref",
+            "name": "CacheStatistics"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Global cache counts and top advertisers",
+      "input": "          mDNS cache statistics :\n          Number of service types : 14\n          Number of records of type PTR : 913\n          Number of records of type SRV : 913\n          Number of records of type A : 78\n          Number of records of type AAAA : 78\n          Number of records of type TXT : 913\n          \n          Top service types by instances :\n          Service type : (count of service instances)\n          _http._tcp.local : 76\n          _afpovertcp._tcp.local : 75\n          _daap._tcp.local : 75\n          _dpap._tcp.local : 75\n          _ftp._tcp.local : 75\n          \n          Top advertisers of record :\n          MAC Address : (count of records)\n          0242.2d01.0f04 : 74\n          0242.2d01.4504 : 74\n          0242.2d01.0204 : 47\n          0242.2d01.4304 : 38\n          0242.2d01.4404 : 38",
+      "expected": {
+        "all_vlans": {
+          "number_of_service_types": 14,
+          "records_by_type": {
+            "PTR": 913,
+            "SRV": 913,
+            "A": 78,
+            "AAAA": 78,
+            "TXT": 913
+          },
+          "top_service_types_by_instances": {
+            "_http._tcp.local": 76,
+            "_afpovertcp._tcp.local": 75,
+            "_daap._tcp.local": 75,
+            "_dpap._tcp.local": 75,
+            "_ftp._tcp.local": 75
+          },
+          "top_advertisers_by_records": {
+            "0242.2d01.0f04": 74,
+            "0242.2d01.4504": 74,
+            "0242.2d01.0204": 47,
+            "0242.2d01.4304": 38,
+            "0242.2d01.4404": 38
+          }
+        }
+      }
+    }
+  ]
+}

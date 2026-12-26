@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd location-group detail",
+  "schema": {
+    "name": "ShowMdnsSdLocationGroupDetailResult",
+    "fields": {
+      "trusted_trunks": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "vlan_range": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_number_of_location_groups": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "VlanGroups",
+            "fields": {
+              "number_of_lgs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "location_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Location group ID.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Trusted trunk and location group ports for two VLANs",
+      "input": "Trusted Trunks         : Twe1/0/13\nVlan's                 : 2801-2802\nTotal Number of Location Groups: 0\n================================================================================\nVLAN                NUMBER OF LGs       LG ID     Ports in LG's\n================================================================================\n\n2801                         1          0  \tTwe1/0/1, Twe1/0/24,\n2802                         1          0  \tTwe1/0/7,\n",
+      "expected": {
+        "trusted_trunks": [
+          "TwentyFiveGigE1/0/13"
+        ],
+        "vlan_range": "2801-2802",
+        "total_number_of_location_groups": 0,
+        "vlans": {
+          "2801": {
+            "location_groups": {
+              "0": [
+                "TwentyFiveGigE1/0/1",
+                "TwentyFiveGigE1/0/24"
+              ]
+            },
+            "number_of_lgs": 1
+          },
+          "2802": {
+            "location_groups": {
+              "0": [
+                "TwentyFiveGigE1/0/7"
+              ]
+            },
+            "number_of_lgs": 1
+          }
+        }
+      }
+    }
+  ]
+}

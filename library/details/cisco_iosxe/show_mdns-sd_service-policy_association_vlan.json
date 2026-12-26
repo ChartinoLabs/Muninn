@@ -1,0 +1,44 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd service-policy association vlan",
+  "schema": {
+    "name": "ShowMdnsSdServicePolicyAssociationVlanResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "VlanPolicy",
+            "fields": {
+              "service_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two VLANs with different service policies",
+      "input": "========== VLAN policy association =============\n        VLAN            Service-policy\n        ------------------------------------------------\n        1301            policy2\n        1302            policy1",
+      "expected": {
+        "vlans": {
+          "1301": {
+            "service_policy": "policy2"
+          },
+          "1302": {
+            "service_policy": "policy1"
+          }
+        }
+      }
+    }
+  ]
+}

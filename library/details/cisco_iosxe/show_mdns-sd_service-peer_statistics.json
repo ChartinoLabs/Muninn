@@ -1,0 +1,133 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd service-peer statistics",
+  "schema": {
+    "name": "ShowMdnsSdServicePeerStatisticsResult",
+    "fields": {
+      "packets_received_from_client": {
+        "type": {
+          "name": "PacketCounts",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "queries": {
+              "type": {
+                "name": "MessageCounts",
+                "fields": {
+                  "total": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "address_families": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Address family, such as `IPv4 Unicast`.",
+                      "value": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "advertisements": {
+              "type": {
+                "type": "ref",
+                "name": "MessageCounts"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "packets_sent_to_client": {
+        "type": {
+          "type": "ref",
+          "name": "PacketCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "packets_sent_to_sdg": {
+        "type": {
+          "type": "ref",
+          "name": "PacketCounts"
+        },
+        "required": false,
+        "description": null
+      },
+      "packets_received_from_sdg": {
+        "type": {
+          "type": "ref",
+          "name": "PacketCounts"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Client and SDG packet counters by message type",
+      "input": "mDNS Packet statistics:\n    Packets received from client  : 2760\n      Queries                     : 0\n        IPv4                      : 0\n        IPv6                      : 0\n      Advertisements              : 2760\n        IPv4                      : 2760\n        IPv6                      : 0\n    Packets sent to client        : 43064\n      Advertisements              : 0\n        IPv4                      : 0\n        IPv6                      : 0\n      Queries                     : 43064\n        IPv4                      : 43064\n        IPv6                      : 0\n    Packets sent to SDG           : 0\n      Queries                     : 0\n      Advertisements              : 0\n    Packets received from SDG     : 0\n\n",
+      "expected": {
+        "packets_received_from_client": {
+          "total": 2760,
+          "queries": {
+            "total": 0,
+            "address_families": {
+              "IPv4": 0,
+              "IPv6": 0
+            }
+          },
+          "advertisements": {
+            "total": 2760,
+            "address_families": {
+              "IPv4": 2760,
+              "IPv6": 0
+            }
+          }
+        },
+        "packets_sent_to_client": {
+          "total": 43064,
+          "advertisements": {
+            "total": 0,
+            "address_families": {
+              "IPv4": 0,
+              "IPv6": 0
+            }
+          },
+          "queries": {
+            "total": 43064,
+            "address_families": {
+              "IPv4": 43064,
+              "IPv6": 0
+            }
+          }
+        },
+        "packets_sent_to_sdg": {
+          "total": 0,
+          "queries": {
+            "total": 0
+          },
+          "advertisements": {
+            "total": 0
+          }
+        },
+        "packets_received_from_sdg": {
+          "total": 0
+        }
+      }
+    }
+  ]
+}

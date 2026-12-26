@@ -1,0 +1,240 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mdns-sd controller detail",
+  "schema": {
+    "name": "ShowMdnsSdControllerDetailResult",
+    "fields": {
+      "controllers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "mDNS controller name.",
+          "value": {
+            "name": "Controller",
+            "fields": {
+              "ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "destination_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "source_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "md5": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hello_timer_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dead_timer_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "next_hello": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "up_since": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "service_buffer": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "service_announcement": {
+                "type": {
+                  "name": "ServiceAnnouncement",
+                  "fields": {
+                    "filter": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "delay_timer_seconds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "pending_announcement": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "pending_withdraw": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "total_export_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_export_in": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "service_query": {
+                "type": {
+                  "name": "ServiceQuery",
+                  "fields": {
+                    "query_suppression": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "query_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "query_delay_timer_seconds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "pending": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "total_query_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_query_in": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "service_enumeration": {
+                "type": {
+                  "name": "ServiceEnumeration",
+                  "fields": {
+                    "request_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "last_requested": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "response_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "last_responded": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Connected controller with service announcement, query, and enumeration details",
+      "input": "Controller : DNAC-CONTROLLER-POLICY\nIP : 98.98.98.10, Dest Port : 9991, Src Port : 44844, State : UP\nSource Interface : Loopback0, MD5 Disabled\nHello Timer 30 sec, Dead Timer 120 sec, Next Hello 00:00:02\nUptime 2d00h (15:32:56 IST Nov 3 2021)\nService Buffer : Enabled\nService Announcement :\nFilter : WIDE-AREA-POLICY\nCount 50, Delay Timer 30 sec, Pending Announcement 0, Pending Withdraw 0\nTotal Export Count 0, Next Export in 00:00:01\nService Query :\nQuery Suppression Disabled\nQuery Count 50, Query Delay Timer 15 sec, Pending 0\nTotal Query Count 8647, Next Query in 00:00:01\nService Enumeration :\nRequest Count 0, Last Requested : \nResponse Count 0, Last Responded : \n",
+      "expected": {
+        "controllers": {
+          "DNAC-CONTROLLER-POLICY": {
+            "ip": "98.98.98.10",
+            "destination_port": 9991,
+            "source_port": 44844,
+            "state": "UP",
+            "source_interface": "Loopback0",
+            "md5": "Disabled",
+            "hello_timer_seconds": 30,
+            "dead_timer_seconds": 120,
+            "next_hello": "00:00:02",
+            "uptime": "2d00h",
+            "up_since": "15:32:56 IST Nov 3 2021",
+            "service_buffer": "Enabled",
+            "service_announcement": {
+              "filter": "WIDE-AREA-POLICY",
+              "count": 50,
+              "delay_timer_seconds": 30,
+              "pending_announcement": 0,
+              "pending_withdraw": 0,
+              "total_export_count": 0,
+              "next_export_in": "00:00:01"
+            },
+            "service_query": {
+              "query_suppression": "Disabled",
+              "query_count": 50,
+              "query_delay_timer_seconds": 15,
+              "pending": 0,
+              "total_query_count": 8647,
+              "next_query_in": "00:00:01"
+            },
+            "service_enumeration": {
+              "request_count": 0,
+              "response_count": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}
