@@ -25,6 +25,7 @@ class DiscoveryModel(MuninnModel):
     uptime: str | None = None
     last_activity: str | None = None
     discovered_by: str | None = None
+    flags: list[str] | None = None
 
 
 class DynamicEidModel(MuninnModel):
@@ -46,16 +47,47 @@ class DynamicEidModel(MuninnModel):
     ]
 
 
-class ShowLispDynamicEidDetailModel(MuninnModel):
-    """Dynamic EIDs by router, VRF, and name."""
+class DynamicInstanceModel(MuninnModel):
+    """Named mappings in a VRF or a layer 2 instance."""
 
-    routers: dict[
-        Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+    vrfs: (
         dict[
             Annotated[str, SchemaDoc(text="VRF name.")],
             dict[Annotated[str, SchemaDoc(text="Dynamic-EID name.")], DynamicEidModel],
-        ],
-    ]
+        ]
+        | None
+    ) = None
+    dynamic_eids: (
+        dict[Annotated[str, SchemaDoc(text="Dynamic-EID name.")], DynamicEidModel]
+        | None
+    ) = None
+
+
+class ShowLispDynamicEidDetailModel(MuninnModel):
+    """Dynamic EIDs by router, VRF, and name."""
+
+    routers: (
+        dict[
+            Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+            dict[
+                Annotated[str, SchemaDoc(text="VRF name.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Dynamic-EID name.")], DynamicEidModel
+                ],
+            ],
+        ]
+        | None
+    ) = None
+    router_instances: (
+        dict[
+            Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+            dict[
+                Annotated[str, SchemaDoc(text="LISP instance ID.")],
+                DynamicInstanceModel,
+            ],
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

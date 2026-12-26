@@ -30,6 +30,9 @@ class SummaryModel(MuninnModel):
     sites_with_inconsistent_registrations: int | None = None
     configured_eid_prefixes: int | None = None
     registered_eid_prefixes: int | None = None
+    instance_service_limit: int | None = None
+    registration_history_size: int | None = None
+    registration_history_limit: int | None = None
 
 
 class RouterModel(MuninnModel):

@@ -10,6 +10,7 @@ from muninn.schema import AddressFamily, VrfName
 from muninn.tags import ParserTag
 
 from ._fields import add
+from ._lisp_reports import SERVICE
 from ._lisp_tables import InstanceId, RouterId, lisp_lines
 from ._routing import interface
 from ._security import NUMBER, Lines
@@ -164,7 +165,7 @@ def _state(lines: Lines, table: str, vrf_id: str) -> tuple[str, Forwarding]:
 @register(
     OS.CISCO_IOSXE,
     r"show lisp instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) forwarding state",
+    rf"{SERVICE} forwarding state",
     doc_template="show lisp instance-id <instance-id> <service> forwarding state",
 )
 class ShowLispForwardingStateParser(

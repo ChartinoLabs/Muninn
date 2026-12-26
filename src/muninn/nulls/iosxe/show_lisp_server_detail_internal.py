@@ -18,12 +18,14 @@ class ErrorsWithNulls(TypedDict):
 class LocatorStateWithNulls(TypedDict):
     """Locator priority, weight and scope."""
 
+    root_id: str | None
     local: str | None
     state: str | None
     priority: int | None
     weight: int | None
     scope_family: str | None
     scope: str | None
+    rdp: str | None
 
 
 class RegistrationWithNulls(TypedDict):
@@ -39,6 +41,9 @@ class RegistrationWithNulls(TypedDict):
     security_capability: bool | None
     xtr_id: str | None
     site_id: str | None
+    domain_id: str | None
+    multihoming_id: str | None
+    l2_multihoming_site_id: str | None
     sourced_by: str | None
     locators: (
         dict[
@@ -62,6 +67,21 @@ class MappingWithNulls(TypedDict):
     state: str | None
     sgt: int | None
     registration_errors: ErrorsWithNulls | None
+    skip_publication: str | None
+    force_withdraw: str | None
+    extranet_iid: str | None
+    publish_mode: str | None
+    publish_instance_id: str | None
+    merged_locators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing locator address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Registering ETR address.")],
+                LocatorStateWithNulls,
+            ],
+        ]
+        | None
+    )
     registrations: (
         dict[
             Annotated[str, SchemaDoc(text="Registering ETR address.")],
@@ -74,14 +94,32 @@ class MappingWithNulls(TypedDict):
 class SiteWithNulls(TypedDict):
     """Allowed locators and prefixes grouped by instance."""
 
-    allowed_configured_locators: str
-    allowed_eid_prefixes: dict[
-        Annotated[str, SchemaDoc(text="LISP instance ID.")],
+    description: str | None
+    allowed_configured_locators: str | None
+    allowed_eid_prefixes: (
         dict[
-            Annotated[str, SchemaDoc(text="IP or MAC EID prefix or named service.")],
-            MappingWithNulls,
-        ],
-    ]
+            Annotated[str, SchemaDoc(text="LISP instance ID.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="IP or MAC EID prefix or named service.")
+                ],
+                MappingWithNulls,
+            ],
+        ]
+        | None
+    )
+    requested_eid_prefixes: (
+        dict[
+            Annotated[str, SchemaDoc(text="LISP instance ID.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="IP or MAC EID prefix or named service.")
+                ],
+                MappingWithNulls,
+            ],
+        ]
+        | None
+    )
 
 
 class SiteReportWithNulls(TypedDict):
@@ -104,4 +142,7 @@ class RouterWithNulls(TypedDict):
 class ShowLispServerDetailInternalResultWithNulls(TypedDict):
     """Site registration details by router."""
 
-    routers: dict[Annotated[str, SchemaDoc(text="Router-lisp ID.")], RouterWithNulls]
+    routers: (
+        dict[Annotated[str, SchemaDoc(text="Router-lisp ID.")], RouterWithNulls] | None
+    )
+    sites: dict[Annotated[str, SchemaDoc(text="LISP site name.")], SiteWithNulls] | None

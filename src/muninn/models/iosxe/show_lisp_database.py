@@ -32,6 +32,8 @@ class ServerModel(MuninnModel):
 class MappingModel(MuninnModel):
     """Database mapping attributes, locators, and map servers."""
 
+    extranet_iid: str | None = None
+    sourced_by: str | None = None
     dynamic_eid: str | None = None
     flags: list[str] | None = None
     inherited_from_default: bool | None = None

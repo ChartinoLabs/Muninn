@@ -9,6 +9,7 @@ from muninn.registry import register
 from muninn.tags import ParserTag
 
 from ._fields import add
+from ._lisp_reports import SERVICE
 from ._lisp_tables import InstanceId, Locator, RouterId, reports
 from ._security import IP_ADDRESS, NUMBER, Lines, has_value
 
@@ -80,8 +81,15 @@ def _members(lines: Lines, table: Membership) -> None:
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show lisp all instance-id (?P<instance_id>\d+|\*) service {SERVICE} rloc "
+    rf"members",
+    doc_template="show lisp all instance-id <instance-id> service <service> rloc "
+    "members",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show lisp all instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) server rloc members",
+    rf"{SERVICE} server rloc members",
     doc_template="show lisp all instance-id <instance-id> <service> "
     "server rloc members",
 )

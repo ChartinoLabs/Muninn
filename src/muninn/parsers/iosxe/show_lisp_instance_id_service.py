@@ -10,6 +10,7 @@ from muninn.schema import AddressFamily, SchemaDoc, VlanId, VrfName
 from muninn.tags import ParserTag
 
 from ._fields import add, read_fields
+from ._lisp_reports import NAME, SERVICE
 from ._lisp_tables import InstanceId, MapServer, RouterId, lisp_lines, router_banner
 from ._security import IP_ADDRESS, NUMBER, PLACEHOLDER, Lines, has_value
 
@@ -414,26 +415,26 @@ def _instance(lines: Lines, instances: dict[str, Instance], iid: str) -> None:
 @register(
     OS.CISCO_IOSXE,
     r"show lisp instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>ipv4|ipv6|ethernet|named-services)",
+    rf"{SERVICE}",
     doc_template="show lisp instance-id <instance-id> <service>",
 )
 @register(
     OS.CISCO_IOSXE,
     r"show lisp all instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>ipv4|ipv6|ethernet|named-services)",
+    rf"{SERVICE}",
     doc_template="show lisp all instance-id <instance-id> <service>",
 )
 @register(
     OS.CISCO_IOSXE,
     r"show lisp (?P<lisp_id>\d+) instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>ipv4|ipv6|ethernet|named-services)",
+    rf"{SERVICE}",
     doc_template="show lisp <lisp-id> instance-id <instance-id> <service>",
 )
 @register(
     OS.CISCO_IOSXE,
-    r"show lisp locator-table (?P<locator_table>[^\s|]+) instance-id "
+    rf"show lisp locator-table (?P<locator_table>{NAME}) instance-id "
     r"(?P<instance_id>\d+|\*) "
-    r"(?P<service>ipv4|ipv6|ethernet|named-services)",
+    rf"{SERVICE}",
     doc_template="show lisp locator-table <locator-table> instance-id <instance-id> "
     r"<service>",
 )

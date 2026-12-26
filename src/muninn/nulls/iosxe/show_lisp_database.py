@@ -30,6 +30,8 @@ class ServerWithNulls(TypedDict):
 class MappingWithNulls(TypedDict):
     """Database mapping attributes, locators, and map servers."""
 
+    extranet_iid: str | None
+    sourced_by: str | None
     dynamic_eid: str | None
     flags: list[str] | None
     inherited_from_default: bool | None

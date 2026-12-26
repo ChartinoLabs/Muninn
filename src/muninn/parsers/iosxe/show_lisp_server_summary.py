@@ -1,6 +1,7 @@
 """Parse IOS-XE LISP server summary output."""
 
 import re
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
@@ -9,7 +10,14 @@ from muninn.registry import register
 from muninn.schema import AddressFamily
 from muninn.tags import ParserTag
 
-from ._fields import add, sparse_row
+from ._fields import add, blocks, sparse_row
+from ._lisp_reports import (
+    AF,
+    SCOPED_DOC,
+    SERVICE,
+    SINGLE_INSTANCE,
+    lines as report_lines,
+)
 from ._lisp_tables import InstanceId, RouterId, SiteName, no_locator_table, reports
 from ._security import NUMBER, Lines
 
@@ -39,6 +47,9 @@ class Summary(TypedDict):
     sites_with_inconsistent_registrations: NotRequired[int]
     configured_eid_prefixes: NotRequired[int]
     registered_eid_prefixes: NotRequired[int]
+    instance_service_limit: NotRequired[int]
+    registration_history_size: NotRequired[int]
+    registration_history_limit: NotRequired[int]
 
 
 class Router(TypedDict):
@@ -108,13 +119,47 @@ def _summary(lines: Lines, router: str, family: str) -> Summary:
             summary["configured_eid_prefixes"] = configured
         if registered is not None:
             summary["registered_eid_prefixes"] = registered
+    _limits(lines, summary)
     return summary
+
+
+def _limits(lines: Lines, summary: Summary) -> None:
+    service_limit = lines.number(r"Instance-Service site-registration limit:\s+(.+)")
+    if service_limit is not None:
+        summary["instance_service_limit"] = service_limit
+    if history := lines.take(rf"Registration-history size/limit:\s+{NUMBER}/{NUMBER}"):
+        if history[1]:
+            summary["registration_history_size"] = int(history[1])
+        if history[2]:
+            summary["registration_history_limit"] = int(history[2])
+
+
+def _reports(output: str) -> Iterator[tuple[str, str | None, Lines]]:
+    if "Output for router lisp " in output:
+        yield from reports(output)
+        return
+    for title, body in blocks(report_lines(output), r"-+\s+(\S+)\s+-+"):
+        for line in body:
+            if match := re.fullmatch(
+                r"Site-registration (?:count|limit) for router lisp (\d+):\s+.+", line
+            ):
+                break
+        else:
+            raise ValueError(f"Missing router ID after {title[0]}: {body}")
+        lines = Lines.from_rows([title[0], *body])
+        yield match[1], None, lines
+        lines.finish()
 
 
 @register(
     OS.CISCO_IOSXE,
+    rf"{SINGLE_INSTANCE} {AF} server summary",
+    doc_template=f"{SCOPED_DOC} <address-family> server summary",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show lisp all instance-id (?P<instance_id>\d+|\*) "
-    r"(?P<service>[^\s|]+) server summary",
+    rf"{SERVICE} server summary",
     doc_template="show lisp all instance-id <instance-id> <service> server summary",
 )
 class ShowLispServerSummaryParser(
@@ -128,7 +173,7 @@ class ShowLispServerSummaryParser(
     def parse(cls, output: str) -> ShowLispServerSummaryResult:
         """Read the reported LISP server summary."""
         result: ShowLispServerSummaryResult = {"routers": {}}
-        for router, iid, lines in reports(output):
+        for router, iid, lines in _reports(output):
             missing = no_locator_table(lines)
             heading = lines.expect(r"-+\s+(\S+)\s+-+")
             summary = _summary(lines, router, heading[1])

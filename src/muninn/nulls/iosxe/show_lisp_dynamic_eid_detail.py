@@ -21,6 +21,7 @@ class DiscoveryWithNulls(TypedDict):
     uptime: str | None
     last_activity: str | None
     discovered_by: str | None
+    flags: list[str] | None
 
 
 class DynamicEidWithNulls(TypedDict):
@@ -43,15 +44,47 @@ class DynamicEidWithNulls(TypedDict):
     ]
 
 
-class ShowLispDynamicEidDetailResultWithNulls(TypedDict):
-    """Dynamic EIDs by router, VRF, and name."""
+class DynamicInstanceWithNulls(TypedDict):
+    """Named mappings in a VRF or a layer 2 instance."""
 
-    routers: dict[
-        Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+    vrfs: (
         dict[
             Annotated[str, SchemaDoc(text="VRF name.")],
             dict[
                 Annotated[str, SchemaDoc(text="Dynamic-EID name.")], DynamicEidWithNulls
             ],
-        ],
-    ]
+        ]
+        | None
+    )
+    dynamic_eids: (
+        dict[Annotated[str, SchemaDoc(text="Dynamic-EID name.")], DynamicEidWithNulls]
+        | None
+    )
+
+
+class ShowLispDynamicEidDetailResultWithNulls(TypedDict):
+    """Dynamic EIDs by router, VRF, and name."""
+
+    routers: (
+        dict[
+            Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+            dict[
+                Annotated[str, SchemaDoc(text="VRF name.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Dynamic-EID name.")],
+                    DynamicEidWithNulls,
+                ],
+            ],
+        ]
+        | None
+    )
+    router_instances: (
+        dict[
+            Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+            dict[
+                Annotated[str, SchemaDoc(text="LISP instance ID.")],
+                DynamicInstanceWithNulls,
+            ],
+        ]
+        | None
+    )

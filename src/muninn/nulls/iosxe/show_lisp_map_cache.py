@@ -9,26 +9,58 @@ from muninn.schema import SchemaDoc
 
 
 class CacheLocatorWithNulls(TypedDict):
-    """Locator status and encapsulation."""
+    """Locator forwarding attributes, changes and RLOC probes."""
 
     uptime: str | None
     state: str | None
     priority: int | None
     weight: int | None
     encap_iid: str | None
+    metric: int | None
+    last_up_down_state_change: str | None
+    up_down_state_change_count: int | None
+    last_route_reachability_change: str | None
+    route_reachability_change_count: int | None
+    last_priority_change: str | None
+    last_weight_change: str | None
+    last_rloc_probe_sent: str | None
+    rtt_ms: int | None
+    next_rloc_probe_in: str | None
+    affinity_ids: list[str] | None
 
 
 class MappingWithNulls(TypedDict):
-    """A positive or negative mapping cache entry."""
+    """Mapping attributes, traffic counters and forwarding destinations."""
 
     uptime: str | None
     expires: str | None
     via: str | None
-    state: str | None
-    negative_cache_action: str | None
+    flags: list[str] | None
+    detail_state: str | None
+    encapsulating_dynamic_eid_traffic: bool | None
     sgt: int | None
     software_only: bool | None
+    negative_cache_action: str | None
+    action: str | None
+    encapsulating_to_proxy_etr: bool | None
+    sources: list[str] | None
+    state: str | None
+    last_modified: str | None
+    map_source: str | None
+    activity: str | None
+    packets_out: int | None
+    bytes_out: int | None
+    counters_accurate: bool | None
+    approximate_age: str | None
+    configured_as_eid_address_space: bool | None
     locators: (
+        dict[
+            Annotated[str, SchemaDoc(text="Routing locator address.")],
+            CacheLocatorWithNulls,
+        ]
+        | None
+    )
+    petrs: (
         dict[
             Annotated[str, SchemaDoc(text="Routing locator address.")],
             CacheLocatorWithNulls,
@@ -40,6 +72,7 @@ class MappingWithNulls(TypedDict):
 class CacheWithNulls(TypedDict):
     """EID table IID, reported count, and cached mappings."""
 
+    eid_table: str | None
     iid: str
     entries: int | None
     mappings: dict[
@@ -60,6 +93,7 @@ class TablesWithNulls(TypedDict):
 class InstanceWithNulls(TypedDict):
     """An instance banner can appear on its own."""
 
+    eid_not_found: str | None
     address_families: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
@@ -72,7 +106,16 @@ class InstanceWithNulls(TypedDict):
 class ShowLispMapCacheResultWithNulls(TypedDict):
     """Mapping caches by router and instance."""
 
-    routers: dict[
-        Annotated[str, SchemaDoc(text="Router-lisp ID.")],
-        dict[Annotated[str, SchemaDoc(text="LISP instance ID.")], InstanceWithNulls],
-    ]
+    routers: (
+        dict[
+            Annotated[str, SchemaDoc(text="Router-lisp ID.")],
+            dict[
+                Annotated[str, SchemaDoc(text="LISP instance ID.")], InstanceWithNulls
+            ],
+        ]
+        | None
+    )
+    instances: (
+        dict[Annotated[str, SchemaDoc(text="LISP instance ID.")], InstanceWithNulls]
+        | None
+    )

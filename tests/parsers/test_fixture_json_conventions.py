@@ -80,6 +80,10 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # Registration events can share a timestamp and source within an IID.
+        "iosxe/show_lisp_server_registration-history/001_events/expected.json",
+        "iosxe/show_lisp_0_instance-id_103_ipv4_server_registration-history/001_banner/expected.json",
+        "iosxe/show_lisp_instance-id_1_ipv4_server_registration-history/001_timestamps/expected.json",
         # Subscriber history and rule executions are ordered and can repeat.
         "iosxe/show_subscriber_session_all/001_prepaid/expected.json",
         "iosxe/show_subscriber_session_all/003_partial/expected.json",
