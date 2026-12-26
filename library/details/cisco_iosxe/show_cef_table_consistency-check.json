@@ -1,0 +1,406 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cef table consistency-check",
+  "schema": {
+    "name": "ShowCefTableConsistencyCheckResult",
+    "fields": {
+      "master_control": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "checkers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Consistency checker name.",
+                  "value": {
+                    "name": "Checker",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "prefixes_checked": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "interval_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "queries_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "queries_ignored": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "queries_checked": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "queries_iterated": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "checksum_data_checking": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inconsistency_error_messages": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auto_repair": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "delay_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "holddown_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "auto_repair_runs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "confirmed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "recorded": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "record_limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4, IPv6, and binding label table consistency checkers",
+      "input": "show cef table consistency-check\n\nConsistency checker master control: enabled\n\nIPv4:\n Table consistency checker state:\n  lc-detect: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-lc-rp: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-rp-lc: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-rib-ios: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-ios-rib: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-rib-ios: enabled [1000 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-ios-rib: enabled [1000 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-rp-lc: enabled [0 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-lc-rp: enabled [0 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n Checksum data checking disabled\n Inconsistency error messages are disabled\n Inconsistency auto-repair is enabled (10s delay, 300s holddown)\n Inconsistency auto-repair runs: 0\n Inconsistency statistics: 0 confirmed, 0/16 recorded\n\nIPv6:\n Table consistency checker state:\n  lc-detect: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-lc-rp: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-rp-lc: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-ios-rib: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-rib-ios: enabled [1000 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-ios-rib: enabled [1000 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-rp-lc: enabled [0 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-lc-rp: enabled [0 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n Checksum data checking disabled\n Inconsistency error messages are disabled\n Inconsistency auto-repair is enabled (10s delay, 300s holddown)\n Inconsistency auto-repair runs: 0\n Inconsistency statistics: 0 confirmed, 0/16 recorded\n\nBinding-Label:\n Table consistency checker state:\n  lc-detect: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-lc-rp: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-rp-lc: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-rib-ios: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-ios-rib: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-hw-sw: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  scan-sw-hw: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-rib-ios: enabled [1000 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-ios-rib: enabled [1000 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-rp-lc: enabled [0 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-lc-rp: enabled [0 prefixes checked every 60s]\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-hw-sw: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n  full-scan-sw-hw: disabled\n   0/0/0/0 queries sent/ignored/checked/iterated\n Checksum data checking disabled\n Inconsistency error messages are disabled\n Inconsistency auto-repair is enabled (10s delay, 300s holddown)\n Inconsistency auto-repair runs: 0\n Inconsistency statistics: 0 confirmed, 0/16 recorded",
+      "expected": {
+        "master_control": "enabled",
+        "address_families": {
+          "IPv4": {
+            "checkers": {
+              "lc-detect": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-lc-rp": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-rp-lc": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-rib-ios": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-ios-rib": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-rib-ios": {
+                "state": "enabled",
+                "prefixes_checked": 1000,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-ios-rib": {
+                "state": "enabled",
+                "prefixes_checked": 1000,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-rp-lc": {
+                "state": "enabled",
+                "prefixes_checked": 0,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-lc-rp": {
+                "state": "enabled",
+                "prefixes_checked": 0,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              }
+            },
+            "checksum_data_checking": "disabled",
+            "inconsistency_error_messages": "disabled",
+            "auto_repair": "enabled",
+            "delay_seconds": 10,
+            "holddown_seconds": 300,
+            "auto_repair_runs": 0,
+            "confirmed": 0,
+            "recorded": 0,
+            "record_limit": 16
+          },
+          "IPv6": {
+            "checkers": {
+              "lc-detect": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-lc-rp": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-rp-lc": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-ios-rib": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-rib-ios": {
+                "state": "enabled",
+                "prefixes_checked": 1000,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-ios-rib": {
+                "state": "enabled",
+                "prefixes_checked": 1000,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-rp-lc": {
+                "state": "enabled",
+                "prefixes_checked": 0,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-lc-rp": {
+                "state": "enabled",
+                "prefixes_checked": 0,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              }
+            },
+            "checksum_data_checking": "disabled",
+            "inconsistency_error_messages": "disabled",
+            "auto_repair": "enabled",
+            "delay_seconds": 10,
+            "holddown_seconds": 300,
+            "auto_repair_runs": 0,
+            "confirmed": 0,
+            "recorded": 0,
+            "record_limit": 16
+          },
+          "Binding-Label": {
+            "checkers": {
+              "lc-detect": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-lc-rp": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-rp-lc": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-rib-ios": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-ios-rib": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-hw-sw": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "scan-sw-hw": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-rib-ios": {
+                "state": "enabled",
+                "prefixes_checked": 1000,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-ios-rib": {
+                "state": "enabled",
+                "prefixes_checked": 1000,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-rp-lc": {
+                "state": "enabled",
+                "prefixes_checked": 0,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-lc-rp": {
+                "state": "enabled",
+                "prefixes_checked": 0,
+                "interval_seconds": 60,
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-hw-sw": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              },
+              "full-scan-sw-hw": {
+                "state": "disabled",
+                "queries_sent": 0,
+                "queries_ignored": 0,
+                "queries_checked": 0,
+                "queries_iterated": 0
+              }
+            },
+            "checksum_data_checking": "disabled",
+            "inconsistency_error_messages": "disabled",
+            "auto_repair": "enabled",
+            "delay_seconds": 10,
+            "holddown_seconds": 300,
+            "auto_repair_runs": 0,
+            "confirmed": 0,
+            "recorded": 0,
+            "record_limit": 16
+          }
+        }
+      }
+    }
+  ]
+}

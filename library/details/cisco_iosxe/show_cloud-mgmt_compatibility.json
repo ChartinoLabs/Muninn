@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cloud-mgmt compatibility",
+  "schema": {
+    "name": "ShowCloudMgmtCompatibilityResult",
+    "fields": {
+      "cloud_monitoring": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "boot_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boot_mode_status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "Switch",
+            "fields": {
+              "sku": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "sku_status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "bootloader_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bootloader_status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "expansion_module": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "expansion_module_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "compatible_ems": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Compatible switch with expansion module",
+      "input": "Cloud-Mgmt Cloud Monitoring: Compatible\nCloud-Mgmt Cloud Management\n------------------------------------\n  Boot Mode        INSTALL  - Compatible\n\nSwitch# SKU - Status           Bootloader Version - Status  Expansion Modules\n--------------------------------------------------------------------------------------------\n1   IE-3500-8U3X    - Compatible    17_18_2r    - Compatible    IEM-3500-4MU - Compatible\n\nCompatible EMs : IEM-3500-8T, IEM-3500-4MU\n",
+      "expected": {
+        "cloud_monitoring": "Compatible",
+        "boot_mode_status": "Compatible",
+        "switches": {
+          "1": {
+            "sku": "IE-3500-8U3X",
+            "sku_status": "Compatible",
+            "bootloader_version": "17_18_2r",
+            "bootloader_status": "Compatible",
+            "expansion_module": "IEM-3500-4MU",
+            "expansion_module_status": "Compatible"
+          }
+        },
+        "boot_mode": "INSTALL",
+        "compatible_ems": [
+          "IEM-3500-8T",
+          "IEM-3500-4MU"
+        ]
+      }
+    },
+    {
+      "name": "Incompatible boot mode and no expansion module",
+      "input": "Cloud-Mgmt Cloud Monitoring: Incompatible\nCloud-Mgmt Cloud Management\n------------------------------------\n  Boot Mode        Incompatible\n\nSwitch# SKU - Status           Bootloader Version - Status  Expansion Modules\n--------------------------------------------------------------------------------------------\n1   IE-9320-24T4X   - Compatible    26.1.1r     - Compatible    N/A\n",
+      "expected": {
+        "cloud_monitoring": "Incompatible",
+        "boot_mode_status": "Incompatible",
+        "switches": {
+          "1": {
+            "sku": "IE-9320-24T4X",
+            "sku_status": "Compatible",
+            "bootloader_version": "26.1.1r",
+            "bootloader_status": "Compatible"
+          }
+        }
+      }
+    }
+  ]
+}

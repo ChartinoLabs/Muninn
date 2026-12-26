@@ -1,0 +1,122 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show call-home events",
+  "schema": {
+    "name": "ShowCallHomeEventsResult",
+    "fields": {
+      "profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Call Home profile name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Alert group keyword in lowercase with words separated by underscores.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Internal event index as printed, including the slash.",
+              "value": {
+                "name": "Event",
+                "fields": {
+                  "severity": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "subscription": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "last_triggered_time": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated alert groups with distinct internal indexes",
+      "input": "Active event list:\n Profile                         Alert Group     Internal Index  Severity       Subscription  Last Triggered Time\n ----------------------------------------------------------------------------------------------------------------\n CiscoTAC-1                      configuration  29    /31        normal        periodic    \n CiscoTAC-1                      crash          30    /32        debugging     normal      \n CiscoTAC-1                      crash          31    /33        debugging     normal      \n CiscoTAC-1                      crash          32    /34        debugging     normal      \n CiscoTAC-1                      diagnostic     33    /35        minor         normal      \n CiscoTAC-1                      environment    34    /36        warning       normal      \n CiscoTAC-1                      inventory      35    /37        normal        normal      \n CiscoTAC-1                      inventory      36    /38        normal        normal      \n CiscoTAC-1                      inventory      37    /39        normal        periodic    \n CiscoTAC-1                      syslog         38    /40        warning       pattern     \n CiscoTAC-1                      syslog         39    /41        major         pattern     \n CiscoTAC-1                      test           40    /42        normal        normal      ",
+      "expected": {
+        "profiles": {
+          "CiscoTAC-1": {
+            "configuration": {
+              "29/31": {
+                "severity": "normal",
+                "subscription": "periodic"
+              }
+            },
+            "crash": {
+              "30/32": {
+                "severity": "debugging",
+                "subscription": "normal"
+              },
+              "31/33": {
+                "severity": "debugging",
+                "subscription": "normal"
+              },
+              "32/34": {
+                "severity": "debugging",
+                "subscription": "normal"
+              }
+            },
+            "diagnostic": {
+              "33/35": {
+                "severity": "minor",
+                "subscription": "normal"
+              }
+            },
+            "environment": {
+              "34/36": {
+                "severity": "warning",
+                "subscription": "normal"
+              }
+            },
+            "inventory": {
+              "35/37": {
+                "severity": "normal",
+                "subscription": "normal"
+              },
+              "36/38": {
+                "severity": "normal",
+                "subscription": "normal"
+              },
+              "37/39": {
+                "severity": "normal",
+                "subscription": "periodic"
+              }
+            },
+            "syslog": {
+              "38/40": {
+                "severity": "warning",
+                "subscription": "pattern"
+              },
+              "39/41": {
+                "severity": "major",
+                "subscription": "pattern"
+              }
+            },
+            "test": {
+              "40/42": {
+                "severity": "normal",
+                "subscription": "normal"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cce cpdp bindings",
+  "schema": {
+    "name": "ShowCceCpdpBindingsResult",
+    "fields": {
+      "target_class_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Target class group ID.",
+          "value": {
+            "name": "Target",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "class_groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class group ID.",
+                  "value": {
+                    "name": "Group",
+                    "fields": {
+                      "name": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "classes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Class ID.",
+                          "value": {
+                            "name": "Binding",
+                            "fields": {
+                              "name": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "feature": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two capture targets on the same subinterface",
+      "input": "C9500-12Q_DUT#show cce cpdp bindings\n  Target Class Group id 005195C4 (Po2.200):\n   Class Group id 002F5440 (epc_policy_match_any_IPV6_test)\n     Class 00509EC1 (epc_class_match_any_IPV6_test)\n     Feature embedded packet capture\n   Class Group id 00470CA0 (epc_policy_match_any_IPV4_test)\n     Class 0038E661 (epc_class_match_any_IPV4_test)\n     Feature embedded packet capture\n   Class Group id 004AB080 (epc_policy_match_any_MAC_test1)\n     Class 00ADBA31 (epc_class_match_any_MAC_test1)\n     Feature embedded packet capture\n  Target Class Group id 007D8014 (Po2.200):\n   Class Group id 002F5440 (epc_policy_match_any_IPV6_test)\n     Class 00509EC1 (epc_class_match_any_IPV6_test)\n     Feature embedded packet capture\n   Class Group id 00470CA0 (epc_policy_match_any_IPV4_test)\n     Class 0038E661 (epc_class_match_any_IPV4_test)\n     Feature embedded packet capture\n   Class Group id 004AB080 (epc_policy_match_any_MAC_test1)\n     Class 00ADBA31 (epc_class_match_any_MAC_test1)\n     Feature embedded packet capture",
+      "expected": {
+        "target_class_groups": {
+          "005195C4": {
+            "interface": "Port-channel2.200",
+            "class_groups": {
+              "002F5440": {
+                "name": "epc_policy_match_any_IPV6_test",
+                "classes": {
+                  "00509EC1": {
+                    "name": "epc_class_match_any_IPV6_test",
+                    "feature": "embedded packet capture"
+                  }
+                }
+              },
+              "00470CA0": {
+                "name": "epc_policy_match_any_IPV4_test",
+                "classes": {
+                  "0038E661": {
+                    "name": "epc_class_match_any_IPV4_test",
+                    "feature": "embedded packet capture"
+                  }
+                }
+              },
+              "004AB080": {
+                "name": "epc_policy_match_any_MAC_test1",
+                "classes": {
+                  "00ADBA31": {
+                    "name": "epc_class_match_any_MAC_test1",
+                    "feature": "embedded packet capture"
+                  }
+                }
+              }
+            }
+          },
+          "007D8014": {
+            "interface": "Port-channel2.200",
+            "class_groups": {
+              "002F5440": {
+                "name": "epc_policy_match_any_IPV6_test",
+                "classes": {
+                  "00509EC1": {
+                    "name": "epc_class_match_any_IPV6_test",
+                    "feature": "embedded packet capture"
+                  }
+                }
+              },
+              "00470CA0": {
+                "name": "epc_policy_match_any_IPV4_test",
+                "classes": {
+                  "0038E661": {
+                    "name": "epc_class_match_any_IPV4_test",
+                    "feature": "embedded packet capture"
+                  }
+                }
+              },
+              "004AB080": {
+                "name": "epc_policy_match_any_MAC_test1",
+                "classes": {
+                  "00ADBA31": {
+                    "name": "epc_class_match_any_MAC_test1",
+                    "feature": "embedded packet capture"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show call-home diagnostic-signature",
+  "schema": {
+    "name": "ShowCallHomeDiagnosticSignatureResult",
+    "fields": {
+      "diagnostic_signature": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Call Home profile name.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "downloading_urls": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "environment_variable": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_update_timezone": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Diagnostic signature settings with an empty download table",
+      "input": "Current diagnostic-signature settings:\n Diagnostic-signature: enabled\n Profile: muskan (status: INACTIVE)\n Downloading  URL(s):  http://linkedin.com\n Environment variable:\n           Not yet set up\n\nDownloaded DSes:\n                                                             Last Update\nDS ID    DS Name                         Revision Status     (GMT-07:00)\n-------- ------------------------------- -------- ---------- -------------------\n",
+      "expected": {
+        "diagnostic_signature": "enabled",
+        "profiles": {
+          "muskan": "INACTIVE"
+        },
+        "downloading_urls": [
+          "http://linkedin.com"
+        ],
+        "last_update_timezone": "GMT-07:00"
+      }
+    }
+  ]
+}

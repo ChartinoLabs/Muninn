@@ -1,0 +1,87 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cable rpd ipv6",
+  "schema": {
+    "name": "ShowCableRpdIpv6Result",
+    "fields": {
+      "rpds": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "RPD MAC address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "RpdLink",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "role": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ha": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "auth": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ip_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Primary connections on multiple ports",
+      "input": "MAC Address     I/F       State        Role HA  Auth IP Address\n70b3.1791.4266  Te1/1/0   online       Pri  Act N/A  2002::C096:103\n70b3.1791.423c  Te9/1/0   online       Pri  Act N/A  2002::C084:1A\n70b3.1791.4278  Te9/1/0   online       Pri  Act N/A  2002::C084:2E\n\n! = PTP clock out of phaselock occurred, ^ = Default password in use\n\n",
+      "expected": {
+        "rpds": {
+          "70b3.1791.4266": {
+            "TenGigabitEthernet1/1/0": {
+              "state": "online",
+              "role": "Pri",
+              "ha": "Act",
+              "ip_address": "2002::C096:103"
+            }
+          },
+          "70b3.1791.423c": {
+            "TenGigabitEthernet9/1/0": {
+              "state": "online",
+              "role": "Pri",
+              "ha": "Act",
+              "ip_address": "2002::C084:1A"
+            }
+          },
+          "70b3.1791.4278": {
+            "TenGigabitEthernet9/1/0": {
+              "state": "online",
+              "role": "Pri",
+              "ha": "Act",
+              "ip_address": "2002::C084:2E"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

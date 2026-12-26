@@ -1,0 +1,45 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show call-home version",
+  "schema": {
+    "name": "ShowCallHomeVersionResult",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "components": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "component_versions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Call Home component name.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Call Home version with unknown component versions",
+      "input": "Call-Home Version 3.0\nComponent Version:\n call-home: UNKNOWN\n eem-call-home: UNKNOWN",
+      "expected": {
+        "version": "3.0",
+        "components": [
+          "call-home",
+          "eem-call-home"
+        ]
+      }
+    }
+  ]
+}
