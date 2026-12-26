@@ -1,0 +1,70 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless multicast",
+  "schema": {
+    "name": "ShowWirelessMulticastResult",
+    "fields": {
+      "multicast": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ap_capwap_multicast": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ap_capwap_ipv4_multicast_group_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ap_capwap_ipv6_multicast_group_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "wireless_broadcast": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "wireless_multicast_non_ip_mcast": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "wireless_multicast_link_local": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CAPWAP multicast with IPv4 and IPv6 group addresses",
+      "input": "Multicast                               : Enabled\nAP Capwap Multicast                     : Multicast\nAP Capwap IPv4 Multicast group Address  : 239.1.1.1\nAP Capwap IPv6 Multicast group Address  : ff11::1\nWireless Broadcast                      : Enabled\nWireless Multicast non-ip-mcast         : Enabled\nWireless Multicast link-local           : Enabled",
+      "expected": {
+        "multicast": "Enabled",
+        "ap_capwap_multicast": "Multicast",
+        "ap_capwap_ipv4_multicast_group_address": "239.1.1.1",
+        "ap_capwap_ipv6_multicast_group_address": "ff11::1",
+        "wireless_broadcast": "Enabled",
+        "wireless_multicast_non_ip_mcast": "Enabled",
+        "wireless_multicast_link_local": "Enabled"
+      }
+    },
+    {
+      "name": "CAPWAP unicast with multicast disabled",
+      "input": "Multicast                               : Disabled\nAP Capwap Multicast                     : Unicast\nWireless Broadcast                      : Disabled\nWireless Multicast non-ip-mcast         : Disabled\nWireless Multicast link-local           : Enabled\n",
+      "expected": {
+        "multicast": "Disabled",
+        "ap_capwap_multicast": "Unicast",
+        "wireless_broadcast": "Disabled",
+        "wireless_multicast_non_ip_mcast": "Disabled",
+        "wireless_multicast_link_local": "Enabled"
+      }
+    }
+  ]
+}

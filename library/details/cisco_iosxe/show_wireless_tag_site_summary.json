@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless tag site summary",
+  "schema": {
+    "name": "ShowWirelessTagSiteSummaryResult",
+    "fields": {
+      "number_of_site_tags": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "site_tags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Site Tag name.",
+          "value": {
+            "name": "WirelessSummaryEntry",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Seven site tags with optional descriptions",
+      "input": "\nNumber of Site Tags: 7\n\nSite Tag Name                     Description\n------------------------------------------------------------------------\nsometag                           Some description\nflexsit1\nflexsit2                          flexsit2\nflexsit3\ndot1xsite1                        Site 123\ndot1xsite2\ndefault-site-tag                  default site tag\n",
+      "expected": {
+        "number_of_site_tags": 7,
+        "site_tags": {
+          "sometag": {
+            "description": "Some description"
+          },
+          "flexsit1": {},
+          "flexsit2": {
+            "description": "flexsit2"
+          },
+          "flexsit3": {},
+          "dot1xsite1": {
+            "description": "Site 123"
+          },
+          "dot1xsite2": {},
+          "default-site-tag": {
+            "description": "default site tag"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless profile flex summary",
+  "schema": {
+    "name": "ShowWirelessProfileFlexSummaryResult",
+    "fields": {
+      "number_of_flex_profiles": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "flex_profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Flex Profile name.",
+          "value": {
+            "name": "WirelessSummaryEntry",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Four Flex profiles with an empty description",
+      "input": "\n\nNumber of Flex Profiles: 4\n\nFlex Profile Name                 Description\n------------------------------------------------------------------------\nmyflexp1                          My first profile\nmyflexp2\nmyflexp3                          2023 profile\ndefault-flex-profile              default flex profile\n",
+      "expected": {
+        "number_of_flex_profiles": 4,
+        "flex_profiles": {
+          "myflexp1": {
+            "description": "My first profile"
+          },
+          "myflexp2": {},
+          "myflexp3": {
+            "description": "2023 profile"
+          },
+          "default-flex-profile": {
+            "description": "default flex profile"
+          }
+        }
+      }
+    }
+  ]
+}

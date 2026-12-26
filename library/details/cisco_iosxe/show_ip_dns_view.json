@@ -1,0 +1,162 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dns view",
+  "schema": {
+    "name": "ShowIpDnsViewResult",
+    "fields": {
+      "views": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DNS view name.",
+          "value": {
+            "name": "View",
+            "fields": {
+              "resolver": {
+                "type": {
+                  "name": "Resolver",
+                  "fields": {
+                    "domain_lookup": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "default_domain_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "domain_search_list": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "name_servers": {
+                      "type": {
+                        "type": "list",
+                        "items": {
+                          "name": "NameServer",
+                          "fields": {
+                            "address": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "vrf": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "server": {
+                "type": {
+                  "name": "Server",
+                  "fields": {
+                    "forwarding_of_queries": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "forwarder_addresses": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DNS view name.",
+            "value": {
+              "type": "ref",
+              "name": "View"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default DNS views with and without a VRF",
+      "input": "DNS View default parameters:\n        DNS Resolver settings:\n        Domain lookup is enabled\n        Default domain name: pm9001_201_dhcp.intranet\n        Domain search list:\n        Domain name-servers:\n            10.10.201.132\n        DNS Server settings:\n        Forwarding of queries is enabled\n        Forwarder addresses:\n\n        DNS View default vrf 65528 parameters:\n        DNS Resolver settings:\n        Domain lookup is enabled\n        Default domain name:\n        Domain search list:\n        Domain name-servers:\n            10.10.201.144 (vrf 65528)\n            10.10.201.2 (vrf 65528)\n        DNS Server settings:\n        Forwarding of queries is enabled\n        Forwarder addresses:",
+      "expected": {
+        "views": {
+          "default": {
+            "resolver": {
+              "domain_lookup": "enabled",
+              "default_domain_name": "pm9001_201_dhcp.intranet",
+              "domain_search_list": [],
+              "name_servers": [
+                {
+                  "address": "10.10.201.132"
+                }
+              ]
+            },
+            "server": {
+              "forwarding_of_queries": "enabled",
+              "forwarder_addresses": []
+            }
+          }
+        },
+        "vrfs": {
+          "65528": {
+            "default": {
+              "resolver": {
+                "domain_lookup": "enabled",
+                "domain_search_list": [],
+                "name_servers": [
+                  {
+                    "address": "10.10.201.144",
+                    "vrf": "65528"
+                  },
+                  {
+                    "address": "10.10.201.2",
+                    "vrf": "65528"
+                  }
+                ]
+              },
+              "server": {
+                "forwarding_of_queries": "enabled",
+                "forwarder_addresses": []
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

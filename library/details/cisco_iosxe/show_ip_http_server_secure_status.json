@@ -1,0 +1,250 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip http server secure status",
+  "schema": {
+    "name": "ShowIpHttpServerStatusResult",
+    "fields": {
+      "http_server": {
+        "type": {
+          "name": "HttpServerStatus",
+          "fields": {
+            "enabled": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active_supplementary_listener_ports": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "authentication_method": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "auth_retry_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "auth_retry_time_window_minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "digest_algorithm": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "access_class": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "ipv4_access_class": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "ipv6_access_class": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "base_path": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "file_upload_enabled": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            },
+            "upload_path": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "help_root": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "max_concurrent_connections": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max_secondary_connections": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "server_idle_timeout_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "server_life_timeout_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "server_session_idle_timeout_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max_requests_per_connection": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "server_linger_time_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "active_session_modules": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "http_secure_server": {
+        "type": {
+          "name": "HttpSecureServerStatus",
+          "fields": {
+            "enabled": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            },
+            "status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "capability_present": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            },
+            "port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ciphersuite": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "tls_versions": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "client_authentication_enabled": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            },
+            "piv_authentication_enabled": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            },
+            "piv_authorization_only_enabled": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            },
+            "trustpoint": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "peer_validation_trustpoint": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "ecdhe_curve": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "active_session_modules": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HTTPS settings with wrapped cipher suites",
+      "input": "HTTP secure server status: Enabled\nHTTP secure server port: 443\nHTTP secure server ciphersuite:  rsa-aes-cbc-sha2 rsa-aes-gcm-sha2\n        dhe-aes-cbc-sha2 dhe-aes-gcm-sha2 ecdhe-rsa-aes-cbc-sha2\n        ecdhe-rsa-aes-gcm-sha2 ecdhe-ecdsa-aes-gcm-sha2 tls13-aes128-gcm-sha256\n        tls13-aes256-gcm-sha384 tls13-chacha20-poly1305-sha256\nHTTP secure server TLS version:  TLSv1.3 TLSv1.2\nHTTP secure server client authentication: Disabled\nHTTP secure server PIV authentication: Disabled\nHTTP secure server PIV authorization only: Disabled\nHTTP secure server trustpoint: INVALID_TP\nHTTP secure server peer validation trustpoint:\nHTTP secure server ECDHE curve: secp256r1\nHTTP secure server active session modules: ALL",
+      "expected": {
+        "http_secure_server": {
+          "enabled": true,
+          "port": 443,
+          "ciphersuite": [
+            "rsa-aes-cbc-sha2",
+            "rsa-aes-gcm-sha2",
+            "dhe-aes-cbc-sha2",
+            "dhe-aes-gcm-sha2",
+            "ecdhe-rsa-aes-cbc-sha2",
+            "ecdhe-rsa-aes-gcm-sha2",
+            "ecdhe-ecdsa-aes-gcm-sha2",
+            "tls13-aes128-gcm-sha256",
+            "tls13-aes256-gcm-sha384",
+            "tls13-chacha20-poly1305-sha256"
+          ],
+          "tls_versions": [
+            "TLSv1.3",
+            "TLSv1.2"
+          ],
+          "client_authentication_enabled": false,
+          "piv_authentication_enabled": false,
+          "piv_authorization_only_enabled": false,
+          "trustpoint": "INVALID_TP",
+          "ecdhe_curve": "secp256r1",
+          "active_session_modules": "ALL"
+        }
+      }
+    }
+  ]
+}

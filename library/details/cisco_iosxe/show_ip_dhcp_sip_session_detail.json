@@ -1,0 +1,220 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp sip session detail",
+  "schema": {
+    "name": "ShowIpDhcpSipSessionDetailResult",
+    "fields": {
+      "total_dhcp_session_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Session VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DHCP SIP client MAC address.",
+            "value": {
+              "name": "Session",
+              "fields": {
+                "uid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "sss_handle": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "aaa_uid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "access_ie_handle": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ip_session_handle": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "shdb_handle": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "current_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_event": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_to_last_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_to_last_event": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "access_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "incoming_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "elapsed_time_start": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ip_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "elapsed_time_since_address_acked": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vrf_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ip_domain": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "circuit_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "remote_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "session_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "default_configs": {
+                  "type": {
+                    "name": "DefaultConfigs",
+                    "fields": {
+                      "class_name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "class_name_length": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ip_domain": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "vrf_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "session_updated": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "dynamic_sync": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Converted session with default settings",
+      "input": "show ip dhcp sip session detail\n\n-----------------  DHCP SIP Session Summary ---------------\nTotal DHCP Session Count: 1\n-----------------------------------------------------------\nDHCP SIP Session context with MAC Address: 3010.e495.b058\nUID                :851\nSSS Hdl            :0x2A00095C\nAAA Uid            :2871\nAccess IE Hdl      :0x31000B2B\nIP Session Hdl     :0x200000B7\nSHDB Hdl           :0xDC00001D\nCurrent State      :Up\nLast State         :Address Authorization\nLast Event         :Address Authorization Done Ev\nLast to Last State :Start-on-sync/reload\nLast to Last Event :Author Done Ev\nAccess interface   :Tunnel1\nIncoming interface :Tunnel1\nElapsed-time(start):00:04:39\nIP Addr            :40.0.0.2\nElapsed-time\n  since Addr acked :00:04:36\nVRF ID               :0\nIP Domain            :0\nCircuit ID         :120.0.40.10\nRemote ID          :unauthenticated\nSession Type       :Converted to Dedicated\nDefault Configs are set as:\n    Class name     : (len = 0)\n    IP Domain      :0\n    VRF ID         :0\nSession updated    :False\nDynamic sync       :False",
+      "expected": {
+        "sessions": {
+          "0": {
+            "3010.e495.b058": {
+              "uid": "851",
+              "sss_handle": "0x2A00095C",
+              "aaa_uid": "2871",
+              "access_ie_handle": "0x31000B2B",
+              "ip_session_handle": "0x200000B7",
+              "shdb_handle": "0xDC00001D",
+              "current_state": "Up",
+              "last_state": "Address Authorization",
+              "last_event": "Address Authorization Done Ev",
+              "last_to_last_state": "Start-on-sync/reload",
+              "last_to_last_event": "Author Done Ev",
+              "access_interface": "Tunnel1",
+              "incoming_interface": "Tunnel1",
+              "elapsed_time_start": "00:04:39",
+              "ip_address": "40.0.0.2",
+              "elapsed_time_since_address_acked": "00:04:36",
+              "vrf_id": "0",
+              "ip_domain": "0",
+              "circuit_id": "120.0.40.10",
+              "remote_id": "unauthenticated",
+              "session_type": "Converted to Dedicated",
+              "session_updated": false,
+              "dynamic_sync": false,
+              "default_configs": {
+                "ip_domain": "0",
+                "vrf_id": "0",
+                "class_name_length": 0
+              }
+            }
+          }
+        },
+        "total_dhcp_session_count": 1
+      }
+    }
+  ]
+}

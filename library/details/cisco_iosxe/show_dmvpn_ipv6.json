@@ -1,0 +1,138 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show dmvpn ipv6",
+  "schema": {
+    "name": "ShowDmvpnIpv6Result",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "name": "Tunnel",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "total_nbma_peers": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "peers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Peer NBMA address.",
+                    "value": {
+                      "name": "Peer",
+                      "fields": {
+                        "peer_number": {
+                          "type": "int",
+                          "required": true,
+                          "description": null
+                        },
+                        "targets": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                            "value": {
+                              "name": "Target",
+                              "fields": {
+                                "peer_tunnel_address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "entry_count": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "state": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "uptime": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "attribute": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hub with two dynamic peers",
+      "input": "show dmvpn ipv6\nLegend: Attrb --> S - Static, D - Dynamic, I - Incomplete\n\tN - NATed, L - Local, X - No Socket\n\tT1 - Route Installed, T2 - Nexthop-override, B - BGP\n\tC - CTS Capable, I2 - Temporary\n\t# Ent --> Number of NHRP entries with same NBMA peer\n\tNHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n\tUpDn Time --> Up or Down Time for a Tunnel\n==========================================================================\n\nInterface: Tunnel1, IPv6 NHRP Details\nType:Hub, Total NBMA Peers (v4/v6): 2\n    1.Peer NBMA Address: 2001:DB8:1201::122\n\tTunnel IPv6 Address: FD00:192::1201\n\tIPv6 Target Network: FD00:192::1201/128\n\t# Ent: 1, Status: UP, UpDn Time: 00:02:39, Cache Attrib: D\n    2.Peer NBMA Address: 2001:DB8:1202::123\n\tTunnel IPv6 Address: FD00:192::1202\n\tIPv6 Target Network: FD00:192::1202/128\n\t# Ent: 1, Status: UP, UpDn Time: 00:02:29, Cache Attrib: D",
+      "expected": {
+        "interfaces": {
+          "Tunnel1": {
+            "IPv6": {
+              "type": "Hub",
+              "total_nbma_peers": 2,
+              "peers": {
+                "2001:DB8:1201::122": {
+                  "peer_number": 1,
+                  "targets": {
+                    "FD00:192::1201/128": {
+                      "entry_count": 1,
+                      "peer_tunnel_address": "FD00:192::1201",
+                      "state": "UP",
+                      "uptime": "00:02:39",
+                      "attribute": "D"
+                    }
+                  }
+                },
+                "2001:DB8:1202::123": {
+                  "peer_number": 2,
+                  "targets": {
+                    "FD00:192::1202/128": {
+                      "entry_count": 1,
+                      "peer_tunnel_address": "FD00:192::1202",
+                      "state": "UP",
+                      "uptime": "00:02:29",
+                      "attribute": "D"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

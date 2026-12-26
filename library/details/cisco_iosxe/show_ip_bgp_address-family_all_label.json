@@ -1,0 +1,79 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip bgp <address-family> all label",
+  "schema": {
+    "name": "ShowIpBgpAllLabelResult",
+    "fields": {
+      "route_distinguishers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP route distinguisher.",
+          "value": {
+            "name": "LabelTable",
+            "fields": {
+              "vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefixes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "PrefixEntry",
+                    "fields": {
+                      "next_hops": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Next-hop IPv4 address.",
+                          "value": {
+                            "name": "LabelEntry",
+                            "fields": {
+                              "in_label": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "out_label": {
+                                "type": {
+                                  "type": "union",
+                                  "options": [
+                                    "int",
+                                    "str"
+                                  ]
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

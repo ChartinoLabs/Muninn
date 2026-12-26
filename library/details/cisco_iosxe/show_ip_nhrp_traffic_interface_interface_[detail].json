@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp traffic interface <interface> [detail]",
+  "schema": {
+    "name": "ShowIpNhrpTrafficResult",
+    "fields": {
+      "global_statistics": {
+        "type": {
+          "name": "GlobalStatistics",
+          "fields": {
+            "sent": {
+              "type": {
+                "name": "Counters",
+                "fields": {
+                  "total": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "messages": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "NHRP message type or suppression counter.",
+                      "value": "int"
+                    },
+                    "required": true,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "received": {
+              "type": {
+                "type": "ref",
+                "name": "Counters"
+              },
+              "required": false,
+              "description": null
+            },
+            "forwarded": {
+              "type": {
+                "type": "ref",
+                "name": "Counters"
+              },
+              "required": false,
+              "description": null
+            },
+            "packet_queue_size": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceTraffic",
+            "fields": {
+              "sent": {
+                "type": {
+                  "type": "ref",
+                  "name": "Counters"
+                },
+                "required": false,
+                "description": null
+              },
+              "received": {
+                "type": {
+                  "type": "ref",
+                  "name": "Counters"
+                },
+                "required": false,
+                "description": null
+              },
+              "forwarded": {
+                "type": {
+                  "type": "ref",
+                  "name": "Counters"
+                },
+                "required": false,
+                "description": null
+              },
+              "max_send_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "usage_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

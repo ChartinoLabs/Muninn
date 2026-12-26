@@ -1,0 +1,63 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nat bpa",
+  "schema": {
+    "name": "ShowIpNatBpaResult",
+    "fields": {
+      "paired_address_pooling": {
+        "type": {
+          "name": "PairedAddressPooling",
+          "fields": {
+            "local_addresses_per_global_address": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "bulk_port_allocation": {
+        "type": {
+          "name": "BulkPortAllocation",
+          "fields": {
+            "port_set_size": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "port_step_size": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "single_set": {
+              "type": "bool",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PAP limit and BPA port set parameters",
+      "input": "Paired Address Pooling (PAP)\n Limit:            1000 local addresses per global address\nBulk Port Allocation (BPA)\n Port set size:    64 ports in each port set allocation\n Port step size:   16\n Single set:       True\n",
+      "expected": {
+        "paired_address_pooling": {
+          "local_addresses_per_global_address": 1000
+        },
+        "bulk_port_allocation": {
+          "port_set_size": 64,
+          "port_step_size": 16,
+          "single_set": true
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip nhrp self",
+  "schema": {
+    "name": "ShowIpNhrpResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Next-hop IPv4 address.",
+              "value": {
+                "name": "Mapping",
+                "fields": {
+                  "created": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "expire": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "flags": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "nbma_address": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "preference": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "requester": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "request_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "no_socket": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "metadata_exchange_framework": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Metadata Exchange Framework type.",
+                      "value": {
+                        "name": "Metadata",
+                        "fields": {
+                          "state": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "ext_data": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static mapping with MEF extensions",
+      "input": "show ip nhrp self\n192.240.1.6/32 via 192.240.1.6\n   Tunnel11 created 00:55:35, never expire \n   Type: static, Flags: router unique local \n   NBMA address: 17.0.1.1\n    (no-socket) \nMetadata Exchange Framework:\n Type\tState\n 1   \tReset\n MEF ext data:0x0\n 2   \tReset\n MEF ext data:0x0\n 3   \tReset\n MEF ext data:0x0\n",
+      "expected": {
+        "interfaces": {
+          "Tunnel11": {
+            "192.240.1.6/32": {
+              "192.240.1.6": {
+                "created": "00:55:35",
+                "expire": "never",
+                "type": "static",
+                "nbma_address": "17.0.1.1",
+                "flags": [
+                  "router",
+                  "unique",
+                  "local"
+                ],
+                "no_socket": true,
+                "metadata_exchange_framework": {
+                  "1": {
+                    "state": "Reset",
+                    "ext_data": "0x0"
+                  },
+                  "2": {
+                    "state": "Reset",
+                    "ext_data": "0x0"
+                  },
+                  "3": {
+                    "state": "Reset",
+                    "ext_data": "0x0"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

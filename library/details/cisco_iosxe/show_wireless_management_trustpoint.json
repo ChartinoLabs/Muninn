@@ -1,0 +1,62 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show wireless management trustpoint",
+  "schema": {
+    "name": "ShowWirelessManagementTrustpointResult",
+    "fields": {
+      "trustpoint_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "certificate_info": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "certificate_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "certificate_hash": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "private_key_info": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "fips_suitability": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Management trustpoint with a self-signed certificate",
+      "input": "Trustpoint Name : vidya-ewlc-5_WLC_TP\nCertificate Info : Available\nCertificate Type : SSC\nCertificate Hash : e8a0c8dd05f874e2bb498492761274125422aa92 \nPrivate key Info : Available\nFIPS suitability : Not Applicable\n",
+      "expected": {
+        "trustpoint_name": "vidya-ewlc-5_WLC_TP",
+        "certificate_info": "Available",
+        "certificate_type": "SSC",
+        "certificate_hash": "e8a0c8dd05f874e2bb498492761274125422aa92",
+        "private_key_info": "Available",
+        "fips_suitability": "Not Applicable"
+      }
+    },
+    {
+      "name": "Empty trustpoint name and unavailable certificate and key",
+      "input": "Trustpoint Name :\nCertificate Info : Not Available\nPrivate key Info : Not Available\nFIPS suitability : Not Applicable\n",
+      "expected": {
+        "certificate_info": "Not Available",
+        "private_key_info": "Not Available",
+        "fips_suitability": "Not Applicable"
+      }
+    }
+  ]
+}

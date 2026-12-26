@@ -1,0 +1,106 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip dhcp snooping track server",
+  "schema": {
+    "name": "ShowIpDhcpSnoopingTrackServerResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DHCP server IP address.",
+            "value": {
+              "name": "Server",
+              "fields": {
+                "mac_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "client_subnet": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "subnet_mask": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "relay_agent_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "last_updated": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP servers tracked across VLANs",
+      "input": "----------------------------------------------------------------------------------------------------------\nVLAN IP-Address      MAC-Address    Client-Subnet   Subnet-Mask     Relay-Agent-Address       Last-Updated\n----------------------------------------------------------------------------------------------------------\n10   20.1.2.1        68ca.e423.b846 20.1.2.0        255.255.255.0   0.0.0.0           Jul 18 2024 09:02:36 \n20   30.1.1.1        68ca.e423.b856 30.1.1.0        255.255.255.0   0.0.0.0           Jul 18 2024 10:40:02 \n20   40.2.1.1        003c.108f.c856 40.1.2.0        255.255.255.0   40.1.2.1          Jul 18 2024 11:03:49 \n50   50.2.2.1        003c.108f.c868 50.2.1.0        255.255.255.0   50.2.1.1          Jul 18 2024 14:15:08 \n410  50.2.2.1        68ca.e423.b87b 50.2.1.0        255.255.255.0   50.2.1.1          Jul 18 2024 14:15:08 ",
+      "expected": {
+        "vlans": {
+          "10": {
+            "20.1.2.1": {
+              "mac_address": "68ca.e423.b846",
+              "client_subnet": "20.1.2.0",
+              "subnet_mask": "255.255.255.0",
+              "relay_agent_address": "0.0.0.0",
+              "last_updated": "Jul 18 2024 09:02:36"
+            }
+          },
+          "20": {
+            "30.1.1.1": {
+              "mac_address": "68ca.e423.b856",
+              "client_subnet": "30.1.1.0",
+              "subnet_mask": "255.255.255.0",
+              "relay_agent_address": "0.0.0.0",
+              "last_updated": "Jul 18 2024 10:40:02"
+            },
+            "40.2.1.1": {
+              "mac_address": "003c.108f.c856",
+              "client_subnet": "40.1.2.0",
+              "subnet_mask": "255.255.255.0",
+              "relay_agent_address": "40.1.2.1",
+              "last_updated": "Jul 18 2024 11:03:49"
+            }
+          },
+          "50": {
+            "50.2.2.1": {
+              "mac_address": "003c.108f.c868",
+              "client_subnet": "50.2.1.0",
+              "subnet_mask": "255.255.255.0",
+              "relay_agent_address": "50.2.1.1",
+              "last_updated": "Jul 18 2024 14:15:08"
+            }
+          },
+          "410": {
+            "50.2.2.1": {
+              "mac_address": "68ca.e423.b87b",
+              "client_subnet": "50.2.1.0",
+              "subnet_mask": "255.255.255.0",
+              "relay_agent_address": "50.2.1.1",
+              "last_updated": "Jul 18 2024 14:15:08"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

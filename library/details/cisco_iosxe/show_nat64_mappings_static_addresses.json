@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show nat64 mappings static addresses",
+  "schema": {
+    "name": "ShowNat64MappingsStaticAddressesResult",
+    "fields": {
+      "addresses": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Static NAT64 IPv4 or IPv6 address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NAT64 mapping direction.",
+            "value": {
+              "name": "Mapping",
+              "fields": {
+                "ref_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Reference counts for IPv4 and IPv6 addresses",
+      "input": "show nat64 mappings static addresses\n\nAddress\n   Direction Ref-Count\n\n5.5.5.5\n   v6v4      10\n2009::2\n   v6v4      1",
+      "expected": {
+        "addresses": {
+          "5.5.5.5": {
+            "v6v4": {
+              "ref_count": 10
+            }
+          },
+          "2009::2": {
+            "v6v4": {
+              "ref_count": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

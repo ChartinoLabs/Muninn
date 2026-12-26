@@ -1,0 +1,33 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip name-servers",
+  "schema": {
+    "name": "ShowIpNameServersResult",
+    "fields": {
+      "name_servers": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interleaved IPv4 and IPv6 resolvers",
+      "input": "\n1:1:1:1::1\n2.2.2.2\n3::3\n2001:DB8:85A3::8A2E:370:7334\n45.34.34.11\n210.67.56.56        \n",
+      "expected": {
+        "name_servers": [
+          "1:1:1:1::1",
+          "2.2.2.2",
+          "3::3",
+          "2001:DB8:85A3::8A2E:370:7334",
+          "45.34.34.11",
+          "210.67.56.56"
+        ]
+      }
+    }
+  ]
+}

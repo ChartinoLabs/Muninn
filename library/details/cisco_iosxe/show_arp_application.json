@@ -1,0 +1,154 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show arp application",
+  "schema": {
+    "name": "ShowArpApplicationResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "clients_registered": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "applications": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Registered ARP application ID.",
+          "value": {
+            "name": "Application",
+            "fields": {
+              "application": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "subblocks": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Registered clients including a name abutting its ID",
+      "input": "Load for five secs: 5%1%; one minute: 6%; five minutes: 7%\nTime source is NTP, 21:20:36.100 EST Fri Nov 11 2016\nNumber of clients registered: 16\n\nApplication         ID      Num of Subblocks\nVRRS                200     0\nARP Backup          201     0\nDHCPD               202     0\nARP HA              203     99789\nASR1000-RP SPA Ether204     0\nVRRS_L3CTRL         205     0\nIP ARP Adj Conn ID  206     0\nIP ARP Probe        207     0\nip arp retry        208     0\nIP Mobility         209     0\nIP Subscriber       210     0\nRG IM               211     0\nB2B NAT             212     0\nMANET INFRA ARP     213     0\nIP ARP Adjacency    214     99791\nIP ARP VLAN ID      215     99791\n        ",
+      "expected": {
+        "clients_registered": 16,
+        "applications": {
+          "200": {
+            "application": "VRRS",
+            "subblocks": 0
+          },
+          "201": {
+            "application": "ARP Backup",
+            "subblocks": 0
+          },
+          "202": {
+            "application": "DHCPD",
+            "subblocks": 0
+          },
+          "203": {
+            "application": "ARP HA",
+            "subblocks": 99789
+          },
+          "204": {
+            "application": "ASR1000-RP SPA Ether",
+            "subblocks": 0
+          },
+          "205": {
+            "application": "VRRS_L3CTRL",
+            "subblocks": 0
+          },
+          "206": {
+            "application": "IP ARP Adj Conn ID",
+            "subblocks": 0
+          },
+          "207": {
+            "application": "IP ARP Probe",
+            "subblocks": 0
+          },
+          "208": {
+            "application": "ip arp retry",
+            "subblocks": 0
+          },
+          "209": {
+            "application": "IP Mobility",
+            "subblocks": 0
+          },
+          "210": {
+            "application": "IP Subscriber",
+            "subblocks": 0
+          },
+          "211": {
+            "application": "RG IM",
+            "subblocks": 0
+          },
+          "212": {
+            "application": "B2B NAT",
+            "subblocks": 0
+          },
+          "213": {
+            "application": "MANET INFRA ARP",
+            "subblocks": 0
+          },
+          "214": {
+            "application": "IP ARP Adjacency",
+            "subblocks": 99791
+          },
+          "215": {
+            "application": "IP ARP VLAN ID",
+            "subblocks": 99791
+          }
+        },
+        "load": {
+          "five_seconds_percent": 5,
+          "five_seconds_interrupt_percent": 1,
+          "one_minute_percent": 6,
+          "five_minutes_percent": 7
+        },
+        "time_source": "NTP, 21:20:36.100 EST Fri Nov 11 2016"
+      }
+    }
+  ]
+}

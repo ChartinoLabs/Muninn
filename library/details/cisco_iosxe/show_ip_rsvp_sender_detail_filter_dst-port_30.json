@@ -1,0 +1,405 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip rsvp sender detail filter dst-port 30",
+  "schema": {
+    "name": "ShowIpRsvpSenderDetailFilterDstPortResult",
+    "fields": {
+      "session_types": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "RSVP session type number.",
+          "value": {
+            "name": "Session",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "paths": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "RSVP path ID handle.",
+                  "value": {
+                    "name": "Path",
+                    "fields": {
+                      "tunnel_sender": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "lsp_id": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "tunnel_destination": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "tunnel_id": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "extended_tunnel_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "path_refresh_sent": {
+                        "type": {
+                          "name": "Refresh",
+                          "fields": {
+                            "next_hop": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "interface": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "session_attributes": {
+                        "type": {
+                          "name": "Attributes",
+                          "fields": {
+                            "setup_priority": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "holding_priority": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "flags_value": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "session_name": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "incoming_ero": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "Hop",
+                            "fields": {
+                              "address": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "length_bytes": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "prefix_length": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "outgoing_ero": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "type": "ref",
+                            "name": "Hop"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "traffic_parameters": {
+                        "type": {
+                          "name": "Traffic",
+                          "fields": {
+                            "rate_bits_per_second": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "max_burst_bytes": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "min_policed_unit_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "max_packet_size_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "fast_reroute": {
+                        "type": {
+                          "name": "FastReroute",
+                          "fields": {
+                            "inbound": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "outbound": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "backup_tunnel": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "label": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "backup_sender_template": {
+                              "type": {
+                                "name": "Sender",
+                                "fields": {
+                                  "tunnel_sender": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "lsp_id": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "backup_filter_spec": {
+                              "type": {
+                                "type": "ref",
+                                "name": "Sender"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "incoming_policy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "incoming_policy_sources": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "outputs": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Interface name.",
+                          "value": {
+                            "name": "OutputPolicy",
+                            "fields": {
+                              "status": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "handle": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "sources": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Explicit routes and selected fast reroute backup",
+      "input": "show ip rsvp sender detail filter dst-port 30\nSession Type 1 (rsvp)\n\nSession Type 7 (te-p2p-lsp)\nPATH:\n  Tun Dest:   100.1.1.2  Tun ID: 30  Ext Tun ID: 100.1.1.3\n  Tun Sender: 100.1.1.3  LSP ID: 40\n  Path refreshes:\n    sent:     to   NHOP 10.1.1.5 on FiveGigabitEthernet0/0/2\n  Session Attr:\n    Setup Prio: 2, Holding Prio: 2\n    Flags: (0x7) Local Prot desired, Label Recording, SE Style\n    Session Name: rt3_t30\n  ERO: (incoming)\n    100.1.1.3 (Strict IPv4 Prefix, 8 bytes, /32)\n    10.1.1.6 (Strict IPv4 Prefix, 8 bytes, /32)\n    10.1.1.5 (Strict IPv4 Prefix, 8 bytes, /32)\n    100.1.1.2 (Strict IPv4 Prefix, 8 bytes, /32)\n  ERO: (outgoing)\n    10.1.1.5 (Strict IPv4 Prefix, 8 bytes, /32)\n    100.1.1.2 (Strict IPv4 Prefix, 8 bytes, /32)\n  Traffic params - Rate: 158K bits/sec, Max. burst: 1K bytes\n    Min Policed Unit: 0 bytes, Max Pkt Size 2147483647 bytes\n  Fast-Reroute Backup info:\n    Inbound  FRR: Not active\n    Outbound FRR: Ready -- backup tunnel selected\n      Backup Tunnel: Tu31       (label 3)\n      Bkup Sender Template:\n        Tun Sender: 10.1.1.9  LSP ID: 40\n      Bkup FilerSpec:\n        Tun Sender: 10.1.1.9, LSP ID: 40\n  Path ID handle: FC000428.\n  Incoming policy: Accepted. Policy source(s): MPLS/TE\n  Status: Proxied\n  Output on FiveGigabitEthernet0/0/2. Policy status: Forwarding. Handle: 7D000405\n    Policy source(s): MPLS/TE\n",
+      "expected": {
+        "session_types": {
+          "1": {
+            "name": "rsvp"
+          },
+          "7": {
+            "name": "te-p2p-lsp",
+            "paths": {
+              "FC000428": {
+                "tunnel_destination": "100.1.1.2",
+                "tunnel_id": 30,
+                "extended_tunnel_id": "100.1.1.3",
+                "tunnel_sender": "100.1.1.3",
+                "lsp_id": 40,
+                "path_refresh_sent": {
+                  "next_hop": "10.1.1.5",
+                  "interface": "FiveGigabitEthernet0/0/2"
+                },
+                "session_attributes": {
+                  "setup_priority": 2,
+                  "holding_priority": 2,
+                  "flags_value": "0x7",
+                  "flags": [
+                    "Local Prot desired",
+                    "Label Recording",
+                    "SE Style"
+                  ],
+                  "session_name": "rt3_t30"
+                },
+                "incoming_ero": [
+                  {
+                    "address": "100.1.1.3",
+                    "type": "Strict IPv4 Prefix",
+                    "length_bytes": 8,
+                    "prefix_length": 32
+                  },
+                  {
+                    "address": "10.1.1.6",
+                    "type": "Strict IPv4 Prefix",
+                    "length_bytes": 8,
+                    "prefix_length": 32
+                  },
+                  {
+                    "address": "10.1.1.5",
+                    "type": "Strict IPv4 Prefix",
+                    "length_bytes": 8,
+                    "prefix_length": 32
+                  },
+                  {
+                    "address": "100.1.1.2",
+                    "type": "Strict IPv4 Prefix",
+                    "length_bytes": 8,
+                    "prefix_length": 32
+                  }
+                ],
+                "outgoing_ero": [
+                  {
+                    "address": "10.1.1.5",
+                    "type": "Strict IPv4 Prefix",
+                    "length_bytes": 8,
+                    "prefix_length": 32
+                  },
+                  {
+                    "address": "100.1.1.2",
+                    "type": "Strict IPv4 Prefix",
+                    "length_bytes": 8,
+                    "prefix_length": 32
+                  }
+                ],
+                "traffic_parameters": {
+                  "rate_bits_per_second": "158K",
+                  "max_burst_bytes": "1K",
+                  "min_policed_unit_bytes": 0,
+                  "max_packet_size_bytes": 2147483647
+                },
+                "fast_reroute": {
+                  "inbound": "Not active",
+                  "outbound": "Ready -- backup tunnel selected",
+                  "backup_tunnel": "Tunnel31",
+                  "label": 3,
+                  "backup_sender_template": {
+                    "tunnel_sender": "10.1.1.9",
+                    "lsp_id": 40
+                  },
+                  "backup_filter_spec": {
+                    "tunnel_sender": "10.1.1.9",
+                    "lsp_id": 40
+                  }
+                },
+                "incoming_policy": "Accepted",
+                "incoming_policy_sources": "MPLS/TE",
+                "status": "Proxied",
+                "outputs": {
+                  "FiveGigabitEthernet0/0/2": {
+                    "status": "Forwarding",
+                    "handle": "7D000405",
+                    "sources": "MPLS/TE"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
