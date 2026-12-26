@@ -1,0 +1,96 @@
+{
+  "os": "cisco_asa",
+  "command": "show arp",
+  "schema": {
+    "name": "ShowAsaArpResult",
+    "fields": {
+      "arp_entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 address in the ARP table.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "list",
+              "items": {
+                "name": "AsaArpEntry",
+                "fields": {
+                  "mac_address": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "age": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "flag": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic ARP entries on multiple logical interfaces",
+      "input": "        outside 1.2.3.4 444e.6df8.b97e 15\n        DMZ 192.168.10.9 0013.2401.01a3 5054\n        DMZ1 172.19.0.5 000c.2911.ebc4 711\n        DMZ2 172.19.1.11 000c.293b.d502 8744\n        INSIDE 10.0.0.1 2401.c75e.3acb 12074\n",
+      "expected": {
+        "arp_entries": {
+          "1.2.3.4": {
+            "outside": [
+              {
+                "mac_address": "444e.6df8.b97e",
+                "age": 15
+              }
+            ]
+          },
+          "192.168.10.9": {
+            "DMZ": [
+              {
+                "mac_address": "0013.2401.01a3",
+                "age": 5054
+              }
+            ]
+          },
+          "172.19.0.5": {
+            "DMZ1": [
+              {
+                "mac_address": "000c.2911.ebc4",
+                "age": 711
+              }
+            ]
+          },
+          "172.19.1.11": {
+            "DMZ2": [
+              {
+                "mac_address": "000c.293b.d502",
+                "age": 8744
+              }
+            ]
+          },
+          "10.0.0.1": {
+            "INSIDE": [
+              {
+                "mac_address": "2401.c75e.3acb",
+                "age": 12074
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

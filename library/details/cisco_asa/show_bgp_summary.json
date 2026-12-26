@@ -1,0 +1,371 @@
+{
+  "os": "cisco_asa",
+  "command": "show bgp summary",
+  "schema": {
+    "name": "ShowAsaBgpSummaryResult",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "local_as": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "table_version": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "main_routing_table_version": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "memory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry type in the BGP table.",
+          "value": {
+            "name": "MemoryEntry",
+            "fields": {
+              "entries": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "bestpath_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_bytes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "multipath_network_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "multipath_paths": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_memory_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "prefixes_added": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "prefixes_removed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "paths_added": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "paths_removed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "scan_interval_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "AsaNeighborEntry",
+            "fields": {
+              "version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "msg_rcvd": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "msg_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "table_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "in_queue": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "out_queue": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "up_down": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefixes_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active and idle neighbors with community counters",
+      "input": "BGP router identifier 172.25.40.2, local AS number 65045\nBGP table version is 230, main routing table version 230\n117 network entries using 23400 bytes of memory\n117 path entries using 9360 bytes of memory\n19/19 BGP path/bestpath attribute entries using 3952 bytes of memory\n16 BGP AS-PATH entries using 624 bytes of memory\n2 BGP community entries using 48 bytes of memory\n0 BGP route-map cache entries using 0 bytes of memory\n0 BGP filter-list cache entries using 0 bytes of memory\nBGP using 37384 total bytes of memory\nBGP activity 161/44 prefixes, 173/56 paths, scan interval 60 secs\n\nNeighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n172.16.243.53   4          186 19905   16353        230    0    0 4d06h  111     \n172.16.248.53   4          196 0       0              1    0    0 never  Idle",
+      "expected": {
+        "router_id": "172.25.40.2",
+        "local_as": "65045",
+        "table_version": 230,
+        "main_routing_table_version": 230,
+        "memory": {
+          "network": {
+            "entries": 117,
+            "memory_bytes": 23400
+          },
+          "path": {
+            "entries": 117,
+            "memory_bytes": 9360
+          },
+          "BGP path/bestpath attribute": {
+            "entries": 19,
+            "memory_bytes": 3952,
+            "bestpath_entries": 19
+          },
+          "BGP AS-PATH": {
+            "entries": 16,
+            "memory_bytes": 624
+          },
+          "BGP community": {
+            "entries": 2,
+            "memory_bytes": 48
+          },
+          "BGP route-map cache": {
+            "entries": 0,
+            "memory_bytes": 0
+          },
+          "BGP filter-list cache": {
+            "entries": 0,
+            "memory_bytes": 0
+          }
+        },
+        "total_memory_bytes": 37384,
+        "prefixes_added": 161,
+        "prefixes_removed": 44,
+        "paths_added": 173,
+        "paths_removed": 56,
+        "scan_interval_seconds": 60,
+        "neighbors": {
+          "172.16.243.53": {
+            "version": 4,
+            "remote_as": "186",
+            "msg_rcvd": 19905,
+            "msg_sent": 16353,
+            "table_version": 230,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "4d06h",
+            "prefixes_received": 111
+          },
+          "172.16.248.53": {
+            "version": 4,
+            "remote_as": "196",
+            "msg_rcvd": 0,
+            "msg_sent": 0,
+            "table_version": 1,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "never",
+            "state": "Idle"
+          }
+        }
+      }
+    },
+    {
+      "name": "Extended community memory counters",
+      "input": "BGP router identifier 10.10.254.1, local AS number 65101\nBGP table version is 9, main routing table version 9\n8 network entries using 1600 bytes of memory\n8 path entries using 640 bytes of memory\n8/7 BGP path/bestpath attribute entries using 1664 bytes of memory\n4 BGP extended community entries using 96 bytes of memory\n0 BGP route-map cache entries using 0 bytes of memory\n0 BGP filter-list cache entries using 0 bytes of memory\nBGP using 4000 total bytes of memory\nBGP activity 8/0 prefixes, 8/0 paths, scan interval 60 secs\n\nNeighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n10.10.254.1     4        65101 961788  961836         9    0    0 4w6d  5       \n10.10.254.9     4        65101 961784  961836         9    0    0 4w6d  1   ",
+      "expected": {
+        "router_id": "10.10.254.1",
+        "local_as": "65101",
+        "table_version": 9,
+        "main_routing_table_version": 9,
+        "memory": {
+          "network": {
+            "entries": 8,
+            "memory_bytes": 1600
+          },
+          "path": {
+            "entries": 8,
+            "memory_bytes": 640
+          },
+          "BGP path/bestpath attribute": {
+            "entries": 8,
+            "memory_bytes": 1664,
+            "bestpath_entries": 7
+          },
+          "BGP extended community": {
+            "entries": 4,
+            "memory_bytes": 96
+          },
+          "BGP route-map cache": {
+            "entries": 0,
+            "memory_bytes": 0
+          },
+          "BGP filter-list cache": {
+            "entries": 0,
+            "memory_bytes": 0
+          }
+        },
+        "total_memory_bytes": 4000,
+        "prefixes_added": 8,
+        "prefixes_removed": 0,
+        "paths_added": 8,
+        "paths_removed": 0,
+        "scan_interval_seconds": 60,
+        "neighbors": {
+          "10.10.254.1": {
+            "version": 4,
+            "remote_as": "65101",
+            "msg_rcvd": 961788,
+            "msg_sent": 961836,
+            "table_version": 9,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "4w6d",
+            "prefixes_received": 5
+          },
+          "10.10.254.9": {
+            "version": 4,
+            "remote_as": "65101",
+            "msg_rcvd": 961784,
+            "msg_sent": 961836,
+            "table_version": 9,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "4w6d",
+            "prefixes_received": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Multipath network and path counts",
+      "input": "BGP router identifier 10.3.230.2, local AS number 65503\nBGP table version is 45, main routing table version 45\n20 network entries using 4000 bytes of memory\n23 path entries using 1840 bytes of memory\n3 multipath network entries and 6 multipath paths\n6/6 BGP path/bestpath attribute entries using 1248 bytes of memory\n1 BGP AS-PATH entries using 40 bytes of memory\n0 BGP route-map cache entries using 0 bytes of memory\n0 BGP filter-list cache entries using 0 bytes of memory\nBGP using 7128 total bytes of memory\nBGP activity 20/0 prefixes, 24/1 paths, scan interval 60 secs\n \nNeighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n10.13.24.52     4        65423 280687  253252        45    0    0 27w5d  3      \n10.13.24.54     4        65423 280684  253232        45    0    0 27w5d  3",
+      "expected": {
+        "router_id": "10.3.230.2",
+        "local_as": "65503",
+        "table_version": 45,
+        "main_routing_table_version": 45,
+        "memory": {
+          "network": {
+            "entries": 20,
+            "memory_bytes": 4000
+          },
+          "path": {
+            "entries": 23,
+            "memory_bytes": 1840
+          },
+          "BGP path/bestpath attribute": {
+            "entries": 6,
+            "memory_bytes": 1248,
+            "bestpath_entries": 6
+          },
+          "BGP AS-PATH": {
+            "entries": 1,
+            "memory_bytes": 40
+          },
+          "BGP route-map cache": {
+            "entries": 0,
+            "memory_bytes": 0
+          },
+          "BGP filter-list cache": {
+            "entries": 0,
+            "memory_bytes": 0
+          }
+        },
+        "multipath_network_entries": 3,
+        "multipath_paths": 6,
+        "total_memory_bytes": 7128,
+        "prefixes_added": 20,
+        "prefixes_removed": 0,
+        "paths_added": 24,
+        "paths_removed": 1,
+        "scan_interval_seconds": 60,
+        "neighbors": {
+          "10.13.24.52": {
+            "version": 4,
+            "remote_as": "65423",
+            "msg_rcvd": 280687,
+            "msg_sent": 253252,
+            "table_version": 45,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "27w5d",
+            "prefixes_received": 3
+          },
+          "10.13.24.54": {
+            "version": 4,
+            "remote_as": "65423",
+            "msg_rcvd": 280684,
+            "msg_sent": 253232,
+            "table_version": 45,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "27w5d",
+            "prefixes_received": 3
+          }
+        }
+      }
+    }
+  ]
+}

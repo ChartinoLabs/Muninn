@@ -1,0 +1,159 @@
+{
+  "os": "cisco_asa",
+  "command": "show xlate",
+  "schema": {
+    "name": "ShowXlateResult",
+    "fields": {
+      "in_use": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "most_used": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "translations": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Translation",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "from_interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "from_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "to_interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "to_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "idle": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "timeout": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped address groups and repeated translations",
+      "input": "5 in use, 5 most used\nFlags: D - DNS, i - dynamic, r - portmap, s - static, I - identity, T - twice\ne - extended\nNAT from any:10.90.67.2 to any:10.9.1.0/24\nflags idle 277:05:26 timeout 0:00:00\nNAT from any:10.1.1.0/24 to any:172.16.1.0/24\nflags idle 277:05:26 timeout 0:00:00\nNAT from any:10.90.67.2 to any:10.86.94.0\nflags idle 277:05:26 timeout 0:00:00\nNAT from any:10.9.0.9, 10.9.0.10/31, 10.9.0.12/30,\n10.9.0.16/28, 10.9.0.32/29, 10.9.0.40/30,\n10.9.0.44/31 to any:0.0.0.0\nflags idle 277:05:26 timeout 0:00:00\nNAT from any:10.1.1.0/24 to any:172.16.1.0/24\nflags idle 277:05:14 timeout 0:00:00\nNAT from inside:192.168.1.150 to outside:172.18.254.252 flags s idle 0:01:37 timeout 0:00:00\n",
+      "expected": {
+        "in_use": 5,
+        "most_used": 5,
+        "translations": [
+          {
+            "type": "NAT",
+            "from_interface": "any",
+            "from_addresses": [
+              "10.90.67.2"
+            ],
+            "to_interface": "any",
+            "to_address": "10.9.1.0/24",
+            "idle": "277:05:26",
+            "timeout": "0:00:00"
+          },
+          {
+            "type": "NAT",
+            "from_interface": "any",
+            "from_addresses": [
+              "10.1.1.0/24"
+            ],
+            "to_interface": "any",
+            "to_address": "172.16.1.0/24",
+            "idle": "277:05:26",
+            "timeout": "0:00:00"
+          },
+          {
+            "type": "NAT",
+            "from_interface": "any",
+            "from_addresses": [
+              "10.90.67.2"
+            ],
+            "to_interface": "any",
+            "to_address": "10.86.94.0",
+            "idle": "277:05:26",
+            "timeout": "0:00:00"
+          },
+          {
+            "type": "NAT",
+            "from_interface": "any",
+            "from_addresses": [
+              "10.9.0.9",
+              "10.9.0.10/31",
+              "10.9.0.12/30",
+              "10.9.0.16/28",
+              "10.9.0.32/29",
+              "10.9.0.40/30",
+              "10.9.0.44/31"
+            ],
+            "to_interface": "any",
+            "to_address": "0.0.0.0",
+            "idle": "277:05:26",
+            "timeout": "0:00:00"
+          },
+          {
+            "type": "NAT",
+            "from_interface": "any",
+            "from_addresses": [
+              "10.1.1.0/24"
+            ],
+            "to_interface": "any",
+            "to_address": "172.16.1.0/24",
+            "idle": "277:05:14",
+            "timeout": "0:00:00"
+          },
+          {
+            "type": "NAT",
+            "from_interface": "inside",
+            "from_addresses": [
+              "192.168.1.150"
+            ],
+            "to_interface": "outside",
+            "to_address": "172.18.254.252",
+            "idle": "0:01:37",
+            "timeout": "0:00:00",
+            "flags": "s"
+          }
+        ]
+      }
+    }
+  ]
+}

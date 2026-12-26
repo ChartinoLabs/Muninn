@@ -1,0 +1,65 @@
+{
+  "os": "cisco_asa",
+  "command": "show failover interface",
+  "schema": {
+    "name": "ShowFailoverInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "FailoverInterface",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "system_ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "my_ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "other_ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Failover and state links using IPv6",
+      "input": "        interface folink GigabitEthernet0/2\n                System IP Address: 2001:db8:cafe:ffee::a/127\n                My IP Address    : 2001:db8:cafe:ffee::a\n                Other IP Address : 2001:db8:cafe:ffee::b\n        interface foupdateif GigabitEthernet0/3\n                System IP Address: 2001:db8:cafe:ffae::a/127\n                My IP Address    : 2001:db8:cafe:ffae::a\n                Other IP Address : 2001:db8:cafe:ffae::b\n",
+      "expected": {
+        "interfaces": {
+          "folink": {
+            "interface": "GigabitEthernet0/2",
+            "system_ip_address": "2001:db8:cafe:ffee::a/127",
+            "my_ip_address": "2001:db8:cafe:ffee::a",
+            "other_ip_address": "2001:db8:cafe:ffee::b"
+          },
+          "foupdateif": {
+            "interface": "GigabitEthernet0/3",
+            "system_ip_address": "2001:db8:cafe:ffae::a/127",
+            "my_ip_address": "2001:db8:cafe:ffae::a",
+            "other_ip_address": "2001:db8:cafe:ffae::b"
+          }
+        }
+      }
+    }
+  ]
+}

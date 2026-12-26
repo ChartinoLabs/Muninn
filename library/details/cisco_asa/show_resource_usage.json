@@ -1,0 +1,243 @@
+{
+  "os": "cisco_asa",
+  "command": "show resource usage",
+  "schema": {
+    "name": "ShowResourceUsageResult",
+    "fields": {
+      "contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Security context name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Resource including any [rate] qualifier.",
+            "value": {
+              "name": "ResourceUsage",
+              "fields": {
+                "current": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "peak": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "limit": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "denied": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "System resource counts and rates with unavailable limits",
+      "input": "\nResource              Current         Peak      Limit        Denied Context\nSSH                         1            5          5             0 System\nASDM                        1            1          5             0 System\nSyslogs [rate]             18          861        N/A             0 System\nConns                  176981      1999939    2000000      16815496 System\nXlates                   9873        70234        N/A             0 System\nHosts                   56874      1996513        N/A             0 System\nConns [rate]             1227       103095        N/A             0 System\nInspects [rate]           435        88557        N/A             0 System\n    ",
+      "expected": {
+        "contexts": {
+          "System": {
+            "SSH": {
+              "current": 1,
+              "peak": 5,
+              "denied": 0,
+              "limit": 5
+            },
+            "ASDM": {
+              "current": 1,
+              "peak": 1,
+              "denied": 0,
+              "limit": 5
+            },
+            "Syslogs [rate]": {
+              "current": 18,
+              "peak": 861,
+              "denied": 0
+            },
+            "Conns": {
+              "current": 176981,
+              "peak": 1999939,
+              "denied": 16815496,
+              "limit": 2000000
+            },
+            "Xlates": {
+              "current": 9873,
+              "peak": 70234,
+              "denied": 0
+            },
+            "Hosts": {
+              "current": 56874,
+              "peak": 1996513,
+              "denied": 0
+            },
+            "Conns [rate]": {
+              "current": 1227,
+              "peak": 103095,
+              "denied": 0
+            },
+            "Inspects [rate]": {
+              "current": 435,
+              "peak": 88557,
+              "denied": 0
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple contexts and unlimited resources",
+      "input": "Resource                 Current        Peak      Limit        Denied Context\nTelnet                         0           1          5             0 admin\nSSH Server                     2           5          5             0 admin\nASDM                           1           5          5            18 admin\nSyslogs [rate]                 0        1153  unlimited             0 admin\nConns                        177         319  unlimited             0 admin\nHosts                         11          19  unlimited             0 admin\nInspects [rate]                0          99  unlimited             0 admin\nRoutes                         3           3  unlimited             0 admin\nSyslogs [rate]                 0         112  unlimited             0 DATA\nConns                         20        1031  unlimited             0 DATA\nHosts                         18          28  unlimited             0 DATA\nInspects [rate]                0          73  unlimited             0 DATA\nRoutes                        30          30  unlimited             0 DATA\nSyslogs [rate]               329        6727  unlimited             0 TEST\nConns                       5802       32491  unlimited             0 TEST\nXlates                       943         944  unlimited             0 TEST\nHosts                       2085        7120  unlimited             0 TEST\nConns [rate]                 605        7235  unlimited             0 TEST\nInspects [rate]              510        3574  unlimited             0 TEST\nRoutes                       701         701  unlimited             0 TEST\nS = System: Combined context limits exceed the system limit; the system limit is shown\n",
+      "expected": {
+        "contexts": {
+          "admin": {
+            "Telnet": {
+              "current": 0,
+              "peak": 1,
+              "denied": 0,
+              "limit": 5
+            },
+            "SSH Server": {
+              "current": 2,
+              "peak": 5,
+              "denied": 0,
+              "limit": 5
+            },
+            "ASDM": {
+              "current": 1,
+              "peak": 5,
+              "denied": 18,
+              "limit": 5
+            },
+            "Syslogs [rate]": {
+              "current": 0,
+              "peak": 1153,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Conns": {
+              "current": 177,
+              "peak": 319,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Hosts": {
+              "current": 11,
+              "peak": 19,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Inspects [rate]": {
+              "current": 0,
+              "peak": 99,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Routes": {
+              "current": 3,
+              "peak": 3,
+              "denied": 0,
+              "limit": "unlimited"
+            }
+          },
+          "DATA": {
+            "Syslogs [rate]": {
+              "current": 0,
+              "peak": 112,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Conns": {
+              "current": 20,
+              "peak": 1031,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Hosts": {
+              "current": 18,
+              "peak": 28,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Inspects [rate]": {
+              "current": 0,
+              "peak": 73,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Routes": {
+              "current": 30,
+              "peak": 30,
+              "denied": 0,
+              "limit": "unlimited"
+            }
+          },
+          "TEST": {
+            "Syslogs [rate]": {
+              "current": 329,
+              "peak": 6727,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Conns": {
+              "current": 5802,
+              "peak": 32491,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Xlates": {
+              "current": 943,
+              "peak": 944,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Hosts": {
+              "current": 2085,
+              "peak": 7120,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Conns [rate]": {
+              "current": 605,
+              "peak": 7235,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Inspects [rate]": {
+              "current": 510,
+              "peak": 3574,
+              "denied": 0,
+              "limit": "unlimited"
+            },
+            "Routes": {
+              "current": 701,
+              "peak": 701,
+              "denied": 0,
+              "limit": "unlimited"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

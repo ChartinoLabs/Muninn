@@ -1,0 +1,337 @@
+{
+  "os": "cisco_asa",
+  "command": "show asp drop",
+  "schema": {
+    "name": "ShowAsaAspDropResult",
+    "fields": {
+      "frame_drops": {
+        "type": {
+          "name": "AsaDropSection",
+          "fields": {
+            "drops": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Reason for dropping packets.",
+                "value": {
+                  "name": "AsaDropEntry",
+                  "fields": {
+                    "description": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "last_clearing": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "flow_drops": {
+        "type": {
+          "type": "ref",
+          "name": "AsaDropSection"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Frame and flow drops with clearing times",
+      "input": "\nFrame drop:\n  Reverse-path verify failed (rpf-violated)                                   23\n  Flow is denied by configured rule (acl-drop)                                29\n  Slowpath security checks failed (sp-security-failed)                        11\n  FP L2 rule drop (l2_acl)                                                    35\n  FP no mcast output intrf (no-mcast-intrf)                                   31\n\nLast clearing: 10:43:33 EDT Mar 27 2019 by genie\n\nFlow drop:\n  NAT failed (nat-failed)                                                    528\n  Inspection failure (inspect-fail)                                        67870\n  SSL received close alert (ssl-received-close-alert)                          9\nLast clearing: 10:43:33 EDT Mar 27 2019 by genie    \n    ",
+      "expected": {
+        "frame_drops": {
+          "drops": {
+            "rpf-violated": {
+              "description": "Reverse-path verify failed",
+              "count": 23
+            },
+            "acl-drop": {
+              "description": "Flow is denied by configured rule",
+              "count": 29
+            },
+            "sp-security-failed": {
+              "description": "Slowpath security checks failed",
+              "count": 11
+            },
+            "l2_acl": {
+              "description": "FP L2 rule drop",
+              "count": 35
+            },
+            "no-mcast-intrf": {
+              "description": "FP no mcast output intrf",
+              "count": 31
+            }
+          },
+          "last_clearing": "10:43:33 EDT Mar 27 2019 by genie"
+        },
+        "flow_drops": {
+          "drops": {
+            "nat-failed": {
+              "description": "NAT failed",
+              "count": 528
+            },
+            "inspect-fail": {
+              "description": "Inspection failure",
+              "count": 67870
+            },
+            "ssl-received-close-alert": {
+              "description": "SSL received close alert",
+              "count": 9
+            }
+          },
+          "last_clearing": "10:43:33 EDT Mar 27 2019 by genie"
+        }
+      }
+    },
+    {
+      "name": "Truncated drop reason and counters that have never been cleared",
+      "input": "Frame drop:\n  NAT-T keepalive message (natt-keepalive)                             140080931\n  Bad IPSEC NATT packet (bad-ipsec-natt)                                      46\n  IPSEC tunnel is down (ipsec-tun-down)                                   231724\n  SVC Module received bad data length (mp-svc-bad-length)                     19\n  SVC Module does not have a channel for reinjection (mp-svc-no-channel)                                   156927\n  SVC Module does not have a session (mp-svc-no-session)                   46067\n  SVC Module is in flow control (mp-svc-flow-control)                    3479607\n  SVC Module unable to fragment packet (mp-svc-no-fragment)               148934\n  Invalid IP header (invalid-ip-header)                                       10\n  Unsupported IP version (unsupported-ip-version)                              6\n  Invalid IP length (invalid-ip-length)                                       51\n  No valid adjacency (no-adjacency)                                          375\n  No route to host (no-route)                                           28187272\n  Flow is denied by configured rule (acl-drop)                         121615702\n  Flow denied due to resource limitation (unable-to-create-flow)            1699\n  Invalid SPI (np-sp-invalid-spi)                                          71490\n  First TCP packet not SYN (tcp-not-syn)                                 7165487\n  Bad TCP checksum (bad-tcp-cksum)                                           865\n  Bad TCP flags (bad-tcp-flags)                                              465\n  TCP failed 3 way handshake (tcp-3whs-failed)                            574098\n  TCP RST/FIN out of order (tcp-rstfin-ooo)                              4599450\n  TCP SEQ in SYN/SYNACK invalid (tcp-seq-syn-diff)                            54\n  TCP packet SEQ past window (tcp-seq-past-win)                            66133\n  TCP invalid ACK (tcp-invalid-ack)                                        56816\n  TCP Out-of-Order packet buffer full (tcp-buffer-full)                        9\n  TCP global Out-of-Order packet buffer full (tcp-global-buffer-full)        943\n  TCP Out-of-Order packet buffer timeout (tcp-buffer-timeout)                224\n  TCP RST/SYN in window (tcp-rst-syn-in-win)                               50482\n  TCP dup of packet in Out-of-Order queue (tcp-dup-in-queue)                 390\n  TCP packet failed PAWS test (tcp-paws-fail)                             122137\n  SSL first record invalid (ssl-first-record-invalid)                         53\n  CTM returned error (ctm-error)                                             651\n  Early security checks failed (security-failed)                          277057\n  Slowpath security checks failed (sp-security-failed)                    144251\n  IP option drop (invalid-ip-option)                                       49356\n  ICMP Error Inspect no existing conn (inspect-icmp-error-no-existing-conn)                                    50\n  FP L2 rule drop (l2_acl)                                               5664741\n  Unable to obtain connection lock (connection-lock)                           1\n  Interface is down (interface-down)                                        1226\n  Dropped pending packets in a closed socket (np-socket-closed)           245209\n  Dropped pending packets due to a failed attempt to get an internal socket lock (np-socket-lock-failu          1\n\nLast clearing: Never\n\nFlow drop:\n  VPN handle not found (vpn-handle-not-found)                                  8\n  SVC replacement connection established (svc-replacement-conn)           265258\n  IPSec inner policy mismatch failure (ipsec-selector-failure)                 2\n  VPN overlap conflict (vpn-overlap-conflict)                              16388\n  VPN decryption missing (vpn-missing-decrypt)                           2337600\n  Flow is denied by access rule (acl-drop)                             480826360\n  Inspection failure (inspect-fail)                                         9314\n  SSL bad record detected (ssl-bad-record-detect)                            999\n  SSL handshake failed (ssl-handshake-failed)                             199468\n  DTLS hello processed and closed (dtls-hello-close)                     3961576\n  CTM crypto request error (ctm-crypto-request-error)                         10\n  SSL record decryption failed (ssl-record-decrypt-error)                    277\n  SVC inner policy mismatch failure (svc-selector-failure)                357898\n\nLast clearing: Never",
+      "expected": {
+        "frame_drops": {
+          "drops": {
+            "natt-keepalive": {
+              "description": "NAT-T keepalive message",
+              "count": 140080931
+            },
+            "bad-ipsec-natt": {
+              "description": "Bad IPSEC NATT packet",
+              "count": 46
+            },
+            "ipsec-tun-down": {
+              "description": "IPSEC tunnel is down",
+              "count": 231724
+            },
+            "mp-svc-bad-length": {
+              "description": "SVC Module received bad data length",
+              "count": 19
+            },
+            "mp-svc-no-channel": {
+              "description": "SVC Module does not have a channel for reinjection",
+              "count": 156927
+            },
+            "mp-svc-no-session": {
+              "description": "SVC Module does not have a session",
+              "count": 46067
+            },
+            "mp-svc-flow-control": {
+              "description": "SVC Module is in flow control",
+              "count": 3479607
+            },
+            "mp-svc-no-fragment": {
+              "description": "SVC Module unable to fragment packet",
+              "count": 148934
+            },
+            "invalid-ip-header": {
+              "description": "Invalid IP header",
+              "count": 10
+            },
+            "unsupported-ip-version": {
+              "description": "Unsupported IP version",
+              "count": 6
+            },
+            "invalid-ip-length": {
+              "description": "Invalid IP length",
+              "count": 51
+            },
+            "no-adjacency": {
+              "description": "No valid adjacency",
+              "count": 375
+            },
+            "no-route": {
+              "description": "No route to host",
+              "count": 28187272
+            },
+            "acl-drop": {
+              "description": "Flow is denied by configured rule",
+              "count": 121615702
+            },
+            "unable-to-create-flow": {
+              "description": "Flow denied due to resource limitation",
+              "count": 1699
+            },
+            "np-sp-invalid-spi": {
+              "description": "Invalid SPI",
+              "count": 71490
+            },
+            "tcp-not-syn": {
+              "description": "First TCP packet not SYN",
+              "count": 7165487
+            },
+            "bad-tcp-cksum": {
+              "description": "Bad TCP checksum",
+              "count": 865
+            },
+            "bad-tcp-flags": {
+              "description": "Bad TCP flags",
+              "count": 465
+            },
+            "tcp-3whs-failed": {
+              "description": "TCP failed 3 way handshake",
+              "count": 574098
+            },
+            "tcp-rstfin-ooo": {
+              "description": "TCP RST/FIN out of order",
+              "count": 4599450
+            },
+            "tcp-seq-syn-diff": {
+              "description": "TCP SEQ in SYN/SYNACK invalid",
+              "count": 54
+            },
+            "tcp-seq-past-win": {
+              "description": "TCP packet SEQ past window",
+              "count": 66133
+            },
+            "tcp-invalid-ack": {
+              "description": "TCP invalid ACK",
+              "count": 56816
+            },
+            "tcp-buffer-full": {
+              "description": "TCP Out-of-Order packet buffer full",
+              "count": 9
+            },
+            "tcp-global-buffer-full": {
+              "description": "TCP global Out-of-Order packet buffer full",
+              "count": 943
+            },
+            "tcp-buffer-timeout": {
+              "description": "TCP Out-of-Order packet buffer timeout",
+              "count": 224
+            },
+            "tcp-rst-syn-in-win": {
+              "description": "TCP RST/SYN in window",
+              "count": 50482
+            },
+            "tcp-dup-in-queue": {
+              "description": "TCP dup of packet in Out-of-Order queue",
+              "count": 390
+            },
+            "tcp-paws-fail": {
+              "description": "TCP packet failed PAWS test",
+              "count": 122137
+            },
+            "ssl-first-record-invalid": {
+              "description": "SSL first record invalid",
+              "count": 53
+            },
+            "ctm-error": {
+              "description": "CTM returned error",
+              "count": 651
+            },
+            "security-failed": {
+              "description": "Early security checks failed",
+              "count": 277057
+            },
+            "sp-security-failed": {
+              "description": "Slowpath security checks failed",
+              "count": 144251
+            },
+            "invalid-ip-option": {
+              "description": "IP option drop",
+              "count": 49356
+            },
+            "inspect-icmp-error-no-existing-conn": {
+              "description": "ICMP Error Inspect no existing conn",
+              "count": 50
+            },
+            "l2_acl": {
+              "description": "FP L2 rule drop",
+              "count": 5664741
+            },
+            "connection-lock": {
+              "description": "Unable to obtain connection lock",
+              "count": 1
+            },
+            "interface-down": {
+              "description": "Interface is down",
+              "count": 1226
+            },
+            "np-socket-closed": {
+              "description": "Dropped pending packets in a closed socket",
+              "count": 245209
+            },
+            "np-socket-lock-failu": {
+              "description": "Dropped pending packets due to a failed attempt to get an internal socket lock",
+              "count": 1
+            }
+          },
+          "last_clearing": "Never"
+        },
+        "flow_drops": {
+          "drops": {
+            "vpn-handle-not-found": {
+              "description": "VPN handle not found",
+              "count": 8
+            },
+            "svc-replacement-conn": {
+              "description": "SVC replacement connection established",
+              "count": 265258
+            },
+            "ipsec-selector-failure": {
+              "description": "IPSec inner policy mismatch failure",
+              "count": 2
+            },
+            "vpn-overlap-conflict": {
+              "description": "VPN overlap conflict",
+              "count": 16388
+            },
+            "vpn-missing-decrypt": {
+              "description": "VPN decryption missing",
+              "count": 2337600
+            },
+            "acl-drop": {
+              "description": "Flow is denied by access rule",
+              "count": 480826360
+            },
+            "inspect-fail": {
+              "description": "Inspection failure",
+              "count": 9314
+            },
+            "ssl-bad-record-detect": {
+              "description": "SSL bad record detected",
+              "count": 999
+            },
+            "ssl-handshake-failed": {
+              "description": "SSL handshake failed",
+              "count": 199468
+            },
+            "dtls-hello-close": {
+              "description": "DTLS hello processed and closed",
+              "count": 3961576
+            },
+            "ctm-crypto-request-error": {
+              "description": "CTM crypto request error",
+              "count": 10
+            },
+            "ssl-record-decrypt-error": {
+              "description": "SSL record decryption failed",
+              "count": 277
+            },
+            "svc-selector-failure": {
+              "description": "SVC inner policy mismatch failure",
+              "count": 357898
+            }
+          },
+          "last_clearing": "Never"
+        }
+      }
+    }
+  ]
+}

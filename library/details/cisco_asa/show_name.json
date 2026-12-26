@@ -1,0 +1,41 @@
+{
+  "os": "cisco_asa",
+  "command": "show name",
+  "schema": {
+    "name": "ShowNameResult",
+    "fields": {
+      "names": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Configured name.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Named hosts sharing addresses",
+      "input": "name 10.1.1.1 server\nname 10.1.1.10 server1\nname 10.1.10.1 server-1\nname 10.1.1.1 server_1\nname 10.10.1.1 server_web\nname 10.1.10.10 server-db\nname 10.10.1.10 server_web1\nname 10.10.10.10 server-web1\nname 10.1.1.100 1server\nname 10.1.100.100 1-server\nname 10.100.1.100 1_server\nname 10.100.100.100 server2\n",
+      "expected": {
+        "names": {
+          "server": "10.1.1.1",
+          "server1": "10.1.1.10",
+          "server-1": "10.1.10.1",
+          "server_1": "10.1.1.1",
+          "server_web": "10.10.1.1",
+          "server-db": "10.1.10.10",
+          "server_web1": "10.10.1.10",
+          "server-web1": "10.10.10.10",
+          "1server": "10.1.1.100",
+          "1-server": "10.1.100.100",
+          "1_server": "10.100.1.100",
+          "server2": "10.100.100.100"
+        }
+      }
+    }
+  ]
+}

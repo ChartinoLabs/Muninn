@@ -1,0 +1,524 @@
+{
+  "os": "cisco_asa",
+  "command": "show logging",
+  "schema": {
+    "name": "ShowLoggingResult",
+    "fields": {
+      "facility": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "settings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Logging setting or destination name.",
+          "value": {
+            "name": "LoggingSetting",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "level": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "facility": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "messages_logged": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "hosts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Syslog server address.",
+          "value": {
+            "name": "LogHost",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "global_tcp_syslog_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "TCP syslog counter name.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "messages": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "LogEntry",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "device_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "severity": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "message_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Timestamped events without an identifier",
+      "input": "Syslog logging: enabled\n    Facility: 20\n    Timestamp logging: enabled\n    Hide Username logging: disabled\n    Standby logging: disabled\n    Debug-trace logging: disabled\n    Console logging: enabled\n    Monitor logging: disabled\n    Buffer logging: level warnings, 10003 messages logged\n    Trap logging: level informational, facility 20, 39294 messages logged\n    Global TCP syslog stats::\n        NOT_PUTABLE: 0, ALL_CHANNEL_DOWN: 0\n        CHANNEL_FLAP_CNT: 0, SYSLOG_PKT_LOSS: 0\n        PARTIAL_REWRITE_CNT: 0\n    Permit-hostdown logging: disabled\n    History logging: enabled\n    Device ID: disabled\n    Mail logging: disabled\n    ASDM logging: level info, 53243234 messages logged\nAug 15 2019 13:44:38: %ASA-6-305011: Built dynamic UDP translation from inside:192.168.1.5/56739 to outside:56.22.114.12/56739\nAug 15 2019 13:44:38: %ASA-4-434002: SFR requested to drop TCP packet from outside:110.52.22.124/1215 to inside:98.1.33.5/443\nAug 15 2019 13:44:38: %ASA-6-302021: Teardown ICMP connection for faddr 8.8.8.8/0 gaddr 98.1.33.5/4651 laddr 172.18.99.51/4651 type 8 code 0\nAug 15 2019 13:44:39: %ASA-6-106015: Deny TCP (no connection) from 84.155.66.45/1215 to 98.1.33.51/443 flags ACK  on interface outside\n",
+      "expected": {
+        "settings": {
+          "Syslog logging": {
+            "status": "enabled"
+          },
+          "Timestamp logging": {
+            "status": "enabled"
+          },
+          "Hide Username logging": {
+            "status": "disabled"
+          },
+          "Standby logging": {
+            "status": "disabled"
+          },
+          "Debug-trace logging": {
+            "status": "disabled"
+          },
+          "Console logging": {
+            "status": "enabled"
+          },
+          "Monitor logging": {
+            "status": "disabled"
+          },
+          "Buffer logging": {
+            "level": "warnings",
+            "messages_logged": 10003
+          },
+          "Trap logging": {
+            "level": "informational",
+            "messages_logged": 39294,
+            "facility": 20
+          },
+          "Permit-hostdown logging": {
+            "status": "disabled"
+          },
+          "History logging": {
+            "status": "enabled"
+          },
+          "Device ID": {
+            "status": "disabled"
+          },
+          "Mail logging": {
+            "status": "disabled"
+          },
+          "ASDM logging": {
+            "level": "info",
+            "messages_logged": 53243234
+          }
+        },
+        "facility": 20,
+        "global_tcp_syslog_stats": {
+          "NOT_PUTABLE": 0,
+          "ALL_CHANNEL_DOWN": 0,
+          "CHANNEL_FLAP_CNT": 0,
+          "SYSLOG_PKT_LOSS": 0,
+          "PARTIAL_REWRITE_CNT": 0
+        },
+        "messages": [
+          {
+            "severity": 6,
+            "message_id": "305011",
+            "message": "Built dynamic UDP translation from inside:192.168.1.5/56739 to outside:56.22.114.12/56739",
+            "timestamp": "Aug 15 2019 13:44:38"
+          },
+          {
+            "severity": 4,
+            "message_id": "434002",
+            "message": "SFR requested to drop TCP packet from outside:110.52.22.124/1215 to inside:98.1.33.5/443",
+            "timestamp": "Aug 15 2019 13:44:38"
+          },
+          {
+            "severity": 6,
+            "message_id": "302021",
+            "message": "Teardown ICMP connection for faddr 8.8.8.8/0 gaddr 98.1.33.5/4651 laddr 172.18.99.51/4651 type 8 code 0",
+            "timestamp": "Aug 15 2019 13:44:38"
+          },
+          {
+            "severity": 6,
+            "message_id": "106015",
+            "message": "Deny TCP (no connection) from 84.155.66.45/1215 to 98.1.33.51/443 flags ACK  on interface outside",
+            "timestamp": "Aug 15 2019 13:44:39"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Timestamped events with an identifier and syslog destination",
+      "input": "Syslog logging: enabled\n    Facility: 20\n    Timestamp logging: enabled\n    Hide Username logging: disabled\n    Standby logging: disabled\n    Debug-trace logging: disabled\n    Console logging: enabled\n    Monitor logging: disabled\n    Buffer logging: level warnings, 4908890 messages logged\n    Trap logging: level informational, facility 20, 454554 messages logged\n        Logging to inside 10.67.88.90, UDP TX:323 errors: 0  dropped: 1\n    Global TCP syslog stats::\n        NOT_PUTABLE: 0, ALL_CHANNEL_DOWN: 0\n        CHANNEL_FLAP_CNT: 0, SYSLOG_PKT_LOSS: 0\n        PARTIAL_REWRITE_CNT: 0\n    Permit-hostdown logging: disabled\n    History logging: disabled\n    Device ID: enabled\n    Mail logging: enabled\n    ASDM logging: level info, 5553 messages logged\nMar 09 2017 10:25:04 MDF-ASA5515X : %ASA-6-305012: Teardown dynamic TCP translation from inside:10.111.5.124/49578 to outside:168.52.96.121/49578 duration 0:00:00\nMar 09 2017 10:25:04 MDF-ASA5515X : %ASA-6-302014: Teardown TCP connection 2208441 for outside:69.172.216.111/443 to inside:10.1.103.124/49579 duration 0:00:00 bytes 0 TCP Reset-I\nMar 09 2017 10:25:04 MDF-ASA5515X : %ASA-6-305012: Teardown dynamic TCP translation from inside:10.11.113.124/49579 to outside:19.88.121.11/49579 duration 0:00:00\nMar 09 2017 10:25:04 MDF-ASA5515X : %ASA-6-305011: Built dynamic TCP translation from inside:10.11.111.124/49580 to outside:192.88.1.11/49580\n",
+      "expected": {
+        "settings": {
+          "Syslog logging": {
+            "status": "enabled"
+          },
+          "Timestamp logging": {
+            "status": "enabled"
+          },
+          "Hide Username logging": {
+            "status": "disabled"
+          },
+          "Standby logging": {
+            "status": "disabled"
+          },
+          "Debug-trace logging": {
+            "status": "disabled"
+          },
+          "Console logging": {
+            "status": "enabled"
+          },
+          "Monitor logging": {
+            "status": "disabled"
+          },
+          "Buffer logging": {
+            "level": "warnings",
+            "messages_logged": 4908890
+          },
+          "Trap logging": {
+            "level": "informational",
+            "messages_logged": 454554,
+            "facility": 20
+          },
+          "Permit-hostdown logging": {
+            "status": "disabled"
+          },
+          "History logging": {
+            "status": "disabled"
+          },
+          "Device ID": {
+            "status": "enabled"
+          },
+          "Mail logging": {
+            "status": "enabled"
+          },
+          "ASDM logging": {
+            "level": "info",
+            "messages_logged": 5553
+          }
+        },
+        "facility": 20,
+        "hosts": {
+          "10.67.88.90": {
+            "interface": "inside",
+            "protocol": "UDP",
+            "tx": 323,
+            "errors": 0,
+            "dropped": 1
+          }
+        },
+        "global_tcp_syslog_stats": {
+          "NOT_PUTABLE": 0,
+          "ALL_CHANNEL_DOWN": 0,
+          "CHANNEL_FLAP_CNT": 0,
+          "SYSLOG_PKT_LOSS": 0,
+          "PARTIAL_REWRITE_CNT": 0
+        },
+        "messages": [
+          {
+            "severity": 6,
+            "message_id": "305012",
+            "message": "Teardown dynamic TCP translation from inside:10.111.5.124/49578 to outside:168.52.96.121/49578 duration 0:00:00",
+            "timestamp": "Mar 09 2017 10:25:04",
+            "device_id": "MDF-ASA5515X"
+          },
+          {
+            "severity": 6,
+            "message_id": "302014",
+            "message": "Teardown TCP connection 2208441 for outside:69.172.216.111/443 to inside:10.1.103.124/49579 duration 0:00:00 bytes 0 TCP Reset-I",
+            "timestamp": "Mar 09 2017 10:25:04",
+            "device_id": "MDF-ASA5515X"
+          },
+          {
+            "severity": 6,
+            "message_id": "305012",
+            "message": "Teardown dynamic TCP translation from inside:10.11.113.124/49579 to outside:19.88.121.11/49579 duration 0:00:00",
+            "timestamp": "Mar 09 2017 10:25:04",
+            "device_id": "MDF-ASA5515X"
+          },
+          {
+            "severity": 6,
+            "message_id": "305011",
+            "message": "Built dynamic TCP translation from inside:10.11.111.124/49580 to outside:192.88.1.11/49580",
+            "timestamp": "Mar 09 2017 10:25:04",
+            "device_id": "MDF-ASA5515X"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Multiple syslog servers and events without timestamps",
+      "input": "Syslog logging: enabled\n    Facility: 20\n    Timestamp logging: disabled\n    Hide Username logging: disabled\n    Standby logging: disabled\n    Debug-trace logging: disabled\n    Console logging: disabled\n    Monitor logging: disabled\n    Buffer logging: level warnings, 4908890 messages logged\n    Trap logging: level informational, facility 20, 568235255 messages logged\n        Logging to inside 10.168.1.21, UDP TX:393859 errors: 24  dropped: 45\n        Logging to inside 10.45.22.11, UDP TX:393898 errors: 5  dropped: 6\n    Global TCP syslog stats::\n        NOT_PUTABLE: 0, ALL_CHANNEL_DOWN: 0\n        CHANNEL_FLAP_CNT: 0, SYSLOG_PKT_LOSS: 0\n        PARTIAL_REWRITE_CNT: 0\n    Permit-hostdown logging: disabled\n    History logging: disabled\n    Device ID: disabled\n    Mail logging: disabled\n    ASDM logging: level warnings, 4908890 messages logged\n%ASA-4-106023: Deny udp src dmz:10.20.22.121/123 dst outside:123.34.0.90/123 by access-group \"dmz\" [0x0, 0x0]\n%ASA-4-313005: No matching connection for ICMP error message: icmp src inside:192.168.45.44 dst outside:4.2.2.9 (type 3, code 3) on inside interface.  Original IP payload: udp src 4.2.2.9/53 dst 192.168.45.44/50765.\n%ASA-3-305006: regular translation creation failed for icmp src inside:172.16.111.2 dst outside:1.1.1.4 (type 3, code 3)\n%ASA-4-733100: [ Scanning] drop rate-1 exceeded. Current burst rate is 2 per second, max configured rate is 10; Current average rate is 5 per second, max configured rate is 5; Cumulative total count is 3299\n%ASA-4-313005: No matching connection for ICMP error message: icmp src inside:172.16.111.2 dst outside:75.66.66.22 (type 3, code 3) on inside interface.  Original IP payload: udp src 75.66.66.22/53 dst 172.16.111.2/57348.\n",
+      "expected": {
+        "settings": {
+          "Syslog logging": {
+            "status": "enabled"
+          },
+          "Timestamp logging": {
+            "status": "disabled"
+          },
+          "Hide Username logging": {
+            "status": "disabled"
+          },
+          "Standby logging": {
+            "status": "disabled"
+          },
+          "Debug-trace logging": {
+            "status": "disabled"
+          },
+          "Console logging": {
+            "status": "disabled"
+          },
+          "Monitor logging": {
+            "status": "disabled"
+          },
+          "Buffer logging": {
+            "level": "warnings",
+            "messages_logged": 4908890
+          },
+          "Trap logging": {
+            "level": "informational",
+            "messages_logged": 568235255,
+            "facility": 20
+          },
+          "Permit-hostdown logging": {
+            "status": "disabled"
+          },
+          "History logging": {
+            "status": "disabled"
+          },
+          "Device ID": {
+            "status": "disabled"
+          },
+          "Mail logging": {
+            "status": "disabled"
+          },
+          "ASDM logging": {
+            "level": "warnings",
+            "messages_logged": 4908890
+          }
+        },
+        "facility": 20,
+        "hosts": {
+          "10.168.1.21": {
+            "interface": "inside",
+            "protocol": "UDP",
+            "tx": 393859,
+            "errors": 24,
+            "dropped": 45
+          },
+          "10.45.22.11": {
+            "interface": "inside",
+            "protocol": "UDP",
+            "tx": 393898,
+            "errors": 5,
+            "dropped": 6
+          }
+        },
+        "global_tcp_syslog_stats": {
+          "NOT_PUTABLE": 0,
+          "ALL_CHANNEL_DOWN": 0,
+          "CHANNEL_FLAP_CNT": 0,
+          "SYSLOG_PKT_LOSS": 0,
+          "PARTIAL_REWRITE_CNT": 0
+        },
+        "messages": [
+          {
+            "severity": 4,
+            "message_id": "106023",
+            "message": "Deny udp src dmz:10.20.22.121/123 dst outside:123.34.0.90/123 by access-group \"dmz\" [0x0, 0x0]"
+          },
+          {
+            "severity": 4,
+            "message_id": "313005",
+            "message": "No matching connection for ICMP error message: icmp src inside:192.168.45.44 dst outside:4.2.2.9 (type 3, code 3) on inside interface.  Original IP payload: udp src 4.2.2.9/53 dst 192.168.45.44/50765."
+          },
+          {
+            "severity": 3,
+            "message_id": "305006",
+            "message": "regular translation creation failed for icmp src inside:172.16.111.2 dst outside:1.1.1.4 (type 3, code 3)"
+          },
+          {
+            "severity": 4,
+            "message_id": "733100",
+            "message": "[ Scanning] drop rate-1 exceeded. Current burst rate is 2 per second, max configured rate is 10; Current average rate is 5 per second, max configured rate is 5; Cumulative total count is 3299"
+          },
+          {
+            "severity": 4,
+            "message_id": "313005",
+            "message": "No matching connection for ICMP error message: icmp src inside:172.16.111.2 dst outside:75.66.66.22 (type 3, code 3) on inside interface.  Original IP payload: udp src 75.66.66.22/53 dst 172.16.111.2/57348."
+          }
+        ]
+      }
+    },
+    {
+      "name": "Events with an identifier only",
+      "input": "Syslog logging: enabled\n    Facility: 20\n    Timestamp logging: disabled\n    Hide Username logging: disabled\n    Standby logging: disabled\n    Debug-trace logging: disabled\n    Console logging: disabled\n    Monitor logging: disabled\n    Buffer logging: level warnings, 4908890 messages logged\n    Trap logging: level informational, facility 20, 0 messages logged\n    Global TCP syslog stats::\n        NOT_PUTABLE: 0, ALL_CHANNEL_DOWN: 0\n        CHANNEL_FLAP_CNT: 0, SYSLOG_PKT_LOSS: 0\n        PARTIAL_REWRITE_CNT: 0\n    Permit-hostdown logging: disabled\n    History logging: disabled\n    Device ID: disabled\n    Mail logging: disabled\n    ASDM logging: level warnings, 4 messages logged\nHQ-ASA5585 : %ASA-4-106023: Deny udp src dmz:10.20.22.121/123 dst outside:123.34.0.90/123 by access-group \"dmz\" [0x0, 0x0]\nHQ-ASA5585 : %ASA-4-313005: No matching connection for ICMP error message: icmp src inside:192.168.45.44 dst outside:4.2.2.9 (type 3, code 3) on inside interface.  Original IP payload: udp src 4.2.2.9/53 dst 192.168.45.44/50765.\nHQ-ASA5585 : %ASA-3-305006: regular translation creation failed for icmp src inside:172.16.111.2 dst outside:1.1.1.4 (type 3, code 3)\nHQ-ASA5585 : %ASA-4-733100: [ Scanning] drop rate-1 exceeded. Current burst rate is 2 per second, max configured rate is 10; Current average rate is 5 per second, max configured rate is 5; Cumulative total count is 3299\nHQ-ASA5585 : %ASA-4-313005: No matching connection for ICMP error message: icmp src inside:172.16.111.2 dst outside:75.66.66.22 (type 3, code 3) on inside interface.  Original IP payload: udp src 75.66.66.22/53 dst 172.16.111.2/57348.\n",
+      "expected": {
+        "settings": {
+          "Syslog logging": {
+            "status": "enabled"
+          },
+          "Timestamp logging": {
+            "status": "disabled"
+          },
+          "Hide Username logging": {
+            "status": "disabled"
+          },
+          "Standby logging": {
+            "status": "disabled"
+          },
+          "Debug-trace logging": {
+            "status": "disabled"
+          },
+          "Console logging": {
+            "status": "disabled"
+          },
+          "Monitor logging": {
+            "status": "disabled"
+          },
+          "Buffer logging": {
+            "level": "warnings",
+            "messages_logged": 4908890
+          },
+          "Trap logging": {
+            "level": "informational",
+            "messages_logged": 0,
+            "facility": 20
+          },
+          "Permit-hostdown logging": {
+            "status": "disabled"
+          },
+          "History logging": {
+            "status": "disabled"
+          },
+          "Device ID": {
+            "status": "disabled"
+          },
+          "Mail logging": {
+            "status": "disabled"
+          },
+          "ASDM logging": {
+            "level": "warnings",
+            "messages_logged": 4
+          }
+        },
+        "facility": 20,
+        "global_tcp_syslog_stats": {
+          "NOT_PUTABLE": 0,
+          "ALL_CHANNEL_DOWN": 0,
+          "CHANNEL_FLAP_CNT": 0,
+          "SYSLOG_PKT_LOSS": 0,
+          "PARTIAL_REWRITE_CNT": 0
+        },
+        "messages": [
+          {
+            "severity": 4,
+            "message_id": "106023",
+            "message": "Deny udp src dmz:10.20.22.121/123 dst outside:123.34.0.90/123 by access-group \"dmz\" [0x0, 0x0]",
+            "device_id": "HQ-ASA5585"
+          },
+          {
+            "severity": 4,
+            "message_id": "313005",
+            "message": "No matching connection for ICMP error message: icmp src inside:192.168.45.44 dst outside:4.2.2.9 (type 3, code 3) on inside interface.  Original IP payload: udp src 4.2.2.9/53 dst 192.168.45.44/50765.",
+            "device_id": "HQ-ASA5585"
+          },
+          {
+            "severity": 3,
+            "message_id": "305006",
+            "message": "regular translation creation failed for icmp src inside:172.16.111.2 dst outside:1.1.1.4 (type 3, code 3)",
+            "device_id": "HQ-ASA5585"
+          },
+          {
+            "severity": 4,
+            "message_id": "733100",
+            "message": "[ Scanning] drop rate-1 exceeded. Current burst rate is 2 per second, max configured rate is 10; Current average rate is 5 per second, max configured rate is 5; Cumulative total count is 3299",
+            "device_id": "HQ-ASA5585"
+          },
+          {
+            "severity": 4,
+            "message_id": "313005",
+            "message": "No matching connection for ICMP error message: icmp src inside:172.16.111.2 dst outside:75.66.66.22 (type 3, code 3) on inside interface.  Original IP payload: udp src 75.66.66.22/53 dst 172.16.111.2/57348.",
+            "device_id": "HQ-ASA5585"
+          }
+        ]
+      }
+    }
+  ]
+}

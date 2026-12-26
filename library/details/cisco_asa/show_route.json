@@ -1,0 +1,472 @@
+{
+  "os": "cisco_asa",
+  "command": "show route",
+  "schema": {
+    "name": "ShowAsaRouteResult",
+    "fields": {
+      "gateway_of_last_resort": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "gateway_network": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Destination address or name with prefix length or dotted mask.",
+          "value": {
+            "name": "AsaRoute",
+            "fields": {
+              "code": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "subnet_mask": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "next_hops": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "AsaNextHop",
+                    "fields": {
+                      "next_hop": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "admin_distance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "metric": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "uptime": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "code": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "tunneled": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped OSPF paths and local routes",
+      "input": "Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2\n       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2\n       ia - IS-IS inter area, * - candidate default, U - per-user static route\n       o - ODR, P - periodic downloaded static route, + - replicated route\nGateway of last resort is 192.168.1.2 to network 0.0.0.0\n\nS*       0.0.0.0 0.0.0.0 [1/0] via 192.168.1.2, outside\nO E1     10.15.0.0 255.255.0.0 [110/21] via 192.168.2.1, 3w1d, inside\nO E1     172.23.100.0 255.255.254.0 \n           [110/50] via 192.168.2.1, 3w1d, inside\nO E1     172.23.42.0 255.255.254.0 \n           [110/11] via 172.17.13.52, 2w2d, routing\n           [110/11] via 172.17.13.51, 7w0d, routing\nC        172.17.13.0 255.255.255.0 is directly connected, routing\nL        172.17.13.60 255.255.255.255 is directly connected, routing           \nC        192.168.1.0 255.255.255.0 is directly connected, outside\nL        192.168.1.108 255.255.255.255 is directly connected, outside\nC        192.168.2.0 255.255.255.0 is directly connected, inside\nL        192.168.2.108 255.255.255.255 is directly connected, inside\n",
+      "expected": {
+        "routes": {
+          "0.0.0.0/0": {
+            "code": "S*",
+            "next_hops": [
+              {
+                "next_hop": "192.168.1.2",
+                "admin_distance": 1,
+                "metric": 0,
+                "interface": "outside"
+              }
+            ],
+            "subnet_mask": "0.0.0.0"
+          },
+          "10.15.0.0/16": {
+            "code": "O E1",
+            "next_hops": [
+              {
+                "next_hop": "192.168.2.1",
+                "admin_distance": 110,
+                "metric": 21,
+                "uptime": "3w1d",
+                "interface": "inside"
+              }
+            ],
+            "subnet_mask": "255.255.0.0"
+          },
+          "172.23.100.0/23": {
+            "code": "O E1",
+            "next_hops": [
+              {
+                "next_hop": "192.168.2.1",
+                "admin_distance": 110,
+                "metric": 50,
+                "uptime": "3w1d",
+                "interface": "inside"
+              }
+            ],
+            "subnet_mask": "255.255.254.0"
+          },
+          "172.23.42.0/23": {
+            "code": "O E1",
+            "next_hops": [
+              {
+                "next_hop": "172.17.13.52",
+                "admin_distance": 110,
+                "metric": 11,
+                "uptime": "2w2d",
+                "interface": "routing"
+              },
+              {
+                "next_hop": "172.17.13.51",
+                "admin_distance": 110,
+                "metric": 11,
+                "uptime": "7w0d",
+                "interface": "routing"
+              }
+            ],
+            "subnet_mask": "255.255.254.0"
+          },
+          "172.17.13.0/24": {
+            "code": "C",
+            "next_hops": [
+              {
+                "next_hop": "directly connected",
+                "interface": "routing"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "172.17.13.60/32": {
+            "code": "L",
+            "next_hops": [
+              {
+                "next_hop": "directly connected",
+                "interface": "routing"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          },
+          "192.168.1.0/24": {
+            "code": "C",
+            "next_hops": [
+              {
+                "next_hop": "directly connected",
+                "interface": "outside"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "192.168.1.108/32": {
+            "code": "L",
+            "next_hops": [
+              {
+                "next_hop": "directly connected",
+                "interface": "outside"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          },
+          "192.168.2.0/24": {
+            "code": "C",
+            "next_hops": [
+              {
+                "next_hop": "directly connected",
+                "interface": "inside"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "192.168.2.108/32": {
+            "code": "L",
+            "next_hops": [
+              {
+                "next_hop": "directly connected",
+                "interface": "inside"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          }
+        },
+        "gateway_of_last_resort": "192.168.1.2",
+        "gateway_network": "0.0.0.0"
+      }
+    },
+    {
+      "name": "Wrapped and inline advertised VPN routes",
+      "input": "Codes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area \n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2, V - VPN\n       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2\n       ia - IS-IS inter area, * - candidate default, U - per-user static route\n       o - ODR, P - periodic downloaded static route, + - replicated route\nGateway of last resort is 10.3.0.1 to network 0.0.0.0\n\nV        10.1.24.0 255.255.255.0 connected by VPN (advertised), external\nV        10.2.2.4 255.255.255.255 connected by VPN (advertised), external\nV        10.2.2.5 255.255.255.255 connected by VPN (advertised), external\nV        10.2.2.132 255.255.255.255 \n           connected by VPN (advertised), external\nV        10.2.2.232 255.255.255.255 \n           connected by VPN (advertised), external\nV        10.2.2.253 255.255.255.255 \n           connected by VPN (advertised), external\n",
+      "expected": {
+        "routes": {
+          "10.1.24.0/24": {
+            "code": "V",
+            "next_hops": [
+              {
+                "next_hop": "connected by VPN (advertised)",
+                "interface": "external"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "10.2.2.4/32": {
+            "code": "V",
+            "next_hops": [
+              {
+                "next_hop": "connected by VPN (advertised)",
+                "interface": "external"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          },
+          "10.2.2.5/32": {
+            "code": "V",
+            "next_hops": [
+              {
+                "next_hop": "connected by VPN (advertised)",
+                "interface": "external"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          },
+          "10.2.2.132/32": {
+            "code": "V",
+            "next_hops": [
+              {
+                "next_hop": "connected by VPN (advertised)",
+                "interface": "external"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          },
+          "10.2.2.232/32": {
+            "code": "V",
+            "next_hops": [
+              {
+                "next_hop": "connected by VPN (advertised)",
+                "interface": "external"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          },
+          "10.2.2.253/32": {
+            "code": "V",
+            "next_hops": [
+              {
+                "next_hop": "connected by VPN (advertised)",
+                "interface": "external"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          }
+        },
+        "gateway_of_last_resort": "10.3.0.1",
+        "gateway_network": "0.0.0.0"
+      }
+    },
+    {
+      "name": "OSPF and external EIGRP paths without a legend",
+      "input": "\n\nO        10.121.65.0 255.255.255.0 [110/20] via 10.121.64.35, 7w0d, inside\n                                   [110/20] via 10.121.64.34, 7w0d, inside\nD EX     10.121.67.0 255.255.255.0 [170/345856] via 10.9.193.99, 2w1d, esavpn\n                                   [170/345856] via 10.9.193.98, 2w1d, esavpn\nD EX     10.121.68.0 255.255.255.0 [170/345856] via 10.9.193.99, 2w1d, esavpn\n                                   [170/345856] via 10.9.193.98, 2w1d, esavpn\nO        10.121.69.0 255.255.255.0 [110/20] via 10.121.64.35, 7w0d, inside\n                                   [110/20] via 10.121.64.34, 7w0d, inside\nD EX     10.121.70.0 255.255.255.0 [170/345856] via 10.9.193.99, 2w1d, esavpn\n                                   [170/345856] via 10.9.193.98, 2w1d, esavpn\nD EX     10.121.71.0 255.255.255.0 [170/345856] via 10.9.193.99, 2w1d, esavpn\n                                   [170/345856] via 10.9.193.98, 2w1d, esavpn\n       ",
+      "expected": {
+        "routes": {
+          "10.121.65.0/24": {
+            "code": "O",
+            "next_hops": [
+              {
+                "next_hop": "10.121.64.35",
+                "admin_distance": 110,
+                "metric": 20,
+                "uptime": "7w0d",
+                "interface": "inside"
+              },
+              {
+                "next_hop": "10.121.64.34",
+                "admin_distance": 110,
+                "metric": 20,
+                "uptime": "7w0d",
+                "interface": "inside"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "10.121.67.0/24": {
+            "code": "D EX",
+            "next_hops": [
+              {
+                "next_hop": "10.9.193.99",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              },
+              {
+                "next_hop": "10.9.193.98",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "10.121.68.0/24": {
+            "code": "D EX",
+            "next_hops": [
+              {
+                "next_hop": "10.9.193.99",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              },
+              {
+                "next_hop": "10.9.193.98",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "10.121.69.0/24": {
+            "code": "O",
+            "next_hops": [
+              {
+                "next_hop": "10.121.64.35",
+                "admin_distance": 110,
+                "metric": 20,
+                "uptime": "7w0d",
+                "interface": "inside"
+              },
+              {
+                "next_hop": "10.121.64.34",
+                "admin_distance": 110,
+                "metric": 20,
+                "uptime": "7w0d",
+                "interface": "inside"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "10.121.70.0/24": {
+            "code": "D EX",
+            "next_hops": [
+              {
+                "next_hop": "10.9.193.99",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              },
+              {
+                "next_hop": "10.9.193.98",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "10.121.71.0/24": {
+            "code": "D EX",
+            "next_hops": [
+              {
+                "next_hop": "10.9.193.99",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              },
+              {
+                "next_hop": "10.9.193.98",
+                "admin_distance": 170,
+                "metric": 345856,
+                "uptime": "2w1d",
+                "interface": "esavpn"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          }
+        }
+      }
+    },
+    {
+      "name": "Default and tunneled routes to the same prefix",
+      "input": "\nCodes: L - local, C - connected, S - static, R - RIP, M - mobile, B - BGP\n       D - EIGRP, EX - EIGRP external, O - OSPF, IA - OSPF inter area\n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2, V - VPN\n       i - IS-IS, su - IS-IS summary, L1 - IS-IS level-1, L2 - IS-IS level-2\n       ia - IS-IS inter area, * - candidate default, U - per-user static route\n       o - ODR, P - periodic downloaded static route, + - replicated route\nGateway of last resort is 104.225.199.193 to network 0.0.0.0\n\nS*       0.0.0.0 0.0.0.0 [1/0] via 192.2.0.1, Outside-Port-Channel\nB        1.1.1.0 255.255.255.0 [20/0] via 10.98.126.1, 2d19h\nB        4.33.104.119 255.255.255.255 [20/0] via 10.98.126.1, 2d19h\nS    0.0.0.0 0.0.0.0 [255/0] via 10.98.126.1, Inside-Port-Channel tunneled",
+      "expected": {
+        "routes": {
+          "0.0.0.0/0": {
+            "code": "S*",
+            "next_hops": [
+              {
+                "next_hop": "192.2.0.1",
+                "admin_distance": 1,
+                "metric": 0,
+                "interface": "Outside-Port-Channel"
+              },
+              {
+                "next_hop": "10.98.126.1",
+                "admin_distance": 255,
+                "metric": 0,
+                "interface": "Inside-Port-Channel",
+                "tunneled": true,
+                "code": "S"
+              }
+            ],
+            "subnet_mask": "0.0.0.0"
+          },
+          "1.1.1.0/24": {
+            "code": "B",
+            "next_hops": [
+              {
+                "next_hop": "10.98.126.1",
+                "admin_distance": 20,
+                "metric": 0,
+                "uptime": "2d19h"
+              }
+            ],
+            "subnet_mask": "255.255.255.0"
+          },
+          "4.33.104.119/32": {
+            "code": "B",
+            "next_hops": [
+              {
+                "next_hop": "10.98.126.1",
+                "admin_distance": 20,
+                "metric": 0,
+                "uptime": "2d19h"
+              }
+            ],
+            "subnet_mask": "255.255.255.255"
+          }
+        },
+        "gateway_of_last_resort": "104.225.199.193",
+        "gateway_network": "0.0.0.0"
+      }
+    }
+  ]
+}

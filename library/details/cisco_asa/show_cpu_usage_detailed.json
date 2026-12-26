@@ -1,0 +1,502 @@
+{
+  "os": "cisco_asa",
+  "command": "show cpu usage detailed",
+  "schema": {
+    "name": "ShowCpuUsageDetailedResult",
+    "fields": {
+      "cores": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "CPU core number.",
+          "value": {
+            "name": "CoreEntry",
+            "fields": {
+              "five_seconds": {
+                "type": {
+                  "name": "CoreUsage",
+                  "fields": {
+                    "total": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "data_path": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "control_point": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "one_minute": {
+                "type": {
+                  "type": "ref",
+                  "name": "CoreUsage"
+                },
+                "required": true,
+                "description": null
+              },
+              "five_minutes": {
+                "type": {
+                  "type": "ref",
+                  "name": "CoreUsage"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "control_point_elapsed": {
+        "type": {
+          "name": "CpuUsage",
+          "fields": {
+            "five_seconds_pct": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "one_minute_pct": {
+              "type": "float",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_pct": {
+              "type": "float",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "external_processes": {
+        "type": {
+          "type": "ref",
+          "name": "CpuUsage"
+        },
+        "required": false,
+        "description": null
+      },
+      "total_cpu": {
+        "type": {
+          "type": "ref",
+          "name": "CpuUsage"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-core CPU breakdown and aggregate utilization",
+      "input": "Break down of per-core data path versus control point cpu usage:\nCore         5 sec               1 min               5 min\nCore 0       35.0 (22.4 + 12.6)  35.8 (23.6 + 12.2)  35.2 (23.8 + 11.4)\nCore 1       34.6 (34.6 +  0.0)  36.1 (36.1 +  0.0)  36.3 (36.3 +  0.0)\nCore 2       34.8 (34.8 +  0.0)  36.4 (36.4 +  0.0)  36.6 (36.6 +  0.0)\nCore 3       34.6 (34.6 +  0.0)  36.1 (36.1 +  0.0)  36.2 (36.2 +  0.0)\nCore 4       34.4 (34.4 +  0.0)  36.1 (36.1 +  0.0)  36.2 (36.2 +  0.0)\nCore 5       34.4 (34.4 +  0.0)  36.0 (36.0 +  0.0)  36.1 (36.1 +  0.0)\nCore 6       34.4 (34.4 +  0.0)  36.0 (36.0 +  0.0)  36.1 (36.1 +  0.0)\nCore 7       34.6 (34.6 +  0.0)  36.3 (36.3 +  0.0)  36.5 (36.5 +  0.0)\nCore 8       34.8 (34.8 +  0.0)  36.4 (36.4 +  0.0)  36.5 (36.5 +  0.0)\nCore 9       35.0 (35.0 +  0.0)  36.5 (36.5 +  0.0)  36.6 (36.6 +  0.0)\nCore 10      35.2 (35.2 +  0.0)  36.6 (36.6 +  0.0)  36.7 (36.7 +  0.0)\nCore 11      35.6 (22.2 + 13.4)  36.1 (23.6 + 12.5)  35.3 (23.8 + 11.6)\nCore 12      34.6 (34.6 +  0.0)  36.1 (36.1 +  0.0)  36.2 (36.2 +  0.0)\nCore 13      34.8 (34.8 +  0.0)  36.2 (36.2 +  0.0)  36.3 (36.3 +  0.0)\nCore 14      34.8 (34.8 +  0.0)  36.2 (36.2 +  0.0)  36.3 (36.3 +  0.0)\nCore 15      34.4 (34.4 +  0.0)  36.1 (36.1 +  0.0)  36.2 (36.2 +  0.0)\nCore 16      34.6 (34.6 +  0.0)  36.1 (36.1 +  0.0)  36.2 (36.2 +  0.0)\nCore 17      34.6 (34.6 +  0.0)  36.1 (36.1 +  0.0)  36.2 (36.2 +  0.0)\nCore 18      35.2 (35.2 +  0.0)  36.6 (36.6 +  0.0)  36.8 (36.8 +  0.0)\nCore 19      35.0 (35.0 +  0.0)  36.5 (36.5 +  0.0)  36.7 (36.7 +  0.0)\nCore 20      35.0 (35.0 +  0.0)  36.6 (36.6 +  0.0)  36.7 (36.7 +  0.0)\nCore 21      35.2 (35.2 +  0.0)  36.8 (36.8 +  0.0)  37.0 (37.0 +  0.0)\n\nCurrent control point elapsed versus the maximum control point elapsed for:\n      5 seconds = 50.0%; 1 minute: 46.5%; 5 minutes: 42.2%\n\n\nCPU utilization of external processes for:\n      5 seconds = 0.0%; 1 minute: 0.0%; 5 minutes: 0.0%\n\n\nTotal CPU utilization for:\n      5 seconds = 34.2%; 1 minute: 36.2%; 5 minutes: 36.4%",
+      "expected": {
+        "cores": {
+          "0": {
+            "five_seconds": {
+              "total": 35.0,
+              "data_path": 22.4,
+              "control_point": 12.6
+            },
+            "one_minute": {
+              "total": 35.8,
+              "data_path": 23.6,
+              "control_point": 12.2
+            },
+            "five_minutes": {
+              "total": 35.2,
+              "data_path": 23.8,
+              "control_point": 11.4
+            }
+          },
+          "1": {
+            "five_seconds": {
+              "total": 34.6,
+              "data_path": 34.6,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.3,
+              "data_path": 36.3,
+              "control_point": 0.0
+            }
+          },
+          "2": {
+            "five_seconds": {
+              "total": 34.8,
+              "data_path": 34.8,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.4,
+              "data_path": 36.4,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.6,
+              "data_path": 36.6,
+              "control_point": 0.0
+            }
+          },
+          "3": {
+            "five_seconds": {
+              "total": 34.6,
+              "data_path": 34.6,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            }
+          },
+          "4": {
+            "five_seconds": {
+              "total": 34.4,
+              "data_path": 34.4,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            }
+          },
+          "5": {
+            "five_seconds": {
+              "total": 34.4,
+              "data_path": 34.4,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.0,
+              "data_path": 36.0,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            }
+          },
+          "6": {
+            "five_seconds": {
+              "total": 34.4,
+              "data_path": 34.4,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.0,
+              "data_path": 36.0,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            }
+          },
+          "7": {
+            "five_seconds": {
+              "total": 34.6,
+              "data_path": 34.6,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.3,
+              "data_path": 36.3,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.5,
+              "data_path": 36.5,
+              "control_point": 0.0
+            }
+          },
+          "8": {
+            "five_seconds": {
+              "total": 34.8,
+              "data_path": 34.8,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.4,
+              "data_path": 36.4,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.5,
+              "data_path": 36.5,
+              "control_point": 0.0
+            }
+          },
+          "9": {
+            "five_seconds": {
+              "total": 35.0,
+              "data_path": 35.0,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.5,
+              "data_path": 36.5,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.6,
+              "data_path": 36.6,
+              "control_point": 0.0
+            }
+          },
+          "10": {
+            "five_seconds": {
+              "total": 35.2,
+              "data_path": 35.2,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.6,
+              "data_path": 36.6,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.7,
+              "data_path": 36.7,
+              "control_point": 0.0
+            }
+          },
+          "11": {
+            "five_seconds": {
+              "total": 35.6,
+              "data_path": 22.2,
+              "control_point": 13.4
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 23.6,
+              "control_point": 12.5
+            },
+            "five_minutes": {
+              "total": 35.3,
+              "data_path": 23.8,
+              "control_point": 11.6
+            }
+          },
+          "12": {
+            "five_seconds": {
+              "total": 34.6,
+              "data_path": 34.6,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            }
+          },
+          "13": {
+            "five_seconds": {
+              "total": 34.8,
+              "data_path": 34.8,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.3,
+              "data_path": 36.3,
+              "control_point": 0.0
+            }
+          },
+          "14": {
+            "five_seconds": {
+              "total": 34.8,
+              "data_path": 34.8,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.3,
+              "data_path": 36.3,
+              "control_point": 0.0
+            }
+          },
+          "15": {
+            "five_seconds": {
+              "total": 34.4,
+              "data_path": 34.4,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            }
+          },
+          "16": {
+            "five_seconds": {
+              "total": 34.6,
+              "data_path": 34.6,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            }
+          },
+          "17": {
+            "five_seconds": {
+              "total": 34.6,
+              "data_path": 34.6,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.1,
+              "data_path": 36.1,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.2,
+              "data_path": 36.2,
+              "control_point": 0.0
+            }
+          },
+          "18": {
+            "five_seconds": {
+              "total": 35.2,
+              "data_path": 35.2,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.6,
+              "data_path": 36.6,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.8,
+              "data_path": 36.8,
+              "control_point": 0.0
+            }
+          },
+          "19": {
+            "five_seconds": {
+              "total": 35.0,
+              "data_path": 35.0,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.5,
+              "data_path": 36.5,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.7,
+              "data_path": 36.7,
+              "control_point": 0.0
+            }
+          },
+          "20": {
+            "five_seconds": {
+              "total": 35.0,
+              "data_path": 35.0,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.6,
+              "data_path": 36.6,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 36.7,
+              "data_path": 36.7,
+              "control_point": 0.0
+            }
+          },
+          "21": {
+            "five_seconds": {
+              "total": 35.2,
+              "data_path": 35.2,
+              "control_point": 0.0
+            },
+            "one_minute": {
+              "total": 36.8,
+              "data_path": 36.8,
+              "control_point": 0.0
+            },
+            "five_minutes": {
+              "total": 37.0,
+              "data_path": 37.0,
+              "control_point": 0.0
+            }
+          }
+        },
+        "control_point_elapsed": {
+          "five_seconds_pct": 50.0,
+          "one_minute_pct": 46.5,
+          "five_minutes_pct": 42.2
+        },
+        "external_processes": {
+          "five_seconds_pct": 0.0,
+          "one_minute_pct": 0.0,
+          "five_minutes_pct": 0.0
+        },
+        "total_cpu": {
+          "five_seconds_pct": 34.2,
+          "one_minute_pct": 36.2,
+          "five_minutes_pct": 36.4
+        }
+      }
+    }
+  ]
+}

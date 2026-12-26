@@ -1,0 +1,155 @@
+{
+  "os": "cisco_asa",
+  "command": "show inventory",
+  "schema": {
+    "name": "ShowInventoryResult",
+    "fields": {
+      "inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Inventory component name.",
+          "value": {
+            "name": "InventoryItem",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "oid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "additional_inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Inventory component name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Serial number of another component with the same name.",
+            "value": {
+              "type": "ref",
+              "name": "InventoryItem"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Chassis and power supply",
+      "input": "Name: \"Chassis\", DESCR: \"ASA 5515-X with SW, 6 GE Data, 1 GE Mgmt, AC\"\nPID: ASA5515           , VID: V03     , SN: FTX1930101U\n\nName: \"power supply\", DESCR: \"ASA/IPS 180W AC Power Supply\"\nPID: ASA-180W-PWR-AC   , VID: V01     , SN: DTN111381AC\n",
+      "expected": {
+        "inventory": {
+          "Chassis": {
+            "name": "Chassis",
+            "description": "ASA 5515-X with SW, 6 GE Data, 1 GE Mgmt, AC",
+            "pid": "ASA5515",
+            "vid": "V03",
+            "serial_number": "FTX1930101U"
+          },
+          "power supply": {
+            "name": "power supply",
+            "description": "ASA/IPS 180W AC Power Supply",
+            "pid": "ASA-180W-PWR-AC",
+            "vid": "V01",
+            "serial_number": "DTN111381AC"
+          }
+        }
+      }
+    },
+    {
+      "name": "Transceivers without version identifiers",
+      "input": "Name: \"Ethernet 1/13\", DESCR: \"10gbase-lr\"\nPID: RTXM228-401-C98, VID: , SN: ACW111115H9\n\nName: \"Ethernet 1/14\", DESCR: \"1glx\"\nPID: FTLF1318P3BTL-C, VID: , SN: FNS11111J1K",
+      "expected": {
+        "inventory": {
+          "Ethernet 1/13": {
+            "name": "Ethernet 1/13",
+            "description": "10gbase-lr",
+            "pid": "RTXM228-401-C98",
+            "serial_number": "ACW111115H9"
+          },
+          "Ethernet 1/14": {
+            "name": "Ethernet 1/14",
+            "description": "1glx",
+            "pid": "FTLF1318P3BTL-C",
+            "serial_number": "FNS11111J1K"
+          }
+        }
+      }
+    },
+    {
+      "name": "Storage without a serial number",
+      "input": "Name: \"Chassis\", DESCR: \"ASA 5506-X with FirePOWER services, 8GE, AC, DES\"\nPID: ASA5506           , VID: V01     , SN: JMX8318372GB\n\nName: \"Storage Device 1\", DESCR: \"ASA 5506-X SSD\"\nPID: ASA5506-SSD       , VID: N/A     , SN:",
+      "expected": {
+        "inventory": {
+          "Chassis": {
+            "name": "Chassis",
+            "description": "ASA 5506-X with FirePOWER services, 8GE, AC, DES",
+            "pid": "ASA5506",
+            "vid": "V01",
+            "serial_number": "JMX8318372GB"
+          },
+          "Storage Device 1": {
+            "name": "Storage Device 1",
+            "description": "ASA 5506-X SSD",
+            "pid": "ASA5506-SSD"
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiword product identifiers with blank descriptions",
+      "input": "Name: \"GigabitEthernet1/0\", DESCR: \"\"\nPID: SFCT-739SMZ-CS1 G3, VID: G3.1, SN: JMX8318372GB     \n\nName: \"GigabitEthernet1/1\", DESCR: \"\"\nPID: SFCT-739SMZ-CS1 G3, VID: G3.1, SN: MSA1917883N\n",
+      "expected": {
+        "inventory": {
+          "GigabitEthernet1/0": {
+            "name": "GigabitEthernet1/0",
+            "pid": "SFCT-739SMZ-CS1 G3",
+            "vid": "G3.1",
+            "serial_number": "JMX8318372GB"
+          },
+          "GigabitEthernet1/1": {
+            "name": "GigabitEthernet1/1",
+            "pid": "SFCT-739SMZ-CS1 G3",
+            "vid": "G3.1",
+            "serial_number": "MSA1917883N"
+          }
+        }
+      }
+    }
+  ]
+}

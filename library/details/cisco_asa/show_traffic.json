@@ -1,0 +1,146 @@
+{
+  "os": "cisco_asa",
+  "command": "show traffic",
+  "schema": {
+    "name": "ShowTrafficResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceTraffic",
+            "fields": {
+              "received": {
+                "type": {
+                  "name": "Traffic",
+                  "fields": {
+                    "seconds": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets_per_second": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bytes_per_second": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "transmitted": {
+                "type": {
+                  "type": "ref",
+                  "name": "Traffic"
+                },
+                "required": false,
+                "description": null
+              },
+              "rates": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Sampling interval in minutes.",
+                  "value": {
+                    "name": "Rates",
+                    "fields": {
+                      "input_packets_per_second": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "input_bytes_per_second": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "output_packets_per_second": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "output_bytes_per_second": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "drop_packets_per_second": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Traffic totals and one and five minute rates",
+      "input": "ciscoasa# show traffic\nGigabitEthernet0/0:\n\t\treceived (in 1799431.270 secs):\n\t\t\t\t4501617383 packets      314808980561 bytes\n\t\t\t\t2000 pkts/sec   174001 bytes/sec\n\t\ttransmitted (in 1799431.270 secs):\n\t\t\t\t643491 packets  129611530 bytes\n\t\t\t\t0 pkts/sec      0 bytes/sec\n\t1 minute input rate 30943 pkts/sec,  2164029 bytes/sec\n\t1 minute output rate 0 pkts/sec,  0 bytes/sec\n\t1 minute drop rate, 0 pkts/sec\n\t5 minute input rate 37071 pkts/sec,  2592560 bytes/sec\n\t5 minute output rate 0 pkts/sec,  0 bytes/sec\n\t5 minute drop rate, 0 pkts/sec\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0": {
+            "received": {
+              "seconds": 1799431.27,
+              "packets": 4501617383,
+              "bytes": 314808980561,
+              "packets_per_second": 2000,
+              "bytes_per_second": 174001
+            },
+            "transmitted": {
+              "seconds": 1799431.27,
+              "packets": 643491,
+              "bytes": 129611530,
+              "packets_per_second": 0,
+              "bytes_per_second": 0
+            },
+            "rates": {
+              "1": {
+                "input_packets_per_second": 30943,
+                "input_bytes_per_second": 2164029,
+                "output_packets_per_second": 0,
+                "output_bytes_per_second": 0,
+                "drop_packets_per_second": 0
+              },
+              "5": {
+                "input_packets_per_second": 37071,
+                "input_bytes_per_second": 2592560,
+                "output_packets_per_second": 0,
+                "output_bytes_per_second": 0,
+                "drop_packets_per_second": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

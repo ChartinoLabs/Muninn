@@ -1,0 +1,51 @@
+{
+  "os": "cisco_asa",
+  "command": "show nameif",
+  "schema": {
+    "name": "ShowNameifResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceEntry",
+            "fields": {
+              "nameif": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "security": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Logical names and security levels",
+      "input": "Interface                Name                     Security\nGigabitEthernet0/0       outside                    0\nGigabitEthernet0/1       inside                   100\n\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0": {
+            "nameif": "outside",
+            "security": 0
+          },
+          "GigabitEthernet0/1": {
+            "nameif": "inside",
+            "security": 100
+          }
+        }
+      }
+    }
+  ]
+}
