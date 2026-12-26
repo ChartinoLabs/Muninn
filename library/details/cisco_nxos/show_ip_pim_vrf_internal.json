@@ -1,0 +1,125 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip pim vrf internal",
+  "schema": {
+    "name": "ShowIpPimVrfInternalResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "PimVrf",
+            "fields": {
+              "vrf_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "table_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bfd_enabled": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mvpn_enabled": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rp_change": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vxlan_vni_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pfm_sd": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_range": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "originator_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "originator_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "announcement_interval_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "announcement_gap_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "announcement_rate": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "holdtime_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PIM VRF details and announcement timers",
+      "input": "PIM Enabled VRFs\nVRF Name     VRF   Table       Interface   BFD         MVPN\n             ID    ID          Count       Enabled     Enabled\ndefault      1     0x00000001  8          no          no\nPIM RP change: no\nPIM VxLAN VNI ID: 0\nPIM pfm-sd : Enabled\ngroup range : 224.0.0.0/4\noriginator interface : loopback0\noriginator ip : 55.55.55.55\nannouncement interval : 100 seconds\nannouncement gap : 1200 milliseconds\nannouncement rate : 10\nholdtime : 60 seconds\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "vrf_id": 1,
+            "table_id": "0x00000001",
+            "interface_count": 8,
+            "bfd_enabled": "no",
+            "mvpn_enabled": "no",
+            "rp_change": "no",
+            "vxlan_vni_id": 0,
+            "pfm_sd": "Enabled",
+            "group_range": "224.0.0.0/4",
+            "originator_interface": "Loopback0",
+            "originator_ip": "55.55.55.55",
+            "announcement_interval_seconds": 100,
+            "announcement_gap_ms": 1200,
+            "announcement_rate": 10,
+            "holdtime_seconds": 60
+          }
+        }
+      }
+    }
+  ]
+}

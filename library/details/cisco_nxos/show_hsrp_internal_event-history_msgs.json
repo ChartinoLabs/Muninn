@@ -1,0 +1,311 @@
+{
+  "os": "cisco_nxos",
+  "command": "show hsrp internal event-history msgs",
+  "schema": {
+    "name": "ShowHsrpInternalEventHistoryMsgsResult",
+    "fields": {
+      "messages": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Message",
+            "fields": {
+              "number": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "process": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "event": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "message_type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "opcode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "opcode_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ret": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "src": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dst": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ha_seqno": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rr_token": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sync": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "payload_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "payload": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Payload byte offset in hexadecimal.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HSRP MTS headers and payload bytes",
+      "input": "[1] 2021 Aug 13 14:31:10.255479 [hsrp_engine] E_MTS_RX    [REQ] Opc:MTS_OPC_SDWRAP_DEBUG_DUMP(1530), Id:0X00054240, Ret:SUCCESS\n    Src:0x00001B01/41673, Dst:0x00001B01/340, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00054240, Sync:UNKNOWN, Payloadsize:300\n    Payload:    \n    0x0000:  01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 38 \n[2] 2021 Aug 13 14:30:41.186382 [hsrp_engine] E_MTS_RX    [REQ] Opc:MTS_OPC_SDWRAP_DEBUG_DUMP(1530), Id:0X00053B22, Ret:SUCCESS\n    Src:0x00001B01/41228, Dst:0x00001B01/340, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00053B22, Sync:UNKNOWN, Payloadsize:300\n    Payload:    \n    0x0000:  01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37 \n[3] 2021 Aug 13 14:30:40.981189 [hsrp_engine] E_MTS_RX    [REQ] Opc:MTS_OPC_SDWRAP_DEBUG_DUMP(1530), Id:0X00053B11, Ret:SUCCESS\n    Src:0x00001B01/41228, Dst:0x00001B01/340, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00053B11, Sync:UNKNOWN, Payloadsize:300\n    Payload:    \n    0x0000:  01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37 \n[4] 2021 Aug 13 14:30:11.756832 [hsrp_engine] E_MTS_RX    [NOT] Opc:MTS_OPC_VSH_ACFG_GEN(7663), Id:0X0005305C, Ret:SUCCESS\n    Src:0x00001B01/41128, Dst:0x00001B01/0, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00000000, Sync:UNKNOWN, Payloadsize:3340\n    Payload:    \n    0x0000:  a8 a0 00 00 00 02 00 00 ff ff ff ff ff ff ff ff \n[5] 2021 Aug 13 14:30:11.709893 [hsrp_engine] E_MTS_RX    [NOT] Opc:MTS_OPC_VSH_ACFG_GEN(7663), Id:0X00052FBE, Ret:SUCCESS\n    Src:0x00001B01/41124, Dst:0x00001B01/0, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00000000, Sync:UNKNOWN, Payloadsize:3340\n    Payload:    \n    0x0000:  a4 a0 00 00 00 02 00 00 ff ff ff ff ff ff ff ff \n[6] 2021 Aug 13 14:29:44.876706 [hsrp_engine] E_MTS_RX    [REQ] Opc:MTS_OPC_SDWRAP_DEBUG_DUMP(1530), Id:0X00052EC6, Ret:SUCCESS\n    Src:0x00001B01/41108, Dst:0x00001B01/340, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00052EC6, Sync:UNKNOWN, Payloadsize:300\n    Payload:    \n    0x0000:  01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37 \n[7] 2021 Aug 13 14:29:44.598346 [hsrp_engine] E_MTS_RX    [REQ] Opc:MTS_OPC_SDWRAP_DEBUG_DUMP(1530), Id:0X00052EC3, Ret:SUCCESS\n    Src:0x00001B01/41108, Dst:0x00001B01/340, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00052EC3, Sync:UNKNOWN, Payloadsize:300\n    Payload:    \n    0x0000:  01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37 \n[8] 2021 Aug 13 14:29:01.550093 [hsrp_engine] E_MTS_RX    [NOT] Opc:MTS_OPC_VSH_ACFG_GEN(7663), Id:0X00051DD7, Ret:SUCCESS\n    Src:0x00001B01/40606, Dst:0x00001B01/0, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00000000, Sync:UNKNOWN, Payloadsize:3340\n    Payload:    \n    0x0000:  9e 9e 00 00 00 02 00 00 ff ff ff ff ff ff ff ff \n[9] 2021 Aug 13 14:29:01.537513 [hsrp_engine] E_MTS_RX    [NOT] Opc:MTS_OPC_VSH_ACFG_GEN(7663), Id:0X00051D6E, Ret:SUCCESS\n    Src:0x00001B01/40603, Dst:0x00001B01/0, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00000000, Sync:UNKNOWN, Payloadsize:3340\n    Payload:    \n    0x0000:  9b 9e 00 00 00 02 00 00 ff ff ff ff ff ff ff ff \n[10] 2021 Aug 13 14:28:38.672917 [hsrp_engine] E_MTS_RX    [REQ] Opc:MTS_OPC_SDWRAP_DEBUG_DUMP(1530), Id:0X00051C5A, Ret:SUCCESS\n    Src:0x00001B01/40584, Dst:0x00001B01/340, Flags:None\n    HA_SEQNO:0X00000000, RRtoken:0x00051C5A, Sync:UNKNOWN, Payloadsize:300\n    Payload:    \n    0x0000:  01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 36",
+      "expected": {
+        "messages": [
+          {
+            "number": 1,
+            "timestamp": "2021 Aug 13 14:31:10.255479",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "REQ",
+            "opcode": "MTS_OPC_SDWRAP_DEBUG_DUMP",
+            "opcode_number": 1530,
+            "id": "0X00054240",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/41673",
+            "dst": "0x00001B01/340",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00054240",
+            "payload_size": 300,
+            "payload": {
+              "0x0000": "01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 38"
+            }
+          },
+          {
+            "number": 2,
+            "timestamp": "2021 Aug 13 14:30:41.186382",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "REQ",
+            "opcode": "MTS_OPC_SDWRAP_DEBUG_DUMP",
+            "opcode_number": 1530,
+            "id": "0X00053B22",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/41228",
+            "dst": "0x00001B01/340",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00053B22",
+            "payload_size": 300,
+            "payload": {
+              "0x0000": "01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37"
+            }
+          },
+          {
+            "number": 3,
+            "timestamp": "2021 Aug 13 14:30:40.981189",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "REQ",
+            "opcode": "MTS_OPC_SDWRAP_DEBUG_DUMP",
+            "opcode_number": 1530,
+            "id": "0X00053B11",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/41228",
+            "dst": "0x00001B01/340",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00053B11",
+            "payload_size": 300,
+            "payload": {
+              "0x0000": "01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37"
+            }
+          },
+          {
+            "number": 4,
+            "timestamp": "2021 Aug 13 14:30:11.756832",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "NOT",
+            "opcode": "MTS_OPC_VSH_ACFG_GEN",
+            "opcode_number": 7663,
+            "id": "0X0005305C",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/41128",
+            "dst": "0x00001B01/0",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00000000",
+            "payload_size": 3340,
+            "payload": {
+              "0x0000": "a8 a0 00 00 00 02 00 00 ff ff ff ff ff ff ff ff"
+            }
+          },
+          {
+            "number": 5,
+            "timestamp": "2021 Aug 13 14:30:11.709893",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "NOT",
+            "opcode": "MTS_OPC_VSH_ACFG_GEN",
+            "opcode_number": 7663,
+            "id": "0X00052FBE",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/41124",
+            "dst": "0x00001B01/0",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00000000",
+            "payload_size": 3340,
+            "payload": {
+              "0x0000": "a4 a0 00 00 00 02 00 00 ff ff ff ff ff ff ff ff"
+            }
+          },
+          {
+            "number": 6,
+            "timestamp": "2021 Aug 13 14:29:44.876706",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "REQ",
+            "opcode": "MTS_OPC_SDWRAP_DEBUG_DUMP",
+            "opcode_number": 1530,
+            "id": "0X00052EC6",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/41108",
+            "dst": "0x00001B01/340",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00052EC6",
+            "payload_size": 300,
+            "payload": {
+              "0x0000": "01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37"
+            }
+          },
+          {
+            "number": 7,
+            "timestamp": "2021 Aug 13 14:29:44.598346",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "REQ",
+            "opcode": "MTS_OPC_SDWRAP_DEBUG_DUMP",
+            "opcode_number": 1530,
+            "id": "0X00052EC3",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/41108",
+            "dst": "0x00001B01/340",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00052EC3",
+            "payload_size": 300,
+            "payload": {
+              "0x0000": "01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 37"
+            }
+          },
+          {
+            "number": 8,
+            "timestamp": "2021 Aug 13 14:29:01.550093",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "NOT",
+            "opcode": "MTS_OPC_VSH_ACFG_GEN",
+            "opcode_number": 7663,
+            "id": "0X00051DD7",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/40606",
+            "dst": "0x00001B01/0",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00000000",
+            "payload_size": 3340,
+            "payload": {
+              "0x0000": "9e 9e 00 00 00 02 00 00 ff ff ff ff ff ff ff ff"
+            }
+          },
+          {
+            "number": 9,
+            "timestamp": "2021 Aug 13 14:29:01.537513",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "NOT",
+            "opcode": "MTS_OPC_VSH_ACFG_GEN",
+            "opcode_number": 7663,
+            "id": "0X00051D6E",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/40603",
+            "dst": "0x00001B01/0",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00000000",
+            "payload_size": 3340,
+            "payload": {
+              "0x0000": "9b 9e 00 00 00 02 00 00 ff ff ff ff ff ff ff ff"
+            }
+          },
+          {
+            "number": 10,
+            "timestamp": "2021 Aug 13 14:28:38.672917",
+            "process": "hsrp_engine",
+            "event": "E_MTS_RX",
+            "message_type": "REQ",
+            "opcode": "MTS_OPC_SDWRAP_DEBUG_DUMP",
+            "opcode_number": 1530,
+            "id": "0X00051C5A",
+            "ret": "SUCCESS",
+            "src": "0x00001B01/40584",
+            "dst": "0x00001B01/340",
+            "ha_seqno": "0X00000000",
+            "rr_token": "0x00051C5A",
+            "payload_size": 300,
+            "payload": {
+              "0x0000": "01 00 2f 74 6d 70 2f 64 62 67 64 75 6d 70 32 36"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

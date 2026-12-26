@@ -1,0 +1,77 @@
+{
+  "os": "cisco_nxos",
+  "command": "run bash sudo docker ps",
+  "schema": {
+    "name": "RunBashSudoDockerPsResult",
+    "fields": {
+      "containers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Docker container ID.",
+          "value": {
+            "name": "Container",
+            "fields": {
+              "image": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "command": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "created": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "names": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Running containers with a health check",
+      "input": "run bash sudo docker ps\n\nCONTAINER ID   IMAGE                  COMMAND                  CREATED         STATUS                                     PORTS     NAMES\n0a5999f18e27   isovalent/agw:10.0.0   \"/usr/local/sbin/pre\u2026\"   8 seconds ago   Up Less than a second (health: starting)             HypershieldAgent\n0bb8d3b4308a   cisco_sleep:latest     \"/sleep.sh\"              9 seconds ago   Up Less than a second                                HypershieldAgent_sleep\n",
+      "expected": {
+        "containers": {
+          "0a5999f18e27": {
+            "image": "isovalent/agw:10.0.0",
+            "command": "/usr/local/sbin/pre\u2026",
+            "created": "8 seconds ago",
+            "status": "Up Less than a second (health: starting)",
+            "names": "HypershieldAgent"
+          },
+          "0bb8d3b4308a": {
+            "image": "cisco_sleep:latest",
+            "command": "/sleep.sh",
+            "created": "9 seconds ago",
+            "status": "Up Less than a second",
+            "names": "HypershieldAgent_sleep"
+          }
+        }
+      }
+    }
+  ]
+}

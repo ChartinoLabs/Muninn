@@ -1,0 +1,41 @@
+{
+  "os": "cisco_nxos",
+  "command": "show system internal service-acceleration agent status",
+  "schema": {
+    "name": "ShowSystemInternalServiceAccelerationAgentResult",
+    "fields": {
+      "applications": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Application name.",
+          "value": {
+            "name": "Application",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Service acceleration application state",
+      "input": "show system internal service-acceleration agent status\n\n\nApp Name                                  State              \n-------------------------------------------------------------\nHypershieldAgent                         started\n",
+      "expected": {
+        "applications": {
+          "HypershieldAgent": {
+            "state": "started"
+          }
+        }
+      }
+    }
+  ]
+}

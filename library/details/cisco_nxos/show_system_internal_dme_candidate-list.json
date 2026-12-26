@@ -1,0 +1,53 @@
+{
+  "os": "cisco_nxos",
+  "command": "show system internal dme candidate-list",
+  "schema": {
+    "name": "ShowSystemInternalDmeCandidateListResult",
+    "fields": {
+      "candidates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Candidate database name.",
+          "value": {
+            "name": "Candidate",
+            "fields": {
+              "db_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pid_holding_lock": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "db_flag": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Candidate database lock",
+      "input": "Candidate DB Name              DB ID                PID Holding Lock     DB Flag\nsession-3                      8                    11369                CANDIDATE_SESSION\n",
+      "expected": {
+        "candidates": {
+          "session-3": {
+            "db_id": 8,
+            "pid_holding_lock": 11369,
+            "db_flag": "CANDIDATE_SESSION"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,389 @@
+{
+  "os": "cisco_nxos",
+  "command": "show hardware internal tctrl_usd dpll state",
+  "schema": {
+    "name": "ShowHardwareInternalTctrlUsdDpllStateResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hardware instance number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DPLL number.",
+            "value": {
+              "name": "Dpll",
+              "fields": {
+                "monitor_register": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "monitor_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "monitor_value": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "lock": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ho": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ho_ready": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "step_time_in_progress": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flhit": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pslhit": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "mode_code": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ref_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ref_id_code": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "nco_assist_pair_hw_lock_status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nco_assist_pair_hw_lock_code": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "psl": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "bandwidth": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "var_bw": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "pull_in_range": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "reference_clocks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Reference clock name.",
+          "value": {
+            "name": "Clock",
+            "fields": {
+              "id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "measured_freq_hz": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "freq_err_ppm": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DPLL holdover and NCO modes with aligned clock measurements",
+      "input": "/===========================DPLL HW State==============================/\n\n\n  ------------------------ INST:0 DPLL 0 ------------------------\ndpll_mon_status_0 (0x0110): 0x02: in Holdover\nlock:                     No\nho:                       Yes\nho_ready                  No\nstep_time in progress     No\nflhit                     No\npslhit                    No\ndpll 0 mode Automatic mode(3) refId ZL30XXX_REF0P(0)\nPSL     7500    Bandwidth 7     Var BW 135      PullInRange 0\n\n\n\n\n  ------------------------ INST:0 DPLL 1 ------------------------\ndpll_mon_status_1 (0x0111): 0x04: Check the status below\nlock:                     No\nho:                       No\nho_ready                  Yes\nstep_time in progress     No\nflhit                     No\npslhit                    No\ndpll 1 mode NCO mode(4) refId INVALID(-1)\nNCO Assist Pair HW lock status: Ref Failed(4)\n\nPSL        0    Bandwidth 0     Var BW 0        PullInRange 0\n\n\n\n\n  ------------------------ INST:0 DPLL 5 ------------------------\ndpll_mon_status_5 (0x0115): 0x02: in Holdover\nlock:                     No\nho:                       Yes\nho_ready                  No\nstep_time in progress     No\nflhit                     No\npslhit                    No\ndpll 5 mode Automatic mode(3) refId ZL30XXX_REF0P(0)\nPSL        0    Bandwidth 7     Var BW 141      PullInRange 0\n\n\nRefclk                  Measured Freq(Hz)       Freq Err(PPM)\n------------------------------------------------------\nZL30XXX_REF0P(0)        :         0             NA\nZL30XXX_REF0N(1)        :         0             NA\nZL30XXX_REF1P(2)        :         0             NA\nZL30XXX_REF1N(3)        :         0             NA\nZL30XXX_REF2P(4)        :         0             NA\nZL30XXX_REF2N(5)        :         0             NA\nZL30XXX_REF3P(6)        :         0             NA\nZL30XXX_REF3N(7)        :         0             NA\nZL30XXX_REF4P(8)        :  12800042             3.281\nZL30XXX_REF4N(9)        :         0             NA",
+      "expected": {
+        "instances": {
+          "0": {
+            "0": {
+              "monitor_register": "dpll_mon_status_0",
+              "monitor_address": "0x0110",
+              "monitor_value": "0x02",
+              "status": "in Holdover",
+              "lock": "No",
+              "ho": "Yes",
+              "ho_ready": "No",
+              "step_time_in_progress": "No",
+              "flhit": "No",
+              "pslhit": "No",
+              "mode": "Automatic mode",
+              "mode_code": 3,
+              "ref_id": "ZL30XXX_REF0P",
+              "ref_id_code": 0,
+              "psl": 7500,
+              "bandwidth": 7,
+              "var_bw": 135,
+              "pull_in_range": 0
+            },
+            "1": {
+              "monitor_register": "dpll_mon_status_1",
+              "monitor_address": "0x0111",
+              "monitor_value": "0x04",
+              "status": "Check the status below",
+              "lock": "No",
+              "ho": "No",
+              "ho_ready": "Yes",
+              "step_time_in_progress": "No",
+              "flhit": "No",
+              "pslhit": "No",
+              "mode": "NCO mode",
+              "mode_code": 4,
+              "ref_id": "INVALID",
+              "ref_id_code": -1,
+              "nco_assist_pair_hw_lock_status": "Ref Failed",
+              "nco_assist_pair_hw_lock_code": 4,
+              "psl": 0,
+              "bandwidth": 0,
+              "var_bw": 0,
+              "pull_in_range": 0
+            },
+            "5": {
+              "monitor_register": "dpll_mon_status_5",
+              "monitor_address": "0x0115",
+              "monitor_value": "0x02",
+              "status": "in Holdover",
+              "lock": "No",
+              "ho": "Yes",
+              "ho_ready": "No",
+              "step_time_in_progress": "No",
+              "flhit": "No",
+              "pslhit": "No",
+              "mode": "Automatic mode",
+              "mode_code": 3,
+              "ref_id": "ZL30XXX_REF0P",
+              "ref_id_code": 0,
+              "psl": 0,
+              "bandwidth": 7,
+              "var_bw": 141,
+              "pull_in_range": 0
+            }
+          }
+        },
+        "reference_clocks": {
+          "ZL30XXX_REF0P": {
+            "id": 0,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF0N": {
+            "id": 1,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF1P": {
+            "id": 2,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF1N": {
+            "id": 3,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF2P": {
+            "id": 4,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF2N": {
+            "id": 5,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF3P": {
+            "id": 6,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF3N": {
+            "id": 7,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF4P": {
+            "id": 8,
+            "measured_freq_hz": 12800042,
+            "freq_err_ppm": 3.281
+          },
+          "ZL30XXX_REF4N": {
+            "id": 9,
+            "measured_freq_hz": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Compact DPLL states and a negative frequency error",
+      "input": "show hardware internal tctrl_usd dpll state\n/===========================DPLL HW State==============================/\n\n------------------------ INST:0 DPLL 0 ------------------------\ndpll_mon_status_0 (0x0118): 0x02: in Holdover\nlock: No\nho: Yes\nho_ready No\nstep_time in progress No\nflhit No\npslhit No\ndpll 0 mode Automatic mode(3) refId INVALID(15)\nNCO Assist Pair HW lock status: Ref Failed(4)\n\nPSL 885 Bandwidth 7 Var BW 79 PullInRange 0\n\n------------------------ INST:0 DPLL 1 ------------------------\ndpll_mon_status_1 (0x0119): 0x02: in Holdover\nlock: No\nho: Yes\nho_ready No\nstep_time in progress No\nflhit No\npslhit No\ndpll 1 mode Automatic mode(3) refId INVALID(15)\nPSL 7500 Bandwidth 7 Var BW 135 PullInRange 0\n\n------------------------ INST:0 DPLL 3 ------------------------\ndpll_mon_status_3 (0x011b): 0x02: in Holdover\nlock: No\nho: Yes\nho_ready No\nstep_time in progress No\nflhit No\npslhit No\ndpll 3 mode Automatic mode(3) refId INVALID(15)\nPSL 7500 Bandwidth 7 Var BW 135 PullInRange 0\n\nRefclk Measured Freq(Hz) Freq Err(PPM)\nZL30XXX_REF0P(0) : 7743 NA\nZL30XXX_REF0N(1) : 0 NA\nZL30XXX_REF1P(2) : 0 NA\nZL30XXX_REF1N(3) : 0 NA\nZL30XXX_REF2P(4) : 0 NA\nZL30XXX_REF2N(5) : 0 NA\nZL30XXX_REF3P(6) : 6 NA\nZL30XXX_REF3N(7) : 0 NA\nZL30XXX_REF4P(8) : 24575988 -0.488\nZL30XXX_REF4N(9) : 0 NA",
+      "expected": {
+        "instances": {
+          "0": {
+            "0": {
+              "monitor_register": "dpll_mon_status_0",
+              "monitor_address": "0x0118",
+              "monitor_value": "0x02",
+              "status": "in Holdover",
+              "lock": "No",
+              "ho": "Yes",
+              "ho_ready": "No",
+              "step_time_in_progress": "No",
+              "flhit": "No",
+              "pslhit": "No",
+              "mode": "Automatic mode",
+              "mode_code": 3,
+              "ref_id": "INVALID",
+              "ref_id_code": 15,
+              "nco_assist_pair_hw_lock_status": "Ref Failed",
+              "nco_assist_pair_hw_lock_code": 4,
+              "psl": 885,
+              "bandwidth": 7,
+              "var_bw": 79,
+              "pull_in_range": 0
+            },
+            "1": {
+              "monitor_register": "dpll_mon_status_1",
+              "monitor_address": "0x0119",
+              "monitor_value": "0x02",
+              "status": "in Holdover",
+              "lock": "No",
+              "ho": "Yes",
+              "ho_ready": "No",
+              "step_time_in_progress": "No",
+              "flhit": "No",
+              "pslhit": "No",
+              "mode": "Automatic mode",
+              "mode_code": 3,
+              "ref_id": "INVALID",
+              "ref_id_code": 15,
+              "psl": 7500,
+              "bandwidth": 7,
+              "var_bw": 135,
+              "pull_in_range": 0
+            },
+            "3": {
+              "monitor_register": "dpll_mon_status_3",
+              "monitor_address": "0x011b",
+              "monitor_value": "0x02",
+              "status": "in Holdover",
+              "lock": "No",
+              "ho": "Yes",
+              "ho_ready": "No",
+              "step_time_in_progress": "No",
+              "flhit": "No",
+              "pslhit": "No",
+              "mode": "Automatic mode",
+              "mode_code": 3,
+              "ref_id": "INVALID",
+              "ref_id_code": 15,
+              "psl": 7500,
+              "bandwidth": 7,
+              "var_bw": 135,
+              "pull_in_range": 0
+            }
+          }
+        },
+        "reference_clocks": {
+          "ZL30XXX_REF0P": {
+            "id": 0,
+            "measured_freq_hz": 7743
+          },
+          "ZL30XXX_REF0N": {
+            "id": 1,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF1P": {
+            "id": 2,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF1N": {
+            "id": 3,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF2P": {
+            "id": 4,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF2N": {
+            "id": 5,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF3P": {
+            "id": 6,
+            "measured_freq_hz": 6
+          },
+          "ZL30XXX_REF3N": {
+            "id": 7,
+            "measured_freq_hz": 0
+          },
+          "ZL30XXX_REF4P": {
+            "id": 8,
+            "measured_freq_hz": 24575988,
+            "freq_err_ppm": -0.488
+          },
+          "ZL30XXX_REF4N": {
+            "id": 9,
+            "measured_freq_hz": 0
+          }
+        }
+      }
+    }
+  ]
+}

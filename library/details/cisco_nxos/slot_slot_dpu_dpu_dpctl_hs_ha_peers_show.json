@@ -1,0 +1,359 @@
+{
+  "os": "cisco_nxos",
+  "command": "slot <slot> dpu <dpu> dpctl hs ha peers show",
+  "schema": {
+    "name": "SlotDpuDpctlHsHaPeersShowResult",
+    "fields": {
+      "configuration": {
+        "type": {
+          "name": "Configuration",
+          "fields": {
+            "ha_enabled": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "flow_sync_enabled": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "keepalive_interval_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "keepalive_timeout_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "delete_query_timeout_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "delete_query_idle_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "keepalive_up_update_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max_missed_keepalives": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "keepalives": {
+        "type": {
+          "name": "Keepalives",
+          "fields": {
+            "local_ha_ip": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "local_ha_port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "keepalive_running": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "peers": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Neighbor's IP address.",
+                "value": {
+                  "name": "Peer",
+                  "fields": {
+                    "src_port": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "dst_port": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "last_req_sent": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "last_rsp_rcvd": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "tx_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rx_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "bulk_sync": {
+        "type": {
+          "name": "BulkSync",
+          "fields": {
+            "tx_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "bulk_sync_active": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "local_sync_done": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "peer_sync_done": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "tx_statistics": {
+              "type": {
+                "name": "BulkStatistics",
+                "fields": {
+                  "counters": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Statistic name as printed.",
+                      "value": "int"
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "skipped_entries": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Reason for skipping or freeing a session.",
+                      "value": {
+                        "name": "Breakdown",
+                        "fields": {
+                          "count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "before_tx": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "after_tx": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "disposition": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "sessions_freed": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Reason for skipping or freeing a session.",
+                      "value": {
+                        "type": "ref",
+                        "name": "Breakdown"
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "rx_statistics": {
+              "type": {
+                "type": "ref",
+                "name": "BulkStatistics"
+              },
+              "required": false,
+              "description": null
+            },
+            "duration_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "event_send_stats": {
+        "type": {
+          "name": "EventStats",
+          "fields": {
+            "sent": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Statistic name as printed.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "resent": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Statistic name as printed.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "flow_sync": {
+        "type": {
+          "name": "FlowSync",
+          "fields": {
+            "tx_statistics": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Statistic name as printed.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "rx_statistics": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Statistic name as printed.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "error_statistics": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Statistic name as printed.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "delete_query_windowing": {
+        "type": {
+          "name": "Windowing",
+          "fields": {
+            "active": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "iterations_complete": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "batch_statistics": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Statistic name as printed.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "session_scan_statistics": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Statistic name as printed.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,91 @@
+{
+  "os": "cisco_nxos",
+  "command": "show ip igmp internal host-proxy sg-cache",
+  "schema": {
+    "name": "ShowIpIgmpInternalHostProxySgCacheResult",
+    "fields": {
+      "total_host_proxy_routes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Context",
+            "fields": {
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Multicast group address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Source IP address.",
+                    "value": {
+                      "name": "Route",
+                      "fields": {
+                        "rpf_iif": {
+                          "type": "str",
+                          "required": false,
+                          "description": "Interface name."
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IGMP host proxy routes with incoming interfaces",
+      "input": "IGMP Total Host proxy routes: 2\nIGMP Host proxy routes for context default count: 2\nGroup Address       Source Address       RPF iif\n231.1.1.1           80.80.80.1           Eth1/17\n232.9.9.9           80.80.80.1           Eth1/18\n",
+      "expected": {
+        "contexts": {
+          "default": {
+            "groups": {
+              "231.1.1.1": {
+                "80.80.80.1": {
+                  "rpf_iif": "Ethernet1/17"
+                }
+              },
+              "232.9.9.9": {
+                "80.80.80.1": {
+                  "rpf_iif": "Ethernet1/18"
+                }
+              }
+            },
+            "count": 2
+          }
+        },
+        "total_host_proxy_routes": 2
+      }
+    },
+    {
+      "name": "Zero IGMP host proxy routes",
+      "input": "IGMP Total Host proxy routes: 0\n",
+      "expected": {
+        "total_host_proxy_routes": 0,
+        "contexts": {}
+      }
+    }
+  ]
+}

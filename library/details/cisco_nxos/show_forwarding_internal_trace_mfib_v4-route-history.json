@@ -1,0 +1,496 @@
+{
+  "os": "cisco_nxos",
+  "command": "show forwarding internal trace mfib v4-route-history",
+  "schema": {
+    "name": "ShowForwardingInternalTraceMfibV4RouteHistoryResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Virtual device context ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Forwarding table ID.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "type": "list",
+                    "items": {
+                      "name": "Operation",
+                      "fields": {
+                        "time": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "oifl_idx": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rpfif": {
+                          "type": "str",
+                          "required": false,
+                          "description": "Interface name."
+                        },
+                        "df_ord": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "h_handle": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "l_flags": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "flags": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "flags2": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "xid": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "operation": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "pfm_idx": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "marker": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "packet_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MFIB operations with repeated timestamps",
+      "input": "slot  1\n=======\n\n  KEY: (1 vdc_id 32768 table, 224.0.0.0/4 group, 0.0.0.0 source)\n         Time              oifl_idx       rpfif df_ord   h_handle l_flags flags flags2      xid     Operation  pfm_idx marker PktCount\n  2026/09/08 05:38:08.823    131069                 0  0xc0ec2840        0  0x804      0      0x80c9     Create        0   5733        0\n  2026/09/08 05:38:08.824    131069                 0  0xc0ec2840        0  0x804      0           0  Create Response Success        0    872        0\n\n  KEY: (1 vdc_id 32768 table, 224.0.0.0/24 group, 0.0.0.0 source)\n         Time              oifl_idx       rpfif df_ord   h_handle l_flags flags flags2      xid     Operation  pfm_idx marker PktCount\n  2026/09/08 05:38:08.823    131069                 0  0xc0ec2840        0  0xa02      0      0x80c9     Create        0   5733        0\n  2026/09/08 05:38:08.824    131069                 0  0xc0ec2840        0  0xa02      0           0  Create Response Success        0    872        0\n\n  KEY: (1 vdc_id 32768 table, 224.0.1.39/32 group, 0.0.0.0 source)\n         Time              oifl_idx       rpfif df_ord   h_handle l_flags flags flags2      xid     Operation  pfm_idx marker PktCount\n  2026/09/08 05:38:08.823    131069                 0  0xc0ec2840        0  0xa02      0      0x80c9     Create        0   5733        0\n  2026/09/08 05:38:08.824    131069                 0  0xc0ec2840        0  0xa02      0           0  Create Response Success        0    872        0\n\n  KEY: (1 vdc_id 32768 table, 224.0.1.40/32 group, 0.0.0.0 source)\n         Time              oifl_idx       rpfif df_ord   h_handle l_flags flags flags2      xid     Operation  pfm_idx marker PktCount\n  2026/09/08 05:38:08.823    131069                 0  0xc0ec2840        0  0xa02      0      0x80c9     Create        0   5733        0\n  2026/09/08 05:38:08.824    131069                 0  0xc0ec2840        0  0xa02      0           0  Create Response Success        0    872        0\n\n  KEY: (1 vdc_id 1 table, 232.0.0.0/8 group, 0.0.0.0 source)\n         Time              oifl_idx       rpfif df_ord   h_handle l_flags flags flags2      xid     Operation  pfm_idx marker PktCount\n  2026/09/15 04:12:26.904    131069                 0  0xc0ec2840        0    0x4      0   0x68adcba     Create        0   5733        0\n  2026/09/15 04:12:26.905    131069                 0  0xc0ec2840        0    0x4      0           0  Create Response Success        0    872        0\n  2026/09/15 09:04:37.650    131069                 0  0xc0ec2840        0    0x4      0   0x69d21ec    Destroy        0   6313        0\n  2026/09/15 09:07:07.297    131069                 0  0xc0ec2840        0    0x4      0   0x69d5323     Create        0   5733        0\n  2026/09/15 09:07:07.297    131069                 0  0xc0ec2840        0    0x4      0           0  Create Response Success        0    872        0\n  2026/09/16 09:38:05.954    131069                 0  0xc0ec2840        0    0x4      0   0x6e58ba3    Destroy        0   6313        0\n  2026/09/16 09:44:04.753    131069                 0  0xc0ec2840        0    0x4      0   0x6e5e43e     Create        0   5733        0\n  2026/09/16 09:44:04.753    131069                 0  0xc0ec2840        0    0x4      0           0  Create Response Success        0    872        0\n\n  KEY: (1 vdc_id 1 table, 239.1.101.1/32 group, 0.0.0.0 source)\n         Time              oifl_idx       rpfif df_ord   h_handle l_flags flags flags2      xid     Operation  pfm_idx marker PktCount\n  2026/09/12 11:16:25.362         1                 0  0xc0ec2840        0    0xc      0           0  Create Response Success   0xb00001    872        0\n  2026/09/12 11:16:25.373         1         Lo0     0  0xc0ec2840        0    0x8      0   0x3e4bff2     Update   0xb00001   5733        0\n  2026/09/12 11:16:25.377         1         Lo0     0  0xc0ec2840        0    0x8      0           0  Create Response Success   0xb00001    872        0\n  2026/09/12 11:16:26.024        11         Lo0     0  0xc0ec2840        0    0x8      0   0x3e4cd0c     Update   0xb0000b   5733        0\n  2026/09/12 11:16:26.028        11         Lo0     0  0xc0ec2840        0    0x8      0           0  Create Response Success   0xb0000b    872        0\n  2026/09/12 11:21:11.790    131069         Lo0     0  0xc0ec2840        0      0      0   0x3e51b22     Update        0   5733        0\n  2026/09/12 11:21:11.791    131069         Lo0     0  0xc0ec2840        0      0      0           0  Create Response Success        0    872        0\n  2026/09/12 11:22:58.468    131069         Lo0     0  0xc0ec2840        0      0      0   0x3e53ebf    Destroy        0   6313        0\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "1": {
+              "32768": {
+                "224.0.0.0/4": {
+                  "0.0.0.0": [
+                    {
+                      "time": "2026/09/08 05:38:08.823",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x804",
+                      "flags2": "0",
+                      "xid": "0x80c9",
+                      "operation": "Create",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/08 05:38:08.824",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x804",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    }
+                  ]
+                },
+                "224.0.0.0/24": {
+                  "0.0.0.0": [
+                    {
+                      "time": "2026/09/08 05:38:08.823",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0xa02",
+                      "flags2": "0",
+                      "xid": "0x80c9",
+                      "operation": "Create",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/08 05:38:08.824",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0xa02",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    }
+                  ]
+                },
+                "224.0.1.39/32": {
+                  "0.0.0.0": [
+                    {
+                      "time": "2026/09/08 05:38:08.823",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0xa02",
+                      "flags2": "0",
+                      "xid": "0x80c9",
+                      "operation": "Create",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/08 05:38:08.824",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0xa02",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    }
+                  ]
+                },
+                "224.0.1.40/32": {
+                  "0.0.0.0": [
+                    {
+                      "time": "2026/09/08 05:38:08.823",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0xa02",
+                      "flags2": "0",
+                      "xid": "0x80c9",
+                      "operation": "Create",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/08 05:38:08.824",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0xa02",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    }
+                  ]
+                }
+              },
+              "1": {
+                "232.0.0.0/8": {
+                  "0.0.0.0": [
+                    {
+                      "time": "2026/09/15 04:12:26.904",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0x68adcba",
+                      "operation": "Create",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/15 04:12:26.905",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/15 09:04:37.650",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0x69d21ec",
+                      "operation": "Destroy",
+                      "pfm_idx": "0",
+                      "marker": 6313,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/15 09:07:07.297",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0x69d5323",
+                      "operation": "Create",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/15 09:07:07.297",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/16 09:38:05.954",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0x6e58ba3",
+                      "operation": "Destroy",
+                      "pfm_idx": "0",
+                      "marker": 6313,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/16 09:44:04.753",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0x6e5e43e",
+                      "operation": "Create",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/16 09:44:04.753",
+                      "oifl_idx": 131069,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x4",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    }
+                  ]
+                },
+                "239.1.101.1/32": {
+                  "0.0.0.0": [
+                    {
+                      "time": "2026/09/12 11:16:25.362",
+                      "oifl_idx": 1,
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0xc",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0xb00001",
+                      "marker": 872,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/12 11:16:25.373",
+                      "oifl_idx": 1,
+                      "rpfif": "Loopback0",
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x8",
+                      "flags2": "0",
+                      "xid": "0x3e4bff2",
+                      "operation": "Update",
+                      "pfm_idx": "0xb00001",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/12 11:16:25.377",
+                      "oifl_idx": 1,
+                      "rpfif": "Loopback0",
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x8",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0xb00001",
+                      "marker": 872,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/12 11:16:26.024",
+                      "oifl_idx": 11,
+                      "rpfif": "Loopback0",
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x8",
+                      "flags2": "0",
+                      "xid": "0x3e4cd0c",
+                      "operation": "Update",
+                      "pfm_idx": "0xb0000b",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/12 11:16:26.028",
+                      "oifl_idx": 11,
+                      "rpfif": "Loopback0",
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0x8",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0xb0000b",
+                      "marker": 872,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/12 11:21:11.790",
+                      "oifl_idx": 131069,
+                      "rpfif": "Loopback0",
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0",
+                      "flags2": "0",
+                      "xid": "0x3e51b22",
+                      "operation": "Update",
+                      "pfm_idx": "0",
+                      "marker": 5733,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/12 11:21:11.791",
+                      "oifl_idx": 131069,
+                      "rpfif": "Loopback0",
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0",
+                      "flags2": "0",
+                      "xid": "0",
+                      "operation": "Create Response Success",
+                      "pfm_idx": "0",
+                      "marker": 872,
+                      "packet_count": 0
+                    },
+                    {
+                      "time": "2026/09/12 11:22:58.468",
+                      "oifl_idx": 131069,
+                      "rpfif": "Loopback0",
+                      "df_ord": 0,
+                      "h_handle": "0xc0ec2840",
+                      "l_flags": "0",
+                      "flags": "0",
+                      "flags2": "0",
+                      "xid": "0x3e53ebf",
+                      "operation": "Destroy",
+                      "pfm_idx": "0",
+                      "marker": 6313,
+                      "packet_count": 0
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

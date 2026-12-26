@@ -1,0 +1,65 @@
+{
+  "os": "cisco_nxos",
+  "command": "run bash sudo docker images",
+  "schema": {
+    "name": "RunBashSudoDockerImagesResult",
+    "fields": {
+      "images": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Docker image name and tag.",
+          "value": {
+            "name": "Image",
+            "fields": {
+              "id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "disk_usage": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "content_size": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "extra": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Docker images with terminal colors and usage flags",
+      "input": "run bash sudo docker images\n\n                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           \u001b[1m\u001b[106m\u001b[30mi\u001b[0m\u001b[0m \u001b[96mInfo \u2192 \u001b[0m\u001b[0m \u001b[38;5;0m\u001b[48;5;14m U \u001b[0m In Use\n\u001b[39m\u001b[1mIMAGE\u001b[0m                  \u001b[39m\u001b[1mID\u001b[0m             \u001b[39m\u001b[1mDISK USAGE\u001b[0m   \u001b[39m\u001b[1mCONTENT SIZE\u001b[0m   \u001b[39m\u001b[1mEXTRA\u001b[0m\n\u001b[34m\u001b[1mcisco_sleep:latest\u001b[0m     \u001b[39m22eaf3ddac71\u001b[0m       \u001b[39m8.83MB\u001b[0m             \u001b[39m0B\u001b[0m   \u001b[38;5;0m\u001b[48;5;14m U \u001b[0m  \n\u001b[34m\u001b[1misovalent/agw:10.0.0\u001b[0m   \u001b[39mc7ecacccfd7a\u001b[0m        \u001b[39m309MB\u001b[0m             \u001b[39m0B\u001b[0m   \u001b[38;5;0m\u001b[48;5;14m U \u001b[0m\n",
+      "expected": {
+        "images": {
+          "cisco_sleep:latest": {
+            "id": "22eaf3ddac71",
+            "disk_usage": "8.83MB",
+            "content_size": "0B",
+            "extra": "U"
+          },
+          "isovalent/agw:10.0.0": {
+            "id": "c7ecacccfd7a",
+            "disk_usage": "309MB",
+            "content_size": "0B",
+            "extra": "U"
+          }
+        }
+      }
+    }
+  ]
+}

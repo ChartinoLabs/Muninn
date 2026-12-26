@@ -1,0 +1,174 @@
+{
+  "os": "cisco_nxos",
+  "command": "show hardware internal errors all",
+  "schema": {
+    "name": "ShowHardwareInternalErrorsAllResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Slot number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Hardware device name.",
+            "value": {
+              "name": "Device",
+              "fields": {
+                "role": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "module": {
+                  "type": "int",
+                  "required": true,
+                  "description": null
+                },
+                "last_cleared": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "category": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "instances": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "ASIC instance number.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Hardware error ID.",
+                      "value": {
+                        "name": "HardwareError",
+                        "fields": {
+                          "name": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "value": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "ports": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Hardware error counters with port lists",
+      "input": "A11-EK-64# show hardware internal errors all\n\nslot  1\n=======\n\n|------------------------------------------------------------------------|\n| Device:ARARAT                   Role:MAC                     Mod: 1    |\n| Last cleared @ Thu Oct  1 14:59:35 2026\n| Device Statistics Category :: ERROR\n|------------------------------------------------------------------------|\nInstance:0\nID       Name                                           Value              Ports\n--       ----                                           -----              -----\n196616      Interface Inbound Errors (CRC,len,Algn Err)   0000000000030003  8:0\n196617      Interface Inbound Errors (CRC,len,Algn Err)   0000000000030003  9:0\n1048584     Interface Inbound CRC Error Stomped           0000000000030003  8:0\n1048585     Interface Inbound CRC Error Stomped           0000000000030003  9:0\n196623      Interface Inbound Errors (CRC,len,Algn Err)   0000000000000013  1,17,61 -\n963792      Interface Outbound Frame Error                0000000001930289  1,17 -\n\n\nA11-EK-64#\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "ARARAT": {
+              "role": "MAC",
+              "module": 1,
+              "category": "ERROR",
+              "instances": {
+                "0": {
+                  "196616": {
+                    "name": "Interface Inbound Errors (CRC,len,Algn Err)",
+                    "value": 30003,
+                    "ports": "8:0"
+                  },
+                  "196617": {
+                    "name": "Interface Inbound Errors (CRC,len,Algn Err)",
+                    "value": 30003,
+                    "ports": "9:0"
+                  },
+                  "1048584": {
+                    "name": "Interface Inbound CRC Error Stomped",
+                    "value": 30003,
+                    "ports": "8:0"
+                  },
+                  "1048585": {
+                    "name": "Interface Inbound CRC Error Stomped",
+                    "value": 30003,
+                    "ports": "9:0"
+                  },
+                  "196623": {
+                    "name": "Interface Inbound Errors (CRC,len,Algn Err)",
+                    "value": 13,
+                    "ports": "1,17,61"
+                  },
+                  "963792": {
+                    "name": "Interface Outbound Frame Error",
+                    "value": 1930289,
+                    "ports": "1,17"
+                  }
+                }
+              },
+              "last_cleared": "Thu Oct  1 14:59:35 2026"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Repeated error IDs on two ASICs",
+      "input": "A11-EK-64# show hardware internal errors all\n\nslot  1\n =======\n\n|------------------------------------------------------------------------|\n| Device:Sacramento Xbar ASIC   Role:MAC                     Mod: 1    |\n| Last cleared @ Thu Oct  1 14:59:35 2026\n| Device Statistics Category :: ERROR\n|------------------------------------------------------------------------|\nInstance:0\nID       Name                                           Value              Ports\n--       ----                                           -----              -----\n196616      Interface Inbound Errors (CRC,len,Algn Err)   0000000000030003  1-48 I1\n\n|------------------------------------------------------------------------|\n| Device:Clipper XBAR              Role:MAC                     Mod: 1    |\n| Last cleared @ Thu Oct  1 14:59:35 2026\n| Device Statistics Category :: ERROR\n|------------------------------------------------------------------------|\nInstance:0\nID       Name                                           Value              Ports\n--       ----                                           -----              -----\n196616      Interface Inbound Errors (CRC,len,Algn Err)   0000000000000013  5-8 -\n\nA11-EK-64#\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "Sacramento Xbar ASIC": {
+              "role": "MAC",
+              "module": 1,
+              "category": "ERROR",
+              "instances": {
+                "0": {
+                  "196616": {
+                    "name": "Interface Inbound Errors (CRC,len,Algn Err)",
+                    "value": 30003,
+                    "ports": "1-48 I1"
+                  }
+                }
+              },
+              "last_cleared": "Thu Oct  1 14:59:35 2026"
+            },
+            "Clipper XBAR": {
+              "role": "MAC",
+              "module": 1,
+              "category": "ERROR",
+              "instances": {
+                "0": {
+                  "196616": {
+                    "name": "Interface Inbound Errors (CRC,len,Algn Err)",
+                    "value": 13,
+                    "ports": "5-8"
+                  }
+                }
+              },
+              "last_cleared": "Thu Oct  1 14:59:35 2026"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
