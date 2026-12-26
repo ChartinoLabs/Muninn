@@ -1,0 +1,136 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show controller optics <port> observable-info",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Observable name in brackets.",
+            "value": {
+              "name": "Measurement",
+              "fields": {
+                "unit": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "readings": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Lane or module ID.",
+                    "value": {
+                      "name": "Reading",
+                      "fields": {
+                        "value": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "low_warning": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "high_warning": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "low_alarm": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "high_alarm": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_warn_low": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_warn_high": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_alarm_low": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_alarm_high": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "observables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Observable name in brackets.",
+          "value": {
+            "type": "ref",
+            "name": "Measurement"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

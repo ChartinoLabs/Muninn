@@ -1,0 +1,63 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show dhcp vrf <vrf> <ip-type> <mode> statistics",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "name": "Statistics",
+              "fields": {
+                "mode": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "message_types": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "DHCP or BOOTP message type.",
+                    "value": {
+                      "name": "Counters",
+                      "fields": {
+                        "receive": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "transmit": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "drop": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

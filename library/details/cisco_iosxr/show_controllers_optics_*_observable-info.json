@@ -1,0 +1,608 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show controllers optics * observable-info",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Observable name in brackets.",
+            "value": {
+              "name": "Measurement",
+              "fields": {
+                "unit": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "readings": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Lane or module ID.",
+                    "value": {
+                      "name": "Reading",
+                      "fields": {
+                        "value": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "low_warning": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "high_warning": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "low_alarm": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "high_alarm": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "float"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_warn_low": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_warn_high": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_alarm_low": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "tca_alarm_high": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "observables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Observable name in brackets.",
+          "value": {
+            "type": "ref",
+            "name": "Measurement"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Port-specific readings with thresholds and scientific notation",
+      "input": "show controller optics * observable-info\nTue Jan 14 21:04:24.295 UTC\n Port:    Optics0/0/0/22\n\nObservable Information\n\n[Laser Age]\n Unit: %\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane0    0                   0                   80                  0                   90                  n   n     n   n\n Lane1    0                   0                   80                  0                   90                  n   n     n   n\n Lane2    0                   0                   80                  0                   90                  n   n     n   n\n Lane3    0                   0                   80                  0                   90                  n   n     n   n\n\n[eSNR Media Input]\n Unit: dB\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane0    22.79               0.00                0.00                0.00                0.00                n   n     n   n\n Lane1    22.32               0.00                0.00                0.00                0.00                n   n     n   n\n Lane2    22.79               0.00                0.00                0.00                0.00                n   n     n   n\n Lane3    21.19               0.00                0.00                0.00                0.00                n   n     n   n\n\n[PAM4 Level Transition Parameter Media Input]\n Unit: dB\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane0    61.25               0.00                0.00                0.00                0.00                n   n     n   n\n Lane1    58.22               0.00                0.00                0.00                0.00                n   n     n   n\n Lane2    64.55               0.00                0.00                0.00                0.00                n   n     n   n\n Lane3    51.32               0.00                0.00                0.00                0.00                n   n     n   n\n\n[Pre-FEC BER Minimum Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   1.828E-09           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[Pre-FEC BER Minimum Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[Pre-FEC BER Maximum Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   1.056E-08           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[Pre-FEC BER Maximum Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[Pre-FEC BER Average Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   5.100E-09           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[Pre-FEC BER Average Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[Pre-FEC BER Current Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   6.050E-09           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[Pre-FEC BER Current Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Minimum Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Minimum Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Maximum Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Maximum Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Average Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Average Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Current Media Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n[FERC Current Host Input]\n Unit: n/a\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0.000E+00           0.000E+00           0.000E+00           0.000E+00           0.000E+00           n   n     n   n\n\n-----------------------------------------------\n Port:    Optics0/0/0/25\n\nObservable Information\n\n[Fault Cause Register]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Stepped Config Only]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Module   0                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Rx Output Status Changed Mask]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    1                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[DP Init Pending]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    1                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Config Command Result Status]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    1                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Rx Output Signal Valid]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    0                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Tx Output Signal Valid]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    0                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Latched Rx Output Status Changed Flag]\n Unit: None\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    0                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Datapath Tx Latency Host]\n Unit: ns\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    0                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n[Datapath Rx Latency Host]\n Unit: ns\n Id       Value               LowThreshWarn       HighThresWarn       LowThreshAlarm      HighThreshAlarm     TCAWarn   TCAAlarm\n                                                                                                              Low High  Low High\n Lane1    0                   n/a                 n/a                 n/a                 n/a                 n/a n/a   n/a n/a\n\n-----------------------------------------------\n",
+      "expected": {
+        "ports": {
+          "Optics0/0/0/22": {
+            "Laser Age": {
+              "readings": {
+                "Lane0": {
+                  "value": 0,
+                  "low_warning": 0,
+                  "high_warning": 80,
+                  "low_alarm": 0,
+                  "high_alarm": 90,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane1": {
+                  "value": 0,
+                  "low_warning": 0,
+                  "high_warning": 80,
+                  "low_alarm": 0,
+                  "high_alarm": 90,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane2": {
+                  "value": 0,
+                  "low_warning": 0,
+                  "high_warning": 80,
+                  "low_alarm": 0,
+                  "high_alarm": 90,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane3": {
+                  "value": 0,
+                  "low_warning": 0,
+                  "high_warning": 80,
+                  "low_alarm": 0,
+                  "high_alarm": 90,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              },
+              "unit": "%"
+            },
+            "eSNR Media Input": {
+              "readings": {
+                "Lane0": {
+                  "value": 22.79,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane1": {
+                  "value": 22.32,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane2": {
+                  "value": 22.79,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane3": {
+                  "value": 21.19,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              },
+              "unit": "dB"
+            },
+            "PAM4 Level Transition Parameter Media Input": {
+              "readings": {
+                "Lane0": {
+                  "value": 61.25,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane1": {
+                  "value": 58.22,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane2": {
+                  "value": 64.55,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                },
+                "Lane3": {
+                  "value": 51.32,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              },
+              "unit": "dB"
+            },
+            "Pre-FEC BER Minimum Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 1.828e-09,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "Pre-FEC BER Minimum Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "Pre-FEC BER Maximum Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 1.056e-08,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "Pre-FEC BER Maximum Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "Pre-FEC BER Average Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 5.1e-09,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "Pre-FEC BER Average Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "Pre-FEC BER Current Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 6.05e-09,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "Pre-FEC BER Current Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Minimum Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Minimum Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Maximum Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Maximum Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Average Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Average Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Current Media Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            },
+            "FERC Current Host Input": {
+              "readings": {
+                "Module": {
+                  "value": 0.0,
+                  "low_warning": 0.0,
+                  "high_warning": 0.0,
+                  "low_alarm": 0.0,
+                  "high_alarm": 0.0,
+                  "tca_warn_low": "n",
+                  "tca_warn_high": "n",
+                  "tca_alarm_low": "n",
+                  "tca_alarm_high": "n"
+                }
+              }
+            }
+          },
+          "Optics0/0/0/25": {
+            "Fault Cause Register": {
+              "readings": {
+                "Module": {
+                  "value": 0
+                }
+              }
+            },
+            "Stepped Config Only": {
+              "readings": {
+                "Module": {
+                  "value": 0
+                }
+              }
+            },
+            "Rx Output Status Changed Mask": {
+              "readings": {
+                "Lane1": {
+                  "value": 1
+                }
+              }
+            },
+            "DP Init Pending": {
+              "readings": {
+                "Lane1": {
+                  "value": 1
+                }
+              }
+            },
+            "Config Command Result Status": {
+              "readings": {
+                "Lane1": {
+                  "value": 1
+                }
+              }
+            },
+            "Rx Output Signal Valid": {
+              "readings": {
+                "Lane1": {
+                  "value": 0
+                }
+              }
+            },
+            "Tx Output Signal Valid": {
+              "readings": {
+                "Lane1": {
+                  "value": 0
+                }
+              }
+            },
+            "Latched Rx Output Status Changed Flag": {
+              "readings": {
+                "Lane1": {
+                  "value": 0
+                }
+              }
+            },
+            "Datapath Tx Latency Host": {
+              "readings": {
+                "Lane1": {
+                  "value": 0
+                }
+              },
+              "unit": "ns"
+            },
+            "Datapath Rx Latency Host": {
+              "readings": {
+                "Lane1": {
+                  "value": 0
+                }
+              },
+              "unit": "ns"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show l2vpn forwarding protection main-interface location <location>",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vfis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual forwarding instance name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Protection instance number.",
+            "value": {
+              "name": "Protection",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "pseudowires": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Pseudowire ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Protection instance number.",
+              "value": {
+                "type": "ref",
+                "name": "Protection"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

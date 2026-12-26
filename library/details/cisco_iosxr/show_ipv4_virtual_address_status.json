@@ -1,0 +1,77 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ipv4 virtual address status",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "name": "Status",
+              "fields": {
+                "active_interface_name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "active_interface_mac_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vrf_node_create_timestamp": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "arp_add_timestamp": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "rib_add_timestamp": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "snmac_add_timestamp": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Virtual address and timestamps for the management interface",
+      "input": "RP/0/RP0/CPU0:f3a-r2-pod10#show ipv4 virtual address status \nThu Mar 14 21:41:47.627 UTC\nVRF Name: default\nVirtual IP: 5.2.21.22/16\nActive Interface Name: MgmtEth0/RP0/CPU0/0\nActive Interface MAC Address: 88fc.5dc4.9d90\n\nVRF Node Create Timestamp   : .7337\nARP Add Timestamp           : Sat Jul 01 2002241054 16:32:19.1471\nRIB Add Timestamp           : .7337\nSNMAC Add Timestamp         : N/A\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "5.2.21.22/16": {
+              "active_interface_name": "MgmtEth0/RP0/CPU0/0",
+              "active_interface_mac_address": "88fc.5dc4.9d90",
+              "vrf_node_create_timestamp": ".7337",
+              "arp_add_timestamp": "Sat Jul 01 2002241054 16:32:19.1471",
+              "rib_add_timestamp": ".7337"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

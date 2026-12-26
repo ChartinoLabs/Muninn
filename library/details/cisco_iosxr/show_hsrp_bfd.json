@@ -1,0 +1,83 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show hsrp bfd",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Interface name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "HSRP group number.",
+                "value": {
+                  "name": "Session",
+                  "fields": {
+                    "state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "interval": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "multiplier": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Inactive IPv4 and IPv6 BFD sessions",
+      "input": "Fri Apr 29 16:43:15.936 UTC\nBFD Interface    Destination IP  State    Intv Mult HSRP Interface   Grp \n-------------    --------------  -----    ---- ---- --------------   ----\nGi0/2/0/17       12.0.0.2        inactive   15    3 Gi0/2/0/17         10\nGi0/2/0/17       12::2           inactive   15    3 Gi0/2/0/17         30\n\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/2/0/17": {
+            "12.0.0.2": {
+              "GigabitEthernet0/2/0/17": {
+                "10": {
+                  "state": "inactive",
+                  "interval": 15,
+                  "multiplier": 3
+                }
+              }
+            },
+            "12::2": {
+              "GigabitEthernet0/2/0/17": {
+                "30": {
+                  "state": "inactive",
+                  "interval": 15,
+                  "multiplier": 3
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show hsrp statistics",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "transitions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "HSRP state entered.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "packets_sent": {
+        "type": {
+          "name": "Packets",
+          "fields": {
+            "total": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Packet type or invalid packet reason.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "valid_packets_received": {
+        "type": {
+          "type": "ref",
+          "name": "Packets"
+        },
+        "required": false,
+        "description": null
+      },
+      "invalid_packets_received": {
+        "type": {
+          "type": "ref",
+          "name": "Packets"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "HSRP state transitions and packet counters",
+      "input": "Protocol:\n  Transitions to Active:                  0\n  Transitions to Standby:                 1\n  Transitions to Speak:                   1\n  Transitions to Listen:                  1\n  Transitions to Learn:                   0\n  Transitions to Init:                    0\n\nPackets Sent:                        515267\n  Hello:                             515267\n  Resign:                                 0\n  Coup:                                   0\n  Adver:                                  0\n\nValid Packets Received:              515420\n  Hello:                             515420\n  Resign:                                 0\n  Coup:                                   0\n  Adver:                                  0\n\nInvalid Packets Received:                 0\n  Too long:                               0\n  Too short:                              0\n  Mismatching/unsupported versions:       0\n  Invalid opcode:                         0\n  Unknown group:                          0\n  Inoperational group:                    0\n  Conflicting Source IP:                  0\n  Failed Authentication:                  0\n  Invalid Hello Time:                     0\n  Mismatching Virtual IP:                 0\n\n",
+      "expected": {
+        "transitions": {
+          "Active": 0,
+          "Standby": 1,
+          "Speak": 1,
+          "Listen": 1,
+          "Learn": 0,
+          "Init": 0
+        },
+        "packets_sent": {
+          "total": 515267,
+          "counters": {
+            "Hello": 515267,
+            "Resign": 0,
+            "Coup": 0,
+            "Adver": 0
+          }
+        },
+        "valid_packets_received": {
+          "total": 515420,
+          "counters": {
+            "Hello": 515420,
+            "Resign": 0,
+            "Coup": 0,
+            "Adver": 0
+          }
+        },
+        "invalid_packets_received": {
+          "total": 0,
+          "counters": {
+            "Too long": 0,
+            "Too short": 0,
+            "Mismatching/unsupported versions": 0,
+            "Invalid opcode": 0,
+            "Unknown group": 0,
+            "Inoperational group": 0,
+            "Conflicting Source IP": 0,
+            "Failed Authentication": 0,
+            "Invalid Hello Time": 0,
+            "Mismatching Virtual IP": 0
+          }
+        }
+      }
+    }
+  ]
+}

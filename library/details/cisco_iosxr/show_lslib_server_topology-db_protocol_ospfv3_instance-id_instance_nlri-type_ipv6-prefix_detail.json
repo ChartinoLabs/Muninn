@@ -1,0 +1,147 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show lslib server topology-db protocol ospfv3 instance-id <instance> nlri-type ipv6-prefix detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Encoded NLRI including its prefix length.",
+          "value": {
+            "name": "Record",
+            "fields": {
+              "nlri_length_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "attribute_length_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "producers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Producer instance identifier.",
+                  "value": {
+                    "type": "list",
+                    "items": "str"
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "nlri_type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "identifier": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_node": {
+                "type": {
+                  "name": "Node",
+                  "fields": {
+                    "as_number": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "bgp_identifier": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "area_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "router_id_ipv4": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "remote_node": {
+                "type": {
+                  "type": "ref",
+                  "name": "Node"
+                },
+                "required": false,
+                "description": null
+              },
+              "link_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefix_descriptor": {
+                "type": {
+                  "name": "PrefixDescriptor",
+                  "fields": {
+                    "ospf_route_type": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "prefix": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "attributes": {
+                "type": {
+                  "name": "Attributes",
+                  "fields": {
+                    "node_flag_bits": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "metric": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "retrieved_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

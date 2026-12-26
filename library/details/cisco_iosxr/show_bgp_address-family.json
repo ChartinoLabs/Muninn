@@ -68,6 +68,16 @@
               "required": false,
               "description": null
             },
+            "total_prefixes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_paths": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
             "routes": {
               "type": {
                 "type": "dict",
@@ -119,16 +129,27 @@
               },
               "required": true,
               "description": null
-            },
-            "total_prefixes": {
-              "type": "int",
-              "required": false,
-              "description": null
-            },
-            "total_paths": {
-              "type": "int",
-              "required": false,
-              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Next-hop address.",
+            "value": {
+              "type": "list",
+              "items": {
+                "type": "ref",
+                "name": "Path"
+              }
             }
           }
         },
