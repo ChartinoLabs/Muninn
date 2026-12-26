@@ -180,6 +180,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "ios/show_processes_memory_sorted/001_basic/expected.json",
         "ios/show_processes_memory_sorted/002_single_pool/expected.json",
         # --- IOS-XE ---
+        # A session can print SGT, DGT, and NAT handles before and after
+        # timer details. The records have no identifier and can be identical.
+        "iosxe/show_platform_hardware_qfp_active_feature_firewall_ucode_scb_"
+        "a_a_a_a_a_a_a_detail/001_sessions/expected.json",
         # BGP best-path indices refer to path order and next hops can repeat.
         "iosxe/show_bgp_l2vpn_evpn_evi_99_route-type_3/001_imported/expected.json",
         "iosxe/show_bgp_l2vpn_evpn_evi_201_route-type_3/001_community/expected.json",
