@@ -108,6 +108,13 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # The OCE chain has forwarding order but no per-object identifier.
         "iosxe/show_platform_software_evpn_fp_active_encap-oce_index_1_detail/"
         "001_chain/expected.json",
+        # The unnumbered dynamic ACL rules have no single flow identifier.
+        "iosxe/show_ip_access-lists_R11_dump-reflexive/001_udp/expected.json",
+        # Adjacent commands can repeat with identical counts in the CLI log.
+        "iosxe/show_logging_onboard_rp_active_clilog/001_repeated/expected.json",
+        # Internal CEF output chain steps preserve forwarding order.
+        "iosxe/show_ipv6_cef_vrf_red_2001_192_168_1__2_internal/"
+        "001_local_eid/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",

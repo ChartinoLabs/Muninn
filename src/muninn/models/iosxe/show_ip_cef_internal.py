@@ -105,6 +105,17 @@ class FeatureSpaceModel(MuninnModel):
     ) = None
 
 
+class LispSubblockModel(MuninnModel):
+    """LISP ownership and optional EID or SMR details."""
+
+    sc: list[str]
+    description: str | None = None
+    state: str | None = None
+    inheritance: str | None = None
+    pointer: str | None = None
+    locks: int | None = None
+
+
 class LoadInfoModel(MuninnModel):
     """Load sharing on the non-EOS chain."""
 
@@ -141,6 +152,18 @@ class DependentsModel(MuninnModel):
 class SubblocksModel(MuninnModel):
     """Source and dependency information for one prefix."""
 
+    lisp: (
+        dict[Annotated[str, SchemaDoc(text="LISP subblock name.")], LispSubblockModel]
+        | None
+    ) = None
+    lisp_eid_attributes: (
+        dict[Annotated[str, SchemaDoc(text="LISP EID attribute name.")], str] | None
+    ) = None
+    adjacency_source: AdjacencyModel | None = None
+    dependent_covered_prefix_type: str | None = None
+    cover: str | None = None
+    ipl_sources: int | None = None
+    ipl_flags: list[str] | None = None
     rr_sources: int | None = None
     rr_flags: list[str] | None = None
     non_eos_chain_loadinfo: LoadInfoModel | None = None
@@ -188,6 +211,21 @@ class RecursionModel(MuninnModel):
     path_list_id: str | None = None
 
 
+class Ipv6RecursionModel(MuninnModel):
+    """Recursive lookup and terminal FIB prefix by address family and VRF."""
+
+    via: str
+    next_hop: str | None = None
+    table: str
+    fib: str
+    terminal_fibs: int | None = None
+    prefixes: dict[
+        Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+        dict[Annotated[str, SchemaDoc(text="VRF name.")], str],
+    ]
+    path_list_id: str | None = None
+
+
 class PathModel(MuninnModel):
     """One path, with any forwarding and repair details."""
 
@@ -201,7 +239,8 @@ class PathModel(MuninnModel):
     repair: bool | None = None
     repair_path: RepairPathModel | None = None
     adjacency: AdjacencyModel | None = None
-    recursive: RecursionModel | None = None
+    recursive: Ipv6RecursionModel | RecursionModel | None = None
+    disposition: str | None = None
     action: str | None = None
     glean: bool | None = None
 
@@ -223,7 +262,7 @@ class PathListModel(MuninnModel):
 
 
 class InternalPrefixModel(MuninnModel):
-    """IPv4 internal forwarding entry."""
+    """Internal forwarding entry."""
 
     epoch: int
     flags: list[str] | None = None

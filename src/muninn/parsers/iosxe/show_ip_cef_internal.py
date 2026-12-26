@@ -1,17 +1,18 @@
-"""Parse IOS-XE IPv4 CEF internal forwarding entries."""
+"""Parse IOS-XE IPv4 and IPv6 CEF internal forwarding entries."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, IPV4_PREFIX
+from muninn.patterns import INTERFACE_NAME, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import AddressFamily, InterfaceName, Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 from ._cef import (
     ADJACENCY,
+    IPV6_LOOKUP,
     LOOKUP,
     REPAIR,
     Adjacency,
@@ -32,8 +33,10 @@ from ._cef import (
     table_counts,
     table_epoch,
 )
+from ._dhcp import IPV6
 from ._mpls import NUMBER, has_value
-from ._security import Lines
+from ._routing import add
+from ._security import IP_ADDRESS, Lines
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ip_cef_internal import ShowIpCefInternalResultWithNulls
@@ -96,9 +99,31 @@ class LoadInfo(TypedDict):
     locks: int
 
 
+LispFeature = Annotated[str, SchemaDoc("LISP subblock name.")]
+EidAttribute = Annotated[str, SchemaDoc("LISP EID attribute name.")]
+
+
+class LispSubblock(TypedDict):
+    """LISP ownership and optional EID or SMR details."""
+
+    sc: list[str]
+    description: NotRequired[str]
+    state: NotRequired[str]
+    inheritance: NotRequired[str]
+    pointer: NotRequired[str]
+    locks: NotRequired[int]
+
+
 class Subblocks(TypedDict):
     """Source and dependency information for one prefix."""
 
+    lisp: NotRequired[dict[LispFeature, LispSubblock]]
+    lisp_eid_attributes: NotRequired[dict[EidAttribute, str]]
+    adjacency_source: NotRequired[Adjacency]
+    dependent_covered_prefix_type: NotRequired[str]
+    cover: NotRequired[str]
+    ipl_sources: NotRequired[int]
+    ipl_flags: NotRequired[list[str]]
     rr_sources: NotRequired[int]
     rr_flags: NotRequired[list[str]]
     non_eos_chain_loadinfo: NotRequired[LoadInfo]
@@ -135,6 +160,18 @@ class Recursion(TypedDict):
     path_list_id: NotRequired[str]
 
 
+class Ipv6Recursion(TypedDict):
+    """Recursive lookup and terminal FIB prefix by address family and VRF."""
+
+    via: str
+    next_hop: NotRequired[str]
+    table: str
+    fib: str
+    terminal_fibs: NotRequired[int]
+    prefixes: dict[AddressFamily, dict[VrfName, str]]
+    path_list_id: NotRequired[str]
+
+
 class Path(TypedDict):
     """One path, with any forwarding and repair details."""
 
@@ -148,7 +185,8 @@ class Path(TypedDict):
     repair: NotRequired[bool]
     repair_path: NotRequired[RepairPath]
     adjacency: NotRequired[Adjacency]
-    recursive: NotRequired[Recursion]
+    recursive: NotRequired[Recursion | Ipv6Recursion]
+    disposition: NotRequired[str]
     action: NotRequired[str]
     glean: NotRequired[bool]
 
@@ -164,7 +202,7 @@ class PathList(TypedDict):
 
 
 class InternalPrefix(TypedDict):
-    """IPv4 internal forwarding entry."""
+    """Internal forwarding entry."""
 
     epoch: int
     flags: NotRequired[list[str]]
@@ -196,7 +234,7 @@ class ShowIpCefInternalResult(TypedDict):
 
 
 _HEADER = (
-    rf"({IPV4_PREFIX}), epoch (\d+)(?:, flags \[([^\]]+)\])?"
+    rf"({IPV4_PREFIX}|{IPV6}/\d+), epoch (\d+)(?:, flags \[([^\]]+)\])?"
     r"(, intf-rcv)?(?:, RIB\[([^\]]+)\])?, refcnt (\d+), (\S+) sharing"
 )
 _LIST = r"path list (\S+), (\d+) locks, ([^,]+), flags (\S+) \[(.+)\]"
@@ -271,8 +309,54 @@ def _features(lines: Lines) -> FeatureSpace:
     return features
 
 
+def _lisp(row: re.Match[str]) -> LispSubblock:
+    block = LispSubblock(sc=flags(row[1]))
+    if row[3] and row[3].startswith("["):
+        smr = re.fullmatch(rf"\[([^,]+), ([^,]+), (\S+) locks: {NUMBER}\]", row[3])
+        if not smr:
+            raise ValueError(f"Invalid SMR details: {row[0]}")
+        block["state"] = smr[1]
+        block["inheritance"] = smr[2]
+        block["pointer"] = smr[3]
+        if smr[4]:
+            block["locks"] = int(smr[4])
+    elif row[3]:
+        block["description"] = row[3]
+    return block
+
+
+def _eid_attributes(row: re.Match[str]) -> dict[str, str]:
+    attributes: dict[str, str] = {}
+    for field in row[1].split(", "):
+        pair = re.fullmatch(r"(\S+) (\S+)", field)
+        if not pair:
+            raise ValueError(f"Invalid EID attributes: {row[0]}")
+        if has_value(pair[2]):
+            add(attributes, pair[1], pair[2], row[0])
+    return attributes
+
+
+def _ipv6_sources(lines: Lines, blocks: Subblocks) -> None:
+    while row := lines.take(r"SC ([^:]+): LISP (.+?) -(?: (.+))?"):
+        add(blocks.setdefault("lisp", {}), row[2], _lisp(row), row[0])
+        if attrs := lines.take(r"LISP EID attributes: (.+)"):
+            if "lisp_eid_attributes" in blocks:
+                raise ValueError(f"Duplicate EID attributes: {attrs[0]}")
+            blocks["lisp_eid_attributes"] = _eid_attributes(attrs)
+    if adj := lines.take("Adj source: " + ADJACENCY):
+        blocks["adjacency_source"] = adjacency(adj)
+    if cover := lines.take(rf"Dependent covered prefix type (.+), cover ({IPV6}/\d+)"):
+        blocks["dependent_covered_prefix_type"] = cover[1]
+        blocks["cover"] = cover[2]
+    if ipl := lines.take(rf"{NUMBER} IPL sources? \[(.+)\]"):
+        if ipl[1]:
+            blocks["ipl_sources"] = int(ipl[1])
+        blocks["ipl_flags"] = [] if ipl[2] == "no flags" else flags(ipl[2])
+
+
 def _subblocks(lines: Lines) -> Subblocks:
     blocks: Subblocks = {}
+    _ipv6_sources(lines, blocks)
     if rr := lines.take(r"(\d+) RR source \[(.+)\]"):
         blocks["rr_sources"] = int(rr[1])
         blocks["rr_flags"] = flags(rr[2])
@@ -301,7 +385,7 @@ def _subblocks(lines: Lines) -> Subblocks:
 
 def _ifnums(lines: Lines) -> dict[str, InterfaceNumber]:
     interfaces: dict[str, InterfaceNumber] = {}
-    while row := lines.take(rf"({INTERFACE_NAME})\((\d+)\)(?:: ({IPV4_ADDRESS}))?"):
+    while row := lines.take(rf"({INTERFACE_NAME})\((\d+)\)(?:: ({IP_ADDRESS}))?"):
         name = interface(row[1])
         if name in interfaces:
             raise ValueError(f"Duplicate CEF interface: {row[0]}")
@@ -321,9 +405,40 @@ def _extensions(row: re.Match[str]) -> Extensions:
     return extensions
 
 
+_IPV6_RECURSIVE = (
+    rf"recursive via ({IPV6_LOOKUP})(?:<nh:({IPV6})>)?\[([^\]]+)\], "
+    rf"fib (\S+), {NUMBER} terminal fib, ([^:]+):([^:]+):({IPV6}/\d+)"
+)
+
+
+def _ipv6_recursion(row: re.Match[str]) -> Ipv6Recursion:
+    lookup = Ipv6Recursion(
+        via=row[1],
+        table=row[3],
+        fib=row[4],
+        prefixes={row[6]: {row[7]: row[8]}},
+    )
+    if row[5]:
+        lookup["terminal_fibs"] = int(row[5])
+    if row[2]:
+        lookup["next_hop"] = row[2]
+    return lookup
+
+
+def _interface_action(path: Path, row: re.Match[str]) -> None:
+    path["action"] = row[1]
+    path["interface"] = interface(row[2])
+    if row[3] == "glean":
+        path["glean"] = True
+    elif has_value(row[3]) and re.fullmatch(r"\S+", row[3]):
+        path["disposition"] = row[3]
+    elif has_value(row[3]):
+        path["adjacency"] = _path_adjacency(row[3], row[0])
+
+
 def _forwarding(lines: Lines, path: Path) -> None:
     if row := lines.take(
-        rf"nexthop ({IPV4_ADDRESS}) ({INTERFACE_NAME})"
+        rf"nexthop ({IP_ADDRESS}) ({INTERFACE_NAME})"
         r"(?: label ([^, ]+))?(, repair)?, (.+)"
     ):
         path["next_hop"] = row[1]
@@ -335,6 +450,8 @@ def _forwarding(lines: Lines, path: Path) -> None:
         path["adjacency"] = _path_adjacency(row[5], row[0])
         if alt := lines.take(REPAIR):
             path["repair_path"] = repair(alt)
+    elif row := lines.take(_IPV6_RECURSIVE):
+        path["recursive"] = _ipv6_recursion(row)
     elif row := lines.take(
         r"recursive via (\S+)\[([^\]]+)\] label (\S+), fib (\S+), "
         r"(\d+) terminal fib, bslbl:(\S+)"
@@ -348,12 +465,7 @@ def _forwarding(lines: Lines, path: Path) -> None:
             "bslbl": row[6],
         }
     elif row := lines.take(rf"(\S+) (?:for|to) ({INTERFACE_NAME})(?:, (.+))?"):
-        path["action"] = row[1]
-        path["interface"] = interface(row[2])
-        if row[3] == "glean":
-            path["glean"] = True
-        elif row[3]:
-            path["adjacency"] = _path_adjacency(row[3], row[0])
+        _interface_action(path, row)
     elif action := lines.take(r"no route|[A-Za-z][\w-]*"):
         path["action"] = action[0]
 
@@ -440,6 +552,17 @@ def _prefixes(lines: Lines) -> dict[str, InternalPrefix]:
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show ipv6 cef vrf (?P<vrf>[^\s|]+) (?P<ip>{IPV6_LOOKUP}) internal",
+    doc_template="show ipv6 cef vrf <vrf> <ip> internal",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 cef (?P<ip>{IPV6_LOOKUP}) internal",
+    doc_template="show ipv6 cef <ip> internal",
+)
+@register(OS.CISCO_IOSXE, "show ipv6 cef internal")
+@register(
+    OS.CISCO_IOSXE,
     rf"show ip cef vrf (?P<vrf>[^\s|]+) (?P<ip>{LOOKUP}) internal",
     doc_template="show ip cef vrf <vrf> <ip> internal",
 )
@@ -452,7 +575,7 @@ def _prefixes(lines: Lines) -> dict[str, InternalPrefix]:
 class ShowIpCefInternalParser(
     BaseParser[ShowIpCefInternalResult, "ShowIpCefInternalResultWithNulls"]
 ):
-    """Parse IOS-XE IPv4 CEF internal forwarding entries."""
+    """Parse IOS-XE IPv4 and IPv6 CEF internal forwarding entries."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.ROUTING})
 
@@ -460,7 +583,7 @@ class ShowIpCefInternalParser(
     def parse(cls, output: str) -> ShowIpCefInternalResult:
         """Keep explicit VRF tables separate from unscoped prefix lookups."""
         lines = CefLines(output)
-        if status := lines.value(r"IPv4 CEF is (.+)"):
+        if status := lines.value(r"IPv[46] CEF is (.+)"):
             vrfs: dict[str, InternalTable] = {}
             while lines.rows:
                 name = lines.expect(r"VRF (\S+)")[1]

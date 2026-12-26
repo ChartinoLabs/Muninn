@@ -10,14 +10,16 @@ from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.schema import SchemaDoc
 from muninn.utils import canonical_interface_name
 
+from ._dhcp import IPV6
 from ._mpls import NUMBER, has_value
-from ._security import Lines
+from ._security import IP_ADDRESS, Lines
 
 LOOKUP = rf"{IPV4_ADDRESS}(?:/\d{{1,2}})?"
+IPV6_LOOKUP = rf"{IPV6}(?:/\d{{1,3}})?"
 LABEL_INFO = r"(\S+) local label info: ([^/]+)/(\S+) \[(\S+)\]"
 ADJACENCY = (
     rf"(\S+) (\S+) out of ({INTERFACE_NAME})"
-    rf"(?:, addr ({IPV4_ADDRESS}))?(?: ([\da-fA-F]+))?"
+    rf"(?:, addr ({IP_ADDRESS}))?(?: ([\da-fA-F]+))?"
 )
 REPAIR = rf"repair: (\S+) ({IPV4_ADDRESS}) ({INTERFACE_NAME})(?: \((\S+)\))?"
 LabelType = Annotated[str, SchemaDoc("CEF local label type, such as dflt or sr.")]
@@ -88,7 +90,8 @@ class CefLines(Lines):
 
     def __init__(self, output: str) -> None:
         command = (
-            rf"sh(?:ow)? ip cef (?:(?:vrf \S+ )?{LOOKUP} )?(?:det(?:ail)?|internal)"
+            rf"sh(?:ow)? ip(?:v6)? cef (?:(?:vrf \S+ )?(?:{LOOKUP}|{IPV6_LOOKUP}) )?"
+            r"(?:det(?:ail)?|internal)"
         )
         body = command_body(output, command)
         self.rows = deque(line.rstrip() for line in body.splitlines() if line.strip())
