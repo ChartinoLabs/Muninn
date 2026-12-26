@@ -92,6 +92,16 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # MAC transitions share timestamps. RX, TX, and debug arrays lack IDs.
         "iosxe/show_controllers_ethernet-controller_Gi1_0_24_mac/001_gigabit/expected.json",
         "iosxe/show_controllers_ethernet-controller_Te1_0_1_mac/001_fec/expected.json",
+        # Sorted cache flows have no single ID and their ranking is significant.
+        "iosxe/show_flow_monitor_M1_cache_filter_interface_input_Gi1_0_13_sort_highest_interface_input_top_2/001_ports/expected.json",
+        "iosxe/show_flow_monitor_M1_cache_filter_interface_output_Gi1_0_13_sort_highest_interface_output_top_2/001_output/expected.json",
+        "iosxe/show_flow_monitor_M1_cache_filter_interface_input_Gi1_0_13_sort_highest_interface_input_top_2/002_ipv6/expected.json",
+        "iosxe/show_flow_monitor_A1_cache_sort_application_name_top_2/001_application/expected.json",
+        "iosxe/show_flow_monitor_A1_cache_sort_connection_client_counter_bytes_network_long_top_1/001_connection/expected.json",
+        "iosxe/show_flow_monitor_M1_cache_sort_highest_counter_bytes_long_top_5_format_table/001_ipv4/expected.json",
+        "iosxe/show_flow_monitor_M1_cache_sort_counter_bytes_layer2_long_top_5_format_table/001_ipv6/expected.json",
+        "iosxe/show_flow_monitor_M1_cache_sort_highest_datalink_mac_source_address_input_top_15_format_table/001_input/expected.json",
+        "iosxe/show_flow_monitor_M1_cache_sort_lowest_datalink_mac_destination_address_output_top_15_format_table/001_output/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",

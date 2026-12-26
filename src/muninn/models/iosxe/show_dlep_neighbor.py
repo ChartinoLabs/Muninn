@@ -17,6 +17,7 @@ class DlepNeighborBlockModel(MuninnModel):
     local_ip: Annotated[
         str | None, SchemaDoc(text="Local IP address and port separated by a colon.")
     ] = None
+    socket: int | None = None
     neighbors: dict[
         Annotated[str, SchemaDoc(text="Neighbor ID from the SID field.")],
         dict[

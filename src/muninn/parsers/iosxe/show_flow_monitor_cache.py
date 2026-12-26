@@ -276,25 +276,30 @@ _TABLES = {
 }
 
 
+def _table_cells(line: str, starts: list[int], count: int) -> list[str]:
+    cells = re.findall(CELL, line)
+    if len(cells) < count and len(starts) == count:
+        # A blank counter or timestamp must not shift the remaining columns.
+        cells = [
+            line[a:b].strip()
+            for a, b in zip(starts, [*starts[1:], len(line)], strict=True)
+        ]
+    if len(cells) != count or any(
+        len(cell.split()) > 1 and not is_placeholder(cell) for cell in cells
+    ):
+        raise ValueError(f"Invalid flow table row: {line}")
+    return cells
+
+
 def _table_row(
     result: ShowFlowMonitorCacheResult,
     columns: tuple[str, ...],
     line: str,
     starts: list[int],
 ) -> None:
-    cells = re.findall(CELL, line)
     mac = "protocol" not in columns
     width = 2 if mac else 4
-    if len(cells) < width + len(columns) and starts:
-        # A blank counter or timestamp must not shift the remaining columns.
-        cells = [
-            line[a:b].strip()
-            for a, b in zip(starts, [*starts[1:], len(line)], strict=True)
-        ]
-    if len(cells) != width + len(columns) or any(
-        len(cell.split()) > 1 and not is_placeholder(cell) for cell in cells
-    ):
-        raise ValueError(f"Invalid flow table row: {line}")
+    cells = _table_cells(line, starts, width + len(columns))
     values = dict(zip(columns, cells[width:], strict=True))
     counters = _counters(values, line)
     if mac:
