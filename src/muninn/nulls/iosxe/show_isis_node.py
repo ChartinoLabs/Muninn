@@ -49,6 +49,13 @@ class FlexDefinitionWithNulls(TypedDict):
     metric_type: str
     algorithm_type: str
     priority: int
+    affinity: (
+        dict[
+            Annotated[str, SchemaDoc(text="Affinity constraint such as Include-any.")],
+            str,
+        ]
+        | None
+    )
 
 
 class IsisNodeWithNulls(TypedDict):

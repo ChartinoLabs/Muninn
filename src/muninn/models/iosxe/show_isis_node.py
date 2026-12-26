@@ -51,6 +51,13 @@ class FlexDefinitionModel(MuninnModel):
     metric_type: str
     algorithm_type: str
     priority: int
+    affinity: (
+        dict[
+            Annotated[str, SchemaDoc(text="Affinity constraint such as Include-any.")],
+            str,
+        ]
+        | None
+    ) = None
 
 
 class IsisNodeModel(MuninnModel):

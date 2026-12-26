@@ -4,6 +4,8 @@ import re
 from collections.abc import Iterable, Iterator
 from typing import TypedDict, TypeVar
 
+from muninn.parsers.iosxe._columns import is_unset
+
 T = TypeVar("T")
 
 # A counter placeholder can occupy two words in a whitespace-separated row.
@@ -225,3 +227,21 @@ def sparse_row(line: str, gaps: tuple[int, ...]) -> str:
     if any(" " in cell for cell in cells[1:-1]):
         return line
     return " ".join(cell or "-" for cell in cells)
+
+
+def reported(value: str | None) -> bool:
+    """Check for a value in an optional column or labeled field."""
+    return value is not None and not is_unset(value)
+
+
+def labeled_field(
+    entry: dict, line: str, labels: dict[str, str], numbers: set[str]
+) -> None:
+    """Read one field in a mixed section, checking for duplicates across lines."""
+    label, _, value = line.partition(":")
+    if not value.strip():
+        raise ValueError(f"Invalid field: {line}")
+    if label.strip() in labels and is_unset(value.strip()):
+        return
+    for name, parsed in read_fields([line], labels, numbers, strict=True).items():
+        add(entry, name, parsed, line)

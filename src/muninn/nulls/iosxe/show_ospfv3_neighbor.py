@@ -31,13 +31,26 @@ class FamilyEntryWithNulls(TypedDict):
     ]
 
 
-class ProcessEntryWithNulls(TypedDict):
-    """Address families in one OSPFv3 process."""
+class VrfEntryWithNulls(TypedDict):
+    """Address families in a named VRF."""
 
     address_families: dict[
         Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
         FamilyEntryWithNulls,
     ]
+
+
+class ProcessEntryWithNulls(TypedDict):
+    """Unscoped address families and named VRFs in one OSPFv3 process."""
+
+    address_families: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            FamilyEntryWithNulls,
+        ]
+        | None
+    )
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryWithNulls] | None
 
 
 class ShowOspfv3NeighborResultWithNulls(TypedDict):

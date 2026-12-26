@@ -9,18 +9,25 @@ from muninn.parser import BaseParser
 from muninn.parsers.iosxe._ospfv3 import (
     NUMBER,
     VALUE,
+    VRF_FAMILY,
     insert,
     number_or_text,
     parse_processes,
     reported,
 )
-from muninn.patterns import INTERFACE_NAME, INTERFACE_NAME_RE, IPV4_ADDRESS
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    INTERFACE_NAME,
+    INTERFACE_NAME_RE,
+    IPV4_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import (
     AddressFamily,
     LocalInterface,
     NeighborRouterId,
     OspfProcessId,
+    VrfName,
 )
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
@@ -51,10 +58,17 @@ class FamilyEntry(TypedDict):
     neighbors: Neighbors
 
 
-class ProcessEntry(TypedDict):
-    """Address families in one OSPFv3 process."""
+class VrfEntry(TypedDict):
+    """Address families in a named VRF."""
 
     address_families: dict[AddressFamily, FamilyEntry]
+
+
+class ProcessEntry(TypedDict):
+    """Unscoped address families and named VRFs in one OSPFv3 process."""
+
+    address_families: NotRequired[dict[AddressFamily, FamilyEntry]]
+    vrfs: NotRequired[dict[VrfName, VrfEntry]]
 
 
 class ShowOspfv3NeighborResult(TypedDict):
@@ -129,6 +143,21 @@ def _parse_family(lines: list[str]) -> dict[str, Neighbors]:
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show ospfv3 vrf (?P<vrf>[^\s|]+) neighbor (?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show ospfv3 vrf <vrf> neighbor <interface>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show ospfv3 vrf (?P<vrf>[^\s|]+) neighbor",
+    doc_template="show ospfv3 vrf <vrf> neighbor",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ospfv3 neighbor (?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show ospfv3 neighbor <interface>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show ospfv3 (?P<process_id>\d+) neighbor",
     doc_template="show ospfv3 <process-id> neighbor",
 )
@@ -145,5 +174,5 @@ class ShowOspfv3NeighborParser(
     def parse(cls, output: str) -> ShowOspfv3NeighborResult:
         """Read the reported ospfv3 neighbor data."""
         return ShowOspfv3NeighborResult(
-            processes=parse_processes(output, _parse_family)
+            processes=parse_processes(output, _parse_family, VRF_FAMILY)
         )
