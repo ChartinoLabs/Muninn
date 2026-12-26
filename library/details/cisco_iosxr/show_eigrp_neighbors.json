@@ -1,0 +1,251 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show eigrp neighbors",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "EIGRP process name from the VR field or `null` for an unnamed process.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "EIGRP autonomous system number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Neighbor's IP address.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local interface the neighbor is seen on.",
+                  "value": {
+                    "name": "Neighbor",
+                    "fields": {
+                      "handle": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "hold_seconds": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "uptime": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "srtt_ms": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "rto": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "queue_count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "sequence": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "bfd": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "version": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "retransmissions": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "retries": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "prefixes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "EIGRP peers on bundles, BVIs, and physical interfaces",
+      "input": "Fri Jan 30 12:21:50.237 CST\n\nIPv4-EIGRP VR(EIGRP_1) Neighbors for AS(1) VRF default\n\nH   Address                 Interface       Hold Uptime   SRTT   RTO  Q  Seq\n                                            (sec)         (ms)       Cnt Num\n7   10.224.17.185           Te0/0/0/0         14     2w0d    1   200  0  1726\n6   10.224.17.191           Te0/0/0/1         11     2w0d    1   200  0  1894\n11  10.16.28.3              Fo0/0/1/0         13     7w6d    1   200  0  5276\n10  10.224.17.93            BV600             12    10w5d    1   200  0  54242\n9   10.224.17.89            BV600            152    10w5d    1   200  0  2451\n8   10.224.17.67            BV700             11    10w5d    2   200  0  54244\n5   10.224.16.241           Gi0/0/0/0         14    10w5d    6   200  0  4545276\n4   10.224.16.16            BE10              14    10w5d    1   200  0  17874171\n3   10.224.17.37            BE2               14    10w5d    1   200  0  178099\n2   10.224.16.1             BE1.1000           7    10w5d    1   200  0  54245\n1   10.224.17.39            BE4               14    10w5d    1   200  0  145002\n0   10.224.16.247           Te0/0/0/2.4000    12    10w5d    5   200  0  3283787\n\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "EIGRP_1": {
+              "1": {
+                "10.224.17.185": {
+                  "TenGigabitEthernet0/0/0/0": {
+                    "handle": 7,
+                    "hold_seconds": 14,
+                    "uptime": "2w0d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 1726
+                  }
+                },
+                "10.224.17.191": {
+                  "TenGigabitEthernet0/0/0/1": {
+                    "handle": 6,
+                    "hold_seconds": 11,
+                    "uptime": "2w0d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 1894
+                  }
+                },
+                "10.16.28.3": {
+                  "FortyGigabitEthernet0/0/1/0": {
+                    "handle": 11,
+                    "hold_seconds": 13,
+                    "uptime": "7w6d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 5276
+                  }
+                },
+                "10.224.17.93": {
+                  "BVI600": {
+                    "handle": 10,
+                    "hold_seconds": 12,
+                    "uptime": "10w5d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 54242
+                  }
+                },
+                "10.224.17.89": {
+                  "BVI600": {
+                    "handle": 9,
+                    "hold_seconds": 152,
+                    "uptime": "10w5d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 2451
+                  }
+                },
+                "10.224.17.67": {
+                  "BVI700": {
+                    "handle": 8,
+                    "hold_seconds": 11,
+                    "uptime": "10w5d",
+                    "srtt_ms": 2,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 54244
+                  }
+                },
+                "10.224.16.241": {
+                  "GigabitEthernet0/0/0/0": {
+                    "handle": 5,
+                    "hold_seconds": 14,
+                    "uptime": "10w5d",
+                    "srtt_ms": 6,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 4545276
+                  }
+                },
+                "10.224.16.16": {
+                  "Bundle-Ether10": {
+                    "handle": 4,
+                    "hold_seconds": 14,
+                    "uptime": "10w5d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 17874171
+                  }
+                },
+                "10.224.17.37": {
+                  "Bundle-Ether2": {
+                    "handle": 3,
+                    "hold_seconds": 14,
+                    "uptime": "10w5d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 178099
+                  }
+                },
+                "10.224.16.1": {
+                  "Bundle-Ether1.1000": {
+                    "handle": 2,
+                    "hold_seconds": 7,
+                    "uptime": "10w5d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 54245
+                  }
+                },
+                "10.224.17.39": {
+                  "Bundle-Ether4": {
+                    "handle": 1,
+                    "hold_seconds": 14,
+                    "uptime": "10w5d",
+                    "srtt_ms": 1,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 145002
+                  }
+                },
+                "10.224.16.247": {
+                  "TenGigabitEthernet0/0/0/2.4000": {
+                    "handle": 0,
+                    "hold_seconds": 12,
+                    "uptime": "10w5d",
+                    "srtt_ms": 5,
+                    "rto": 200,
+                    "queue_count": 0,
+                    "sequence": 3283787
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rcmd node",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Node location.",
+          "value": {
+            "name": "Node",
+            "fields": {
+              "id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rcmd_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_update_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "forward_reference": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "software_state": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "card_state": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "diag_mode": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "redundancy_state": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Route processors and line cards with state and status components",
+      "input": "Fri Jul 15 17:22:25.063 UTC\nState  - RCMD State / Operational State\nStatus - Fwd-Ref/Software-State/Card-State/Diag-Mode/Red-State\n-----------------------------------------------------------------------------------\n   Id.    |      Name      |Type|  State  |   Last Upd Time   | Status \n-----------------------------------------------------------------------------------\n    1     | 0/RSP0/CPU0    | rp | Enbl/Yes| Jul 14 13:29:48.906 | No/6/0/0/1\n    17    | 0/RSP1/CPU0    | rp | Enbl/Yes| Jul 14 13:29:48.906 | No/6/0/0/2\n   2081   | 0/0/CPU0       | lc | Enbl/Yes| Jul 14 13:29:48.906 | No/6/0/0/0\n   2113   | 0/2/CPU0       | lc | Enbl/Yes| Jul 14 13:29:48.906 | No/6/0/0/0\n\n",
+      "expected": {
+        "nodes": {
+          "0/RSP0/CPU0": {
+            "id": "1",
+            "type": "rp",
+            "rcmd_state": "Enbl",
+            "operational_state": "Yes",
+            "last_update_time": "Jul 14 13:29:48.906",
+            "forward_reference": "No",
+            "software_state": 6,
+            "card_state": 0,
+            "diag_mode": 0,
+            "redundancy_state": 1
+          },
+          "0/RSP1/CPU0": {
+            "id": "17",
+            "type": "rp",
+            "rcmd_state": "Enbl",
+            "operational_state": "Yes",
+            "last_update_time": "Jul 14 13:29:48.906",
+            "forward_reference": "No",
+            "software_state": 6,
+            "card_state": 0,
+            "diag_mode": 0,
+            "redundancy_state": 2
+          },
+          "0/0/CPU0": {
+            "id": "2081",
+            "type": "lc",
+            "rcmd_state": "Enbl",
+            "operational_state": "Yes",
+            "last_update_time": "Jul 14 13:29:48.906",
+            "forward_reference": "No",
+            "software_state": 6,
+            "card_state": 0,
+            "diag_mode": 0,
+            "redundancy_state": 0
+          },
+          "0/2/CPU0": {
+            "id": "2113",
+            "type": "lc",
+            "rcmd_state": "Enbl",
+            "operational_state": "Yes",
+            "last_update_time": "Jul 14 13:29:48.906",
+            "forward_reference": "No",
+            "software_state": 6,
+            "card_state": 0,
+            "diag_mode": 0,
+            "redundancy_state": 0
+          }
+        }
+      }
+    }
+  ]
+}

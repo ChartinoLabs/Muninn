@@ -1,0 +1,406 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rcmd isis <instance> event spf {last <count>|<run>} detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IS-IS SPF run number.",
+            "value": {
+              "name": "Run",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "topology": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "level": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "trigger_time": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "trigger_reasons": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "wait_ms": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "start_ms": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "duration_ms": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "trigger_lsp": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IS-IS LSP identifier.",
+                    "value": {
+                      "name": "Lsp",
+                      "fields": {
+                        "sequence": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "change_type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "time": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "node_stats": {
+                  "type": {
+                    "name": "Nodes",
+                    "fields": {
+                      "added": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "deleted": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "modified": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "reachable": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "unreachable": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "touched": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "summary": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Prefix priority.",
+                    "value": {
+                      "name": "Summary",
+                      "fields": {
+                        "route_count": {
+                          "type": {
+                            "name": "Changes",
+                            "fields": {
+                              "added": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "deleted": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "modified": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        },
+                        "frr_coverage": {
+                          "type": {
+                            "name": "Coverage",
+                            "fields": {
+                              "total": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "full": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "partial": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "total_percent": {
+                                "type": "float",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "program_times": {
+                          "type": {
+                            "name": "ProgramTimes",
+                            "fields": {
+                              "ip_route": {
+                                "type": {
+                                  "name": "ProgramTime",
+                                  "fields": {
+                                    "min_ms": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "min_location": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "max_ms": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "max_location": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "mpls_label": {
+                                "type": {
+                                  "type": "ref",
+                                  "name": "ProgramTime"
+                                },
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "details": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Prefix priority.",
+                    "value": {
+                      "name": "Detail",
+                      "fields": {
+                        "route_count": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Changes"
+                          },
+                          "required": true,
+                          "description": null
+                        },
+                        "program_times": {
+                          "type": {
+                            "type": "ref",
+                            "name": "ProgramTimes"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "stages": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Processing stage in the event timeline.",
+                            "value": {
+                              "name": "Timing",
+                              "fields": {
+                                "start_ms": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "end_ms": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "duration_ms": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": true,
+                          "description": null
+                        },
+                        "ip_path": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Node location.",
+                            "value": {
+                              "name": "Card",
+                              "fields": {
+                                "start_ms": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "end_ms": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "duration_ms": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "flag": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "mpls_path": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Node location.",
+                            "value": {
+                              "type": "ref",
+                              "name": "Card"
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "leaf_networks_added": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "leaf_networks_deleted": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "lsp_processed": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IS-IS LSP identifier.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Lsp"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "lsp_regenerated": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "IS-IS LSP identifier.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Lsp"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

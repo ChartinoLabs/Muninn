@@ -1,0 +1,55 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rsvp neighbor",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Neighbor's IP address.",
+    "value": {
+      "name": "RsvpGlobalNeighborEntry",
+      "fields": {
+        "interfaces": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "RsvpInterfaceNeighborEntry",
+              "fields": {
+                "interface_neighbor": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two global neighbors on separate interfaces",
+      "input": "RP/0/RP0/CPU0:F17-ASR9922#show rsvp neighbors\nThu Apr  1 05:30:37.942 JST\nGlobal Neighbor: 106.106.106.106\n  Interface Neighbor   Interface\n  -------------------- ------------\n  99.33.0.2            TenGigE0/2/0/0\nGlobal Neighbor: 141.141.141.141\n  Interface Neighbor   Interface\n  -------------------- ------------\n  20.50.0.1            HundredGigE0/0/0/0",
+      "expected": {
+        "106.106.106.106": {
+          "interfaces": {
+            "TenGigabitEthernet0/2/0/0": {
+              "interface_neighbor": "99.33.0.2"
+            }
+          }
+        },
+        "141.141.141.141": {
+          "interfaces": {
+            "HundredGigabitEthernet0/0/0/0": {
+              "interface_neighbor": "20.50.0.1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

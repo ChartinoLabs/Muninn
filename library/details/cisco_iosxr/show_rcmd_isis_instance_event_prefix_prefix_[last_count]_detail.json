@@ -1,0 +1,210 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rcmd isis <instance> event prefix <prefix> [last <count>] detail",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "RCMD event ID.",
+            "value": {
+              "name": "Event",
+              "fields": {
+                "prefix": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "metric": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "route_type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "path_type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "change_type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "spf_run": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ip_frr_event_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "paths": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Next-hop address.",
+                      "value": {
+                        "name": "Path",
+                        "fields": {
+                          "flag": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "metric": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "change_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "trigger_time": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "summary": {
+                  "type": {
+                    "name": "ProgramTimes",
+                    "fields": {
+                      "ip_route": {
+                        "type": {
+                          "name": "ProgramTime",
+                          "fields": {
+                            "min_ms": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "min_location": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "max_ms": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "max_location": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "mpls_label": {
+                        "type": {
+                          "type": "ref",
+                          "name": "ProgramTime"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "timeline": {
+                  "type": {
+                    "name": "Timeline",
+                    "fields": {
+                      "stages_ms": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Processing stage in the event timeline.",
+                          "value": "int"
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "ip_path": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Node location.",
+                          "value": {
+                            "name": "Offset",
+                            "fields": {
+                              "flag": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "offset_ms": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "mpls_path": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Node location.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Offset"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

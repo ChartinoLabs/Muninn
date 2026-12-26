@@ -1,0 +1,91 @@
+{
+  "os": "cisco_iosxr",
+  "command": "traceroute",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "hops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hop number printed by traceroute.",
+          "value": {
+            "name": "Hop",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mpls_labels": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "mpls_exp": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rtt_ms": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single MPLS label and a missed probe followed by an operator note",
+      "input": "\nRP/0/RP0/CPU0:router#traceroute 10.4.1.1\nMon Sep 30 13:23:56.830 EDT\n\nType escape sequence to abort.\nTracing the route to 10.4.1.1\n\n 1  10.4.1.2 [MPLS: Label 11111 Exp 0] 16 msec  4 msec  4 msec \n 2  10.9.1.3 9 msec  *  8 msec \n-> traceroute to 10.2.3.3 and check if label 11111(from above table) can be confirmed\n   (=if traffic is passed based on SR labels)\n",
+      "expected": {
+        "destination": "10.4.1.1",
+        "hops": {
+          "1": {
+            "address": "10.4.1.2",
+            "rtt_ms": [
+              16,
+              4,
+              4
+            ],
+            "mpls_labels": [
+              11111
+            ],
+            "mpls_exp": 0
+          },
+          "2": {
+            "address": "10.9.1.3",
+            "rtt_ms": [
+              9,
+              "*",
+              8
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

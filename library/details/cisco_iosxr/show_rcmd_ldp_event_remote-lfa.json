@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rcmd ldp event remote-lfa",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "RCMD event ID.",
+          "value": {
+            "name": "Snapshot",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "total_nodes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "converged_nodes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "down_nodes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "paths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "labels": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "coverage_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Remote LFA snapshot with down nodes and zero coverage",
+      "input": "Thu Aug 18 14:51:19.791 UTC\nLegend:\nEvent ID    - LDP Remote LFA Snapshot counter\nTime        - LDP Remote LFA Snapshot Time\nRemote Node - Total Nodes / Converged Node Count / Down Node Count\n              Down Node Count - sum of GRDown + Establishing + Retrying States\nPrefixes    - Number of IGP Prefixes with Remote LFA Protection \nPaths       - Total IGP Prefix Paths with Remote LFA Protection\nLabels      - Total Received Remote LFA Backup Labels\nCoverage    - Protected Path Coverage\n* - fully covered  # - below threshold\n---------------------------------------------------------------------------------------------------------\n Event Id |        Time         |     Remote Node     |  Prefixes  |   Paths    |   Labels   |  Coverage  \n---------------------------------------------------------------------------------------------------------\n        2   Aug 18 06:31:57.961        2 / 0 / 2                 4            4            0          0%\n\n",
+      "expected": {
+        "events": {
+          "2": {
+            "time": "Aug 18 06:31:57.961",
+            "total_nodes": 2,
+            "converged_nodes": 0,
+            "down_nodes": 2,
+            "prefixes": 4,
+            "paths": 4,
+            "labels": 0,
+            "coverage_percent": 0.0
+          }
+        }
+      }
+    }
+  ]
+}

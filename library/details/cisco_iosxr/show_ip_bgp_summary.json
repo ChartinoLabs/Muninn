@@ -1,0 +1,269 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show ip bgp summary",
+  "schema": {
+    "name": "ShowBgpSummaryResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "AddressFamilyEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_as": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "generic_scan_interval": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nsr_enabled": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "table_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "table_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rd_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "nexthop_route_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dampening": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "main_routing_table_version": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "nsr_initial_initsync_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "nsr_issu_sync_group_versions": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "scan_interval": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "operation_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "process": {
+                "type": {
+                  "name": "ProcessEntry",
+                  "fields": {
+                    "rcv_tbl_ver": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "brib_rib": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "label_ver": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "import_ver": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "send_tbl_ver": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "standby_ver": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "NeighborEntry",
+                    "fields": {
+                      "spk": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_as": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "msg_rcvd": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "msg_sent": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tbl_ver": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "in_queue": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "out_queue": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "up_down": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "state_pfxrcd": {
+                        "type": "str",
+                        "required": true,
+                        "description": "BGP session state or number of prefixes received."
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Idle, active, and established peers",
+      "input": "Mon Dec 18 11:13:26.959 UTC\nBGP router identifier 30.67.35.78, local AS number 64200\nBGP generic scan interval 60 secs\nNon-stop routing is enabled\nBGP table state: Active\nTable ID: 0xe0000000   RD version: 94623\nBGP main routing table version 94623\nBGP NSR Initial initsync version 2 (Reached)\nBGP NSR/ISSU Sync-Group versions 0/0\nBGP scan interval 60 secs\n\nBGP is operating in STANDALONE mode.\n\n\nProcess       RcvTblVer   bRIB/RIB   LabelVer  ImportVer  SendTblVer  StandbyVer\nSpeaker           94623      94623      94623      94623       94623           0\n\nNeighbor        Spk    AS MsgRcvd MsgSent   TblVer  InQ OutQ  Up/Down  St/PfxRcd\n10.10.17.161      0 64924   36190   64731        0    0    0 00:00:00 Idle\n10.10.128.240     0 64727   68750   70941        0    0    0    2d14h Active\n10.10.132.240     0 64727   74112   76220    94623    0    0     7w2d         82\n10.10.140.240     0 64727   72363   74575    94623    0    0    4d10h         82",
+      "expected": {
+        "address_families": {
+          "IPv4 Unicast": {
+            "router_id": "30.67.35.78",
+            "local_as": "64200",
+            "main_routing_table_version": 94623,
+            "neighbors": {
+              "10.10.17.161": {
+                "remote_as": "64924",
+                "up_down": "00:00:00",
+                "state_pfxrcd": "Idle",
+                "spk": 0,
+                "msg_rcvd": 36190,
+                "msg_sent": 64731,
+                "tbl_ver": 0,
+                "in_queue": 0,
+                "out_queue": 0
+              },
+              "10.10.128.240": {
+                "remote_as": "64727",
+                "up_down": "2d14h",
+                "state_pfxrcd": "Active",
+                "spk": 0,
+                "msg_rcvd": 68750,
+                "msg_sent": 70941,
+                "tbl_ver": 0,
+                "in_queue": 0,
+                "out_queue": 0
+              },
+              "10.10.132.240": {
+                "remote_as": "64727",
+                "up_down": "7w2d",
+                "state_pfxrcd": "82",
+                "spk": 0,
+                "msg_rcvd": 74112,
+                "msg_sent": 76220,
+                "tbl_ver": 94623,
+                "in_queue": 0,
+                "out_queue": 0
+              },
+              "10.10.140.240": {
+                "remote_as": "64727",
+                "up_down": "4d10h",
+                "state_pfxrcd": "82",
+                "spk": 0,
+                "msg_rcvd": 72363,
+                "msg_sent": 74575,
+                "tbl_ver": 94623,
+                "in_queue": 0,
+                "out_queue": 0
+              }
+            },
+            "generic_scan_interval": 60,
+            "nsr_enabled": true,
+            "table_state": "Active",
+            "table_id": "0xe0000000",
+            "rd_version": 94623,
+            "nsr_initial_initsync_version": "2 (Reached)",
+            "nsr_issu_sync_group_versions": "0/0",
+            "scan_interval": 60,
+            "operation_mode": "STANDALONE",
+            "process": {
+              "rcv_tbl_ver": 94623,
+              "brib_rib": 94623,
+              "label_ver": 94623,
+              "import_ver": 94623,
+              "send_tbl_ver": 94623,
+              "standby_ver": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

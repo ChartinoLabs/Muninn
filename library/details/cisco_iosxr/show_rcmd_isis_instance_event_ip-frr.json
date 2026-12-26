@@ -1,0 +1,76 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rcmd isis <instance> event ip-frr",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "RCMD event ID.",
+            "value": {
+              "name": "Event",
+              "fields": {
+                "trigger_time": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "spf_run": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nodes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "total": {
+                  "type": {
+                    "name": "Coverage",
+                    "fields": {
+                      "routes": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "coverage_percent": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "priorities": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Prefix priority.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Coverage"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

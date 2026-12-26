@@ -1,0 +1,232 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rcmd process",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "RCMD process name.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "instances": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Instance name as printed by RCMD.",
+                  "value": {
+                    "name": "NamedInstance",
+                    "fields": {
+                      "update_time": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "spf": {
+                        "type": {
+                          "name": "Spf",
+                          "fields": {
+                            "total": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "rc": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "nr": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ni": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "lsp_c": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "lsp_l": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "archived_spf": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "archived_lsp": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "instance_ids": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "RCMD instance ID.",
+                          "value": {
+                            "name": "Instance",
+                            "fields": {
+                              "update_time": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "state": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "deleted": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "forward_reference": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "spf_off": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "spf": {
+                                "type": {
+                                  "type": "ref",
+                                  "name": "Spf"
+                                },
+                                "required": true,
+                                "description": null
+                              },
+                              "archived_spf": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "total_spt": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IS-IS and LDP instance counters and state",
+      "input": "Tue Nov 15 07:45:44.542 UTC\n\nProtocol: ISIS    Process Name: isis1\n    Inst-Name: default:default:0 Upd-Time: Nov 14 10:45:35.012\n      Spf(T/RC/NR/NI): 4/0/0/0 LSP(C/L): 0/6 Arch(Spf/Lsp): 0/0\n        Inst-Id: 213120182 Upd-Time: Nov 14 10:45:35.013 State: Active Deleted: No FwdRef: No SpfOff: 0\n          Spf(T/RC/NR/NI): 4/3/1/0 Arch(Spf): 0 Total(Spt): 0\n\nProtocol: NA    Process Name: LDP\n    Inst-Name: default-ipv4 Upd-Time: Nov 14 10:45:35.009\n      Spf(T/RC/NR/NI): 0/0/0/0 LSP(C/L): 0/0 Arch(Spf/Lsp): 0/0\n        Inst-Id: 521118286 Upd-Time: Nov 14 10:45:35.010 State: Active Deleted: No FwdRef: No SpfOff: 0\n          Spf(T/RC/NR/NI): 0/0/0/0 Arch(Spf): 0 Total(Spt): 0\n",
+      "expected": {
+        "processes": {
+          "isis1": {
+            "instances": {
+              "default:default:0": {
+                "update_time": "Nov 14 10:45:35.012",
+                "spf": {
+                  "total": 4,
+                  "rc": 0,
+                  "nr": 0,
+                  "ni": 0
+                },
+                "lsp_c": 0,
+                "lsp_l": 6,
+                "archived_spf": 0,
+                "archived_lsp": 0,
+                "instance_ids": {
+                  "213120182": {
+                    "update_time": "Nov 14 10:45:35.013",
+                    "state": "Active",
+                    "deleted": "No",
+                    "forward_reference": "No",
+                    "spf_off": 0,
+                    "spf": {
+                      "total": 4,
+                      "rc": 3,
+                      "nr": 1,
+                      "ni": 0
+                    },
+                    "archived_spf": 0,
+                    "total_spt": 0
+                  }
+                }
+              }
+            },
+            "protocol": "ISIS"
+          },
+          "LDP": {
+            "instances": {
+              "default-ipv4": {
+                "update_time": "Nov 14 10:45:35.009",
+                "spf": {
+                  "total": 0,
+                  "rc": 0,
+                  "nr": 0,
+                  "ni": 0
+                },
+                "lsp_c": 0,
+                "lsp_l": 0,
+                "archived_spf": 0,
+                "archived_lsp": 0,
+                "instance_ids": {
+                  "521118286": {
+                    "update_time": "Nov 14 10:45:35.010",
+                    "state": "Active",
+                    "deleted": "No",
+                    "forward_reference": "No",
+                    "spf_off": 0,
+                    "spf": {
+                      "total": 0,
+                      "rc": 0,
+                      "nr": 0,
+                      "ni": 0
+                    },
+                    "archived_spf": 0,
+                    "total_spt": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

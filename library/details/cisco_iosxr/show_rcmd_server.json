@@ -1,0 +1,213 @@
+{
+  "os": "cisco_iosxr",
+  "command": "show rcmd server",
+  "schema": {
+    "name": "Result",
+    "fields": {
+      "hostname": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "max_events_stored": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "event_buffer_size": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "monitoring_interval_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "next_processing_due_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_processing_started": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "duration_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_processing_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "processing_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "spf_processed_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "rp_nodes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lc_nodes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "diag_mode_nodes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "disabled_nodes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "inactive_nodes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "reports_path": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "diagnostics_path": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "archival_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_archival_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_archival_error": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_archival_error_time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing protocol name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Prefix priority.",
+            "value": {
+              "name": "Configuration",
+              "fields": {
+                "threshold": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "disabled": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Server status and OSPF and IS-IS priority thresholds",
+      "input": "Tue Aug  9 09:13:20.699 UTC\nRouting Convergence Monitoring & Diagnostics (RCMD)\n HostName                 : R1                              \n Status                   : Enable                  \n Max Events Stored        : 100        Event Buffer Size        : 120        \n Monitoring Interval(mins): 5          Next Processing due(secs): 262        \n Last Processing Started  : Aug  9 09:12:42.888             \n Duration(ms)             : 241        Last Processing Status   : Success    \n Processing count         : 42         SPF Processed count      : 6          \n\n No. of RP Nodes          : 1          No. of LC Nodes          : 1          \n Diag Mode Nodes          : 1          Disabled Nodes           : 0          \n InActive Nodes           : 0          \n\n Archival Path              \n   Reports                : Not-Configured\n   Diagnostics            : Not-Configured\n Archival count           : 0           Last Archival Status    : 'Success'\n Last Archival Error      : 'Success'\n Last Archival Error Time : '*'\n\n Protocol Configuration   : \n   OSPF:    Priority     Threshold    Disabled             \n             Critical          0        No                \n             High              0        No                \n             Medium            0        No                \n             Low               0        No   \n   ISIS:    Priority     Threshold    Disabled             \n             Critical         10        No                \n             High              0        No                \n             Medium            0        No                \n             Low               0        No  \n",
+      "expected": {
+        "hostname": "R1",
+        "status": "Enable",
+        "max_events_stored": 100,
+        "event_buffer_size": 120,
+        "monitoring_interval_minutes": 5,
+        "next_processing_due_seconds": 262,
+        "last_processing_started": "Aug  9 09:12:42.888",
+        "duration_ms": 241,
+        "last_processing_status": "Success",
+        "processing_count": 42,
+        "spf_processed_count": 6,
+        "rp_nodes": 1,
+        "lc_nodes": 1,
+        "diag_mode_nodes": 1,
+        "disabled_nodes": 0,
+        "inactive_nodes": 0,
+        "archival_count": 0,
+        "last_archival_status": "Success",
+        "last_archival_error": "Success",
+        "protocols": {
+          "OSPF": {
+            "Critical": {
+              "threshold": 0,
+              "disabled": "No"
+            },
+            "High": {
+              "threshold": 0,
+              "disabled": "No"
+            },
+            "Medium": {
+              "threshold": 0,
+              "disabled": "No"
+            },
+            "Low": {
+              "threshold": 0,
+              "disabled": "No"
+            }
+          },
+          "ISIS": {
+            "Critical": {
+              "threshold": 10,
+              "disabled": "No"
+            },
+            "High": {
+              "threshold": 0,
+              "disabled": "No"
+            },
+            "Medium": {
+              "threshold": 0,
+              "disabled": "No"
+            },
+            "Low": {
+              "threshold": 0,
+              "disabled": "No"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
