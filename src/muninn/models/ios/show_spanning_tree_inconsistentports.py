@@ -34,6 +34,7 @@ class ShowSpanningTreeInconsistentPortsModel(MuninnModel):
         ]
         | None
     ) = None
+    vlan_id: str | None = None
     inconsistent_count: int | None = None
 
     @classmethod

@@ -55,6 +55,11 @@ def _ports(rows: list[str]) -> dict[str, dict[str, RepPort]]:
     return bridges
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show rep topology segment (?P<segment>\d+)",
+    doc_template="show rep topology segment <segment>",
+)
 @register(OS.CISCO_IOS, "show rep topology")
 @register(OS.CISCO_IOSXE, "show rep topology")
 class ShowRepTopologyParser(
@@ -71,7 +76,8 @@ class ShowRepTopologyParser(
         """Read the reported rep topology data."""
         result = ShowRepTopologyResult(segments={})
         for header, rows in blocks(
-            lines(output, cls.command, aligned=True), r"\s*REP Segment (\d+)"
+            lines(output, r"show rep topology(?: segment \d+)?", aligned=True),
+            r"\s*REP Segment (\d+)",
         ):
             add(result["segments"], header[1], _ports(rows), header[0])
         if not result["segments"]:

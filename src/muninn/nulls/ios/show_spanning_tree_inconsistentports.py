@@ -30,4 +30,5 @@ class ShowSpanningTreeInconsistentPortsResultWithNulls(TypedDict):
         ]
         | None
     )
+    vlan_id: str | None
     inconsistent_count: int | None
