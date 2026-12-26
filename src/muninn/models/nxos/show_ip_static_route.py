@@ -14,6 +14,7 @@ class StaticNextHopModel(MuninnModel):
     """Configured next hop and routing table status."""
 
     next_hop: str
+    next_hop_vrf: str | None = None
     interface: str | None = None
     status: str | None = None
     real_next_hop_status: str | None = None

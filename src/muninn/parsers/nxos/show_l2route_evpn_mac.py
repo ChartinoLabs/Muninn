@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -42,6 +43,11 @@ _ROW = re.compile(MAC + COLUMNS + r"(?P<hop>\S+)(?:\s+\(Label: (?P<label>[^)]+)\
 _HEADER = "Topology Mac Address Prod Flags Seq No Next-Hops"
 
 
+@register(
+    OS.CISCO_NXOS,
+    rf"show l2route evpn mac evi (?P<evi>\d+) mac (?P<mac>{MAC_ADDRESS})",
+    doc_template="show l2route evpn mac evi <evi> mac <mac>",
+)
 @register(OS.CISCO_NXOS, "show l2route evpn mac all")
 class ShowL2routeEvpnMacParser(
     BaseParser[ShowL2routeEvpnMacResult, "ShowL2routeEvpnMacResultWithNulls"]

@@ -14,6 +14,7 @@ class PathModel(MuninnModel):
     """Interfaces printed for this next hop."""
 
     interfaces: list[str] | None = None
+    vni: int | None = None
 
 
 class ForwardingRouteModel(MuninnModel):

@@ -460,7 +460,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # --- NX-OS ---
         # NX-Secure event timestamps repeat and SNo only numbers the rows.
         "nxos/show_nxsecure_log_lp00003/001_events/expected.json",
+        # Install steps can share a timestamp and must retain execution order.
+        "nxos/show_install_all_status/001_upgrade/expected.json",
+        "nxos/show_install_all_status/002_failure/expected.json",
+        "nxos/show_install_all_status/003_compatibility/expected.json",
         # Configured next hops can repeat with and without an interface.
+        "nxos/show_ip_static-route_multicast_vrf_all/001_mixed/expected.json",
         "nxos/show_ip_static-route/001_default/expected.json",
         "nxos/show_ip_static-route/002_recursive/expected.json",
         # Flap damping can track more than one path per prefix and peer

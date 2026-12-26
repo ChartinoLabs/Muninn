@@ -1,4 +1,4 @@
-"""Parse NX-OS 'show isis hostname detail vrf all' output."""
+"""Parse NX-OS 'show isis hostname detail vrf <vrf>' output."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
@@ -61,11 +61,15 @@ def _table(rows: list[str]) -> IsisVrf:
     return vrf
 
 
-@register(OS.CISCO_NXOS, "show isis hostname detail vrf all")
+@register(
+    OS.CISCO_NXOS,
+    r"show isis hostname detail vrf (?P<vrf>[^\s|]+)",
+    doc_template="show isis hostname detail vrf <vrf>",
+)
 class ShowIsisHostnameParser(
     BaseParser[ShowIsisHostnameResult, "ShowIsisHostnameResultWithNulls"]
 ):
-    """Parse show isis hostname detail vrf all on NX-OS."""
+    """Parse show isis hostname detail vrf <vrf> on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.ISIS, ParserTag.ROUTING}

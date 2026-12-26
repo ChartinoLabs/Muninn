@@ -11,7 +11,8 @@ from muninn.schema import Prefix, SchemaDoc, VrfName
 from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
-from ._tables import blocks, insert, lines, wrapped
+from ._routing import MISSING, present
+from ._tables import NUMBER, blocks, insert, lines, wrapped
 
 if TYPE_CHECKING:
     from muninn.nulls.nxos.show_forwarding_ipv4_route import (
@@ -27,6 +28,7 @@ class Path(TypedDict, total=False):
     """Interfaces printed for this next hop."""
 
     interfaces: list[str]
+    vni: int
 
 
 class ForwardingRoute(TypedDict):
@@ -48,10 +50,31 @@ class ShowForwardingIpv4RouteResult(TypedDict):
     vrfs: dict[VrfName, ForwardingVrf]
 
 
-def _table(rows: list[str]) -> dict[str, ForwardingRoute]:
+def _add_path(
+    route: ForwardingRoute, hop: str, interface: str | None, vni: str | None, line: str
+) -> None:
+    if not interface and hop in route["next_hops"]:
+        raise ValueError(f"Duplicate path: {line}")
+    path = route["next_hops"].setdefault(hop, {})
+    if vni and present(vni):
+        if "vni" in path and path["vni"] != int(vni):
+            raise ValueError(f"Conflicting VNI: {line}")
+        path["vni"] = int(vni)
+    if interface:
+        interfaces = path.setdefault("interfaces", [])
+        name = canonical_interface_name(interface, os=OS.CISCO_NXOS)
+        if name in interfaces:
+            raise ValueError(f"Duplicate path: {line}")
+        interfaces.append(name)
+
+
+def forwarding_table(rows: list[str]) -> dict[str, ForwardingRoute]:
+    """Read routes and their continuation paths in one forwarding table."""
     routes: dict[str, ForwardingRoute] = {}
     current = None
-    pattern = rf"(\*?)({IPV4_PREFIX}) (\S+)(?: ({INTERFACE_NAME})| --?| N/A)?"
+    details = rf"(?: ({INTERFACE_NAME})| {MISSING})?(?: vni: ({NUMBER}))?"
+    pattern = rf"(\*?)({IPV4_PREFIX}) (\S+){details}"
+    continuation = rf"({IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:]+){details}"
     for line in wrapped(rows, pattern):
         if line in {
             "Prefix | Next-hop | Interface | Labels",
@@ -63,20 +86,12 @@ def _table(rows: list[str]) -> dict[str, ForwardingRoute]:
             insert(routes, match[2], current)
             if match[1]:
                 current["marker"] = match[1]
-            hop, interface = match[3], match[4]
-        elif current and (
-            match := re.fullmatch(rf"({IPV4_ADDRESS}) ({INTERFACE_NAME})", line)
-        ):
-            hop, interface = match.groups()
+            hop, interface, vni = match[3], match[4], match[5]
+        elif current and (match := re.fullmatch(continuation, line)):
+            hop, interface, vni = match.groups()
         else:
             raise ValueError(f"Invalid forwarding route: {line}")
-        path = current["next_hops"].setdefault(hop, {})
-        if interface:
-            interfaces = path.setdefault("interfaces", [])
-            name = canonical_interface_name(interface, os=OS.CISCO_NXOS)
-            if name in interfaces:
-                raise ValueError(f"Duplicate path: {line}")
-            interfaces.append(name)
+        _add_path(current, hop, interface, vni, line)
     if not routes:
         raise ValueError("No IPv4 forwarding routes")
     return routes
@@ -96,5 +111,5 @@ class ShowForwardingIpv4RouteParser(
         vrfs: dict[str, ForwardingVrf] = {}
         for header, rows in blocks(lines(output), r"IPv4 routes for table (\S+)/(\S+)"):
             tables = vrfs.setdefault(header[1], {"tables": {}})["tables"]
-            insert(tables, header[2], _table(rows))
+            insert(tables, header[2], forwarding_table(rows))
         return {"vrfs": vrfs}
