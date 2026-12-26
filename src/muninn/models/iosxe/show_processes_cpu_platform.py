@@ -48,6 +48,13 @@ class ShowProcessesCpuPlatformModel(MuninnModel):
         dict[Annotated[str, SchemaDoc(text="CPU core number.")], UtilizationModel]
         | None
     ) = None
+    plane_process_utilization: (
+        dict[
+            Annotated[str, SchemaDoc(text="Plane name, such as Control or Data.")],
+            UtilizationModel,
+        ]
+        | None
+    ) = None
     processes: (
         dict[Annotated[str, SchemaDoc(text="Process ID.")], ProcessEntryModel] | None
     ) = None
