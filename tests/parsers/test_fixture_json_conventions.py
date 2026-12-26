@@ -98,6 +98,13 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_parser_statistics/002_when/expected.json",
         # Top talkers are ranked flows without a unique identifier.
         "iosxe/show_ip_flow_toptalkers/001_multicast/expected.json",
+        # Crypto trace events can repeat at the same timestamp in the same session.
+        "iosxe/show_monitor_event-trace_crypto_all_detail/001_traceback/expected.json",
+        "iosxe/show_monitor_event-trace_crypto_from-boot/001_sessions/expected.json",
+        "iosxe/show_monitor_event-trace_crypto_ikev2_event_all/001_exchanges/expected.json",
+        "iosxe/show_monitor_event-trace_crypto_ipsec_event_latest/001_associations/expected.json",
+        "iosxe/show_monitor_event-trace_crypto_merged_back_20_detail/001_traceback/expected.json",
+        "iosxe/show_monitor_event-trace_crypto_pki_error_all/001_trustpoint/expected.json",
         # Registration events can share a timestamp and source within an IID.
         "iosxe/show_lisp_server_registration-history/001_events/expected.json",
         "iosxe/show_lisp_0_instance-id_103_ipv4_server_registration-history/001_banner/expected.json",
