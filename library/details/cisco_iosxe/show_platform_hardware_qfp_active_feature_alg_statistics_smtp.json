@@ -1,0 +1,161 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature alg statistics smtp",
+  "schema": {
+    "name": "QfpAlgStatisticsAicResult",
+    "fields": {
+      "protocol": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_packets_parsed": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "total_packets_policy_inspected": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "memory_management": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory resource name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Counter label as printed by the ALG.",
+            "value": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "reset_session": {
+        "type": {
+          "name": "ResetSession",
+          "fields": {
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "dirty_bit": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "drop_packets_info": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "abort_inspection_info": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "counters_cleared": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SMTP inspection and memory counters",
+      "input": "show platform hardware qfp active feature alg statistics smtp\n\n=== SMTP AIC ucode info ===\n\nTotal packts parsed:\n   request: 12\n   response: 13\n\nTotal packets policy-inspected:\n   request: 12\n   response: 13\n\nMemory management:\n   scb - alloc: 1, free: 1, low mem req: 0, alloc fail: 0\n   command element - alloc: 20, free: 20, low mem req: 0\n   log element - alloc: 1, free: 1, low mem req: 0\n   mask element - alloc: 3, free: 3, low mem req: 0\n\nReset session:\n   CLI match: 0\n   no smtp engine: 0\n   failover detect: 0\n   sw error: 0\n   dirty-bit - new session: 0, exist session: 0, after parse: 0, after match: 0\n\nAbort inspection info:\n   policy not-exist: 0\n   retransmit packet: 0\n\n",
+      "expected": {
+        "protocol": "SMTP",
+        "total_packets_parsed": {
+          "request": 12,
+          "response": 13
+        },
+        "total_packets_policy_inspected": {
+          "request": 12,
+          "response": 13
+        },
+        "memory_management": {
+          "scb": {
+            "alloc": 1,
+            "free": 1,
+            "low mem req": 0,
+            "alloc fail": 0
+          },
+          "command element": {
+            "alloc": 20,
+            "free": 20,
+            "low mem req": 0
+          },
+          "log element": {
+            "alloc": 1,
+            "free": 1,
+            "low mem req": 0
+          },
+          "mask element": {
+            "alloc": 3,
+            "free": 3,
+            "low mem req": 0
+          }
+        },
+        "reset_session": {
+          "counters": {
+            "CLI match": 0,
+            "no smtp engine": 0,
+            "failover detect": 0,
+            "sw error": 0
+          },
+          "dirty_bit": {
+            "new session": 0,
+            "exist session": 0,
+            "after parse": 0,
+            "after match": 0
+          }
+        },
+        "abort_inspection_info": {
+          "policy not-exist": 0,
+          "retransmit packet": 0
+        }
+      }
+    }
+  ]
+}

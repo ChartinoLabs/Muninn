@@ -1,0 +1,311 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature alg statistics",
+  "schema": {
+    "name": "QfpAlgStatisticsResult",
+    "fields": {
+      "alg_counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name.",
+          "value": {
+            "name": "AlgCounters",
+            "fields": {
+              "cntrl_pkt": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "parser_err_drop": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "parser_no_act": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "alg_chunk_pool": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chunk pool name.",
+          "value": {
+            "name": "ChunkPool",
+            "fields": {
+              "used_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "free_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "common_alg_chunk_pool": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chunk pool name.",
+          "value": {
+            "type": "ref",
+            "name": "ChunkPool"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ALG counters with dedicated and common chunk pools",
+      "input": "show platform hardware qfp active feature alg statistics\n\nALG counters:\n\n\n\nALG         Cntrl-Pkt        Parser-Err&Drop  Parser-No-Act\n\n-------------------------------------------------------------\n\nFTP         0                0                0              \n\nSIP         0                0                0              \n\nSKINNY      0                0                0              \n\nH225        0                0                0              \n\nH245        0                0                0              \n\nH225ras     0                0                0              \n\nRTSP        0                0                0              \n\nDNS         2                0                0              \n\nLDAP        0                0                0              \n\nTFTP        0                0                0              \n\nSHELL       0                0                0              \n\nLOGIN       0                0                0              \n\nEXEC        0                0                0              \n\nNETBIOS-DGM 0                0                0              \n\nPPTP        0                0                0              \n\nNETBIOS-NS  0                0                0              \n\nNETBIOS-SSN 0                0                0              \n\nMSRPC       0                0                0              \n\n\n\n\n\nALG chunk pool:\n\n\n\nPool-Name                  Used-Entries     Free-Entries     \n\n----------------------------------------------------------\n\nFTP pool                   0                640            \n\nSCCP pool                  0                160            \n\nSIP pool                   1                639            \n\nSIP pkt pool               0                160            \n\nSIP msg pool               0                320            \n\nSIP dbl pool               0                160            \n\nSIP dbl cfg pool           0                2048           \n\nRTSP pool                  0                160            \n\nH323 info pool             0                100            \n\nH323 fs olc pool           0                100            \n\nH323 indus pool            50               950            \n\nH323 tl olc pool           0                100            \n\nH323 msg info pool         0                100            \n\nDNS pool                   0                2048           \n\nLDAP pool                  0                128            \n\nLDAP pkt info pool         0                32             \n\nSun RPC info pool          0                1024           \n\nMS RPC info pool           0                1024           \n\nSMTP l7 info pool          0                1200           \n\nSMTP command pool          0                3200           \n\nSMTP log filter pool       0                3200           \n\nSMTP mask pool             0                3200           \n\nIMAP info pool             0                1200           \n\nPOP3 info pool             0                1200           \n\nGTP AIC ctxt pool          0                1200           \n\nGTP Req/Res pool           0                1200           \n\nGTP hash info pool         0                1200           \n\nGTP master pdp pool        0                1200           \n\nGTP secondary pdp pool     0                1200           \n\nGTP req_res hash entry pool  0                1200           \n\n\n\n\n\nCommon ALG chunk pool:\n\n\n\nPool-Name                  Used-Entries     Free-Entries     \n\n----------------------------------------------------------\n\nAct Token Pool             0                2048           \n\nExt State Pool             0                160            \n\nHA ntuple hdr Pool         0                10000          \n\n\n\nM1#\n\n--- 11:12:50 ---\n",
+      "expected": {
+        "alg_counters": {
+          "FTP": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "SIP": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "SKINNY": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "H225": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "H245": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "H225ras": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "RTSP": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "DNS": {
+            "cntrl_pkt": 2,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "LDAP": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "TFTP": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "SHELL": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "LOGIN": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "EXEC": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "NETBIOS-DGM": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "PPTP": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "NETBIOS-NS": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "NETBIOS-SSN": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          },
+          "MSRPC": {
+            "cntrl_pkt": 0,
+            "parser_err_drop": 0,
+            "parser_no_act": 0
+          }
+        },
+        "alg_chunk_pool": {
+          "FTP pool": {
+            "used_entries": 0,
+            "free_entries": 640
+          },
+          "SCCP pool": {
+            "used_entries": 0,
+            "free_entries": 160
+          },
+          "SIP pool": {
+            "used_entries": 1,
+            "free_entries": 639
+          },
+          "SIP pkt pool": {
+            "used_entries": 0,
+            "free_entries": 160
+          },
+          "SIP msg pool": {
+            "used_entries": 0,
+            "free_entries": 320
+          },
+          "SIP dbl pool": {
+            "used_entries": 0,
+            "free_entries": 160
+          },
+          "SIP dbl cfg pool": {
+            "used_entries": 0,
+            "free_entries": 2048
+          },
+          "RTSP pool": {
+            "used_entries": 0,
+            "free_entries": 160
+          },
+          "H323 info pool": {
+            "used_entries": 0,
+            "free_entries": 100
+          },
+          "H323 fs olc pool": {
+            "used_entries": 0,
+            "free_entries": 100
+          },
+          "H323 indus pool": {
+            "used_entries": 50,
+            "free_entries": 950
+          },
+          "H323 tl olc pool": {
+            "used_entries": 0,
+            "free_entries": 100
+          },
+          "H323 msg info pool": {
+            "used_entries": 0,
+            "free_entries": 100
+          },
+          "DNS pool": {
+            "used_entries": 0,
+            "free_entries": 2048
+          },
+          "LDAP pool": {
+            "used_entries": 0,
+            "free_entries": 128
+          },
+          "LDAP pkt info pool": {
+            "used_entries": 0,
+            "free_entries": 32
+          },
+          "Sun RPC info pool": {
+            "used_entries": 0,
+            "free_entries": 1024
+          },
+          "MS RPC info pool": {
+            "used_entries": 0,
+            "free_entries": 1024
+          },
+          "SMTP l7 info pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "SMTP command pool": {
+            "used_entries": 0,
+            "free_entries": 3200
+          },
+          "SMTP log filter pool": {
+            "used_entries": 0,
+            "free_entries": 3200
+          },
+          "SMTP mask pool": {
+            "used_entries": 0,
+            "free_entries": 3200
+          },
+          "IMAP info pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "POP3 info pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "GTP AIC ctxt pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "GTP Req/Res pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "GTP hash info pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "GTP master pdp pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "GTP secondary pdp pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          },
+          "GTP req_res hash entry pool": {
+            "used_entries": 0,
+            "free_entries": 1200
+          }
+        },
+        "common_alg_chunk_pool": {
+          "Act Token Pool": {
+            "used_entries": 0,
+            "free_entries": 2048
+          },
+          "Ext State Pool": {
+            "used_entries": 0,
+            "free_entries": 160
+          },
+          "HA ntuple hdr Pool": {
+            "used_entries": 0,
+            "free_entries": 10000
+          }
+        }
+      }
+    }
+  ]
+}

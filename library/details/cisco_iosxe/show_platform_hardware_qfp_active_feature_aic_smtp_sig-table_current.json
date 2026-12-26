@@ -1,0 +1,53 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature aic smtp sig-table current",
+  "schema": {
+    "name": "QfpAicSmtpSigTableCurrentResult",
+    "fields": {
+      "protocol": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "signatures": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AIC signature ID.",
+          "value": {
+            "name": "Signature",
+            "fields": {
+              "pattern": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SMTP signatures with a multiline pattern",
+      "input": "AIC smtp current sig table\n\nSig id: 1\nSig pattern: AUTH\n\nSig id: 2\nSig pattern: DATA\n\nSig id: 3\nSig pattern: EHLO[\n]\n",
+      "expected": {
+        "protocol": "smtp",
+        "signatures": {
+          "1": {
+            "pattern": "AUTH"
+          },
+          "2": {
+            "pattern": "DATA"
+          },
+          "3": {
+            "pattern": "EHLO[\n]"
+          }
+        }
+      }
+    }
+  ]
+}

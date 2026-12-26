@@ -1,0 +1,464 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature appqoe stats",
+  "schema": {
+    "name": "QfpAppqoeStatsResult",
+    "fields": {
+      "global_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AppQoE or SDVT counter label.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "sdvt_global_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AppQoE or SDVT counter label.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "sngs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Service node group number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "SN index, including Default for ungrouped statistics.",
+            "value": {
+              "name": "ServiceNode",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "oce_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ocev6_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "del_flag": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "serv": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "ver": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "appnav_stats": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Traffic counter label.",
+                    "value": {
+                      "name": "AppNavCounts",
+                      "fields": {
+                        "first": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "second": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "sdvt_count_stats": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "AppQoE or SDVT counter label.",
+                    "value": "int"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "sdvt_packet_stats": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Traffic counter label.",
+                    "value": {
+                      "name": "PacketCounts",
+                      "fields": {
+                        "packets": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "sdvt_drop_cause_stats": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "AppQoE or SDVT counter label.",
+                    "value": "int"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "sdvt_errors_stats": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "AppQoE or SDVT counter label.",
+                    "value": "int"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "service_nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "SN index, including Default for ungrouped statistics.",
+          "value": {
+            "type": "ref",
+            "name": "ServiceNode"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "AppQoE node with a hexadecimal key and default counters",
+      "input": "show platform hardware qfp active feature appqoe stats\n APPQOE Feature Statistics:\n Global:\n\t ip-non-tcp-pkts: 9485\n\t not-enabled: 0\n\t cft_handle_pkt:  0\n\t sdvt_divert_req_fail:  41\n\t sn_data_pkts_processed:  0\n   SDVT Global stats:\n     within SDVT syn policer limit: 1562354\n SN Index [0 (Green)], IP: 192.168.2.2, oce_id: 3367962768\n\t del 0, key 0x0301, id 1, ver 1, status 1, type 3, sng 0\n\t APPNAV STATS: toSN 260453790/164529550955, fromSN 324977684/290245930396\n   SDVT Count stats:\n     Active Connections: 3539\n     decaps: 323418847\n     encaps: 260453790\n     Expired Connections: 1558815\n     decaps: Processed control messages from SN: 1558837\n     decaps: delete requests received total: 1558837\n       decaps: delete - protocol decision: 1558837\n   SDVT Packet stats:\n     Divert packets/bytes: 260453790/152027769035\n     Reinject packets/bytes: 323418342/264476829284\n   SDVT Drop Cause stats:\n   SDVT Errors stats:\n SN Index [Default]\n   SDVT Count stats:\n     packets unmarked in ingress: 41\n   SDVT Packet stats:\n   SDVT Drop Cause stats:\n   SDVT Errors stats:\n",
+      "expected": {
+        "global_stats": {
+          "ip-non-tcp-pkts": 9485,
+          "not-enabled": 0,
+          "cft_handle_pkt": 0,
+          "sdvt_divert_req_fail": 41,
+          "sn_data_pkts_processed": 0
+        },
+        "sdvt_global_stats": {
+          "within SDVT syn policer limit": 1562354
+        },
+        "sngs": {
+          "0": {
+            "0": {
+              "oce_id": 3367962768,
+              "state": "Green",
+              "ip": "192.168.2.2",
+              "del_flag": 0,
+              "id": 1,
+              "ver": 1,
+              "key": "0x0301",
+              "status": 1,
+              "type": 3,
+              "appnav_stats": {
+                "toSN": {
+                  "first": 260453790,
+                  "second": 164529550955
+                },
+                "fromSN": {
+                  "first": 324977684,
+                  "second": 290245930396
+                }
+              },
+              "sdvt_count_stats": {
+                "Active Connections": 3539,
+                "decaps": 323418847,
+                "encaps": 260453790,
+                "Expired Connections": 1558815,
+                "decaps: Processed control messages from SN": 1558837,
+                "decaps: delete requests received total": 1558837,
+                "decaps: delete - protocol decision": 1558837
+              },
+              "sdvt_packet_stats": {
+                "Divert": {
+                  "packets": 260453790,
+                  "bytes": 152027769035
+                },
+                "Reinject": {
+                  "packets": 323418342,
+                  "bytes": 264476829284
+                }
+              },
+              "sdvt_drop_cause_stats": {},
+              "sdvt_errors_stats": {}
+            }
+          }
+        },
+        "service_nodes": {
+          "Default": {
+            "sdvt_count_stats": {
+              "packets unmarked in ingress": 41
+            },
+            "sdvt_packet_stats": {},
+            "sdvt_drop_cause_stats": {},
+            "sdvt_errors_stats": {}
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple service node groups with drops and bypasses",
+      "input": "show platform hardware qfp active feature appqoe stats\n APPQOE Feature Statistics:\n Global:\n\t ip-non-tcp-pkts: 39908\n\t not-enabled: 0\n\t cft_handle_pkt: 0\n\t sdvt_divert_req_fail: 10652\n\t appqoe_sn_data_pkts_processed: 0\n\t appqoe_alloc_empty_ht_entry: 6\n\t appqoe_cvla_alloc_failure: 0\n\t appqoe_bulk_upd_mem_bm_no_sng: 0\n\t appqoe_srv_chain_transit_dre_bypass: 0\n\t appqoe_srv_chain_sn_unhealthy_bypass: 0\n\t appqoe_srv_chain_tcp_mid_flow_bypass: 0\n\t appqoe_srv_chain_non_tcp_bypass: 0\n\t appqoe_srv_chain_frag_bypass: 0\n\t appqoe_lb_without_dre: 70\n\t appqoe_svc_on_appqoe_vpn_drop: 0\n   SDVT Global stats:\n     within SDVT syn policer limit: 18230316\n SNG: 1 SN Index [0 (Green)], IP: 26.126.0.1, oce_id: 1243615088\n\t del 0, serv 3, id 1, ver 1, status 1, type 3, sng 1\n\t APPNAV STATS: toSN 444389344/165692601033, fromSN 601788819/485448861120\n   SDVT Count stats:\n     Active Connections: 19240\n     decaps: 595905612\n     encaps: 444389344\n     Expired Connections: 5883138\n     decaps: Processed control messages from SN: 5883207\n     decaps: delete requests received total: 5883207\n       decaps: delete - protocol decision: 5883207\n   SDVT Packet stats:\n     Divert packets/bytes: 444389345/144361912573\n     Reinject packets/bytes: 592398063/444493781172\n   SDVT Drop Cause stats:\n   SDVT Errors stats:\n SNG: 1 SN Index [1 (Green)], IP: 26.126.0.2, oce_id: 1243615120\n\t del 0, serv 3, id 2, ver 1, status 1, type 3, sng 1\n\t APPNAV STATS: toSN 446327365/165858875148, fromSN 602083263/484834747674\n   SDVT Count stats:\n     Active Connections: 19016\n     decaps: 596210922\n     encaps: 446327365\n     Expired Connections: 5872287\n     decaps: Processed control messages from SN: 5872347\n     decaps: delete requests received total: 5872347\n       decaps: delete - protocol decision: 5872347\n   SDVT Packet stats:\n     Divert packets/bytes: 446327366/144435161680\n     Reinject packets/bytes: 592480236/443905897996\n   SDVT Drop Cause stats:\n   SDVT Errors stats:\n SNG: 2 SN Index [2 (Green)], IP: 26.126.0.3, oce_id: 1243615056\n\t del 0, serv 3, id 3, ver 1, status 1, type 3, sng 2\n\t APPNAV STATS: toSN 436847620/181773622730, fromSN 563320980/414584184530\n   SDVT Count stats:\n     Active Connections: 16725\n     decaps: 557013132\n     encaps: 436847620\n     Expired Connections: 6307881\n     Idle timed-out persistent Connections: 76\n     decaps: Processed control messages from SN: 6307849\n     decaps: delete requests received total: 6307849\n       decaps: delete - protocol decision: 6307849\n   SDVT Packet stats:\n     Divert packets/bytes: 436847620/160804936970\n     Reinject packets/bytes: 553758431/375978006442\n     Pkts dropped packets/bytes: 912/65664\n   SDVT Drop Cause stats:\n     Packets Dropped as SN Unhealthy: 912\n   SDVT Errors stats:\n SN Index [Default]\n   SDVT Count stats:\n     packets unmarked in ingress: 797\n     Expired Connections: 105447\n     Non-SYN divert requests: 10652\n   SDVT Packet stats:\n     Bypass packets/bytes: 6931461/5291812049\n   SDVT Drop Cause stats:\n   SDVT Errors stats:\n     Flows Bypassed as SN Unhealthy: 105447\n",
+      "expected": {
+        "global_stats": {
+          "ip-non-tcp-pkts": 39908,
+          "not-enabled": 0,
+          "cft_handle_pkt": 0,
+          "sdvt_divert_req_fail": 10652,
+          "appqoe_sn_data_pkts_processed": 0,
+          "appqoe_alloc_empty_ht_entry": 6,
+          "appqoe_cvla_alloc_failure": 0,
+          "appqoe_bulk_upd_mem_bm_no_sng": 0,
+          "appqoe_srv_chain_transit_dre_bypass": 0,
+          "appqoe_srv_chain_sn_unhealthy_bypass": 0,
+          "appqoe_srv_chain_tcp_mid_flow_bypass": 0,
+          "appqoe_srv_chain_non_tcp_bypass": 0,
+          "appqoe_srv_chain_frag_bypass": 0,
+          "appqoe_lb_without_dre": 70,
+          "appqoe_svc_on_appqoe_vpn_drop": 0
+        },
+        "sdvt_global_stats": {
+          "within SDVT syn policer limit": 18230316
+        },
+        "sngs": {
+          "1": {
+            "0": {
+              "oce_id": 1243615088,
+              "state": "Green",
+              "ip": "26.126.0.1",
+              "del_flag": 0,
+              "serv": 3,
+              "id": 1,
+              "ver": 1,
+              "status": 1,
+              "type": 3,
+              "appnav_stats": {
+                "toSN": {
+                  "first": 444389344,
+                  "second": 165692601033
+                },
+                "fromSN": {
+                  "first": 601788819,
+                  "second": 485448861120
+                }
+              },
+              "sdvt_count_stats": {
+                "Active Connections": 19240,
+                "decaps": 595905612,
+                "encaps": 444389344,
+                "Expired Connections": 5883138,
+                "decaps: Processed control messages from SN": 5883207,
+                "decaps: delete requests received total": 5883207,
+                "decaps: delete - protocol decision": 5883207
+              },
+              "sdvt_packet_stats": {
+                "Divert": {
+                  "packets": 444389345,
+                  "bytes": 144361912573
+                },
+                "Reinject": {
+                  "packets": 592398063,
+                  "bytes": 444493781172
+                }
+              },
+              "sdvt_drop_cause_stats": {},
+              "sdvt_errors_stats": {}
+            },
+            "1": {
+              "oce_id": 1243615120,
+              "state": "Green",
+              "ip": "26.126.0.2",
+              "del_flag": 0,
+              "serv": 3,
+              "id": 2,
+              "ver": 1,
+              "status": 1,
+              "type": 3,
+              "appnav_stats": {
+                "toSN": {
+                  "first": 446327365,
+                  "second": 165858875148
+                },
+                "fromSN": {
+                  "first": 602083263,
+                  "second": 484834747674
+                }
+              },
+              "sdvt_count_stats": {
+                "Active Connections": 19016,
+                "decaps": 596210922,
+                "encaps": 446327365,
+                "Expired Connections": 5872287,
+                "decaps: Processed control messages from SN": 5872347,
+                "decaps: delete requests received total": 5872347,
+                "decaps: delete - protocol decision": 5872347
+              },
+              "sdvt_packet_stats": {
+                "Divert": {
+                  "packets": 446327366,
+                  "bytes": 144435161680
+                },
+                "Reinject": {
+                  "packets": 592480236,
+                  "bytes": 443905897996
+                }
+              },
+              "sdvt_drop_cause_stats": {},
+              "sdvt_errors_stats": {}
+            }
+          },
+          "2": {
+            "2": {
+              "oce_id": 1243615056,
+              "state": "Green",
+              "ip": "26.126.0.3",
+              "del_flag": 0,
+              "serv": 3,
+              "id": 3,
+              "ver": 1,
+              "status": 1,
+              "type": 3,
+              "appnav_stats": {
+                "toSN": {
+                  "first": 436847620,
+                  "second": 181773622730
+                },
+                "fromSN": {
+                  "first": 563320980,
+                  "second": 414584184530
+                }
+              },
+              "sdvt_count_stats": {
+                "Active Connections": 16725,
+                "decaps": 557013132,
+                "encaps": 436847620,
+                "Expired Connections": 6307881,
+                "Idle timed-out persistent Connections": 76,
+                "decaps: Processed control messages from SN": 6307849,
+                "decaps: delete requests received total": 6307849,
+                "decaps: delete - protocol decision": 6307849
+              },
+              "sdvt_packet_stats": {
+                "Divert": {
+                  "packets": 436847620,
+                  "bytes": 160804936970
+                },
+                "Reinject": {
+                  "packets": 553758431,
+                  "bytes": 375978006442
+                },
+                "Pkts dropped": {
+                  "packets": 912,
+                  "bytes": 65664
+                }
+              },
+              "sdvt_drop_cause_stats": {
+                "Packets Dropped as SN Unhealthy": 912
+              },
+              "sdvt_errors_stats": {}
+            }
+          }
+        },
+        "service_nodes": {
+          "Default": {
+            "sdvt_count_stats": {
+              "packets unmarked in ingress": 797,
+              "Expired Connections": 105447,
+              "Non-SYN divert requests": 10652
+            },
+            "sdvt_packet_stats": {
+              "Bypass": {
+                "packets": 6931461,
+                "bytes": 5291812049
+              }
+            },
+            "sdvt_drop_cause_stats": {},
+            "sdvt_errors_stats": {
+              "Flows Bypassed as SN Unhealthy": 105447
+            }
+          }
+        }
+      }
+    }
+  ]
+}

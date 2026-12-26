@@ -1,0 +1,147 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature alg statistics imap",
+  "schema": {
+    "name": "QfpAlgStatisticsAicResult",
+    "fields": {
+      "protocol": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_packets_parsed": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "total_packets_policy_inspected": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "memory_management": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory resource name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Counter label as printed by the ALG.",
+            "value": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "reset_session": {
+        "type": {
+          "name": "ResetSession",
+          "fields": {
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "dirty_bit": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "drop_packets_info": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "abort_inspection_info": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Counter label as printed by the ALG.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "counters_cleared": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IMAP inspection and session counters",
+      "input": "=== IMAP AIC ucode info ===\nTotal packets parsed:\n   request: 54\n   response: 54\n\nTotal packets policy-inspected:\n   request: 54\n\nMemory management:\n   scb - alloc 18, free 18, low mem req 0, alloc fail 0\n\nReset session:\n   CLI match: 0\n   no imap engine: 0\n   dirty-bit - new session: 0, exist session: 0, after parse: 0, after match: 0\n\nDrop packets info:\n   no regex table: 0\n   fragmanted packet: 0\n   command pending: 0\n\nAbort inspection info:\n   policy not-exist: 0\n",
+      "expected": {
+        "protocol": "IMAP",
+        "total_packets_parsed": {
+          "request": 54,
+          "response": 54
+        },
+        "total_packets_policy_inspected": {
+          "request": 54
+        },
+        "memory_management": {
+          "scb": {
+            "alloc": 18,
+            "free": 18,
+            "low mem req": 0,
+            "alloc fail": 0
+          }
+        },
+        "reset_session": {
+          "counters": {
+            "CLI match": 0,
+            "no imap engine": 0
+          },
+          "dirty_bit": {
+            "new session": 0,
+            "exist session": 0,
+            "after parse": 0,
+            "after match": 0
+          }
+        },
+        "drop_packets_info": {
+          "no regex table": 0,
+          "fragmanted packet": 0,
+          "command pending": 0
+        },
+        "abort_inspection_info": {
+          "policy not-exist": 0
+        }
+      }
+    }
+  ]
+}

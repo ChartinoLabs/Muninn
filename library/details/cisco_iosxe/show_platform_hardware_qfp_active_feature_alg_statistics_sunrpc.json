@@ -1,0 +1,178 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature alg statistics sunrpc",
+  "schema": {
+    "name": "QfpAlgStatisticsSunrpcResult",
+    "fields": {
+      "global_info": {
+        "type": {
+          "name": "GlobalInfo",
+          "fields": {
+            "total_pkts_passed_inspection": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packet_types": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "procedures": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "drop_counters": {
+        "type": {
+          "name": "DropCounters",
+          "fields": {
+            "total_dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "fatal_error": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "info": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "packets_subject_to_policy_inspection": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Counter label as printed by the ALG.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "memory_management": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Memory resource name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Counter label as printed by the ALG.",
+            "value": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "counters_cleared": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SunRPC procedures and drop reasons",
+      "input": "show platform hardware qfp active feature alg statistics sunrpc\nGlobal info:\n\tTotal pkts passed inspection:2\n\t   Call: 1\n\t   Reply: 1\n\t   Non Data: 0\n\tProcedures - GetPort: 1, CallIt: 0, Dump: 0, Other: 0\n\tRPCBIND (V3/V4): 0\n\tDuplicate XID: 0\n\tVFRed packets: 0\n\nDrop counters:\n\tTotal dropped: 0\n\tFatal error:\n\t   Internal SW error: 0\n\tInfo:\n\t   Pkt malformed: 0\n\t   Pkt too short: 0\n\t   XID mismatch: 0\n\t   RPC ver not supported: 0\n\t   TCP record is not last frag: 0\n\tPackets subject to policy inspection:\n\t   Policy not-exist: 0\n\t   Policy dirty-bit set: 0\n\t   Policy-mismatch: 0\n\nMemory management:\n   Chunk -  requested: 0, returned: 0\n   L7 scb - allocated: 1, freed: 0, failed: 0\n   L7 pkt - allocated: 0, freed: 0, failed: 0\n",
+      "expected": {
+        "global_info": {
+          "total_pkts_passed_inspection": 2,
+          "packet_types": {
+            "Call": 1,
+            "Reply": 1,
+            "Non Data": 0
+          },
+          "procedures": {
+            "GetPort": 1,
+            "CallIt": 0,
+            "Dump": 0,
+            "Other": 0
+          },
+          "counters": {
+            "RPCBIND (V3/V4)": 0,
+            "Duplicate XID": 0,
+            "VFRed packets": 0
+          }
+        },
+        "drop_counters": {
+          "total_dropped": 0,
+          "fatal_error": {
+            "Internal SW error": 0
+          },
+          "info": {
+            "Pkt malformed": 0,
+            "Pkt too short": 0,
+            "XID mismatch": 0,
+            "RPC ver not supported": 0,
+            "TCP record is not last frag": 0
+          },
+          "packets_subject_to_policy_inspection": {
+            "Policy not-exist": 0,
+            "Policy dirty-bit set": 0,
+            "Policy-mismatch": 0
+          }
+        },
+        "memory_management": {
+          "Chunk": {
+            "requested": 0,
+            "returned": 0
+          },
+          "L7 scb": {
+            "allocated": 1,
+            "freed": 0,
+            "failed": 0
+          },
+          "L7 pkt": {
+            "allocated": 0,
+            "freed": 0,
+            "failed": 0
+          }
+        }
+      }
+    }
+  ]
+}
