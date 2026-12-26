@@ -87,6 +87,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_subscriber_session_detailed/002_policing/expected.json",
         "iosxe/show_subscriber_session_detailed/003_ipv6/expected.json",
         "iosxe/show_subscriber_session_uid_705_detailed/001_uid/expected.json",
+        # Alchemy prints one unnamed column per port in physical order.
+        "iosxe/show_controllers_power_inline_module_1/001_alchemy/expected.json",
+        # MAC transitions share timestamps. RX, TX, and debug arrays lack IDs.
+        "iosxe/show_controllers_ethernet-controller_Gi1_0_24_mac/001_gigabit/expected.json",
+        "iosxe/show_controllers_ethernet-controller_Te1_0_1_mac/001_fec/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",
