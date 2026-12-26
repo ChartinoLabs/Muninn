@@ -23,6 +23,7 @@ class NextHopWithNulls(TypedDict):
     process: str | None
     route_type: str | None
     tag: int | None
+    modifier: str | None
     segid: int | None
     tunnelid: str | None
     encap: str | None
@@ -33,6 +34,8 @@ class RouteWithNulls(TypedDict):
 
     ubest: int | None
     mbest: int | None
+    ubest_mbest_suffix: str | None
+    attached: bool | None
     next_hops: list[NextHopWithNulls] | None
 
 

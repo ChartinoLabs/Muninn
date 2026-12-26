@@ -95,7 +95,11 @@ def _vrf(rows: list[str]) -> PimVrf:
 
 
 @register(OS.CISCO_NXOS, "show ip pim rp")
-@register(OS.CISCO_NXOS, "show ip pim rp vrf all")
+@register(
+    OS.CISCO_NXOS,
+    r"show ip pim rp vrf (?P<vrf>[^\s|]+)",
+    doc_template="show ip pim rp vrf <vrf>",
+)
 class ShowIpPimRpParser(BaseParser[ShowIpPimRpResult, "ShowIpPimRpResultWithNulls"]):
     """Parse 'show ip pim rp' on NX-OS."""
 

@@ -1,4 +1,4 @@
-"""Parse 'show ip igmp interface vrf all' on NX-OS."""
+"""Parse 'show ip igmp interface' on NX-OS."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
@@ -47,11 +47,15 @@ _EXTRA = (
 )
 
 
-@register(OS.CISCO_NXOS, "show ip igmp interface vrf all")
+@register(
+    OS.CISCO_NXOS,
+    r"show ip igmp interface(?: vrf (?P<vrf>[^\s|]+))?",
+    doc_template="show ip igmp interface [vrf <vrf>]",
+)
 class ShowIpIgmpInterfaceParser(
     BaseParser[ShowIpIgmpInterfaceResult, "ShowIpIgmpInterfaceResultWithNulls"]
 ):
-    """Parse 'show ip igmp interface vrf all' on NX-OS."""
+    """Parse 'show ip igmp interface' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.MULTICAST, ParserTag.INTERFACES}
@@ -59,7 +63,7 @@ class ShowIpIgmpInterfaceParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowIpIgmpInterfaceResult:
-        """Parse 'show ip igmp interface vrf all' output."""
+        """Parse 'show ip igmp interface' output."""
         vrfs: dict[str, VrfEntry] = {}
         for header, rows in membership_blocks(output, "IGMP"):
             vrf: VrfEntry = {"interfaces": {}}
