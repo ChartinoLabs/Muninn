@@ -1,0 +1,788 @@
+{
+  "os": "juniper_junos",
+  "command": "show bgp group brief",
+  "schema": {
+    "name": "ShowBgpGroupResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP group name.",
+          "value": {
+            "name": "GroupEntry",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "peer_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "export_policies": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "options": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "holdtime": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "graceful_shutdown_receiver_local_preference": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "established": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "PeerEntry",
+                    "fields": {
+                      "peer_address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "peer_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "route_queue_timer": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "route_queue": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ribs": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Routing table name.",
+                          "value": {
+                            "name": "PeerRib",
+                            "fields": {
+                              "active": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "received": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "accepted": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "damped": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "advertised": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "totals": {
+        "type": {
+          "name": "GroupTotals",
+          "fields": {
+            "groups": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "peers": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "external": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "internal": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "down_peers": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "flaps": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing table name.",
+          "value": {
+            "name": "TableEntry",
+            "fields": {
+              "total_paths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_paths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "suppressed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "history": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "damp_state": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pending": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "prefix_statistics": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing table name.",
+          "value": {
+            "name": "TablePrefixes",
+            "fields": {
+              "received_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "accepted_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "suppressed_due_to_damping": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "received_external_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_external_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "externals_suppressed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "received_internal_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_internal_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "internals_suppressed": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rib_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Group settings, peer ports, and path counts",
+      "input": "\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: Genie       Index: 0                   Flags: <Export Eval>\n        Export: [ (v4_WATARI && NEXT-HOP-SELF) ]\n        Options: <Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 1\n        10.189.5.253+179\n        inet.0: 0/682/682/0\n\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: v6_Genie    Index: 1                   Flags: <Export Eval>\n        Export: [ (v6_WATARI && NEXT-HOP-SELF) ]\n        Options: <Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 1\n        2001:db8:223c:ca45::c+60268\n        inet6.0: 0/0/0/0\n\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: v4_RRC_72_TRIANGLE Index: 2                Flags: <Export Eval>\n        Export: [ (ALL_out && v4_NEXT-HOP-SELF_pyats201) ]\n        Options: <Cluster Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 3        Established: 0\n        10.189.5.245+179\n        10.189.5.243+179\n        10.189.5.242+179\n\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: v6_RRC_72_TRIANGLE Index: 3                Flags: <Export Eval>\n        Export: [ (ALL_out && v6_NEXT-HOP-SELF_pyats201) ]\n        Options: <Cluster Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 2        Established: 0\n        2001:db8:223c:ca45::7+179\n        2001:db8:223c:ca45::8\n\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: v6_RRC_72_SQUARE Index: 4                  Flags: <Export Eval>\n        Export: [ ALL_out ]\n        Options: <Cluster Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 2        Established: 0\n        2001:db8:223c:ca45::9\n        2001:db8:223c:ca45::a\n\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: v4_RRC_72_SQUARE Index: 5                  Flags: <Export Eval>\n        Export: [ ALL_out ]\n        Options: <Cluster Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 2        Established: 0\n        10.189.5.241+179\n        10.189.5.240\n\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: v4_pyats       Index: 6                   Flags: <Export Eval>\n        Export: [ v4_pyats_NO-DEFAULT ]\n        Options: <Cluster Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 0\n        10.49.216.179\n\n        Group Type: Internal    AS: 65171                  Local AS: 65171\n        Name: v6_Kentik       Index: 7                   Flags: <Export Eval>\n        Export: [ v6_Kentik_NO-DEFAULT ]\n        Options: <Cluster Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 0\n        2001:db8:6be:89bb::1:140\n\n        Group Type: External                               Local AS: 65171\n        Name: sggjbb001       Index: 8                   Flags: <Export Eval>\n        Export: [ (ALL_out && (NEXT-HOP-SELF && HKG-SNG_AddMED)) ]\n        Options: <Multihop Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 0\n        10.189.6.250\n\n        Group Type: External                               Local AS: 65171\n        Name: v6_sggjbb001    Index: 9                   Flags: <Export Eval>\n        Export: [ (ALL_out && (NEXT-HOP-SELF && v6_HKG-SNG_AddMED)) ]\n        Options: <Multihop Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 0\n        2001:db8:5961:ca45::1\n\n        Group Type: External                               Local AS: 65171\n        Name: sjkGDS221-EC11  Index: 10                  Flags: <Export Eval>\n        Export: [ ((LABELSTACK_O2B || HKG-EC_out) && (NEXT-HOP-SELF && HKG-EC_AddMED)) ]\n        Options: <Multihop Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 1\n        10.169.14.240+60606\n        inet.0: 682/684/684/0\n        inet.3: 2/2/2/0\n\n        Group Type: External                               Local AS: 65171\n        Name: v6_sjkGDS221-EC11 Index: 11                Flags: <Export Eval>\n        Export: [ (v6_HKG-EC_out && (NEXT-HOP-SELF && v6_HKG-EC_AddMED)) ]\n        Options: <Multihop Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 1\n        2001:db8:eb18:ca45::1+179\n        inet6.0: 0/0/0/0\n\n        Group Type: External                               Local AS: 65171\n        Name: obpGCS001-WC11  Index: 12                  Flags: <Export Eval>\n        Export: [ (HKG-WC_out && (NEXT-HOP-SELF && HKG-WC_AddMED)) ]\n        Options: <Multihop Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 0\n        10.169.14.249\n\n        Group Type: External                               Local AS: 65171\n        Name: v6_obpGCS001-WC11 Index: 13                Flags: <Export Eval>\n        Export: [ (v6_HKG-WC_out && (NEXT-HOP-SELF && v6_HKG-WC_AddMED)) ]\n        Options: <Multihop Confed>\n        Options: <GracefulShutdownRcv>\n        Holdtime: 0\n        Graceful Shutdown Receiver local-preference: 0\n        Total peers: 1        Established: 0\n        2001:db8:eb18:ca45::11\n\n        Groups: 14 Peers: 19   External: 6    Internal: 13   Down peers: 15  Flaps: 359\n        Table          Tot Paths  Act Paths Suppressed    History Damp State    Pending\n        inet.0\n                            1366        682          0          0          0          0\n        inet.3\n                            2          2          0          0          0          0\n        inet6.0\n                            0          0          0          0          0          0\n    ",
+      "expected": {
+        "groups": {
+          "Genie": {
+            "type": "Internal",
+            "index": 0,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "(v4_WATARI && NEXT-HOP-SELF)"
+            ],
+            "options": [
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 1,
+            "neighbors": {
+              "10.189.5.253": {
+                "peer_address": "10.189.5.253",
+                "peer_port": 179,
+                "ribs": {
+                  "inet.0": {
+                    "active": 0,
+                    "received": 682,
+                    "accepted": 682,
+                    "damped": 0
+                  }
+                }
+              }
+            }
+          },
+          "v6_Genie": {
+            "type": "Internal",
+            "index": 1,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "(v6_WATARI && NEXT-HOP-SELF)"
+            ],
+            "options": [
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 1,
+            "neighbors": {
+              "2001:db8:223c:ca45::c": {
+                "peer_address": "2001:db8:223c:ca45::c",
+                "peer_port": 60268,
+                "ribs": {
+                  "inet6.0": {
+                    "active": 0,
+                    "received": 0,
+                    "accepted": 0,
+                    "damped": 0
+                  }
+                }
+              }
+            }
+          },
+          "v4_RRC_72_TRIANGLE": {
+            "type": "Internal",
+            "index": 2,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "(ALL_out && v4_NEXT-HOP-SELF_pyats201)"
+            ],
+            "options": [
+              "Cluster",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 3,
+            "established": 0,
+            "neighbors": {
+              "10.189.5.245": {
+                "peer_address": "10.189.5.245",
+                "peer_port": 179
+              },
+              "10.189.5.243": {
+                "peer_address": "10.189.5.243",
+                "peer_port": 179
+              },
+              "10.189.5.242": {
+                "peer_address": "10.189.5.242",
+                "peer_port": 179
+              }
+            }
+          },
+          "v6_RRC_72_TRIANGLE": {
+            "type": "Internal",
+            "index": 3,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "(ALL_out && v6_NEXT-HOP-SELF_pyats201)"
+            ],
+            "options": [
+              "Cluster",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 2,
+            "established": 0,
+            "neighbors": {
+              "2001:db8:223c:ca45::7": {
+                "peer_address": "2001:db8:223c:ca45::7",
+                "peer_port": 179
+              },
+              "2001:db8:223c:ca45::8": {
+                "peer_address": "2001:db8:223c:ca45::8"
+              }
+            }
+          },
+          "v6_RRC_72_SQUARE": {
+            "type": "Internal",
+            "index": 4,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "ALL_out"
+            ],
+            "options": [
+              "Cluster",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 2,
+            "established": 0,
+            "neighbors": {
+              "2001:db8:223c:ca45::9": {
+                "peer_address": "2001:db8:223c:ca45::9"
+              },
+              "2001:db8:223c:ca45::a": {
+                "peer_address": "2001:db8:223c:ca45::a"
+              }
+            }
+          },
+          "v4_RRC_72_SQUARE": {
+            "type": "Internal",
+            "index": 5,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "ALL_out"
+            ],
+            "options": [
+              "Cluster",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 2,
+            "established": 0,
+            "neighbors": {
+              "10.189.5.241": {
+                "peer_address": "10.189.5.241",
+                "peer_port": 179
+              },
+              "10.189.5.240": {
+                "peer_address": "10.189.5.240"
+              }
+            }
+          },
+          "v4_pyats": {
+            "type": "Internal",
+            "index": 6,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "v4_pyats_NO-DEFAULT"
+            ],
+            "options": [
+              "Cluster",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 0,
+            "neighbors": {
+              "10.49.216.179": {
+                "peer_address": "10.49.216.179"
+              }
+            }
+          },
+          "v6_Kentik": {
+            "type": "Internal",
+            "index": 7,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "peer_as": "65171",
+            "local_as": "65171",
+            "export_policies": [
+              "v6_Kentik_NO-DEFAULT"
+            ],
+            "options": [
+              "Cluster",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 0,
+            "neighbors": {
+              "2001:db8:6be:89bb::1:140": {
+                "peer_address": "2001:db8:6be:89bb::1:140"
+              }
+            }
+          },
+          "sggjbb001": {
+            "type": "External",
+            "index": 8,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "local_as": "65171",
+            "export_policies": [
+              "(ALL_out && (NEXT-HOP-SELF && HKG-SNG_AddMED))"
+            ],
+            "options": [
+              "Multihop",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 0,
+            "neighbors": {
+              "10.189.6.250": {
+                "peer_address": "10.189.6.250"
+              }
+            }
+          },
+          "v6_sggjbb001": {
+            "type": "External",
+            "index": 9,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "local_as": "65171",
+            "export_policies": [
+              "(ALL_out && (NEXT-HOP-SELF && v6_HKG-SNG_AddMED))"
+            ],
+            "options": [
+              "Multihop",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 0,
+            "neighbors": {
+              "2001:db8:5961:ca45::1": {
+                "peer_address": "2001:db8:5961:ca45::1"
+              }
+            }
+          },
+          "sjkGDS221-EC11": {
+            "type": "External",
+            "index": 10,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "local_as": "65171",
+            "export_policies": [
+              "((LABELSTACK_O2B || HKG-EC_out) && (NEXT-HOP-SELF && HKG-EC_AddMED))"
+            ],
+            "options": [
+              "Multihop",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 1,
+            "neighbors": {
+              "10.169.14.240": {
+                "peer_address": "10.169.14.240",
+                "peer_port": 60606,
+                "ribs": {
+                  "inet.0": {
+                    "active": 682,
+                    "received": 684,
+                    "accepted": 684,
+                    "damped": 0
+                  },
+                  "inet.3": {
+                    "active": 2,
+                    "received": 2,
+                    "accepted": 2,
+                    "damped": 0
+                  }
+                }
+              }
+            }
+          },
+          "v6_sjkGDS221-EC11": {
+            "type": "External",
+            "index": 11,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "local_as": "65171",
+            "export_policies": [
+              "(v6_HKG-EC_out && (NEXT-HOP-SELF && v6_HKG-EC_AddMED))"
+            ],
+            "options": [
+              "Multihop",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 1,
+            "neighbors": {
+              "2001:db8:eb18:ca45::1": {
+                "peer_address": "2001:db8:eb18:ca45::1",
+                "peer_port": 179,
+                "ribs": {
+                  "inet6.0": {
+                    "active": 0,
+                    "received": 0,
+                    "accepted": 0,
+                    "damped": 0
+                  }
+                }
+              }
+            }
+          },
+          "obpGCS001-WC11": {
+            "type": "External",
+            "index": 12,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "local_as": "65171",
+            "export_policies": [
+              "(HKG-WC_out && (NEXT-HOP-SELF && HKG-WC_AddMED))"
+            ],
+            "options": [
+              "Multihop",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 0,
+            "neighbors": {
+              "10.169.14.249": {
+                "peer_address": "10.169.14.249"
+              }
+            }
+          },
+          "v6_obpGCS001-WC11": {
+            "type": "External",
+            "index": 13,
+            "flags": [
+              "Export",
+              "Eval"
+            ],
+            "local_as": "65171",
+            "export_policies": [
+              "(v6_HKG-WC_out && (NEXT-HOP-SELF && v6_HKG-WC_AddMED))"
+            ],
+            "options": [
+              "Multihop",
+              "Confed",
+              "GracefulShutdownRcv"
+            ],
+            "holdtime": 0,
+            "graceful_shutdown_receiver_local_preference": 0,
+            "total_peers": 1,
+            "established": 0,
+            "neighbors": {
+              "2001:db8:eb18:ca45::11": {
+                "peer_address": "2001:db8:eb18:ca45::11"
+              }
+            }
+          }
+        },
+        "totals": {
+          "groups": 14,
+          "peers": 19,
+          "external": 6,
+          "internal": 13,
+          "down_peers": 15,
+          "flaps": 359
+        },
+        "tables": {
+          "inet.0": {
+            "total_paths": 1366,
+            "active_paths": 682,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          },
+          "inet.3": {
+            "total_paths": 2,
+            "active_paths": 2,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          },
+          "inet6.0": {
+            "total_paths": 0,
+            "active_paths": 0,
+            "suppressed": 0,
+            "history": 0,
+            "damp_state": 0,
+            "pending": 0
+          }
+        }
+      }
+    }
+  ]
+}

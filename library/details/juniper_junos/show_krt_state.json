@@ -1,0 +1,180 @@
+{
+  "os": "juniper_junos",
+  "command": "show krt state",
+  "schema": {
+    "name": "ShowKrtStateResult",
+    "fields": {
+      "general_state": {
+        "type": {
+          "name": "GeneralState",
+          "fields": {
+            "install_job": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "operations_queued": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "routing_table_adds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "interface_routes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "queues": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "KRT operation queue or priority.",
+                "value": {
+                  "name": "Operations",
+                  "fields": {
+                    "adds": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "changes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "adds_changes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "deletes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "normal_pri_indirects": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "gmp_gencfg_objects": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "routing_table_deletes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "operations_deferred": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "operations_canceled": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "async_queue_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "async_non_queue_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "time_until_next_queue_run": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "routes_learned_from_kernel": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "routing_socket_lossage": {
+        "type": {
+          "name": "RoutingSocketLossage",
+          "fields": {
+            "time_until_next_scan": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Install job, queued operations, and routing socket timer",
+      "input": "\n        show krt state\n        General state:\n                Install job is not running\n                Number of operations queued: 0\n                        Routing table adds: 0\n                        Interface routes: 0\n                        High pri multicast   Adds/Changes: 0\n                        Indirect Next Hop    Adds/Changes: 0       Deletes: 0\n                        MPLS        Adds: 0       Changes: 0\n                        High pri    Adds: 0       Changes: 0       Deletes: 0\n                        Normal pri Indirects: 0\n                        Normal pri  Adds: 0       Changes: 0       Deletes: 0\n                        GMP GENCFG Objects: 0\n                        Routing Table deletes: 0\n                Number of operations deferred: 0\n                Number of operations canceled: 0\n                Number of async queue entries: 0\n                Number of async non queue entries: 0\n                Time until next queue run: 0\n                Routes learned from kernel: 34\n\nRouting socket lossage:\n        Time until next scan: 58\n    ",
+      "expected": {
+        "general_state": {
+          "install_job": "not running",
+          "operations_queued": 0,
+          "routing_table_adds": 0,
+          "interface_routes": 0,
+          "normal_pri_indirects": 0,
+          "gmp_gencfg_objects": 0,
+          "routing_table_deletes": 0,
+          "operations_deferred": 0,
+          "operations_canceled": 0,
+          "async_queue_entries": 0,
+          "async_non_queue_entries": 0,
+          "time_until_next_queue_run": 0,
+          "routes_learned_from_kernel": 34,
+          "queues": {
+            "High pri multicast": {
+              "adds_changes": 0
+            },
+            "Indirect Next Hop": {
+              "adds_changes": 0,
+              "deletes": 0
+            },
+            "MPLS": {
+              "adds": 0,
+              "changes": 0
+            },
+            "High pri": {
+              "adds": 0,
+              "changes": 0,
+              "deletes": 0
+            },
+            "Normal pri": {
+              "adds": 0,
+              "changes": 0,
+              "deletes": 0
+            }
+          }
+        },
+        "routing_socket_lossage": {
+          "time_until_next_scan": 58
+        }
+      }
+    }
+  ]
+}

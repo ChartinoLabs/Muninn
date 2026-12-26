@@ -1,0 +1,219 @@
+{
+  "os": "juniper_junos",
+  "command": "show route forwarding-table summary",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Routing table name.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Address family, such as `IPv4 Unicast`.",
+      "value": {
+        "name": "FamilyEntry",
+        "fields": {
+          "enabled_protocols": {
+            "type": {
+              "type": "list",
+              "items": "str"
+            },
+            "required": false,
+            "description": null
+          },
+          "route_counts": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Forwarding route type.",
+              "value": "int"
+            },
+            "required": false,
+            "description": null
+          },
+          "destinations": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "IP prefix or MPLS destination as printed.",
+              "value": {
+                "name": "ForwardingEntry",
+                "fields": {
+                  "type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "rt_ref": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "next_hop": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "next_hop_type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "index": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "nh_ref": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple forwarding tables and enabled protocols",
+      "input": "\n        show route forwarding-table summary\n        Routing table: default.inet\n        Internet:\n        Enabled protocols: Bridging,\n                user:         918 routes\n                perm:          5 routes\n                intf:         11 routes\n                dest:         21 routes\n\n        Routing table: __pfe_private__.inet\n        Internet:\n        Enabled protocols: Bridging,\n                perm:          5 routes\n\n        Routing table: __juniper_services__.inet\n        Internet:\n        Enabled protocols: Bridging,\n                perm:          5 routes\n                intf:          2 routes\n                dest:          3 routes\n\n        Routing table: __master.anon__.inet\n        Internet:\n        Enabled protocols: Bridging, Dual VLAN,\n                perm:          5 routes\n\n        Routing table: default.iso\n        ISO:\n        Enabled protocols: Bridging,\n                perm:          1 routes\n\n        Routing table: __master.anon__.iso\n        ISO:\n        Enabled protocols: Bridging, Dual VLAN,\n                perm:          1 routes\n\n        Routing table: default.inet6\n        Internet6:\n        Enabled protocols: Bridging,\n                user:         14 routes\n                perm:          6 routes\n                intf:         18 routes\n                dest:          7 routes\n\n        Routing table: __master.anon__.inet6\n        Internet6:\n        Enabled protocols: Bridging, Dual VLAN,\n                perm:          6 routes\n\n        Routing table: default.mpls\n        MPLS:\n                user:         44 routes\n                perm:          1 routes\n\n        Routing table: __mpls-oam__.mpls\n        MPLS:\n        Enabled protocols: Bridging, Single VLAN, Dual VLAN,\n                perm:          1 routes\n\n        Routing table: default-switch.bridge\n        VPLS:\n                perm:          1 routes\n\n        Routing table: default.dhcp-snooping\n        DHCP Snooping:\n                perm:          1 routes\n    ",
+      "expected": {
+        "default.inet": {
+          "Internet": {
+            "enabled_protocols": [
+              "Bridging"
+            ],
+            "route_counts": {
+              "user": 918,
+              "perm": 5,
+              "intf": 11,
+              "dest": 21
+            }
+          }
+        },
+        "__pfe_private__.inet": {
+          "Internet": {
+            "enabled_protocols": [
+              "Bridging"
+            ],
+            "route_counts": {
+              "perm": 5
+            }
+          }
+        },
+        "__juniper_services__.inet": {
+          "Internet": {
+            "enabled_protocols": [
+              "Bridging"
+            ],
+            "route_counts": {
+              "perm": 5,
+              "intf": 2,
+              "dest": 3
+            }
+          }
+        },
+        "__master.anon__.inet": {
+          "Internet": {
+            "enabled_protocols": [
+              "Bridging",
+              "Dual VLAN"
+            ],
+            "route_counts": {
+              "perm": 5
+            }
+          }
+        },
+        "default.iso": {
+          "ISO": {
+            "enabled_protocols": [
+              "Bridging"
+            ],
+            "route_counts": {
+              "perm": 1
+            }
+          }
+        },
+        "__master.anon__.iso": {
+          "ISO": {
+            "enabled_protocols": [
+              "Bridging",
+              "Dual VLAN"
+            ],
+            "route_counts": {
+              "perm": 1
+            }
+          }
+        },
+        "default.inet6": {
+          "Internet6": {
+            "enabled_protocols": [
+              "Bridging"
+            ],
+            "route_counts": {
+              "user": 14,
+              "perm": 6,
+              "intf": 18,
+              "dest": 7
+            }
+          }
+        },
+        "__master.anon__.inet6": {
+          "Internet6": {
+            "enabled_protocols": [
+              "Bridging",
+              "Dual VLAN"
+            ],
+            "route_counts": {
+              "perm": 6
+            }
+          }
+        },
+        "default.mpls": {
+          "MPLS": {
+            "route_counts": {
+              "user": 44,
+              "perm": 1
+            }
+          }
+        },
+        "__mpls-oam__.mpls": {
+          "MPLS": {
+            "enabled_protocols": [
+              "Bridging",
+              "Single VLAN",
+              "Dual VLAN"
+            ],
+            "route_counts": {
+              "perm": 1
+            }
+          }
+        },
+        "default-switch.bridge": {
+          "VPLS": {
+            "route_counts": {
+              "perm": 1
+            }
+          }
+        },
+        "default.dhcp-snooping": {
+          "DHCP Snooping": {
+            "route_counts": {
+              "perm": 1
+            }
+          }
+        }
+      }
+    }
+  ]
+}

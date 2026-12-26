@@ -1,0 +1,201 @@
+{
+  "os": "juniper_junos",
+  "command": "show ted database <address>",
+  "schema": {
+    "name": "ShowTedDatabaseResult",
+    "fields": {
+      "summary": {
+        "type": {
+          "name": "TedSummary",
+          "fields": {
+            "isis_nodes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "inet_nodes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Router or network node ID from the traffic engineering database.",
+          "value": {
+            "name": "NodeEntry",
+            "fields": {
+              "node_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "age_secs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_in": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "links": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Link destination from the To field.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Local address of the link to this node.",
+                    "value": {
+                      "name": "LinkEntry",
+                      "fields": {
+                        "local_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "remote_address": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "local_interface_index": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "remote_interface_index": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "color": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "color_name": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "static_bw_bps": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "reservable_bw_bps": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "available_bw_bps": {
+                          "type": {
+                            "type": "list",
+                            "items": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "iscd": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Interface switching capability descriptor index.",
+                            "value": {
+                              "name": "ISCDEntry",
+                              "fields": {
+                                "switching_type": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "encoding_type": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "maximum_lsp_bw_bps": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "int"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "adjacency_sids": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Adjacency SID value.",
+                            "value": {
+                              "name": "AdjacencySID",
+                              "fields": {
+                                "address_family": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "flags": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "weight": {
+                                  "type": "int",
+                                  "required": true,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

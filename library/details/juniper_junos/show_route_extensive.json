@@ -1,0 +1,1216 @@
+{
+  "os": "juniper_junos",
+  "command": "show route extensive",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Routing table name.",
+    "value": {
+      "name": "RoutingTableEntry",
+      "fields": {
+        "destinations": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "total_routes": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "active_routes": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "holddown": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "hidden": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "prefixes": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP prefix or MPLS destination as printed.",
+            "value": {
+              "name": "PrefixEntry",
+              "fields": {
+                "entries": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "announced": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "krt_destination": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "krt_next_hop": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "krt_list": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "lsa": {
+                  "type": {
+                    "name": "LsaEntry",
+                    "fields": {
+                      "protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "realm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "area": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "lsa_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "lsa_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "pages": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "BGP advertisement page number.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Index within an advertisement page.",
+                      "value": {
+                        "name": "Advertisement",
+                        "fields": {
+                          "group": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "entry_type": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "value": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "entry_name": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "advertised_metrics": {
+                            "type": {
+                              "name": "PathAttributes",
+                              "fields": {
+                                "next_hop": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "flags": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "med": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "local_preference": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "as_path": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "communities": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "route_label": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "entropy_label_capable": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "cluster_list": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "originator_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "cluster_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "path": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "from_peer": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "vector_length": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "vector_value": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "routes": {
+                  "type": {
+                    "type": "list",
+                    "items": {
+                      "name": "RouteEntry",
+                      "fields": {
+                        "protocol": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "preference": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "preference2": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "active": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop_index": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop_reference_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hops": {
+                          "type": {
+                            "type": "list",
+                            "items": {
+                              "name": "NextHopEntry",
+                              "fields": {
+                                "next_hop_type": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "next_hop_index": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "to": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "via": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "weight": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "selected": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "session_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_operations": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_ttl_actions": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "load_balance_labels": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_ptr": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_parent_element_ptr": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_references": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_child_references": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_lsp_id": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "protocol_next_hop": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hop": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hop_index": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "inh_session_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "inactive_reason": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "local_as": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "peer_as": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "age": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric2": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tag": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "validation_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "area": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "task": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "announcement_bit_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "announcement_bits": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Announcement bit number.",
+                            "value": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "as_path": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "communities": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "cluster_list": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "originator_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "status": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "local_preference": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "router_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hop_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hops": {
+                          "type": {
+                            "type": "list",
+                            "items": {
+                              "name": "IndirectHop",
+                              "fields": {
+                                "protocol_next_hop": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "metric": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "indirect_next_hop": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "index": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "inh_session_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "forwarding_next_hop_count": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "next_hops": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": {
+                                      "type": "ref",
+                                      "name": "NextHopEntry"
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "originating_ribs": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Routing table name.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "IP prefix or MPLS destination as printed.",
+                              "value": {
+                                "name": "OriginatingRib",
+                                "fields": {
+                                  "metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "node_path_count": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "forwarding_next_hop_count": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "next_hops": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": {
+                                        "type": "ref",
+                                        "name": "NextHopEntry"
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Direct, local, OSPF, and indirect BGP paths",
+      "input": "\n            show route extensive\n\n        inet.0: 929 destinations, 1615 routes (929 active, 0 holddown, 0 hidden)\n        0.0.0.0/0 (1 entry, 1 announced)\n                State: <FlashAll>\n        TSI:\n        KRT in-kernel 0.0.0.0/0 -> {10.169.14.121}\n                *OSPF   Preference: 150/10\n                        Next hop type: Router, Next hop index: 613\n                        Address: 0xdfa7934\n                        Next-hop reference count: 458\n                        Next hop: 10.169.14.121 via ge-0/0/1.0 weight 0x1, selected\n                        Session Id: 0x141\n                        State: <Active Int Ext>\n                        Local AS: 65171\n                        Age: 3w3d 3:19:36   Metric: 101\n                        Validation State: unverified\n                            Tag: 0\n                        Task: OSPF\n                        Announcement bits (3): 0-KRT 5-LDP 7-Resolve tree 3\n                        AS path: I\n\n        10.1.0.0/24 (2 entries, 1 announced)\n                State: <FlashAll>\n                *Direct Preference: 0\n                        Next hop type: Interface, Next hop index: 0\n                        Address: 0xbb69254\n                        Next-hop reference count: 1\n                        Next hop: via fxp0.0, selected\n                        State: <Active Int>\n                        Local AS: 65171\n                        Age: 29w6d 21:42:46\n                        Validation State: unverified\n                        Task: IF\n                        Announcement bits (2): 5-LDP 7-Resolve tree 3\n                        AS path: I\n                OSPF   Preference: 150/10\n                        Next hop type: Router, Next hop index: 613\n                        Address: 0xdfa7934\n                        Next-hop reference count: 458\n                        Next hop: 10.169.14.121 via ge-0/0/1.0 weight 0x1, selected\n                        Session Id: 0x141\n                        State: <Int Ext>\n                        Inactive reason: Route Preference\n                        Local AS: 65171\n                        Age: 3w3d 3:19:36   Metric: 20\n                        Validation State: unverified\n                            Tag: 0\n                        Task: OSPF\n                        AS path: I\n\n        10.1.0.101/32 (1 entry, 1 announced)\n                State: <FlashAll>\n                *Local  Preference: 0\n                        Next hop type: Local, Next hop index: 0\n                        Address: 0xbb66c14\n                        Next-hop reference count: 14\n                        Next hop:\n                        Interface: fxp0.0\n                        State: <Active NoReadvrt Int>\n                        Local AS: 65171\n                        Age: 29w6d 21:42:46\n                        Validation State: unverified\n                        Task: IF\n                        Announcement bits (2): 5-LDP 7-Resolve tree 3\n                        AS path: I\n\n        10.36.3.3/32 (1 entry, 1 announced)\n                State: <FlashAll>\n        TSI:\n        KRT in-kernel 10.36.3.3/32 -> {10.169.14.121}\n                *OSPF   Preference: 10/10\n                        Next hop type: Router, Next hop index: 613\n                        Address: 0xdfa7934\n                        Next-hop reference count: 458\n                        Next hop: 10.169.14.121 via ge-0/0/1.0 weight 0x1, selected\n                        Session Id: 0x141\n                        State: <Active Int>\n                        Local AS: 65171\n                        Age: 1w0d 15:51:32  Metric: 1202\n                        Validation State: unverified\n                        Area: 0.0.0.8\n                        Task: OSPF\n                        Announcement bits (3): 0-KRT 5-LDP 7-Resolve tree 3\n                        AS path: I\n\n        10.16.0.0/30 (1 entry, 1 announced)\n                State: <FlashAll>\n        TSI:\n        KRT in-kernel 10.16.0.0/30 -> {10.169.14.121}\n                *OSPF   Preference: 10/10\n                        Next hop type: Router, Next hop index: 613\n                        Address: 0xdfa7934\n                        Next-hop reference count: 458\n                        Next hop: 10.169.14.121 via ge-0/0/1.0 weight 0x1, selected\n                        Session Id: 0x141\n                        State: <Active Int>\n                        Local AS: 65171\n                        Age: 3w0d 4:46:27   Metric: 1200\n                        Validation State: unverified\n                        Area: 0.0.0.8\n                        Task: OSPF\n                        Announcement bits (3): 0-KRT 5-LDP 7-Resolve tree 3\n                        AS path: I\n\n        10.100.5.5/32 (1 entry, 1 announced)\n                State: <FlashAll>\n        TSI:\n        KRT in-kernel 10.100.5.5/32 -> {10.169.14.121}\n                *OSPF   Preference: 10/10\n                        Next hop type: Router, Next hop index: 613\n                        Address: 0xdfa7934\n                        Next-hop reference count: 458\n                        Next hop: 10.169.14.121 via ge-0/0/1.0 weight 0x1, selected\n                        Session Id: 0x141\n                        State: <Active Int>\n                        Local AS: 65171\n                        Age: 3w0d 4:46:27   Metric: 1201\n                        Validation State: unverified\n                        Area: 0.0.0.8\n                        Task: OSPF\n                        Announcement bits (2): 0-KRT 7-Resolve tree 3\n                        AS path: I\n\n        10.220.0.0/16 (2 entries, 1 announced)\n        TSI:\n        KRT in-kernel 10.220.0.0/16 -> {indirect(1048574)}\n        Page 0 idx 1, (group hktGCS002 type Internal) Type 1 val 0x10c0b9b0 (adv_entry)\n        Advertised metrics:\n            Flags: Nexthop Change\n            Nexthop: Self\n            MED: 12003\n            Localpref: 120\n            AS path: [65171] (65151 65000) I\n            Communities: 65001:10 65151:244\n        Path 10.220.0.0\n        from 10.169.14.240\n        Vector len 4.  Val: 1\n                *BGP    Preference: 170/-121\n                        Next hop type: Indirect, Next hop index: 0\n                        Address: 0xdbc5974\n                        Next-hop reference count: 1366\n                        Source: 10.169.14.240\n                        Next hop type: Router, Next hop index: 613\n                        Next hop: 10.169.14.121 via ge-0/0/1.0, selected\n                        Session Id: 0x141\n                        Protocol next hop: 10.169.14.240\n                        Indirect next hop: 0xc285884 1048574 INH Session ID: 0x1ac\n                        State: <Active Int Ext>\n                        Local AS: 65171 Peer AS: 65151\n                        Age: 3w3d 3:19:15   Metric: 12003   Metric2: 0\n                        Validation State: unverified\n                        Task: BGP_65172.16.15.14.240\n                        Announcement bits (3): 0-KRT 6-BGP_RT_Background 7-Resolve tree 3\n                        AS path: (65151 65000) I\n                        Communities: 65001:10 65151:244\n                        Accepted\n                        Localpref: 120\n                        Router ID: 10.169.14.240\n                        Indirect next hops: 1\n                                Protocol next hop: 10.169.14.240\n                                Indirect next hop: 0xc285884 1048574 INH Session ID: 0x1ac\n                                Indirect path forwarding next hops: 1\n                                        Next hop type: Router\n                                        Next hop: 10.169.14.121 via ge-0/0/1.0\n                                        Session Id: 0x141\n                        10.169.14.240/32 Originating RIB: inet.0\n                        Node path count: 1\n                        Forwarding nexthops: 1\n                            Nexthop: 10.169.14.121 via ge-0/0/1.0\n                            Session Id: 141\n                BGP    Preference: 170/-121\n                        Next hop type: Indirect, Next hop index: 0\n                        Address: 0xdfae654\n                        Next-hop reference count: 682\n                        Source: 10.189.5.253\n                        Next hop type: Router, Next hop index: 0\n                        Next hop: 10.189.5.94 via ge-0/0/0.0 weight 0x1, selected\n                        Label element ptr: 0xc5cda38\n                        Label parent element ptr: 0x0\n                        Label element references: 14\n                        Label element child references: 10\n                        Label element lsp id: 0\n                        Session Id: 0x0\n                        Protocol next hop: 10.189.5.253\n                        Indirect next hop: 0xc285e84 - INH Session ID: 0x0\n                        State: <Int Ext Changed>\n                        Inactive reason: IGP metric\n                        Local AS: 65171 Peer AS: 65171\n                        Age: 3w1d 16:57:57  Metric: 12003   Metric2: 5\n                        Validation State: unverified\n                        Task: BGP_65172.16.220.5.253\n                        AS path: (65151 65000) I\n                        Communities: 65001:10 65151:244\n                        Accepted\n                        Localpref: 120\n                        Router ID: 10.189.5.253\n                        Indirect next hops: 1\n                                Protocol next hop: 10.189.5.253 Metric: 5\n                                Indirect next hop: 0xc285e84 - INH Session ID: 0x0\n                                Indirect path forwarding next hops: 1\n                                        Next hop type: Router\n                                        Next hop: 10.189.5.94 via ge-0/0/0.0 weight 0x1\n                                        Session Id: 0x0\n                        10.189.5.253/32 Originating RIB: inet.3\n                        Metric: 5 Node path count: 1\n                        Forwarding nexthops: 1\n                            Nexthop: 10.189.5.94 via ge-0/0/0.0\n                            Session Id: 0\n    ",
+      "expected": {
+        "inet.0": {
+          "destinations": 929,
+          "total_routes": 1615,
+          "active_routes": 929,
+          "holddown": 0,
+          "hidden": 0,
+          "prefixes": {
+            "0.0.0.0/0": {
+              "entries": 1,
+              "announced": 1,
+              "state": "FlashAll",
+              "krt_destination": "0.0.0.0/0",
+              "krt_next_hop": "10.169.14.121",
+              "routes": [
+                {
+                  "protocol": "OSPF",
+                  "preference": 150,
+                  "preference2": 10,
+                  "active": true,
+                  "next_hop_type": "Router",
+                  "next_hop_index": 613,
+                  "address": "0xdfa7934",
+                  "next_hop_reference_count": 458,
+                  "state": "Active Int Ext",
+                  "local_as": "65171",
+                  "age": "3w3d 3:19:36",
+                  "metric": 101,
+                  "validation_state": "unverified",
+                  "tag": 0,
+                  "task": "OSPF",
+                  "announcement_bit_count": 3,
+                  "announcement_bits": {
+                    "0": "KRT",
+                    "5": "LDP",
+                    "7": "Resolve tree 3"
+                  },
+                  "as_path": "I",
+                  "next_hops": [
+                    {
+                      "via": "ge-0/0/1.0",
+                      "to": "10.169.14.121",
+                      "weight": "0x1",
+                      "selected": true,
+                      "session_id": "0x141"
+                    }
+                  ]
+                }
+              ]
+            },
+            "10.1.0.0/24": {
+              "entries": 2,
+              "announced": 1,
+              "state": "FlashAll",
+              "routes": [
+                {
+                  "protocol": "Direct",
+                  "preference": 0,
+                  "active": true,
+                  "next_hop_type": "Interface",
+                  "next_hop_index": 0,
+                  "address": "0xbb69254",
+                  "next_hop_reference_count": 1,
+                  "state": "Active Int",
+                  "local_as": "65171",
+                  "age": "29w6d 21:42:46",
+                  "validation_state": "unverified",
+                  "task": "IF",
+                  "announcement_bit_count": 2,
+                  "announcement_bits": {
+                    "5": "LDP",
+                    "7": "Resolve tree 3"
+                  },
+                  "as_path": "I",
+                  "next_hops": [
+                    {
+                      "via": "fxp0.0",
+                      "selected": true
+                    }
+                  ]
+                },
+                {
+                  "protocol": "OSPF",
+                  "preference": 150,
+                  "preference2": 10,
+                  "next_hop_type": "Router",
+                  "next_hop_index": 613,
+                  "address": "0xdfa7934",
+                  "next_hop_reference_count": 458,
+                  "state": "Int Ext",
+                  "inactive_reason": "Route Preference",
+                  "local_as": "65171",
+                  "age": "3w3d 3:19:36",
+                  "metric": 20,
+                  "validation_state": "unverified",
+                  "tag": 0,
+                  "task": "OSPF",
+                  "as_path": "I",
+                  "next_hops": [
+                    {
+                      "via": "ge-0/0/1.0",
+                      "to": "10.169.14.121",
+                      "weight": "0x1",
+                      "selected": true,
+                      "session_id": "0x141"
+                    }
+                  ]
+                }
+              ]
+            },
+            "10.1.0.101/32": {
+              "entries": 1,
+              "announced": 1,
+              "state": "FlashAll",
+              "routes": [
+                {
+                  "protocol": "Local",
+                  "preference": 0,
+                  "active": true,
+                  "next_hop_type": "Local",
+                  "next_hop_index": 0,
+                  "address": "0xbb66c14",
+                  "next_hop_reference_count": 14,
+                  "state": "Active NoReadvrt Int",
+                  "local_as": "65171",
+                  "age": "29w6d 21:42:46",
+                  "validation_state": "unverified",
+                  "task": "IF",
+                  "announcement_bit_count": 2,
+                  "announcement_bits": {
+                    "5": "LDP",
+                    "7": "Resolve tree 3"
+                  },
+                  "as_path": "I",
+                  "next_hops": [
+                    {
+                      "via": "fxp0.0"
+                    }
+                  ]
+                }
+              ]
+            },
+            "10.36.3.3/32": {
+              "entries": 1,
+              "announced": 1,
+              "state": "FlashAll",
+              "krt_destination": "10.36.3.3/32",
+              "krt_next_hop": "10.169.14.121",
+              "routes": [
+                {
+                  "protocol": "OSPF",
+                  "preference": 10,
+                  "preference2": 10,
+                  "active": true,
+                  "next_hop_type": "Router",
+                  "next_hop_index": 613,
+                  "address": "0xdfa7934",
+                  "next_hop_reference_count": 458,
+                  "state": "Active Int",
+                  "local_as": "65171",
+                  "age": "1w0d 15:51:32",
+                  "metric": 1202,
+                  "validation_state": "unverified",
+                  "area": "0.0.0.8",
+                  "task": "OSPF",
+                  "announcement_bit_count": 3,
+                  "announcement_bits": {
+                    "0": "KRT",
+                    "5": "LDP",
+                    "7": "Resolve tree 3"
+                  },
+                  "as_path": "I",
+                  "next_hops": [
+                    {
+                      "via": "ge-0/0/1.0",
+                      "to": "10.169.14.121",
+                      "weight": "0x1",
+                      "selected": true,
+                      "session_id": "0x141"
+                    }
+                  ]
+                }
+              ]
+            },
+            "10.16.0.0/30": {
+              "entries": 1,
+              "announced": 1,
+              "state": "FlashAll",
+              "krt_destination": "10.16.0.0/30",
+              "krt_next_hop": "10.169.14.121",
+              "routes": [
+                {
+                  "protocol": "OSPF",
+                  "preference": 10,
+                  "preference2": 10,
+                  "active": true,
+                  "next_hop_type": "Router",
+                  "next_hop_index": 613,
+                  "address": "0xdfa7934",
+                  "next_hop_reference_count": 458,
+                  "state": "Active Int",
+                  "local_as": "65171",
+                  "age": "3w0d 4:46:27",
+                  "metric": 1200,
+                  "validation_state": "unverified",
+                  "area": "0.0.0.8",
+                  "task": "OSPF",
+                  "announcement_bit_count": 3,
+                  "announcement_bits": {
+                    "0": "KRT",
+                    "5": "LDP",
+                    "7": "Resolve tree 3"
+                  },
+                  "as_path": "I",
+                  "next_hops": [
+                    {
+                      "via": "ge-0/0/1.0",
+                      "to": "10.169.14.121",
+                      "weight": "0x1",
+                      "selected": true,
+                      "session_id": "0x141"
+                    }
+                  ]
+                }
+              ]
+            },
+            "10.100.5.5/32": {
+              "entries": 1,
+              "announced": 1,
+              "state": "FlashAll",
+              "krt_destination": "10.100.5.5/32",
+              "krt_next_hop": "10.169.14.121",
+              "routes": [
+                {
+                  "protocol": "OSPF",
+                  "preference": 10,
+                  "preference2": 10,
+                  "active": true,
+                  "next_hop_type": "Router",
+                  "next_hop_index": 613,
+                  "address": "0xdfa7934",
+                  "next_hop_reference_count": 458,
+                  "state": "Active Int",
+                  "local_as": "65171",
+                  "age": "3w0d 4:46:27",
+                  "metric": 1201,
+                  "validation_state": "unverified",
+                  "area": "0.0.0.8",
+                  "task": "OSPF",
+                  "announcement_bit_count": 2,
+                  "announcement_bits": {
+                    "0": "KRT",
+                    "7": "Resolve tree 3"
+                  },
+                  "as_path": "I",
+                  "next_hops": [
+                    {
+                      "via": "ge-0/0/1.0",
+                      "to": "10.169.14.121",
+                      "weight": "0x1",
+                      "selected": true,
+                      "session_id": "0x141"
+                    }
+                  ]
+                }
+              ]
+            },
+            "10.220.0.0/16": {
+              "entries": 2,
+              "announced": 1,
+              "krt_destination": "10.220.0.0/16",
+              "krt_next_hop": "indirect(1048574)",
+              "pages": {
+                "0": {
+                  "1": {
+                    "group": "hktGCS002",
+                    "type": "Internal",
+                    "entry_type": 1,
+                    "value": "0x10c0b9b0",
+                    "entry_name": "adv_entry",
+                    "advertised_metrics": {
+                      "flags": "Nexthop Change",
+                      "next_hop": "Self",
+                      "med": 12003,
+                      "local_preference": 120,
+                      "as_path": "[65171] (65151 65000) I",
+                      "communities": [
+                        "65001:10",
+                        "65151:244"
+                      ]
+                    },
+                    "path": "10.220.0.0",
+                    "from_peer": "10.169.14.240",
+                    "vector_length": 4,
+                    "vector_value": 1
+                  }
+                }
+              },
+              "routes": [
+                {
+                  "protocol": "BGP",
+                  "preference": 170,
+                  "preference2": -121,
+                  "active": true,
+                  "next_hop_type": "Indirect",
+                  "next_hop_index": 0,
+                  "address": "0xdbc5974",
+                  "next_hop_reference_count": 1366,
+                  "source": "10.169.14.240",
+                  "protocol_next_hop": "10.169.14.240",
+                  "indirect_next_hop": "0xc285884",
+                  "indirect_next_hop_index": 1048574,
+                  "inh_session_id": "0x1ac",
+                  "state": "Active Int Ext",
+                  "local_as": "65171",
+                  "peer_as": "65151",
+                  "age": "3w3d 3:19:15",
+                  "metric": 12003,
+                  "metric2": 0,
+                  "validation_state": "unverified",
+                  "task": "BGP_65172.16.15.14.240",
+                  "announcement_bit_count": 3,
+                  "announcement_bits": {
+                    "0": "KRT",
+                    "6": "BGP_RT_Background",
+                    "7": "Resolve tree 3"
+                  },
+                  "as_path": "(65151 65000) I",
+                  "communities": [
+                    "65001:10",
+                    "65151:244"
+                  ],
+                  "status": "Accepted",
+                  "local_preference": 120,
+                  "router_id": "10.169.14.240",
+                  "indirect_next_hop_count": 1,
+                  "indirect_next_hops": [
+                    {
+                      "protocol_next_hop": "10.169.14.240",
+                      "indirect_next_hop": "0xc285884",
+                      "index": 1048574,
+                      "inh_session_id": "0x1ac",
+                      "forwarding_next_hop_count": 1,
+                      "next_hops": [
+                        {
+                          "next_hop_type": "Router",
+                          "via": "ge-0/0/1.0",
+                          "to": "10.169.14.121",
+                          "session_id": "0x141"
+                        }
+                      ]
+                    }
+                  ],
+                  "originating_ribs": {
+                    "inet.0": {
+                      "10.169.14.240/32": {
+                        "node_path_count": 1,
+                        "forwarding_next_hop_count": 1,
+                        "next_hops": [
+                          {
+                            "via": "ge-0/0/1.0",
+                            "to": "10.169.14.121",
+                            "session_id": "141"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "next_hops": [
+                    {
+                      "next_hop_type": "Router",
+                      "next_hop_index": 613,
+                      "via": "ge-0/0/1.0",
+                      "to": "10.169.14.121",
+                      "selected": true,
+                      "session_id": "0x141"
+                    }
+                  ]
+                },
+                {
+                  "protocol": "BGP",
+                  "preference": 170,
+                  "preference2": -121,
+                  "next_hop_type": "Indirect",
+                  "next_hop_index": 0,
+                  "address": "0xdfae654",
+                  "next_hop_reference_count": 682,
+                  "source": "10.189.5.253",
+                  "protocol_next_hop": "10.189.5.253",
+                  "indirect_next_hop": "0xc285e84",
+                  "inh_session_id": "0x0",
+                  "state": "Int Ext Changed",
+                  "inactive_reason": "IGP metric",
+                  "local_as": "65171",
+                  "peer_as": "65171",
+                  "age": "3w1d 16:57:57",
+                  "metric": 12003,
+                  "metric2": 5,
+                  "validation_state": "unverified",
+                  "task": "BGP_65172.16.220.5.253",
+                  "as_path": "(65151 65000) I",
+                  "communities": [
+                    "65001:10",
+                    "65151:244"
+                  ],
+                  "status": "Accepted",
+                  "local_preference": 120,
+                  "router_id": "10.189.5.253",
+                  "indirect_next_hop_count": 1,
+                  "indirect_next_hops": [
+                    {
+                      "protocol_next_hop": "10.189.5.253",
+                      "metric": 5,
+                      "indirect_next_hop": "0xc285e84",
+                      "inh_session_id": "0x0",
+                      "forwarding_next_hop_count": 1,
+                      "next_hops": [
+                        {
+                          "next_hop_type": "Router",
+                          "via": "ge-0/0/0.0",
+                          "to": "10.189.5.94",
+                          "weight": "0x1",
+                          "session_id": "0x0"
+                        }
+                      ]
+                    }
+                  ],
+                  "originating_ribs": {
+                    "inet.3": {
+                      "10.189.5.253/32": {
+                        "metric": 5,
+                        "node_path_count": 1,
+                        "forwarding_next_hop_count": 1,
+                        "next_hops": [
+                          {
+                            "via": "ge-0/0/0.0",
+                            "to": "10.189.5.94",
+                            "session_id": "0"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "next_hops": [
+                    {
+                      "next_hop_type": "Router",
+                      "next_hop_index": 0,
+                      "via": "ge-0/0/0.0",
+                      "to": "10.189.5.94",
+                      "weight": "0x1",
+                      "selected": true,
+                      "label_element_ptr": "0xc5cda38",
+                      "label_parent_element_ptr": "0x0",
+                      "label_element_references": 14,
+                      "label_element_child_references": 10,
+                      "label_element_lsp_id": 0,
+                      "session_id": "0x0"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Reflected BGP path with an originator and cluster list",
+      "input": "\n            show route extensive\n\n        inet.0: 13 destinations, 13 routes (13 active, 0 holddown, 0 hidden)\n        10.55.0.1/32 (1 entry, 1 announced)\n        TSI:\n        KRT in-kernel 10.55.0.1/32 -> {indirect(1048574)}\n            *BGP    Preference: 170/-101\n                    Next hop type: Indirect, Next hop index: 0\n                    Address: 0xbb68bf4\n                    Next-hop reference count: 4\n                    Source: 10.16.2.2\n                    Next hop type: Router, Next hop index: 595\n                    Next hop: 10.145.0.2 via ge-0/0/0.0, selected\n                    Session Id: 0x3bf\n                    Protocol next hop: 10.100.5.5\n                    Indirect next hop: 0xc298604 1048574 INH Session ID: 0x3c1\n                    State: <Active Int Ext>\n                    Local AS:     2 Peer AS:     2\n                    Age: 13         Metric2: 3\n                    Validation State: unverified\n                    Task: BGP_10.16.2.2.2\n                    Announcement bits (2): 0-KRT 5-Resolve tree 1\n                    AS path: I  (Originator)\n                    Cluster list:  10.16.2.2 10.64.4.4\n                    Originator ID: 10.100.5.5\n                    Accepted\n                    Localpref: 100\n                    Router ID: 10.16.2.2\n                    Indirect next hops: 1\n                            Protocol next hop: 10.100.5.5 Metric: 3\n                            Indirect next hop: 0xc298604 1048574 INH Session ID: 0x3c1\n                            Indirect path forwarding next hops: 1\n                                    Next hop type: Router\n                                    Next hop: 10.145.0.2 via ge-0/0/0.0\n                                    Session Id: 0x3bf\n                                    10.100.5.5/32 Originating RIB: inet.0\n                                      Metric: 3     Node path count: 1\n                                      Forwarding nexthops: 1\n                                            Nexthop: 10.145.0.2 via ge-0/0/0.0\n                                            Session Id: 3bf\n    ",
+      "expected": {
+        "inet.0": {
+          "destinations": 13,
+          "total_routes": 13,
+          "active_routes": 13,
+          "holddown": 0,
+          "hidden": 0,
+          "prefixes": {
+            "10.55.0.1/32": {
+              "entries": 1,
+              "announced": 1,
+              "krt_destination": "10.55.0.1/32",
+              "krt_next_hop": "indirect(1048574)",
+              "routes": [
+                {
+                  "protocol": "BGP",
+                  "preference": 170,
+                  "preference2": -101,
+                  "active": true,
+                  "next_hop_type": "Indirect",
+                  "next_hop_index": 0,
+                  "address": "0xbb68bf4",
+                  "next_hop_reference_count": 4,
+                  "source": "10.16.2.2",
+                  "protocol_next_hop": "10.100.5.5",
+                  "indirect_next_hop": "0xc298604",
+                  "indirect_next_hop_index": 1048574,
+                  "inh_session_id": "0x3c1",
+                  "state": "Active Int Ext",
+                  "local_as": "2",
+                  "peer_as": "2",
+                  "age": "13",
+                  "metric2": 3,
+                  "validation_state": "unverified",
+                  "task": "BGP_10.16.2.2.2",
+                  "announcement_bit_count": 2,
+                  "announcement_bits": {
+                    "0": "KRT",
+                    "5": "Resolve tree 1"
+                  },
+                  "as_path": "I  (Originator)",
+                  "cluster_list": [
+                    "10.16.2.2",
+                    "10.64.4.4"
+                  ],
+                  "originator_id": "10.100.5.5",
+                  "status": "Accepted",
+                  "local_preference": 100,
+                  "router_id": "10.16.2.2",
+                  "indirect_next_hop_count": 1,
+                  "indirect_next_hops": [
+                    {
+                      "protocol_next_hop": "10.100.5.5",
+                      "metric": 3,
+                      "indirect_next_hop": "0xc298604",
+                      "index": 1048574,
+                      "inh_session_id": "0x3c1",
+                      "forwarding_next_hop_count": 1,
+                      "next_hops": [
+                        {
+                          "next_hop_type": "Router",
+                          "via": "ge-0/0/0.0",
+                          "to": "10.145.0.2",
+                          "session_id": "0x3bf"
+                        }
+                      ]
+                    }
+                  ],
+                  "originating_ribs": {
+                    "inet.0": {
+                      "10.100.5.5/32": {
+                        "metric": 3,
+                        "node_path_count": 1,
+                        "forwarding_next_hop_count": 1,
+                        "next_hops": [
+                          {
+                            "via": "ge-0/0/0.0",
+                            "to": "10.145.0.2",
+                            "session_id": "3bf"
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "next_hops": [
+                    {
+                      "next_hop_type": "Router",
+                      "next_hop_index": 595,
+                      "via": "ge-0/0/0.0",
+                      "to": "10.145.0.2",
+                      "selected": true,
+                      "session_id": "0x3bf"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

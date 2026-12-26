@@ -1,0 +1,178 @@
+{
+  "os": "juniper_junos",
+  "command": "show route instance detail",
+  "schema": {
+    "name": "ShowRouteInstanceResult",
+    "fields": {
+      "routing_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing instance name.",
+          "value": {
+            "name": "InstanceEntry",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "tables": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Routing table name.",
+                  "value": {
+                    "name": "InstanceTable",
+                    "fields": {
+                      "total_routes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "active_routes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "holddown": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hidden": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Instance router IDs, interfaces, and RIB counters",
+      "input": "\n        show route instance detail\n        master:\n        Router ID: 10.189.5.252\n        Type: forwarding        State: Active\n        Tables:\n            inet.0                 : 1615 routes (929 active, 0 holddown, 0 hidden)\n            inet.3                 : 11 routes (11 active, 0 holddown, 0 hidden)\n            mpls.0                 : 44 routes (44 active, 0 holddown, 0 hidden)\n            inet6.0                : 23 routes (22 active, 0 holddown, 0 hidden)\n\n        __juniper_private1__:\n        Router ID: 0.0.0.0\n        Type: forwarding        State: Active\n        Interfaces:\n            pfh-0/0/0.16383\n            pfe-0/0/0.16383\n            lo0.16385\n            em1.0\n        Tables:\n            __juniper_private1__.inet.0: 6 routes (5 active, 0 holddown, 0 hidden)\n            __juniper_private1__.inet6.0: 3 routes (3 active, 0 holddown, 0 hidden)\n\n        __juniper_private2__:\n        Router ID: 0.0.0.0\n        Type: forwarding        State: Active\n        Interfaces:\n            pfh-0/0/0.16384\n            lo0.16384\n        Tables:\n            __juniper_private2__.inet.0: 1 routes (0 active, 0 holddown, 1 hidden)\n\n        __juniper_private4__:\n        Router ID: 0.0.0.0\n        Type: forwarding        State: Active\n\n        __master.anon__:\n        Router ID: 0.0.0.0\n        Type: forwarding        State: Active\n\n        mgmt_junos:\n        Router ID: 0.0.0.0\n        Type: forwarding        State: Active\n    ",
+      "expected": {
+        "routing_instances": {
+          "master": {
+            "type": "forwarding",
+            "state": "Active",
+            "router_id": "10.189.5.252",
+            "tables": {
+              "inet.0": {
+                "total_routes": 1615,
+                "active_routes": 929,
+                "holddown": 0,
+                "hidden": 0
+              },
+              "inet.3": {
+                "total_routes": 11,
+                "active_routes": 11,
+                "holddown": 0,
+                "hidden": 0
+              },
+              "mpls.0": {
+                "total_routes": 44,
+                "active_routes": 44,
+                "holddown": 0,
+                "hidden": 0
+              },
+              "inet6.0": {
+                "total_routes": 23,
+                "active_routes": 22,
+                "holddown": 0,
+                "hidden": 0
+              }
+            }
+          },
+          "__juniper_private1__": {
+            "type": "forwarding",
+            "state": "Active",
+            "router_id": "0.0.0.0",
+            "interfaces": [
+              "pfh-0/0/0.16383",
+              "pfe-0/0/0.16383",
+              "lo0.16385",
+              "em1.0"
+            ],
+            "tables": {
+              "__juniper_private1__.inet.0": {
+                "total_routes": 6,
+                "active_routes": 5,
+                "holddown": 0,
+                "hidden": 0
+              },
+              "__juniper_private1__.inet6.0": {
+                "total_routes": 3,
+                "active_routes": 3,
+                "holddown": 0,
+                "hidden": 0
+              }
+            }
+          },
+          "__juniper_private2__": {
+            "type": "forwarding",
+            "state": "Active",
+            "router_id": "0.0.0.0",
+            "interfaces": [
+              "pfh-0/0/0.16384",
+              "lo0.16384"
+            ],
+            "tables": {
+              "__juniper_private2__.inet.0": {
+                "total_routes": 1,
+                "active_routes": 0,
+                "holddown": 0,
+                "hidden": 1
+              }
+            }
+          },
+          "__juniper_private4__": {
+            "type": "forwarding",
+            "state": "Active",
+            "router_id": "0.0.0.0"
+          },
+          "__master.anon__": {
+            "type": "forwarding",
+            "state": "Active",
+            "router_id": "0.0.0.0"
+          },
+          "mgmt_junos": {
+            "type": "forwarding",
+            "state": "Active",
+            "router_id": "0.0.0.0"
+          }
+        }
+      }
+    }
+  ]
+}

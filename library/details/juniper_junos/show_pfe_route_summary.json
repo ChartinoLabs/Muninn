@@ -1,0 +1,125 @@
+{
+  "os": "juniper_junos",
+  "command": "show pfe route summary",
+  "schema": {
+    "name": "ShowPfeRouteSummaryResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet forwarding engine slot number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route table index or Default.",
+              "value": {
+                "name": "TableEntry",
+                "fields": {
+                  "routes": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "size_b": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Route counts and sizes by address family",
+      "input": "\n            show pfe route summary\n\n            Slot 0\n\n\n            IPv4 Route Tables:\n            Index         Routes     Size(b)\n            --------  ----------  ----------\n            Default          944      132156\n            1                  9        1256\n            2                  8        1116\n            3                  5         696\n            4                  9        1256\n            5                  5         696\n            36736              5         696\n\n            MPLS Route Tables:\n            Index         Routes     Size(b)\n            --------  ----------  ----------\n            Default           45        6296\n            6                  1         136\n\n            IPv6 Route Tables:\n            Index         Routes     Size(b)\n            --------  ----------  ----------\n            Default           39        5824\n            1                  6         872\n            5                  6         872\n\n            CLNP Route Tables:\n            Index         Routes     Size(b)\n            --------  ----------  ----------\n            Default            1         136\n            5                  1         136\n\n            DHCP-Snooping Route Tables:\n            Index         Routes     Size(b)\n            --------  ----------  ----------\n            Default            1         136\n    ",
+      "expected": {
+        "slots": {
+          "0": {
+            "IPv4": {
+              "Default": {
+                "routes": 944,
+                "size_b": 132156
+              },
+              "1": {
+                "routes": 9,
+                "size_b": 1256
+              },
+              "2": {
+                "routes": 8,
+                "size_b": 1116
+              },
+              "3": {
+                "routes": 5,
+                "size_b": 696
+              },
+              "4": {
+                "routes": 9,
+                "size_b": 1256
+              },
+              "5": {
+                "routes": 5,
+                "size_b": 696
+              },
+              "36736": {
+                "routes": 5,
+                "size_b": 696
+              }
+            },
+            "MPLS": {
+              "Default": {
+                "routes": 45,
+                "size_b": 6296
+              },
+              "6": {
+                "routes": 1,
+                "size_b": 136
+              }
+            },
+            "IPv6": {
+              "Default": {
+                "routes": 39,
+                "size_b": 5824
+              },
+              "1": {
+                "routes": 6,
+                "size_b": 872
+              },
+              "5": {
+                "routes": 6,
+                "size_b": 872
+              }
+            },
+            "CLNP": {
+              "Default": {
+                "routes": 1,
+                "size_b": 136
+              },
+              "5": {
+                "routes": 1,
+                "size_b": 136
+              }
+            },
+            "DHCP-Snooping": {
+              "Default": {
+                "routes": 1,
+                "size_b": 136
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

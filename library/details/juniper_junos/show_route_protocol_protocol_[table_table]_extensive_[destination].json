@@ -1,0 +1,642 @@
+{
+  "os": "juniper_junos",
+  "command": "show route protocol <protocol> [table <table>] extensive [<destination>]",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Routing table name.",
+    "value": {
+      "name": "RoutingTableEntry",
+      "fields": {
+        "destinations": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "total_routes": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "active_routes": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "holddown": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "hidden": {
+          "type": "int",
+          "required": false,
+          "description": null
+        },
+        "prefixes": {
+          "type": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP prefix or MPLS destination as printed.",
+            "value": {
+              "name": "PrefixEntry",
+              "fields": {
+                "entries": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "announced": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "krt_destination": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "krt_next_hop": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "krt_list": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "lsa": {
+                  "type": {
+                    "name": "LsaEntry",
+                    "fields": {
+                      "protocol": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "realm": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "area": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "lsa_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "lsa_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "pages": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "BGP advertisement page number.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Index within an advertisement page.",
+                      "value": {
+                        "name": "Advertisement",
+                        "fields": {
+                          "group": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "entry_type": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "value": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "entry_name": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "advertised_metrics": {
+                            "type": {
+                              "name": "PathAttributes",
+                              "fields": {
+                                "next_hop": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "flags": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "med": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "local_preference": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "as_path": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "communities": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "route_label": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "entropy_label_capable": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "cluster_list": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "originator_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "cluster_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "path": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "from_peer": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "vector_length": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "vector_value": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "routes": {
+                  "type": {
+                    "type": "list",
+                    "items": {
+                      "name": "RouteEntry",
+                      "fields": {
+                        "protocol": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "preference": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "preference2": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "active": {
+                          "type": "bool",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop_index": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hop_reference_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hops": {
+                          "type": {
+                            "type": "list",
+                            "items": {
+                              "name": "NextHopEntry",
+                              "fields": {
+                                "next_hop_type": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "next_hop_index": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "to": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "via": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "weight": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "selected": {
+                                  "type": "bool",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "session_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_operations": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_ttl_actions": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "load_balance_labels": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_ptr": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_parent_element_ptr": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_references": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_child_references": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "label_element_lsp_id": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "protocol_next_hop": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hop": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hop_index": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "inh_session_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "inactive_reason": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "local_as": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "peer_as": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "age": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric2": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tag": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "validation_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "area": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "task": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "announcement_bit_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "announcement_bits": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Announcement bit number.",
+                            "value": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "as_path": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "communities": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "cluster_list": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "originator_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "status": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "local_preference": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "router_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hop_count": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "indirect_next_hops": {
+                          "type": {
+                            "type": "list",
+                            "items": {
+                              "name": "IndirectHop",
+                              "fields": {
+                                "protocol_next_hop": {
+                                  "type": "str",
+                                  "required": true,
+                                  "description": null
+                                },
+                                "metric": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "indirect_next_hop": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "index": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "inh_session_id": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "forwarding_next_hop_count": {
+                                  "type": "int",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "next_hops": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": {
+                                      "type": "ref",
+                                      "name": "NextHopEntry"
+                                    }
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "originating_ribs": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Routing table name.",
+                            "value": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "IP prefix or MPLS destination as printed.",
+                              "value": {
+                                "name": "OriginatingRib",
+                                "fields": {
+                                  "metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "node_path_count": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "forwarding_next_hop_count": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "next_hops": {
+                                    "type": {
+                                      "type": "list",
+                                      "items": {
+                                        "type": "ref",
+                                        "name": "NextHopEntry"
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        }
+      }
+    }
+  },
+  "examples": []
+}

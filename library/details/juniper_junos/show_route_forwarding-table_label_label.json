@@ -1,0 +1,87 @@
+{
+  "os": "juniper_junos",
+  "command": "show route forwarding-table label <label>",
+  "schema": {
+    "type": "dict",
+    "key": "str",
+    "key_description": "Routing table name.",
+    "value": {
+      "type": "dict",
+      "key": "str",
+      "key_description": "Address family, such as `IPv4 Unicast`.",
+      "value": {
+        "name": "FamilyEntry",
+        "fields": {
+          "enabled_protocols": {
+            "type": {
+              "type": "list",
+              "items": "str"
+            },
+            "required": false,
+            "description": null
+          },
+          "route_counts": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Forwarding route type.",
+              "value": "int"
+            },
+            "required": false,
+            "description": null
+          },
+          "destinations": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "IP prefix or MPLS destination as printed.",
+              "value": {
+                "name": "ForwardingEntry",
+                "fields": {
+                  "type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "rt_ref": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "next_hop": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "next_hop_type": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "index": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "nh_ref": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    }
+  },
+  "examples": []
+}
