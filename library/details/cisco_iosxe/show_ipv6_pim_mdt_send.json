@@ -1,0 +1,115 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 pim mdt send",
+  "schema": {
+    "name": "ShowIpv6PimMdtSendResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Multicast group address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source IP address.",
+              "value": {
+                "name": "MdtEntry",
+                "fields": {
+                  "mdt_group": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "ref_count": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped IPv6 source and group pairs with MDT reference counts",
+      "input": "MDT-data send list for VRF: vrf1\n  (source, group)                     MDT-data group/num   ref_count\n  (2001::2,\n   FF8E::)                            239.192.20.41        1\n  (2001::2,\n   FF8E::1)                           239.192.20.40        1\n  (2001::2,\n   FF8E::2)                           239.192.20.39        1\n  (2001::2,\n   FF8E::3)                           239.192.20.38        1\n  (2001::2,\n   FF8E::4)                           239.192.20.37        1\n  (2001::2,\n   FF8E::5)                           239.192.20.36        1\n  (2001::2,\n   FF8E::6)                           239.192.20.35        1\n  (2001::2,\n   FF8E::7)                           239.192.20.34        1\n  (2001::2,\n   FF8E::8)                           239.192.20.33        1\n  (2001::2,\n   FF8E::9)                           239.192.20.32        1",
+      "expected": {
+        "vrfs": {
+          "vrf1": {
+            "FF8E::": {
+              "2001::2": {
+                "mdt_group": "239.192.20.41",
+                "ref_count": 1
+              }
+            },
+            "FF8E::1": {
+              "2001::2": {
+                "mdt_group": "239.192.20.40",
+                "ref_count": 1
+              }
+            },
+            "FF8E::2": {
+              "2001::2": {
+                "mdt_group": "239.192.20.39",
+                "ref_count": 1
+              }
+            },
+            "FF8E::3": {
+              "2001::2": {
+                "mdt_group": "239.192.20.38",
+                "ref_count": 1
+              }
+            },
+            "FF8E::4": {
+              "2001::2": {
+                "mdt_group": "239.192.20.37",
+                "ref_count": 1
+              }
+            },
+            "FF8E::5": {
+              "2001::2": {
+                "mdt_group": "239.192.20.36",
+                "ref_count": 1
+              }
+            },
+            "FF8E::6": {
+              "2001::2": {
+                "mdt_group": "239.192.20.35",
+                "ref_count": 1
+              }
+            },
+            "FF8E::7": {
+              "2001::2": {
+                "mdt_group": "239.192.20.34",
+                "ref_count": 1
+              }
+            },
+            "FF8E::8": {
+              "2001::2": {
+                "mdt_group": "239.192.20.33",
+                "ref_count": 1
+              }
+            },
+            "FF8E::9": {
+              "2001::2": {
+                "mdt_group": "239.192.20.32",
+                "ref_count": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

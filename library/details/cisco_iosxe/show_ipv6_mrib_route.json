@@ -1,0 +1,132 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mrib route",
+  "schema": {
+    "name": "ShowIpv6MribRouteResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast group address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Source IP address.",
+            "value": {
+              "name": "Route",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "rpf_neighbor": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "interfaces": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "Interface",
+                      "fields": {
+                        "flags": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hops": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Next-hop IP address.",
+                            "value": {
+                              "name": "Path",
+                              "fields": {
+                                "flags": {
+                                  "type": {
+                                    "type": "list",
+                                    "items": "str"
+                                  },
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Four LISP next hops and a VLAN with two interface flags",
+      "input": "(2001:192:168:1::10,FF05:1:1::1) RPF nbr: 2001:192:168:1::10 Flags:\n  Vlan2001 Flags: A F\n  LISP0.1 Flags: F\tNext-hop: 100.33.33.33\n  LISP0.1 Flags: F\tNext-hop: 100.154.154.154\n  LISP0.1 Flags: F\tNext-hop: 100.22.22.22\n  LISP0.1 Flags: F\tNext-hop: 100.88.88.88\n",
+      "expected": {
+        "groups": {
+          "FF05:1:1::1": {
+            "2001:192:168:1::10": {
+              "rpf_neighbor": "2001:192:168:1::10",
+              "interfaces": {
+                "Vlan2001": {
+                  "flags": [
+                    "A",
+                    "F"
+                  ]
+                },
+                "LISP0.1": {
+                  "next_hops": {
+                    "100.33.33.33": {
+                      "flags": [
+                        "F"
+                      ]
+                    },
+                    "100.154.154.154": {
+                      "flags": [
+                        "F"
+                      ]
+                    },
+                    "100.22.22.22": {
+                      "flags": [
+                        "F"
+                      ]
+                    },
+                    "100.88.88.88": {
+                      "flags": [
+                        "F"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

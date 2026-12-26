@@ -1,0 +1,151 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mfib interface",
+  "schema": {
+    "name": "ShowIpMfibStatusResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Status",
+            "fields": {
+              "configuration_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operational_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "initialization_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "total_signalling_packets_queued": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "process_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "process_status_code": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_tables": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mrib_tables": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "io_tables": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "MfibInterface",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cef_output_configured": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cef_output_available": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CEF output availability across physical and tunnel interfaces",
+      "input": "IPv6 Multicast Forwarding (MFIB) status:\n    Configuration Status: enabled\n    Operational Status: running\n    Initialization State: Running\n    Total signalling packets queued: 0\n    Process Status: may enable - 3 - pid 711\n    Tables 1/1/0 (active/mrib/io)\n\nMFIB interface             status    CEF-based output\n                                  [configured,available]\nTenGigabitEthernet0/1/0    up     [yes       ,yes      ]\nTenGigabitEthernet0/1/1    up     [yes       ,yes      ]\nTunnel0                    up     [yes       ,no       ]\nTunnel1                    up     [yes       ,yes      ]\nTunnel2                    up     [yes       ,no       ]\n",
+      "expected": {
+        "address_families": {
+          "IPv6": {
+            "configuration_status": "enabled",
+            "operational_status": "running",
+            "initialization_state": "Running",
+            "total_signalling_packets_queued": 0,
+            "process_status": "may enable",
+            "process_status_code": 3,
+            "pid": 711,
+            "active_tables": 1,
+            "mrib_tables": 1,
+            "io_tables": 0,
+            "interfaces": {
+              "TenGigabitEthernet0/1/0": {
+                "status": "up",
+                "cef_output_configured": "yes",
+                "cef_output_available": "yes"
+              },
+              "TenGigabitEthernet0/1/1": {
+                "status": "up",
+                "cef_output_configured": "yes",
+                "cef_output_available": "yes"
+              },
+              "Tunnel0": {
+                "status": "up",
+                "cef_output_configured": "yes",
+                "cef_output_available": "no"
+              },
+              "Tunnel1": {
+                "status": "up",
+                "cef_output_configured": "yes",
+                "cef_output_available": "yes"
+              },
+              "Tunnel2": {
+                "status": "up",
+                "cef_output_configured": "yes",
+                "cef_output_available": "no"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

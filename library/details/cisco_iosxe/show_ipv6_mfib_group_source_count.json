@@ -1,0 +1,147 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mfib <group> <source> count",
+  "schema": {
+    "name": "ShowIpMfibCountResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "group_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_sources_per_group": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "routes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "star_group": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "star_group_mask": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Multicast group address or prefix.",
+                  "value": {
+                    "name": "Group",
+                    "fields": {
+                      "rp_tree": {
+                        "type": {
+                          "name": "Forwarding",
+                          "fields": {
+                            "software": {
+                              "type": {
+                                "name": "ForwardingCounts",
+                                "fields": {
+                                  "packets": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "packets_per_second": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "average_packet_size": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "kilobits_per_second": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "total": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "rpf_failed": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "other_drops": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "hardware": {
+                              "type": {
+                                "type": "ref",
+                                "name": "ForwardingCounts"
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "sources": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Source IP address.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Forwarding"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "source_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "packet_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

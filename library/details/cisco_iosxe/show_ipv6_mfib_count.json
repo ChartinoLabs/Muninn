@@ -1,0 +1,186 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 mfib count",
+  "schema": {
+    "name": "ShowIpv6MfibCountResult",
+    "fields": {
+      "group_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "average_sources_per_group": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "routes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Multicast group address or prefix.",
+          "value": {
+            "name": "Group",
+            "fields": {
+              "rp_tree": {
+                "type": {
+                  "name": "ForwardingCounts",
+                  "fields": {
+                    "packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "packets_per_second": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "average_packet_size": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "kilobits_per_second": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "total": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rpf_failed": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "other_drops": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "sources": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source IP address.",
+                  "value": {
+                    "type": "ref",
+                    "name": "ForwardingCounts"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "source_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packet_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Prefix and group statistics with inline RP-tree and source counters",
+      "input": "IP Multicast Statistics\n54 routes, 7 groups, 0.14 average sources per group\nForwarding Counts: Pkt Count/Pkts per second/Avg Pkt Size/Kilobits per second\nOther counts: Total/RPF failed/Other drops(OIF-null, rate-limit etc)\nGroup: FF00::/8\n  RP-tree:    Forwarding: 0/0/0/0, Other: 0/0/0\nGroup: FF00::/15\n  RP-tree:    Forwarding: 0/0/0/0, Other: 0/0/0\nGroup: FF05::1\n  RP-tree:    Forwarding: 2/0/100/0, Other: 0/0/0\n  Source: 10::1:1:200,   Forwarding: 367/10/100/7, Other: 0/0/0\n  Tot. shown: Source count: 1, pkt count: 369\nGroup: FF10::/15\n  RP-tree:    Forwarding: 0/0/0/0, Other: 0/0/0\nGroup: FF20::/15\n  RP-tree:    Forwarding: 0/0/0/0, Other: 0/0/0\n",
+      "expected": {
+        "groups": {
+          "FF00::/8": {
+            "rp_tree": {
+              "packets": 0,
+              "packets_per_second": 0,
+              "average_packet_size": 0,
+              "kilobits_per_second": 0,
+              "total": 0,
+              "rpf_failed": 0,
+              "other_drops": 0
+            }
+          },
+          "FF00::/15": {
+            "rp_tree": {
+              "packets": 0,
+              "packets_per_second": 0,
+              "average_packet_size": 0,
+              "kilobits_per_second": 0,
+              "total": 0,
+              "rpf_failed": 0,
+              "other_drops": 0
+            }
+          },
+          "FF05::1": {
+            "rp_tree": {
+              "packets": 2,
+              "packets_per_second": 0,
+              "average_packet_size": 100,
+              "kilobits_per_second": 0,
+              "total": 0,
+              "rpf_failed": 0,
+              "other_drops": 0
+            },
+            "sources": {
+              "10::1:1:200": {
+                "packets": 367,
+                "packets_per_second": 10,
+                "average_packet_size": 100,
+                "kilobits_per_second": 7,
+                "total": 0,
+                "rpf_failed": 0,
+                "other_drops": 0
+              }
+            },
+            "source_count": 1,
+            "packet_count": 369
+          },
+          "FF10::/15": {
+            "rp_tree": {
+              "packets": 0,
+              "packets_per_second": 0,
+              "average_packet_size": 0,
+              "kilobits_per_second": 0,
+              "total": 0,
+              "rpf_failed": 0,
+              "other_drops": 0
+            }
+          },
+          "FF20::/15": {
+            "rp_tree": {
+              "packets": 0,
+              "packets_per_second": 0,
+              "average_packet_size": 0,
+              "kilobits_per_second": 0,
+              "total": 0,
+              "rpf_failed": 0,
+              "other_drops": 0
+            }
+          }
+        },
+        "group_count": 7,
+        "average_sources_per_group": 0.14,
+        "routes": 54
+      }
+    }
+  ]
+}

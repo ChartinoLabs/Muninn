@@ -1,0 +1,115 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ipv6 pim mdt receive",
+  "schema": {
+    "name": "ShowIpv6PimMdtReceiveResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MDT-data group address or MDT number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Source IP address.",
+              "value": {
+                "name": "Timers",
+                "fields": {
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "expires": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Joined MDT groups and source timers in a named VRF",
+      "input": "show ipv6 pim mdt receive\n\nJoined MDT-data [group/mdt number : source]  uptime/expires for VRF: vrf1\n [239.192.20.32 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.33 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.34 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.35 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.36 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.37 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.38 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.39 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.40 : 2.2.2.2]  00:12:56/00:02:05\n [239.192.20.41 : 2.2.2.2]  00:12:56/00:02:05",
+      "expected": {
+        "vrfs": {
+          "vrf1": {
+            "239.192.20.32": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.33": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.34": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.35": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.36": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.37": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.38": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.39": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.40": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            },
+            "239.192.20.41": {
+              "2.2.2.2": {
+                "uptime": "00:12:56",
+                "expires": "00:02:05"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
