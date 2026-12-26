@@ -1,0 +1,878 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf3 database",
+  "schema": {
+    "name": "ShowOspfDatabaseResult",
+    "fields": {
+      "areas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF area ID, as a number or dotted decimal.",
+          "value": {
+            "name": "AreaDatabase",
+            "fields": {
+              "lsas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Link state advertisement type.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "OSPF link state ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Advertising router's OSPF router ID.",
+                      "value": {
+                        "name": "Lsa",
+                        "fields": {
+                          "sequence": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "age": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "options": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "checksum": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "length": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "self_originated": {
+                            "type": "bool",
+                            "required": false,
+                            "description": null
+                          },
+                          "bits": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "link_count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "links": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "OSPF link state ID.",
+                              "value": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Router LSA link data, address or mask.",
+                                "value": {
+                                  "name": "RouterLink",
+                                  "fields": {
+                                    "type": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "type_number": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "topology_count": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "default_metric": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "interface_links": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Local OSPF3 interface ID.",
+                              "value": {
+                                "name": "RouterLink3",
+                                "fields": {
+                                  "type": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "type_number": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "neighbor_interface_id": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "neighbor_id": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "mask": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "attached_routers": {
+                            "type": {
+                              "type": "list",
+                              "items": "str"
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "topologies": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "OSPF topology name.",
+                              "value": {
+                                "name": "LsaTopology",
+                                "fields": {
+                                  "topology_id": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "nodes": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "OSPF topology node ID.",
+                                      "value": {
+                                        "name": "Node",
+                                        "fields": {
+                                          "type": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "metric": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "state": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "type": {
+                                    "type": {
+                                      "type": "union",
+                                      "options": [
+                                        "int",
+                                        "str"
+                                      ]
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "forwarding_address": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "tag": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "opaque_tlvs": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Opaque LSA TLV or field name.",
+                              "value": {
+                                "name": "OpaqueTlv",
+                                "fields": {
+                                  "type": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "length": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "address": {
+                                    "type": "str",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "fields": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Opaque LSA TLV or field name.",
+                                      "value": {
+                                        "name": "TlvField",
+                                        "fields": {
+                                          "type": {
+                                            "type": "int",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "length": {
+                                            "type": "int",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "value": {
+                                            "type": {
+                                              "type": "union",
+                                              "options": [
+                                                "int",
+                                                "str"
+                                              ]
+                                            },
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "bandwidth_mbps": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "priorities_mbps": {
+                                            "type": {
+                                              "type": "dict",
+                                              "key": "str",
+                                              "key_description": "Bandwidth priority.",
+                                              "value": "int"
+                                            },
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "local": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "remote": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "prefix_sid": {
+                                    "type": {
+                                      "name": "SidTlv",
+                                      "fields": {
+                                        "type": {
+                                          "type": "int",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "length": {
+                                          "type": "int",
+                                          "required": true,
+                                          "description": null
+                                        },
+                                        "fields": {
+                                          "type": {
+                                            "type": "dict",
+                                            "key": "str",
+                                            "key_description": "Opaque LSA TLV or field name.",
+                                            "value": {
+                                              "type": "ref",
+                                              "name": "TlvField"
+                                            }
+                                          },
+                                          "required": true,
+                                          "description": null
+                                        }
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "sid_label": {
+                                    "type": {
+                                      "type": "ref",
+                                      "name": "SidTlv"
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "adjacency_sids": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Adjacency SID label.",
+                                      "value": {
+                                        "type": "ref",
+                                        "name": "SidTlv"
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "invalid": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Type number of an invalid sub-TLV.",
+                                      "value": {
+                                        "type": "ref",
+                                        "name": "SidTlv"
+                                      }
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "nodes": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "OSPF topology node ID.",
+                              "value": {
+                                "type": "ref",
+                                "name": "Node"
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "ref_lsa_type": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "ref_lsa_id": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "ref_router_id": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "prefix_count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "prefixes": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                              "value": {
+                                "name": "LsaPrefix",
+                                "fields": {
+                                  "prefix_options": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "metric": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "type": {
+                                    "type": {
+                                      "type": "union",
+                                      "options": [
+                                        "int",
+                                        "str"
+                                      ]
+                                    },
+                                    "required": false,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "link_local_address": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "priority": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "gen_timer": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "aging_timer": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "installed_ago": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "expires_in": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "sent_ago": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "last_changed_ago": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "change_count": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "ours": {
+                            "type": "bool",
+                            "required": false,
+                            "description": null
+                          },
+                          "te_link_id": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Link state advertisement type.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF link state ID.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Advertising router's OSPF router ID.",
+                        "value": {
+                          "type": "ref",
+                          "name": "Lsa"
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "as_scope": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Link state advertisement type.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF link state ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Advertising router's OSPF router ID.",
+              "value": {
+                "type": "ref",
+                "name": "Lsa"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "lsas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Link state advertisement type.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "OSPF link state ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Advertising router's OSPF router ID.",
+              "value": {
+                "type": "ref",
+                "name": "Lsa"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Area, AS, and link-local OSPF3 databases",
+      "input": "\n\n        OSPF3 database, Area 0.0.0.8\n        Type       ID               Adv Rtr           Seq         Age  Cksum  Len\n        Router      0.0.0.0          10.34.2.250     0x800018ed  2407  0xaf2d  56\n        Router      0.0.0.0          10.34.2.251     0x80001841   532  0x1d57  56\n        Router      0.0.0.0          10.169.14.240   0x80001a0b  2956  0x52ba  72\n        Router      0.0.0.0          10.169.14.241   0x800018b7  1259  0x94a3  72\n        Router     *0.0.0.0          10.189.5.252     0x80001890   913  0xae6c  56\n        Router      0.0.0.0          10.189.5.253     0x8000182a   915  0x8fdc  56\n        IntraArPfx  0.0.0.1          10.34.2.250     0x8000178c  1657  0xc4fc  76\n        IntraArPfx  0.0.0.1          10.34.2.251     0x8000178b   907  0x9e2d  76\n        IntraArPfx  0.0.0.1          10.169.14.240   0x80001808  2683  0x6948  88\n        IntraArPfx  0.0.0.1          10.169.14.241   0x800017e6   926  0xa81e  88\n        IntraArPfx *0.0.0.1          10.189.5.252     0x8000178a  1413  0x9b24  76\n        IntraArPfx  0.0.0.1          10.189.5.253     0x80001788   415  0x8820  76\n            OSPF3 AS SCOPE link state database\n        Type       ID               Adv Rtr           Seq         Age  Cksum  Len\n        Extern      0.0.0.1          10.34.2.250     0x8000178e  1282  0x3c81  28\n        Extern      0.0.0.3          10.34.2.250     0x8000178e   907  0x21bf  44\n        Extern      0.0.0.4          10.34.2.250     0x80000246  2783  0xcc71  44\n        Extern      0.0.0.1          10.34.2.251     0x80001789  1282  0x4081  28\n        Extern      0.0.0.2          10.34.2.251     0x80001788  2782  0x17d0  44\n        Extern      0.0.0.3          10.34.2.251     0x80000246   157  0xea52  44\n        Extern      0.0.0.18         10.169.14.240   0x80000349  1592  0xbddb  28\n        Extern      0.0.0.19         10.169.14.240   0x8000034d   774  0x3603  44\n        Extern      0.0.0.22         10.169.14.240   0x800002b9  2138  0xab95  44\n        Extern      0.0.0.23         10.169.14.240   0x80000247   501  0x7049  44\n        Extern      0.0.0.24         10.169.14.240   0x80000246  2410  0x4e6c  44\n        Extern      0.0.0.9          10.169.14.241   0x800002f0  2593  0xd341  44\n        Extern      0.0.0.10         10.169.14.241   0x80000246   593  0xd4f2  44\n        Extern      0.0.0.11         10.169.14.241   0x80000245  2926  0xe6df  44\n        Extern     *0.0.0.1          10.189.5.252     0x8000063f  1913  0x3ff4  44\n        Extern      0.0.0.1          10.189.5.253     0x80000e1e  1915  0x7dcd  44\n\n            OSPF3 Link-Local database, interface ge-0/0/0.0 Area 0.0.0.8\n        Type       ID               Adv Rtr           Seq         Age  Cksum  Len\n        Link       *0.0.0.2          10.189.5.252     0x8000178a   413  0xae5c  56\n        Link        0.0.0.2          10.189.5.253     0x80001787  2415  0x13d7  56\n\n            OSPF3 Link-Local database, interface ge-0/0/1.0 Area 0.0.0.8\n        Type       ID               Adv Rtr           Seq         Age  Cksum  Len\n        Link        0.0.0.3          10.169.14.240   0x8000179e  1047  0xbe92  56\n        Link       *0.0.0.3          10.189.5.252     0x80001789  2913  0x607c  56\n\n            OSPF3 Link-Local database, interface lo0.0 Area 0.0.0.8\n        Type       ID               Adv Rtr           Seq         Age  Cksum  Len\n        Link       *0.0.0.1          10.189.5.252     0x8000178b  2413  0xa440  44\n\n    ",
+      "expected": {
+        "areas": {
+          "0.0.0.8": {
+            "lsas": {
+              "Router": {
+                "0.0.0.0": {
+                  "10.34.2.250": {
+                    "sequence": "0x800018ed",
+                    "age": 2407,
+                    "checksum": "0xaf2d",
+                    "length": 56
+                  },
+                  "10.34.2.251": {
+                    "sequence": "0x80001841",
+                    "age": 532,
+                    "checksum": "0x1d57",
+                    "length": 56
+                  },
+                  "10.169.14.240": {
+                    "sequence": "0x80001a0b",
+                    "age": 2956,
+                    "checksum": "0x52ba",
+                    "length": 72
+                  },
+                  "10.169.14.241": {
+                    "sequence": "0x800018b7",
+                    "age": 1259,
+                    "checksum": "0x94a3",
+                    "length": 72
+                  },
+                  "10.189.5.252": {
+                    "sequence": "0x80001890",
+                    "age": 913,
+                    "checksum": "0xae6c",
+                    "length": 56,
+                    "self_originated": true
+                  },
+                  "10.189.5.253": {
+                    "sequence": "0x8000182a",
+                    "age": 915,
+                    "checksum": "0x8fdc",
+                    "length": 56
+                  }
+                }
+              },
+              "IntraArPfx": {
+                "0.0.0.1": {
+                  "10.34.2.250": {
+                    "sequence": "0x8000178c",
+                    "age": 1657,
+                    "checksum": "0xc4fc",
+                    "length": 76
+                  },
+                  "10.34.2.251": {
+                    "sequence": "0x8000178b",
+                    "age": 907,
+                    "checksum": "0x9e2d",
+                    "length": 76
+                  },
+                  "10.169.14.240": {
+                    "sequence": "0x80001808",
+                    "age": 2683,
+                    "checksum": "0x6948",
+                    "length": 88
+                  },
+                  "10.169.14.241": {
+                    "sequence": "0x800017e6",
+                    "age": 926,
+                    "checksum": "0xa81e",
+                    "length": 88
+                  },
+                  "10.189.5.252": {
+                    "sequence": "0x8000178a",
+                    "age": 1413,
+                    "checksum": "0x9b24",
+                    "length": 76,
+                    "self_originated": true
+                  },
+                  "10.189.5.253": {
+                    "sequence": "0x80001788",
+                    "age": 415,
+                    "checksum": "0x8820",
+                    "length": 76
+                  }
+                }
+              }
+            },
+            "interfaces": {
+              "ge-0/0/0.0": {
+                "Link": {
+                  "0.0.0.2": {
+                    "10.189.5.252": {
+                      "sequence": "0x8000178a",
+                      "age": 413,
+                      "checksum": "0xae5c",
+                      "length": 56,
+                      "self_originated": true
+                    },
+                    "10.189.5.253": {
+                      "sequence": "0x80001787",
+                      "age": 2415,
+                      "checksum": "0x13d7",
+                      "length": 56
+                    }
+                  }
+                }
+              },
+              "ge-0/0/1.0": {
+                "Link": {
+                  "0.0.0.3": {
+                    "10.169.14.240": {
+                      "sequence": "0x8000179e",
+                      "age": 1047,
+                      "checksum": "0xbe92",
+                      "length": 56
+                    },
+                    "10.189.5.252": {
+                      "sequence": "0x80001789",
+                      "age": 2913,
+                      "checksum": "0x607c",
+                      "length": 56,
+                      "self_originated": true
+                    }
+                  }
+                }
+              },
+              "lo0.0": {
+                "Link": {
+                  "0.0.0.1": {
+                    "10.189.5.252": {
+                      "sequence": "0x8000178b",
+                      "age": 2413,
+                      "checksum": "0xa440",
+                      "length": 44,
+                      "self_originated": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "as_scope": {
+          "Extern": {
+            "0.0.0.1": {
+              "10.34.2.250": {
+                "sequence": "0x8000178e",
+                "age": 1282,
+                "checksum": "0x3c81",
+                "length": 28
+              },
+              "10.34.2.251": {
+                "sequence": "0x80001789",
+                "age": 1282,
+                "checksum": "0x4081",
+                "length": 28
+              },
+              "10.189.5.252": {
+                "sequence": "0x8000063f",
+                "age": 1913,
+                "checksum": "0x3ff4",
+                "length": 44,
+                "self_originated": true
+              },
+              "10.189.5.253": {
+                "sequence": "0x80000e1e",
+                "age": 1915,
+                "checksum": "0x7dcd",
+                "length": 44
+              }
+            },
+            "0.0.0.3": {
+              "10.34.2.250": {
+                "sequence": "0x8000178e",
+                "age": 907,
+                "checksum": "0x21bf",
+                "length": 44
+              },
+              "10.34.2.251": {
+                "sequence": "0x80000246",
+                "age": 157,
+                "checksum": "0xea52",
+                "length": 44
+              }
+            },
+            "0.0.0.4": {
+              "10.34.2.250": {
+                "sequence": "0x80000246",
+                "age": 2783,
+                "checksum": "0xcc71",
+                "length": 44
+              }
+            },
+            "0.0.0.2": {
+              "10.34.2.251": {
+                "sequence": "0x80001788",
+                "age": 2782,
+                "checksum": "0x17d0",
+                "length": 44
+              }
+            },
+            "0.0.0.18": {
+              "10.169.14.240": {
+                "sequence": "0x80000349",
+                "age": 1592,
+                "checksum": "0xbddb",
+                "length": 28
+              }
+            },
+            "0.0.0.19": {
+              "10.169.14.240": {
+                "sequence": "0x8000034d",
+                "age": 774,
+                "checksum": "0x3603",
+                "length": 44
+              }
+            },
+            "0.0.0.22": {
+              "10.169.14.240": {
+                "sequence": "0x800002b9",
+                "age": 2138,
+                "checksum": "0xab95",
+                "length": 44
+              }
+            },
+            "0.0.0.23": {
+              "10.169.14.240": {
+                "sequence": "0x80000247",
+                "age": 501,
+                "checksum": "0x7049",
+                "length": 44
+              }
+            },
+            "0.0.0.24": {
+              "10.169.14.240": {
+                "sequence": "0x80000246",
+                "age": 2410,
+                "checksum": "0x4e6c",
+                "length": 44
+              }
+            },
+            "0.0.0.9": {
+              "10.169.14.241": {
+                "sequence": "0x800002f0",
+                "age": 2593,
+                "checksum": "0xd341",
+                "length": 44
+              }
+            },
+            "0.0.0.10": {
+              "10.169.14.241": {
+                "sequence": "0x80000246",
+                "age": 593,
+                "checksum": "0xd4f2",
+                "length": 44
+              }
+            },
+            "0.0.0.11": {
+              "10.169.14.241": {
+                "sequence": "0x80000245",
+                "age": 2926,
+                "checksum": "0xe6df",
+                "length": 44
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

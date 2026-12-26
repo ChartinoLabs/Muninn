@@ -1,0 +1,267 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf interface detail",
+  "schema": {
+    "name": "ShowOspfInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "OspfInterfaceEntry",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "area": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "dr_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bdr_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefix_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cost": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bdr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "adjacency_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "router_lsa_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "passive": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "hello": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dead": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "retransmit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stub_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auth_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protection_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "post_convergence_protection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fate_sharing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "srlg": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "node_cost": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF topology name.",
+                  "value": {
+                    "name": "InterfaceTopology",
+                    "fields": {
+                      "topology_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "cost": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "passive": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface timers and topology costs on two links",
+      "input": "\n    show ospf interface detail\n    Interface           State   Area            DR ID           BDR ID          Nbrs\n    ge-0/0/0.0          PtToPt  0.0.0.1         0.0.0.0         0.0.0.0            1\n      Type: P2P, Address: 172.16.94.1, Mask: 255.255.255.0, MTU: 500, Cost: 50\n      Adj count: 1\n      Hello: 10, Dead: 20, ReXmit: 10, Not Stub\n      Auth type: None\n      Protection type: Post Convergence\n      Post convergence protection: Enabled, Fate sharing: No, SRLG: No, Node cost: 50\n      Topology default (ID 0) -> Cost: 50\n    ge-0/0/1.0          PtToPt  0.0.0.1         0.0.0.0         0.0.0.0            1\n      Type: P2P, Address: 172.16.94.1, Mask: 255.255.255.0, MTU: 500, Cost: 100\n      Adj count: 1\n      Hello: 10, Dead: 10, ReXmit: 5, Not Stub\n      Auth type: None\n      Protection type: Post Convergence\n      Post convergence protection: Enabled, Fate sharing: No, SRLG: No, Node cost: 100\n      Topology default (ID 0) -> Cost: 100\n    ",
+      "expected": {
+        "interfaces": {
+          "ge-0/0/0.0": {
+            "interface": "ge-0/0/0.0",
+            "state": "PtToPt",
+            "area": "0.0.0.1",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1,
+            "type": "P2P",
+            "address": "172.16.94.1",
+            "mask": "255.255.255.0",
+            "mtu": 500,
+            "cost": 50,
+            "adjacency_count": 1,
+            "hello": 10,
+            "dead": 20,
+            "retransmit": 10,
+            "stub_type": "Not Stub",
+            "auth_type": "None",
+            "protection_type": "Post Convergence",
+            "post_convergence_protection": "Enabled",
+            "fate_sharing": "No",
+            "srlg": "No",
+            "node_cost": 50,
+            "topologies": {
+              "default": {
+                "topology_id": "0",
+                "cost": 50
+              }
+            }
+          },
+          "ge-0/0/1.0": {
+            "interface": "ge-0/0/1.0",
+            "state": "PtToPt",
+            "area": "0.0.0.1",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1,
+            "type": "P2P",
+            "address": "172.16.94.1",
+            "mask": "255.255.255.0",
+            "mtu": 500,
+            "cost": 100,
+            "adjacency_count": 1,
+            "hello": 10,
+            "dead": 10,
+            "retransmit": 5,
+            "stub_type": "Not Stub",
+            "auth_type": "None",
+            "protection_type": "Post Convergence",
+            "post_convergence_protection": "Enabled",
+            "fate_sharing": "No",
+            "srlg": "No",
+            "node_cost": 100,
+            "topologies": {
+              "default": {
+                "topology_id": "0",
+                "cost": 100
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

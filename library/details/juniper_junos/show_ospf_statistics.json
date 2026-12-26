@@ -1,0 +1,174 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf statistics",
+  "schema": {
+    "name": "ShowOspfStatisticsResult",
+    "fields": {
+      "packets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF packet type.",
+          "value": {
+            "name": "PacketCounts",
+            "fields": {
+              "total_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sent_last_5_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "received_last_5_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DBD or LSA counter label.",
+          "value": {
+            "name": "CounterValues",
+            "fields": {
+              "total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last_5_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "flood_queue_depth": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_rexmit_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "db_summaries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lsreq_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "receive_errors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Receive error description.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Packet totals, recent rates, retransmissions, and receive errors",
+      "input": "show ospf statistics\n\n        Packet type             Total                  Last 5 seconds\n                        Sent      Received        Sent      Received\n        Hello        6202169       5703920           0             3\n            DbD         212983        185459           0             0\n        LSReq            214           208           0             0\n        LSUpdate       15671465      16742100           0             0\n        LSAck        5229203       2964236           0             0\n\n        DBDs retransmitted     :               203656, last 5 seconds :          0\n        LSAs flooded           :             66582263, last 5 seconds :          0\n        LSAs flooded high-prio :            375568998, last 5 seconds :          0\n        LSAs retransmitted     :              8064643, last 5 seconds :          0\n        LSAs transmitted to nbr:              3423982, last 5 seconds :          0\n        LSAs requested         :                 3517, last 5 seconds :          0\n        LSAs acknowledged      :            225554974, last 5 seconds :          0\n\n        Flood queue depth      :               0\n        Total rexmit entries   :               0\n        db summaries           :               0\n        lsreq entries          :               0\n\n        Receive errors:\n        12 subnet mismatches",
+      "expected": {
+        "packets": {
+          "Hello": {
+            "total_sent": 6202169,
+            "total_received": 5703920,
+            "sent_last_5_seconds": 0,
+            "received_last_5_seconds": 3
+          },
+          "DbD": {
+            "total_sent": 212983,
+            "total_received": 185459,
+            "sent_last_5_seconds": 0,
+            "received_last_5_seconds": 0
+          },
+          "LSReq": {
+            "total_sent": 214,
+            "total_received": 208,
+            "sent_last_5_seconds": 0,
+            "received_last_5_seconds": 0
+          },
+          "LSUpdate": {
+            "total_sent": 15671465,
+            "total_received": 16742100,
+            "sent_last_5_seconds": 0,
+            "received_last_5_seconds": 0
+          },
+          "LSAck": {
+            "total_sent": 5229203,
+            "total_received": 2964236,
+            "sent_last_5_seconds": 0,
+            "received_last_5_seconds": 0
+          }
+        },
+        "counters": {
+          "DBDs retransmitted": {
+            "total": 203656,
+            "last_5_seconds": 0
+          },
+          "LSAs flooded": {
+            "total": 66582263,
+            "last_5_seconds": 0
+          },
+          "LSAs flooded high-prio": {
+            "total": 375568998,
+            "last_5_seconds": 0
+          },
+          "LSAs retransmitted": {
+            "total": 8064643,
+            "last_5_seconds": 0
+          },
+          "LSAs transmitted to nbr": {
+            "total": 3423982,
+            "last_5_seconds": 0
+          },
+          "LSAs requested": {
+            "total": 3517,
+            "last_5_seconds": 0
+          },
+          "LSAs acknowledged": {
+            "total": 225554974,
+            "last_5_seconds": 0
+          }
+        },
+        "flood_queue_depth": 0,
+        "total_rexmit_entries": 0,
+        "db_summaries": 0,
+        "lsreq_entries": 0,
+        "receive_errors": {
+          "subnet mismatches": 12
+        }
+      }
+    }
+  ]
+}

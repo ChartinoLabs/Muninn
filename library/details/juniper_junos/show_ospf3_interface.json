@@ -1,0 +1,231 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf3 interface",
+  "schema": {
+    "name": "ShowOspfInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "OspfInterfaceEntry",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "area": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "dr_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bdr_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefix_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cost": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bdr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "adjacency_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "router_lsa_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "passive": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "hello": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dead": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "retransmit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stub_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auth_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protection_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "post_convergence_protection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fate_sharing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "srlg": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "node_cost": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF topology name.",
+                  "value": {
+                    "name": "InterfaceTopology",
+                    "fields": {
+                      "topology_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "cost": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "passive": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "OSPF3 point-to-point interfaces and a loopback",
+      "input": "\n        show ospf3 interface | no-more\n        Interface           State   Area            DR ID           BDR ID          Nbrs\n        ge-0/0/0.0          PtToPt  0.0.0.8         0.0.0.0         0.0.0.0            1\n        ge-0/0/1.0          PtToPt  0.0.0.8         0.0.0.0         0.0.0.0            1\n        lo0.0               DR      0.0.0.8         10.189.5.252    0.0.0.0            0\n    ",
+      "expected": {
+        "interfaces": {
+          "ge-0/0/0.0": {
+            "interface": "ge-0/0/0.0",
+            "state": "PtToPt",
+            "area": "0.0.0.8",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1
+          },
+          "ge-0/0/1.0": {
+            "interface": "ge-0/0/1.0",
+            "state": "PtToPt",
+            "area": "0.0.0.8",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1
+          },
+          "lo0.0": {
+            "interface": "lo0.0",
+            "state": "DR",
+            "area": "0.0.0.8",
+            "dr_id": "10.189.5.252",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 0
+          }
+        }
+      }
+    }
+  ]
+}

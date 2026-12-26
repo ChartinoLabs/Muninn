@@ -1,0 +1,123 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf route <prefix>",
+  "schema": {
+    "name": "ShowOspfRouteResult",
+    "fields": {
+      "topologies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF topology name.",
+          "value": {
+            "name": "RouteTable",
+            "fields": {
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Prefix column, including router IDs and MPLS labels with any S bit qualifier.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Next-hop type, such as IP or Spring.",
+                    "value": {
+                      "name": "OspfRoute",
+                      "fields": {
+                        "path_type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "route_type": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "next_hops": {
+                          "type": {
+                            "type": "list",
+                            "items": {
+                              "name": "OspfNextHop",
+                              "fields": {
+                                "interface": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "address": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                },
+                                "backup_type": {
+                                  "type": "str",
+                                  "required": false,
+                                  "description": null
+                                }
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "area": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "origin": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "priority": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "optional_capability": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Prefix column, including router IDs and MPLS labels with any S bit qualifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Next-hop type, such as IP or Spring.",
+            "value": {
+              "type": "ref",
+              "name": "OspfRoute"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

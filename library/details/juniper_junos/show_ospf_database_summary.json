@@ -1,0 +1,69 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf database summary",
+  "schema": {
+    "name": "ShowOspfDatabaseSummaryResult",
+    "fields": {
+      "areas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF area ID, as a number or dotted decimal.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Link state advertisement type.",
+            "value": "int"
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "externals": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Link state advertisement type.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LSA counts and interface area assignments",
+      "input": "\n        show ospf database summary\n            Area 0.0.0.8:\n               12 Router LSAs\n               2 Network LSAs\n               79 OpaqArea LSAs\n            Externals:\n               19 Extern LSAs\n            Interface ge-0/0/0.0:\n            Area 0.0.0.8:\n            Interface ge-0/0/1.0:\n            Area 0.0.0.8:\n            Interface ge-0/0/2.0:\n            Area 0.0.0.8:\n            Interface ge-0/0/3.0:\n            Area 0.0.0.8:\n            Interface lo0.0:\n            Area 0.0.0.8:\n    ",
+      "expected": {
+        "areas": {
+          "0.0.0.8": {
+            "Router": 12,
+            "Network": 2,
+            "OpaqArea": 79
+          }
+        },
+        "externals": {
+          "Extern": 19
+        },
+        "interfaces": {
+          "ge-0/0/0.0": "0.0.0.8",
+          "ge-0/0/1.0": "0.0.0.8",
+          "ge-0/0/2.0": "0.0.0.8",
+          "ge-0/0/3.0": "0.0.0.8",
+          "lo0.0": "0.0.0.8"
+        }
+      }
+    }
+  ]
+}

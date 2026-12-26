@@ -1,0 +1,167 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf3 neighbor extensive",
+  "schema": {
+    "name": "ShowOspfNeighborDetailResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "union",
+          "options": [
+            {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's IP address.",
+              "value": {
+                "name": "NeighborDetail",
+                "fields": {
+                  "address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "neighbor_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "priority": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "dead_time": {
+                    "type": {
+                      "type": "union",
+                      "options": [
+                        "int",
+                        "str"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "neighbor_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "area": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "options": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "dr_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "bdr_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface_index": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "up": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "adjacent": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "spring_adjacency_labels": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "SPRING adjacency label.",
+                      "value": {
+                        "name": "AdjacencyLabel",
+                        "fields": {
+                          "flags": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "adj_sid_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "topologies": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF topology name.",
+                      "value": {
+                        "name": "NeighborTopology",
+                        "fields": {
+                          "topology_id": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "state": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's OSPF router ID.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Local interface the neighbor is seen on.",
+                "value": {
+                  "type": "ref",
+                  "name": "NeighborDetail"
+                }
+              }
+            }
+          ]
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

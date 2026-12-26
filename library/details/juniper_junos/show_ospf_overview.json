@@ -1,0 +1,303 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf overview",
+  "schema": {
+    "name": "ShowOspfOverviewResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF routing instance name.",
+          "value": {
+            "name": "InstanceOverview",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "route_table_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "configured_overload": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "overload_expires_in_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "as_boundary_router": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "lsa_refresh_time_minutes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "traffic_engineering": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "spring": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "srgb_start_label": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "srgb_index_range": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "srgb_block_allocation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "srgb_start_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "srgb_size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "label_range_start": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "label_range_end": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "node_segments": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipv4_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "post_convergence_backup": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "max_labels": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_spf": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_ecmp_backup": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "areas": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF area ID, as a number or dotted decimal.",
+                  "value": {
+                    "name": "AreaOverview",
+                    "fields": {
+                      "stub_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auth_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "area_border_routers": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "as_boundary_routers": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbors_up": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF topology name.",
+                  "value": {
+                    "name": "TopologyOverview",
+                    "fields": {
+                      "topology_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "prefix_export_count": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "full_spf_runs": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "spf_delay_seconds": {
+                        "type": "float",
+                        "required": false,
+                        "description": null
+                      },
+                      "spf_holddown_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "spf_rapid_runs": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "backup_spf": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single area with no full neighbors and backup disabled",
+      "input": "\n            show ospf overview\n\n            Instance: master\n\n            Router ID: 10.1.0.102\n\n            Route table index: 0\n\n            LSA refresh time: 50 minutes\n\n            Post Convergence Backup: Disabled\n\n            Area: 0.0.0.0\n\n                Stub type: Not Stub\n\n                Authentication Type: None\n\n                Area border routers: 0, AS boundary routers: 0\n\n                Neighbors\n\n                Up (in full state): 0\n\n            Topology: default (ID 0)\n\n                Prefix export count: 0\n\n                Full SPF runs: 2\n\n                SPF delay: 0.200000 sec, SPF holddown: 5 sec, SPF rapid runs: 3\n\n                Backup SPF: Not Needed\n        ",
+      "expected": {
+        "instances": {
+          "master": {
+            "router_id": "10.1.0.102",
+            "route_table_index": 0,
+            "lsa_refresh_time_minutes": 50,
+            "post_convergence_backup": "Disabled",
+            "areas": {
+              "0.0.0.0": {
+                "stub_type": "Not Stub",
+                "auth_type": "None",
+                "area_border_routers": 0,
+                "as_boundary_routers": 0,
+                "neighbors_up": 0
+              }
+            },
+            "topologies": {
+              "default": {
+                "topology_id": "0",
+                "prefix_export_count": 0,
+                "full_spf_runs": 2,
+                "spf_delay_seconds": 0.2,
+                "spf_holddown_seconds": 5,
+                "spf_rapid_runs": 3,
+                "backup_spf": "Not Needed"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Configured overload and SPRING label allocation",
+      "input": "\n        show ospf overview\n        Instance: master\n            Router ID: 10.189.5.252\n            Route table index: 0\n            Configured overload, expires in 14 seconds\n            AS boundary router\n            LSA refresh time: 50 minutes\n            Traffic engineering\n            SPRING: Enabled\n                SRGB Config Range :\n                SRGB Start-Label : 16000, SRGB Index-Range : 8000\n                SRGB Block Allocation: Success\n                SRGB Start Index : 16000, SRGB Size : 8000, Label-Range: [ 16000, 23999 ]\n                Node Segments: Enabled\n                Ipv4 Index : 71\n            Post Convergence Backup: Enabled\n                Max labels: 3, Max spf: 100, Max Ecmp Backup: 1\n            Area: 0.0.0.8\n                Stub type: Not Stub\n                Authentication Type: None\n                Area border routers: 0, AS boundary routers: 7\n                Neighbors\n                Up (in full state): 3\n            Topology: default (ID 0)\n                Prefix export count: 1\n                Full SPF runs: 173416\n                SPF delay: 0.200000 sec, SPF holddown: 2 sec, SPF rapid runs: 3\n                Backup SPF: Not Needed\n    ",
+      "expected": {
+        "instances": {
+          "master": {
+            "router_id": "10.189.5.252",
+            "route_table_index": 0,
+            "configured_overload": true,
+            "overload_expires_in_seconds": 14,
+            "as_boundary_router": true,
+            "lsa_refresh_time_minutes": 50,
+            "traffic_engineering": true,
+            "spring": "Enabled",
+            "srgb_start_label": 16000,
+            "srgb_index_range": 8000,
+            "srgb_block_allocation": "Success",
+            "srgb_start_index": 16000,
+            "srgb_size": 8000,
+            "label_range_start": 16000,
+            "label_range_end": 23999,
+            "node_segments": "Enabled",
+            "ipv4_index": 71,
+            "post_convergence_backup": "Enabled",
+            "max_labels": 3,
+            "max_spf": 100,
+            "max_ecmp_backup": 1,
+            "areas": {
+              "0.0.0.8": {
+                "stub_type": "Not Stub",
+                "auth_type": "None",
+                "area_border_routers": 0,
+                "as_boundary_routers": 7,
+                "neighbors_up": 3
+              }
+            },
+            "topologies": {
+              "default": {
+                "topology_id": "0",
+                "prefix_export_count": 1,
+                "full_spf_runs": 173416,
+                "spf_delay_seconds": 0.2,
+                "spf_holddown_seconds": 2,
+                "spf_rapid_runs": 3,
+                "backup_spf": "Not Needed"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

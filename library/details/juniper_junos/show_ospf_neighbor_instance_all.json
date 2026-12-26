@@ -1,0 +1,231 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf neighbor instance all",
+  "schema": {
+    "name": "ShowOspfNeighborInstanceAllResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF routing instance name.",
+          "value": {
+            "name": "NeighborInstance",
+            "fields": {
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "NeighborDetail",
+                    "fields": {
+                      "address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "neighbor_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dead_time": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbor_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "area": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "options": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "dr_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "bdr_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface_index": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "up": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "adjacent": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "spring_adjacency_labels": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "SPRING adjacency label.",
+                          "value": {
+                            "name": "AdjacencyLabel",
+                            "fields": {
+                              "flags": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "adj_sid_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "topologies": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OSPF topology name.",
+                          "value": {
+                            "name": "NeighborTopology",
+                            "fields": {
+                              "topology_id": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "state": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "realms": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "NeighborRealm",
+                    "fields": {
+                      "neighbors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Neighbor's OSPF router ID.",
+                          "value": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Local interface the neighbor is seen on.",
+                            "value": {
+                              "type": "ref",
+                              "name": "NeighborDetail"
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbors with different priorities in the master instance",
+      "input": "\n        show ospf neighbor instance all\n        Instance: master\n        Address          Interface              State     ID               Pri  Dead\n        10.189.5.94      ge-0/0/0.0             Full      10.189.5.253     128    32\n        10.169.14.121   ge-0/0/1.0             Full      10.169.14.240   128    33\n        10.19.198.26     ge-0/0/2.0             Full      10.19.198.239      1    33\n        ",
+      "expected": {
+        "instances": {
+          "master": {
+            "neighbors": {
+              "10.189.5.94": {
+                "interface": "ge-0/0/0.0",
+                "state": "Full",
+                "neighbor_id": "10.189.5.253",
+                "address": "10.189.5.94",
+                "priority": 128,
+                "dead_time": 32
+              },
+              "10.169.14.121": {
+                "interface": "ge-0/0/1.0",
+                "state": "Full",
+                "neighbor_id": "10.169.14.240",
+                "address": "10.169.14.121",
+                "priority": 128,
+                "dead_time": 33
+              },
+              "10.19.198.26": {
+                "interface": "ge-0/0/2.0",
+                "state": "Full",
+                "neighbor_id": "10.19.198.239",
+                "address": "10.19.198.26",
+                "priority": 1,
+                "dead_time": 33
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

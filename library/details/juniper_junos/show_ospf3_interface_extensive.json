@@ -1,0 +1,345 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf3 interface extensive",
+  "schema": {
+    "name": "ShowOspfInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "OspfInterfaceEntry",
+            "fields": {
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "area": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "dr_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bdr_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefix_length": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface_index": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cost": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bdr_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "adjacency_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "router_lsa_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "passive": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "hello": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dead": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "retransmit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "stub_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "auth_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protection_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "post_convergence_protection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fate_sharing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "srlg": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "node_cost": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "topologies": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "OSPF topology name.",
+                  "value": {
+                    "name": "InterfaceTopology",
+                    "fields": {
+                      "topology_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "cost": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "passive": {
+                        "type": "bool",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Loopback without a router LSA ID",
+      "input": "\n                    show ospf3 interface extensive | no-more\n            Interface           State   Area            DR ID           BDR ID          Nbrs\n            ge-0/0/0.0          PtToPt  0.0.0.8         0.0.0.0         0.0.0.0            1\n            Address fe80::250:56ff:fe8d:c829, Prefix-length 64\n            OSPF3-Intf-index 2, Type P2P, MTU 1500, Cost 5\n            Adj count: 1, Router LSA ID: 0\n            Hello 10, Dead 40, ReXmit 5, Not Stub\n            Protection type: None\n            ge-0/0/1.0          PtToPt  0.0.0.8         0.0.0.0         0.0.0.0            1\n            Address fe80::250:56ff:fe8d:a96c, Prefix-length 64\n            OSPF3-Intf-index 3, Type P2P, MTU 1500, Cost 100\n            Adj count: 1, Router LSA ID: 0\n            Hello 10, Dead 40, ReXmit 5, Not Stub\n            Protection type: None\n            lo0.0               DR      0.0.0.8         10.189.5.252    0.0.0.0            0\n            Address fe80::250:560f:fc8d:7c08, Prefix-length 128\n            OSPF3-Intf-index 1, Type LAN, MTU 65535, Cost 0, Priority 128\n            Adj count: 0, Router LSA ID: -\n            DR addr fe80::250:560f:fc8d:7c08\n            Hello 10, Dead 40, ReXmit 5, Not Stub\n            Protection type: None\n        ",
+      "expected": {
+        "interfaces": {
+          "ge-0/0/0.0": {
+            "interface": "ge-0/0/0.0",
+            "state": "PtToPt",
+            "area": "0.0.0.8",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1,
+            "address": "fe80::250:56ff:fe8d:c829",
+            "prefix_length": 64,
+            "interface_index": 2,
+            "type": "P2P",
+            "mtu": 1500,
+            "cost": 5,
+            "adjacency_count": 1,
+            "router_lsa_id": "0",
+            "hello": 10,
+            "dead": 40,
+            "retransmit": 5,
+            "stub_type": "Not Stub",
+            "protection_type": "None"
+          },
+          "ge-0/0/1.0": {
+            "interface": "ge-0/0/1.0",
+            "state": "PtToPt",
+            "area": "0.0.0.8",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1,
+            "address": "fe80::250:56ff:fe8d:a96c",
+            "prefix_length": 64,
+            "interface_index": 3,
+            "type": "P2P",
+            "mtu": 1500,
+            "cost": 100,
+            "adjacency_count": 1,
+            "router_lsa_id": "0",
+            "hello": 10,
+            "dead": 40,
+            "retransmit": 5,
+            "stub_type": "Not Stub",
+            "protection_type": "None"
+          },
+          "lo0.0": {
+            "interface": "lo0.0",
+            "state": "DR",
+            "area": "0.0.0.8",
+            "dr_id": "10.189.5.252",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 0,
+            "address": "fe80::250:560f:fc8d:7c08",
+            "prefix_length": 128,
+            "interface_index": 1,
+            "type": "LAN",
+            "mtu": 65535,
+            "cost": 0,
+            "priority": 128,
+            "adjacency_count": 0,
+            "dr_address": "fe80::250:560f:fc8d:7c08",
+            "hello": 10,
+            "dead": 40,
+            "retransmit": 5,
+            "stub_type": "Not Stub",
+            "protection_type": "None"
+          }
+        }
+      }
+    },
+    {
+      "name": "Passive loopback with DR and BDR addresses",
+      "input": "\n                    show ospf3 interface extensive | no-more\n            Interface           State   Area            DR ID           BDR ID          Nbrs\n            ge-0/0/0.0          PtToPt  0.0.0.8         0.0.0.0         0.0.0.0            1\n            Address fe80::250:56ff:fe8d:c829, Prefix-length 64\n            OSPF3-Intf-index 2, Type P2P, MTU 1500, Cost 5\n            Adj count: 1, Router LSA ID: 0\n            Hello 10, Dead 40, ReXmit 5, Not Stub\n            Protection type: None\n            ge-0/0/1.0          PtToPt  0.0.0.8         0.0.0.0         0.0.0.0            1\n            Address fe80::250:56ff:fe8d:a96c, Prefix-length 64\n            OSPF3-Intf-index 3, Type P2P, MTU 1500, Cost 100\n            Adj count: 1, Router LSA ID: 0\n            Hello 10, Dead 40, ReXmit 5, Not Stub\n            Protection type: None\n            lo0.0               DR      0.0.0.8         10.189.5.252    0.0.0.0            0\n            Address fe80::250:560f:fc8d:7c08, Prefix-length 128\n            OSPF3-Intf-index 1, Type LAN, MTU 65535, Cost 0, Priority 128\n            Adj count: 0, Router LSA ID: -, Passive\n            DR addr fe80::250:560f:fc8d:7c08, BDR addr fe80::250:560f:fc8d:7c08\n            Hello 10, Dead 40, ReXmit 5, Not Stub\n            Protection type: None\n        ",
+      "expected": {
+        "interfaces": {
+          "ge-0/0/0.0": {
+            "interface": "ge-0/0/0.0",
+            "state": "PtToPt",
+            "area": "0.0.0.8",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1,
+            "address": "fe80::250:56ff:fe8d:c829",
+            "prefix_length": 64,
+            "interface_index": 2,
+            "type": "P2P",
+            "mtu": 1500,
+            "cost": 5,
+            "adjacency_count": 1,
+            "router_lsa_id": "0",
+            "hello": 10,
+            "dead": 40,
+            "retransmit": 5,
+            "stub_type": "Not Stub",
+            "protection_type": "None"
+          },
+          "ge-0/0/1.0": {
+            "interface": "ge-0/0/1.0",
+            "state": "PtToPt",
+            "area": "0.0.0.8",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 1,
+            "address": "fe80::250:56ff:fe8d:a96c",
+            "prefix_length": 64,
+            "interface_index": 3,
+            "type": "P2P",
+            "mtu": 1500,
+            "cost": 100,
+            "adjacency_count": 1,
+            "router_lsa_id": "0",
+            "hello": 10,
+            "dead": 40,
+            "retransmit": 5,
+            "stub_type": "Not Stub",
+            "protection_type": "None"
+          },
+          "lo0.0": {
+            "interface": "lo0.0",
+            "state": "DR",
+            "area": "0.0.0.8",
+            "dr_id": "10.189.5.252",
+            "bdr_id": "0.0.0.0",
+            "neighbors": 0,
+            "address": "fe80::250:560f:fc8d:7c08",
+            "prefix_length": 128,
+            "interface_index": 1,
+            "type": "LAN",
+            "mtu": 65535,
+            "cost": 0,
+            "priority": 128,
+            "adjacency_count": 0,
+            "passive": true,
+            "dr_address": "fe80::250:560f:fc8d:7c08",
+            "bdr_address": "fe80::250:560f:fc8d:7c08",
+            "hello": 10,
+            "dead": 40,
+            "retransmit": 5,
+            "stub_type": "Not Stub",
+            "protection_type": "None"
+          }
+        }
+      }
+    }
+  ]
+}

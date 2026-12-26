@@ -1,0 +1,266 @@
+{
+  "os": "juniper_junos",
+  "command": "show ospf neighbor detail",
+  "schema": {
+    "name": "ShowOspfNeighborDetailResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "union",
+          "options": [
+            {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's IP address.",
+              "value": {
+                "name": "NeighborDetail",
+                "fields": {
+                  "address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "neighbor_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "priority": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "dead_time": {
+                    "type": {
+                      "type": "union",
+                      "options": [
+                        "int",
+                        "str"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "neighbor_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "area": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "options": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "dr_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "bdr_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "interface_index": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "up": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "adjacent": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "spring_adjacency_labels": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "SPRING adjacency label.",
+                      "value": {
+                        "name": "AdjacencyLabel",
+                        "fields": {
+                          "flags": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "adj_sid_type": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "topologies": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "OSPF topology name.",
+                      "value": {
+                        "name": "NeighborTopology",
+                        "fields": {
+                          "topology_id": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "state": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's OSPF router ID.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Local interface the neighbor is seen on.",
+                "value": {
+                  "type": "ref",
+                  "name": "NeighborDetail"
+                }
+              }
+            }
+          ]
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbor uptime, adjacency labels, and topology status",
+      "input": "\n        show ospf neighbor detail\n        Address          Interface              State     ID               Pri  Dead\n        10.189.5.94      ge-0/0/0.0             Full      10.189.5.253     128    39\n        Area 0.0.0.8, opt 0x52, DR 0.0.0.0, BDR 0.0.0.0\n        Up 3w0d 16:50:35, adjacent 3w0d 16:50:35\n        SPRING Adjacency Labels:\n\n            Label       Flags       Adj-Sid-Type\n\n            28985       BVL         Protected\n\n            28986       VL          UnProtected\n\n        Topology default (ID 0) -> Bidirectional\n        10.169.14.121   ge-0/0/1.0             Full      10.169.14.240   128    31\n        Area 0.0.0.8, opt 0x52, DR 0.0.0.0, BDR 0.0.0.0\n        Up 3w2d 03:12:20, adjacent 3w2d 03:12:15\n        SPRING Adjacency Labels:\n\n            Label       Flags       Adj-Sid-Type\n\n            2567        BVL         Protected\n\n            2568        VL          UnProtected\n\n        Topology default (ID 0) -> Bidirectional\n        10.19.198.26     ge-0/0/2.0             Full      10.19.198.239      1    39\n        Area 0.0.0.8, opt 0x52, DR 0.0.0.0, BDR 0.0.0.0\n        Up 1w5d 20:40:14, adjacent 1w5d 20:40:14\n        SPRING Adjacency Labels:\n\n            Label       Flags       Adj-Sid-Type\n\n            167966      BVL         Protected\n\n            167967      VL          UnProtected\n\n        Topology default (ID 0) -> Bidirectional\n    ",
+      "expected": {
+        "neighbors": {
+          "10.189.5.94": {
+            "interface": "ge-0/0/0.0",
+            "state": "Full",
+            "neighbor_id": "10.189.5.253",
+            "address": "10.189.5.94",
+            "priority": 128,
+            "dead_time": 39,
+            "area": "0.0.0.8",
+            "options": "0x52",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "up": "3w0d 16:50:35",
+            "adjacent": "3w0d 16:50:35",
+            "spring_adjacency_labels": {
+              "28985": {
+                "flags": "BVL",
+                "adj_sid_type": "Protected"
+              },
+              "28986": {
+                "flags": "VL",
+                "adj_sid_type": "UnProtected"
+              }
+            },
+            "topologies": {
+              "default": {
+                "topology_id": "0",
+                "state": "Bidirectional"
+              }
+            }
+          },
+          "10.169.14.121": {
+            "interface": "ge-0/0/1.0",
+            "state": "Full",
+            "neighbor_id": "10.169.14.240",
+            "address": "10.169.14.121",
+            "priority": 128,
+            "dead_time": 31,
+            "area": "0.0.0.8",
+            "options": "0x52",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "up": "3w2d 03:12:20",
+            "adjacent": "3w2d 03:12:15",
+            "spring_adjacency_labels": {
+              "2567": {
+                "flags": "BVL",
+                "adj_sid_type": "Protected"
+              },
+              "2568": {
+                "flags": "VL",
+                "adj_sid_type": "UnProtected"
+              }
+            },
+            "topologies": {
+              "default": {
+                "topology_id": "0",
+                "state": "Bidirectional"
+              }
+            }
+          },
+          "10.19.198.26": {
+            "interface": "ge-0/0/2.0",
+            "state": "Full",
+            "neighbor_id": "10.19.198.239",
+            "address": "10.19.198.26",
+            "priority": 1,
+            "dead_time": 39,
+            "area": "0.0.0.8",
+            "options": "0x52",
+            "dr_id": "0.0.0.0",
+            "bdr_id": "0.0.0.0",
+            "up": "1w5d 20:40:14",
+            "adjacent": "1w5d 20:40:14",
+            "spring_adjacency_labels": {
+              "167966": {
+                "flags": "BVL",
+                "adj_sid_type": "Protected"
+              },
+              "167967": {
+                "flags": "VL",
+                "adj_sid_type": "UnProtected"
+              }
+            },
+            "topologies": {
+              "default": {
+                "topology_id": "0",
+                "state": "Bidirectional"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
