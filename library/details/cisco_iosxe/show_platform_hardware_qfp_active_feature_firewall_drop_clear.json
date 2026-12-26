@@ -1,0 +1,57 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature firewall drop clear",
+  "schema": {
+    "name": "QfpFirewallDropResult",
+    "fields": {
+      "drops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Firewall drop reason without the verbose code.",
+          "value": {
+            "name": "FirewallDrop",
+            "fields": {
+              "packets": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": "Packet counts in CLI order for this reason."
+              },
+              "code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "counts_cleared": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Drop counters with the clearing confirmation",
+      "input": "show platform hardware qfp active feature firewall drop clear\n-------------------------------------------------------------------------------\nDrop Reason                                                             Packets\n-------------------------------------------------------------------------------\nPacket rcvd in SCB close state                                                7\nAll drop counts cleared.",
+      "expected": {
+        "drops": {
+          "Packet rcvd in SCB close state": {
+            "packets": [
+              7
+            ]
+          }
+        },
+        "counts_cleared": true
+      }
+    }
+  ]
+}

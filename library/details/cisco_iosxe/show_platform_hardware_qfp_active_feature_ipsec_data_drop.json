@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature ipsec data drop",
+  "schema": {
+    "name": "QfpIpsecDropResult",
+    "fields": {
+      "drops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPsec drop type number.",
+          "value": {
+            "name": "IpsecDrop",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Nonzero IPsec packet drop counters",
+      "input": "spk1-dc1#show platform hardware qfp active feature ipsec data drop\n------------------------------------------------------------------------\nDrop Type  Name                                     Packets             \n------------------------------------------------------------------------\n        4  IN_US_V4_PKT_SA_NOT_FOUND_SPI                           67643\n        8  IN_US_CL_V4_PKT_FAILED_POLICY                           11019\n\n\n       32  OUT_V4_PKT_HIT_INVALID_SA                               28583\n       33  OUT_V4_PKT_HIT_IKE_START_SP                        1763263723\n       44  OUT_OCT_HARD_EXPIRY                                   3223664\n\n       66  OCT_GEN_NOTIFY_SOFT_EXPIRY                          159949980\n       68  OCT_PKT_HIT_INVALID_SA                                   2797",
+      "expected": {
+        "drops": {
+          "4": {
+            "name": "IN_US_V4_PKT_SA_NOT_FOUND_SPI",
+            "packets": 67643
+          },
+          "8": {
+            "name": "IN_US_CL_V4_PKT_FAILED_POLICY",
+            "packets": 11019
+          },
+          "32": {
+            "name": "OUT_V4_PKT_HIT_INVALID_SA",
+            "packets": 28583
+          },
+          "33": {
+            "name": "OUT_V4_PKT_HIT_IKE_START_SP",
+            "packets": 1763263723
+          },
+          "44": {
+            "name": "OUT_OCT_HARD_EXPIRY",
+            "packets": 3223664
+          },
+          "66": {
+            "name": "OCT_GEN_NOTIFY_SOFT_EXPIRY",
+            "packets": 159949980
+          },
+          "68": {
+            "name": "OCT_PKT_HIT_INVALID_SA",
+            "packets": 2797
+          }
+        }
+      }
+    }
+  ]
+}

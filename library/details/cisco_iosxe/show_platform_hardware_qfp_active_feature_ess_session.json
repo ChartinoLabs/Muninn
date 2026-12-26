@@ -1,0 +1,87 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature ess session",
+  "schema": {
+    "name": "QfpEssSessionResult",
+    "fields": {
+      "current_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "current_tc_flows": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "ESS session ID.",
+          "value": {
+            "name": "EssSession",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "segment1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "segment_type1": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "segment2": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "segment_type2": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "feature": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "other": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PPP session with Ethernet and L2TPv3 segments",
+      "input": "show platform hardware qfp active feature ess session\n\nCurrent number sessions: 1\nCurrent number TC flow: 0\nFeature Type: A=Accounting D=Policing(DRL) F=FFR M=DSCP Marking L=L4redirect P=Portbundle T=TC\n\n   Session    Type      Segment1      SegType1      Segment2      SegType2 Feature Other\n----------------------------------------------------------------------------------------\n   4325392     PPP 0x0042001000001008    ETHER 0x0042001000002009   L2TPV3 -------\n",
+      "expected": {
+        "current_sessions": 1,
+        "current_tc_flows": 0,
+        "sessions": {
+          "4325392": {
+            "type": "PPP",
+            "segment1": "0x0042001000001008",
+            "segment_type1": "ETHER",
+            "segment2": "0x0042001000002009",
+            "segment_type2": "L2TPV3"
+          }
+        }
+      }
+    }
+  ]
+}

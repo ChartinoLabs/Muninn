@@ -1,0 +1,246 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature firewall client statistics",
+  "schema": {
+    "name": "QfpFirewallClientStatisticsResult",
+    "fields": {
+      "zone_pair_table_entry_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "filler_block_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "action_block_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "l7_params_block_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "statistics_table_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "statistics_block_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "class_name_table_entry_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vrf_interfaces_with_zone": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "zoned_interfaces": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "zones": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "zone_pairs_with_policy": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "avc_policies": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "inspect_parameter_map_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "multi_tenancy": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "pending_multi_tenancy": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vrf_related_objects": {
+        "type": {
+          "name": "VrfObjects",
+          "fields": {
+            "parameter_map_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "parameter_map_binding_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "stats": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "drop_stats": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "zone_related_objects": {
+        "type": {
+          "name": "ZoneObjects",
+          "fields": {
+            "parameter_map_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "parameter_map_binding_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "pools": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Name preceding pool in the section header.",
+          "value": {
+            "name": "Pool",
+            "fields": {
+              "number_of_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "entry_limit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "number_of_additions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "errors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Firewall error description.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Firewall object counts, pool statistics, and errors",
+      "input": "Zonepair table entry count: 1\nFiller block count: 2\nAction block count: 2\nL7 params block count: 0\nStatistics table count: 2\nStatistics block count: 8\nClass name table entry count: 2\nNumber of vrf interfaces with zone: 0\nNumber of zoned interfaces: 2\nNumber of zones: 2\nNumber of zone pairs with policy: 1\nNumber of AVC policy: 0\nInspect parameter map count: 1\nMulti-tenancy: No\nPending Multi-tenancy: No\nVRF related objects:\n\tVRF-ParameterMap count: 1,\n\tVRF-ParameterMap Binding count: 0,\n\tVRF stats: 1,\n\tVRF drop stats: 1\nZone related objects:\n\tZone-ParameterMap count: 0,\n\tZone-ParameterMap Binding count: 0\nSCB pool:\n\tnumber of entries: 16384,\n\tentry limit: 1048576,\n\tsize: 8913728,\n\tnumber of additions: 0\nSynflood Hostdb pool:\n\tnumber of entries: 5120,\n\tentry limit: 0, size: 983872,\n\tnumber of additions: 0\nSession Teardown pool:\n\tnumber of entries: 160,\n\tentry limit: 0,\n\tsize: 11072, number of additions: 0\nSyncookie Destination pool:\n\tnumber of entries: 5120,\n\tentry limit: 262144,\n\tsize: 656192, number of additions: 0\nErrors:\n\tFailed to zero global drop stats: 0,\n\tFailed to allocate drop stats: 0,\n\tFailed to zero global resource stats: 0,\n\tFailed to allocate resource stats: 0,\n\tFailed to walk vrf domains: 0,\n\tFailed to re-enable firewall: 0,\n\tFailed to disable firewall: 0,\n\tFailed to allocate clear command buffer: 0,\n\tFailed to send clear session IPC: 0\n",
+      "expected": {
+        "zone_pair_table_entry_count": 1,
+        "filler_block_count": 2,
+        "action_block_count": 2,
+        "l7_params_block_count": 0,
+        "statistics_table_count": 2,
+        "statistics_block_count": 8,
+        "class_name_table_entry_count": 2,
+        "vrf_interfaces_with_zone": 0,
+        "zoned_interfaces": 2,
+        "zones": 2,
+        "zone_pairs_with_policy": 1,
+        "avc_policies": 0,
+        "inspect_parameter_map_count": 1,
+        "multi_tenancy": "No",
+        "pending_multi_tenancy": "No",
+        "vrf_related_objects": {
+          "parameter_map_count": 1,
+          "parameter_map_binding_count": 0,
+          "stats": 1,
+          "drop_stats": 1
+        },
+        "zone_related_objects": {
+          "parameter_map_count": 0,
+          "parameter_map_binding_count": 0
+        },
+        "pools": {
+          "SCB": {
+            "number_of_entries": 16384,
+            "entry_limit": 1048576,
+            "size": 8913728,
+            "number_of_additions": 0
+          },
+          "Synflood Hostdb": {
+            "number_of_entries": 5120,
+            "entry_limit": 0,
+            "size": 983872,
+            "number_of_additions": 0
+          },
+          "Session Teardown": {
+            "number_of_entries": 160,
+            "entry_limit": 0,
+            "size": 11072,
+            "number_of_additions": 0
+          },
+          "Syncookie Destination": {
+            "number_of_entries": 5120,
+            "entry_limit": 262144,
+            "size": 656192,
+            "number_of_additions": 0
+          }
+        },
+        "errors": {
+          "Failed to zero global drop stats": 0,
+          "Failed to allocate drop stats": 0,
+          "Failed to zero global resource stats": 0,
+          "Failed to allocate resource stats": 0,
+          "Failed to walk vrf domains": 0,
+          "Failed to re-enable firewall": 0,
+          "Failed to disable firewall": 0,
+          "Failed to allocate clear command buffer": 0,
+          "Failed to send clear session IPC": 0
+        }
+      }
+    }
+  ]
+}

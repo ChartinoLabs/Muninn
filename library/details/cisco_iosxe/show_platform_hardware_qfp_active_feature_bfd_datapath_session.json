@@ -1,0 +1,85 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature bfd datapath session",
+  "schema": {
+    "name": "QfpBfdDatapathSessionResult",
+    "fields": {
+      "total_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local BFD discriminator (LD).",
+          "value": {
+            "name": "BfdSession",
+            "fields": {
+              "rd": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pfcadm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BFD sessions on two subinterfaces",
+      "input": "show platform hardware qfp active feature bfd datapath session\n\nTotal number of session: 2\n\nLD     RD         TX         RX         State  PFCADM  Interface\n\n1      1          2099       2098       Up     001000  TenGigabitEthernet0/0/4.2\n\n3      3          2138       2142       Up     001000  TenGigabitEthernet0/0/4.1\n\n\n\nEN#\n\n--- 02:52:20 ---\n",
+      "expected": {
+        "total_sessions": 2,
+        "sessions": {
+          "1": {
+            "rd": 1,
+            "tx": 2099,
+            "rx": 2098,
+            "state": "Up",
+            "pfcadm": "001000",
+            "interface": "TenGigabitEthernet0/0/4.2"
+          },
+          "3": {
+            "rd": 3,
+            "tx": 2138,
+            "rx": 2142,
+            "state": "Up",
+            "pfcadm": "001000",
+            "interface": "TenGigabitEthernet0/0/4.1"
+          }
+        }
+      }
+    }
+  ]
+}

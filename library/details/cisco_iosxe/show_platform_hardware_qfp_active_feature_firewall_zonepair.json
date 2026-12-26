@@ -1,0 +1,242 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature firewall zonepair",
+  "schema": {
+    "name": "QfpFirewallZonePairResult",
+    "fields": {
+      "zone_pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Zone pair name.",
+          "value": {
+            "name": "ZonePair",
+            "fields": {
+              "id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "source_zone": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_zone_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "destination_zone": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "destination_zone_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "class_group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "class_group_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "lookup_data_in_sw": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "lookup_data_in_hw": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "classes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Class map name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Filler block address within the class.",
+                    "value": {
+                      "name": "ClassBlock",
+                      "fields": {
+                        "id": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "number_of_protocols": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "protocols": {
+                          "type": {
+                            "type": "list",
+                            "items": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "maxever_packets_per_flow": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "action_block_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "stats_table_address": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "stats_block_addresses": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "result": {
+                          "type": {
+                            "type": "list",
+                            "items": "str"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "filler_block_in_sw": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "filler_block_in_hw": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Zone pair with two blocks for the default class",
+      "input": "show platform hardware qfp active feature firewall zonepair\n\nZonepair name:zp-ge000-ge003 | id:1\n     Source zone name:ge0-0-0 | id:2\nDestination zone name:ge0-0-3 | id:1\n     Class group name:policy1 | id:14841376\nlookup data in sw: 0x00010003, 0x00084441\nlookup data in hw: 0x00010003, 0x00084441\n\nClass name:c-ftp-tcp | id:13549553\nNumber of Protocols: 4\nProtocols: 1, 2, 4, 18\nMaxever number of packet per flow: 25\nFiller block/Action block/Stats table addresses: 0x8967f400, 0x8d70f400, 0x898d7400\nStats blocks addresses: 0x8d716c00, 0x8d716c40, 0x8d716c80, 0x8d716cc0\nResult: 0x08000000, 0x8967f400\nFiller block in sw: 0x8d70f400898d7400\nFiller block in hw: 0x0000000c00000000\nAction block in hw:\n\nClass name:class-default | id:1593\nNumber of Protocols: 0\nMaxever number of packet per flow: 0\nFiller block/Action block/Stats table addresses: 0x8967f400, 0x8d70f400, 0x898d7400\nStats blocks addresses: 0x8d716c00, 0x8d716c40, 0x8d716c80, 0x8d716cc0\nResult: 0x08000000, 0x8967f400\nFiller block in sw: 0x8d70f400898d7400\nFiller block in hw: 0x0000000c00000000\nAction block in hw:\n\n\nClass name:class-default | id:1593\nNumber of Protocols: 0\nMaxever number of packet per flow: 0\nFiller block/Action block/Stats table addresses: 0x8967f408, 0x8d70f4f0, 0x898d7520\nResult: 0x81000000, 0x8967f408\nFiller block in sw: 0x8d70f4f0898d7520\nFiller block in hw: 000000000000000000\nAction block in hw:",
+      "expected": {
+        "zone_pairs": {
+          "zp-ge000-ge003": {
+            "id": 1,
+            "source_zone": "ge0-0-0",
+            "source_zone_id": 2,
+            "destination_zone": "ge0-0-3",
+            "destination_zone_id": 1,
+            "class_group": "policy1",
+            "class_group_id": 14841376,
+            "lookup_data_in_sw": [
+              "0x00010003",
+              "0x00084441"
+            ],
+            "lookup_data_in_hw": [
+              "0x00010003",
+              "0x00084441"
+            ],
+            "classes": {
+              "c-ftp-tcp": {
+                "0x8967f400": {
+                  "id": 13549553,
+                  "action_block_address": "0x8d70f400",
+                  "stats_table_address": "0x898d7400",
+                  "number_of_protocols": 4,
+                  "protocols": [
+                    1,
+                    2,
+                    4,
+                    18
+                  ],
+                  "maxever_packets_per_flow": 25,
+                  "stats_block_addresses": [
+                    "0x8d716c00",
+                    "0x8d716c40",
+                    "0x8d716c80",
+                    "0x8d716cc0"
+                  ],
+                  "result": [
+                    "0x08000000",
+                    "0x8967f400"
+                  ],
+                  "filler_block_in_sw": "0x8d70f400898d7400",
+                  "filler_block_in_hw": "0x0000000c00000000"
+                }
+              },
+              "class-default": {
+                "0x8967f400": {
+                  "id": 1593,
+                  "action_block_address": "0x8d70f400",
+                  "stats_table_address": "0x898d7400",
+                  "number_of_protocols": 0,
+                  "maxever_packets_per_flow": 0,
+                  "stats_block_addresses": [
+                    "0x8d716c00",
+                    "0x8d716c40",
+                    "0x8d716c80",
+                    "0x8d716cc0"
+                  ],
+                  "result": [
+                    "0x08000000",
+                    "0x8967f400"
+                  ],
+                  "filler_block_in_sw": "0x8d70f400898d7400",
+                  "filler_block_in_hw": "0x0000000c00000000"
+                },
+                "0x8967f408": {
+                  "id": 1593,
+                  "action_block_address": "0x8d70f4f0",
+                  "stats_table_address": "0x898d7520",
+                  "number_of_protocols": 0,
+                  "maxever_packets_per_flow": 0,
+                  "result": [
+                    "0x81000000",
+                    "0x8967f408"
+                  ],
+                  "filler_block_in_sw": "0x8d70f4f0898d7520",
+                  "filler_block_in_hw": "000000000000000000"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

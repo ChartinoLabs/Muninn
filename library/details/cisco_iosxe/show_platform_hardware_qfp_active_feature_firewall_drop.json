@@ -1,0 +1,76 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature firewall drop",
+  "schema": {
+    "name": "QfpFirewallDropResult",
+    "fields": {
+      "drops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Firewall drop reason without the verbose code.",
+          "value": {
+            "name": "FirewallDrop",
+            "fields": {
+              "packets": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": "Packet counts in CLI order for this reason."
+              },
+              "code": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "counts_cleared": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Firewall drop reasons and packet counts",
+      "input": "-------------------------------------------------------------------------------\nDrop Reason                                                             Packets\n-------------------------------------------------------------------------------\nPolicy drop:classify result                                                  10\nFirewall invalid zone                                                        25\nInvalid L4 header                                                            10\nFirewall Create Session fail                                                774\nNot a session initiator                                                       2\n",
+      "expected": {
+        "drops": {
+          "Policy drop:classify result": {
+            "packets": [
+              10
+            ]
+          },
+          "Firewall invalid zone": {
+            "packets": [
+              25
+            ]
+          },
+          "Invalid L4 header": {
+            "packets": [
+              10
+            ]
+          },
+          "Firewall Create Session fail": {
+            "packets": [
+              774
+            ]
+          },
+          "Not a session initiator": {
+            "packets": [
+              2
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
