@@ -27,6 +27,7 @@ class RipProcessWithNulls(TypedDict):
     max_paths: int | None
     state: str | None
     ipv4_interfaces: list[str] | None
+    ipv6_interfaces: list[str] | None
     redistributing: (
         dict[
             Annotated[str, SchemaDoc(text="Source protocol for RIP redistribution.")],
@@ -45,7 +46,7 @@ class VrfEntryWithNulls(TypedDict):
 
 
 class ShowIpRipResultWithNulls(TypedDict):
-    """Schema for 'show ip rip' output."""
+    """Schema for 'show ip rip' and its IPv6 form output."""
 
     isolate_mode: str | None
     mmode: str | None

@@ -27,7 +27,7 @@ class RipRouteModel(MuninnModel):
     next_hop_count: int | None = None
     next_hops: (
         dict[
-            Annotated[str, SchemaDoc(text="IPv4 address printed after via.")],
+            Annotated[str, SchemaDoc(text="IPv4 or IPv6 address printed after via.")],
             list[PathModel],
         ]
         | None
@@ -52,7 +52,7 @@ class VrfEntryModel(MuninnModel):
 
 
 class ShowIpRipRouteModel(MuninnModel):
-    """Schema for 'show ip rip route' output."""
+    """Schema for 'show ip rip route' and its IPv6 form output."""
 
     vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], VrfEntryModel]
 

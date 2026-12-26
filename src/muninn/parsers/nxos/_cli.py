@@ -84,3 +84,55 @@ def port_cells(
     return canonical_interface_name(port, os=OS.CISCO_NXOS), aligned_cells(
         line, positions, right=right, skip=len(port)
     )
+
+
+def named_rows(
+    rows: list[str], width: int, next_column: int
+) -> Iterator[tuple[str, str, int]]:
+    """Separate long names without shifting the following columns."""
+    source = iter(rows)
+    for raw in source:
+        row = raw.strip()
+        if re.fullmatch(r"[-= ]+", row):
+            continue
+        name = row.split()[0]
+        if len(name) >= width and row == name:
+            continuation = next(source, "")
+            if not continuation.startswith(" "):
+                raise ValueError(f"Incomplete table row: {row}")
+            yield name, continuation[len(raw) - len(raw.lstrip()) :], 0
+        else:
+            # Split a run-on name only when the following column lines up.
+            tail = row[len(name) :]
+            following = len(row) - len(tail.lstrip())
+            if len(name) > width and (
+                following in (next_column, next_column + 1)
+                or (
+                    following == len(name) + 1
+                    and row[next_column - 2 : next_column] == "  "
+                )
+            ):
+                name = row[:width]
+            yield name, row, len(name)
+
+
+def text_cells(row: str, positions: tuple[int, ...], skip: int = 0) -> list[str]:
+    """Locate multiword columns split by padding, including blank cells."""
+    tokens = list(re.compile(r"\S+(?: \S+)*").finditer(row, skip))
+    if (positions[0] == 0 and len(tokens) < 2) or (
+        skip and tokens and tokens[0].start() < positions[0] - 4
+    ):
+        raise ValueError(f"Invalid table row: {row}")
+    if len(tokens) == len(positions):
+        return [token[0] for token in tokens]
+    if not tokens or len(tokens) > len(positions):
+        raise ValueError(f"Invalid table row: {row}")
+    cells = [""] * len(positions)
+    for token in tokens:
+        index = min(
+            range(len(positions)), key=lambda i: abs(positions[i] - token.start())
+        )
+        if cells[index] or abs(positions[index] - token.start()) > 4:
+            raise ValueError(f"Misaligned table row: {row}")
+        cells[index] = token[0]
+    return cells

@@ -1,7 +1,7 @@
 """Multicast routes and route totals shared by NX-OS routing tables."""
 
 import re
-from typing import Annotated, NotRequired, TypedDict
+from typing import Annotated, NotRequired, TypedDict, cast
 
 from muninn.parsers.nxos._multicast import (
     COUNT,
@@ -11,7 +11,8 @@ from muninn.parsers.nxos._multicast import (
     present,
     vrf_blocks,
 )
-from muninn.patterns import INTERFACE_NAME
+from muninn.parsers.nxos._routing import row_fields
+from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.schema import InterfaceName, Prefix, SchemaDoc
 
 Source = Annotated[str, SchemaDoc("Source prefix or * for all sources.")]
@@ -187,3 +188,32 @@ def translation(line: str, address: str) -> tuple[str, str, Translation]:
     if present(match[4]):
         ports["udp_dst"] = int(match[4])
     return match[1], match[2], ports
+
+
+FabricNode = Annotated[str, SchemaDoc("Fabric node address or 'This node'.")]
+
+
+class InterestedNode(TypedDict, total=False):
+    """Fabric node role, uptime, and upstream neighbor."""
+
+    role: str
+    uptime: str
+    rpf_neighbor: str
+
+
+_NODE = re.compile(
+    rf"(This node|{IPV4_ADDRESS})(?: \((?P<role>[^)]+)\))?, uptime: (?P<uptime>\S+)"
+    r"(?: RPF Neighbor: (?P<rpf_neighbor>\S+))?"
+)
+
+
+def interested_nodes(rows: list[str]) -> dict[str, InterestedNode]:
+    """Read the node list below a fabric multicast route."""
+    if rows[0] != "Interested Fabric Nodes:":
+        raise ValueError(f"Expected fabric node heading: {rows[0]}")
+    nodes: dict[str, InterestedNode] = {}
+    for row in rows[1:]:
+        if not (match := _NODE.fullmatch(row)):
+            raise ValueError(f"Invalid interested fabric node: {row}")
+        insert(nodes, match[1], cast(InterestedNode, row_fields(match)), row)
+    return nodes
