@@ -9,13 +9,14 @@ from muninn.schema import SchemaDoc
 
 
 class RsaKeyEntryWithNulls(TypedDict):
-    """Schema for a single public RSA key entry."""
+    """Schema for a single public RSA or EC key entry."""
 
     key_name: str
     key_type: str
     generated_at: str
     usage: str
     exportable: bool
+    curve: str | None
     key_size_bits: int | None
     size_bits: int | None
     key_data: str | None
@@ -23,6 +24,7 @@ class RsaKeyEntryWithNulls(TypedDict):
     cryptographic_device: str | None
     temporary: bool | None
     redundancy_enabled: bool | None
+    redundancy: str | None
 
 
 class ShowCryptoKeyMypubkeyRsaResultWithNulls(TypedDict):

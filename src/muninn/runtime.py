@@ -447,6 +447,8 @@ _NOTHING_TO_REPORT = {
         r"|vpdn tunnel)\s+)?%%?No active L2TP tunnels(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show subscriber session (?:all|detail)\s+)?"
         r"%No active Subscriber Sessions(?:\s+\S+[#>])?"
+        r"|(?:(?:\S+[#>] ?)?show hw-module \S+ security-lock status\s+)?"
+        r"DEVICE NOT SUPPORTED(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>] ?)?show cts credentials\s+)?"
         r"No CTS credentials exist\.(?:\s+\S+[#>])?"
         r"|(?:(?:\S*[#>]\s*)?sh(?:ow)? clns neighbors detail\s+)?"

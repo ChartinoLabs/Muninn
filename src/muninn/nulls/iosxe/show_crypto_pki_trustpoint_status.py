@@ -40,6 +40,7 @@ class TrustpointEntryWithNulls(TypedDict):
         ]
         | None
     )
+    last_enrollment_status: str | None
     state: TrustpointStateWithNulls | None
 
 

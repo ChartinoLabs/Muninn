@@ -71,6 +71,7 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         "ios/show_snmp_user/001_basic/expected.json",
         # "None" reports that a trustpoint has no certificate request.
         "iosxe/show_crypto_pki_trustpoint_status/001_basic/expected.json",
+        "iosxe/show_crypto_pki_trustpoints_status/001_enrollment/expected.json",
         # NONE means that no version of this transceiver supports DOM.
         "iosxe/show_interfaces_transceiver_supported-list/001_management/expected.json",
         "iosxe/show_interfaces_transceiver_supported-list/002_basic/expected.json",

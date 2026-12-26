@@ -573,7 +573,12 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
 
 # Legacy fixtures that still use ``|`` in JSON object keys (rare). Prefer nesting over
 # adding here.
-_PIPE_IN_DICT_KEY_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset()
+_PIPE_IN_DICT_KEY_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
+    {
+        # Command regexes contain literal alternation operators.
+        "iosxe/show_system_insecure_profile/001_modules/expected.json",
+    }
+)
 
 
 def _discover_expected_json_files() -> list[Path]:

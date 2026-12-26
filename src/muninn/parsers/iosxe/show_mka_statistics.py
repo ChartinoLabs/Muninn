@@ -1,10 +1,12 @@
 """Parser for 'show mka statistics' command on IOS-XE."""
 
 import re
+from collections.abc import Iterable
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._security import PLACEHOLDER
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -160,11 +162,8 @@ _SEC_SAK_USE_FAIL = re.compile(r"^SAK\s+USE\s+Failures$", re.I)
 
 # Dotted-leader counter rows: ``Label.... 12`` and quoted breakdown rows
 # ``"Distributed SAK"..... 1``.
-_KV_RE = re.compile(r"^(?P<label>.+?)\.{2,}\s*(?P<value>\d+)\s*$")
-_BREAKDOWN_RE = re.compile(
-    r'^"(?P<label>Distributed\s+(?:SAK|CAK))"\.{2,}\s*(?P<value>\d+)\s*$',
-    re.I,
-)
+_KV_RE = re.compile(rf"^(?P<label>.+?)\.{{2,}}\s*(?:(?P<value>\d+)|{PLACEHOLDER})\s*$")
+_BREAKDOWN_RE = re.compile(r'"Distributed\s+(SAK|CAK)"', re.I)
 
 
 # Label -> canonical key mappings for each section. Using exact dotted-label
@@ -242,9 +241,11 @@ _MKPDU_TOTALS_MAP = {
 class _Acc:
     """Accumulator that walks the output line-by-line tracking section state."""
 
-    __slots__ = ("section", "mkpdu_target", "data")
+    __slots__ = ("section", "mkpdu_target", "data", "strict", "seen")
 
-    def __init__(self) -> None:
+    def __init__(self, *, strict: bool = False) -> None:
+        self.strict = strict
+        self.seen: set[tuple[str, str]] = set()
         self.section: str | None = None
         # Which MKPDU bucket the next "Distributed SAK/CAK" breakdown row goes
         # into: either ``mkpdus_validated_and_received_breakdown`` or
@@ -254,18 +255,23 @@ class _Acc:
 
     def feed(self, raw: str) -> None:
         line = raw.strip()
-        if not line:
+        if not line or line == "MKA Global Statistics" or re.fullmatch("=+", line):
             return
         if self._maybe_switch_section(line):
             return
-        if self._maybe_breakdown(line):
-            return
         m = _KV_RE.match(line)
         if not m:
+            if self.strict:
+                raise ValueError(f"Invalid MKA counter: {line}")
             return
-        label = m.group("label").strip().lower()
-        value = int(m.group("value"))
-        self._record(label, value)
+        if not self.strict and not m["value"]:
+            return
+        label = m["label"].strip().lower()
+        value = int(m["value"]) if m["value"] else None
+        if breakdown := _BREAKDOWN_RE.fullmatch(label):
+            self._breakdown("distributed_" + breakdown[1], value, line)
+        else:
+            self._record(label, value, line)
 
     def _maybe_switch_section(self, line: str) -> bool:
         for section, pattern in _SECTION_HEADERS:
@@ -275,46 +281,37 @@ class _Acc:
                 return True
         return False
 
-    def _maybe_breakdown(self, line: str) -> bool:
-        if self.section != "mkpdu_statistics":
-            return False
-        m = _BREAKDOWN_RE.match(line)
-        if not m:
-            return False
+    def _breakdown(self, key: str, value: int | None, line: str) -> None:
         if self.mkpdu_target is None:
-            # Stray breakdown row before any totals row; ignore.
-            return True
-        label = m.group("label").lower()
-        key = "distributed_sak" if "sak" in label else "distributed_cak"
+            if self.strict:
+                raise ValueError(f"Unattached MKA breakdown: {line}")
+            return
+        self._check_duplicate(self.mkpdu_target, key, line)
+        if value is None:
+            return
         section = self.data.setdefault("mkpdu_statistics", {})
         bucket = section.setdefault(self.mkpdu_target, {})
         if isinstance(bucket, dict):
-            bucket[key] = int(m.group("value"))
-        return True
+            bucket[key] = value
 
-    def _record(self, label: str, value: int) -> None:
-        if self.section is None:
+    def _check_duplicate(self, section: str, key: str, line: str) -> None:
+        if self.strict:
+            if (section, key) in self.seen:
+                raise ValueError(f"Duplicate MKA counter: {line}")
+            self.seen.add((section, key))
+
+    def _record(self, label: str, value: int | None, line: str) -> None:
+        if self.section is None or not (
+            key := _SECTION_FIELD_MAPS[self.section].get(label)
+        ):
+            if self.strict:
+                raise ValueError(f"Unknown MKA counter: {line}")
             return
-        section_map = _SECTION_FIELD_MAPS.get(self.section)
-        if section_map is None:
-            return
+        self._check_duplicate(self.section, key, line)
+        if value is not None:
+            self.data.setdefault(self.section, {})[key] = value
         if self.section == "mkpdu_statistics":
-            totals_key = _MKPDU_TOTALS_MAP.get(label)
-            if totals_key is not None:
-                section = self.data.setdefault("mkpdu_statistics", {})
-                section[totals_key] = value
-                # The next breakdown rows belong with this total.
-                self.mkpdu_target = (
-                    "mkpdus_validated_and_received_breakdown"
-                    if totals_key == "mkpdus_validated_and_received"
-                    else "mkpdus_transmitted_breakdown"
-                )
-            return
-        key = section_map.get(label)
-        if key is None:
-            return
-        bucket = self.data.setdefault(self.section, {})
-        bucket[key] = value
+            self.mkpdu_target = f"{key}_breakdown"
 
     def result(self) -> ShowMkaStatisticsResult:
         if not self.data:
@@ -341,8 +338,7 @@ _SECTION_FIELD_MAPS: dict[str, dict[str, str]] = {
     "mka_session_totals": _SESSION_TOTALS_MAP,
     "ca_statistics": _CA_STATS_MAP,
     "sa_statistics": _SA_STATS_MAP,
-    # ``mkpdu_statistics`` is handled specially in ``_record``.
-    "mkpdu_statistics": {},
+    "mkpdu_statistics": _MKPDU_TOTALS_MAP,
     "session_failures": _SESSION_FAIL_MAP,
     "sak_failures": _SAK_FAIL_MAP,
     "ca_failures": _CA_FAIL_MAP,
@@ -363,6 +359,16 @@ def _build_result(
     if failures:
         result["mka_error_counter_totals"] = failures
     return cast(ShowMkaStatisticsResult, result)
+
+
+def parse_statistics(
+    rows: Iterable[str], *, strict: bool = False
+) -> ShowMkaStatisticsResult:
+    """Read the counters shared by MKA statistics and summary."""
+    acc = _Acc(strict=strict)
+    for row in rows:
+        acc.feed(row)
+    return acc.result()
 
 
 @register(OS.CISCO_IOSXE, "show mka statistics")
@@ -386,7 +392,4 @@ class ShowMkaStatisticsParser(
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        acc = _Acc()
-        for line in output.splitlines():
-            acc.feed(line)
-        return acc.result()
+        return parse_statistics(output.splitlines())
