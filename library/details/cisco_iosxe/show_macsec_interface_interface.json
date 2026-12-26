@@ -1,0 +1,262 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show macsec interface <interface>",
+  "schema": {
+    "name": "ShowMacsecInterfaceResult",
+    "fields": {
+      "macsec": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "replay_protect": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "replay_window": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "include_sci": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "use_es_enable": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "use_scb_enable": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "admin_pt2pt_mac": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "pt2pt_mac_operational": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cipher": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "confidentiality_offset": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "capabilities": {
+        "type": {
+          "name": "Capabilities",
+          "fields": {
+            "icv_length": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "data_length_change_supported": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "max_rx_sa": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max_tx_sa": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max_rx_sc": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "max_tx_sc": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "validate_frames": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "pn_threshold_notification_support": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "ciphers_supported": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "access_control": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cleartag_details": {
+        "type": {
+          "name": "Cleartag",
+          "fields": {
+            "type": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "vlan_id1": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "transmit": {
+        "type": {
+          "name": "Direction",
+          "fields": {
+            "channels": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Secure channel identifier.",
+                "value": {
+                  "name": "Channel",
+                  "fields": {
+                    "sc_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "elapsed_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "start_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "current_an": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "previous_an": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_pn": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "rx_sa_count": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "sa_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "confidentiality": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sak_unchanged": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sa_create_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sa_start_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sc_statistics": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Packet or byte counter label.",
+                        "value": "int"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "sa_statistics": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Packet or byte counter label.",
+                        "value": "int"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            },
+            "port_statistics": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Packet or byte counter label.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "receive": {
+        "type": {
+          "type": "ref",
+          "name": "Direction"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

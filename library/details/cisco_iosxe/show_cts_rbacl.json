@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts rbacl",
+  "schema": {
+    "name": "ShowCtsRbaclResult",
+    "fields": {
+      "rbacl_ip_version_supported": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "rbacls": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Role-based ACL name.",
+          "value": {
+            "name": "Rbacl",
+            "fields": {
+              "ip_protocol_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "refcnt": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flag": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "stale": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sessions_installed": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "num_aces": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "aces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Four IPv4 RBACLs with TCP destination ports",
+      "input": "CTS RBACL Policy\n================\nRBACL IP Version Supported: IPv4 & IPv6\n  name   = TCP_51005-01\n  IP protocol version = IPV4\n  refcnt = 2\n  flag   = 0x41000000\n  stale  = FALSE\n  RBACL ACEs:\n    permit tcp dst eq 51005\n  name   = TCP_51060-02\n  IP protocol version = IPV4\n  refcnt = 4\n  flag   = 0x41000000\n  stale  = FALSE\n  RBACL ACEs:\n    permit tcp dst eq 51060\n  name   = TCP_51144-01\n  IP protocol version = IPV4\n  refcnt = 10\n  flag   = 0x41000000\n  stale  = FALSE\n  RBACL ACEs:\n    permit tcp dst eq 51144\n  name   = TCP_51009-01\n  IP protocol version = IPV4\n  refcnt = 2\n  flag   = 0x41000000\n  stale  = FALSE\n  RBACL ACEs:\n    permit tcp dst eq 51009\n",
+      "expected": {
+        "rbacl_ip_version_supported": "IPv4 & IPv6",
+        "rbacls": {
+          "TCP_51005-01": {
+            "ip_protocol_version": "IPV4",
+            "flag": "0x41000000",
+            "stale": "FALSE",
+            "aces": [
+              "permit tcp dst eq 51005"
+            ],
+            "refcnt": 2
+          },
+          "TCP_51060-02": {
+            "ip_protocol_version": "IPV4",
+            "flag": "0x41000000",
+            "stale": "FALSE",
+            "aces": [
+              "permit tcp dst eq 51060"
+            ],
+            "refcnt": 4
+          },
+          "TCP_51144-01": {
+            "ip_protocol_version": "IPV4",
+            "flag": "0x41000000",
+            "stale": "FALSE",
+            "aces": [
+              "permit tcp dst eq 51144"
+            ],
+            "refcnt": 10
+          },
+          "TCP_51009-01": {
+            "ip_protocol_version": "IPV4",
+            "flag": "0x41000000",
+            "stale": "FALSE",
+            "aces": [
+              "permit tcp dst eq 51009"
+            ],
+            "refcnt": 2
+          }
+        }
+      }
+    }
+  ]
+}

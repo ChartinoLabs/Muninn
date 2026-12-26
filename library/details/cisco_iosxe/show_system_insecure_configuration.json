@@ -1,0 +1,323 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show system insecure configuration",
+  "schema": {
+    "name": "ShowSystemInsecureConfigurationResult",
+    "fields": {
+      "generated": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_active_insecure_commands": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "database_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "scan_status": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "next_update": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "database_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "commands": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Active CLI command.",
+          "value": {
+            "name": "Configuration",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "remediation": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "entry_number": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "module": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "config_mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "severity": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "parent_commands": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Parent configuration command.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Active CLI command.",
+            "value": {
+              "type": "ref",
+              "name": "Configuration"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "database_summary": {
+        "type": {
+          "name": "Summary",
+          "fields": {
+            "total_active_entries_processed": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "queue_status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "memory_status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "database_integrity": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "recommendations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Security recommendation heading.",
+          "value": {
+            "name": "Guidance",
+            "fields": {
+              "number": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "actions": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "display_status": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active database with repeated commands under different VTY ranges",
+      "input": "9300_L2_DUT#show system insecure configuration\n=============================================================\n          ACTIVE INSECURE CONFIGURATION DATABASE\n=============================================================\nGenerated: Active Configuration Analysis\nTotal Active Insecure Commands: 9\nDatabase Type: Active (Current State)\nScan Status: Complete\nNext Update: No pending updates\nDatabase State: Stable\n=============================================================\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processing 9 active insecure CLI entries\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [1/9]\n+-------------------------------------------------------------\n|               Module: TFTP\n|       Parent Command: NA\n|          CLI Command: ip tftp source-interface GigabitEthernet0/0\n|          Description: TFTP service enabled - unencrypted file transfer protocol vulnerable to eavesdropping and tampering\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Transition to secure file transfer methods using SCP, SFTP, HTTPS protocols\n|          Config Mode: configure\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 1: ip tftp source-interface GigabitEthernet0/0\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [2/9]\n+-------------------------------------------------------------\n|               Module: SNMP\n|       Parent Command: NA\n|          CLI Command: snmp-server community campus RW\n|          Description: SNMP Community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure SNMP v3 User\n|          Config Mode: configure\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 2: snmp-server community campus RW\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [3/9]\n+-------------------------------------------------------------\n|               Module: SNMP\n|       Parent Command: NA\n|          CLI Command: snmp-server community public RW\n|          Description: SNMP Community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure SNMP v3 User\n|          Config Mode: configure\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 3: snmp-server community public RW\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [4/9]\n+-------------------------------------------------------------\n|               Module: SNMP\n|       Parent Command: NA\n|          CLI Command: snmp-server community RW RO\n|          Description: SNMP Community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure SNMP v3 User\n|          Config Mode: configure\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 4: snmp-server community RW RO\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [5/9]\n+-------------------------------------------------------------\n|               Module: SNMP\n|       Parent Command: NA\n|          CLI Command: snmp-server host 172.19.48.220 vrf Mgmt-vrf version 2c public\n|          Description: SNMP Host configured with insecure version 1 or 2c - transmits data without encryption\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure SNMP v3 User\n|          Config Mode: configure\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 5: snmp-server host 172.19.48.220 vrf Mgmt-vrf version 2c public\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [6/9]\n+-------------------------------------------------------------\n|               Module: LINE\n|       Parent Command: line vty 0 4\n|          CLI Command: transport input all\n|          Description: Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Migrate to secure SSH-based remote access\n|          Config Mode: line\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 6: transport input all\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [7/9]\n+-------------------------------------------------------------\n|               Module: LINE\n|       Parent Command: line vty 0 4\n|          CLI Command: transport output all\n|          Description: Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Migrate to secure SSH-based remote access\n|          Config Mode: line\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 7: transport output all\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [8/9]\n+-------------------------------------------------------------\n|               Module: LINE\n|       Parent Command: line vty 5 31\n|          CLI Command: transport input all\n|          Description: Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Migrate to secure SSH-based remote access\n|          Config Mode: line\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 8: transport input all\n\n+-------------------------------------------------------------\n| ACTIVE INSECURE CONFIGURATION ENTRY [9/9]\n+-------------------------------------------------------------\n|               Module: LINE\n|       Parent Command: line vty 5 31\n|          CLI Command: transport output all\n|          Description: Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Migrate to secure SSH-based remote access\n|          Config Mode: line\n|               Status: ACTIVE\n|             Severity: HIGH\n+-------------------------------------------------------------\nSECURE_CONFIG_ACTIVE_INSECURE_CONFIG_DB_WALK: Processed entry 9: transport output all\n\n=============================================================\n                    DATABASE SUMMARY\n=============================================================\nTotal Active Entries Processed: 9\nQueue Status: Preserved (read-only traversal)\nMemory Status: Allocated and stable\nDatabase Integrity: Verified\n\n=============================================================\n                 SECURITY RECOMMENDATIONS\n=============================================================\n1. IMMEDIATE ACTION REQUIRED:\n   - Review all 9 insecure configurations above\n   - Follow remediation steps for each entry\n   - Prioritize HIGH severity configurations\n\n2. ONGOING MONITORING:\n   - Monitor active configuration changes\n   - Implement automated security scanning\n   - Regular security configuration audits\n\n3. COMPLIANCE REQUIREMENTS:\n   - Document all remediation actions\n   - Maintain security configuration baseline\n   - Schedule periodic security reviews\n=============================================================\ndisplay_insecure_config_summary: Successfully displayed active database with 9 entries\ndisplay_insecure_config_summary: Active insecure configuration database walk completed\n",
+      "expected": {
+        "generated": "Active Configuration Analysis",
+        "total_active_insecure_commands": 9,
+        "database_type": "Active (Current State)",
+        "scan_status": "Complete",
+        "next_update": "No pending updates",
+        "database_state": "Stable",
+        "commands": {
+          "ip tftp source-interface GigabitEthernet0/0": {
+            "description": "TFTP service enabled - unencrypted file transfer protocol vulnerable to eavesdropping and tampering",
+            "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+            "remediation": "Transition to secure file transfer methods using SCP, SFTP, HTTPS protocols",
+            "entry_number": 1,
+            "module": "TFTP",
+            "config_mode": "configure",
+            "status": "ACTIVE",
+            "severity": "HIGH"
+          },
+          "snmp-server community campus RW": {
+            "description": "SNMP Community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping",
+            "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+            "remediation": "Configure SNMP v3 User",
+            "entry_number": 2,
+            "module": "SNMP",
+            "config_mode": "configure",
+            "status": "ACTIVE",
+            "severity": "HIGH"
+          },
+          "snmp-server community public RW": {
+            "description": "SNMP Community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping",
+            "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+            "remediation": "Configure SNMP v3 User",
+            "entry_number": 3,
+            "module": "SNMP",
+            "config_mode": "configure",
+            "status": "ACTIVE",
+            "severity": "HIGH"
+          },
+          "snmp-server community RW RO": {
+            "description": "SNMP Community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping",
+            "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+            "remediation": "Configure SNMP v3 User",
+            "entry_number": 4,
+            "module": "SNMP",
+            "config_mode": "configure",
+            "status": "ACTIVE",
+            "severity": "HIGH"
+          },
+          "snmp-server host 172.19.48.220 vrf Mgmt-vrf version 2c public": {
+            "description": "SNMP Host configured with insecure version 1 or 2c - transmits data without encryption",
+            "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+            "remediation": "Configure SNMP v3 User",
+            "entry_number": 5,
+            "module": "SNMP",
+            "config_mode": "configure",
+            "status": "ACTIVE",
+            "severity": "HIGH"
+          }
+        },
+        "parent_commands": {
+          "line vty 0 4": {
+            "transport input all": {
+              "description": "Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data",
+              "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+              "remediation": "Migrate to secure SSH-based remote access",
+              "entry_number": 6,
+              "module": "LINE",
+              "config_mode": "line",
+              "status": "ACTIVE",
+              "severity": "HIGH"
+            },
+            "transport output all": {
+              "description": "Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data",
+              "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+              "remediation": "Migrate to secure SSH-based remote access",
+              "entry_number": 7,
+              "module": "LINE",
+              "config_mode": "line",
+              "status": "ACTIVE",
+              "severity": "HIGH"
+            }
+          },
+          "line vty 5 31": {
+            "transport input all": {
+              "description": "Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data",
+              "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+              "remediation": "Migrate to secure SSH-based remote access",
+              "entry_number": 8,
+              "module": "LINE",
+              "config_mode": "line",
+              "status": "ACTIVE",
+              "severity": "HIGH"
+            },
+            "transport output all": {
+              "description": "Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data",
+              "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+              "remediation": "Migrate to secure SSH-based remote access",
+              "entry_number": 9,
+              "module": "LINE",
+              "config_mode": "line",
+              "status": "ACTIVE",
+              "severity": "HIGH"
+            }
+          }
+        },
+        "database_summary": {
+          "total_active_entries_processed": 9,
+          "queue_status": "Preserved (read-only traversal)",
+          "memory_status": "Allocated and stable",
+          "database_integrity": "Verified"
+        },
+        "recommendations": {
+          "IMMEDIATE ACTION REQUIRED": {
+            "number": 1,
+            "actions": [
+              "Review all 9 insecure configurations above",
+              "Follow remediation steps for each entry",
+              "Prioritize HIGH severity configurations"
+            ]
+          },
+          "ONGOING MONITORING": {
+            "number": 2,
+            "actions": [
+              "Monitor active configuration changes",
+              "Implement automated security scanning",
+              "Regular security configuration audits"
+            ]
+          },
+          "COMPLIANCE REQUIREMENTS": {
+            "number": 3,
+            "actions": [
+              "Document all remediation actions",
+              "Maintain security configuration baseline",
+              "Schedule periodic security reviews"
+            ]
+          }
+        },
+        "display_status": [
+          "Successfully displayed active database with 9 entries",
+          "Active insecure configuration database walk completed"
+        ]
+      }
+    }
+  ]
+}

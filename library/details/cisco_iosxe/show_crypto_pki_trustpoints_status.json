@@ -1,0 +1,202 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto pki trustpoints status",
+  "schema": {
+    "name": "ShowCryptoPkiTrustpointStatusResult",
+    "fields": {
+      "trustpoints": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Trustpoint name.",
+          "value": {
+            "name": "TrustpointEntry",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "certificates": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Certificate type in lowercase with underscores in place of spaces.",
+                  "value": {
+                    "name": "CertificateInfo",
+                    "fields": {
+                      "subject_name": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "fingerprint_md5": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "fingerprint_sha1": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "last_enrollment_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": {
+                  "name": "TrustpointState",
+                  "fields": {
+                    "keys_generated": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "issuing_ca_authenticated": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "certificate_requests": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Six trustpoints including a last enrollment status",
+      "input": "Trustpoint SLA-TrustPoint:\n  Issuing CA certificate configured:\n    Subject Name:\n     cn=Cisco Licensing Root CA,o=Cisco\n    Fingerprint MD5: 1468DC18 250BDFCF 769C29DF E1F7E5A8 \n    Fingerprint SHA1: 5CA95FB6 E2980EC1 5AFB681B BB7E62B5 AD3FA8B8 \n  State:\n    Keys generated ............. No\n    Issuing CA authenticated ....... Yes\n    Certificate request(s) ..... None\n\n\nTrustpoint CISCO_IDEVID_SUDI:\n  Issuing CA certificate configured:\n    Subject Name:\n     cn=ACT2 SUDI CA,o=Cisco\n    Fingerprint MD5: 542F6E73 28DA2611 8E50685D EB4B7194 \n    Fingerprint SHA1: F6969BBD 48E5F612 5B934D01 E71FE9C2 7C6F547E \n  Router General Purpose certificate configured:\n    Subject Name:\n     cn=ISR4451-X/K9,ou=ACT-2 Lite SUDI,o=Cisco,serialNumber=PID:ISR4451-X/K9 SN:FOC23231DPE\n    Fingerprint MD5: 3BA7CDE7 F43CDA28 8F96E131 AB4482B9 \n    Fingerprint SHA1: 3AA661E0 BAEE254D 53863902 0321BE12 43989526 \n  State:\n    Keys generated ............. Yes (General Purpose, non-exportable)\n    Issuing CA authenticated ....... Yes\n    Certificate request(s) ..... Yes\n\n\nTrustpoint CISCO_IDEVID_SUDI0:\n  Issuing CA certificate configured:\n    Subject Name:\n     cn=Cisco Root CA 2048,o=Cisco Systems\n    Fingerprint MD5: BE395ABE 078AB112 1725CC1D 46343CB2 \n    Fingerprint SHA1: DE990CED 99E0431F 60EDC393 7E7CD5BF 0ED9E5FA \n  State:\n    Keys generated ............. No\n    Issuing CA authenticated ....... Yes\n    Certificate request(s) ..... None\n\n\nTrustpoint TP-self-signed-1215158049:\n  Issuing CA certificate configured:\n    Subject Name:\n     cn=IOS-Self-Signed-Certificate-1215158049\n    Fingerprint MD5: 59348561 E03F69D9 B61814E6 ACD487B5 \n    Fingerprint SHA1: 8BF1439D C53F25C1 B7FB1BF2 AA44BDAA 92FA4862 \n  Router General Purpose certificate configured:\n    Subject Name:\n     cn=IOS-Self-Signed-Certificate-1215158049\n    Fingerprint MD5: 59348561 E03F69D9 B61814E6 ACD487B5 \n    Fingerprint SHA1: 8BF1439D C53F25C1 B7FB1BF2 AA44BDAA 92FA4862 \n  State:\n    Keys generated ............. Yes (General Purpose, non-exportable)\n    Issuing CA authenticated ....... Yes\n    Certificate request(s) ..... Yes\n\n\nTrustpoint PROXY-SIGNING-CA:\n  Issuing CA certificate configured:\n    Subject Name:\n     cn=176vManCluster,ou=SDWAN-ENT,o=Cisco,l=BLR,st=KA,c=IN\n    Fingerprint MD5: 2E347435 92F56BC8 493E82B2 7ABFF939 \n    Fingerprint SHA1: 54161DDA 2D5AD554 A4DEC0EB A332996E 0271151D \n  Router General Purpose certificate configured:\n    Subject Name:\n     cn=ISR4451-X/K9-FOC23231DPE\n    Fingerprint MD5: 1CDBDA3E C1B9E7E1 5AE2C539 056CBAB1 \n    Fingerprint SHA1: 7772B196 6C35A7F6 48DD0D1F B3FF0744 C1F507C4 \n  Last enrollment status: Granted\n  State:\n    Keys generated ............. Yes (General Purpose, non-exportable)\n    Issuing CA authenticated ....... Yes\n    Certificate request(s) ..... Yes\n\n\nTrustpoint PROXY-SIGNING-ROOT-CA:\n  Issuing CA certificate configured:\n    Subject Name:\n     cn=OCSP-CA,dc=pki,dc=pki-dt,dc=com\n    Fingerprint MD5: FFFA0433 8B32A767 E231978F 54FDFC40 \n    Fingerprint SHA1: DB06D0F8 799353EA BBC47BB2 01321D54 F5086289 \n  State:\n    Keys generated ............. No\n    Issuing CA authenticated ....... Yes\n    Certificate request(s) ..... None\n",
+      "expected": {
+        "trustpoints": {
+          "SLA-TrustPoint": {
+            "name": "SLA-TrustPoint",
+            "certificates": {
+              "issuing_ca": {
+                "subject_name": "cn=Cisco Licensing Root CA,o=Cisco",
+                "fingerprint_md5": "1468DC18 250BDFCF 769C29DF E1F7E5A8",
+                "fingerprint_sha1": "5CA95FB6 E2980EC1 5AFB681B BB7E62B5 AD3FA8B8"
+              }
+            },
+            "state": {
+              "keys_generated": "No",
+              "issuing_ca_authenticated": "Yes",
+              "certificate_requests": "None"
+            }
+          },
+          "CISCO_IDEVID_SUDI": {
+            "name": "CISCO_IDEVID_SUDI",
+            "certificates": {
+              "issuing_ca": {
+                "subject_name": "cn=ACT2 SUDI CA,o=Cisco",
+                "fingerprint_md5": "542F6E73 28DA2611 8E50685D EB4B7194",
+                "fingerprint_sha1": "F6969BBD 48E5F612 5B934D01 E71FE9C2 7C6F547E"
+              },
+              "router_general_purpose": {
+                "subject_name": "cn=ISR4451-X/K9,ou=ACT-2 Lite SUDI,o=Cisco,serialNumber=PID:ISR4451-X/K9 SN:FOC23231DPE",
+                "fingerprint_md5": "3BA7CDE7 F43CDA28 8F96E131 AB4482B9",
+                "fingerprint_sha1": "3AA661E0 BAEE254D 53863902 0321BE12 43989526"
+              }
+            },
+            "state": {
+              "keys_generated": "Yes (General Purpose, non-exportable)",
+              "issuing_ca_authenticated": "Yes",
+              "certificate_requests": "Yes"
+            }
+          },
+          "CISCO_IDEVID_SUDI0": {
+            "name": "CISCO_IDEVID_SUDI0",
+            "certificates": {
+              "issuing_ca": {
+                "subject_name": "cn=Cisco Root CA 2048,o=Cisco Systems",
+                "fingerprint_md5": "BE395ABE 078AB112 1725CC1D 46343CB2",
+                "fingerprint_sha1": "DE990CED 99E0431F 60EDC393 7E7CD5BF 0ED9E5FA"
+              }
+            },
+            "state": {
+              "keys_generated": "No",
+              "issuing_ca_authenticated": "Yes",
+              "certificate_requests": "None"
+            }
+          },
+          "TP-self-signed-1215158049": {
+            "name": "TP-self-signed-1215158049",
+            "certificates": {
+              "issuing_ca": {
+                "subject_name": "cn=IOS-Self-Signed-Certificate-1215158049",
+                "fingerprint_md5": "59348561 E03F69D9 B61814E6 ACD487B5",
+                "fingerprint_sha1": "8BF1439D C53F25C1 B7FB1BF2 AA44BDAA 92FA4862"
+              },
+              "router_general_purpose": {
+                "subject_name": "cn=IOS-Self-Signed-Certificate-1215158049",
+                "fingerprint_md5": "59348561 E03F69D9 B61814E6 ACD487B5",
+                "fingerprint_sha1": "8BF1439D C53F25C1 B7FB1BF2 AA44BDAA 92FA4862"
+              }
+            },
+            "state": {
+              "keys_generated": "Yes (General Purpose, non-exportable)",
+              "issuing_ca_authenticated": "Yes",
+              "certificate_requests": "Yes"
+            }
+          },
+          "PROXY-SIGNING-CA": {
+            "name": "PROXY-SIGNING-CA",
+            "certificates": {
+              "issuing_ca": {
+                "subject_name": "cn=176vManCluster,ou=SDWAN-ENT,o=Cisco,l=BLR,st=KA,c=IN",
+                "fingerprint_md5": "2E347435 92F56BC8 493E82B2 7ABFF939",
+                "fingerprint_sha1": "54161DDA 2D5AD554 A4DEC0EB A332996E 0271151D"
+              },
+              "router_general_purpose": {
+                "subject_name": "cn=ISR4451-X/K9-FOC23231DPE",
+                "fingerprint_md5": "1CDBDA3E C1B9E7E1 5AE2C539 056CBAB1",
+                "fingerprint_sha1": "7772B196 6C35A7F6 48DD0D1F B3FF0744 C1F507C4"
+              }
+            },
+            "last_enrollment_status": "Granted",
+            "state": {
+              "keys_generated": "Yes (General Purpose, non-exportable)",
+              "issuing_ca_authenticated": "Yes",
+              "certificate_requests": "Yes"
+            }
+          },
+          "PROXY-SIGNING-ROOT-CA": {
+            "name": "PROXY-SIGNING-ROOT-CA",
+            "certificates": {
+              "issuing_ca": {
+                "subject_name": "cn=OCSP-CA,dc=pki,dc=pki-dt,dc=com",
+                "fingerprint_md5": "FFFA0433 8B32A767 E231978F 54FDFC40",
+                "fingerprint_sha1": "DB06D0F8 799353EA BBC47BB2 01321D54 F5086289"
+              }
+            },
+            "state": {
+              "keys_generated": "No",
+              "issuing_ca_authenticated": "Yes",
+              "certificate_requests": "None"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

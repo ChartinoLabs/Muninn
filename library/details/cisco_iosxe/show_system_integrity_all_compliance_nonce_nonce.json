@@ -1,0 +1,130 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show system integrity all compliance nonce <nonce>",
+  "schema": {
+    "name": "ShowSystemIntegrityAllComplianceNonceResult",
+    "fields": {
+      "chassis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis number, including -1 for standalone output.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Slot number within the chassis.",
+            "value": {
+              "name": "ComplianceReport",
+              "fields": {
+                "fru": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "bay": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "node": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "compliance": {
+                  "type": {
+                    "name": "Compliance",
+                    "fields": {
+                      "secure_boot": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "bool",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "tam_service": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ldwm_envelope": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "bool",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "num_btlstage": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "bivlen": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "register_disabled": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Platform configuration register name.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              "bool",
+                              "str"
+                            ]
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "signature": {
+                  "type": {
+                    "name": "Signature",
+                    "fields": {
+                      "version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "quote": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "value": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,532 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mka summary",
+  "schema": {
+    "name": "ShowMkaSummaryResult",
+    "fields": {
+      "total_mka_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "secured_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pending_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local MKA virtual port ID.",
+            "value": {
+              "name": "Session",
+              "fields": {
+                "local_tx_sci": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "policy_name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "inherited": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "key_server": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "peer_rx_sci": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "macsec_peers": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ckn": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "global_statistics": {
+        "type": {
+          "name": "ShowMkaStatisticsResult",
+          "fields": {
+            "mka_session_totals": {
+              "type": {
+                "name": "MkaSessionTotals",
+                "fields": {
+                  "secured": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "fallback_secured": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "reauthentication_attempts": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "deleted_secured": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "keepalive_timeouts": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "ca_statistics": {
+              "type": {
+                "name": "MkaCaStatistics",
+                "fields": {
+                  "pairwise_caks_derived": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "pairwise_cak_rekeys": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "group_caks_generated": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "group_caks_received": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "sa_statistics": {
+              "type": {
+                "name": "MkaSaStatistics",
+                "fields": {
+                  "saks_generated": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "saks_rekeyed": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "saks_received": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sak_responses_received": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sak_rekeyed_as_kn_mismatch": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "mkpdu_statistics": {
+              "type": {
+                "name": "MkaMkpduStatistics",
+                "fields": {
+                  "mkpdus_validated_and_received": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "mkpdus_validated_and_received_breakdown": {
+                    "type": {
+                      "name": "MkaDistributedCounters",
+                      "fields": {
+                        "distributed_sak": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "distributed_cak": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "mkpdus_transmitted": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "mkpdus_transmitted_breakdown": {
+                    "type": {
+                      "type": "ref",
+                      "name": "MkaDistributedCounters"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "mka_error_counter_totals": {
+              "type": {
+                "name": "MkaErrorCounterTotals",
+                "fields": {
+                  "session_failures": {
+                    "type": {
+                      "name": "MkaSessionFailures",
+                      "fields": {
+                        "bring_up_failures": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "reauthentication_failures": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "duplicate_auth_mgr_handle": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "sak_failures": {
+                    "type": {
+                      "name": "MkaSakFailures",
+                      "fields": {
+                        "sak_generation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "hash_key_generation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "sak_encryption_wrap": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "sak_decryption_unwrap": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "sak_cipher_mismatch": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ca_failures": {
+                    "type": {
+                      "name": "MkaCaFailures",
+                      "fields": {
+                        "group_cak_generation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "group_cak_encryption_wrap": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "group_cak_decryption_unwrap": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "pairwise_cak_derivation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "ckn_derivation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "ick_derivation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "kek_derivation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "invalid_peer_macsec_capability": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "macsec_failures": {
+                    "type": {
+                      "name": "MkaMacsecFailures",
+                      "fields": {
+                        "rx_sc_creation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tx_sc_creation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "rx_sa_installation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "tx_sa_installation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "mkpdu_failures": {
+                    "type": {
+                      "name": "MkaMkpduFailures",
+                      "fields": {
+                        "mkpdu_tx": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "mkpdu_rx_icv_verification": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "mkpdu_rx_fallback_icv_verification": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "mkpdu_rx_validation": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "mkpdu_rx_bad_peer_mn": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "mkpdu_rx_non_recent_peerlist_mn": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "sak_use_failures": {
+                    "type": {
+                      "name": "MkaSakUseFailures",
+                      "fields": {
+                        "sak_use_latest_kn_mismatch": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "sak_use_latest_an_not_in_use": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Secured session and global MKA counters",
+      "input": "Total MKA Sessions....... 1\nSecured Sessions... 1\nPending Sessions... 0\n\n====================================================================================================\nInterface Local-TxSCI Policy-Name Inherited Key-Server\nPort-ID Peer-RxSCI MACsec-Peers Status CKN\n====================================================================================================\nHu1/0/25.25 ecce.1346.f902/0494 *DEFAULT POLICY* NO NO\n1172 a80c.0dee.d400/001a 2 Secured 1000000000000000000000000000000000000000000000000000000000000000\n\n\n\nMKA Global Statistics\n=====================\nMKA Session Totals\nSecured.................... 2\nReauthentication Attempts.. 0\n\nDeleted (Secured).......... 1\nKeepalive Timeouts......... 0\n\nCA Statistics\nPairwise CAKs Derived...... 0\nPairwise CAK Rekeys........ 0\nGroup CAKs Generated....... 0\nGroup CAKs Received........ 0\n\nSA Statistics\nSAKs Generated............. 1\nSAKs Rekeyed............... 1\nSAKs Received.............. 4\nSAK Responses Received..... 1\n\nMKPDU Statistics\nMKPDUs Validated & Rx...... 674402\n\"Distributed SAK\"..... 4\n\"Distributed CAK\"..... 0\nMKPDUs Transmitted......... 337219\n\"Distributed SAK\"..... 1\n\"Distributed CAK\"..... 0\n\nMKA Error Counter Totals\n========================\nSession Failures\nBring-up Failures................ 0\nReauthentication Failures........ 0\nDuplicate Auth-Mgr Handle........ 0\n\nSAK Failures\nSAK Generation................... 0\nHash Key Generation.............. 0\nSAK Encryption/Wrap.............. 0\nSAK Decryption/Unwrap............ 0\nSAK Cipher Mismatch.............. 0\n\nCA Failures\nGroup CAK Generation............. 0\nGroup CAK Encryption/Wrap........ 0\nGroup CAK Decryption/Unwrap...... 0\nPairwise CAK Derivation.......... 0\nCKN Derivation................... 0\nICK Derivation................... 0\nKEK Derivation................... 0\nInvalid Peer MACsec Capability... 0\n\nMACsec Failures\nRx SC Creation................... 0\nTx SC Creation................... 0\nRx SA Installation............... 0\nTx SA Installation............... 1\n\nMKPDU Failures\nMKPDU Tx............................... 0\nMKPDU Rx ICV Verification.............. 0\nMKPDU Rx Validation.................... 0\nMKPDU Rx Bad Peer MN................... 0\nMKPDU Rx Non-recent Peerlist MN........ 0\n",
+      "expected": {
+        "total_mka_sessions": 1,
+        "secured_sessions": 1,
+        "pending_sessions": 0,
+        "sessions": {
+          "HundredGigabitEthernet1/0/25.25": {
+            "1172": {
+              "local_tx_sci": "ecce.1346.f902/0494",
+              "policy_name": "*DEFAULT POLICY*",
+              "inherited": "NO",
+              "key_server": "NO",
+              "peer_rx_sci": "a80c.0dee.d400/001a",
+              "status": "Secured",
+              "ckn": "1000000000000000000000000000000000000000000000000000000000000000",
+              "macsec_peers": 2
+            }
+          }
+        },
+        "global_statistics": {
+          "mka_session_totals": {
+            "secured": 2,
+            "reauthentication_attempts": 0,
+            "deleted_secured": 1,
+            "keepalive_timeouts": 0
+          },
+          "ca_statistics": {
+            "pairwise_caks_derived": 0,
+            "pairwise_cak_rekeys": 0,
+            "group_caks_generated": 0,
+            "group_caks_received": 0
+          },
+          "sa_statistics": {
+            "saks_generated": 1,
+            "saks_rekeyed": 1,
+            "saks_received": 4,
+            "sak_responses_received": 1
+          },
+          "mkpdu_statistics": {
+            "mkpdus_validated_and_received": 674402,
+            "mkpdus_validated_and_received_breakdown": {
+              "distributed_sak": 4,
+              "distributed_cak": 0
+            },
+            "mkpdus_transmitted": 337219,
+            "mkpdus_transmitted_breakdown": {
+              "distributed_sak": 1,
+              "distributed_cak": 0
+            }
+          },
+          "mka_error_counter_totals": {
+            "session_failures": {
+              "bring_up_failures": 0,
+              "reauthentication_failures": 0,
+              "duplicate_auth_mgr_handle": 0
+            },
+            "sak_failures": {
+              "sak_generation": 0,
+              "hash_key_generation": 0,
+              "sak_encryption_wrap": 0,
+              "sak_decryption_unwrap": 0,
+              "sak_cipher_mismatch": 0
+            },
+            "ca_failures": {
+              "group_cak_generation": 0,
+              "group_cak_encryption_wrap": 0,
+              "group_cak_decryption_unwrap": 0,
+              "pairwise_cak_derivation": 0,
+              "ckn_derivation": 0,
+              "ick_derivation": 0,
+              "kek_derivation": 0,
+              "invalid_peer_macsec_capability": 0
+            },
+            "macsec_failures": {
+              "rx_sc_creation": 0,
+              "tx_sc_creation": 0,
+              "rx_sa_installation": 0,
+              "tx_sa_installation": 1
+            },
+            "mkpdu_failures": {
+              "mkpdu_tx": 0,
+              "mkpdu_rx_icv_verification": 0,
+              "mkpdu_rx_validation": 0,
+              "mkpdu_rx_bad_peer_mn": 0,
+              "mkpdu_rx_non_recent_peerlist_mn": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

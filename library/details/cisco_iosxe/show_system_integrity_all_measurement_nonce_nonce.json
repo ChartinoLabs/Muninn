@@ -1,0 +1,117 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show system integrity all measurement nonce <nonce>",
+  "schema": {
+    "name": "ShowSystemIntegrityAllMeasurementNonceResult",
+    "fields": {
+      "chassis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis number, including -1 for standalone output.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Slot number within the chassis.",
+            "value": {
+              "name": "Measurement",
+              "fields": {
+                "fru": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "bay": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "node": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "platform": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "boot_hashes": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Boot stage version.",
+                    "value": "str"
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "os": {
+                  "type": {
+                    "name": "OperatingSystem",
+                    "fields": {
+                      "version": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "hashes": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "OS image or package filename.",
+                          "value": "str"
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "registers": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Platform configuration register name.",
+                    "value": "str"
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "signature": {
+                  "type": {
+                    "name": "Signature",
+                    "fields": {
+                      "version": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "quote": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "value": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

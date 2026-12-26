@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show hw-module usbflash1 security status",
+  "schema": {
+    "name": "ShowHwModuleUsbflash1SecurityStatusResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "Switch",
+            "fields": {
+              "usb_authentication_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "USB authentication status for three switches",
+      "input": " \nSwitch#    USB Authentication Status\n-------------------------------------------------------\n1                    USB Not Present\n2                    USB Not Present\n3                    USB Not Present",
+      "expected": {
+        "switches": {
+          "1": {
+            "usb_authentication_status": "USB Not Present"
+          },
+          "2": {
+            "usb_authentication_status": "USB Not Present"
+          },
+          "3": {
+            "usb_authentication_status": "USB Not Present"
+          }
+        }
+      }
+    }
+  ]
+}

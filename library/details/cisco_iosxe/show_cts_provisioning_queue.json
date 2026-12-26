@@ -1,0 +1,82 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts provisioning queue",
+  "schema": {
+    "name": "ShowCtsProvisioningQueueResult",
+    "fields": {
+      "servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Server IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Provisioning server type.",
+            "value": {
+              "name": "Provisioning",
+              "fields": {
+                "provisioned": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "aid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "marker": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "command": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two server types at one address and additional server-list entries",
+      "input": "sh cts provisioning queue\nServer: 10.77.128.95, Type: Radius, Provisioned: YES >>>>>>>\nAID: 1695af86d38b22dc7c9500408e2dd35d\n\nServer: 10.77.128.95, Type: CTS Server-list, Provisioned: YES (sh cts policy server)\nAID: 1695af86d38b22dc7c9500408e2dd35d\n\nServer: 10.10.10.10, Type: CTS Server-list, Provisioned: YES\nAID: 1695af86d38b22dc7c9500408e2dd35d\n\nServer: 11.11.11.11, Type: CTS Server-list, Provisioned: YES\nAID: 1695af86d38b22dc7c9500408e2dd35d\n\n",
+      "expected": {
+        "servers": {
+          "10.77.128.95": {
+            "Radius": {
+              "provisioned": "YES",
+              "marker": ">>>>>>>",
+              "aid": "1695af86d38b22dc7c9500408e2dd35d"
+            },
+            "CTS Server-list": {
+              "provisioned": "YES",
+              "command": "sh cts policy server",
+              "aid": "1695af86d38b22dc7c9500408e2dd35d"
+            }
+          },
+          "10.10.10.10": {
+            "CTS Server-list": {
+              "provisioned": "YES",
+              "aid": "1695af86d38b22dc7c9500408e2dd35d"
+            }
+          },
+          "11.11.11.11": {
+            "CTS Server-list": {
+              "provisioned": "YES",
+              "aid": "1695af86d38b22dc7c9500408e2dd35d"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

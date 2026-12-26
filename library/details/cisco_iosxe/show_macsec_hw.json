@@ -1,0 +1,47 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show macsec hw",
+  "schema": {
+    "name": "ShowMacsecHwResult",
+    "fields": {
+      "macsec_capable": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Hardware",
+            "fields": {
+              "rx_sa_in_use": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MACsec receive association counts",
+      "input": " MACsec Capable Interface         RxSA Inuse\n----------------------------------------------\n TenGigabitEthernet1/0/6       :        0\n TenGigabitEthernet1/0/7       :        0\n TenGigabitEthernet2/1/0       :       20\n\n",
+      "expected": {
+        "macsec_capable": {
+          "TenGigabitEthernet1/0/6": {
+            "rx_sa_in_use": 0
+          },
+          "TenGigabitEthernet1/0/7": {
+            "rx_sa_in_use": 0
+          },
+          "TenGigabitEthernet2/1/0": {
+            "rx_sa_in_use": 20
+          }
+        }
+      }
+    }
+  ]
+}

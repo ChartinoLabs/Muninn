@@ -1,0 +1,1020 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show system insecure profile",
+  "schema": {
+    "name": "ShowSystemInsecureProfileResult",
+    "fields": {
+      "generated": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_patterns_loaded": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "profile_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "modules_discovered": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Security profile module name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Configuration submode.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Command regular expression as printed by the CLI.",
+              "value": {
+                "name": "Pattern",
+                "fields": {
+                  "description": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "reason": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "remediation": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "entry_number": {
+                    "type": "int",
+                    "required": true,
+                    "description": null
+                  },
+                  "submode_string": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "restriction": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "execmode": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "profile_summary": {
+        "type": {
+          "name": "ProfileSummary",
+          "fields": {
+            "total_security_patterns": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "profile_status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "hash_table_status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "bloom_filter_status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "note": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "submode_database": {
+        "type": {
+          "name": "SubmodeDatabase",
+          "fields": {
+            "generated": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "submode_type": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "submodes": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Configuration submode.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "total_configuration_submodes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "database_status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "hash_table_status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "note": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Security patterns grouped by module and configuration submode",
+      "input": "Mixed_stack#show system insecure profile\n=============================================================\n              INSECURE CLI SECURITY PROFILE\n=============================================================\nGenerated: Hash Table Based Security Profile\nTotal Patterns Loaded: 82\nProfile Type: Security Policy Database\n=============================================================\nDisplaying all loaded insecure CLI patterns:\n=============================================================\nDisplaying all loaded insecure CLI patterns grouped by module:\n=============================================================\nDynamically discovered 25 modules in security database\n\n+==============================================================\n| MODULE:                                            LOGGING |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                               LOGGING |\n+-------------------------------------------------------------\n|              Submode: tls-profile\n|       Submode String: logging tls-profile\n|               Module: LOGGING\n|        Command Regex: ^tls-version[[:space:]]+TLSv1.1[[:space:]]*$\n|          Description: Logging TLS profile configured with TLS version 1.1 - deprecated and vulnerable to attacks\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                               LOGGING |\n+-------------------------------------------------------------\n|              Submode: tls-profile\n|       Submode String: logging tls-profile\n|               Module: LOGGING\n|        Command Regex: ^ciphersuite .*aes-(128|256)-cbc-sha.*\n|          Description: Logging TLS profile configured with weak cipher suite using CBC mode and SHA-1\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                    DSPFARM_PROFILE |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                       DSPFARM_PROFILE |\n+-------------------------------------------------------------\n|              Submode: dspfarmprofile\n|       Submode String: NULL\n|               Module: DSPFARM_PROFILE\n|        Command Regex: ^tls-version[[:space:]]+v1\\.[0,1]\n|          Description: DSP farm profile configured with TLS version 1.0 or 1.1 - deprecated and vulnerable to attacks\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                              SANET |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SANET\n|        Command Regex: ^access-session[[:space:]]+tls-version[[:space:]]+1.0[[:space:]]*$\n|          Description: Access session configured with TLS version 1.0 - deprecated and vulnerable to various attacks\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SANET\n|        Command Regex: ^access-session[[:space:]]+tls-version[[:space:]]+all[[:space:]]*$\n|          Description: Access session allowing all TLS versions - includes deprecated and vulnerable versions\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 3 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: eap-mprofile-mode\n|       Submode String: eap method fast profile\n|               Module: SANET\n|        Command Regex: ^pac-password[[:space:]]+[07][[:space:]]+.*$\n|          Description: EAP FAST profile PAC password configured with weak encryption instead of secure type 6 or 9\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Please consider migrating to a secure alternative such as Type-6 or Type-9\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 4 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: dot1x-credential-mode\n|       Submode String: dot1x credentials\n|               Module: SANET\n|        Command Regex: ^password[[:space:]]+[07][[:space:]]+.*$\n|          Description: Dot1x credentials password configured with weak encryption instead of secure type 6 or 9\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Please consider migrating to a secure alternative such as Type-6 or Type-9\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 5 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: eap-mprofile-mode\n|       Submode String: eap method fast profile\n|               Module: SANET\n|        Command Regex: ^local-key[[:space:]]+[07][[:space:]]+.*$\n|          Description: EAP FAST profile local key configured with weak encryption (type 0 or 7) instead of secure type 6 or 9\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Please consider migrating to a secure alternative such as Type-6 or Type-9\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 6 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: eap-profile-mode\n|       Submode String: eap profile\n|               Module: SANET\n|        Command Regex: ^method[[:space:]]+(md5|leap)[[:space:]]*$\n|          Description: EAP profile configured with weak authentication method MD5 or LEAP - vulnerable to dictionary attacks\n|               Reason: A weak authentication method is being configured as part of EAP profile\n|          Remediation: Please consider configuring a stronger method such as EAP-FAST, EAP-PEAP or EAP-TLS\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 7 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: eap-profile-mode\n|       Submode String: eap profile\n|               Module: SANET\n|        Command Regex: ^ciphersuite[[:space:]]+(aes128-sha|aes256-sha|dhe-rsa-aes128-sha|dhe-rsa-aes256-sha|ecdhe-ecdsa-aes-sha|ecdhe-rsa-aes-sha)[[:space:]]*$\n|          Description: EAP profile configured with weak cipher suite using SHA-1 - vulnerable to collision attacks\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 8 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SANET\n|        Command Regex: ^mab[[:space:]]+request[[:space:]]+format[[:space:]]+attribute[[:space:]]+2[[:space:]]+[07][[:space:]]+.*$\n|          Description: MAB request format password configured with weak encryption instead of secure type 6 or 9\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Please consider migrating to a secure alternative such as Type-6 or Type-9\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 9 FOR MODULE:                                 SANET |\n+-------------------------------------------------------------\n|              Submode: parameter-submode\n|       Submode String: parameter-map type webauth global\n|               Module: SANET\n|        Command Regex: ^secure-webauth-disable[[:space:]]*\n|          Description: Secure web authentication disabled - allows unencrypted HTTP authentication vulnerable to credential theft\n|               Reason: Secure web authentication is disabled, forcing insecure web-based authentication via HTTP\n|          Remediation: Remove secure-webauth-disable configuration to ensure secure web-based authentication via HTTPS\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                         HTTPCLIENT |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                            HTTPCLIENT |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: HTTPCLIENT\n|        Command Regex: ^http[[:space:]]+client[[:space:]]+secure-ciphersuite[[:space:]]+(3des-cbc-sha|aes-128-cbc-sha|des-cbc-sha|null-md5|rc4-128-(md5|sha))[[:space:]]*$\n|          Description: HTTP client secure ciphersuite configured with weak algorithms - vulnerable to cryptographic attacks\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                            HTTPCLIENT |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: HTTPCLIENT\n|        Command Regex: ^no[[:space:]]+http[[:space:]]+client[[:space:]]+secure-ciphersuite[[:space:]]*$\n|          Description: HTTP client secure ciphersuite disabled - allows weak cipher negotiations\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                                CDP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                   CDP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: CDP\n|        Command Regex: ^router odr\n|          Description: On-Demand Routing (ODR) enabled - obsolete routing protocol with security vulnerabilities\n|               Reason: On Demand Routing need to be disabled as in conjunction with cdp protocol static default routes will be added\n|          Remediation: This is a legacy feature, please consider disabling it\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                             PARSER |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^logging filter (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^configure replace (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 3 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^configure network (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 4 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: sep-listen-config\n|       Submode String: wsma profile listener\n|               Module: PARSER\n|        Command Regex: ^transport http .*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 5 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: sep-init-config\n|       Submode String: wsma profile initiator\n|               Module: PARSER\n|        Command Regex: ^transport http .*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 6 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^write network (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 7 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^acm replace (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 8 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^acm configlet create (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 9 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^acm merge (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 10 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^acm save (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 11 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^acm rules (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 12 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^scripting tcl init (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 13 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^scripting tcl encdir (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 14 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: archive\n|       Submode String: archive\n|               Module: PARSER\n|        Command Regex: ^path (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 15 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^shell init file (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 16 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^shell environment save (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 17 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: exec\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^shell environment load (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: YES\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 18 FOR MODULE:                                PARSER |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: PARSER\n|        Command Regex: ^shell map [^[:space:]]+ script-file (ftp|tftp|rcp|http)://.*$\n|          Description: Command uses insecure transport protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                             CAPWAP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                CAPWAP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: CAPWAP\n|        Command Regex: ^ap[[:space:]]+dtls-version[[:space:]]+dtls_1_0[[:space:]]*$\n|          Description: Access Point DTLS version configured with DTLS 1.0 - deprecated and vulnerable to various attacks\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                CAPWAP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: CAPWAP\n|        Command Regex: ^ap[[:space:]]+dtls-ciphersuite[[:space:]]+priority[[:space:]]+[0-9]+[[:space:]]+(AES128-SHA|DHE-RSA-AES128-SHA|DHE-RSA-AES256-SHA)[[:space:]]*$\n|          Description: Access Point DTLS cipher suite configured with weak ciphers using SHA-1 - vulnerable to collision attacks\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                               LINE |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                  LINE |\n+-------------------------------------------------------------\n|              Submode: line\n|       Submode String: line\n|               Module: LINE\n|        Command Regex: ^transport[[:space:]]+(input|output|preferred)[[:space:]]+.*(telnet|rlogin|all|lat|mop|nasi|pad|udptn|acercon|v120|labp-ta).*$\n|          Description: Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Migrate to secure SSH-based remote access\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                  LINE |\n+-------------------------------------------------------------\n|              Submode: line\n|       Submode String: line\n|               Module: LINE\n|        Command Regex: ^telnet[[:space:]]+.*(break-on-ip|ip-on-break|refuse-negotiations|speed|sync-on-break|transparent).*$\n|          Description: Telnet line options configured - enables unencrypted remote access vulnerable to session hijacking\n|               Reason: No encryption is configured\n|          Remediation: Migrate to secure SSH-based remote access\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                              SIPUA |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                 SIPUA |\n+-------------------------------------------------------------\n|              Submode: sip-ua\n|       Submode String: sip-ua\n|               Module: SIPUA\n|        Command Regex: ^transport[[:space:]]+tcp[[:space:]]+tls[[:space:]]+v1\\.[01][[:space:]]*$\n|          Description: SIP-UA transport configured with weak TLS version 1.0 or 1.1 - deprecated and vulnerable\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                         TLS_TUNNEL |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                            TLS_TUNNEL |\n+-------------------------------------------------------------\n|              Submode: tls_tunnel\n|       Submode String: crypto tls-tunnel\n|               Module: TLS_TUNNEL\n|        Command Regex: ^protection[[:space:]]+dhe-rsa-aes256-cbc-sha1[[:space:]]$\n|          Description: tls-tunnel using weak cipher suite dhe-rsa-aes256-cbc-sha1\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                          KEY_CHAIN |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                             KEY_CHAIN |\n+-------------------------------------------------------------\n|              Submode: key-chain-key\n|       Submode String: key chain\n|               Module: KEY_CHAIN\n|        Command Regex: ^key-string[[:space:]]+([^6].*|[[:space:]]*$)[[:space:]]*$\n|          Description: key-string in key-chain configured with weak encryption (type 0, 7, or plaintext) instead of secure type 6 encryption\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Please consider migrating to a secure alternative such as Type-6\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                   KEY_CHAIN_MACSEC |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                      KEY_CHAIN_MACSEC |\n+-------------------------------------------------------------\n|              Submode: key-chain-macsec-key\n|       Submode String: key chain\n|               Module: KEY_CHAIN_MACSEC\n|        Command Regex: ^key-string[[:space:]]+([^6].*|[[:space:]]*$)[[:space:]]*$\n|          Description: key-string in macsec key-chain configured with weak encryption (type 0, 7, or plaintext) instead of secure type 6 encryption\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Please consider migrating to a secure alternative such as Type-6\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                              BOOTP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                 BOOTP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: BOOTP\n|        Command Regex: ^ip[[:space:]]+bootp[[:space:]]+server[[:space:]]*$\n|          Description: BOOTP server enabled - legacy protocol vulnerable to man-in-the-middle attacks and lacks security features\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Use DHCP to automatically configure network settings\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                               HTTP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                  HTTP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: HTTP\n|        Command Regex: ^ip[[:space:]]+http[[:space:]]+server[[:space:]]*$\n|          Description: HTTP server enabled - unencrypted protocol vulnerable to eavesdropping and man-in-the-middle attacks\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Use http secure server to ensure secure web access\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                  HTTP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: HTTP\n|        Command Regex: ip[[:space:]]+http([[:space:]]+client)?[[:space:]]+tls-version[[:space:]]+TLSv1.(0|1)\n|          Description: HTTP client configured with weak TLS version 1.0 or 1.1 - vulnerable to various cryptographic attacks\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 3 FOR MODULE:                                  HTTP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: HTTP\n|        Command Regex: ^ip[[:space:]]+http([[:space:]]+client)?[[:space:]]+secure-ciphersuite[[:space:]]+.*aes-(128|256)-cbc-sha.*$\n|          Description: HTTP client using weak cipher suite with CBC mode and SHA-1 - vulnerable to padding oracle and collision attacks\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                                 IP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                    IP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: IP\n|        Command Regex: ^ip[[:space:]]+finger([[:space:]]+.*)?[[:space:]]*$\n|          Description: IP finger service enabled - provides system information that can be used for reconnaissance attacks\n|               Reason: IP Finger service can potentially expose system information to unauthorized users\n|          Remediation: Disable finger service and use secure SSH-based show commands for system information retrieval\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                    IP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: IP\n|        Command Regex: ^ip[[:space:]]+source-route([[:space:]]+.*)?[[:space:]]*$\n|          Description: IP source routing enabled - allows attackers to specify packet routing and bypass security controls\n|               Reason: IP source routing allows attackers to bypass network security controls and routing policies\n|          Remediation: This is a legacy feature, please consider disabling it\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 3 FOR MODULE:                                    IP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: IP\n|        Command Regex: ^service[[:space:]]+finger([[:space:]]+.*)?[[:space:]]*$\n|          Description: Finger service enabled - provides detailed user information that can be exploited for social engineering\n|               Reason: IP Finger service can potentially expose system information to unauthorized users\n|          Remediation: Disable finger service and use secure SSH-based show commands for system information retrieval\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                               TFTP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                  TFTP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: TFTP\n|        Command Regex: ^ip[[:space:]]+tftp([[:space:]]+.*)?[[:space:]]*$\n|          Description: TFTP service enabled - unencrypted file transfer protocol vulnerable to eavesdropping and tampering\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Transition to secure file transfer methods using SCP, SFTP, HTTPS protocols\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                             TELNET |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                TELNET |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: TELNET\n|        Command Regex: ^ip[[:space:]]+telnet([[:space:]]+.*)?[[:space:]]*$\n|          Description: IP telnet service enabled - transmits credentials and data in plaintext over the network\n|               Reason: IP traffic is not encrypted\n|          Remediation: Migrate to secure SSH-based remote access\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                TELNET |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: TELNET\n|        Command Regex: ^service[[:space:]]+telnet-zeroidle([[:space:]]+.*)?[[:space:]]*$\n|          Description: Telnet zero-idle service enabled - unencrypted remote access protocol vulnerable to credential theft\n|               Reason: Telnet sessions are not configured with an idle timeout\n|          Remediation: Migrate to secure SSH-based remote access\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                               RCMD |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                  RCMD |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: RCMD\n|        Command Regex: ^ip[[:space:]]+rcmd([[:space:]]+.*)?[[:space:]]*$\n|          Description: Remote command (rcmd) service enabled - allows unencrypted remote command execution without proper authentication\n|               Reason: No encryption is configured\n|          Remediation: This is a legacy feature, please consider disabling it\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                                FTP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                   FTP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: FTP\n|        Command Regex: ^ip[[:space:]]+ftp([[:space:]]+.*)?[[:space:]]*$\n|          Description: FTP service enabled - transmits credentials and data in plaintext, vulnerable to interception\n|               Reason: No encryption is configured\n|          Remediation: Transition to secure file transfer methods using SCP, SFTP, HTTPS protocols\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                             STCAPP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                STCAPP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: STCAPP\n|        Command Regex: ^stcapp[[:space:]]+security[[:space:]]+tls-version[[:space:]]+v1\\.[0,1]\n|          Description: STCAPP security configured with TLS version 1.0 or 1.1 - deprecated and vulnerable to attacks\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                               SNMP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server community [^[:space:]]+.*$\n|          Description: SNMP community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure snmp v3 user\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp mib community-map [^[:space:]]+.*$\n|          Description: SNMP MIB community map configured - exposes community strings in insecure SNMPv1/v2c\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure snmp v3 user\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 3 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server group [^[:space:]]+ v(1|2c).*$\n|          Description: SNMP group configured with insecure version 1 or 2c - lacks encryption and authentication\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure snmp v3 user\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 4 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server host [^[:space:]]+.* version (1|2c).*$\n|          Description: SNMP host configured with insecure version 1 or 2c - transmits data without encryption\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure snmp v3 user\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 5 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server host [^[:space:]]+.* version 3 (auth|noauth).*$\n|          Description: SNMP host configured with insufficient authentication - missing privacy encryption\n|               Reason: SNMP host with Auth/Noauth security level\n|          Remediation: Use SNMP host with Priv security level\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 6 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server host [^[:space:]]+( vrf [^[:space:]]+)?( (informs|traps))?( [067])?( [^[:space:]]+)?[[:space:]]*$\n|          Description: SNMP host configured without explicit version - defaults to insecure SNMPv1/v2c\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure snmp v3 user\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 7 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+.* v(1|2c).*$\n|          Description: SNMP user configured with insecure version 1 or 2c - uses plaintext community strings\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure snmp v3 user\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 8 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: router\n|       Submode String: router\n|               Module: SNMP\n|        Command Regex: ^snmp context [^[:space:]]+ community.*$\n|          Description: SNMP context using community string - vulnerable to packet sniffing and replay attacks\n|               Reason: Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication\n|          Remediation: Configure snmp v3 user\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 9 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth md5 .+$\n|          Description: SNMP user configured with MD5 authentication - vulnerable to collision attacks\n|               Reason: Insecure hash digest\n|          Remediation: Use secure hash digest such as sha and sha-2\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 10 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha ([067] )?[^[:space:]]+ priv (3des|des) .+$\n|          Description: SNMP user configured with weak privacy encryption DES/3DES - vulnerable to cryptographic attacks\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Use secure cipher such as aes\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 11 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha-2 (256|384|512) ([067] )?[^[:space:]]+ priv (3des|des) .+$\n|          Description: SNMP user configured with SHA-2 authentication but weak DES/3DES privacy encryption - vulnerable to cryptographic attacks\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Use secure cipher such as aes\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 12 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: router\n|       Submode String: router\n|               Module: SNMP\n|        Command Regex: ^snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth sha [^[:space:]]+ priv (3des|des|des56) .+$\n|          Description: SNMP context user configured with weak DES/3DES/DES56 privacy encryption - vulnerable to cryptographic attacks\n|               Reason: Configuration employs an Insecure method for password storage\n|          Remediation: Use secure cipher such as aes\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 13 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: router\n|       Submode String: router\n|               Module: SNMP\n|        Command Regex: ^snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth md5 .+$\n|          Description: SNMP context user configured with MD5 authentication - vulnerable to collision attacks\n|               Reason: Insecure hash digest\n|          Remediation: Use secure hash digest such as sha and sha-2\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 14 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server group [^[:space:]]+ v3 (auth|noauth).*\n|          Description: SNMP group configured with insufficient authentication level - missing privacy encryption\n|               Reason: SNMP group with Auth/Noauth security level\n|          Remediation: Use SNMP group with Priv security level\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 15 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha ([067] )?[^[:space:]]+( access.*)?[[:space:]]*$\n|          Description: SNMP user configured with SHA authentication but no privacy encryption - data transmitted in plaintext\n|               Reason: SNMP user with Auth/Noauth security level\n|          Remediation: Use SNMP user with Priv security level\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 16 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha-2 (256|384|512) ([067] )?[^[:space:]]+( access.*)?[[:space:]]*$\n|          Description: SNMP user configured with SHA-2 authentication but no privacy encryption - data transmitted in plaintext\n|               Reason: SNMP user with Auth/Noauth security level\n|          Remediation: Use SNMP user with Priv security level\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 17 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: router\n|       Submode String: router\n|               Module: SNMP\n|        Command Regex: ^snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth sha [^[:space:]]+( access.*)?[[:space:]]*$\n|          Description: SNMP context user configured with SHA authentication but no privacy encryption - data transmitted in plaintext\n|               Reason: SNMP user with Auth/Noauth security level\n|          Remediation: Use SNMP user with Priv security level\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 18 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: router\n|       Submode String: router\n|               Module: SNMP\n|        Command Regex: snmp context [^[:space:]]+ user [^[:space:]]+( (credential|encrypted))?( access.*)?[[:space:]]*$\n|          Description: SNMP context user configured with minimal security settings - missing proper authentication and privacy\n|               Reason: SNMP user with Auth/Noauth security level\n|          Remediation: Use SNMP user with Priv security level\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 19 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3( access.*)?[[:space:]]*$\n|          Description: SNMP user configured with no auth and no privacy encryption - data transmitted in plaintext\n|               Reason: SNMP user with Auth/Noauth security level\n|          Remediation: Use SNMP user with Priv security level\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 20 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha ([067] )?[^[:space:]]+ priv aes (128|192|256) ([067] )?[^[:space:]]+[[:space:]]*$\n|          Description: SNMP user configured with AES privacy encryption but without access control lists - allows unrestricted SNMP access\n|               Reason: SNMP user without ACL\n|          Remediation: Use SNMP user with AccessList\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 21 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha-2 (256|384|512) ([067] )?[^[:space:]]+ priv aes (128|192|256) ([067] )?[^[:space:]]+[[:space:]]*$\n|          Description: SNMP user configured with SHA-2 authentication and AES privacy but without access control lists - allows unrestricted SNMP access\n|               Reason: SNMP user without ACL\n|          Remediation: Use SNMP user with AccessList\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 22 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: router\n|       Submode String: router\n|               Module: SNMP\n|        Command Regex: snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth sha [^[:space:]]+ priv aes (128|192|256) [^[:space:]]+[[:space:]]*$\n|          Description: SNMP context user configured with AES privacy encryption but without access control lists - allows unrestricted SNMP access\n|               Reason: SNMP user without ACL\n|          Remediation: Use SNMP user with AccessList\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 23 FOR MODULE:                                  SNMP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: SNMP\n|        Command Regex: ^snmp-server file-transfer access-group ([1-9][0-9]?|[^ ]+)( protocol (tftp|ftp|rcp).*)?$\n|          Description: SNMP file transfer using TFTP/FTP/RCP protocol\n|               Reason: Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP\n|          Remediation: Use secure File Transfer protocol like SFTP/HTTPS/SCP\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                              VOICE |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                 VOICE |\n+-------------------------------------------------------------\n|              Submode: voiceclass\n|       Submode String: voice class\n|               Module: VOICE\n|        Command Regex: ^cipher[[:space:]]+[0-9]+[[:space:]]+(DHE_RSA_WITH_AES_(128|256)_CBC_SHA|RSA_WITH_AES_(128|256)_CBC_SHA)[[:space:]]*$\n|          Description: Voice class configured with weak cipher suite - vulnerable to cryptographic attacks\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Use stronger cipher(s) to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                        CALLMANAGER |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                           CALLMANAGER |\n+-------------------------------------------------------------\n|              Submode: cm-fallback\n|       Submode String: call-manager-fallback\n|               Module: CALLMANAGER\n|        Command Regex: ^transport-tcp-tls[[:space:]]+v1\\.[01][[:space:]]*$\n|          Description: Call manager fallback configured with weak TLS version 1.0 or 1.1 - deprecated and vulnerable\n|               Reason: Weak tls version\n|          Remediation: Use stronger tls version to enhance security\n|          Restriction: YES\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                                NTP |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                                   NTP |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: NTP\n|        Command Regex: ^ntp[[:space:]]+authentication-key([[:space:]]+.*)+md5([[:space:]]+.*)?[[:space:]]*$\n|          Description: NTP authentication using MD5 - vulnerable to collision attacks and should use stronger algorithms\n|               Reason: Weak cipher(s) are present in the command\n|          Remediation: Transition to more secure algorithms like SHA and AES\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n+==============================================================\n| MODULE:                                          TRANSPORT |\n+==============================================================\n+-------------------------------------------------------------\n| ENTRY 1 FOR MODULE:                             TRANSPORT |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: TRANSPORT\n|        Command Regex: ^service[[:space:]]+tcp-small-servers([[:space:]]+.*)?[[:space:]]*$\n|          Description: TCP small servers enabled - provides unnecessary services like echo, discard, and daytime that can be exploited\n|               Reason: TCP small servers expose unnecessary network services and potential attack vectors\n|          Remediation: Disable small servers and use modern network diagnostic tools like ping, traceroute, or SSH-based commands\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+-------------------------------------------------------------\n| ENTRY 2 FOR MODULE:                             TRANSPORT |\n+-------------------------------------------------------------\n|              Submode: configure\n|       Submode String: NULL\n|               Module: TRANSPORT\n|        Command Regex: ^service[[:space:]]+udp-small-servers([[:space:]]+.*)?[[:space:]]*$\n|          Description: UDP small servers enabled - provides unnecessary services that can be used for DDoS amplification attacks\n|               Reason: UDP small servers expose unnecessary network services and potential attack vectors\n|          Remediation: Disable small servers and use modern network diagnostic tools like ping, traceroute, or SSH-based commands\n|          Restriction: NO\n|             Execmode: NO\n+-------------------------------------------------------------\n+==============================================================\n\n=============================================================\n                    PROFILE SUMMARY\n=============================================================\nTotal Security Patterns: 82\nProfile Status: Active and Loaded\nHash Table Status: Operational\nBloom Filter Status: Active\n=============================================================\nNOTE: These patterns are used to validate CLI commands\nagainst known security vulnerabilities.\n=============================================================\n=============================================================\n              INSECURE CLI SUBMODE DATABASE\n=============================================================\nGenerated: Hash Table Based Submode List\nSubmode Type: Configuration Mode Database\n=============================================================\nDisplaying all loaded insecure CLI submodes:\n=============================================================\n| No. |                              Configuration Submode |\n|-----|------------------------------------------------------|\n|   1 |                                  sep-listen-config |\n|   2 |                                     dspfarmprofile |\n|   3 |                              dot1x-credential-mode |\n|   4 |                                             router |\n|   5 |                                          configure |\n|   6 |                                         tls_tunnel |\n|   7 |                                               line |\n|   8 |                                  eap-mprofile-mode |\n|   9 |                                  parameter-submode |\n|  10 |                                             sip-ua |\n|  11 |                                            archive |\n|  12 |                                   eap-profile-mode |\n|  13 |                                         voiceclass |\n|  14 |                                               exec |\n|  15 |                                        tls-profile |\n|  16 |                                      key-chain-key |\n|  17 |                               key-chain-macsec-key |\n|  18 |                                    sep-init-config |\n|  19 |                                        cm-fallback |\n|-----|------------------------------------------------------|\n\n=============================================================\n                    SUBMODE SUMMARY\n=============================================================\nTotal Configuration Submodes: 19\nSubmode Database Status: Active and Loaded\nSubmode Hash Table Status: Operational\n=============================================================\nNOTE: These submodes contain insecure CLI patterns that are\nvalidated during configuration commands execution.\n=============================================================\nMixed_stack#\n",
+      "expected": {
+        "generated": "Hash Table Based Security Profile",
+        "total_patterns_loaded": 82,
+        "profile_type": "Security Policy Database",
+        "modules_discovered": 25,
+        "modules": {
+          "LOGGING": {
+            "tls-profile": {
+              "^tls-version[[:space:]]+TLSv1.1[[:space:]]*$": {
+                "description": "Logging TLS profile configured with TLS version 1.1 - deprecated and vulnerable to attacks",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "logging tls-profile"
+              },
+              "^ciphersuite .*aes-(128|256)-cbc-sha.*": {
+                "description": "Logging TLS profile configured with weak cipher suite using CBC mode and SHA-1",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 2,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "logging tls-profile"
+              }
+            }
+          },
+          "DSPFARM_PROFILE": {
+            "dspfarmprofile": {
+              "^tls-version[[:space:]]+v1\\.[0,1]": {
+                "description": "DSP farm profile configured with TLS version 1.0 or 1.1 - deprecated and vulnerable to attacks",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "SANET": {
+            "configure": {
+              "^access-session[[:space:]]+tls-version[[:space:]]+1.0[[:space:]]*$": {
+                "description": "Access session configured with TLS version 1.0 - deprecated and vulnerable to various attacks",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^access-session[[:space:]]+tls-version[[:space:]]+all[[:space:]]*$": {
+                "description": "Access session allowing all TLS versions - includes deprecated and vulnerable versions",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^mab[[:space:]]+request[[:space:]]+format[[:space:]]+attribute[[:space:]]+2[[:space:]]+[07][[:space:]]+.*$": {
+                "description": "MAB request format password configured with weak encryption instead of secure type 6 or 9",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Please consider migrating to a secure alternative such as Type-6 or Type-9",
+                "entry_number": 8,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            },
+            "eap-mprofile-mode": {
+              "^pac-password[[:space:]]+[07][[:space:]]+.*$": {
+                "description": "EAP FAST profile PAC password configured with weak encryption instead of secure type 6 or 9",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Please consider migrating to a secure alternative such as Type-6 or Type-9",
+                "entry_number": 3,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "eap method fast profile"
+              },
+              "^local-key[[:space:]]+[07][[:space:]]+.*$": {
+                "description": "EAP FAST profile local key configured with weak encryption (type 0 or 7) instead of secure type 6 or 9",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Please consider migrating to a secure alternative such as Type-6 or Type-9",
+                "entry_number": 5,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "eap method fast profile"
+              }
+            },
+            "dot1x-credential-mode": {
+              "^password[[:space:]]+[07][[:space:]]+.*$": {
+                "description": "Dot1x credentials password configured with weak encryption instead of secure type 6 or 9",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Please consider migrating to a secure alternative such as Type-6 or Type-9",
+                "entry_number": 4,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "dot1x credentials"
+              }
+            },
+            "eap-profile-mode": {
+              "^method[[:space:]]+(md5|leap)[[:space:]]*$": {
+                "description": "EAP profile configured with weak authentication method MD5 or LEAP - vulnerable to dictionary attacks",
+                "reason": "A weak authentication method is being configured as part of EAP profile",
+                "remediation": "Please consider configuring a stronger method such as EAP-FAST, EAP-PEAP or EAP-TLS",
+                "entry_number": 6,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "eap profile"
+              },
+              "^ciphersuite[[:space:]]+(aes128-sha|aes256-sha|dhe-rsa-aes128-sha|dhe-rsa-aes256-sha|ecdhe-ecdsa-aes-sha|ecdhe-rsa-aes-sha)[[:space:]]*$": {
+                "description": "EAP profile configured with weak cipher suite using SHA-1 - vulnerable to collision attacks",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 7,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "eap profile"
+              }
+            },
+            "parameter-submode": {
+              "^secure-webauth-disable[[:space:]]*": {
+                "description": "Secure web authentication disabled - allows unencrypted HTTP authentication vulnerable to credential theft",
+                "reason": "Secure web authentication is disabled, forcing insecure web-based authentication via HTTP",
+                "remediation": "Remove secure-webauth-disable configuration to ensure secure web-based authentication via HTTPS",
+                "entry_number": 9,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "parameter-map type webauth global"
+              }
+            }
+          },
+          "HTTPCLIENT": {
+            "configure": {
+              "^http[[:space:]]+client[[:space:]]+secure-ciphersuite[[:space:]]+(3des-cbc-sha|aes-128-cbc-sha|des-cbc-sha|null-md5|rc4-128-(md5|sha))[[:space:]]*$": {
+                "description": "HTTP client secure ciphersuite configured with weak algorithms - vulnerable to cryptographic attacks",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^no[[:space:]]+http[[:space:]]+client[[:space:]]+secure-ciphersuite[[:space:]]*$": {
+                "description": "HTTP client secure ciphersuite disabled - allows weak cipher negotiations",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "CDP": {
+            "configure": {
+              "^router odr": {
+                "description": "On-Demand Routing (ODR) enabled - obsolete routing protocol with security vulnerabilities",
+                "reason": "On Demand Routing need to be disabled as in conjunction with cdp protocol static default routes will be added",
+                "remediation": "This is a legacy feature, please consider disabling it",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO"
+              }
+            }
+          },
+          "PARSER": {
+            "configure": {
+              "^logging filter (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^scripting tcl init (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 12,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^scripting tcl encdir (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 13,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^shell init file (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 15,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^shell map [^[:space:]]+ script-file (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 18,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            },
+            "exec": {
+              "^configure replace (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^configure network (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 3,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^write network (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 6,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^acm replace (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 7,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^acm configlet create (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 8,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^acm merge (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 9,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^acm save (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 10,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^acm rules (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 11,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^shell environment save (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 16,
+                "restriction": "NO",
+                "execmode": "YES"
+              },
+              "^shell environment load (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 17,
+                "restriction": "NO",
+                "execmode": "YES"
+              }
+            },
+            "sep-listen-config": {
+              "^transport http .*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 4,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "wsma profile listener"
+              }
+            },
+            "sep-init-config": {
+              "^transport http .*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 5,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "wsma profile initiator"
+              }
+            },
+            "archive": {
+              "^path (ftp|tftp|rcp|http)://.*$": {
+                "description": "Command uses insecure transport protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 14,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "archive"
+              }
+            }
+          },
+          "CAPWAP": {
+            "configure": {
+              "^ap[[:space:]]+dtls-version[[:space:]]+dtls_1_0[[:space:]]*$": {
+                "description": "Access Point DTLS version configured with DTLS 1.0 - deprecated and vulnerable to various attacks",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^ap[[:space:]]+dtls-ciphersuite[[:space:]]+priority[[:space:]]+[0-9]+[[:space:]]+(AES128-SHA|DHE-RSA-AES128-SHA|DHE-RSA-AES256-SHA)[[:space:]]*$": {
+                "description": "Access Point DTLS cipher suite configured with weak ciphers using SHA-1 - vulnerable to collision attacks",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 2,
+                "restriction": "YES",
+                "execmode": "NO"
+              }
+            }
+          },
+          "LINE": {
+            "line": {
+              "^transport[[:space:]]+(input|output|preferred)[[:space:]]+.*(telnet|rlogin|all|lat|mop|nasi|pad|udptn|acercon|v120|labp-ta).*$": {
+                "description": "Line transport configured with unencrypted protocols - allows plaintext transmission of sensitive data",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Migrate to secure SSH-based remote access",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "line"
+              },
+              "^telnet[[:space:]]+.*(break-on-ip|ip-on-break|refuse-negotiations|speed|sync-on-break|transparent).*$": {
+                "description": "Telnet line options configured - enables unencrypted remote access vulnerable to session hijacking",
+                "reason": "No encryption is configured",
+                "remediation": "Migrate to secure SSH-based remote access",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "line"
+              }
+            }
+          },
+          "SIPUA": {
+            "sip-ua": {
+              "^transport[[:space:]]+tcp[[:space:]]+tls[[:space:]]+v1\\.[01][[:space:]]*$": {
+                "description": "SIP-UA transport configured with weak TLS version 1.0 or 1.1 - deprecated and vulnerable",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "sip-ua"
+              }
+            }
+          },
+          "TLS_TUNNEL": {
+            "tls_tunnel": {
+              "^protection[[:space:]]+dhe-rsa-aes256-cbc-sha1[[:space:]]$": {
+                "description": "tls-tunnel using weak cipher suite dhe-rsa-aes256-cbc-sha1",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "crypto tls-tunnel"
+              }
+            }
+          },
+          "KEY_CHAIN": {
+            "key-chain-key": {
+              "^key-string[[:space:]]+([^6].*|[[:space:]]*$)[[:space:]]*$": {
+                "description": "key-string in key-chain configured with weak encryption (type 0, 7, or plaintext) instead of secure type 6 encryption",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Please consider migrating to a secure alternative such as Type-6",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "key chain"
+              }
+            }
+          },
+          "KEY_CHAIN_MACSEC": {
+            "key-chain-macsec-key": {
+              "^key-string[[:space:]]+([^6].*|[[:space:]]*$)[[:space:]]*$": {
+                "description": "key-string in macsec key-chain configured with weak encryption (type 0, 7, or plaintext) instead of secure type 6 encryption",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Please consider migrating to a secure alternative such as Type-6",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO",
+                "submode_string": "key chain"
+              }
+            }
+          },
+          "BOOTP": {
+            "configure": {
+              "^ip[[:space:]]+bootp[[:space:]]+server[[:space:]]*$": {
+                "description": "BOOTP server enabled - legacy protocol vulnerable to man-in-the-middle attacks and lacks security features",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Use DHCP to automatically configure network settings",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO"
+              }
+            }
+          },
+          "HTTP": {
+            "configure": {
+              "^ip[[:space:]]+http[[:space:]]+server[[:space:]]*$": {
+                "description": "HTTP server enabled - unencrypted protocol vulnerable to eavesdropping and man-in-the-middle attacks",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Use http secure server to ensure secure web access",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "ip[[:space:]]+http([[:space:]]+client)?[[:space:]]+tls-version[[:space:]]+TLSv1.(0|1)": {
+                "description": "HTTP client configured with weak TLS version 1.0 or 1.1 - vulnerable to various cryptographic attacks",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^ip[[:space:]]+http([[:space:]]+client)?[[:space:]]+secure-ciphersuite[[:space:]]+.*aes-(128|256)-cbc-sha.*$": {
+                "description": "HTTP client using weak cipher suite with CBC mode and SHA-1 - vulnerable to padding oracle and collision attacks",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 3,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "IP": {
+            "configure": {
+              "^ip[[:space:]]+finger([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "IP finger service enabled - provides system information that can be used for reconnaissance attacks",
+                "reason": "IP Finger service can potentially expose system information to unauthorized users",
+                "remediation": "Disable finger service and use secure SSH-based show commands for system information retrieval",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^ip[[:space:]]+source-route([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "IP source routing enabled - allows attackers to specify packet routing and bypass security controls",
+                "reason": "IP source routing allows attackers to bypass network security controls and routing policies",
+                "remediation": "This is a legacy feature, please consider disabling it",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^service[[:space:]]+finger([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "Finger service enabled - provides detailed user information that can be exploited for social engineering",
+                "reason": "IP Finger service can potentially expose system information to unauthorized users",
+                "remediation": "Disable finger service and use secure SSH-based show commands for system information retrieval",
+                "entry_number": 3,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "TFTP": {
+            "configure": {
+              "^ip[[:space:]]+tftp([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "TFTP service enabled - unencrypted file transfer protocol vulnerable to eavesdropping and tampering",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Transition to secure file transfer methods using SCP, SFTP, HTTPS protocols",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "TELNET": {
+            "configure": {
+              "^ip[[:space:]]+telnet([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "IP telnet service enabled - transmits credentials and data in plaintext over the network",
+                "reason": "IP traffic is not encrypted",
+                "remediation": "Migrate to secure SSH-based remote access",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^service[[:space:]]+telnet-zeroidle([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "Telnet zero-idle service enabled - unencrypted remote access protocol vulnerable to credential theft",
+                "reason": "Telnet sessions are not configured with an idle timeout",
+                "remediation": "Migrate to secure SSH-based remote access",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "RCMD": {
+            "configure": {
+              "^ip[[:space:]]+rcmd([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "Remote command (rcmd) service enabled - allows unencrypted remote command execution without proper authentication",
+                "reason": "No encryption is configured",
+                "remediation": "This is a legacy feature, please consider disabling it",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "FTP": {
+            "configure": {
+              "^ip[[:space:]]+ftp([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "FTP service enabled - transmits credentials and data in plaintext, vulnerable to interception",
+                "reason": "No encryption is configured",
+                "remediation": "Transition to secure file transfer methods using SCP, SFTP, HTTPS protocols",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "STCAPP": {
+            "configure": {
+              "^stcapp[[:space:]]+security[[:space:]]+tls-version[[:space:]]+v1\\.[0,1]": {
+                "description": "STCAPP security configured with TLS version 1.0 or 1.1 - deprecated and vulnerable to attacks",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "SNMP": {
+            "configure": {
+              "^snmp-server community [^[:space:]]+.*$": {
+                "description": "SNMP community string configured - uses insecure SNMPv1/v2c protocol vulnerable to eavesdropping",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Configure snmp v3 user",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp mib community-map [^[:space:]]+.*$": {
+                "description": "SNMP MIB community map configured - exposes community strings in insecure SNMPv1/v2c",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Configure snmp v3 user",
+                "entry_number": 2,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server group [^[:space:]]+ v(1|2c).*$": {
+                "description": "SNMP group configured with insecure version 1 or 2c - lacks encryption and authentication",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Configure snmp v3 user",
+                "entry_number": 3,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server host [^[:space:]]+.* version (1|2c).*$": {
+                "description": "SNMP host configured with insecure version 1 or 2c - transmits data without encryption",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Configure snmp v3 user",
+                "entry_number": 4,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server host [^[:space:]]+.* version 3 (auth|noauth).*$": {
+                "description": "SNMP host configured with insufficient authentication - missing privacy encryption",
+                "reason": "SNMP host with Auth/Noauth security level",
+                "remediation": "Use SNMP host with Priv security level",
+                "entry_number": 5,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server host [^[:space:]]+( vrf [^[:space:]]+)?( (informs|traps))?( [067])?( [^[:space:]]+)?[[:space:]]*$": {
+                "description": "SNMP host configured without explicit version - defaults to insecure SNMPv1/v2c",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Configure snmp v3 user",
+                "entry_number": 6,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+.* v(1|2c).*$": {
+                "description": "SNMP user configured with insecure version 1 or 2c - uses plaintext community strings",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Configure snmp v3 user",
+                "entry_number": 7,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth md5 .+$": {
+                "description": "SNMP user configured with MD5 authentication - vulnerable to collision attacks",
+                "reason": "Insecure hash digest",
+                "remediation": "Use secure hash digest such as sha and sha-2",
+                "entry_number": 9,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha ([067] )?[^[:space:]]+ priv (3des|des) .+$": {
+                "description": "SNMP user configured with weak privacy encryption DES/3DES - vulnerable to cryptographic attacks",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Use secure cipher such as aes",
+                "entry_number": 10,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha-2 (256|384|512) ([067] )?[^[:space:]]+ priv (3des|des) .+$": {
+                "description": "SNMP user configured with SHA-2 authentication but weak DES/3DES privacy encryption - vulnerable to cryptographic attacks",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Use secure cipher such as aes",
+                "entry_number": 11,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server group [^[:space:]]+ v3 (auth|noauth).*": {
+                "description": "SNMP group configured with insufficient authentication level - missing privacy encryption",
+                "reason": "SNMP group with Auth/Noauth security level",
+                "remediation": "Use SNMP group with Priv security level",
+                "entry_number": 14,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha ([067] )?[^[:space:]]+( access.*)?[[:space:]]*$": {
+                "description": "SNMP user configured with SHA authentication but no privacy encryption - data transmitted in plaintext",
+                "reason": "SNMP user with Auth/Noauth security level",
+                "remediation": "Use SNMP user with Priv security level",
+                "entry_number": 15,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha-2 (256|384|512) ([067] )?[^[:space:]]+( access.*)?[[:space:]]*$": {
+                "description": "SNMP user configured with SHA-2 authentication but no privacy encryption - data transmitted in plaintext",
+                "reason": "SNMP user with Auth/Noauth security level",
+                "remediation": "Use SNMP user with Priv security level",
+                "entry_number": 16,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3( access.*)?[[:space:]]*$": {
+                "description": "SNMP user configured with no auth and no privacy encryption - data transmitted in plaintext",
+                "reason": "SNMP user with Auth/Noauth security level",
+                "remediation": "Use SNMP user with Priv security level",
+                "entry_number": 19,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha ([067] )?[^[:space:]]+ priv aes (128|192|256) ([067] )?[^[:space:]]+[[:space:]]*$": {
+                "description": "SNMP user configured with AES privacy encryption but without access control lists - allows unrestricted SNMP access",
+                "reason": "SNMP user without ACL",
+                "remediation": "Use SNMP user with AccessList",
+                "entry_number": 20,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server user [^[:space:]]+ [^[:space:]]+ v3 (encrypted )?auth sha-2 (256|384|512) ([067] )?[^[:space:]]+ priv aes (128|192|256) ([067] )?[^[:space:]]+[[:space:]]*$": {
+                "description": "SNMP user configured with SHA-2 authentication and AES privacy but without access control lists - allows unrestricted SNMP access",
+                "reason": "SNMP user without ACL",
+                "remediation": "Use SNMP user with AccessList",
+                "entry_number": 21,
+                "restriction": "YES",
+                "execmode": "NO"
+              },
+              "^snmp-server file-transfer access-group ([1-9][0-9]?|[^ ]+)( protocol (tftp|ftp|rcp).*)?$": {
+                "description": "SNMP file transfer using TFTP/FTP/RCP protocol",
+                "reason": "Usage of weak file transfer protocol like FTP/TFTP/RCP/HTTP",
+                "remediation": "Use secure File Transfer protocol like SFTP/HTTPS/SCP",
+                "entry_number": 23,
+                "restriction": "YES",
+                "execmode": "NO"
+              }
+            },
+            "router": {
+              "^snmp context [^[:space:]]+ community.*$": {
+                "description": "SNMP context using community string - vulnerable to packet sniffing and replay attacks",
+                "reason": "Legacy protocol poses data confidentiality and integrity risks due to lack of encryption and authentication",
+                "remediation": "Configure snmp v3 user",
+                "entry_number": 8,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "router"
+              },
+              "^snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth sha [^[:space:]]+ priv (3des|des|des56) .+$": {
+                "description": "SNMP context user configured with weak DES/3DES/DES56 privacy encryption - vulnerable to cryptographic attacks",
+                "reason": "Configuration employs an Insecure method for password storage",
+                "remediation": "Use secure cipher such as aes",
+                "entry_number": 12,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "router"
+              },
+              "^snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth md5 .+$": {
+                "description": "SNMP context user configured with MD5 authentication - vulnerable to collision attacks",
+                "reason": "Insecure hash digest",
+                "remediation": "Use secure hash digest such as sha and sha-2",
+                "entry_number": 13,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "router"
+              },
+              "^snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth sha [^[:space:]]+( access.*)?[[:space:]]*$": {
+                "description": "SNMP context user configured with SHA authentication but no privacy encryption - data transmitted in plaintext",
+                "reason": "SNMP user with Auth/Noauth security level",
+                "remediation": "Use SNMP user with Priv security level",
+                "entry_number": 17,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "router"
+              },
+              "snmp context [^[:space:]]+ user [^[:space:]]+( (credential|encrypted))?( access.*)?[[:space:]]*$": {
+                "description": "SNMP context user configured with minimal security settings - missing proper authentication and privacy",
+                "reason": "SNMP user with Auth/Noauth security level",
+                "remediation": "Use SNMP user with Priv security level",
+                "entry_number": 18,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "router"
+              },
+              "snmp context [^[:space:]]+ user [^[:space:]]+ (encrypted )?auth sha [^[:space:]]+ priv aes (128|192|256) [^[:space:]]+[[:space:]]*$": {
+                "description": "SNMP context user configured with AES privacy encryption but without access control lists - allows unrestricted SNMP access",
+                "reason": "SNMP user without ACL",
+                "remediation": "Use SNMP user with AccessList",
+                "entry_number": 22,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "router"
+              }
+            }
+          },
+          "VOICE": {
+            "voiceclass": {
+              "^cipher[[:space:]]+[0-9]+[[:space:]]+(DHE_RSA_WITH_AES_(128|256)_CBC_SHA|RSA_WITH_AES_(128|256)_CBC_SHA)[[:space:]]*$": {
+                "description": "Voice class configured with weak cipher suite - vulnerable to cryptographic attacks",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Use stronger cipher(s) to enhance security",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "voice class"
+              }
+            }
+          },
+          "CALLMANAGER": {
+            "cm-fallback": {
+              "^transport-tcp-tls[[:space:]]+v1\\.[01][[:space:]]*$": {
+                "description": "Call manager fallback configured with weak TLS version 1.0 or 1.1 - deprecated and vulnerable",
+                "reason": "Weak tls version",
+                "remediation": "Use stronger tls version to enhance security",
+                "entry_number": 1,
+                "restriction": "YES",
+                "execmode": "NO",
+                "submode_string": "call-manager-fallback"
+              }
+            }
+          },
+          "NTP": {
+            "configure": {
+              "^ntp[[:space:]]+authentication-key([[:space:]]+.*)+md5([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "NTP authentication using MD5 - vulnerable to collision attacks and should use stronger algorithms",
+                "reason": "Weak cipher(s) are present in the command",
+                "remediation": "Transition to more secure algorithms like SHA and AES",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          },
+          "TRANSPORT": {
+            "configure": {
+              "^service[[:space:]]+tcp-small-servers([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "TCP small servers enabled - provides unnecessary services like echo, discard, and daytime that can be exploited",
+                "reason": "TCP small servers expose unnecessary network services and potential attack vectors",
+                "remediation": "Disable small servers and use modern network diagnostic tools like ping, traceroute, or SSH-based commands",
+                "entry_number": 1,
+                "restriction": "NO",
+                "execmode": "NO"
+              },
+              "^service[[:space:]]+udp-small-servers([[:space:]]+.*)?[[:space:]]*$": {
+                "description": "UDP small servers enabled - provides unnecessary services that can be used for DDoS amplification attacks",
+                "reason": "UDP small servers expose unnecessary network services and potential attack vectors",
+                "remediation": "Disable small servers and use modern network diagnostic tools like ping, traceroute, or SSH-based commands",
+                "entry_number": 2,
+                "restriction": "NO",
+                "execmode": "NO"
+              }
+            }
+          }
+        },
+        "profile_summary": {
+          "total_security_patterns": 82,
+          "profile_status": "Active and Loaded",
+          "hash_table_status": "Operational",
+          "bloom_filter_status": "Active",
+          "note": "These patterns are used to validate CLI commands against known security vulnerabilities."
+        },
+        "submode_database": {
+          "generated": "Hash Table Based Submode List",
+          "submode_type": "Configuration Mode Database",
+          "submodes": {
+            "sep-listen-config": 1,
+            "dspfarmprofile": 2,
+            "dot1x-credential-mode": 3,
+            "router": 4,
+            "configure": 5,
+            "tls_tunnel": 6,
+            "line": 7,
+            "eap-mprofile-mode": 8,
+            "parameter-submode": 9,
+            "sip-ua": 10,
+            "archive": 11,
+            "eap-profile-mode": 12,
+            "voiceclass": 13,
+            "exec": 14,
+            "tls-profile": 15,
+            "key-chain-key": 16,
+            "key-chain-macsec-key": 17,
+            "sep-init-config": 18,
+            "cm-fallback": 19
+          },
+          "total_configuration_submodes": 19,
+          "database_status": "Active and Loaded",
+          "hash_table_status": "Operational",
+          "note": "These submodes contain insecure CLI patterns that are validated during configuration commands execution."
+        }
+      }
+    }
+  ]
+}

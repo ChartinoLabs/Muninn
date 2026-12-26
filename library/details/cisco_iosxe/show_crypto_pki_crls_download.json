@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto pki crls download",
+  "schema": {
+    "name": "ShowCryptoPkiCrlsDownloadResult",
+    "fields": {
+      "trustpoints": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "static_time_download_entries": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "prepublish_time_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "maximum_retry_attempts": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "retry_time_interval_minutes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static CRL download times and retries",
+      "input": "CRL download for trustpoints :\n                        root\nCRL static time download entries\n                         Thursday 12:30\n                         Thursday 13:52\n                         Thursday 14:24\nCRL prepublish time         : 0 minutes\nCRL maximum retry attempts  : 5\nCRL retry time interval     : 30 minutes",
+      "expected": {
+        "trustpoints": [
+          "root"
+        ],
+        "static_time_download_entries": [
+          "Thursday 12:30",
+          "Thursday 13:52",
+          "Thursday 14:24"
+        ],
+        "prepublish_time_minutes": 0,
+        "maximum_retry_attempts": 5,
+        "retry_time_interval_minutes": 30
+      }
+    }
+  ]
+}
