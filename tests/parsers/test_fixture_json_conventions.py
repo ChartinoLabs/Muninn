@@ -105,6 +105,16 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_monitor_event-trace_crypto_ipsec_event_latest/001_associations/expected.json",
         "iosxe/show_monitor_event-trace_crypto_merged_back_20_detail/001_traceback/expected.json",
         "iosxe/show_monitor_event-trace_crypto_pki_error_all/001_trustpoint/expected.json",
+        # A callsite and thread can have multiple stacks with the same tracekey.
+        "iosxe/show_platform_software_memory_re_mgr_switch_active_R0_alloc_backtrace/"
+        "001_frames/expected.json",
+        # Module names can repeat with identical counters and no additional ID.
+        "iosxe/show_platform_software_memory_mdt-pubd_RP_active/"
+        "001_modules/expected.json",
+        "iosxe/show_platform_software_memory_mdt-pubd_switch_active_R0/"
+        "001_partial/expected.json",
+        "iosxe/show_platform_software_memory_mdt-pubd_RP_active_brief/"
+        "001_brief/expected.json",
         # Registration events can share a timestamp and source within an IID.
         "iosxe/show_lisp_server_registration-history/001_events/expected.json",
         "iosxe/show_lisp_0_instance-id_103_ipv4_server_registration-history/001_banner/expected.json",

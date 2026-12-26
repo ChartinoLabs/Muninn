@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadWithNulls(TypedDict):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None
+    five_seconds_interrupt_percent: int | None
+    one_minute_percent: int | None
+    five_minutes_percent: int | None
+
+
 class TrafficCountsWithNulls(TypedDict):
     """Counters for a traffic category."""
 
@@ -18,6 +27,9 @@ class TrafficCountsWithNulls(TypedDict):
 class ShowQfpStatisticsDropClearResultWithNulls(TypedDict):
     """Drop counts and last clearing time."""
 
+    load: CpuLoadWithNulls | None
+    time_source: str | None
+    time: str | None
     last_clearing: str | None
     global_drop_stats: dict[
         Annotated[str, SchemaDoc(text="Global QFP drop reason.")],
