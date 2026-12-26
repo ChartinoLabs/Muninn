@@ -1,4 +1,4 @@
-"""Parse IOS-XE signer and verifier details for running images and packages."""
+"""Parse running image and package authenticity on IOS-XE and NX-OS."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
@@ -56,7 +56,9 @@ class ShowSoftwareAuthenticityRunningResult(TypedDict):
     images: NotRequired[dict[ImageName, Image]]
 
 
-_HEADING = re.compile(r"(PACKAGE\s+\S+|SYSTEM IMAGE|ROMMON|Microloader)")
+_HEADING = re.compile(
+    r"(PACKAGE\s+\S+|SYSTEM IMAGE|NXOS IMAGE|MICROLOADER IMAGE|ROMMON|Microloader)"
+)
 _LABELS = {
     "Image type": "image_type",
     "Common Name": "common_name",
@@ -95,6 +97,7 @@ def _image(lines: list[str]) -> Image:
     return image
 
 
+@register(OS.CISCO_NXOS, "show software authenticity running")
 @register(OS.CISCO_IOSXE, "show software authenticity running")
 class ShowSoftwareAuthenticityRunningParser(
     BaseParser[

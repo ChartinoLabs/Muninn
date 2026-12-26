@@ -1,4 +1,4 @@
-"""Parse 'show ipv6 pim interface vrf all' on NX-OS."""
+"""Parse 'show ipv6 pim interface' on NX-OS."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
@@ -14,6 +14,7 @@ from muninn.parsers.nxos._multicast_interface import (
     ipv6_address,
     statistics,
 )
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, VrfName
 from muninn.tags import ParserTag
@@ -98,11 +99,16 @@ def _details(entry: dict[str, object], rows: list[str]) -> PimInterface:
     return cast(PimInterface, entry)
 
 
-@register(OS.CISCO_NXOS, "show ipv6 pim interface vrf all")
+@register(
+    OS.CISCO_NXOS,
+    rf"show ipv6 pim interface(?: (?P<interface>(?!.*\|){INTERFACE_ARGUMENT}))?"
+    r"(?: vrf (?P<vrf>[^\s|]+))?",
+    doc_template="show ipv6 pim interface [<interface>] [vrf <vrf>]",
+)
 class ShowIpv6PimInterfaceParser(
     BaseParser[ShowIpv6PimInterfaceResult, "ShowIpv6PimInterfaceResultWithNulls"]
 ):
-    """Parse 'show ipv6 pim interface vrf all' on NX-OS."""
+    """Parse 'show ipv6 pim interface' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.MULTICAST, ParserTag.INTERFACES}
@@ -110,7 +116,7 @@ class ShowIpv6PimInterfaceParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowIpv6PimInterfaceResult:
-        """Parse 'show ipv6 pim interface vrf all' output."""
+        """Parse 'show ipv6 pim interface' output."""
         vrfs: dict[str, PimVrf] = {}
         for vrf, rows in vrf_blocks(output, "PIM6 Interface Status"):
             items: dict[str, PimInterface] = {}

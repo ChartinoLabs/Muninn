@@ -1,4 +1,4 @@
-"""Parse 'show ip msdp peer vrf all' on NX-OS."""
+"""Parse 'show ip msdp peer' on NX-OS."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
@@ -156,11 +156,15 @@ def _peer(rows: list[str]) -> Peer:
     return cast(Peer, entry)
 
 
-@register(OS.CISCO_NXOS, "show ip msdp peer vrf all")
+@register(
+    OS.CISCO_NXOS,
+    r"show ip msdp peer(?: vrf (?P<vrf>[^\s|]+))?",
+    doc_template="show ip msdp peer [vrf <vrf>]",
+)
 class ShowIpMsdpPeerParser(
     BaseParser[ShowIpMsdpPeerResult, "ShowIpMsdpPeerResultWithNulls"]
 ):
-    """Parse 'show ip msdp peer vrf all' on NX-OS."""
+    """Parse 'show ip msdp peer' on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.MULTICAST, ParserTag.ROUTING}
@@ -168,7 +172,7 @@ class ShowIpMsdpPeerParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowIpMsdpPeerResult:
-        """Parse 'show ip msdp peer vrf all' output."""
+        """Parse 'show ip msdp peer' output."""
         vrfs: dict[str, VrfEntry] = {}
         for header, body in blocks(lines(output), _HEADER):
             vrf = vrfs.setdefault(header[2], {"peers": {}})

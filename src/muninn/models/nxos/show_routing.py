@@ -25,6 +25,7 @@ class NextHopModel(MuninnModel):
     process: str | None = None
     route_type: str | None = None
     tag: int | None = None
+    modifier: str | None = None
     segid: int | None = None
     tunnelid: str | None = None
     encap: str | None = None
@@ -35,6 +36,8 @@ class RouteModel(MuninnModel):
 
     ubest: int | None = None
     mbest: int | None = None
+    ubest_mbest_suffix: str | None = None
+    attached: bool | None = None
     next_hops: list[NextHopModel] | None = None
 
 

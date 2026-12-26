@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME, INTERFACE_NAME_RE, IPV4_PREFIX
+from muninn.patterns import INTERFACE_NAME, INTERFACE_NAME_RE, IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
@@ -32,6 +32,7 @@ class NextHop(TypedDict, total=False):
     process: str
     route_type: str
     tag: int
+    modifier: str
     segid: int
     tunnelid: str
     encap: str
@@ -42,6 +43,8 @@ class Route(TypedDict, total=False):
 
     ubest: int
     mbest: int
+    ubest_mbest_suffix: str
+    attached: bool
     next_hops: list[NextHop]
 
 
@@ -61,8 +64,10 @@ _VRF = r'(?:IP Route|IPv6 Routing) Table for VRF "([^"]+)"'
 _PREFIX = (
     rf"({IPV4_PREFIX}|[a-fA-F\d:]+/\d+), "
     rf"ubest/mbest: (?P<ubest>{NUMBER})/(?P<mbest>{NUMBER})"
+    r"(?: (?P<ubest_mbest_suffix>time))?(?:, (?P<attached>attached))?"
 )
 _LEGEND = {
+    "'%<string>' in via output denotes VRF <string>",
     "'*' denotes best ucast next-hop",
     "'**' denotes best mcast next-hop",
     "'[x/y]' denotes [preference/metric]",
@@ -73,8 +78,9 @@ _HOP = re.compile(
     rf"(?:, (?P<interface>{INTERFACE_NAME}|{MISSING}))?, "
     rf"\[(?P<preference>{NUMBER})/(?P<metric>{NUMBER})\], (?P<uptime>[^, ]+), "
     r"(?P<protocol>[^, ]+)"
-    r"(?:, (?P<route_type>[^, ]+))?(?:, tag (?P<tag>\S+))?"
-    r"(?:, segid (?P<segid>\S+) tunnelid: (?P<tunnelid>\S+) encap: (?P<encap>\S+))?"
+    rf"(?:, (?P<route_type>[^, ]+))?(?:, tag (?P<tag>{MISSING}|\S+))?"
+    r"(?: \((?P<modifier>[^)]+)\))?"
+    r"(?:, segid:? (?P<segid>\S+) tunnelid: (?P<tunnelid>\S+) encap: (?P<encap>\S+))?"
 )
 
 
@@ -110,8 +116,10 @@ def _routes(rows: list[str]) -> dict[str, Route]:
     routes: dict[str, Route] = {}
     while rows and rows[0] in _LEGEND:
         rows.pop(0)
+    if not rows:
+        return routes
     for header, body in blocks(rows, _PREFIX):
-        entry = cast(Route, row_fields(header, ubest=int, mbest=int))
+        entry = cast(Route, row_fields(header, ubest=int, mbest=int, attached=bool))
         for row in body:
             path = _path(row)
             paths = entry.setdefault("next_hops", [])
@@ -122,6 +130,12 @@ def _routes(rows: list[str]) -> dict[str, Route]:
     return routes
 
 
+@register(
+    OS.CISCO_NXOS,
+    rf"show routing(?: (?P<address>(?:{IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:.]+)"
+    r"(?:/\d+)?))? vrf (?P<vrf>[^\s|]+)",
+    doc_template="show routing [<address>] vrf <vrf>",
+)
 @register(
     OS.CISCO_NXOS,
     r"show routing(?: (?P<protocol>[^\s|]+))?",

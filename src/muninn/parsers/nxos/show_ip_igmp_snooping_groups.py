@@ -1,4 +1,4 @@
-"""Parse 'show ip igmp snooping groups' on NX-OS."""
+"""Parse IGMP and MLD snooping groups on NX-OS."""
 
 import re
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
@@ -67,10 +67,8 @@ class ShowIpIgmpSnoopingGroupsResult(TypedDict):
     vlans: dict[VlanId, Vlan]
 
 
-_ROW = re.compile(
-    rf"(\d+)\s+(\*/\*|{IPV4_ADDRESS})\s+(\S+)\s+(\S+)\s+"
-    r"(.+)"
-)
+_IPV6 = r"[\da-fA-F]*:[\da-fA-F:]+"
+_ROW = re.compile(rf"(\d+)\s+(\*/\*|{IPV4_ADDRESS}|{_IPV6})\s+(\S+)\s+(\S+)\s+(.+)")
 _VLAN = re.compile(r"IGMP Snooping group membership for vlan (\d+)")
 _GROUP = re.compile(rf"Group addr: ({IPV4_ADDRESS})")
 _DETAILS = (
@@ -135,10 +133,22 @@ def _details(rows: list[str]) -> Group:
 def _port_rows(rows: list[str]) -> list[str]:
     result: list[str] = []
     for raw in rows:
-        if result and raw[0].isspace() and INTERFACE_NAME_RE.fullmatch(raw.split()[0]):
-            result[-1] += " " + raw.strip()
-        else:
-            result.append(raw.strip())
+        ports = raw.split()
+        if result and raw[0].isspace():
+            # IGMP can leave the version column blank, so a bare interface
+            # continuation must work before table_rows restores empty cells.
+            if INTERFACE_NAME_RE.fullmatch(ports[0]):
+                result[-1] += " " + raw.strip()
+                continue
+            # MLD repeats the type on a wrapped port list, even when
+            # the preceding version column is blank.
+            if len(ports) > 1 and re.search(
+                rf"\s{re.escape(ports[0])}(?:\s+{INTERFACE_NAME})+$", result[-1]
+            ):
+                result[-1] += " " + " ".join(ports[1:])
+                continue
+        # The IPv6 address can fill the whole column up to the version.
+        result.append(re.sub(rf"^(\d+\s+{_IPV6})(v\d+\s)", r"\1 \2", raw.strip()))
     return result
 
 
@@ -150,7 +160,7 @@ def _table(rows: list[str]) -> dict[str, Vlan]:
         _port_rows(rows),
         columns,
         legend,
-        rf"{INTERFACE_NAME}(?:\s+{INTERFACE_NAME})*|\S+",
+        rf"(?!v\d+\s){INTERFACE_NAME}(?:\s+{INTERFACE_NAME})*(?!\S)|\S+",
     ):
         if not (m := _ROW.fullmatch(line)):
             raise ValueError(f"Invalid snooping group row: {line}")
@@ -168,6 +178,7 @@ def _table(rows: list[str]) -> dict[str, Vlan]:
     return vlans
 
 
+@register(OS.CISCO_NXOS, "show ipv6 mld snooping groups")
 @register(
     OS.CISCO_NXOS,
     r"show ip igmp snooping groups(?: vlan (?P<vlan>\d+)(?: detail)?)?",
@@ -178,7 +189,7 @@ class ShowIpIgmpSnoopingGroupsParser(
         ShowIpIgmpSnoopingGroupsResult, "ShowIpIgmpSnoopingGroupsResultWithNulls"
     ]
 ):
-    """Parse 'show ip igmp snooping groups' on NX-OS."""
+    """Parse IGMP and MLD snooping groups on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.MULTICAST, ParserTag.SWITCHING}
@@ -186,7 +197,7 @@ class ShowIpIgmpSnoopingGroupsParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowIpIgmpSnoopingGroupsResult:
-        """Parse 'show ip igmp snooping groups' output."""
+        """Parse IGMP and MLD snooping groups output."""
         rows = list(lines(output))
         vlans: dict[str, Vlan] = {}
         if rows and _VLAN.fullmatch(rows[0].strip()):
