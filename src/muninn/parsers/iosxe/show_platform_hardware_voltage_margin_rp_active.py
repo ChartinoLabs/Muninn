@@ -1,6 +1,7 @@
 """Parse IOS-XE active RP voltage margins."""
 
 import re
+from collections import deque
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
@@ -73,6 +74,11 @@ def _rail(cells: list[str], line: str) -> RailEntry:
     return entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform hardware voltage margin switch (?P<switch>[^\s|]+) rp active",
+    doc_template="show platform hardware voltage margin switch <switch> rp active",
+)
 @register(OS.CISCO_IOSXE, "show platform hardware voltage margin rp active")
 class ShowPlatformHardwareVoltageMarginRpActiveParser(
     BaseParser[
@@ -95,10 +101,14 @@ class ShowPlatformHardwareVoltageMarginRpActiveParser(
         if len(lines) < 2 or lines[1].split() != _HEADER.split():
             raise ValueError(f"Expected voltage columns: {lines[1:2]}")
         channels: dict[str, RailEntry] = {}
-        for line in lines[2:]:
+        rows = deque(lines[2:])
+        while rows:
+            line = rows.popleft()
             if "---" in line and SEPARATOR_DASH_SPACE_RE.fullmatch(line):
                 continue
-            # Allow for long rail names extending beyond the dashed rule.
+            # A long rail name can push the measurements onto the next line.
+            if rows and re.fullmatch(r"\d+\s+\S+", line) and len(rows[0].split()) == 6:
+                line += " " + rows.popleft()
             cells = re.findall(CELL, sparse_row(line, (8, 28, 42, 56, 69, 81, 94)))
             if len(cells) != 8 or not cells[0].isdecimal():
                 raise ValueError(f"Invalid voltage row: {line}")
