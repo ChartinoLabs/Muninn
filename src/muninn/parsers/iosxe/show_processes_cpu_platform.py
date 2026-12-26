@@ -10,7 +10,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
-from ._fields import is_placeholder, sparse_row, system_lines
+from ._fields import add, is_placeholder, sparse_row
+from ._security import report_rows
 from .show_processes_memory_platform_sorted import ProcessId
 
 if TYPE_CHECKING:
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
 
 
 CoreId = Annotated[str, SchemaDoc("CPU core number.")]
+PlaneName = Annotated[str, SchemaDoc("Plane name, such as Control or Data.")]
 
 
 class Utilization(TypedDict):
@@ -52,14 +54,17 @@ class ShowProcessesCpuPlatformResult(Utilization):
     time_source: NotRequired[str]
     time: NotRequired[str]
     cores: NotRequired[dict[CoreId, Utilization]]
+    plane_process_utilization: NotRequired[dict[PlaneName, Utilization]]
     processes: NotRequired[dict[ProcessId, ProcessEntry]]
 
 
 _PERCENT = r"(\d+%|(?i:N/A|none|unknown|not set|--?)%?)"
-_UTIL = re.compile(
-    rf"(?:Core (\d+):\s*)?CPU utilization for five seconds:\s*{_PERCENT},"
+_INTERVALS = (
+    rf"utilization for five seconds:\s*{_PERCENT},"
     rf"\s*one minute:\s*{_PERCENT},\s*five minutes:\s*{_PERCENT}"
 )
+_UTIL = re.compile(r"(?:Core (\d+):\s*)?CPU " + _INTERVALS)
+_PLANE = re.compile(r"(\S+) plane process " + _INTERVALS)
 _LOAD = re.compile(
     rf"Load for five secs:\s*{_PERCENT}/{_PERCENT};\s*one minute:\s*{_PERCENT};"
     rf"\s*five minutes:\s*{_PERCENT}"
@@ -109,11 +114,12 @@ def _summary(line: str, result: dict, seen: set[str]) -> None:
         key = "utilization"
         values = _fields(_UTIL_KEYS, match.groups()[1:], line)
         if (core := match[1]) is not None:
-            cores = result.setdefault("cores", {})
-            if core in cores:
-                raise ValueError(f"Repeated core: {line}")
-            cores[core] = values
+            add(result.setdefault("cores", {}), core, values, line)
             return
+    elif match := _PLANE.fullmatch(line):
+        values = _fields(_UTIL_KEYS, match.groups()[1:], line)
+        add(result.setdefault("plane_process_utilization", {}), match[1], values, line)
+        return
     elif match := re.fullmatch(r"Time source is (\S+),\s*(.+)", line):
         key = "time"
         values = _fields(("time_source", "time"), match.groups(), line)
@@ -137,6 +143,22 @@ def _process(line: str, processes: dict[str, ProcessEntry]) -> None:
     )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show processes cpu platform sorted (?P<interval>[^\s|]+) "
+    r"profile (?P<profile>[^\s|]+)",
+    doc_template="show processes cpu platform sorted <interval> profile <profile>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show processes cpu platform sorted profile (?P<profile>[^\s|]+)",
+    doc_template="show processes cpu platform sorted profile <profile>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show processes cpu platform profile (?P<profile>[^\s|]+)",
+    doc_template="show processes cpu platform profile <profile>",
+)
 @register(OS.CISCO_IOSXE, "show processes cpu platform sorted")
 @register(OS.CISCO_IOSXE, "show processes cpu platform")
 class ShowProcessesCpuPlatformParser(
@@ -152,15 +174,14 @@ class ShowProcessesCpuPlatformParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowProcessesCpuPlatformResult:
-        """Read aggregate and per-core utilization followed by processes."""
+        """Read aggregate, per-core, and plane utilization followed by processes."""
         result: dict = {}
         seen: set[str] = set()
-        for raw in system_lines(
-            output,
-            "show processes cpu platform",
-            "show processes cpu platform sorted",
-            aligned=True,
-        ):
+        command = (
+            r"show processes cpu platform"
+            r"(?: sorted|(?: sorted(?: \S+)?)? profile \S+)?"
+        )
+        for raw in report_rows(output, command):
             line = raw.strip()
             if SEPARATOR_DASH_RE.fullmatch(line):
                 continue

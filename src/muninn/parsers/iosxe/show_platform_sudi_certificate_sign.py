@@ -125,6 +125,11 @@ def _extract_signature(lines: list[str]) -> tuple[int | None, str | None]:
     return sig_version, signature
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform sudi certificate sign nonce (?P<nonce>[^\s|]+)",
+    doc_template="show platform sudi certificate sign nonce <nonce>",
+)
 @register(OS.CISCO_IOSXE, "show platform sudi certificate sign")
 class ShowPlatformSudiCertificateSignParser(
     BaseParser[

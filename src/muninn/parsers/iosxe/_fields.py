@@ -112,10 +112,12 @@ def read_fields(
     integers: set[str],
     *,
     strict: bool = False,
+    unique_labels: bool = False,
     units: dict[str, str] | None = None,
 ) -> dict[str, str | int]:
     """Read labeled values once, optionally validating all rows and stripping units."""
     fields: dict[str, str | int] = {}
+    seen: set[str] = set()
     for line in lines:
         label, sep, value = line.partition(":")
         key = labels.get(" ".join(label.split()))
@@ -124,6 +126,9 @@ def read_fields(
                 raise ValueError(f"Unrecognized field: {line}")
             continue
         value = value.strip()
+        if unique_labels and key in seen:
+            raise ValueError(f"Duplicate field: {line}")
+        seen.add(key)
         if sep and not value:
             continue
         if not sep or key in fields:
