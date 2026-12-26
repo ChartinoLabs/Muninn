@@ -19,9 +19,11 @@ class FileEntryModel(MuninnModel):
 
 
 class ShowBootflashModel(MuninnModel):
-    """Bootflash directory and reported space usage."""
+    """Directory listing and reported space usage."""
 
-    files: dict[Annotated[str, SchemaDoc(text="Full bootflash path.")], FileEntryModel]
+    files: dict[
+        Annotated[str, SchemaDoc(text="Full file or directory path.")], FileEntryModel
+    ]
     available_bytes: int | None = None
     used_bytes: int | None = None
 
