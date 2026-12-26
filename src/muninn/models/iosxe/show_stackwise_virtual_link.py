@@ -15,8 +15,8 @@ from muninn.schema import SchemaDoc
 class SVLLinkPortStatusModel(MuninnModel):
     """Link and protocol status for one port on an SVL."""
 
-    link_status: str
-    protocol_status: str
+    link_status: str | None = None
+    protocol_status: str | None = None
 
 
 class SVLLinkSwitchEntryModel(MuninnModel):
