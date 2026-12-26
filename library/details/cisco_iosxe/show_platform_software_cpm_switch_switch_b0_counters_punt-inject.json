@@ -1,0 +1,100 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software cpm switch <switch> b0 counters punt-inject",
+  "schema": {
+    "name": "ShowPlatformSoftwareCpmSwitchCountersPuntInjectResult",
+    "fields": {
+      "traffic_types": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic type from the counter table.",
+          "value": {
+            "name": "TrafficCounters",
+            "fields": {
+              "packets": {
+                "type": {
+                  "name": "Counts",
+                  "fields": {
+                    "inject": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "punt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "drop": {
+                "type": {
+                  "type": "ref",
+                  "name": "Counts"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "timestamp_now": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "timing": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic name in the timestamp report.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Traffic direction.",
+            "value": {
+              "name": "Timing",
+              "fields": {
+                "timestamps": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Bracketed timestamp slot.",
+                    "value": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "maximum_time_gap_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "maximum_time_gap_microseconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "maximum_gap_timestamp": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

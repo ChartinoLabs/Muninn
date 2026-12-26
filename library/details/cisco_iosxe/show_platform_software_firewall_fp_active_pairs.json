@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software firewall fp active pairs",
+  "schema": {
+    "name": "ShowPlatformSoftwareFirewallFpActivePairsResult",
+    "fields": {
+      "zone_pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Zone pair name.",
+          "value": {
+            "name": "ZonePairEntry",
+            "fields": {
+              "source_zone": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "destination_zone": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "obj_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Firewall zone pairs in both directions",
+      "input": "Zone-Pair Name          Source Zone             Destination Zone        Obj-id\n------------------------------------------------------------------------------\nz1-z2                   z1                      z2                      1\nz2-z1                   z2                      z1                      2\n",
+      "expected": {
+        "zone_pairs": {
+          "z1-z2": {
+            "source_zone": "z1",
+            "destination_zone": "z2",
+            "obj_id": 1
+          },
+          "z2-z1": {
+            "source_zone": "z2",
+            "destination_zone": "z1",
+            "obj_id": 2
+          }
+        }
+      }
+    }
+  ]
+}

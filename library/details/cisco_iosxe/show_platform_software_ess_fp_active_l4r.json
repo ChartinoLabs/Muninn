@@ -1,0 +1,100 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software ess fp active l4r",
+  "schema": {
+    "name": "ShowPlatformSoftwareEssFpActiveL4rResult",
+    "fields": {
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "segments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Subscriber segment identifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "EVSI within the subscriber segment.",
+            "value": {
+              "name": "SubscriberRecord",
+              "fields": {
+                "class_in": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "class_out": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "qfp_hdl": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "aom_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "srv_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "srv_port": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and IPv6 redirect servers on the same segment",
+      "input": "show platform software ess fp active l4r\nSubscriber L4redirect records: Total  : 2\n\nSegment                                  ClassIn     ClassOut    EVSI\nSrvIP                                    SrvPort     QFP Hdl     AOM State\n-------------------------------------------------------------------------------\n0x004200fc00000018                       32          33          4325629\n3001::1                                  80          37          created\n0x004200fc00000018                       34          35          4325630\n33.33.33.1                               80          36          created\n",
+      "expected": {
+        "segments": {
+          "0x004200fc00000018": {
+            "4325629": {
+              "class_in": 32,
+              "class_out": 33,
+              "srv_ip": "3001::1",
+              "srv_port": 80,
+              "qfp_hdl": 37,
+              "aom_state": "created"
+            },
+            "4325630": {
+              "class_in": 34,
+              "class_out": 35,
+              "srv_ip": "33.33.33.1",
+              "srv_port": 80,
+              "qfp_hdl": 36,
+              "aom_state": "created"
+            }
+          }
+        },
+        "total": 2
+      }
+    },
+    {
+      "name": "Explicit zero subscriber redirect records",
+      "input": "show platform software ess fp active l4r\nSubscriber L4redirect records: Total  : 0\n\nSegment                                  ClassIn     ClassOut    EVSI\nSrvIP                                    SrvPort     QFP Hdl     AOM State\n-------------------------------------------------------------------------------\n",
+      "expected": {
+        "segments": {},
+        "total": 0
+      }
+    }
+  ]
+}

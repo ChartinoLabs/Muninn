@@ -1,0 +1,142 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software ess fp active drl",
+  "schema": {
+    "name": "ShowPlatformSoftwareEssFpActiveDrlResult",
+    "fields": {
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "segments": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Subscriber segment identifier.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "EVSI within the subscriber segment.",
+            "value": {
+              "name": "SubscriberRecord",
+              "fields": {
+                "class_in": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "class_out": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "qfp_hdl": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "aom_state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "in_rate": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "in_bc": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "in_be": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "out_rate": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "out_bc": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "out_be": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Policing records with multiple EVSIs on one segment",
+      "input": "show platform software ess FP active drl\nSubscriber Policing records: Total  : 3\n\nSegment             ClassIn     ClassOut    EVSI        QFP Hdl     AOM State\nInRate              InBc        InBe        OutRate     OutBc       OutBe\n-----------------------------------------------------------------------------\n0x004204de00000089  190         191         4326623     38          created\n1                   1000        2000        1           1000        2000\n0x004204de00000089  192         193         4326624     41          created\n1                   1000        2000        1           1000        2000\n0x004204e20000008a  0           1           4326626     46          created\n1                   1000        2000        1           1000        2000\n",
+      "expected": {
+        "segments": {
+          "0x004204de00000089": {
+            "4326623": {
+              "class_in": 190,
+              "class_out": 191,
+              "qfp_hdl": 38,
+              "aom_state": "created",
+              "in_rate": 1,
+              "in_bc": 1000,
+              "in_be": 2000,
+              "out_rate": 1,
+              "out_bc": 1000,
+              "out_be": 2000
+            },
+            "4326624": {
+              "class_in": 192,
+              "class_out": 193,
+              "qfp_hdl": 41,
+              "aom_state": "created",
+              "in_rate": 1,
+              "in_bc": 1000,
+              "in_be": 2000,
+              "out_rate": 1,
+              "out_bc": 1000,
+              "out_be": 2000
+            }
+          },
+          "0x004204e20000008a": {
+            "4326626": {
+              "class_in": 0,
+              "class_out": 1,
+              "qfp_hdl": 46,
+              "aom_state": "created",
+              "in_rate": 1,
+              "in_bc": 1000,
+              "in_be": 2000,
+              "out_rate": 1,
+              "out_bc": 1000,
+              "out_be": 2000
+            }
+          }
+        },
+        "total": 3
+      }
+    },
+    {
+      "name": "Explicit zero subscriber policing records",
+      "input": "show platform software ess FP active drl\nSubscriber Policing records: Total  : 0\n\nSegment             ClassIn     ClassOut    EVSI        QFP Hdl     AOM State\nInRate              InBc        InBe        OutRate     OutBc       OutBe\n-----------------------------------------------------------------------------\n",
+      "expected": {
+        "segments": {},
+        "total": 0
+      }
+    }
+  ]
+}

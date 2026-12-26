@@ -1,0 +1,207 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software distributed-ipsec tunnel-info",
+  "schema": {
+    "name": "ShowPlatformSoftwareDistributedIpsecTunnelInfoResult",
+    "fields": {
+      "total_asic_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "ASIC number within the switch.",
+            "value": {
+              "name": "AsicEntry",
+              "fields": {
+                "tunnels": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "platform": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "tunnels": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "TunnelEntry",
+            "fields": {
+              "if_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sadb_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "switch_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "asic": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Switch ASIC counts only",
+      "input": "IPSEC Total ASIC Count = 2 \n\n========================================================================================\n  \t\tSWITCH MANAGEMENT \n========================================================================================\n  SW_NUM   ASIC   # of TUNNELS     PLATFORM  \n |  2   |   0    |     240     |    C9300X   |\n |  2   |   1    |     240     |    C9300X   |\n",
+      "expected": {
+        "switches": {
+          "2": {
+            "0": {
+              "tunnels": 240,
+              "platform": "C9300X"
+            },
+            "1": {
+              "tunnels": 240,
+              "platform": "C9300X"
+            }
+          }
+        },
+        "total_asic_count": 2
+      }
+    },
+    {
+      "name": "Multiple switches and tunnel interface assignments",
+      "input": "IPSEC Total ASIC Count = 5 \n\n========================================================================================\n  \t\tSWITCH MANAGEMENT \n========================================================================================\n  SW_NUM   ASIC   # of TUNNELS     PLATFORM  \n |  1   |   0    |       6     |    C9300X   |\n |  1   |   1    |       6     |    C9300X   |\n |  2   |   0    |       0     |    C9300X   |\n |  2   |   1    |       0     |    C9300X   |\n |  3   |   0    |       0     |    C9300X   |\n========================================================================================\n  \t\tTUNNEL MANAGEMENT \t\n========================================================================================\n |       INTERFACE |      IF_ID | SADB_ID | SW_NUM | ASIC |\n |       Tunnel201 | 0x000000ED |       1 |      1 |    0 |\n |       Tunnel202 | 0x000000EE |       2 |      1 |    1 |\n |       Tunnel301 | 0x000000F0 |       3 |      1 |    0 |\n |       Tunnel203 | 0x000000EF |       4 |      1 |    1 |\n |       Tunnel303 | 0x000000F2 |       5 |      1 |    0 |\n |       Tunnel401 | 0x000000F3 |       6 |      1 |    1 |\n |       Tunnel302 | 0x000000F1 |       7 |      1 |    0 |\n |       Tunnel402 | 0x000000F4 |       8 |      1 |    1 |\n |       Tunnel501 | 0x000000F6 |       9 |      1 |    0 |\n |       Tunnel502 | 0x000000F7 |      10 |      1 |    1 |\n |       Tunnel403 | 0x000000F5 |      11 |      1 |    0 |\n |       Tunnel503 | 0x000000F8 |      12 |      1 |    1 |\n========================================================================================",
+      "expected": {
+        "switches": {
+          "1": {
+            "0": {
+              "tunnels": 6,
+              "platform": "C9300X"
+            },
+            "1": {
+              "tunnels": 6,
+              "platform": "C9300X"
+            }
+          },
+          "2": {
+            "0": {
+              "tunnels": 0,
+              "platform": "C9300X"
+            },
+            "1": {
+              "tunnels": 0,
+              "platform": "C9300X"
+            }
+          },
+          "3": {
+            "0": {
+              "tunnels": 0,
+              "platform": "C9300X"
+            }
+          }
+        },
+        "total_asic_count": 5,
+        "tunnels": {
+          "Tunnel201": {
+            "if_id": "0x000000ED",
+            "sadb_id": 1,
+            "switch_number": 1,
+            "asic": 0
+          },
+          "Tunnel202": {
+            "if_id": "0x000000EE",
+            "sadb_id": 2,
+            "switch_number": 1,
+            "asic": 1
+          },
+          "Tunnel301": {
+            "if_id": "0x000000F0",
+            "sadb_id": 3,
+            "switch_number": 1,
+            "asic": 0
+          },
+          "Tunnel203": {
+            "if_id": "0x000000EF",
+            "sadb_id": 4,
+            "switch_number": 1,
+            "asic": 1
+          },
+          "Tunnel303": {
+            "if_id": "0x000000F2",
+            "sadb_id": 5,
+            "switch_number": 1,
+            "asic": 0
+          },
+          "Tunnel401": {
+            "if_id": "0x000000F3",
+            "sadb_id": 6,
+            "switch_number": 1,
+            "asic": 1
+          },
+          "Tunnel302": {
+            "if_id": "0x000000F1",
+            "sadb_id": 7,
+            "switch_number": 1,
+            "asic": 0
+          },
+          "Tunnel402": {
+            "if_id": "0x000000F4",
+            "sadb_id": 8,
+            "switch_number": 1,
+            "asic": 1
+          },
+          "Tunnel501": {
+            "if_id": "0x000000F6",
+            "sadb_id": 9,
+            "switch_number": 1,
+            "asic": 0
+          },
+          "Tunnel502": {
+            "if_id": "0x000000F7",
+            "sadb_id": 10,
+            "switch_number": 1,
+            "asic": 1
+          },
+          "Tunnel403": {
+            "if_id": "0x000000F5",
+            "sadb_id": 11,
+            "switch_number": 1,
+            "asic": 0
+          },
+          "Tunnel503": {
+            "if_id": "0x000000F8",
+            "sadb_id": 12,
+            "switch_number": 1,
+            "asic": 1
+          }
+        }
+      }
+    }
+  ]
+}

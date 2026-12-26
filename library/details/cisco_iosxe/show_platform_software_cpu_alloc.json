@@ -1,0 +1,46 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software cpu alloc",
+  "schema": {
+    "name": "ShowPlatformSoftwareCpuAllocResult",
+    "fields": {
+      "control_plane": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "data_plane": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "service_plane": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "slow_control_plane": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "template_used": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CPU ranges and a blank slow control plane allocation",
+      "input": "CPU alloc information:\n\n  Control plane cpu alloc: 0-1\n\n  Data plane cpu alloc: 0,11-23\n\n  Service plane cpu alloc: 2-10\n\n  Slow control plane cpu alloc:\n  Template used: CLI-service_plane_heavy\n",
+      "expected": {
+        "control_plane": "0-1",
+        "data_plane": "0,11-23",
+        "service_plane": "2-10",
+        "template_used": "CLI-service_plane_heavy"
+      }
+    }
+  ]
+}
