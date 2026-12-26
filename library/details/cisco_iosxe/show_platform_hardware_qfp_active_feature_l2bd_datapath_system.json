@@ -1,0 +1,59 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature l2bd datapath system",
+  "schema": {
+    "name": "ShowPlatformHardwareQfpActiveFeatureL2bdDatapathSystemResult",
+    "fields": {
+      "system_mac_addr_learning_limit": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "unknown_mac_when_reaching_learning_limit": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_mac_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bdi_mac_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "free_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mac_flush_in_progress": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "MAC learning limit with no free entries",
+      "input": "show platform hardware qfp active feature l2bd datapath system\nQFP L2BD data path information:\n\n  System MAC addr learning limit: 131072;\n  Unknown mac when reaching learning limit: Flood;\n  Total mac entries: 131072;   BDI mac entries: 0;\n  Free entries: 0;\n  MAC flush in progress: 0;",
+      "expected": {
+        "system_mac_addr_learning_limit": 131072,
+        "unknown_mac_when_reaching_learning_limit": "Flood",
+        "total_mac_entries": 131072,
+        "bdi_mac_entries": 0,
+        "free_entries": 0,
+        "mac_flush_in_progress": 0
+      }
+    }
+  ]
+}

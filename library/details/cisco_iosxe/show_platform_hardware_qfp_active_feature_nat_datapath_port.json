@@ -1,0 +1,277 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature nat datapath port",
+  "schema": {
+    "name": "ShowPlatformHardwareQfpActiveFeatureNatDatapathPortResult",
+    "fields": {
+      "static_portlist": {
+        "type": {
+          "type": "list",
+          "items": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "bit_stats": {
+        "type": {
+          "name": "BitStats",
+          "fields": {
+            "first_word": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "scan": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "scanread": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "alg_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name or number.",
+          "value": {
+            "type": "list",
+            "items": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "high_range_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name or number.",
+          "value": {
+            "type": "list",
+            "items": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "if_overload": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF ID in the notation printed by QFP.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Global IPv4 address used for overload.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Protocol name or number.",
+              "value": {
+                "name": "Overload",
+                "fields": {
+                  "pool_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "mapping_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "flags": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "max_ports_lo": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "max_ports_hi": {
+                    "type": {
+                      "type": "union",
+                      "options": [
+                        "int",
+                        "str"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_allocated_nat": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_used_lo": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_used_hi": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_free_lo": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_free_hi": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Port usage by global address and protocol",
+      "input": "show platform hardware qfp active feature nat datapath port\nStatic Portlist: \nEnd Static Portlist\nBit stats: 1stword 217 scan 4 scanread 132\nTCP ALG Ports: 5060 1723 1720 139 137 135 389 111 8554 53 554 21 514 513 512 \nUDP ALG Ports: 5060 1719 1718 138 137 111 8554 69 53 554 496 \nTCP high range Ports: \nUDP high range Ports: \n\nIF Overload gaddr 100.64.100.2 Proto 17 PoolID 0x490400 MappingID 0x2 VrfID 0 Flags0x1\nMax ports could be available:lo 512 hi 58k Ports allocated(NAT): 1097\nPorts used: lo 0 hi 0 Ports free: lo 73 hi 1024\nIF Overload gaddr 176.16.100.88 Proto 6 PoolID 0x490400 MappingID 0x1 VrfID 0 Flags0x1\nMax ports could be available:lo 512 hi 58k Ports allocated(NAT): 1097\nPorts used: lo 0 hi 0 Ports free: lo 73 hi 1024\nIF Overload gaddr 100.64.100.2 Proto 1 PoolID 0xf0000 MappingID 0x2 VrfID 0 Flags0xf\nMax ports could be available:lo 1024 hi 64k Ports allocated(NAT): 65535\nPorts used: lo 0 hi 0 Ports free: lo 0 hi 65535\nIF Overload gaddr 176.16.100.88 Proto 1 PoolID 0x0 MappingID 0x1 VrfID 0 Flags0xf\nMax ports could be available:lo 1024 hi 64k Ports allocated(NAT): 65535\nPorts used: lo 0 hi 0 Ports free: lo 0 hi 65535\nIF Overload gaddr 100.64.100.2 Proto 6 PoolID 0x4903fd MappingID 0x2 VrfID 0 Flags0x1\nMax ports could be available:lo 512 hi 58k Ports allocated(NAT): 1097\nPorts used: lo 0 hi 3 Ports free: lo 73 hi 1021\nIF Overload gaddr 176.16.100.88 Proto 17 PoolID 0x4903ff MappingID 0x1 VrfID 0 Flags0x1\nMax ports could be available:lo 512 hi 58k Ports allocated(NAT): 1097\nPorts used: lo 0 hi 1 Ports free: lo 73 hi 1023\n",
+      "expected": {
+        "static_portlist": [],
+        "bit_stats": {
+          "first_word": 217,
+          "scan": 4,
+          "scanread": 132
+        },
+        "alg_ports": {
+          "TCP": [
+            5060,
+            1723,
+            1720,
+            139,
+            137,
+            135,
+            389,
+            111,
+            8554,
+            53,
+            554,
+            21,
+            514,
+            513,
+            512
+          ],
+          "UDP": [
+            5060,
+            1719,
+            1718,
+            138,
+            137,
+            111,
+            8554,
+            69,
+            53,
+            554,
+            496
+          ]
+        },
+        "high_range_ports": {
+          "TCP": [],
+          "UDP": []
+        },
+        "if_overload": {
+          "0": {
+            "100.64.100.2": {
+              "17": {
+                "pool_id": "0x490400",
+                "mapping_id": "0x2",
+                "flags": "0x1",
+                "max_ports_lo": 512,
+                "max_ports_hi": "58k",
+                "ports_allocated_nat": 1097,
+                "ports_used_lo": 0,
+                "ports_used_hi": 0,
+                "ports_free_lo": 73,
+                "ports_free_hi": 1024
+              },
+              "1": {
+                "pool_id": "0xf0000",
+                "mapping_id": "0x2",
+                "flags": "0xf",
+                "max_ports_lo": 1024,
+                "max_ports_hi": "64k",
+                "ports_allocated_nat": 65535,
+                "ports_used_lo": 0,
+                "ports_used_hi": 0,
+                "ports_free_lo": 0,
+                "ports_free_hi": 65535
+              },
+              "6": {
+                "pool_id": "0x4903fd",
+                "mapping_id": "0x2",
+                "flags": "0x1",
+                "max_ports_lo": 512,
+                "max_ports_hi": "58k",
+                "ports_allocated_nat": 1097,
+                "ports_used_lo": 0,
+                "ports_used_hi": 3,
+                "ports_free_lo": 73,
+                "ports_free_hi": 1021
+              }
+            },
+            "176.16.100.88": {
+              "6": {
+                "pool_id": "0x490400",
+                "mapping_id": "0x1",
+                "flags": "0x1",
+                "max_ports_lo": 512,
+                "max_ports_hi": "58k",
+                "ports_allocated_nat": 1097,
+                "ports_used_lo": 0,
+                "ports_used_hi": 0,
+                "ports_free_lo": 73,
+                "ports_free_hi": 1024
+              },
+              "1": {
+                "pool_id": "0x0",
+                "mapping_id": "0x1",
+                "flags": "0xf",
+                "max_ports_lo": 1024,
+                "max_ports_hi": "64k",
+                "ports_allocated_nat": 65535,
+                "ports_used_lo": 0,
+                "ports_used_hi": 0,
+                "ports_free_lo": 0,
+                "ports_free_hi": 65535
+              },
+              "17": {
+                "pool_id": "0x4903ff",
+                "mapping_id": "0x1",
+                "flags": "0x1",
+                "max_ports_lo": 512,
+                "max_ports_hi": "58k",
+                "ports_allocated_nat": 1097,
+                "ports_used_lo": 0,
+                "ports_used_hi": 1,
+                "ports_free_lo": 73,
+                "ports_free_hi": 1023
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

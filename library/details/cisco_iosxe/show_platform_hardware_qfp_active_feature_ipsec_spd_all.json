@@ -1,0 +1,116 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature ipsec spd all",
+  "schema": {
+    "name": "ShowPlatformHardwareQfpActiveFeatureIpsecSpdAllResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "contexts": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "spds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sas": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "active_sas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Direction of the active SAs.",
+          "value": {
+            "name": "SaCounts",
+            "fields": {
+              "active": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "pending": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Policy and association counts with pending inbound and outbound SAs",
+      "input": "show platform hardware qfp active feature ipsec spd all\nLoad for five secs: 2%/0%; one minute: 0%; five minutes: 0%\nNo time source, *08:06:17.411 UTC Wed Nov 11 2026\nCurrent number CONTEXTs: 60\nCurrent number SPDs: 10\nCurrent number SPs: 30\nCurrent number SAs: 20\n    Active IN  SAs: 10         (pending: 0)\n    Active OUT SAs: 10         (pending: 0)\n",
+      "expected": {
+        "load": {
+          "five_seconds_percent": 2,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 0,
+          "five_minutes_percent": 0
+        },
+        "time": "*08:06:17.411 UTC Wed Nov 11 2026",
+        "contexts": 60,
+        "spds": 10,
+        "sps": 30,
+        "sas": 20,
+        "active_sas": {
+          "IN": {
+            "active": 10,
+            "pending": 0
+          },
+          "OUT": {
+            "active": 10,
+            "pending": 0
+          }
+        }
+      }
+    }
+  ]
+}

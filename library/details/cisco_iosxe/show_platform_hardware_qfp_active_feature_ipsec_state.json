@@ -1,0 +1,107 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature ipsec state",
+  "schema": {
+    "name": "ShowPlatformHardwareQfpActiveFeatureIpsecStateResult",
+    "fields": {
+      "crypto_throughput_license_aggregate_kbps": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "configured_throughput": {
+        "type": {
+          "type": "union",
+          "options": [
+            "int",
+            "str"
+          ]
+        },
+        "required": false,
+        "description": null
+      },
+      "message_counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPsec message type.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "MessageCounts",
+              "fields": {
+                "request": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "reply_ok": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "reply_error": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Aggregate crypto throughput license and repeated message types",
+      "input": "QFP IPSEC state:\n\n Crypto throughput license (kbps) (Aggregate): 10000 \nMessage counter:\n  Type                  Request          Reply (OK)       Reply (Error)    \n  -----------------------------------------------------------------------\n  Initialize            1                1                0              \n  Initialize            5                5                0\n \n \n",
+      "expected": {
+        "crypto_throughput_license_aggregate_kbps": 10000,
+        "message_counters": {
+          "Initialize": [
+            {
+              "request": 1,
+              "reply_ok": 1,
+              "reply_error": 0
+            },
+            {
+              "request": 5,
+              "reply_ok": 5,
+              "reply_error": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Unlimited configured throughput and repeated message types",
+      "input": "QFP IPSEC state:\n\n Configured throughput sucessfully:unlimited \nMessage counter:\n  Type                  Request          Reply (OK)       Reply (Error)    \n  -----------------------------------------------------------------------\n  Initialize            1                1                0              \n  Initialize            5                5                0\n \n \n",
+      "expected": {
+        "configured_throughput": "unlimited",
+        "message_counters": {
+          "Initialize": [
+            {
+              "request": 1,
+              "reply_ok": 1,
+              "reply_error": 0
+            },
+            {
+              "request": 5,
+              "reply_ok": 5,
+              "reply_error": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

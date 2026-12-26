@@ -1,0 +1,331 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature nat datapath pool",
+  "schema": {
+    "name": "ShowPlatformHardwareQfpActiveFeatureNatDatapathPoolResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF ID in the notation printed by QFP.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NAT pool ID.",
+            "value": {
+              "name": "Pool",
+              "fields": {
+                "type": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "addroute": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "mask": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "allocated": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "misses": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "rotary_idx": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ahash_sz": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "size": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "max_pat_hash_size": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "next": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hash_index": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hilo_ports": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pool_mem": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pool_name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pat_wl": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "no_ports_wl": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "num_maps": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "num_overload_maps": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "port_used": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Protocol name or number.",
+                    "value": "int"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "conf_blocks": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "First address in a pool block.",
+                    "value": {
+                      "name": "AddressBlock",
+                      "fields": {
+                        "end": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "flags": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "next": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "prev": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "pat_blocks": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Protocol name or number.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "First address in a pool block.",
+                      "value": {
+                        "type": "ref",
+                        "name": "AddressBlock"
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "allocated_addresses": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "VRF ID in the notation printed by QFP.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "First address on an allocated address row.",
+                      "value": {
+                        "name": "Allocation",
+                        "fields": {
+                          "second_address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "refcnt": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "flags": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "next": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "pat_index": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Pool configuration, protocol blocks, and allocated addresses",
+      "input": "pool_id 4 type 1 addroute 0 mask 0xffffff00 allocated 1 misses 0 rotary idx 0x0 ahash sz 4 size 1  max_pat_hash_size 1 next 0x0 hash_index 0x78, hilo ports 0x0  pool mem 0xb93fcd0 flags 0x0 pool_name: xyz pat_wl 0 no_ports_wl 0 num_maps 1 num_overload_maps 1 vrf 0x0 port_used tcp 0 udp 0\nConf block info\nstart 42.0.0.3 end 42.0.0.3 flags 0x0 next 0x0 prev 0x0\n TCP PAT block info\nstart 42.0.0.3 end 42.0.0.3 flags 0x1 next 0x0 prev 0x0\n UDP PAT block info\nstart 42.0.0.3 end 42.0.0.3 flags 0x1 next 0x0 prev 0x0\n ICMP PAT block info\nstart 42.0.0.3 end 42.0.0.3 flags 0x1 next 0x0 prev 0x0\n GRE PAT block info\nstart 42.0.0.3 end 42.0.0.3 flags 0x1 next 0x0 prev 0x0\nAlloced addr info\naddr 42.0.0.3 0.0.0.0 refcnt 4 flags 0x1 vrfid 0 next 0x0 pat_index 0",
+      "expected": {
+        "vrfs": {
+          "0x0": {
+            "4": {
+              "type": 1,
+              "addroute": 0,
+              "mask": "0xffffff00",
+              "allocated": 1,
+              "misses": 0,
+              "rotary_idx": "0x0",
+              "ahash_sz": 4,
+              "size": 1,
+              "max_pat_hash_size": 1,
+              "next": "0x0",
+              "hash_index": "0x78",
+              "hilo_ports": "0x0",
+              "pool_mem": "0xb93fcd0",
+              "flags": "0x0",
+              "pool_name": "xyz",
+              "pat_wl": 0,
+              "no_ports_wl": 0,
+              "num_maps": 1,
+              "num_overload_maps": 1,
+              "port_used": {
+                "tcp": 0,
+                "udp": 0
+              },
+              "conf_blocks": {
+                "42.0.0.3": {
+                  "end": "42.0.0.3",
+                  "flags": "0x0",
+                  "next": "0x0",
+                  "prev": "0x0"
+                }
+              },
+              "pat_blocks": {
+                "TCP": {
+                  "42.0.0.3": {
+                    "end": "42.0.0.3",
+                    "flags": "0x1",
+                    "next": "0x0",
+                    "prev": "0x0"
+                  }
+                },
+                "UDP": {
+                  "42.0.0.3": {
+                    "end": "42.0.0.3",
+                    "flags": "0x1",
+                    "next": "0x0",
+                    "prev": "0x0"
+                  }
+                },
+                "ICMP": {
+                  "42.0.0.3": {
+                    "end": "42.0.0.3",
+                    "flags": "0x1",
+                    "next": "0x0",
+                    "prev": "0x0"
+                  }
+                },
+                "GRE": {
+                  "42.0.0.3": {
+                    "end": "42.0.0.3",
+                    "flags": "0x1",
+                    "next": "0x0",
+                    "prev": "0x0"
+                  }
+                }
+              },
+              "allocated_addresses": {
+                "0": {
+                  "42.0.0.3": {
+                    "second_address": "0.0.0.0",
+                    "refcnt": 4,
+                    "flags": "0x1",
+                    "next": "0x0",
+                    "pat_index": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

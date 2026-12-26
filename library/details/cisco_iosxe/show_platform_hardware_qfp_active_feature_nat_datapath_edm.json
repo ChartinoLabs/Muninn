@@ -1,0 +1,193 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active feature nat datapath edm",
+  "schema": {
+    "name": "ShowPlatformHardwareQfpActiveFeatureNatDatapathPortResult",
+    "fields": {
+      "static_portlist": {
+        "type": {
+          "type": "list",
+          "items": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "bit_stats": {
+        "type": {
+          "name": "BitStats",
+          "fields": {
+            "first_word": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "scan": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "scanread": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "alg_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name or number.",
+          "value": {
+            "type": "list",
+            "items": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "high_range_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Protocol name or number.",
+          "value": {
+            "type": "list",
+            "items": "int"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "if_overload": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF ID in the notation printed by QFP.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Global IPv4 address used for overload.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Protocol name or number.",
+              "value": {
+                "name": "Overload",
+                "fields": {
+                  "pool_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "mapping_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "flags": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "max_ports_lo": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "max_ports_hi": {
+                    "type": {
+                      "type": "union",
+                      "options": [
+                        "int",
+                        "str"
+                      ]
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_allocated_nat": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_used_lo": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_used_hi": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_free_lo": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ports_free_hi": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bit statistics and TCP and UDP ALG ports",
+      "input": "Bit stats: 1stword 1360962 scan 43888 scanread 4140272\nTCP ALG Ports: 2000 5060 1723 1720 139 137 135 389 111 8554 53 554 21 514 513 512\nUDP ALG Ports: 5060 1719 1718 138 137 111 8554 69 53 554 496\n",
+      "expected": {
+        "bit_stats": {
+          "first_word": 1360962,
+          "scan": 43888,
+          "scanread": 4140272
+        },
+        "alg_ports": {
+          "TCP": [
+            2000,
+            5060,
+            1723,
+            1720,
+            139,
+            137,
+            135,
+            389,
+            111,
+            8554,
+            53,
+            554,
+            21,
+            514,
+            513,
+            512
+          ],
+          "UDP": [
+            5060,
+            1719,
+            1718,
+            138,
+            137,
+            111,
+            8554,
+            69,
+            53,
+            554,
+            496
+          ]
+        }
+      }
+    }
+  ]
+}
