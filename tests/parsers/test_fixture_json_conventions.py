@@ -82,6 +82,22 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
         # A multicast request can receive identical replies from the same address.
         "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
+        # Trace messages are ordered and can share timestamps.
+        "iosxe/show_access-session_event-logging_mac_001b.0c18.918d/001_session/expected.json",
+        "iosxe/show_logging_process_smd_switch_active_reverse/001_radius/expected.json",
+        "iosxe/show_logging_process_ios_module_pki_level_notice/001_pki/expected.json",
+        # HA trust rows can repeat the same serial without a role.
+        "iosxe/show_license_tech_support/001_stack/expected.json",
+        "iosxe/show_license_tech_support/002_compliance/expected.json",
+        "iosxe/show_license_tech_support/003_trust/expected.json",
+        "iosxe/show_license_tech_support/005_legacy/expected.json",
+        "iosxe/show_license_tech_support/006_supervisors/expected.json",
+        "iosxe/show_license_tech_support/007_cslu/expected.json",
+        # Slow commands can repeat with identical timings and no timestamp.
+        "iosxe/show_parser_statistics/001_functions/expected.json",
+        "iosxe/show_parser_statistics/002_when/expected.json",
+        # Top talkers are ranked flows without a unique identifier.
+        "iosxe/show_ip_flow_toptalkers/001_multicast/expected.json",
         # Registration events can share a timestamp and source within an IID.
         "iosxe/show_lisp_server_registration-history/001_events/expected.json",
         "iosxe/show_lisp_0_instance-id_103_ipv4_server_registration-history/001_banner/expected.json",

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import cli_lines
 from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName
@@ -18,19 +19,19 @@ if TYPE_CHECKING:
 
 # Section header for the input-counters block.
 _IN_HEADER_RE = re.compile(
-    r"^\s*Port\s+InOctets\s+InUcastPkts\s+InMcastPkts\s+InBcastPkts\s*$"
+    r"^\s*(?:Port|Port-channel\d+)\s+InOctets\s+InUcastPkts\s+InMcastPkts\s+InBcastPkts\s*$"
 )
 
 # Section header for the output-counters block.
 _OUT_HEADER_RE = re.compile(
-    r"^\s*Port\s+OutOctets\s+OutUcastPkts\s+OutMcastPkts\s+OutBcastPkts\s*$"
+    r"^\s*(?:Port|Port-channel\d+)\s+OutOctets\s+OutUcastPkts\s+OutMcastPkts\s+OutBcastPkts\s*$"
 )
 
 # Data row: port token followed by four non-negative integer counters.
 # Port tokens look like ``Gi1/0/1``, ``Te1/1/2``, ``Ap1/0/1``, ``Po1``,
 # ``Fa0/1``, ``Twe1/0/1``, etc.
 _DATA_ROW_RE = re.compile(
-    r"^(?P<port>[A-Za-z][A-Za-z]*\d[\w/.:-]*)"
+    r"^(?P<port>[A-Za-z][A-Za-z-]*\d[\w/.:-]*)"
     r"\s+(?P<octets>\d+)"
     r"\s+(?P<ucast>\d+)"
     r"\s+(?P<mcast>\d+)"
@@ -102,6 +103,11 @@ def _parse_data_row(line: str) -> tuple[str, DirectionCounters] | None:
     rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) counters",
     doc_template="show interfaces <interface> counters",
 )
+@register(
+    OS.CISCO_IOSXE,
+    rf"show interface (?P<interface>{INTERFACE_ARGUMENT}) counters",
+    doc_template="show interface <interface> counters",
+)
 @register(OS.CISCO_IOSXE, "show interfaces counters")
 class ShowInterfacesCountersParser(
     BaseParser[ShowInterfacesCountersResult, "ShowInterfacesCountersResultWithNulls"]
@@ -138,25 +144,25 @@ class ShowInterfacesCountersParser(
         interfaces: dict[str, InterfaceCounters] = {}
         direction: Literal["input", "output"] | None = None
 
-        for raw_line in output.splitlines():
-            line = raw_line.rstrip()
-            stripped = line.strip()
-            if not stripped:
-                continue
-            if _IN_HEADER_RE.match(line):
-                direction = "input"
-                continue
-            if _OUT_HEADER_RE.match(line):
-                direction = "output"
+        named = False
+        for line in cli_lines(output):
+            incoming = _IN_HEADER_RE.match(line)
+            if incoming or _OUT_HEADER_RE.match(line):
+                direction = "input" if incoming else "output"
+                named = line.startswith("Port-channel")
                 continue
             if direction is None:
-                # Data rows before any recognised header are ignored.
                 continue
-            parsed = _parse_data_row(stripped)
+            parsed = _parse_data_row(line)
             if parsed is None:
+                if named:
+                    raise ValueError(f"Invalid interface counters: {line}")
+                # The released Port layout tolerates non-data lines.
                 continue
             port, counters = parsed
             entry = interfaces.setdefault(port, {})
+            if named and direction in entry:
+                raise ValueError(f"Duplicate counters: {line}")
             entry[direction] = counters
 
         if not interfaces:

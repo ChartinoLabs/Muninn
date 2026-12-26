@@ -392,6 +392,8 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOS: re.compile(
         r"no spanning tree info available for \S+"
+        r"|(?:(?:\S+[#>]\s*)?show alignment\s+)?No alignment data recorded\s+"
+        r"No spurious memory references have been recorded\.?(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>] ?)?show cts credentials\s+)?"
         r"No CTS credentials exist\.(?:\s+\S+[#>])?"
         rf"|{_NO_ISIS_NEIGHBORS}|{_NO_EIGRP_NEIGHBORS}|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
@@ -434,6 +436,10 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
+        r"|(?:(?:\S+[#>]\s*)?show alignment\s+)?No alignment data recorded\s+"
+        r"No spurious memory references have been recorded\.?(?:\s+\S+[#>])?"
+        r"|(?:(?:\S+[#>]\s*)?acm merge \S+ validate\s+)?"
+        r"Validation on platform not supported(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? lisp [^\r\n]+\s+)?"
         r"(?:LISP Site Registration Information|% Publisher \S+ not found\."
         r"|=+\s+Output for router lisp \d+\s+=+\s+% Extranet table \S+ not found\."

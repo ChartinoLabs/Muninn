@@ -161,7 +161,7 @@ def _parse_value(raw: str) -> float | None:
         Parsed float or None if the value is N/A.
     """
     stripped = raw.strip().rstrip("+-").strip()
-    if stripped.upper() in ("N/A", "NA"):
+    if not stripped or stripped.upper() in ("N/A", "NA"):
         return None
     return float(stripped)
 
@@ -245,6 +245,8 @@ def _parse_preamble(lines: list[str], interfaces: dict[str, TransceiverEntry]) -
     r"show interfaces(?: (?P<interface>[A-Za-z][A-Za-z-]* ?\d\S*))? transceiver",
     doc_template="show interfaces [<interface>] transceiver",
 )
+@register(OS.CISCO_IOSXE, "show interface transceiver")
+@register(OS.CISCO_IOS, "show interface transceiver")
 @register(OS.CISCO_IOS, "show interfaces transceiver")
 class ShowInterfaceTransceiverParser(
     BaseParser[
@@ -275,9 +277,23 @@ class ShowInterfaceTransceiverParser(
         """
         interfaces: dict[str, TransceiverEntry] = {}
 
-        for line in output.splitlines():
-            parsed = _parse_line(line)
-            if parsed is not None:
+        starts: list[int] = []
+        pending = ""
+        for line in cli_lines(output, aligned=True):
+            if line.lstrip().startswith("Port "):
+                starts = [m.start() for m in re.finditer(r"\(\w+\)", line)]
+                continue
+            if SEPARATOR_DASH_SPACE_RE.fullmatch(line):
+                continue
+            if starts and INTERFACE_NAME_RE.fullmatch(line.strip()):
+                pending = line.strip()
+                continue
+            if pending and _MODULE_READING.fullmatch(line.split()[0]):
+                line = pending + " " + line.lstrip()
+            pending = ""
+            if parsed := _summary_row(line, starts):
+                if len(starts) == 4 and parsed[0] in interfaces:
+                    raise ValueError(f"Duplicate transceiver: {line}")
                 interfaces[parsed[0]] = parsed[1]
 
         if not interfaces:
@@ -292,6 +308,21 @@ _MODULE_CELL = re.compile(r"(?i:not set)|\S+")
 _MODULE_READING = re.compile(rf"{_NUMBER}(?:[+-]{{1,2}})?|{MISSING}")
 
 
+def _summary_row(line: str, starts: list[int]) -> tuple[str, TransceiverEntry] | None:
+    """Use column positions for sparse rows and tables without bias current."""
+    if len(starts) == 4:
+        return _parse_line(_module_row(line, starts))
+    if parsed := _parse_line(line):
+        return parsed
+    # Preserve the released parser's handling of unrelated lines.
+    if len(starts) == 5 and INTERFACE_NAME_RE.fullmatch(line.split()[0]):
+        try:
+            return _parse_line(_module_row(line, starts))
+        except ValueError:
+            return None
+    return None
+
+
 def _module_row(line: str, starts: list[int]) -> str:
     """Restore absent optical cells before passing the row to the DOM parser."""
     port, *cells = _MODULE_CELL.finditer(line)
@@ -299,7 +330,7 @@ def _module_row(line: str, starts: list[int]) -> str:
         raise ValueError(f"Invalid transceiver row: {line}")
     # A separate warning marker can follow a reading. A dash in a
     # measurement column instead indicates an absent reading.
-    if len(cells) > 5 or any(c[0] in {"+", "++"} for c in cells):
+    if len(cells) > len(starts) or any(c[0] in {"+", "++"} for c in cells):
         cells = [
             c
             for i, c in enumerate(cells)
@@ -309,17 +340,19 @@ def _module_row(line: str, starts: list[int]) -> str:
                 and c.start() == cells[i - 1].end() + 1
             )
         ]
-    if len(cells) > 5:
+    if len(cells) > len(starts):
         raise ValueError(f"Invalid transceiver row: {line}")
-    values = ["N/A"] * 5
+    values = ["N/A"] * len(starts)
     last = -1
     for index, cell in enumerate(cells):
-        if len(cells) < 5:
-            index = min(range(5), key=lambda i: abs(starts[i] - cell.start()))
+        if len(cells) < len(starts):
+            index = min(range(len(starts)), key=lambda i: abs(starts[i] - cell.start()))
         if index <= last or not _MODULE_READING.fullmatch(cell[0]):
             raise ValueError(f"Invalid transceiver row: {line}")
         values[index] = "N/A" if is_unset(cell[0]) else cell[0]
         last = index
+    if len(starts) == 4:
+        values.insert(2, "N/A")
     return " ".join([port[0], *values])
 
 
