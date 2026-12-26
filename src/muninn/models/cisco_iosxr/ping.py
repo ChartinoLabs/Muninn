@@ -22,6 +22,10 @@ class PingModel(MuninnModel):
     RTT fields are only present when at least one reply was received.
     """
 
+    destination: str | None = None
+    echo_count: int | None = None
+    packet_size_bytes: int | None = None
+    timeout_seconds: int | None = None
     packets_sent: int
     packets_received: int
     success_rate_percent: int

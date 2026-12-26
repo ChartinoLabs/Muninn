@@ -25,6 +25,8 @@ class VrfEntryModel(MuninnModel):
     """Schema for a single VRF section."""
 
     route_distinguisher: str | None = None
+    total_prefixes: int | None = None
+    total_paths: int | None = None
     prefixes: (
         dict[
             Annotated[

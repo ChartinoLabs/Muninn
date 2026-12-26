@@ -50,6 +50,8 @@ class AddressFamilyEntryModel(MuninnModel):
     table_state: str | None = None
     table_id: str | None = None
     rd_version: int | None = None
+    nexthop_route_policy: str | None = None
+    dampening: str | None = None
     main_routing_table_version: int
     nsr_initial_initsync_version: str | None = None
     nsr_issu_sync_group_versions: str | None = None

@@ -43,6 +43,7 @@ _INTERFACE_NEIGHBOR_PATTERN = re.compile(
 )
 
 
+@register(OS.CISCO_IOSXR, "show rsvp neighbor")
 @register(OS.CISCO_IOSXR, "show rsvp neighbors")
 class ShowRsvpNeighborsParser(
     BaseParser["ShowRsvpNeighborsResult", "ShowRsvpNeighborsResultWithNulls"]

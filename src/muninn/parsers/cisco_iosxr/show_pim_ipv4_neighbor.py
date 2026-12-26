@@ -55,6 +55,7 @@ _NEIGHBOR_PATTERN = re.compile(
 _ROW_START = re.compile(rf"{IPV4_ADDRESS}\*?\s")
 
 
+@register(OS.CISCO_IOSXR, "show pim neighbor")
 @register(OS.CISCO_IOSXR, "show pim ipv4 neighbor")
 class ShowPimIpv4NeighborParser(
     BaseParser["ShowPimIpv4NeighborResult", "ShowPimIpv4NeighborResultWithNulls"]
