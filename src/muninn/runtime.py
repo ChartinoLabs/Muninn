@@ -421,6 +421,8 @@ _NOTHING_TO_REPORT = {
         r"(?:=+\s+Output for router lisp \d+\s+=+\s+% Extranet table \S+ not found\."
         r"|(?:=+\s+Output for router lisp \d+ instance-id \d+\s+=+\s+"
         r"% EID table not enabled for MAC\.\s*)+)(?:\s*\S+[#>])?"
+        r"(?:LISP Site Registration Information|% Publisher \S+ not found\.)"
+        r"(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show wrr-queue bandwidth\s+)?"
         r"wrr-queue bandwidth is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? post\s+)?Stored system POST messages:"
