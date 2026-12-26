@@ -1,0 +1,44 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show product-analytics report summary",
+  "schema": {
+    "name": "ShowProductAnalyticsReportSummaryResult",
+    "fields": {
+      "reports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Product analytics report ID.",
+          "value": {
+            "name": "Report",
+            "fields": {
+              "policy_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Policy versions for two reports",
+      "input": "Product Analytics Engine Reports\n\nReport ID                   Policy Version   \n--------------------------- ---------------- \n\n1665964800                    17.11.1\n1665990000                    17.11.1\n",
+      "expected": {
+        "reports": {
+          "1665964800": {
+            "policy_version": "17.11.1"
+          },
+          "1665990000": {
+            "policy_version": "17.11.1"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan utd engine",
+  "schema": {
+    "name": "ShowSdwanUtdEngineResult",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "profile": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "memory_usage": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "memory_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "UTD engine instance ID.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "running": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "reason": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two running engine instances with empty reasons",
+      "input": "\n        pm9010#show sdwan utd engine\n        utd-oper-data utd-engine-status version 1.0.6_SV2.9.13.0_XE17.3\n        utd-oper-data utd-engine-status profile Cloud-Medium\n        utd-oper-data utd-engine-status status utd-oper-status-green\n        utd-oper-data utd-engine-status reason \"\"\n        utd-oper-data utd-engine-status memory-usage 11.3\n        utd-oper-data utd-engine-status memory-status utd-oper-status-green\n        ID  RUNNING  STATUS                 REASON  \n        --------------------------------------------\n        1   true     utd-oper-status-green       \n        2   true     utd-oper-status-green      \n        ",
+      "expected": {
+        "version": "1.0.6_SV2.9.13.0_XE17.3",
+        "profile": "Cloud-Medium",
+        "status": "utd-oper-status-green",
+        "memory_usage": 11.3,
+        "memory_status": "utd-oper-status-green",
+        "instances": {
+          "1": {
+            "running": true,
+            "status": "utd-oper-status-green"
+          },
+          "2": {
+            "running": true,
+            "status": "utd-oper-status-green"
+          }
+        }
+      }
+    }
+  ]
+}

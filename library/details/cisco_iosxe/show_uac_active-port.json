@@ -1,0 +1,464 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show uac active-port",
+  "schema": {
+    "name": "ShowUacActivePortResult",
+    "fields": {
+      "uplink_autoconfig": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "ActivePort",
+            "fields": {
+              "state": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "l2": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "created": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "svi": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "initialized": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_assign": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_state": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "route": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "static": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "score": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "allowed": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "uid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN interfaces and a physical port with paired scores",
+      "input": "Uplink Autoconfig: Enable\nIfName       UID  State  L2   Created  SVI  IPAssign  IPState  Route  Static  Score\nVlan1          1      3  Up   No       Yes  ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\nVlan20        20      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\nVlan77        77      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\nVlan90        90      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\nVlan91        91      3  Up   No       Yes  ( 1   1)  ( 9  7)  (0 0)  (0  0)  (3 2)\nVlan92        92      3  Up   No       Yes  ( 1   1)  ( 9  7)  (0 0)  (0  0)  (3 2)\nVlan100      100      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\nGi1/0/1     4158      3  Up   No       Yes  ( 1   0)  (15  0)  (1 0)  (0  0)  (3 0)\n",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "interfaces": {
+          "Vlan1": {
+            "uid": "1",
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "svi": true,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "Vlan20": {
+            "uid": "20",
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "Vlan77": {
+            "uid": "77",
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "Vlan90": {
+            "uid": "90",
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "Vlan91": {
+            "uid": "91",
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "svi": true,
+            "ip_assign": [
+              1,
+              1
+            ],
+            "ip_state": [
+              9,
+              7
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              3,
+              2
+            ]
+          },
+          "Vlan92": {
+            "uid": "92",
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "svi": true,
+            "ip_assign": [
+              1,
+              1
+            ],
+            "ip_state": [
+              9,
+              7
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              3,
+              2
+            ]
+          },
+          "Vlan100": {
+            "uid": "100",
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "GigabitEthernet1/0/1": {
+            "uid": "4158",
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "svi": true,
+            "ip_assign": [
+              1,
+              0
+            ],
+            "ip_state": [
+              15,
+              0
+            ],
+            "route": [
+              1,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              3,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Initialized and allowed columns for a VLAN and physical port",
+      "input": "Uplink Autoconfig: Enable\nIfName       UID  State  L2   Created  Initialized  IPAssign  IPState  Route  Static  Score Allowed\nVlan1          1      3  Up   No       Yes          ( 1   0)  (11  0)  (1 0)  (0  0)  (8 0)  (1  1)\nGi0/0       5125      3  Up   No       Yes          ( 1   1)  ( 9  9)  (0 0)  (1  1)  (5 5)  (1  1) ",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "interfaces": {
+          "Vlan1": {
+            "uid": "1",
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "initialized": true,
+            "ip_assign": [
+              1,
+              0
+            ],
+            "ip_state": [
+              11,
+              0
+            ],
+            "route": [
+              1,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              8,
+              0
+            ],
+            "allowed": [
+              1,
+              1
+            ]
+          },
+          "GigabitEthernet0/0": {
+            "uid": "5125",
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "initialized": true,
+            "ip_assign": [
+              1,
+              1
+            ],
+            "ip_state": [
+              9,
+              9
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              1,
+              1
+            ],
+            "score": [
+              5,
+              5
+            ],
+            "allowed": [
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

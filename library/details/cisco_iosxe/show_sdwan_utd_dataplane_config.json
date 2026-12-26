@@ -1,0 +1,101 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show sdwan utd dataplane config",
+  "schema": {
+    "name": "ShowSdwanUtdDataplaneConfigResult",
+    "fields": {
+      "contexts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "UTD dataplane context number.",
+          "value": {
+            "name": "Context",
+            "fields": {
+              "context_flag": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "engine": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sn_redirect": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "redirect_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "threat_inspection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "defense_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "domain_filtering": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "url_filtering": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "all_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "file_inspection": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Redirection and inspection settings for the standard engine",
+      "input": "utd-dp config context 0\ncontext-flag      25493505\nengine            Standard\nstate             enabled\nsn-redirect       fail-open\nredirect-type     divert\nthreat-inspection not-enabled\ndefense-mode      not-enabled\ndomain-filtering  not-enabled\nurl-filtering     not-enabled\nall-interface     enabled\nfile-inspection   enabled",
+      "expected": {
+        "contexts": {
+          "0": {
+            "context_flag": 25493505,
+            "engine": "Standard",
+            "state": "enabled",
+            "sn_redirect": "fail-open",
+            "redirect_type": "divert",
+            "threat_inspection": "not-enabled",
+            "defense_mode": "not-enabled",
+            "domain_filtering": "not-enabled",
+            "url_filtering": "not-enabled",
+            "all_interface": "enabled",
+            "file_inspection": "enabled"
+          }
+        }
+      }
+    }
+  ]
+}

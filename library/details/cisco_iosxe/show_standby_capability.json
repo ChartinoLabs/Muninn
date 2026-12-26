@@ -1,0 +1,170 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show standby capability",
+  "schema": {
+    "name": "ShowStandbyCapabilityResult",
+    "fields": {
+      "platform": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "StandbyCapability",
+            "fields": {
+              "type_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "type_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hardware_may_support_hsrp": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "potential_max_groups_per_subinterface": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": "Hex values following the group limit, in printed order."
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface types with and without potential HSRP support",
+      "input": "C8151H-C-G2                                   * indicates hardware may support HSRP\n                                              |\nInterface          Type                       H  Potential Max Groups per subin\nTe0/0/0            89  C8151H-C-1X            *  35   (0xAAAAEAB7BCCC, 0xAAAAEAB7BCCC)\nGi0/1/6            27  C8151H-C-ES-9          *  127  (0xAAAAEAB7BCCC, 0xAAAAEAB7BCCC)\nGi0/1/7            27  C8151H-C-ES-9          *  127  (0xAAAAEAB7BCCC, 0xAAAAEAB7BCCC)\nGi0/1/8            27  C8151H-C-ES-9          *  127  (0xAAAAEAB7BCCC, 0xAAAAEAB7BCCC)\nCellular0/2/0      6   5G Redcap pluggable-LT    -   \nCellular0/2/1      6   5G Redcap pluggable-LT    -   \nLIIN0              27  LIIN                      -   \nLI-Null0           161 Unknown                   -   \nTunnel99           0   Tunnel                    -   \nVlan1              156 Ethernet SVI           *  4096 (0xAAAAEDF6BA7C, 0xAAAAF68ACEAC)\nVlan22             156 Ethernet SVI           *  4096 (0xAAAAEDF6BA7C, 0xAAAAF68ACEAC)\nVlan33             156 Ethernet SVI           *  4096 (0xAAAAEDF6BA7C, 0xAAAAF68ACEAC)\nVlan4000           156 Ethernet SVI           *  4096 (0xAAAAEDF6BA7C, 0xAAAAF68ACEAC)\nVoIP-Null0         222 VoIP-Null                 -   \n\n\n\n",
+      "expected": {
+        "platform": "C8151H-C-G2",
+        "interfaces": {
+          "TenGigabitEthernet0/0/0": {
+            "type_id": 89,
+            "type_name": "C8151H-C-1X",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 35,
+            "addresses": [
+              "0xAAAAEAB7BCCC",
+              "0xAAAAEAB7BCCC"
+            ]
+          },
+          "GigabitEthernet0/1/6": {
+            "type_id": 27,
+            "type_name": "C8151H-C-ES-9",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 127,
+            "addresses": [
+              "0xAAAAEAB7BCCC",
+              "0xAAAAEAB7BCCC"
+            ]
+          },
+          "GigabitEthernet0/1/7": {
+            "type_id": 27,
+            "type_name": "C8151H-C-ES-9",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 127,
+            "addresses": [
+              "0xAAAAEAB7BCCC",
+              "0xAAAAEAB7BCCC"
+            ]
+          },
+          "GigabitEthernet0/1/8": {
+            "type_id": 27,
+            "type_name": "C8151H-C-ES-9",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 127,
+            "addresses": [
+              "0xAAAAEAB7BCCC",
+              "0xAAAAEAB7BCCC"
+            ]
+          },
+          "Cellular0/2/0": {
+            "type_id": 6,
+            "type_name": "5G Redcap pluggable-LT"
+          },
+          "Cellular0/2/1": {
+            "type_id": 6,
+            "type_name": "5G Redcap pluggable-LT"
+          },
+          "LIIN0": {
+            "type_id": 27,
+            "type_name": "LIIN"
+          },
+          "LI-Null0": {
+            "type_id": 161
+          },
+          "Tunnel99": {
+            "type_id": 0,
+            "type_name": "Tunnel"
+          },
+          "Vlan1": {
+            "type_id": 156,
+            "type_name": "Ethernet SVI",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 4096,
+            "addresses": [
+              "0xAAAAEDF6BA7C",
+              "0xAAAAF68ACEAC"
+            ]
+          },
+          "Vlan22": {
+            "type_id": 156,
+            "type_name": "Ethernet SVI",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 4096,
+            "addresses": [
+              "0xAAAAEDF6BA7C",
+              "0xAAAAF68ACEAC"
+            ]
+          },
+          "Vlan33": {
+            "type_id": 156,
+            "type_name": "Ethernet SVI",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 4096,
+            "addresses": [
+              "0xAAAAEDF6BA7C",
+              "0xAAAAF68ACEAC"
+            ]
+          },
+          "Vlan4000": {
+            "type_id": 156,
+            "type_name": "Ethernet SVI",
+            "hardware_may_support_hsrp": true,
+            "potential_max_groups_per_subinterface": 4096,
+            "addresses": [
+              "0xAAAAEDF6BA7C",
+              "0xAAAAF68ACEAC"
+            ]
+          },
+          "VoIP-Null0": {
+            "type_id": 222,
+            "type_name": "VoIP-Null"
+          }
+        }
+      }
+    }
+  ]
+}

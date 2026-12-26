@@ -1,0 +1,231 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show uac uplink",
+  "schema": {
+    "name": "ShowUacUplinkResult",
+    "fields": {
+      "uplink_autoconfig": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "allow_list_enforce": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "type": "union",
+            "options": [
+              "bool",
+              "str"
+            ]
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Uplink",
+            "fields": {
+              "configured_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "configured_default": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "marker": {
+                "type": "str",
+                "required": false,
+                "description": "Symbol following the uplink interface."
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "svi": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_used": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "gw_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "gw_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "score": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "uplink_reachable": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Routed uplinks without applicable SVI or port fields",
+      "input": "Uplink Autoconfig: Enable\nConfigured IPv4 Uplink interface: Vlan 1 (Default)\nUplink IPv4 interface: GigabitEthernet1/0/1\n        IP Address: 20.20.20.33/255.255.255.0\n        Type:       DHCP\n        SVI:        NotApplicable\n        Port Used:  NotApplicable\n        GW IP:      20.20.20.1\n        GW MAC:     00b6.7032.8f64\n        Score:      0\nConfigured IPv6 Uplink interface: Vlan 1 (Default)\nUplink IPv6 interface: GigabitEthernet1/0/1\n        IP Address: 2001:20::4664:3CFF:FEE7:A64/64 \n        Type:       SLAAC\n        SVI:        NotApplicable\n        Port Used:  NotApplicable\n        GW IP:      FE80::2B6:70FF:FE32:8F64\n        GW MAC:     00b6.7032.8f64\n        Score:      3\nUplink Reachable: IPv6\n",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "address_families": {
+          "IPv4": {
+            "configured_interface": "Vlan1",
+            "configured_default": true,
+            "interface": "GigabitEthernet1/0/1",
+            "ip_address": "20.20.20.33/255.255.255.0",
+            "type": "DHCP",
+            "gw_ip": "20.20.20.1",
+            "gw_mac": "00b6.7032.8f64",
+            "score": 0
+          },
+          "IPv6": {
+            "configured_interface": "Vlan1",
+            "configured_default": true,
+            "interface": "GigabitEthernet1/0/1",
+            "ip_address": "2001:20::4664:3CFF:FEE7:A64/64",
+            "type": "SLAAC",
+            "gw_ip": "FE80::2B6:70FF:FE32:8F64",
+            "gw_mac": "00b6.7032.8f64",
+            "score": 3
+          }
+        },
+        "uplink_reachable": "IPv6"
+      }
+    },
+    {
+      "name": "Configured interfaces with no active IPv6 uplink",
+      "input": "Uplink Autoconfig: Enable\nConfigured IPv4 Uplink interface: Vlan 91 \nUplink IPv4 interface: Vlan 91\n        IP Address: 91.91.91.176/255.255.255.0\n        Type:       DHCP\n        SVI:        Configured\n        Port Used:  GigabitEthernet1/0/2\n        GW IP:      91.91.91.1\n        GW MAC:     6c6c.d3d0.5cd9\n        Score:      11\nConfigured IPv6 Uplink interface: GigabitEthernet1/0/1 \nUplink IPv6 interface: None\nUplink Reachable: IPv4\n",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "address_families": {
+          "IPv4": {
+            "configured_interface": "Vlan91",
+            "interface": "Vlan91",
+            "port_used": "GigabitEthernet1/0/2",
+            "ip_address": "91.91.91.176/255.255.255.0",
+            "type": "DHCP",
+            "svi": "Configured",
+            "gw_ip": "91.91.91.1",
+            "gw_mac": "6c6c.d3d0.5cd9",
+            "score": 11
+          },
+          "IPv6": {
+            "configured_interface": "GigabitEthernet1/0/1"
+          }
+        },
+        "uplink_reachable": "IPv4"
+      }
+    },
+    {
+      "name": "Default VLAN with marked dual stack uplinks",
+      "input": "Uplink Autoconfig: Enable\nConfigured IPv4 Uplink interface: Vlan 1 (Default)\nUplink IPv4 interface: Vlan 92*\n        IP Address: 92.92.92.181/255.255.255.0\n        Type:       DHCP\n        SVI:        Configured\n        Port Used:  GigabitEthernet1/0/2\n        GW IP:      92.92.92.1\n        GW MAC:     6c6c.d3d0.5cc2\n        Score:      3\nConfigured IPv6 Uplink interface: Vlan 1 (Default)\nUplink IPv6 interface: Vlan 92*\n        IP Address: 2001:92::8227:6CFF:FEB1:6700/64 \n        Type:       SLAAC\n        SVI:        Configured\n        Port Used:  GigabitEthernet1/0/2\n        GW IP:      FE80::6E6C:D3FF:FED0:5CC2\n        GW MAC:     6c6c.d3d0.5cc2\n        Score:      0\nUplink Reachable: IPv4\n",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "address_families": {
+          "IPv4": {
+            "configured_interface": "Vlan1",
+            "configured_default": true,
+            "interface": "Vlan92",
+            "marker": "*",
+            "port_used": "GigabitEthernet1/0/2",
+            "ip_address": "92.92.92.181/255.255.255.0",
+            "type": "DHCP",
+            "svi": "Configured",
+            "gw_ip": "92.92.92.1",
+            "gw_mac": "6c6c.d3d0.5cc2",
+            "score": 3
+          },
+          "IPv6": {
+            "configured_interface": "Vlan1",
+            "configured_default": true,
+            "interface": "Vlan92",
+            "marker": "*",
+            "port_used": "GigabitEthernet1/0/2",
+            "ip_address": "2001:92::8227:6CFF:FEB1:6700/64",
+            "type": "SLAAC",
+            "svi": "Configured",
+            "gw_ip": "FE80::6E6C:D3FF:FED0:5CC2",
+            "gw_mac": "6c6c.d3d0.5cc2",
+            "score": 0
+          }
+        },
+        "uplink_reachable": "IPv4"
+      }
+    },
+    {
+      "name": "Per-family enforcement settings and a blank VRF",
+      "input": "Uplink Autoconfig: Enable\nUplink Allow-list enforce: IPv4:No  IPv6:No\nConfigured IPv4 Uplink interface: Vlan 1 (Default)\nUplink IPv4 interface: Vlan 1\n        IP Address: 19.1.23.116/255.255.0.0\n        Type:       DHCP\n        SVI:        Configured\n        Port Used:  GigabitEthernet2/0/1\n        GW IP:      19.1.1.1\n        GW MAC:     9818.8810.8d23\n        Score:      8\n        VRF:\nConfigured IPv6 Uplink interface: Vlan 1 (Default)\nUplink IPv6 interface: None\nUplink Reachable: IPv4\n\n",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "allow_list_enforce": {
+          "IPv4": false,
+          "IPv6": false
+        },
+        "address_families": {
+          "IPv4": {
+            "configured_interface": "Vlan1",
+            "configured_default": true,
+            "interface": "Vlan1",
+            "port_used": "GigabitEthernet2/0/1",
+            "ip_address": "19.1.23.116/255.255.0.0",
+            "type": "DHCP",
+            "svi": "Configured",
+            "gw_ip": "19.1.1.1",
+            "gw_mac": "9818.8810.8d23",
+            "score": 8
+          },
+          "IPv6": {
+            "configured_interface": "Vlan1",
+            "configured_default": true
+          }
+        },
+        "uplink_reachable": "IPv4"
+      }
+    }
+  ]
+}

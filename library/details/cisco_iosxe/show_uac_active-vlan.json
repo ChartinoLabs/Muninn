@@ -1,0 +1,393 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show uac active-vlan",
+  "schema": {
+    "name": "ShowUacActiveVlanResult",
+    "fields": {
+      "uplink_autoconfig": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "ActiveEntry",
+            "fields": {
+              "state": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "l2": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "created": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "svi": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "initialized": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "bool",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_assign": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_state": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "route": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "static": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "score": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "allowed": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "<class 'NoneType'>"
+                    ]
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "SVI flags and paired VLAN scores",
+      "input": "Uplink Autoconfig: Enable\nVlanID  State  L2   Created  SVI  IPAssign  IPState  Route  Static  Score\n     1      3  Up   No       Yes  ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\n    20      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\n    77      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\n    90      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\n    91      3  Up   No       Yes  ( 1   1)  (11  7)  (1 0)  (0  0)  (3 1)\n    92      3  Up   No       Yes  ( 1   1)  ( 9  7)  (0 0)  (0  0)  (3 1)\n   100      0  Up   Yes      No   ( 0   0)  ( 0  0)  (0 0)  (0  0)  (0 0)\n",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "vlans": {
+          "1": {
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "svi": true,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "20": {
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "77": {
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "90": {
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          },
+          "91": {
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "svi": true,
+            "ip_assign": [
+              1,
+              1
+            ],
+            "ip_state": [
+              11,
+              7
+            ],
+            "route": [
+              1,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              3,
+              1
+            ]
+          },
+          "92": {
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "svi": true,
+            "ip_assign": [
+              1,
+              1
+            ],
+            "ip_state": [
+              9,
+              7
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              3,
+              1
+            ]
+          },
+          "100": {
+            "state": 0,
+            "l2": "Up",
+            "created": true,
+            "svi": false,
+            "ip_assign": [
+              0,
+              0
+            ],
+            "ip_state": [
+              0,
+              0
+            ],
+            "route": [
+              0,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN with initialized and allowed columns",
+      "input": "Uplink Autoconfig: Enable\nVlanID  State  L2   Created  Initialized  IPAssign  IPState  Route  Static  Score Allowed\n     1      3  Up   No       Yes          ( 1   0)  (11  0)  (1 0)  (0  0)  (8 0)  (1  1)",
+      "expected": {
+        "uplink_autoconfig": "Enable",
+        "vlans": {
+          "1": {
+            "state": 3,
+            "l2": "Up",
+            "created": false,
+            "initialized": true,
+            "ip_assign": [
+              1,
+              0
+            ],
+            "ip_state": [
+              11,
+              0
+            ],
+            "route": [
+              1,
+              0
+            ],
+            "static": [
+              0,
+              0
+            ],
+            "score": [
+              8,
+              0
+            ],
+            "allowed": [
+              1,
+              1
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

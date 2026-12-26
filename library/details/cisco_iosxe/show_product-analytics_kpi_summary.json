@@ -1,0 +1,37 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show product-analytics kpi summary",
+  "schema": {
+    "name": "ShowProductAnalyticsKpiSummaryResult",
+    "fields": {
+      "reports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Product analytics report ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "KPI name.",
+            "value": "str"
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Software version KPI and report timestamp",
+      "input": "Product Analytics Engine KPIs\n\nTime                          Report ID                     KPI Name                   \n----------------------------- ----------------------------- ---------------------------\n\n10/16/2022 17:00:00            1665964800                      sw_version_kpi                \n",
+      "expected": {
+        "reports": {
+          "1665964800": {
+            "sw_version_kpi": "10/16/2022 17:00:00"
+          }
+        }
+      }
+    }
+  ]
+}

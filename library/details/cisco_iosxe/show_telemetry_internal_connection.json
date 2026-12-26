@@ -1,0 +1,143 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry internal connection",
+  "schema": {
+    "name": "ShowTelemetryInternalConnectionResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Source VRF ID.",
+          "value": {
+            "name": "Vrf",
+            "fields": {
+              "connections": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Telemetry connection index.",
+                  "value": {
+                    "name": "Connection",
+                    "fields": {
+                      "peer_address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "source_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Telemetry peer address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Telemetry peer port.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Source IP address.",
+                      "value": {
+                        "name": "Transport",
+                        "fields": {
+                          "transport": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "state": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "profile": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Indexed connections to two peers",
+      "input": "Telemetry connections\n\nIndex Peer Address               Port  VRF Source Address             State\n----- -------------------------- ----- --- -------------------------- ----------\n    6 10.10.76.186              20830   0 10.64.47.177               Active    \n    7 10.10.76.158              25103   0 10.64.47.177               Active  ",
+      "expected": {
+        "vrfs": {
+          "0": {
+            "connections": {
+              "6": {
+                "peer_address": "10.10.76.186",
+                "port": 20830,
+                "source_address": "10.64.47.177",
+                "state": "Active"
+              },
+              "7": {
+                "peer_address": "10.10.76.158",
+                "port": 25103,
+                "source_address": "10.64.47.177",
+                "state": "Active"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Transport and profile without an index",
+      "input": "Telemetry connection\n\nPeer Address    Port  VRF Source Address  Transport  State         Profile\n--------------- ----- --- --------------- ---------- ------------- -------------\n10.37.174.7    25103   0 10.8.138.4      tls-native Active        sdn-network-101-wan",
+      "expected": {
+        "vrfs": {
+          "0": {
+            "peers": {
+              "10.37.174.7": {
+                "25103": {
+                  "10.8.138.4": {
+                    "transport": "tls-native",
+                    "state": "Active",
+                    "profile": "sdn-network-101-wan"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry internal subscription all stats",
+  "schema": {
+    "name": "ShowTelemetryInternalSubscriptionAllStatsResult",
+    "fields": {
+      "subscriptions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Telemetry subscription ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Connection info printed for a subscription.",
+            "value": {
+              "name": "Statistics",
+              "fields": {
+                "msgs_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "msgs_drop": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "records_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Message and record counters by subscription",
+      "input": "Telemetry subscription stats:\n\nSubscription ID  Msgs Sent  Msgs Drop  Records Sent Connection Info\n---------------- ---------- ---------- ------------ -----------------------------------------\n2147483651       31492      0          52507846     admin                                                                     \n2147483650       31492      0          52507846     admin                                                                     \n2147483649       31492      0          52507846     admin                                                                     \n2147483648       31492      0          52507846     admin    \n",
+      "expected": {
+        "subscriptions": {
+          "2147483651": {
+            "admin": {
+              "msgs_sent": 31492,
+              "msgs_drop": 0,
+              "records_sent": 52507846
+            }
+          },
+          "2147483650": {
+            "admin": {
+              "msgs_sent": 31492,
+              "msgs_drop": 0,
+              "records_sent": 52507846
+            }
+          },
+          "2147483649": {
+            "admin": {
+              "msgs_sent": 31492,
+              "msgs_drop": 0,
+              "records_sent": 52507846
+            }
+          },
+          "2147483648": {
+            "admin": {
+              "msgs_sent": 31492,
+              "msgs_drop": 0,
+              "records_sent": 52507846
+            }
+          }
+        }
+      }
+    }
+  ]
+}

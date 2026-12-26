@@ -1,0 +1,257 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show software authenticity running",
+  "schema": {
+    "name": "ShowSoftwareAuthenticityRunningResult",
+    "fields": {
+      "packages": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Package filename.",
+          "value": {
+            "name": "Image",
+            "fields": {
+              "image_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "signer": {
+                "type": {
+                  "name": "Signer",
+                  "fields": {
+                    "common_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "organization_unit": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "organization_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "certificate_serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hash_algorithm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "signature_algorithm": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "key_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "verifier": {
+                "type": {
+                  "name": "Verifier",
+                  "fields": {
+                    "name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "images": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Image or boot component name.",
+          "value": {
+            "type": "ref",
+            "name": "Image"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Package and boot component signatures with different verifiers",
+      "input": "show software authenticity running\nPACKAGE cat9k-lni.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg\n------------------------------------------------------------------------------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D89BF\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : rp_base\n        Verifier Version      : BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558\n\nPACKAGE cat9k-guestshell.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg\n-------------------------------------------------------------------------------------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D89BF\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : rp_base\n        Verifier Version      : BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558\n\nPACKAGE cat9k-webui.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg\n--------------------------------------------------------------------------------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D89D4\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : rp_base\n        Verifier Version      : BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558\n\nPACKAGE cat9k-cc_srdriver.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg\n--------------------------------------------------------------------------------------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D89C8\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : rp_base\n        Verifier Version      : BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558\n\nPACKAGE cat9k-srdriver.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg\n-----------------------------------------------------------------------------------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D89D2\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : rp_base\n        Verifier Version      : BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558\n\nPACKAGE cat9k-rpbase.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg\n---------------------------------------------------------------------------------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D8A96\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : rp_base\n        Verifier Version      : BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558\n\nSYSTEM IMAGE\n------------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D89BB\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : ROMMON\n        Verifier Version      : System Bootstrap, Version 17.15.0.7r[Doyle_x4]\n\nROMMON\n------\nImage type                    : Special\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Unit     : IOS-XE\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 670D89BB\n    Hash Algorithm            : SHA512\n    Signature Algorithm       : 2048-bit RSA\n    Key Version               : A\n\n    Verifier Information\n        Verifier Name         : Microloader\n        Verifier Version      : MA1007R07.0612032020\n\nMicroloader\n-----------\nImage type                    : Release\n    Signer Information\n        Common Name           : CiscoSystems\n        Organization Name     : CiscoSystems\n    Certificate Serial Number : 32b5567847576ae5eeedd4e4b2fd055a\n    Hash Algorithm            : HMAC-SHA256\n    Verifier Information\n        Verifier Name         : Hardware Anchor\n        Verifier Version      : F01332R22.03efa3c602022-11-15\n\n",
+      "expected": {
+        "packages": {
+          "cat9k-lni.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D89BF",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "rp_base",
+              "version": "BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558"
+            }
+          },
+          "cat9k-guestshell.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D89BF",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "rp_base",
+              "version": "BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558"
+            }
+          },
+          "cat9k-webui.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D89D4",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "rp_base",
+              "version": "BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558"
+            }
+          },
+          "cat9k-cc_srdriver.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D89C8",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "rp_base",
+              "version": "BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558"
+            }
+          },
+          "cat9k-srdriver.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D89D2",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "rp_base",
+              "version": "BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558"
+            }
+          },
+          "cat9k-rpbase.BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558.SSA.pkg": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D8A96",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "rp_base",
+              "version": "BLD_V1715_STRATOCASTER_TWIG_LATEST_20241014_190558"
+            }
+          }
+        },
+        "images": {
+          "SYSTEM IMAGE": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D89BB",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "ROMMON",
+              "version": "System Bootstrap, Version 17.15.0.7r[Doyle_x4]"
+            }
+          },
+          "ROMMON": {
+            "image_type": "Special",
+            "certificate_serial_number": "670D89BB",
+            "hash_algorithm": "SHA512",
+            "signature_algorithm": "2048-bit RSA",
+            "key_version": "A",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_unit": "IOS-XE",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "Microloader",
+              "version": "MA1007R07.0612032020"
+            }
+          },
+          "Microloader": {
+            "image_type": "Release",
+            "certificate_serial_number": "32b5567847576ae5eeedd4e4b2fd055a",
+            "hash_algorithm": "HMAC-SHA256",
+            "signer": {
+              "common_name": "CiscoSystems",
+              "organization_name": "CiscoSystems"
+            },
+            "verifier": {
+              "name": "Hardware Anchor",
+              "version": "F01332R22.03efa3c602022-11-15"
+            }
+          }
+        }
+      }
+    }
+  ]
+}
