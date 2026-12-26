@@ -8,6 +8,39 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class EepromWithNulls(TypedDict):
+    """Assembly identification and hex records printed below an inventory row."""
+
+    jedec_code: str | None
+    eeprom_version: str | None
+    part_number: str | None
+    serial_number: str | None
+    assembly_id: str | None
+    assembly_version: str | None
+    date: str | None
+    assembly_flags: str | None
+    id: str | None
+    version: str | None
+    board_information_record: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Hexadecimal starting address of a row of bytes.")
+            ],
+            str,
+        ]
+        | None
+    )
+    i2c_hex_data: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Hexadecimal starting address of a row of bytes.")
+            ],
+            str,
+        ]
+        | None
+    )
+
+
 class HardwareItemWithNulls(TypedDict):
     """Schema for a single hardware inventory item."""
 
@@ -15,6 +48,13 @@ class HardwareItemWithNulls(TypedDict):
     part_number: str | None
     serial_number: str | None
     description: str | None
+    capacity_mb: int | None
+    model: str | None
+    vendor: str | None
+    die_revision: str | None
+    pcb_revision: str | None
+    manufacturer_id: str | None
+    eeprom: EepromWithNulls | None
     children: "dict[Annotated[str, SchemaDoc(text='Hardware component name.')], HardwareItemWithNulls] | None"
 
 

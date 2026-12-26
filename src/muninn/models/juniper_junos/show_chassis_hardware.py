@@ -12,6 +12,39 @@ from muninn.parsers.juniper_junos.show_chassis_hardware import ShowChassisHardwa
 from muninn.schema import SchemaDoc
 
 
+class EepromModel(MuninnModel):
+    """Assembly identification and hex records printed below an inventory row."""
+
+    jedec_code: str | None = None
+    eeprom_version: str | None = None
+    part_number: str | None = None
+    serial_number: str | None = None
+    assembly_id: str | None = None
+    assembly_version: str | None = None
+    date: str | None = None
+    assembly_flags: str | None = None
+    id: str | None = None
+    version: str | None = None
+    board_information_record: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Hexadecimal starting address of a row of bytes.")
+            ],
+            str,
+        ]
+        | None
+    ) = None
+    i2c_hex_data: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Hexadecimal starting address of a row of bytes.")
+            ],
+            str,
+        ]
+        | None
+    ) = None
+
+
 class HardwareItemModel(MuninnModel):
     """Schema for a single hardware inventory item."""
 
@@ -19,6 +52,13 @@ class HardwareItemModel(MuninnModel):
     part_number: str | None = None
     serial_number: str | None = None
     description: str | None = None
+    capacity_mb: int | None = None
+    model: str | None = None
+    vendor: str | None = None
+    die_revision: str | None = None
+    pcb_revision: str | None = None
+    manufacturer_id: str | None = None
+    eeprom: EepromModel | None = None
     children: "dict[Annotated[str, SchemaDoc(text='Hardware component name.')], HardwareItemModel] | None" = None
 
 
@@ -30,11 +70,7 @@ class ShowChassisHardwareModel(
         ]
     ]
 ):
-    """Parser for 'show chassis hardware' command on Juniper Junos.
-
-    Parses the hierarchical hardware inventory table into a nested
-    dict-of-dicts structure reflecting the chassis component hierarchy.
-    """
+    """Parse Junos hardware inventory and optional assembly records."""
 
     model_config = ConfigDict(strict=True)
 
