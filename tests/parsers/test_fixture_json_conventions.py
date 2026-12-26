@@ -124,6 +124,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_platform_packet-trace_packet_3/001_vtcp/expected.json",
         "iosxe/show_platform_packet-trace_packet_0/001_classification/expected.json",
         "iosxe/show_platform_packet-trace_packet_0/002_nat/expected.json",
+        # SCB domain rows can repeat, and traffic pairs have no direction labels.
+        "iosxe/show_platform_hardware_qfp_active_feature_firewall_datapath_scb_any_any_any_any_any_all_any_detail/001_udp/expected.json",
+        "iosxe/show_platform_hardware_qfp_active_feature_firewall_datapath_scb_any_any_any_any_any_all_any_detail/002_icmp/expected.json",
+        "iosxe/show_platform_hardware_qfp_active_feature_firewall_datapath_scb_any_any_any_any_any_all_any_detail/003_wrapped_flags/expected.json",
+        "iosxe/show_platform_hardware_qfp_active_feature_firewall_datapath_scb_any_any_any_any_any_all_any_detail/004_udp/expected.json",
         # Several paths share a next hop and interface across levels and sources.
         "iosxe/show_isis_rib/001_local_lfa/expected.json",
         "iosxe/show_isis_rib/002_explicit_path/expected.json",
