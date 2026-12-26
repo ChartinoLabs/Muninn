@@ -218,6 +218,11 @@ def _extract_nonce(lines: list[str]) -> int | None:
     return None
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform integrity sign nonce (?P<nonce>\d+)",
+    doc_template="show platform integrity sign nonce <nonce>",
+)
 @register(OS.CISCO_IOSXE, "show platform integrity sign")
 class ShowPlatformIntegritySignParser(
     BaseParser[

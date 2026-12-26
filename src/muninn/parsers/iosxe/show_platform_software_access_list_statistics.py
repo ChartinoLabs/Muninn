@@ -101,6 +101,7 @@ def _family(family: str, rows: list[str]) -> FamilyCounters:
     return cast(FamilyCounters, fields)
 
 
+@register(OS.CISCO_IOSXE, "show platform software access-list fp active statistics")
 @register(OS.CISCO_IOSXE, "show platform software access-list rp active statistics")
 class ShowPlatformSoftwareAccessListStatisticsParser(
     BaseParser[
@@ -117,7 +118,9 @@ class ShowPlatformSoftwareAccessListStatisticsParser(
     @classmethod
     def parse(cls, output: str) -> ShowPlatformSoftwareAccessListStatisticsResult:
         """Parse forwarding manager access list messaging statistics."""
-        lines = Lines(output, "show platform software access-list rp active statistics")
+        lines = Lines(
+            output, "show platform software access-list (?:rp|fp) active statistics"
+        )
         lines.expect("Forwarding Manager Access-list Messaging Statistics")
         global_rows: list[str] = []
         families: dict[str, list[str]] = {}
