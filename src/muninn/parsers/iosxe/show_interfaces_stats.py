@@ -1,10 +1,12 @@
 """Parser for 'show interfaces stats' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import CELL, add, cli_lines, counter_value, sparse_row
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -13,6 +15,7 @@ from muninn.utils import canonical_interface_name
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_interfaces_stats import (
         ShowInterfacesStatsResultWithNulls,
+        ShowInterfaceStatResultWithNulls,
     )
 
 SwitchingPath = Annotated[
@@ -155,3 +158,84 @@ class ShowInterfacesStatsParser(
             raise ValueError(msg)
 
         return {"interfaces": interfaces}
+
+
+class PathCounters(TypedDict, total=False):
+    """Reported packet and character counts for a switching path."""
+
+    pkts_in: int
+    chars_in: int
+    pkts_out: int
+    chars_out: int
+
+
+class InterfaceStat(TypedDict, total=False):
+    """Disabled state or switching paths for the requested interface."""
+
+    disabled: bool
+    switching_paths: dict[SwitchingPath, PathCounters]
+
+
+class ShowInterfaceStatResult(TypedDict):
+    """Switching statistics for a selected interface."""
+
+    interfaces: dict[InterfaceName, InterfaceStat]
+
+
+def _path_counters(line: str, gaps: tuple[int, ...]) -> tuple[str, PathCounters]:
+    """Locate omitted fields using the right edges of the switching path headings."""
+    if not (label := re.match(r"\s*(\S+(?: \S+)*?)(?=\s{2,}|\s+\d)", line)):
+        raise ValueError(f"Invalid switching path row: {line}")
+    path = _normalize_path_name(label[1])
+    values = re.findall(CELL, line[label.end() :])
+    if len(values) < 4:
+        row = sparse_row(line, gaps)
+        values = re.findall(CELL, row.strip()[len(label[1]) :])
+    if len(values) != 4:
+        raise ValueError(f"Invalid switching path row: {line}")
+    keys = ("pkts_in", "chars_in", "pkts_out", "chars_out")
+    fields = {
+        key: count
+        for key, value in zip(keys, values, strict=True)
+        if (count := counter_value(value, line)) is not None
+    }
+    return path, cast(PathCounters, fields)
+
+
+@register(
+    OS.CISCO_IOSXE,
+    rf"show interfaces (?P<interface>{INTERFACE_ARGUMENT}) stat",
+    doc_template="show interfaces <interface> stat",
+)
+class ShowInterfaceStatParser(
+    BaseParser[ShowInterfaceStatResult, "ShowInterfaceStatResultWithNulls"]
+):
+    """Validate the one-interface form, retaining the stats field names."""
+
+    tags = ShowInterfacesStatsParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> ShowInterfaceStatResult:
+        """Use the printed heading to locate any omitted counts."""
+        lines = cli_lines(output, aligned=True)
+        if lines and (disabled := _DISABLED_RE.fullmatch(lines[0])):
+            if len(lines) != 1:
+                raise ValueError(f"Unexpected statistics: {lines[1]}")
+            name = canonical_interface_name(disabled[1], os=OS.CISCO_IOSXE)
+            return {"interfaces": {name: {"disabled": True}}}
+        if not lines or not (interface := _INTERFACE_RE.fullmatch(lines[0].strip())):
+            raise ValueError(f"Expected interface: {lines[:1]}")
+        if len(lines) < 2 or not _HEADER_RE.fullmatch(lines[1]):
+            raise ValueError(f"Expected switching path heading: {lines[1:2]}")
+        name = canonical_interface_name(interface[1], os=OS.CISCO_IOSXE)
+        gaps = tuple(
+            m.end()
+            for m in re.finditer(r"path|(?:Pkts|Chars)\s+In|Pkts\s+Out", lines[1])
+        )
+        paths: dict[str, PathCounters] = {}
+        for line in lines[2:]:
+            path, fields = _path_counters(line, gaps)
+            add(paths, path, fields, line)
+        if not paths:
+            raise ValueError("Missing interface statistics")
+        return {"interfaces": {name: {"switching_paths": paths}}}

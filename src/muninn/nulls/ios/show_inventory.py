@@ -16,6 +16,7 @@ class InventoryItemWithNulls(TypedDict):
     pid: str | None
     vid: str | None
     serial_number: str | None
+    oid: str | None
 
 
 class ShowInventoryResultWithNulls(TypedDict):

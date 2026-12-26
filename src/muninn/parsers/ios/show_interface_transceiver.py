@@ -5,6 +5,9 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDi
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import MISSING, is_unset
+from muninn.parsers.iosxe._fields import cli_lines
+from muninn.patterns import INTERFACE_NAME_RE, SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -283,3 +286,82 @@ class ShowInterfaceTransceiverParser(
 
         _parse_preamble([line.strip() for line in output.splitlines()], interfaces)
         return ShowInterfaceTransceiverResult(interfaces=interfaces)
+
+
+_MODULE_CELL = re.compile(r"(?i:not set)|\S+")
+_MODULE_READING = re.compile(rf"{_NUMBER}(?:[+-]{{1,2}})?|{MISSING}")
+
+
+def _module_row(line: str, starts: list[int]) -> str:
+    """Restore absent optical cells before passing the row to the DOM parser."""
+    port, *cells = _MODULE_CELL.finditer(line)
+    if not INTERFACE_NAME_RE.fullmatch(port[0]) or not cells:
+        raise ValueError(f"Invalid transceiver row: {line}")
+    # A separate warning marker can follow a reading. A dash in a
+    # measurement column instead indicates an absent reading.
+    if len(cells) > 5 or any(c[0] in {"+", "++"} for c in cells):
+        cells = [
+            c
+            for i, c in enumerate(cells)
+            if not (
+                i
+                and re.fullmatch(r"[+-]{1,2}", c[0])
+                and c.start() == cells[i - 1].end() + 1
+            )
+        ]
+    if len(cells) > 5:
+        raise ValueError(f"Invalid transceiver row: {line}")
+    values = ["N/A"] * 5
+    last = -1
+    for index, cell in enumerate(cells):
+        if len(cells) < 5:
+            index = min(range(5), key=lambda i: abs(starts[i] - cell.start()))
+        if index <= last or not _MODULE_READING.fullmatch(cell[0]):
+            raise ValueError(f"Invalid transceiver row: {line}")
+        values[index] = "N/A" if is_unset(cell[0]) else cell[0]
+        last = index
+    return " ".join([port[0], *values])
+
+
+@register(
+    OS.CISCO_IOSXE,
+    r"show interfaces transceiver module (?P<module>\d+)",
+    doc_template="show interfaces transceiver module <module>",
+)
+class ShowTransceiverModuleParser(
+    BaseParser[
+        ShowInterfaceTransceiverResult, "ShowInterfaceTransceiverResultWithNulls"
+    ]
+):
+    """Check the module table before parsing the shared DOM measurements."""
+
+    tags = ShowInterfaceTransceiverParser.tags
+
+    @classmethod
+    def parse(cls, output: str) -> ShowInterfaceTransceiverResult:
+        """Accept wrapped port names and reject duplicate or malformed rows."""
+        lines = iter(cli_lines(output, aligned=True))
+        # The legend and multi-line labels precede the Port/units heading.
+        for header in lines:
+            if header.lstrip().startswith("Port "):
+                break
+        divider = next(lines, "")
+        if not SEPARATOR_DASH_SPACE_RE.fullmatch(divider):
+            raise ValueError(f"Expected transceiver table divider: {divider}")
+        starts = [m.start() for m in re.finditer(r"-+", divider)][1:]
+        if len(starts) != 5:
+            raise ValueError(f"Missing transceiver table divider: {divider}")
+        interfaces: dict[str, TransceiverEntry] = {}
+        for line in lines:
+            if INTERFACE_NAME_RE.fullmatch(line.strip()):
+                line = line.strip() + " " + next(lines, "")
+            row = _module_row(line, starts)
+            if not (parsed := _parse_line(row)):
+                raise ValueError(f"Invalid transceiver row: {line}")
+            name, entry = parsed
+            if name in interfaces:
+                raise ValueError(f"Repeated transceiver row: {line}")
+            interfaces[name] = entry
+        if not interfaces:
+            raise ValueError("Missing transceiver rows")
+        return {"interfaces": interfaces}

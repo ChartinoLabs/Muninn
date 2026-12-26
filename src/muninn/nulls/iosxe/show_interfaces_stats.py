@@ -43,3 +43,35 @@ class ShowInterfacesStatsResultWithNulls(TypedDict):
     interfaces: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], InterfaceStatsEntryWithNulls
     ]
+
+
+class PathCountersWithNulls(TypedDict):
+    """Reported packet and character counts for a switching path."""
+
+    pkts_in: int | None
+    chars_in: int | None
+    pkts_out: int | None
+    chars_out: int | None
+
+
+class InterfaceStatWithNulls(TypedDict):
+    """Disabled state or switching paths for the requested interface."""
+
+    disabled: bool | None
+    switching_paths: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Switching path name or `Total` for all paths.")
+            ],
+            PathCountersWithNulls,
+        ]
+        | None
+    )
+
+
+class ShowInterfaceStatResultWithNulls(TypedDict):
+    """Switching statistics for a selected interface."""
+
+    interfaces: dict[
+        Annotated[str, SchemaDoc(text="Interface name.")], InterfaceStatWithNulls
+    ]
