@@ -137,6 +137,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Log events can repeat and their order matters.
         "iosxe/show_isis_lsp-log/001_tagged/expected.json",
         "iosxe/show_isis_lsp-log/002_untagged/expected.json",
+        # Meraki changes are ordered history. Several changes can share a timestamp.
+        "iosxe/show_meraki_config_monitor/001_history/expected.json",
         # IPv6 paths can repeat a next hop or only report a forwarding ID.
         "iosxe/show_isis_ipv6_rib/001_unmarked/expected.json",
         "iosxe/show_isis_ipv6_rib/002_multipath/expected.json",

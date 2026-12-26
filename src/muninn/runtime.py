@@ -446,6 +446,8 @@ _NOTHING_TO_REPORT = {
         r"Uplink Autoconfig:\s+(?:Disable|Enable\s+(?:IfName\s+UID|VlanID)"
         r"\s+State\s+L2\s+Created\s+SVI\s+IPAssign\s+IPState\s+Route\s+Static\s+Score)"
         r"(?:\s+\S+[#>])?"
+        r"|(?:(?:\S+[#>]\s*)?show meraki config (?:monitor|updater)\s+)?"
+        r"service meraki connect is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show wrr-queue bandwidth\s+)?"
         r"wrr-queue bandwidth is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? (?:diagnostic )?post\s+)?"
