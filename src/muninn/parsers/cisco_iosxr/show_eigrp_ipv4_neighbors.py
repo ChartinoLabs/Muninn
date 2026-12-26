@@ -65,6 +65,7 @@ def _detail(line: str, neighbor: Neighbor) -> None:
             neighbor["prefixes"] = int(m[4])
 
 
+@register(OS.CISCO_IOSXR, "show eigrp neighbors")
 @register(
     OS.CISCO_IOSXR,
     (

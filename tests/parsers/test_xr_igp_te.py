@@ -159,8 +159,7 @@ def test_released_commands(runtime: Muninn, command: str) -> None:
     if command == "show isis topology":
         assert result["total_path_count"] == 13
     else:
-        with pytest.raises(ParserNotFoundError):
-            runtime.parse("iosxr", "show rsvp neighbor", raw)
+        assert runtime.parse("iosxr", "show rsvp neighbor", raw) == result
 
 
 def test_isis_columns(runtime: Muninn) -> None:

@@ -45,6 +45,8 @@ class AddressFamilyEntryWithNulls(TypedDict):
     table_state: str | None
     table_id: str | None
     rd_version: int | None
+    nexthop_route_policy: str | None
+    dampening: str | None
     main_routing_table_version: int
     nsr_initial_initsync_version: str | None
     nsr_issu_sync_group_versions: str | None

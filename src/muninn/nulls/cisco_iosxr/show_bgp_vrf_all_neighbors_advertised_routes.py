@@ -21,6 +21,8 @@ class VrfEntryWithNulls(TypedDict):
     """Schema for a single VRF section."""
 
     route_distinguisher: str | None
+    total_prefixes: int | None
+    total_paths: int | None
     prefixes: (
         dict[
             Annotated[

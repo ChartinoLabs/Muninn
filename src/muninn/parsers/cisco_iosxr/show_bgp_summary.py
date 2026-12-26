@@ -60,6 +60,8 @@ class AddressFamilyEntry(TypedDict):
     table_state: NotRequired[str]
     table_id: NotRequired[str]
     rd_version: NotRequired[int]
+    nexthop_route_policy: NotRequired[str]
+    dampening: NotRequired[str]
     main_routing_table_version: int
     nsr_initial_initsync_version: NotRequired[str]
     nsr_issu_sync_group_versions: NotRequired[str]
@@ -323,6 +325,13 @@ def _match_nsr(m: re.Match[str], fields: dict[str, Any]) -> None:
 # When handler_or_key is callable, it is called with (match, fields).
 # Otherwise it is a field name; the captured group is optionally transformed.
 _SIMPLE_MATCHERS: list[tuple[re.Pattern[str], str, int, type]] = [
+    (
+        re.compile(r"BGP table nexthop route policy:\s*(.+)"),
+        "nexthop_route_policy",
+        1,
+        str,
+    ),
+    (re.compile(r"Dampening (.+)"), "dampening", 1, str),
     (_GENERIC_SCAN_INTERVAL_RE, "generic_scan_interval", 1, int),
     (_TABLE_STATE_RE, "table_state", 1, str),
     (_MAIN_RT_VERSION_RE, "main_routing_table_version", 1, int),
@@ -353,7 +362,10 @@ def _match_header_line(stripped: str, fields: dict[str, Any]) -> bool:
 
     for pattern, key, group, transform in _SIMPLE_MATCHERS:
         if m := pattern.match(stripped):
-            fields[key] = transform(m.group(group))
+            if key not in {"nexthop_route_policy", "dampening"} or not placeholder(
+                m[group]
+            ):
+                fields[key] = transform(m.group(group))
             return True
 
     if _SPEAKER_RE.match(stripped):
@@ -420,6 +432,8 @@ def _parse_af_block(lines: list[str]) -> AddressFamilyEntry:
         "table_state",
         "table_id",
         "rd_version",
+        "nexthop_route_policy",
+        "dampening",
         "nsr_initial_initsync_version",
         "nsr_issu_sync_group_versions",
         "scan_interval",
@@ -519,6 +533,8 @@ class BgpSummaryMixin:
         return {"address_families": address_families}
 
 
+@register(OS.CISCO_IOSXR, "show ip bgp summary")
+@register(OS.CISCO_IOSXR, "show bgp ipv4 unicast summary")
 @register(OS.CISCO_IOSXR, "show bgp summary")
 class ShowBgpSummaryParser(
     BgpSummaryMixin, BaseParser["ShowBgpSummaryResult", "ShowBgpSummaryResultWithNulls"]

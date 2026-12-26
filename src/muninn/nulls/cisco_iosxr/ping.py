@@ -20,6 +20,10 @@ class PingResultWithNulls(TypedDict):
     RTT fields are only present when at least one reply was received.
     """
 
+    destination: str | None
+    echo_count: int | None
+    packet_size_bytes: int | None
+    timeout_seconds: int | None
     packets_sent: int
     packets_received: int
     success_rate_percent: int

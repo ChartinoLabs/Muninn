@@ -27,6 +27,10 @@ class PingResult(TypedDict):
     RTT fields are only present when at least one reply was received.
     """
 
+    destination: NotRequired[str]
+    echo_count: NotRequired[int]
+    packet_size_bytes: NotRequired[int]
+    timeout_seconds: NotRequired[int]
     packets_sent: int
     packets_received: int
     success_rate_percent: int
@@ -56,6 +60,16 @@ _PACKET_RESULT_MAP: dict[str, str] = {
 }
 
 
+_SENDING = re.compile(
+    r"Sending (\d+), (\d+)-byte ICMP Echos to ([^,\s]+),? timeout is (\d+) seconds:"
+)
+
+
+@register(
+    OS.CISCO_IOSXR,
+    r"ping (?P<address>[^\s|]+)(?: source (?P<source>[^\s|]+) repeat (?P<count>\d+))?",
+    doc_template="ping <address> [source <source> repeat <count>]",
+)
 @register(OS.CISCO_IOSXR, "ping")
 class PingParser(BaseParser["PingResult", "PingResultWithNulls"]):
     """Parser for 'ping' command on Cisco IOS-XR.
@@ -86,8 +100,13 @@ class PingParser(BaseParser["PingResult", "PingResultWithNulls"]):
             ValueError: If no success rate line is found in the output.
         """
         packet_symbols: list[str] = []
+        sending = None
 
         for line in output.splitlines():
+            stripped = line.strip()
+            if header := _SENDING.fullmatch(stripped):
+                sending = header
+                continue
             match = _SUCCESS_RATE_RE.search(line)
             if match:
                 result: PingResult = {
@@ -95,6 +114,13 @@ class PingParser(BaseParser["PingResult", "PingResultWithNulls"]):
                     "packets_received": int(match.group("received")),
                     "packets_sent": int(match.group("sent")),
                 }
+                if sending:
+                    result.update(
+                        echo_count=int(sending[1]),
+                        packet_size_bytes=int(sending[2]),
+                        destination=sending[3],
+                        timeout_seconds=int(sending[4]),
+                    )
                 if packet_symbols or result["packets_sent"] == 0:
                     result["packet_data"] = {
                         str(index): PingPacketData(
@@ -110,7 +136,6 @@ class PingParser(BaseParser["PingResult", "PingResultWithNulls"]):
 
                 return result
 
-            stripped = line.strip()
             if _PACKET_LINE_RE.fullmatch(stripped):
                 packet_symbols.extend(stripped)
 

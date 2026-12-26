@@ -60,7 +60,7 @@ def test_duplicate_advertisement(runtime: Muninn) -> None:
     [
         "show bgp ipv6 all community 1234:1234 exact-match",
         "show bgp instance default vrf red ipv4 unicast",
-        _INSTANCE + " neighbors detail",
+        _INSTANCE + " neighbors detail extra",
         "show ip bgp bad",
     ],
 )

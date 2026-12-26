@@ -63,8 +63,8 @@ def _add_row(result: Result, row: re.Match[str], unbound: set[tuple[str, ...]]) 
 
 @register(
     OS.CISCO_IOSXR,
-    r"show l2vpn mac-learning mac all location (?P<location>\S+)",
-    doc_template="show l2vpn mac-learning mac all location <location>",
+    r"show l2vpn mac-learning (?P<mac_type>[^\s|]+) all location (?P<location>[^\s|]+)",
+    doc_template="show l2vpn mac-learning <mac-type> all location <location>",
 )
 class ShowL2vpnMacLearningParser(BaseParser[Result, "ResultWithNulls"]):
     """Parse IOS-XR show l2vpn mac-learning."""

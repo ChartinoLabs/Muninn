@@ -18,6 +18,8 @@ from muninn.registry import register
 from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
 
+from ._igp_lines import NUMBER, numbers
+
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_bgp_vrf_all_neighbors_advertised_routes import (
         ShowBgpVrfAllNeighborsAdvertisedRoutesResultWithNulls,
@@ -47,6 +49,8 @@ class VrfEntry(TypedDict):
     """Schema for a single VRF section."""
 
     route_distinguisher: NotRequired[str]
+    total_prefixes: NotRequired[int]
+    total_paths: NotRequired[int]
     prefixes: NotRequired[dict[Prefix, PrefixEntry]]
 
 
@@ -81,6 +85,7 @@ _SEPARATOR_RE = re.compile(r"^-{3,}$")
 _NO_NEIGHBOR_RE = re.compile(r"^%\s*Neighbor not found")
 
 # Processed N prefixes line
+_TOTALS_RE = re.compile(rf"Processed\s+{NUMBER} prefixes, {NUMBER} paths")
 _PROCESSED_RE = re.compile(r"^Processed\s+\d+\s+prefix")
 
 # Route line: network, next_hop, from, as_path (AS numbers + origin char)
@@ -119,14 +124,15 @@ def _is_noise_line(stripped: str) -> bool:
 
 def _parse_vrf_block(lines: list[str]) -> VrfEntry:
     """Parse a block of lines belonging to a single VRF section."""
+    entry = VrfEntry()
     rd: str | None = None
     prefixes: dict[str, PrefixEntry] = {}
 
     for line in lines:
         stripped = line.strip()
-        if _is_noise_line(stripped):
-            continue
-        if _NO_NEIGHBOR_RE.match(stripped):
+        if total := _TOTALS_RE.fullmatch(stripped):
+            entry = VrfEntry(**numbers(total_prefixes=total[1], total_paths=total[2]))
+        if _is_noise_line(stripped) or _NO_NEIGHBOR_RE.match(stripped):
             continue
 
         rd_match = _RD_RE.match(stripped)
@@ -148,7 +154,6 @@ def _parse_vrf_block(lines: list[str]) -> VrfEntry:
                 prefix["origin"] = origin
             prefixes[network] = prefix
 
-    entry = VrfEntry()
     if prefixes or any(
         _COLUMN_HEADER_RE.match(line.strip())
         or _NO_NEIGHBOR_RE.match(line.strip())
@@ -213,6 +218,7 @@ def _split_vrf_sections(
     return sections
 
 
+@register(OS.CISCO_IOSXR, "show bgp vrf all neighbors advertised-routes")
 @register(
     OS.CISCO_IOSXR,
     r"show bgp vrf all neighbors (?P<neighbor>\S+) advertised-routes",
