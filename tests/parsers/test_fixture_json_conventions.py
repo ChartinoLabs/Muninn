@@ -444,6 +444,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # BGP hops can share a gateway and FTD can omit the interface.
         "cisco_ftd/show_route/001_basic/expected.json",
         # --- NX-OS ---
+        # NX-Secure event timestamps repeat and SNo only numbers the rows.
+        "nxos/show_nxsecure_log_lp00003/001_events/expected.json",
         # Configured next hops can repeat with and without an interface.
         "nxos/show_ip_static-route/001_default/expected.json",
         "nxos/show_ip_static-route/002_recursive/expected.json",

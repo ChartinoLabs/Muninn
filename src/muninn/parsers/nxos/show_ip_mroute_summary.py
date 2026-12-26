@@ -15,6 +15,7 @@ from muninn.parsers.nxos._multicast import (
     present,
     vrf_blocks,
 )
+from muninn.parsers.nxos._tables import wrapped
 from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import Prefix, SchemaDoc, VrfName
@@ -67,25 +68,38 @@ class ShowIpMrouteSummaryResult(TypedDict):
     vrfs: dict[VrfName, Summary]
 
 
-_GROUP = re.compile(rf"Group: ({IPV4_PREFIX}), Source count: ({COUNT})")
+_IPV6 = r"[0-9A-Fa-f]*:[0-9A-Fa-f:]+"
+_GROUP = re.compile(rf"Group: ({IPV4_PREFIX}|{_IPV6}/\d+), Source count: ({COUNT})")
 _COUNTS = re.compile(
     rf"Group count: ({COUNT}), rough average sources per group: ({DECIMAL})"
 )
 _SOURCE = re.compile(
-    rf"(\(\*,G\)|{IPV4_ADDRESS})\s+({COUNT})\s+({COUNT})\s+({COUNT})\s+({COUNT})\s+"
+    rf"(\(\*,G\)|{IPV4_ADDRESS}|{_IPV6})\s+({COUNT})\s+({COUNT})\s+({COUNT})\s+({COUNT})\s+"
     rf"({DECIMAL})(?:\s+([kmgt]?bps))?\s+({COUNT})"
 )
+
+
+def _source_row(line: str, starts: tuple[int, ...]) -> str:
+    # A full-width IPv6 source can run into the packet counter. Split only
+    # when the remaining columns form a complete statistics row.
+    if starts and ":" in line and not _SOURCE.fullmatch(line):
+        end = starts[1]
+        if re.fullmatch(_IPV6, line[:end]) and re.match(r"\d+\s", line[end:]):
+            split = line[:end] + " " + line[end:]
+            if _SOURCE.fullmatch(split):
+                return split
+    return aligned(line, starts, r"\S+(?:\s+[kmgt]?bps\b)?")
 
 
 def _sources(rows: list[str]) -> dict[str, SourceStats]:
     sources: dict[str, SourceStats] = {}
     starts: tuple[int, ...] = ()
-    for line in rows:
+    for line in wrapped(rows, _SOURCE.pattern):
         if " ".join(line.split()) == "Source packets bytes aps pps bit-rate oifs":
             starts = tuple(m.start() for m in re.finditer(r"\S+", line))
             continue
         # Keep the rate and its unit together when locating empty columns.
-        row = aligned(line, starts, r"\S+(?:\s+[kmgt]?bps\b)?")
+        row = _source_row(line, starts)
         m = _SOURCE.fullmatch(row)
         if not m or (present(m[6]) and not m[7]):
             raise ValueError(f"Invalid multicast source: {line}")
@@ -132,6 +146,12 @@ def _summary(rows: list[str]) -> Summary:
     return summary
 
 
+@register(OS.CISCO_NXOS, "show ipv6 mroute summary count")
+@register(
+    OS.CISCO_NXOS,
+    r"show ipv6 mroute summary(?: vrf (?P<vrf>[^\s|]+))?",
+    doc_template="show ipv6 mroute summary [vrf <vrf>]",
+)
 @register(OS.CISCO_NXOS, "show ip mroute summary count")
 @register(
     OS.CISCO_NXOS,
@@ -156,7 +176,7 @@ class ShowIpMrouteSummaryParser(
     def parse(cls, output: str) -> ShowIpMrouteSummaryResult:
         """Parse 'show ip mroute summary' output."""
         vrfs: dict[str, Summary] = {}
-        for name, rows in vrf_blocks(output, "IP Multicast Routing Table"):
+        for name, rows in vrf_blocks(output, "IP(?:v6)? Multicast Routing Table"):
             insert(vrfs, name, _summary(rows), name)
         if not vrfs:
             raise ValueError("No multicast route summaries")
