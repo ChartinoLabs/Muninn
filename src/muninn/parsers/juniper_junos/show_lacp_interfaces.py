@@ -63,6 +63,11 @@ class ShowLacpInterfacesResult(TypedDict):
     aggregated_interfaces: dict[AggregateName, dict[MemberName, MemberInterfaceEntry]]
 
 
+@register(
+    OS.JUNIPER_JUNOS,
+    r"show lacp interfaces (?P<interface>[a-zA-Z][\w./:-]*)",
+    doc_template="show lacp interfaces <interface>",
+)
 @register(OS.JUNIPER_JUNOS, "show lacp interfaces")
 class ShowLacpInterfacesParser(
     BaseParser[ShowLacpInterfacesResult, "ShowLacpInterfacesResultWithNulls"]
