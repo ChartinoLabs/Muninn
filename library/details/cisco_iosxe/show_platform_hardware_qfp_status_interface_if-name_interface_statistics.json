@@ -1,0 +1,96 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp <status> interface if-name <interface> statistics",
+  "schema": {
+    "name": "ShowQfpInterfaceStatisticsResult",
+    "fields": {
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "platform_handle": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "receive_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic category in the statistics table.",
+          "value": {
+            "name": "TrafficCounts",
+            "fields": {
+              "packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "octets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "transmit_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic category in the statistics table.",
+          "value": {
+            "type": "ref",
+            "name": "TrafficCounts"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "input_drop_stats_enabled": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "output_drop_stats_enabled": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

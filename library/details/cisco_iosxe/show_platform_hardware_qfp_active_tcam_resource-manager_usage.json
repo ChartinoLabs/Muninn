@@ -1,0 +1,123 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware qfp active tcam resource-manager usage",
+  "schema": {
+    "name": "ShowQfpActiveTcamResourceManagerUsageResult",
+    "fields": {
+      "regions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "TCAM region width in bits.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "TCAM region name.",
+            "value": {
+              "name": "Region",
+              "fields": {
+                "cells_per_entry": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "current_entries_used": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "current_used_cell_entries": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "current_free_cell_entries": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_tcam_cell_usage": {
+        "type": {
+          "name": "TotalUsage",
+          "fields": {
+            "name": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "total_regions": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "used_cell_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "free_cell_entries": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "threshold_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three TCAM region widths and total cell usage",
+      "input": "        QFP TCAM Usage Information\n\n        80 Bit Region Information\n        --------------------------\n        Name                                : Leaf Region #0\n        Number of cells per entry           : 1\n        Current 80 bit entries used         : 0\n        Current used cell entries           : 0\n        Current free cell entries           : 0\n\n        160 Bit Region Information\n        --------------------------\n        Name                                : Leaf Region #1\n        Number of cells per entry           : 2\n        Current 160 bits entries used       : 19\n        Current used cell entries           : 38\n        Current free cell entries           : 4058\n\n        320 Bit Region Information\n        --------------------------\n        Name                                : Leaf Region #2\n        Number of cells per entry           : 4\n        Current 320 bits entries used       : 0\n        Current used cell entries           : 0\n        Current free cell entries           : 0\n\n\n        Total TCAM Cell Usage Information\n        ----------------------------------\n        Name                                : TCAM #0 on CPP #0\n        Total number of regions             : 3\n        Total tcam used cell entries        : 38\n        Total tcam free cell entries        : 1048538\n        Threshold status                    : below critical limit     \n    ",
+      "expected": {
+        "regions": {
+          "80": {
+            "Leaf Region #0": {
+              "cells_per_entry": 1,
+              "current_entries_used": 0,
+              "current_used_cell_entries": 0,
+              "current_free_cell_entries": 0
+            }
+          },
+          "160": {
+            "Leaf Region #1": {
+              "cells_per_entry": 2,
+              "current_entries_used": 19,
+              "current_used_cell_entries": 38,
+              "current_free_cell_entries": 4058
+            }
+          },
+          "320": {
+            "Leaf Region #2": {
+              "cells_per_entry": 4,
+              "current_entries_used": 0,
+              "current_used_cell_entries": 0,
+              "current_free_cell_entries": 0
+            }
+          }
+        },
+        "total_tcam_cell_usage": {
+          "name": "TCAM #0 on CPP #0",
+          "total_regions": 3,
+          "used_cell_entries": 38,
+          "free_cell_entries": 1048538,
+          "threshold_status": "below critical limit"
+        }
+      }
+    }
+  ]
+}
