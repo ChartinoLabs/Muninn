@@ -1,4 +1,4 @@
-"""Parse IOS-XE show idprom all eeprom output."""
+"""IOS-XE chassis and SPA subslot EEPROM records."""
 
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
@@ -18,6 +18,13 @@ if TYPE_CHECKING:
 PowerFanModule = Annotated[str, SchemaDoc("Power or fan module identifier.")]
 Slot = Annotated[str, SchemaDoc("Supervisor slot.")]
 Subslot = Annotated[str, SchemaDoc("SPA subslot path.")]
+DaughterBoard = Annotated[str, SchemaDoc("Daughter board number within the SPA.")]
+
+
+class Spa(Idprom):
+    """Subslot identity and optional daughter board records."""
+
+    daughter_boards: NotRequired[dict[DaughterBoard, Idprom]]
 
 
 class Module(Idprom):
@@ -32,15 +39,26 @@ class ShowIdpromAllEepromResult(TypedDict, total=False):
     midplane: Idprom
     power_fan_modules: dict[PowerFanModule, Module]
     slots: dict[Slot, Idprom]
-    subslots: dict[Subslot, Idprom]
+    subslots: dict[Subslot, Spa]
 
 
 _HEADER = (
     r"(?:MIDPLANE EEPROM data:|Power/Fan Module (\S+) EEPROM data(?::| is (.+))"
-    r"|Slot (\S+) EEPROM data:|SPA EEPROM data for subslot (\d+/\d+):)"
+    r"|Slot (\S+) EEPROM data:|SPA EEPROM data for subslot (\d+/\d+):"
+    r"|EEPROM data for slot (\d+) bay (\d+) daughter board (\d+))"
 )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show diag subslot (?P<subslot>\d+/\d+) eeprom detail",
+    doc_template="show diag subslot <subslot> eeprom detail",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show diag subslot (?P<subslot>\d+/\d+) eeprom",
+    doc_template="show diag subslot <subslot> eeprom",
+)
 @register(OS.CISCO_IOSXE, "show idprom all eeprom")
 class ShowIdpromAllEepromParser(
     BaseParser[ShowIdpromAllEepromResult, "ShowIdpromAllEepromResultWithNulls"]
@@ -81,6 +99,17 @@ class ShowIdpromAllEepromParser(
                 add(
                     result.setdefault("subslots", {}),
                     header[4],
+                    Spa(**read_idprom(body)),
+                    header[0],
+                )
+            elif header[5]:
+                path = f"{header[5]}/{header[6]}"
+                spa = result.get("subslots", {}).get(path)
+                if spa is None:
+                    raise ValueError(f"Missing parent subslot: {header[0]}")
+                add(
+                    spa.setdefault("daughter_boards", {}),
+                    header[7],
                     read_idprom(body),
                     header[0],
                 )

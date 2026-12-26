@@ -10,6 +10,15 @@ from muninn.parsers.iosxe.show_post import ShowPostParser
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadModel(MuninnModel):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None = None
+    five_seconds_interrupt_percent: int | None = None
+    one_minute_percent: int | None = None
+    five_minutes_percent: int | None = None
+
+
 class PostEventModel(MuninnModel):
     """One stored POST message in CLI order."""
 
@@ -20,13 +29,31 @@ class PostEventModel(MuninnModel):
     status: str | None = None
 
 
+class TimedHeaderModel(MuninnModel):
+    """Optional CPU readings, clock source and timestamp."""
+
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
+    time: str | None = None
+
+
 class ShowPostModel(MuninnModel):
     """POST message history by switch."""
 
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
+    time: str | None = None
     switches: dict[
         Annotated[str, SchemaDoc(text="Switch number or chassis model.")],
         list[PostEventModel],
     ]
+    switch_headers: (
+        dict[
+            Annotated[str, SchemaDoc(text="Switch number or chassis model.")],
+            TimedHeaderModel,
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

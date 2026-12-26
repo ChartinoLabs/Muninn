@@ -21,6 +21,7 @@ class Idprom(TypedDict, total=False):
     board_revision: str
     deviation_numbers: list[str]
     fab_version: str
+    fab_part_number: str
     pcb_serial_number: str
     chassis_serial_number: str
     rma_test_history: str
@@ -56,6 +57,7 @@ _LABELS = {
     "Board Revision": "board_revision",
     "Deviation Number": "deviation_numbers",
     "Fab Version": "fab_version",
+    "Fab Part Number": "fab_part_number",
     "PCB Serial Number": "pcb_serial_number",
     "Chassis Serial Number": "chassis_serial_number",
     "RMA Test History": "rma_test_history",

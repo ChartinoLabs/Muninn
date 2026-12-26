@@ -25,6 +25,7 @@ class IdpromModel(MuninnModel):
     board_revision: str | None = None
     deviation_numbers: list[str] | None = None
     fab_version: str | None = None
+    fab_part_number: str | None = None
     pcb_serial_number: str | None = None
     chassis_serial_number: str | None = None
     rma_test_history: str | None = None

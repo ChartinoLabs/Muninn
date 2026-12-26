@@ -1,6 +1,6 @@
 """IOS-XE GDOI group rekeys and member sequence histories."""
 
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -16,6 +16,7 @@ from muninn.parsers.iosxe._gdoi import (
     present,
     timer,
 )
+from muninn.parsers.iosxe._security import IP_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -59,6 +60,7 @@ class ShowCryptoGdoiKsMembersResult(TypedDict):
     """Key server membership by group name."""
 
     groups: dict[GroupName, MemberGroup]
+    lookup_messages: NotRequired[list[str]]
 
 
 def _sequence(lines: GdoiLines, direction: str) -> list[int] | None:
@@ -125,6 +127,11 @@ def _group(lines: GdoiLines, name: str) -> MemberGroup:
     return group
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show crypto gdoi ks members (?P<member>{IP_ADDRESS})",
+    doc_template="show crypto gdoi ks members <member>",
+)
 @register(OS.CISCO_IOSXE, "show crypto gdoi ks members")
 class ShowCryptoGdoiKsMembersParser(
     BaseParser[ShowCryptoGdoiKsMembersResult, "ShowCryptoGdoiKsMembersResultWithNulls"]
@@ -136,9 +143,15 @@ class ShowCryptoGdoiKsMembersParser(
     @classmethod
     def parse(cls, output: str) -> ShowCryptoGdoiKsMembersResult:
         """Keep the group counts separate from the member counters."""
-        lines = GdoiLines(output, r"(?:show crypto|sh cry) gdoi ks members")
+        lines = GdoiLines(
+            output, rf"(?:show crypto|sh cry) gdoi ks members(?: {IP_ADDRESS})?"
+        )
         groups: dict[str, MemberGroup] = {}
+        result = ShowCryptoGdoiKsMembersResult(groups=groups)
         while lines.next_line:
+            if message := lines.take("Group Member not Found"):
+                result.setdefault("lookup_messages", []).append(message[0])
+                continue
             header = lines.expect(r"Number of rekeys sent for group (\S+)\s*:\s*(.*)")
             group = _group(lines, header[1])
             if present(header[2]):
@@ -146,4 +159,4 @@ class ShowCryptoGdoiKsMembersParser(
             insert(groups, header[1], group, header[0])
         if not groups:
             raise ValueError("No GDOI member groups")
-        return {"groups": groups}
+        return result

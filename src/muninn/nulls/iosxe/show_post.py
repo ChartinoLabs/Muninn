@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadWithNulls(TypedDict):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None
+    five_seconds_interrupt_percent: int | None
+    one_minute_percent: int | None
+    five_minutes_percent: int | None
+
+
 class PostEventWithNulls(TypedDict):
     """One stored POST message in CLI order."""
 
@@ -18,10 +27,28 @@ class PostEventWithNulls(TypedDict):
     status: str | None
 
 
+class TimedHeaderWithNulls(TypedDict):
+    """Optional CPU readings, clock source and timestamp."""
+
+    load: CpuLoadWithNulls | None
+    time_source: str | None
+    time: str | None
+
+
 class ShowPostResultWithNulls(TypedDict):
     """POST message history by switch."""
 
+    load: CpuLoadWithNulls | None
+    time_source: str | None
+    time: str | None
     switches: dict[
         Annotated[str, SchemaDoc(text="Switch number or chassis model.")],
         list[PostEventWithNulls],
     ]
+    switch_headers: (
+        dict[
+            Annotated[str, SchemaDoc(text="Switch number or chassis model.")],
+            TimedHeaderWithNulls,
+        ]
+        | None
+    )

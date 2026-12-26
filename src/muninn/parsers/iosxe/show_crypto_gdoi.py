@@ -1,7 +1,7 @@
 """IOS-XE GDOI group information, registrations, and policies."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -75,7 +75,8 @@ class TekPolicy(TypedDict):
 class Registration(TypedDict):
     """Local group member registration for the policy."""
 
-    reg_gm_local_addr: str
+    reg_gm_local_addr: NotRequired[str]
+    client_reg: NotRequired[str]
 
 
 class Group(TypedDict, total=False):
@@ -171,6 +172,18 @@ def _tek(lines: GdoiLines) -> TekPolicy:
     return {"interfaces": interfaces}
 
 
+def _registration(lines: GdoiLines) -> Registration | None:
+    row = lines.take(r"REG_GM:\s+local_addr\b(.*?)(?:\s+\(client_reg\b\s*(.*)\))?")
+    if not row:
+        return None
+    registration = Registration()
+    if present(row[1].strip()):
+        registration["reg_gm_local_addr"] = row[1].strip()
+    if row[2] and present(row[2]):
+        registration["client_reg"] = row[2]
+    return registration
+
+
 def _policies(lines: GdoiLines, group: Group) -> None:
     while server := lines.take(r"ACL Downloaded From KS (\S+):"):
         rules: list[str] = []
@@ -184,12 +197,10 @@ def _policies(lines: GdoiLines, group: Group) -> None:
         group["kek_policy"] = _kek(lines)
     if lines.take(r"TEK POLICY for the current KS-Policy ACEs Downloaded:"):
         group["tek_policy"] = _tek(lines)
-    if lines.take("KGS POLICY:"):
-        if address := lines.value(r"REG_GM:\s+local_addr (.+)"):
-            group["kgs_policy"] = {"reg_gm_local_addr": address}
-    if lines.take("P2P POLICY:"):
-        if address := lines.value(r"REG_GM:\s+local_addr (.+)"):
-            group["p2p_policy"] = {"reg_gm_local_addr": address}
+    if lines.take("KGS POLICY:") and (kgs := _registration(lines)):
+        group["kgs_policy"] = kgs
+    if lines.take("P2P POLICY:") and (p2p := _registration(lines)):
+        group["p2p_policy"] = p2p
 
 
 def _group(lines: GdoiLines, name: str) -> Group:
@@ -233,6 +244,12 @@ def _group(lines: GdoiLines, name: str) -> Group:
     return group
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show crypto gdoi group (?P<group>[^\s|]+)",
+    doc_template="show crypto gdoi group <group>",
+)
+@register(OS.CISCO_IOSXE, "show crypto gkm")
 @register(OS.CISCO_IOSXE, "show crypto gdoi detail")
 @register(OS.CISCO_IOSXE, "show crypto gdoi")
 class ShowCryptoGdoiParser(
@@ -245,8 +262,8 @@ class ShowCryptoGdoiParser(
     @classmethod
     def parse(cls, output: str) -> ShowCryptoGdoiResult:
         """Keep group and member SA directions in their respective sections."""
-        lines = GdoiLines(output, r"show crypto gdoi(?: detail)?")
-        lines.expect("GROUP INFORMATION")
+        lines = GdoiLines(output, r"show crypto (?:gdoi(?: detail| group \S+)?|gkm)")
+        lines.take("GROUP INFORMATION")
         groups: dict[str, Group] = {}
         while lines.next_line:
             header = lines.expect(r"Group Name\s*:\s*(\S+)")

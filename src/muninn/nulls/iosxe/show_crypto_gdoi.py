@@ -112,7 +112,8 @@ class TekPolicyWithNulls(TypedDict):
 class RegistrationWithNulls(TypedDict):
     """Local group member registration for the policy."""
 
-    reg_gm_local_addr: str
+    reg_gm_local_addr: str | None
+    client_reg: str | None
 
 
 class GroupWithNulls(TypedDict):

@@ -23,6 +23,7 @@ class IdpromModel(MuninnModel):
     board_revision: str | None = None
     deviation_numbers: list[str] | None = None
     fab_version: str | None = None
+    fab_part_number: str | None = None
     pcb_serial_number: str | None = None
     chassis_serial_number: str | None = None
     rma_test_history: str | None = None
@@ -60,6 +61,7 @@ class ModuleModel(MuninnModel):
     board_revision: str | None = None
     deviation_numbers: list[str] | None = None
     fab_version: str | None = None
+    fab_part_number: str | None = None
     pcb_serial_number: str | None = None
     chassis_serial_number: str | None = None
     rma_test_history: str | None = None
@@ -85,6 +87,51 @@ class ModuleModel(MuninnModel):
     status: str | None = None
 
 
+class SpaModel(MuninnModel):
+    """Subslot identity and optional daughter board records."""
+
+    eeprom_version: int | None = None
+    compatible_type: str | None = None
+    controller_type: int | None = None
+    hardware_revision: str | None = None
+    top_assembly_part_number: str | None = None
+    top_assembly_revision: str | None = None
+    pcb_part_number: str | None = None
+    board_revision: str | None = None
+    deviation_numbers: list[str] | None = None
+    fab_version: str | None = None
+    fab_part_number: str | None = None
+    pcb_serial_number: str | None = None
+    chassis_serial_number: str | None = None
+    rma_test_history: str | None = None
+    rma_number: str | None = None
+    rma_history: str | None = None
+    eci_number: str | None = None
+    power_supply_type: str | None = None
+    max_power_output_at_220v_watts: int | None = None
+    max_power_output_at_110v_watts: int | None = None
+    clei_code: str | None = None
+    product_identifier: str | None = None
+    version_identifier: str | None = None
+    manufacturing_test_data: str | None = None
+    field_diagnostics_data: str | None = None
+    base_mac_address: str | None = None
+    chassis_mac_address: str | None = None
+    mac_address_block_size: int | None = None
+    environment_monitor_data: list[str] | None = None
+    max_power_requirement_watts: int | None = None
+    typical_power_requirement_watts: int | None = None
+    max_power_output_watts: int | None = None
+    platform_features: str | None = None
+    daughter_boards: (
+        dict[
+            Annotated[str, SchemaDoc(text="Daughter board number within the SPA.")],
+            IdpromModel,
+        ]
+        | None
+    ) = None
+
+
 class ShowIdpromAllEepromModel(MuninnModel):
     """Chassis EEPROM records by printed component identifier."""
 
@@ -100,7 +147,7 @@ class ShowIdpromAllEepromModel(MuninnModel):
         dict[Annotated[str, SchemaDoc(text="Supervisor slot.")], IdpromModel] | None
     ) = None
     subslots: (
-        dict[Annotated[str, SchemaDoc(text="SPA subslot path.")], IdpromModel] | None
+        dict[Annotated[str, SchemaDoc(text="SPA subslot path.")], SpaModel] | None
     ) = None
 
     @classmethod
