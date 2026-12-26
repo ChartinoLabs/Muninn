@@ -1,0 +1,494 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show monitor event-trace crypto ikev2 event all",
+  "schema": {
+    "name": "CryptoTrace",
+    "fields": {
+      "tracing": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "events": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "CryptoEvent",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "trace": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trustpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "session_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "event_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "sa_dest": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_proto": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_spi": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_spi_decimal": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sa_trans": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_conn_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sa_lifetime_k": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sa_lifetime_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "local_proxy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_proxy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "traceback": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IKEv2 exchanges sharing timestamps and session IDs",
+      "input": "*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Sending DELETE INFO message for IPsec SA [SPI: 0x28DC063C]\n*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) Sending IKEv2 INFORMATIONAL Exchange REQUEST\n*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) IKEv2 INFORMATIONAL Exchange Contains: DELETE\n*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Sending DELETE INFO message for IKEv2 SA [ISPI: 0x52C79670608A3068 RSPI: 0x0063AAED5563FDAE]\n*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) Sending IKEv2 INFORMATIONAL Exchange REQUEST\n*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) IKEv2 INFORMATIONAL Exchange Contains: DELETE\n*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) Received IKEv2 INFORMATIONAL Exchange RESPONSE\n*Apr  4 00:16:59.484: SA ID:2 SESSION ID:1 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) IKEv2 INFORMATIONAL Exchange Contains: DELETE\n*Apr  4 00:17:00.424: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) Sending IKEv2 IKE_SA_INIT Exchange REQUEST\n*Apr  4 00:17:00.432: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) Received IKEv2 IKE_SA_INIT Exchange RESPONSE\n*Apr  4 00:17:00.436: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Completed SA init exchange\n*Apr  4 00:17:00.436: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) Sending IKEv2 IKE_AUTH Exchange REQUEST\n*Apr  4 00:17:00.436: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (I) Received IKEv2 IKE_AUTH Exchange RESPONSE\n*Apr  4 00:17:00.436: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Session with IKE ID PAIR(30.1.1.2 , 30.1.1.1) is UP\n*Apr  4 00:17:00.596: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Received IKEv2 INFORMATIONAL Exchange REQUEST\n*Apr  4 00:17:00.596: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) IKEv2 INFORMATIONAL Exchange Contains: DELETE\n*Apr  4 00:17:00.596: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Sending IKEv2 INFORMATIONAL Exchange RESPONSE\n*Apr  4 00:17:00.596: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) IKEv2 INFORMATIONAL Exchange Contains: DELETE\n*Apr  4 00:17:00.600: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Processing DELETE INFO message for IPsec SA [SPI: 0x335DA6C6]\n*Apr  4 00:17:00.600: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Received IKEv2 INFORMATIONAL Exchange REQUEST\n*Apr  4 00:17:00.600: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) IKEv2 INFORMATIONAL Exchange Contains: NOTIFY\n*Apr  4 00:17:00.600: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) IKEv2 INFORMATIONAL Exchange Contains: DELETE\n*Apr  4 00:17:00.600: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Sending IKEv2 INFORMATIONAL Exchange RESPONSE\n*Apr  4 00:17:00.600: SA ID:1 SESSION ID:2 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Processing DELETE INFO message for IKEv2 SA [ISPI: 0xD4821BB75E54AE19 RSPI: 0x6CED320C3A8B8B2F]\n*Apr  4 00:17:00.840: SA ID:1 SESSION ID:3 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Received IKEv2 IKE_SA_INIT Exchange REQUEST\n*Apr  4 00:17:00.848: SA ID:1 SESSION ID:3 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Sending IKEv2 IKE_SA_INIT Exchange RESPONSE\n*Apr  4 00:17:00.848: SA ID:1 SESSION ID:3 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Completed SA init exchange\n*Apr  4 00:17:00.848: SA ID:1 SESSION ID:3 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Received IKEv2 IKE_AUTH Exchange REQUEST\n*Apr  4 00:17:00.852: SA ID:1 SESSION ID:3 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  (R) Sending IKEv2 IKE_AUTH Exchange RESPONSE\n*Apr  4 00:17:00.852: SA ID:1 SESSION ID:3 Remote: 30.1.1.2/500 Local: 30.1.1.1/500  Session with IKE ID PAIR(30.1.1.2 , 30.1.1.1) is UP\n",
+      "expected": {
+        "events": [
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Sending DELETE INFO message for IPsec SA [SPI: 0x28DC063C]"
+          },
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "Sending IKEv2 INFORMATIONAL Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "IKEv2 INFORMATIONAL Exchange Contains: DELETE"
+          },
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Sending DELETE INFO message for IKEv2 SA [ISPI: 0x52C79670608A3068 RSPI: 0x0063AAED5563FDAE]"
+          },
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "Sending IKEv2 INFORMATIONAL Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "IKEv2 INFORMATIONAL Exchange Contains: DELETE"
+          },
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "Received IKEv2 INFORMATIONAL Exchange RESPONSE"
+          },
+          {
+            "timestamp": "*Apr  4 00:16:59.484",
+            "sa_id": 2,
+            "session_id": 1,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "IKEv2 INFORMATIONAL Exchange Contains: DELETE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.424",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "Sending IKEv2 IKE_SA_INIT Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.432",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "Received IKEv2 IKE_SA_INIT Exchange RESPONSE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.436",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Completed SA init exchange"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.436",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "Sending IKEv2 IKE_AUTH Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.436",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "I",
+            "message": "Received IKEv2 IKE_AUTH Exchange RESPONSE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.436",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Session with IKE ID PAIR(30.1.1.2 , 30.1.1.1) is UP"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.596",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Received IKEv2 INFORMATIONAL Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.596",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "IKEv2 INFORMATIONAL Exchange Contains: DELETE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.596",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Sending IKEv2 INFORMATIONAL Exchange RESPONSE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.596",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "IKEv2 INFORMATIONAL Exchange Contains: DELETE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.600",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Processing DELETE INFO message for IPsec SA [SPI: 0x335DA6C6]"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.600",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Received IKEv2 INFORMATIONAL Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.600",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "IKEv2 INFORMATIONAL Exchange Contains: NOTIFY"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.600",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "IKEv2 INFORMATIONAL Exchange Contains: DELETE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.600",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Sending IKEv2 INFORMATIONAL Exchange RESPONSE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.600",
+            "sa_id": 1,
+            "session_id": 2,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Processing DELETE INFO message for IKEv2 SA [ISPI: 0xD4821BB75E54AE19 RSPI: 0x6CED320C3A8B8B2F]"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.840",
+            "sa_id": 1,
+            "session_id": 3,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Received IKEv2 IKE_SA_INIT Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.848",
+            "sa_id": 1,
+            "session_id": 3,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Sending IKEv2 IKE_SA_INIT Exchange RESPONSE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.848",
+            "sa_id": 1,
+            "session_id": 3,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Completed SA init exchange"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.848",
+            "sa_id": 1,
+            "session_id": 3,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Received IKEv2 IKE_AUTH Exchange REQUEST"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.852",
+            "sa_id": 1,
+            "session_id": 3,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "role": "R",
+            "message": "Sending IKEv2 IKE_AUTH Exchange RESPONSE"
+          },
+          {
+            "timestamp": "*Apr  4 00:17:00.852",
+            "sa_id": 1,
+            "session_id": 3,
+            "remote_address": "30.1.1.2",
+            "remote_port": 500,
+            "local_address": "30.1.1.1",
+            "local_port": 500,
+            "message": "Session with IKE ID PAIR(30.1.1.2 , 30.1.1.1) is UP"
+          }
+        ]
+      }
+    }
+  ]
+}

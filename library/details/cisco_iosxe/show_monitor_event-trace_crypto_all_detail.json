@@ -1,0 +1,244 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show monitor event-trace crypto all detail",
+  "schema": {
+    "name": "ShowMonitorEventTraceCryptoAllDetailResult",
+    "fields": {
+      "traces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Crypto trace buffer name, such as pki_event.",
+          "value": {
+            "name": "CryptoTrace",
+            "fields": {
+              "tracing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "events": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "CryptoEvent",
+                    "fields": {
+                      "timestamp": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "trace": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "trustpoint": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "session_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "event_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "operation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "message": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "sa_dest": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_proto": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_spi": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_spi_decimal": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_trans": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_conn_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_lifetime_k": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "sa_lifetime_seconds": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "local_proxy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_proxy": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "traceback": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "interrupt_context_allocation_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PKI events and a traceback alongside disabled and empty buffers",
+      "input": "\npki_event:\n\n*Apr  3 23:53:30.374: EST client initialized.\n*Apr  3 23:53:50.585: EST client process started.\n*Apr  3 23:56:35.210: Running configuration saved to NVRAM\n\npki_internal_event:\n\nTracing currently disabled, from exec command\n\n\npki_error:\n\n*Apr  3 23:53:50.581: PKI timers have not been initialized due to non-authoritative system clock. Ensure system clock is configured/updated.\n-Traceback= 1#3c677f5693d4a1da4989c9342fd445a2 :AAAACD000000+B371FD8  :AAAACD000000+6CA9C90  :AAAACD000000+6CAFFD4  :AAAACD000000+802A094  :AAAACD000000+8029AEC  :AAAACD000000+7F8E788  :AAAACD000000+896EBD8\n\nikev2_event:\n\nTracing currently disabled, from exec command\n\n\nikev2_internal_event:\n\n\nikev2_error:\n\n\nikev2_exception:\n\n\nipsec_event:\n\nTracing currently disabled, from exec command\n\n\nipsec_error:\n\n\nipsec_exception:\n\ninterrupt context allocation count = 0\n",
+      "expected": {
+        "traces": {
+          "pki_event": {
+            "events": [
+              {
+                "timestamp": "*Apr  3 23:53:30.374",
+                "message": "EST client initialized."
+              },
+              {
+                "timestamp": "*Apr  3 23:53:50.585",
+                "message": "EST client process started."
+              },
+              {
+                "timestamp": "*Apr  3 23:56:35.210",
+                "message": "Running configuration saved to NVRAM"
+              }
+            ]
+          },
+          "pki_internal_event": {
+            "tracing": "disabled",
+            "source": "exec command"
+          },
+          "pki_error": {
+            "events": [
+              {
+                "timestamp": "*Apr  3 23:53:50.581",
+                "message": "PKI timers have not been initialized due to non-authoritative system clock. Ensure system clock is configured/updated.",
+                "traceback": "1#3c677f5693d4a1da4989c9342fd445a2 :AAAACD000000+B371FD8  :AAAACD000000+6CA9C90  :AAAACD000000+6CAFFD4  :AAAACD000000+802A094  :AAAACD000000+8029AEC  :AAAACD000000+7F8E788  :AAAACD000000+896EBD8"
+              }
+            ]
+          },
+          "ikev2_event": {
+            "tracing": "disabled",
+            "source": "exec command"
+          },
+          "ikev2_internal_event": {
+            "events": []
+          },
+          "ikev2_error": {
+            "events": []
+          },
+          "ikev2_exception": {
+            "events": []
+          },
+          "ipsec_event": {
+            "tracing": "disabled",
+            "source": "exec command"
+          },
+          "ipsec_error": {
+            "events": []
+          },
+          "ipsec_exception": {
+            "events": []
+          }
+        },
+        "interrupt_context_allocation_count": 0
+      }
+    }
+  ]
+}

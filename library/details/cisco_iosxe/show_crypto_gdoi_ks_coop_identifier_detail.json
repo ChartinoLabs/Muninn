@@ -1,0 +1,153 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi ks coop identifier detail",
+  "schema": {
+    "name": "ShowCryptoGdoiKsCoopIdentifierResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "CoopGroup",
+            "fields": {
+              "local": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key server IP address.",
+                  "value": {
+                    "name": "KeyServer",
+                    "fields": {
+                      "ks_role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ks_status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_sid_client_operation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "re_initializing": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "kssid_overlap": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "cfg_sid_length_bits": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cfg_group_size": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "used_sid_length_bits": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "used_group_size": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_kssid_in_use": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "kssids_assigned": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "kssids_used": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "old_kssids_used": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key server IP address.",
+                  "value": {
+                    "type": "ref",
+                    "name": "KeyServer"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Primary and secondary cooperative key server sender IDs",
+      "input": "COOP-KS Sender ID (SID) Information for Group bw6000:\n\n    Local KS Role: Primary   , Local KS Status: Alive\n        Local Address                : 15.15.15.1\n        Next SID Client Operation    : NOTIFY\n        Re-initializing              : No\n        KSSID Overlap                : No\n        SID Length (Group Size) Cfg  : 24 bits (MEDIUM)\n        SID Length (Group Size) Used : 24 bits (MEDIUM)\n        Current KSSID In-Use         : none\n        KSSID(s) Assigned            : none\n        KSSID(s) Used                : none\n        Old KSSID(s) Used            : none\n\n    Peer KS Role:  Secondary , Peer KS Status:  Alive\n        Peer Address                 : 16.16.16.1\n        Next SID Client Operation    : NOTIFY\n        Re-initializing              : No\n        KSSID Overlap                : No\n        SID Length (Group Size) Cfg  : 24 bits (MEDIUM)\n        SID Length (Group Size) Used : 24 bits (MEDIUM)\n        Current KSSID In-Use         : none\n        KSSID(s) Assigned            : none\n        KSSID(s) Used                : none\n        Old KSSID(s) Used            : none\n\n\n\n\n\n",
+      "expected": {
+        "groups": {
+          "bw6000": {
+            "local": {
+              "15.15.15.1": {
+                "next_sid_client_operation": "NOTIFY",
+                "re_initializing": "No",
+                "kssid_overlap": "No",
+                "cfg_sid_length_bits": 24,
+                "cfg_group_size": "MEDIUM",
+                "used_sid_length_bits": 24,
+                "used_group_size": "MEDIUM",
+                "ks_role": "Primary",
+                "ks_status": "Alive"
+              }
+            },
+            "peers": {
+              "16.16.16.1": {
+                "next_sid_client_operation": "NOTIFY",
+                "re_initializing": "No",
+                "kssid_overlap": "No",
+                "cfg_sid_length_bits": 24,
+                "cfg_group_size": "MEDIUM",
+                "used_sid_length_bits": 24,
+                "used_group_size": "MEDIUM",
+                "ks_role": "Secondary",
+                "ks_status": "Alive"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

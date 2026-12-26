@@ -1,0 +1,134 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi gm identifier",
+  "schema": {
+    "name": "ShowCryptoGdoiGmIdentifierResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "MemberGroup",
+            "fields": {
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Group member ID.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "transform_mode": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "sids_last_requested": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "current_sids": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "next_sid_request": {
+                        "type": {
+                          "name": "SidRequest",
+                          "fields": {
+                            "tek_lifetime_seconds": {
+                              "type": {
+                                "type": "union",
+                                "options": [
+                                  "int",
+                                  "str"
+                                ]
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "sid_length_bits": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "group_size": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vrfs": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VRF name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Group member ID.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Member"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sender ID requests for three member groups",
+      "input": "GM Sender ID (SID) Information for Group bw6000:\n\n  Group Member: 44.44.44.1       vrf: None\n    Transform Mode                  : Non-Counter (Non-Suite-B)\n    # of SIDs Last Requested        : 0\n\n    CURRENT SIDs: None\n\n\nGM Sender ID (SID) Information for Group bw600-IPV6:\n\n  Group Member: 41.41.41.1       vrf: None\n    Transform Mode                  : Non-Counter (Non-Suite-B)\n    # of SIDs Last Requested        : 0\n\n    CURRENT SIDs: None\n\n\nGM Sender ID (SID) Information for Group bw600-IPV6_eft:\n\n  Group Member: 43.43.43.1       vrf: None\n    Transform Mode                  : Non-Counter (Non-Suite-B)\n    # of SIDs Last Requested        : 0\n\n    CURRENT SIDs: None    ",
+      "expected": {
+        "groups": {
+          "bw6000": {
+            "members": {
+              "44.44.44.1": {
+                "transform_mode": "Non-Counter (Non-Suite-B)",
+                "sids_last_requested": 0
+              }
+            }
+          },
+          "bw600-IPV6": {
+            "members": {
+              "41.41.41.1": {
+                "transform_mode": "Non-Counter (Non-Suite-B)",
+                "sids_last_requested": 0
+              }
+            }
+          },
+          "bw600-IPV6_eft": {
+            "members": {
+              "43.43.43.1": {
+                "transform_mode": "Non-Counter (Non-Suite-B)",
+                "sids_last_requested": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

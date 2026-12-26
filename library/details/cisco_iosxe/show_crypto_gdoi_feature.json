@@ -1,0 +1,88 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show crypto gdoi feature",
+  "schema": {
+    "name": "ShowCryptoGdoiFeatureResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GDOI group name.",
+          "value": {
+            "name": "FeatureGroup",
+            "fields": {
+              "key_servers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Key server IP address.",
+                  "value": {
+                    "name": "FeatureSupport",
+                    "fields": {
+                      "version": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "feature_supported": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "members": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Group member ID.",
+                  "value": {
+                    "type": "ref",
+                    "name": "FeatureSupport"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Feature supported by the key server and both members",
+      "input": "Group Name: getvpn1\n    Key Server ID       Version   Feature Supported\n        1.1.1.1          1.0.27         Yes\n\n    Group Member ID     Version   Feature Supported\n        3.3.1.1          1.0.26         Yes\n        4.4.1.1          1.0.26         Yes\n\n",
+      "expected": {
+        "groups": {
+          "getvpn1": {
+            "key_servers": {
+              "1.1.1.1": {
+                "version": "1.0.27",
+                "feature_supported": "Yes"
+              }
+            },
+            "members": {
+              "3.3.1.1": {
+                "version": "1.0.26",
+                "feature_supported": "Yes"
+              },
+              "4.4.1.1": {
+                "version": "1.0.26",
+                "feature_supported": "Yes"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,591 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show monitor event-trace crypto ipsec event latest",
+  "schema": {
+    "name": "CryptoTrace",
+    "fields": {
+      "tracing": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "events": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "CryptoEvent",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "trace": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trustpoint": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "session_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "event_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "operation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "sa_dest": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_proto": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_spi": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_spi_decimal": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sa_trans": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sa_conn_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sa_lifetime_k": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sa_lifetime_seconds": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "local_proxy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote_proxy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "traceback": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPsec association and key management events with repeated timestamps",
+      "input": "show monitor event-trace crypto ipsec event latest\n*Apr  4 00:10:51.826: IPSEC-EVENT:IPSEC-DELETE-SA:  sa delete : (sa) sa_dest = 30.1.1.1, sa_proto = 50, sa_spi = 0xB820B40F(3089150991), sa_trans = esp-aes esp-sha-hmac , sa_conn_id = 2021, sa_lifetime(k/sec) = (4608000/3600)\n*Apr  4 00:10:51.826: IPSEC-EVENT:IPSEC-DELETE-SA:  sa delete : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-DELETE-SA:  sa delete : (sa) sa_dest = 30.1.1.2, sa_proto = 50, sa_spi = 0xF070E037(4033929271), sa_trans = esp-aes esp-sha-hmac , sa_conn_id = 2022, sa_lifetime(k/sec) = (4608000/3600)\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-DELETE-SA:  sa delete : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa) sa_dest = 30.1.1.1, sa_proto = 50, sa_spi = 0xB820B40F(3089150991), sa_trans = esp-aes esp-sha-hmac , sa_conn_id = 2021, sa_lifetime(k/sec) = (4608000/3600)\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa) sa_dest = 30.1.1.2, sa_proto = 50, sa_spi = 0xF070E037(4033929271), sa_trans = esp-aes esp-sha-hmac , sa_conn_id = 2022, sa_lifetime(k/sec) = (4608000/3600)\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_DECR_COUNT\n*Apr  4 00:10:51.827: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_DELETE_SAS, loc: 30.1.1.1, rem: 30.1.1.2, port loc/rem: 0/500, prot: DOI-3\n*Apr  4 00:10:52.171: IPSEC-EVENT:IPSEC-RECV-KMI:  SESSION ID:0, KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_SESSION_CLOSED, loc: 30.1.1.1, rem: 30.1.1.2, port loc/rem: 500/500\n*Apr  4 00:10:52.791: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_REQUEST_SAS, loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:52.811: IPSEC-EVENT:IPSEC-RECV-KMI:  SESSION ID:0, KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_CREATE_IPSEC_SAS, loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/500/256, r_proxy: 0.0.0.0/500/256\n*Apr  4 00:10:52.811: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_QOS_GROUP, loc: UNKNOWN, rem: UNKNOWN, port loc/rem: 0/0, prot: 0\n*Apr  4 00:10:52.811: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INTF\n*Apr  4 00:10:52.811: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa) sa_dest= 30.1.1.1, sa_proto= 50, sa_spi= 0xC5C89787(3318257543), sa_trans= esp-aes esp-sha-hmac , sa_conn_id= 2023, sa_lifetime(k/sec)= (4608000/3600)\n*Apr  4 00:10:52.811: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:52.811: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa) sa_dest= 30.1.1.2, sa_proto= 50, sa_spi= 0xFE24CD35(4263824693), sa_trans= esp-aes esp-sha-hmac , sa_conn_id= 2024, sa_lifetime(k/sec)= (4608000/3600)\n*Apr  4 00:10:52.811: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:52.819: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INCR_COUNT\n*Apr  4 00:10:52.899: IPSEC-EVENT:IPSEC-RECV-KMI:  SESSION ID:0, KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_DELETE_SAS, loc: 30.1.1.1, rem: 30.1.1.2, port loc/rem: 0/500, prot: DOI-3\n*Apr  4 00:10:52.899: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa) sa_dest = 30.1.1.1, sa_proto = 50, sa_spi = 0xC5C89787(3318257543), sa_trans = esp-aes esp-sha-hmac , sa_conn_id = 2023, sa_lifetime(k/sec) = (4608000/3600)\n*Apr  4 00:10:52.899: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:52.899: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa) sa_dest = 30.1.1.2, sa_proto = 50, sa_spi = 0xFE24CD35(4263824693), sa_trans = esp-aes esp-sha-hmac , sa_conn_id = 2024, sa_lifetime(k/sec) = (4608000/3600)\n*Apr  4 00:10:52.899: IPSEC-EVENT:IPSEC-DELETE-SA:  SESSION ID:0, sa delete : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:52.899: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_DECR_COUNT\n*Apr  4 00:10:52.903: IPSEC-EVENT:IPSEC-RECV-KMI:  SESSION ID:0, KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_SESSION_CLOSED, loc: 30.1.1.1, rem: 30.1.1.2, port loc/rem: 500/500\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-RECV-KMI:  SESSION ID:0, KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_CLEAR_ENDPT_SAS, loc: 30.1.1.1, rem: 30.1.1.2, port loc/rem: 500/500, prot: DOI-0\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-RECV-KMI:  SESSION ID:0, KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_CREATE_IPSEC_SAS, loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/500/256, r_proxy: 0.0.0.0/500/256\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_QOS_GROUP, loc: UNKNOWN, rem: UNKNOWN, port loc/rem: 0/0, prot: 0\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INTF\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa) sa_dest= 30.1.1.1, sa_proto= 50, sa_spi= 0x3B9191B7(999395767), sa_trans= esp-aes esp-sha-hmac , sa_conn_id= 2025, sa_lifetime(k/sec)= (4608000/3600)\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa) sa_dest= 30.1.1.2, sa_proto= 50, sa_spi= 0xDCBBB53F(3703289151), sa_trans= esp-aes esp-sha-hmac , sa_conn_id= 2026, sa_lifetime(k/sec)= (4608000/3600)\n*Apr  4 00:10:53.235: IPSEC-EVENT:IPSEC-CREATE-SA:  SESSION ID:0, sa create : (sa),  loc: 30.1.1.1, rem: 30.1.1.2, l_proxy: 0.0.0.0/0/256, r_proxy: 0.0.0.0/0/256\n*Apr  4 00:10:53.239: IPSEC-EVENT:IPSEC-SEND-KMI:  SESSION ID:0, KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INCR_COUNT\n*Apr  4 00:10:53.247: IPSEC-EVENT:IPSEC-RECV-KMI:  SESSION ID:0, KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_SA_ENABLE_OUTBOUND, loc: 30.1.1.1, rem: 30.1.1.2, prot: 3\n",
+      "expected": {
+        "events": [
+          {
+            "timestamp": "*Apr  4 00:10:51.826",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "message": "sa delete : (sa)",
+            "sa_dest": "30.1.1.1",
+            "sa_proto": "50",
+            "sa_spi": "0xB820B40F",
+            "sa_spi_decimal": 3089150991,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2021,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.826",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "message": "sa delete : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "message": "sa delete : (sa)",
+            "sa_dest": "30.1.1.2",
+            "sa_proto": "50",
+            "sa_spi": "0xF070E037",
+            "sa_spi_decimal": 4033929271,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2022,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "message": "sa delete : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "sa_dest": "30.1.1.1",
+            "sa_proto": "50",
+            "sa_spi": "0xB820B40F",
+            "sa_spi_decimal": 3089150991,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2021,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "sa_dest": "30.1.1.2",
+            "sa_proto": "50",
+            "sa_spi": "0xF070E037",
+            "sa_spi_decimal": 4033929271,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2022,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_DECR_COUNT"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:51.827",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_DELETE_SAS",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_port": 0,
+            "remote_port": 500,
+            "protocol": "DOI-3"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.171",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-RECV-KMI",
+            "session_id": 0,
+            "message": "KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_SESSION_CLOSED",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_port": 500,
+            "remote_port": 500
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.791",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_REQUEST_SAS",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.811",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-RECV-KMI",
+            "session_id": 0,
+            "message": "KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_CREATE_IPSEC_SAS",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/500/256",
+            "remote_proxy": "0.0.0.0/500/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.811",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_QOS_GROUP",
+            "local_port": 0,
+            "remote_port": 0,
+            "protocol": "0"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.811",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INTF"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.811",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "sa_dest": "30.1.1.1",
+            "sa_proto": "50",
+            "sa_spi": "0xC5C89787",
+            "sa_spi_decimal": 3318257543,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2023,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.811",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.811",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "sa_dest": "30.1.1.2",
+            "sa_proto": "50",
+            "sa_spi": "0xFE24CD35",
+            "sa_spi_decimal": 4263824693,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2024,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.811",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.819",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INCR_COUNT"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.899",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-RECV-KMI",
+            "session_id": 0,
+            "message": "KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_DELETE_SAS",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_port": 0,
+            "remote_port": 500,
+            "protocol": "DOI-3"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.899",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "sa_dest": "30.1.1.1",
+            "sa_proto": "50",
+            "sa_spi": "0xC5C89787",
+            "sa_spi_decimal": 3318257543,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2023,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.899",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.899",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "sa_dest": "30.1.1.2",
+            "sa_proto": "50",
+            "sa_spi": "0xFE24CD35",
+            "sa_spi_decimal": 4263824693,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2024,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.899",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-DELETE-SA",
+            "session_id": 0,
+            "message": "sa delete : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.899",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_DECR_COUNT"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:52.903",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-RECV-KMI",
+            "session_id": 0,
+            "message": "KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_SESSION_CLOSED",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_port": 500,
+            "remote_port": 500
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-RECV-KMI",
+            "session_id": 0,
+            "message": "KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_CLEAR_ENDPT_SAS",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_port": 500,
+            "remote_port": 500,
+            "protocol": "DOI-0"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-RECV-KMI",
+            "session_id": 0,
+            "message": "KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_CREATE_IPSEC_SAS",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/500/256",
+            "remote_proxy": "0.0.0.0/500/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_QOS_GROUP",
+            "local_port": 0,
+            "remote_port": 0,
+            "protocol": "0"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INTF"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "sa_dest": "30.1.1.1",
+            "sa_proto": "50",
+            "sa_spi": "0x3B9191B7",
+            "sa_spi_decimal": 999395767,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2025,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "sa_dest": "30.1.1.2",
+            "sa_proto": "50",
+            "sa_spi": "0xDCBBB53F",
+            "sa_spi_decimal": 3703289151,
+            "sa_trans": "esp-aes esp-sha-hmac",
+            "sa_conn_id": 2026,
+            "sa_lifetime_k": 4608000,
+            "sa_lifetime_seconds": 3600
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.235",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-CREATE-SA",
+            "session_id": 0,
+            "message": "sa create : (sa)",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "local_proxy": "0.0.0.0/0/256",
+            "remote_proxy": "0.0.0.0/0/256"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.239",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-SEND-KMI",
+            "session_id": 0,
+            "message": "KMI Sent: IPSEC key engine->Crypto IKMP:KEY_ENG_NOTIFY_INCR_COUNT"
+          },
+          {
+            "timestamp": "*Apr  4 00:10:53.247",
+            "event_type": "IPSEC-EVENT",
+            "operation": "IPSEC-RECV-KMI",
+            "session_id": 0,
+            "message": "KMI Received: Crypto IKMP->IPSEC key engine:KEY_MGR_SA_ENABLE_OUTBOUND",
+            "local_address": "30.1.1.1",
+            "remote_address": "30.1.1.2",
+            "protocol": "3"
+          }
+        ]
+      }
+    }
+  ]
+}
