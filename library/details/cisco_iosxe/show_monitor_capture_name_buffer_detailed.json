@@ -1,0 +1,555 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show monitor capture <name> buffer detailed",
+  "schema": {
+    "name": "ShowMonitorCaptureBufferDetailedResult",
+    "fields": {
+      "frames": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet number in the capture.",
+          "value": {
+            "name": "Frame",
+            "fields": {
+              "frame_length_bytes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "frame_length_bits": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "capture_length_bytes": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "capture_length_bits": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "section_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "interface_name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "encapsulation_type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "arrival_time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "utc_arrival_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "epoch_arrival_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time_shift_seconds": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "epoch_time_seconds": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "time_delta_previous_captured_frame_seconds": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "time_delta_previous_displayed_frame_seconds": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "time_since_reference_or_first_frame_seconds": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "marked": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "ignored": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "protocols": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "ethernet": {
+                "type": {
+                  "name": "Ethernet",
+                  "fields": {
+                    "source": {
+                      "type": {
+                        "name": "MacEndpoint",
+                        "fields": {
+                          "name": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "address": {
+                            "type": "str",
+                            "required": true,
+                            "description": null
+                          },
+                          "bits": {
+                            "type": {
+                              "type": "dict",
+                              "key": "str",
+                              "key_description": "Decoded bit field label.",
+                              "value": {
+                                "name": "Bits",
+                                "fields": {
+                                  "pattern": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": {
+                                      "type": "union",
+                                      "options": [
+                                        "str",
+                                        "bool"
+                                      ]
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "destination": {
+                      "type": {
+                        "type": "ref",
+                        "name": "MacEndpoint"
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "type": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cisco_metadata": {
+                "type": {
+                  "name": "CiscoMetadata",
+                  "fields": {
+                    "version": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "length": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "options": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "sgt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "type": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "ipv4": {
+                "type": {
+                  "name": "Ipv4",
+                  "fields": {
+                    "source": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "destination": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "version": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "header_length_bytes": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "header_length_words": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "differentiated_services_field": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "total_length": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "identification": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "flags": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "fragment_offset": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "time_to_live": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "protocol": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "header_checksum": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "header_checksum_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "bits": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Decoded bit field label.",
+                        "value": {
+                          "type": "ref",
+                          "name": "Bits"
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "udp": {
+                "type": {
+                  "name": "Udp",
+                  "fields": {
+                    "source_port": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "destination_port": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "length": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "checksum": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "checksum_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "stream_index": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "time_since_first_frame_seconds": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "time_since_previous_frame_seconds": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "radius": {
+                "type": {
+                  "name": "Radius",
+                  "fields": {
+                    "code": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "packet_identifier": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "length": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "authenticator": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "attribute_value_pairs": {
+                      "type": {
+                        "type": "list",
+                        "items": {
+                          "name": "Attribute",
+                          "fields": {
+                            "name": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "type": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "length": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "value": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "vendor_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "vsa": {
+                              "type": {
+                                "name": "VendorAttribute",
+                                "fields": {
+                                  "name": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "type": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "length": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "value": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "icmp": {
+                "type": {
+                  "name": "Icmp",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "code": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "checksum": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "checksum_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "identifier_be": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "identifier_le": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "sequence_number_be": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "sequence_number_le": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "data": {
+                "type": {
+                  "name": "Payload",
+                  "fields": {
+                    "length_bytes": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "dump": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Hexadecimal offset in the payload dump.",
+                        "value": {
+                          "name": "DumpRow",
+                          "fields": {
+                            "hex": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "ascii": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "data": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

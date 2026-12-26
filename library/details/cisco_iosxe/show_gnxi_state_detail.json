@@ -1,0 +1,260 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show gnxi state detail",
+  "schema": {
+    "name": "ShowGnxiStateDetailResult",
+    "fields": {
+      "settings": {
+        "type": {
+          "name": "Settings",
+          "fields": {
+            "server": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "server_port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "secure_server": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "secure_server_port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "secure_client_authentication": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "secure_trustpoint": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "secure_client_trustpoint": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "secure_password_authentication": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "gnmi": {
+        "type": {
+          "name": "Protocol",
+          "fields": {
+            "admin_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "oper_status": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "services": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Server or service heading.",
+                "value": {
+                  "name": "Service",
+                  "fields": {
+                    "admin_state": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "oper_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "supported": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "gnoi": {
+        "type": {
+          "type": "ref",
+          "name": "Protocol"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Disabled servers and unsupported gNOI services",
+      "input": "Settings\n========\n  Server: Disabled\n  Server port: 50052\n  Secure server: Disabled\n  Secure server port: 9339\n  Secure client authentication: Disabled\n  Secure trustpoint:\n  Secure client trustpoint:\n  Secure password authentication: Disabled\n\nGNMI\n====\n  Admin state: Disabled\n  Oper status: Down\n  State: Provisioned\n\n  gRPC Server\n  -----------\n    Admin state: Disabled\n    Oper status: Down\n\n  Configuration service\n  ---------------------\n    Admin state: Disabled\n    Oper status: Down\n\n  Telemetry service\n  -----------------\n    Admin state: Disabled\n    Oper status: Down\n\nGNOI\n====\n\n  Cert Management service\n  -----------------\n    Admin state: Disabled\n    Oper status: Down\n\n  OS Image service\n  ----------------\n    Admin state: Disabled\n    Oper status: Down\n    Supported: Not supported on this platform\n\n  Factory Reset service\n  ---------------------\n    Admin state: Disabled\n    Oper status: Down\n    Supported: Not supported on this platform",
+      "expected": {
+        "settings": {
+          "server": "Disabled",
+          "server_port": 50052,
+          "secure_server": "Disabled",
+          "secure_server_port": 9339,
+          "secure_client_authentication": "Disabled",
+          "secure_password_authentication": "Disabled"
+        },
+        "gnmi": {
+          "admin_state": "Disabled",
+          "oper_status": "Down",
+          "state": "Provisioned",
+          "services": {
+            "gRPC Server": {
+              "admin_state": "Disabled",
+              "oper_status": "Down"
+            },
+            "Configuration service": {
+              "admin_state": "Disabled",
+              "oper_status": "Down"
+            },
+            "Telemetry service": {
+              "admin_state": "Disabled",
+              "oper_status": "Down"
+            }
+          }
+        },
+        "gnoi": {
+          "services": {
+            "Cert Management service": {
+              "admin_state": "Disabled",
+              "oper_status": "Down"
+            },
+            "OS Image service": {
+              "admin_state": "Disabled",
+              "oper_status": "Down",
+              "supported": "Not supported on this platform"
+            },
+            "Factory Reset service": {
+              "admin_state": "Disabled",
+              "oper_status": "Down",
+              "supported": "Not supported on this platform"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Secure trustpoint with only certificate management under gNOI",
+      "input": "Settings\n========\n  Server: Enabled\n  Server port: 50052\n  Secure server: Enabled\n  Secure server port: 9339\n  Secure client authentication: Disabled\n  Secure trustpoint: foobar1\n  Secure client trustpoint:\n  Secure password authentication: Disabled\n\nGNMI\n====\n  Admin state: Enabled\n  Oper status: Down\n  State: Provisioned\n\n  gRPC Server\n  -----------\n    Admin state: Enabled\n    Oper status: Up\n\n  Configuration service\n  ---------------------\n    Admin state: Enabled\n    Oper status: Down\n\n  Telemetry service\n  -----------------\n    Admin state: Enabled\n    Oper status: Down\n\nGNOI\n====\n\n  Cert Management service\n  -----------------\n    Admin state: Enabled\n    Oper status: Up",
+      "expected": {
+        "settings": {
+          "server": "Enabled",
+          "server_port": 50052,
+          "secure_server": "Enabled",
+          "secure_server_port": 9339,
+          "secure_client_authentication": "Disabled",
+          "secure_trustpoint": "foobar1",
+          "secure_password_authentication": "Disabled"
+        },
+        "gnmi": {
+          "admin_state": "Enabled",
+          "oper_status": "Down",
+          "state": "Provisioned",
+          "services": {
+            "gRPC Server": {
+              "admin_state": "Enabled",
+              "oper_status": "Up"
+            },
+            "Configuration service": {
+              "admin_state": "Enabled",
+              "oper_status": "Down"
+            },
+            "Telemetry service": {
+              "admin_state": "Enabled",
+              "oper_status": "Down"
+            }
+          }
+        },
+        "gnoi": {
+          "services": {
+            "Cert Management service": {
+              "admin_state": "Enabled",
+              "oper_status": "Up"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "OS image service without factory reset",
+      "input": "Settings\n========\n  Server: Enabled\n  Server port: 50052\n  Secure server: Disabled\n  Secure server port: 9339\n  Secure client authentication: Disabled\n  Secure trustpoint:\n  Secure client trustpoint:\n  Secure password authentication: Disabled\n\nGNMI\n====\n  Admin state: Enabled\n  Oper status: Up\n  State: Provisioned\n\n  gRPC Server\n  -----------\n    Admin state: Enabled\n    Oper status: Up\n\n  Configuration service\n  ---------------------\n    Admin state: Enabled\n    Oper status: Up\n\n  Telemetry service\n  -----------------\n    Admin state: Enabled\n    Oper status: Up\n\nGNOI\n====\n\n  Cert Management service\n  -----------------\n    Admin state: Enabled\n    Oper status: Up\n\n  OS Image service\n  ----------------\n    Admin state: Enabled\n    Oper status: Up\n    Supported: Supported",
+      "expected": {
+        "settings": {
+          "server": "Enabled",
+          "server_port": 50052,
+          "secure_server": "Disabled",
+          "secure_server_port": 9339,
+          "secure_client_authentication": "Disabled",
+          "secure_password_authentication": "Disabled"
+        },
+        "gnmi": {
+          "admin_state": "Enabled",
+          "oper_status": "Up",
+          "state": "Provisioned",
+          "services": {
+            "gRPC Server": {
+              "admin_state": "Enabled",
+              "oper_status": "Up"
+            },
+            "Configuration service": {
+              "admin_state": "Enabled",
+              "oper_status": "Up"
+            },
+            "Telemetry service": {
+              "admin_state": "Enabled",
+              "oper_status": "Up"
+            }
+          }
+        },
+        "gnoi": {
+          "services": {
+            "Cert Management service": {
+              "admin_state": "Enabled",
+              "oper_status": "Up"
+            },
+            "OS Image service": {
+              "admin_state": "Enabled",
+              "oper_status": "Up",
+              "supported": "Supported"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

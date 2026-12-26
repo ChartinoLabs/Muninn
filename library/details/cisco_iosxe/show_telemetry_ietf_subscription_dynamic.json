@@ -1,0 +1,68 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry ietf subscription dynamic",
+  "schema": {
+    "name": "ShowTelemetryIetfSubscriptionResult",
+    "fields": {
+      "subscriptions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Telemetry subscription ID.",
+          "value": {
+            "name": "Subscription",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "filter_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic and permanent rows in the brief table",
+      "input": "Telemetry subscription brief\n\nID               Type        State       Filter type\n--------------------------------------------------------\n2147483659       Dynamic     Valid       xpath\n4294967295       Permanent   Invalid     xpath",
+      "expected": {
+        "subscriptions": {
+          "2147483659": {
+            "type": "Dynamic",
+            "state": "Valid",
+            "filter_type": "xpath"
+          },
+          "4294967295": {
+            "type": "Permanent",
+            "state": "Invalid",
+            "filter_type": "xpath"
+          }
+        }
+      }
+    }
+  ]
+}

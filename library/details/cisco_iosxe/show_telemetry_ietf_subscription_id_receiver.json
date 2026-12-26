@@ -1,0 +1,81 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry ietf subscription <id> receiver",
+  "schema": {
+    "name": "ShowTelemetryIetfSubscriptionReceiverResult",
+    "fields": {
+      "subscriptions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Telemetry subscription ID.",
+          "value": {
+            "name": "SubscriptionReceivers",
+            "fields": {
+              "named_receivers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Telemetry receiver name.",
+                  "value": {
+                    "name": "Receiver",
+                    "fields": {
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "profile": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "connection": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "explanation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "legacy_receivers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Legacy receiver address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Legacy receiver port.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Receiver"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

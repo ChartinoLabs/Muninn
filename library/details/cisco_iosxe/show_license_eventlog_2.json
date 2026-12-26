@@ -1,0 +1,209 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show license eventlog 2",
+  "schema": {
+    "name": "ShowLicenseEventlogResult",
+    "fields": {
+      "events": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "EventEntry",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "timezone": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "event_type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "attributes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Event attribute name before the equals sign.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Endpoint usage events with CPU load and time source",
+      "input": "Load for five secs: 0%/0%; one minute: 0%; five minutes: 0%\nTime source is NTP, 10:45:23.029 UTC Thu Nov 18 2021\n\n**** Event Log ****\n\n2021-11-17 03:31:32.920 UTC SAEVT_PLATFORM eventSource=\"INFRA_SL\" eventName=\"INFRA_SL_EVLOG_ERM_RESET\" MSG=\"ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage\"\n2021-11-17 03:31:32.921 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896\"\n2021-11-17 03:31:32.922 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790\"\n2021-11-17 11:31:32.920 UTC SAEVT_PLATFORM eventSource=\"INFRA_SL\" eventName=\"INFRA_SL_EVLOG_ERM_RESET\" MSG=\"ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage\"\n2021-11-17 11:31:32.922 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896\"\n2021-11-17 11:31:32.923 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790\"\n2021-11-17 19:31:32.920 UTC SAEVT_PLATFORM eventSource=\"INFRA_SL\" eventName=\"INFRA_SL_EVLOG_ERM_RESET\" MSG=\"ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage\"\n2021-11-17 19:31:32.921 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896\"\n2021-11-17 19:31:32.923 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790\"\n2021-11-18 03:31:32.921 UTC SAEVT_PLATFORM eventSource=\"INFRA_SL\" eventName=\"INFRA_SL_EVLOG_ERM_RESET\" MSG=\"ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage\"\n2021-11-18 03:31:32.921 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896\"\n2021-11-18 03:31:32.923 UTC SAEVT_ENDPOINT_USAGE count=\"0\" entitlementTag=\"regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790\"",
+      "expected": {
+        "events": [
+          {
+            "timestamp": "2021-11-17 03:31:32.920",
+            "timezone": "UTC",
+            "event_type": "SAEVT_PLATFORM",
+            "attributes": {
+              "eventSource": "INFRA_SL",
+              "eventName": "INFRA_SL_EVLOG_ERM_RESET",
+              "MSG": "ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 03:31:32.921",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 03:31:32.922",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 11:31:32.920",
+            "timezone": "UTC",
+            "event_type": "SAEVT_PLATFORM",
+            "attributes": {
+              "eventSource": "INFRA_SL",
+              "eventName": "INFRA_SL_EVLOG_ERM_RESET",
+              "MSG": "ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 11:31:32.922",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 11:31:32.923",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 19:31:32.920",
+            "timezone": "UTC",
+            "event_type": "SAEVT_PLATFORM",
+            "attributes": {
+              "eventSource": "INFRA_SL",
+              "eventName": "INFRA_SL_EVLOG_ERM_RESET",
+              "MSG": "ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 19:31:32.921",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896"
+            }
+          },
+          {
+            "timestamp": "2021-11-17 19:31:32.923",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790"
+            }
+          },
+          {
+            "timestamp": "2021-11-18 03:31:32.921",
+            "timezone": "UTC",
+            "event_type": "SAEVT_PLATFORM",
+            "attributes": {
+              "eventSource": "INFRA_SL",
+              "eventName": "INFRA_SL_EVLOG_ERM_RESET",
+              "MSG": "ERM-Reset: Client 0, AP-GROUP group, 2 features air-network-advantage,air-dna-advantage"
+            }
+          },
+          {
+            "timestamp": "2021-11-18 03:31:32.921",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2018-06.com.cisco.DNA_NWStack,1.0_e7244e71-3ad5-4608-8bf0-d12f67c80896"
+            }
+          },
+          {
+            "timestamp": "2021-11-18 03:31:32.923",
+            "timezone": "UTC",
+            "event_type": "SAEVT_ENDPOINT_USAGE",
+            "attributes": {
+              "count": "0",
+              "entitlementTag": "regid.2017-08.com.cisco.AIR-DNA-A,1.0_b6308627-3ab0-4a11-a3d9-586911a0d790"
+            }
+          }
+        ],
+        "load": {
+          "five_seconds_percent": 0,
+          "five_seconds_interrupt_percent": 0,
+          "one_minute_percent": 0,
+          "five_minutes_percent": 0
+        },
+        "time_source": "NTP, 10:45:23.029 UTC Thu Nov 18 2021"
+      }
+    }
+  ]
+}

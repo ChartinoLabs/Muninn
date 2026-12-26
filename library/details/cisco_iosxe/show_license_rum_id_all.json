@@ -1,0 +1,58 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show license rum id all",
+  "schema": {
+    "name": "ShowLicenseRumIdAllResult",
+    "fields": {
+      "reports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Smart Licensing usage report ID.",
+          "value": {
+            "name": "Report",
+            "fields": {
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "flag": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "feature_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Closed and acknowledged usage reports",
+      "input": "Smart Licensing Usage Report:\n====================================\nReport Id,          State,    Flag, Feature Name\n1629870048          CLOSED    N     network-premier_2.5G\n1629870049          ACK       N     dna-premier_2.5G\n",
+      "expected": {
+        "reports": {
+          "1629870048": {
+            "state": "CLOSED",
+            "flag": "N",
+            "feature_name": "network-premier_2.5G"
+          },
+          "1629870049": {
+            "state": "ACK",
+            "flag": "N",
+            "feature_name": "dna-premier_2.5G"
+          }
+        }
+      }
+    }
+  ]
+}

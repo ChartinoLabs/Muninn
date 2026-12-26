@@ -1,0 +1,89 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry receiver all",
+  "schema": {
+    "name": "ShowTelemetryReceiverAllResult",
+    "fields": {
+      "receivers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Telemetry receiver name.",
+          "value": {
+            "name": "Receiver",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "profile": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "explanation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Blank profile and explanation columns",
+      "input": "  Telemetry receivers\n\n  Name                              Type        Profile               State       Explanation\n  --------------------------------------------------------------------------------------------------------------------------------------------\n  test0                             protocol                          Valid\n  test1                             protocol                          Valid\n\n\n",
+      "expected": {
+        "receivers": {
+          "test0": {
+            "type": "protocol",
+            "state": "Valid"
+          },
+          "test1": {
+            "type": "protocol",
+            "state": "Valid"
+          }
+        }
+      }
+    },
+    {
+      "name": "Receiver validation status and a multiword type",
+      "input": "  Telemetry receivers\n\n  Name                              Type        Profile               State       Status\n  --------------------------------------------------------------------------------------------------------------------------------------------\n  grpc-tcp                          protocol                          Valid       Receiver validated\n  grpc-tls                          protocol                          Invalid     Value 'unspecified' not supported for parameter 'protocol'.\n  pullrecv                          pull mode                         Valid       Receiver validated\n\n",
+      "expected": {
+        "receivers": {
+          "grpc-tcp": {
+            "type": "protocol",
+            "state": "Valid",
+            "status": "Receiver validated"
+          },
+          "grpc-tls": {
+            "type": "protocol",
+            "state": "Invalid",
+            "status": "Value 'unspecified' not supported for parameter 'protocol'."
+          },
+          "pullrecv": {
+            "type": "pull mode",
+            "state": "Valid",
+            "status": "Receiver validated"
+          }
+        }
+      }
+    }
+  ]
+}

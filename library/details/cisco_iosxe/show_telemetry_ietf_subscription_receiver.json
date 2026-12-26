@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry ietf subscription receiver",
+  "schema": {
+    "name": "ShowTelemetryIetfSubscriptionReceiverResult",
+    "fields": {
+      "subscriptions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Telemetry subscription ID.",
+          "value": {
+            "name": "SubscriptionReceivers",
+            "fields": {
+              "named_receivers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Telemetry receiver name.",
+                  "value": {
+                    "name": "Receiver",
+                    "fields": {
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "profile": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "connection": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "explanation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "legacy_receivers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Legacy receiver address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Legacy receiver port.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Receiver"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Named receiver awaiting resolution",
+      "input": "Telemetry subscription receivers detail:\n\n  Subscription ID: 101\n  Name: grpc-tcp\n  Connection: 0\n  State: Resolving\n  Explanation: Resolution request in progress\n\n\n",
+      "expected": {
+        "subscriptions": {
+          "101": {
+            "named_receivers": {
+              "grpc-tcp": {
+                "connection": "0",
+                "state": "Resolving",
+                "explanation": "Resolution request in progress"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

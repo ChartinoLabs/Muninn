@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show license history message",
+  "schema": {
+    "name": "ShowLicenseHistoryMessageResult",
+    "fields": {
+      "message_history": {
+        "type": {
+          "name": "History",
+          "fields": {
+            "order": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "messages": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Licensing message category.",
+                "value": {
+                  "type": "list",
+                  "items": "str"
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "import_message_history": {
+        "type": {
+          "type": "ref",
+          "name": "History"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Explicitly empty licensing and import message histories",
+      "input": "\nMessage History (oldest to newest):\n====================================================\nTrust Establishment:\n  No past history\nUsage Reporting:\n  No past history\nResult Polling:\n  No past history\nAuthorization Request:\n  No past history\nAuthorization Return:\n  No past history\nTrust Sync:\n  No past history\n\nImport Message History (oldest to newest):\n====================================================\nImport POLICY:\n  No past Import history\n\nImport AUTH:\n  No past Import history\n\nImport TRUST CODE:\n  No past Import history\n\nImport RUM ACK:\n  No past Import history\n\nImport CONVERSION ACK:\n  No past Import history\n\nImport ACCOUNT INFO:\n  No past Import history",
+      "expected": {
+        "message_history": {
+          "order": "oldest to newest",
+          "messages": {
+            "Trust Establishment": [],
+            "Usage Reporting": [],
+            "Result Polling": [],
+            "Authorization Request": [],
+            "Authorization Return": [],
+            "Trust Sync": []
+          }
+        },
+        "import_message_history": {
+          "order": "oldest to newest",
+          "messages": {
+            "Import POLICY": [],
+            "Import AUTH": [],
+            "Import TRUST CODE": [],
+            "Import RUM ACK": [],
+            "Import CONVERSION ACK": [],
+            "Import ACCOUNT INFO": []
+          }
+        }
+      }
+    }
+  ]
+}

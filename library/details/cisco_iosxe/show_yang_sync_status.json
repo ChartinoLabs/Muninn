@@ -1,0 +1,40 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show yang sync status",
+  "schema": {
+    "name": "ShowYangSyncStatusResult",
+    "fields": {
+      "sync_pending": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "pending_full_sync": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "syncing_state": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "sync_trigger": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "No pending sync and an unavailable trigger",
+      "input": "sync pending: false\npending full sync: false\nsyncing state: Not Syncing\nsync trigger: N/A\n",
+      "expected": {
+        "sync_pending": false,
+        "pending_full_sync": false,
+        "syncing_state": "Not Syncing"
+      }
+    }
+  ]
+}

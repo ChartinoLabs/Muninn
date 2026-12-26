@@ -1,0 +1,223 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show telemetry ietf subscription dynamic detail",
+  "schema": {
+    "name": "ShowTelemetryIetfSubscriptionDetailResult",
+    "fields": {
+      "subscriptions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Telemetry subscription ID.",
+          "value": {
+            "name": "SubscriptionDetail",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "stream": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "filter": {
+                "type": {
+                  "name": "Filter",
+                  "fields": {
+                    "filter_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "xpath": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "update_policy": {
+                "type": {
+                  "name": "UpdatePolicy",
+                  "fields": {
+                    "update_trigger": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "period": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "synch_on_start": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "dampening_period": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "encoding": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "source_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "notes": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "legacy_receivers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Legacy receiver address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Legacy receiver port.",
+                    "value": {
+                      "name": "LegacyReceiver",
+                      "fields": {
+                        "protocol": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "protocol_profile": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "named_receivers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Telemetry receiver name.",
+                  "value": {
+                    "name": "NamedReceiver",
+                    "fields": {
+                      "last_state_change": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Periodic and on-change update policies with legacy receivers",
+      "input": "Telemetry subscription detail:\n\n  Subscription ID: 2147483659\n  Type: Dynamic\n  State: Valid\n  Stream: yang-push\n  Filter:\n    Filter type: xpath\n    XPath: /if:interfaces-state/interface/oper-status\n  Update policy:\n    Update Trigger: periodic\n    Period: 1000\n  Encoding: encode-xml\n  Source VRF:\n  Source Address:\n  Notes:\n\n  Legacy Receivers:\n    Address                                    Port     Protocol         Protocol Profile\n    -----------------------------------------------------------------------------------------\n    10.69.35.35                                 45128    netconf\n\n  Subscription ID: 4294967295\n  Type: Permanent\n  State: Invalid\n  Stream: rfc5277\n  Filter:\n    Filter type: xpath\n    XPath: /ios-events-ios-xe-oper:bgp-peer-state-change\n  Update policy:\n    Update Trigger: on-change\n    Synch on start: No\n    Dampening period: 0\n  Encoding: encode-xml\n  Source VRF:\n  Source Address:\n  Notes: Stream not supported\n\n  Legacy Receivers:\n    Address                                    Port     Protocol         Protocol Profile\n    -----------------------------------------------------------------------------------------\n    0.0.0.0                                    0        rfc5277\n",
+      "expected": {
+        "subscriptions": {
+          "2147483659": {
+            "type": "Dynamic",
+            "state": "Valid",
+            "stream": "yang-push",
+            "encoding": "encode-xml",
+            "filter": {
+              "filter_type": "xpath",
+              "xpath": "/if:interfaces-state/interface/oper-status"
+            },
+            "update_policy": {
+              "update_trigger": "periodic",
+              "period": 1000
+            },
+            "legacy_receivers": {
+              "10.69.35.35": {
+                "45128": {
+                  "protocol": "netconf"
+                }
+              }
+            }
+          },
+          "4294967295": {
+            "type": "Permanent",
+            "state": "Invalid",
+            "stream": "rfc5277",
+            "encoding": "encode-xml",
+            "notes": "Stream not supported",
+            "filter": {
+              "filter_type": "xpath",
+              "xpath": "/ios-events-ios-xe-oper:bgp-peer-state-change"
+            },
+            "update_policy": {
+              "update_trigger": "on-change",
+              "synch_on_start": "No",
+              "dampening_period": 0
+            },
+            "legacy_receivers": {
+              "0.0.0.0": {
+                "0": {
+                  "protocol": "rfc5277"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
