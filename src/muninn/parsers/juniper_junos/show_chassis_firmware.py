@@ -9,6 +9,8 @@ from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
+from ._chassis import lines
+
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_chassis_firmware import (
         ShowChassisFirmwareResultWithNulls,
@@ -38,6 +40,7 @@ class FirmwareEntry(TypedDict):
 ShowChassisFirmwareResult = dict[ComponentName, FirmwareEntry]
 
 
+@register(OS.JUNIPER_JUNOS, "show chassis firmware no-forwarding")
 @register(OS.JUNIPER_JUNOS, "show chassis firmware")
 class ShowChassisFirmwareParser(
     BaseParser[ShowChassisFirmwareResult, "ShowChassisFirmwareResultWithNulls"]
@@ -133,7 +136,7 @@ class ShowChassisFirmwareParser(
         result: ShowChassisFirmwareResult = {}
         state: dict[str, str | None] = {"member": None, "part": None}
 
-        for line in output.splitlines():
+        for line in lines(output, r"show chassis firmware(?: no-forwarding)?"):
             stripped = line.strip()
             if cls._is_skippable(stripped):
                 continue

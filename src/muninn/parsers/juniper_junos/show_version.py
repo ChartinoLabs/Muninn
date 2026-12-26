@@ -8,6 +8,8 @@ from muninn.parser import BaseParser
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+from ._chassis import present
+
 if TYPE_CHECKING:
     from muninn.nulls.juniper_junos.show_version import ShowVersionResultWithNulls
 
@@ -78,33 +80,45 @@ class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNull
         return bool(cls._PROMPT.match(stripped))
 
     @classmethod
-    def _parse_line(cls, line: str, result: dict[str, object]) -> None:
-        """Parse a single content line, updating result in place."""
-        if "hostname" not in result:
-            if match := cls._HOSTNAME.match(line):
-                result["hostname"] = match.group("hostname")
-                return
+    def _field(cls, row: str, result: dict[str, object], *, strict: bool) -> bool:
+        fields = (
+            ("hostname", cls._HOSTNAME),
+            ("model", cls._MODEL),
+            ("junos_version", cls._JUNOS_VERSION),
+        )
+        for field, pattern in fields:
+            if match := pattern.fullmatch(row):
+                if strict and field in result:
+                    raise ValueError(f"Duplicate version field: {row}")
+                if not strict or field != "junos_version" or present(match[1]):
+                    result.setdefault(field, match[1])
+                return True
+        return False
 
-        if "model" not in result:
-            if match := cls._MODEL.match(line):
-                result["model"] = match.group("model")
-                return
-
-        if "junos_version" not in result:
-            if match := cls._JUNOS_VERSION.match(line):
-                result["junos_version"] = match.group("version")
-                return
-
-        if match := cls._PACKAGE.match(line):
-            if "software_packages" not in result:
-                result["software_packages"] = []
-            packages = cast(list[SoftwarePackage], result["software_packages"])
-            packages.append(
-                SoftwarePackage(
-                    name=match.group("name"),
-                    version=match.group("version"),
+    @classmethod
+    def parse_version_lines(
+        cls, rows: list[str], *, strict: bool = True
+    ) -> ShowVersionResult:
+        """Parse one version block, including packages in CLI order."""
+        result: dict[str, object] = {}
+        packages: list[SoftwarePackage] = []
+        for row in rows:
+            if cls._is_skippable(row.strip()):
+                continue
+            if cls._field(row, result, strict=strict):
+                continue
+            if package := cls._PACKAGE.fullmatch(row):
+                packages.append(
+                    SoftwarePackage(name=package["name"], version=package["version"])
                 )
-            )
+            elif strict:
+                raise ValueError(f"Invalid version row: {row}")
+        if packages:
+            result["software_packages"] = packages
+        missing = [f for f in ("hostname", "model") if f not in result]
+        if missing:
+            raise ValueError(f"Missing required fields: {', '.join(missing)}")
+        return cast(ShowVersionResult, result)
 
     @classmethod
     def _extract_first_node_lines(cls, output: str) -> list[str]:
@@ -142,18 +156,6 @@ class ShowVersionParser(BaseParser[ShowVersionResult, "ShowVersionResultWithNull
         Raises:
             ValueError: If required fields cannot be parsed.
         """
-        result: dict[str, object] = {}
-
-        for line in cls._extract_first_node_lines(output):
-            stripped = line.strip()
-            if cls._is_skippable(stripped):
-                continue
-            cls._parse_line(line, result)
-
-        # Validate required fields
-        missing = [f for f in ("hostname", "model") if f not in result]
-        if missing:
-            msg = f"Missing required fields: {', '.join(missing)}"
-            raise ValueError(msg)
-
-        return cast(ShowVersionResult, result)
+        return cls.parse_version_lines(
+            cls._extract_first_node_lines(output), strict=False
+        )
