@@ -67,6 +67,12 @@ def _parse_package(block: list[str]) -> tuple[str, str, PackageEntry]:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show version switch (?P<switch_number>\d+) (?P<route_processor>[^\s|]+) "
+    r"(?P<mode>installed|running)",
+    doc_template="show version switch <switch-number> <route-processor> <mode>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show version (?P<mode>installed|running)",
     doc_template="show version <mode>",
 )
