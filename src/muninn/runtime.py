@@ -452,6 +452,8 @@ _NOTHING_TO_REPORT = {
         r"|(?:(?:\S+[#>]\s*)?show version RP standby running\s+)?"
         r"(?:Load for five secs: [^\r\n]+\s+Time source is [^\r\n]+\s+)?"
         r"The standby Route-Processor is currently offline(?:\s+\S+[#>])?"
+        r"|(?:(?:[\w.-]+[#>]\s*)?sh(?:ow)? logging onboard [^\r\n]+\s+)?"
+        r"No continuous data(?:\s+[\w.-]+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show wrr-queue bandwidth\s+)?"
         r"wrr-queue bandwidth is disabled(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?sh(?:ow)? (?:diagnostic )?post\s+)?"

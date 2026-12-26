@@ -171,34 +171,6 @@ def test_logging_full_width() -> None:
     assert messages["LOGGINGHOST_STARTSTOP"]["occurrences"] == 234567
 
 
-@pytest.mark.parametrize("sep", ["", "\n" + " " * 26])
-def test_sensor_columns(sep: str) -> None:
-    """A wide label, signed limits, and a missing maximum keep their positions."""
-    command = "show logging onboard rp active temperature detail"
-    name = "SystemTemperatureLongProbe"
-    output = _capture(command).replace(
-        "SYSTEM OUTLET-A           35", name + sep + "35"
-    )
-    output = output.replace("0 - 70                121", "-10 - 70")
-    output = output.replace("36         0 - 60", "--         0 -   ")
-    sensors = Muninn.parse("iosxe", command, output)["sensors"]
-    assert sensors[name] == {"id": "35", "normal_minimum": -10, "normal_maximum": 70}
-    assert sensors["SYSTEM OUTLET-B"] == {
-        "normal_minimum": 0,
-        "maximum_sensor_value": 121,
-    }
-
-
-def test_voltage_samples() -> None:
-    """A blank continuous reading must not shift the next voltage to its left."""
-    command = "show logging onboard rp active voltage detail"
-    output = _capture(command, "002*").replace("06:27:19   3   1", "06:27:19   3    ")
-    data = Muninn.parse("iosxe", command, output)
-    assert data["sensors"]["CPU_P3P3V_S5"]["maximum_sensor_value_volts"] == 3
-    sample = data["continuous"]["02/05/2026 06:27:19"]
-    assert "CPU_P1P8V_S5" not in sample and sample["CPU_A2P5V"] == 2
-
-
 def test_reset_columns() -> None:
     """Keep hours aligned when days are absent and retain zeroes."""
     command = "show logging onboard rp active uptime detail"

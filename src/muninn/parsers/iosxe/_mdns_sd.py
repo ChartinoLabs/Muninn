@@ -1,10 +1,11 @@
 """Read IOS-XE mDNS labeled fields and counters."""
 
 import re
-from typing import cast
+from typing import Annotated, cast
 
-from muninn.parsers.iosxe._fields import add
-from muninn.parsers.iosxe._multicast import counter, unset
+from muninn.parsers.iosxe._fields import add, cli_lines, sparse_row
+from muninn.parsers.iosxe._multicast import counter, table_rows, unset
+from muninn.schema import SchemaDoc
 
 
 def labeled_fields(
@@ -45,3 +46,40 @@ def keyed_counts(lines: list[str], identifier: str) -> dict[str, int]:
             raise ValueError(f"Invalid mDNS counter: {line}")
         add(counts, row[1], counter(row[2], line), line)
     return {key: value for key, value in counts.items() if value is not None}
+
+
+ServiceName = Annotated[str, SchemaDoc("mDNS service name.")]
+MacAddress = Annotated[str, SchemaDoc("MAC address advertising the service.")]
+
+
+def cache_rows(
+    output: str,
+    heading: str,
+    *,
+    title: str | None = None,
+    gaps: tuple[int, ...] = (),
+) -> list[str]:
+    """Require the cache title when printed and the matching column headings."""
+    lines = [line for line in cli_lines(output) if not re.fullmatch(r"=+|-{3,}", line)]
+    if title is not None:
+        if not lines or lines[0] != title:
+            raise ValueError(f"Expected {title}, got {lines[:1]}")
+        lines.pop(0)
+    rows = table_rows(lines, heading)
+    if not gaps:
+        return rows
+    return [_aligned_row(line, gaps) for line in rows]
+
+
+def _aligned_row(line: str, gaps: tuple[int, ...]) -> str:
+    """Keep a full-width service name separate from the next column."""
+    start = gaps[0] + 1
+    if (
+        len(line) > start
+        and not line[start - 1].isspace()
+        and not line[start].isspace()
+    ):
+        if all(not line[i : i + 1].strip() for i in gaps[1:]):
+            line = line[:start] + " " + line[start:]
+            gaps = tuple(i + 1 for i in gaps)
+    return sparse_row(line, gaps)
