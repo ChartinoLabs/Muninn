@@ -1,7 +1,7 @@
-"""Parser for 'show ip rip' on NX-OS."""
+"""Parser for 'show ip rip' and its IPv6 form on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -39,6 +39,7 @@ class RipProcess(TypedDict, total=False):
     max_paths: int
     state: str
     ipv4_interfaces: list[str]
+    ipv6_interfaces: list[str]
     redistributing: dict[Protocol, Redistribution]
 
 
@@ -53,16 +54,21 @@ _GLOBAL = (
     r"MMODE: (?P<mmode>.+)",
 )
 _PROCESS = (
-    rf"RIP port (?P<port>\S+), multicast-group (?P<multicast_group>{IPV4_ADDRESS})",
+    r"RIP port (?P<port>\S+), multicast-group "
+    rf"(?P<multicast_group>{IPV4_ADDRESS}|[a-fA-F0-9]*:[a-fA-F0-9:]+)",
     r"Admin-distance: (?P<admin_distance>\S+)",
     r"Updates every (?P<update_interval_seconds>\S+) sec, expire in "
     r"(?P<expire_seconds>\S+) sec",
     r"Collect garbage in (?P<garbage_collection_seconds>\S+) sec",
     r"Default-metric: (?P<default_metric>\S+)",
     r"Max-paths: (?P<max_paths>\S+)",
+    r"Default-originate:",
     r"Process is (?P<state>.+)",
 )
-_INTERFACES = "Interfaces supported by ipv4 RIP :"
+_INTERFACES: dict[str, Literal["ipv4_interfaces", "ipv6_interfaces"]] = {
+    "Interfaces supported by ipv4 RIP :": "ipv4_interfaces",
+    "Interfaces supported by ipv6 RIP :": "ipv6_interfaces",
+}
 _REDISTRIBUTING = "Redistributing :"
 
 
@@ -70,17 +76,21 @@ def _process(lines: list[str]) -> RipProcess:
     rows = []
     entry: RipProcess = {}
     section = None
+    interfaces: list[str] = []
     for line in lines:
-        if line == _INTERFACES and "ipv4_interfaces" not in entry:
-            entry["ipv4_interfaces"] = []
+        if line in _INTERFACES:
+            if _INTERFACES[line] in entry:
+                raise ValueError(f"Duplicate RIP section: {line}")
+            interfaces = []
+            entry[_INTERFACES[line]] = interfaces
             section = line
         elif line == _REDISTRIBUTING and "redistributing" not in entry:
             entry["redistributing"] = {}
             section = line
         elif section is None:
             rows.append(line)
-        elif section == _INTERFACES and re.fullmatch(INTERFACE_NAME, line):
-            entry["ipv4_interfaces"].append(interface_name(line))
+        elif section in _INTERFACES and re.fullmatch(INTERFACE_NAME, line):
+            interfaces.append(interface_name(line))
         elif section == _REDISTRIBUTING and (
             match := re.fullmatch(r"(\S+)\s+policy (\S+|(?i:not set))", line)
         ):
@@ -103,7 +113,7 @@ def _process(lines: list[str]) -> RipProcess:
 
 
 class ShowIpRipResult(TypedDict):
-    """Schema for 'show ip rip' output."""
+    """Schema for 'show ip rip' and its IPv6 form output."""
 
     isolate_mode: NotRequired[str]
     mmode: NotRequired[str]
@@ -112,11 +122,16 @@ class ShowIpRipResult(TypedDict):
 
 @register(
     OS.CISCO_NXOS,
+    r"show ipv6 rip(?: vrf (?P<vrf>[^|\s]+))?",
+    doc_template="show ipv6 rip [vrf <vrf>]",
+)
+@register(
+    OS.CISCO_NXOS,
     r"show ip rip(?: vrf (?P<vrf>[^|\s]+))?",
     doc_template="show ip rip [vrf <vrf>]",
 )
 class ShowIpRipParser(BaseParser[ShowIpRipResult, "ShowIpRipResultWithNulls"]):
-    """Parse 'show ip rip' on NX-OS."""
+    """Parse 'show ip rip' and its IPv6 form on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.RIP, ParserTag.ROUTING})
 

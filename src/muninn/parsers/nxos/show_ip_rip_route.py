@@ -1,4 +1,4 @@
-"""Parser for 'show ip rip route' on NX-OS."""
+"""Parser for 'show ip rip route' and its IPv6 form on NX-OS."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from muninn.nulls.nxos.show_ip_rip_route import ShowIpRipRouteResultWithNulls
 
 
-NextHopAddress = Annotated[str, SchemaDoc("IPv4 address printed after via.")]
+NextHopAddress = Annotated[str, SchemaDoc("IPv4 or IPv6 address printed after via.")]
 
 
 class Path(TypedDict, total=False):
@@ -58,9 +58,10 @@ class VrfEntry(TypedDict):
     processes: dict[RipProcessName, ProcessEntry]
 
 
-_ROUTE = re.compile(rf"(>)?({IPV4_PREFIX}) next-hops (\d+|{MISSING})")
+_IPV6 = r"[0-9A-Fa-f]*:[0-9A-Fa-f:]+"
+_ROUTE = re.compile(rf"(>)?({IPV4_PREFIX}|{_IPV6}/\d+) next-hops (\d+|{MISSING})")
 _HOP = re.compile(
-    rf"via ({IPV4_ADDRESS})(?: (?P<interface>{INTERFACE_NAME}|{MISSING}))?, "
+    rf"via ({IPV4_ADDRESS}|{_IPV6})(?: (?P<interface>{INTERFACE_NAME}|{MISSING}))?, "
     r"metric (?P<metric>\S+), tag (?P<tag>\S+), "
     r"(?:timeout (?P<timeout>\S+)|(?P<route_type>.+) route)"
 )
@@ -84,11 +85,16 @@ def _route(header: re.Match[str], lines: list[str]) -> RipRoute:
 
 
 class ShowIpRipRouteResult(TypedDict):
-    """Schema for 'show ip rip route' output."""
+    """Schema for 'show ip rip route' and its IPv6 form output."""
 
     vrfs: dict[VrfName, VrfEntry]
 
 
+@register(
+    OS.CISCO_NXOS,
+    r"show ipv6 rip route(?: vrf (?P<vrf>[^|\s]+))?",
+    doc_template="show ipv6 rip route [vrf <vrf>]",
+)
 @register(
     OS.CISCO_NXOS,
     r"show ip rip route(?: vrf (?P<vrf>[^|\s]+))?",
@@ -97,7 +103,7 @@ class ShowIpRipRouteResult(TypedDict):
 class ShowIpRipRouteParser(
     BaseParser[ShowIpRipRouteResult, "ShowIpRipRouteResultWithNulls"]
 ):
-    """Parse 'show ip rip route' on NX-OS."""
+    """Parse 'show ip rip route' and its IPv6 form on NX-OS."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.RIP, ParserTag.ROUTING})
 

@@ -29,6 +29,7 @@ class RipProcessModel(MuninnModel):
     max_paths: int | None = None
     state: str | None = None
     ipv4_interfaces: list[str] | None = None
+    ipv6_interfaces: list[str] | None = None
     redistributing: (
         dict[
             Annotated[str, SchemaDoc(text="Source protocol for RIP redistribution.")],
@@ -47,7 +48,7 @@ class VrfEntryModel(MuninnModel):
 
 
 class ShowIpRipModel(MuninnModel):
-    """Schema for 'show ip rip' output."""
+    """Schema for 'show ip rip' and its IPv6 form output."""
 
     isolate_mode: str | None = None
     mmode: str | None = None

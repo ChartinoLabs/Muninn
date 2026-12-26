@@ -13,8 +13,9 @@ from muninn.schema import SchemaDoc
 class RouteSummaryModel(MuninnModel):
     """Route totals and path counts in one VRF."""
 
-    total_routes: int
-    total_paths: int
+    total_routes: int | None = None
+    total_paths: int | None = None
+    total_multicast_paths: int | None = None
     best_paths: dict[
         Annotated[str, SchemaDoc(text="Protocol name including any process suffix.")],
         int,
@@ -30,7 +31,7 @@ class RouteSummaryModel(MuninnModel):
 
 
 class ShowIpRouteSummaryModel(MuninnModel):
-    """IPv4 routing summaries by VRF."""
+    """IP routing summaries by VRF."""
 
     vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], RouteSummaryModel]
 

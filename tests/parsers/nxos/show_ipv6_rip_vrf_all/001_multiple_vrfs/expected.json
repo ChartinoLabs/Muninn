@@ -1,0 +1,57 @@
+{
+    "vrfs": {
+        "default": {
+            "processes": {
+                "rip-1": {
+                    "port": 521,
+                    "multicast_group": "ff02::9",
+                    "admin_distance": 120,
+                    "update_interval_seconds": 30,
+                    "expire_seconds": 180,
+                    "garbage_collection_seconds": 120,
+                    "default_metric": 1,
+                    "max_paths": 16,
+                    "state": "up and running",
+                    "ipv6_interfaces": [
+                        "Ethernet1/1.100",
+                        "Ethernet1/2.100"
+                    ],
+                    "redistributing": {
+                        "static": {
+                            "policy": "metric3_v6"
+                        }
+                    }
+                }
+            }
+        },
+        "VRF1": {
+            "processes": {
+                "rip-1": {
+                    "port": 521,
+                    "multicast_group": "ff02::9",
+                    "admin_distance": 120,
+                    "update_interval_seconds": 30,
+                    "expire_seconds": 180,
+                    "garbage_collection_seconds": 120,
+                    "default_metric": 1,
+                    "max_paths": 16,
+                    "state": "up and running",
+                    "ipv6_interfaces": [
+                        "Ethernet1/1.200",
+                        "Ethernet1/2.200"
+                    ],
+                    "redistributing": {
+                        "direct": {
+                            "policy": "ALL6"
+                        },
+                        "static": {
+                            "policy": "static-to-rip"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "isolate_mode": "No",
+    "mmode": "Initialized"
+}
