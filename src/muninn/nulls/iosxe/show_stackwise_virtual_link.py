@@ -11,8 +11,8 @@ from muninn.schema import SchemaDoc
 class SVLLinkPortStatusWithNulls(TypedDict):
     """Link and protocol status for one port on an SVL."""
 
-    link_status: str
-    protocol_status: str
+    link_status: str | None
+    protocol_status: str | None
 
 
 class SVLLinkSwitchEntryWithNulls(TypedDict):
