@@ -88,6 +88,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Arista EOS | `arista_eos`, `eos`, `arista` |
 | Juniper Junos | `juniper_junos`, `junos`, `juniper` |
 | Palo Alto PAN-OS | `paloalto_panos`, `panos`, `paloalto`, `pan-os` |
+| MikroTik RouterOS | `mikrotik_routeros`, `mikrotik`, `routeros` |
 | Nokia SR OS | `nokia_sros`, `sros`, `nokia`, `sr-os` |
 | Linux | `linux` |
 

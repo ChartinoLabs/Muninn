@@ -112,6 +112,14 @@ class PaloAltoPanOS(OperatingSystem):
     aliases = ("paloalto_panos", "panos", "paloalto", "pan-os", "pan_os")
 
 
+class MikroTikRouterOS(OperatingSystem):
+    """MikroTik RouterOS."""
+
+    name = "mikrotik_routeros"
+    display_name = "MikroTik RouterOS"
+    aliases = ("mikrotik_routeros", "mikrotik", "routeros")
+
+
 class NokiaSROS(OperatingSystem):
     """Nokia SR OS (7750 SR, 7210 SAS, 7450 ESS)."""
 
@@ -168,6 +176,7 @@ class OS(Enum):
     PALOALTO_PANOS = PaloAltoPanOS
     CISCO_ASA = CiscoASA
     CISCO_FTD = CiscoFTD
+    MIKROTIK_ROUTEROS = MikroTikRouterOS
     NOKIA_SROS = NokiaSROS
     LINUX = Linux
 

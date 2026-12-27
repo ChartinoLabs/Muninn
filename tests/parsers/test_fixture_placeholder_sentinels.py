@@ -50,6 +50,9 @@ _NA_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
 # (e.g. OSPF authentication type, interface reason) rather than a null placeholder.
 _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
     {
+        # RouterOS prints "none" as the LTE authentication and SNMP security mode.
+        "mikrotik_routeros/interface_lte_apn_print_terse/001_default/expected.json",
+        "mikrotik_routeros/snmp_community_print_without-paging/001_default/expected.json",
         # Junos prints None as the OSPF authentication or protection mode.
         "juniper_junos/show_ospf3_interface_extensive/001_loopback/expected.json",
         "juniper_junos/show_ospf3_interface_extensive/002_passive/expected.json",

@@ -10,6 +10,7 @@ from muninn.os import (
     CiscoISE,
     CiscoNXOS,
     CiscoViptela,
+    MikroTikRouterOS,
     OperatingSystem,
     resolve_os,
 )
@@ -56,6 +57,15 @@ class TestOperatingSystem:
         assert resolve_os("viptela") is OS.CISCO_VIPTELA
         assert not set(CiscoViptela.aliases) & set(CiscoIOSXE.aliases)
 
+    def test_mikrotik_routeros(self) -> None:
+        """RouterOS keeps user-defined interface names unchanged."""
+        assert MikroTikRouterOS.name == "mikrotik_routeros"
+        assert resolve_os(MikroTikRouterOS) is OS.MIKROTIK_ROUTEROS
+        for alias in ("mikrotik_routeros", "MikroTik", "RouterOS"):
+            assert resolve_os(alias) is OS.MIKROTIK_ROUTEROS
+        for name in ("Lo0", "Gi0/1", "ether3 UniFi1"):
+            assert canonical_interface_name(name, os=OS.MIKROTIK_ROUTEROS) == name
+
     def test_cisco_iosxe_has_name(self) -> None:
         """CiscoIOSXE has a canonical name."""
         assert CiscoIOSXE.name == "cisco_iosxe"
@@ -84,6 +94,7 @@ class TestDisplayName:
             (OS.ARISTA_EOS, "Arista EOS"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),
+            (OS.MIKROTIK_ROUTEROS, "MikroTik RouterOS"),
             (OS.NOKIA_SROS, "Nokia SR OS"),
             (OS.LINUX, "Linux"),
         ],
