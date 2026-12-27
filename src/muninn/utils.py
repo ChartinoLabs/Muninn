@@ -16,6 +16,9 @@ _IOS_FOUR_HUNDRED_GIGE_PATTERN = re.compile(
 _IOS_FIVE_GIGE_PATTERN = re.compile(
     r"^Fi(?P<suffix>\d.*)$",
 )
+_IOS_FIFTY_GIGE_PATTERN = re.compile(
+    r"^Fif(?P<suffix>\d.*)$",
+)
 # Case-sensitive: "CE1" is a common customer-edge device name.
 _IOS_CELLULAR_PATTERN = re.compile(
     r"^Ce(?P<suffix>\d.*)$",
@@ -105,6 +108,9 @@ def _rewrite_ios_prefix(name: str) -> str:
     match = _IOS_FIVE_GIGE_PATTERN.match(name)
     if match:
         return f"FiveGigabitEthernet{match.group('suffix')}"
+    match = _IOS_FIFTY_GIGE_PATTERN.match(name)
+    if match:
+        return f"FiftyGigabitEthernet{match.group('suffix')}"
     match = _IOS_CELLULAR_PATTERN.match(name)
     if match:
         return f"Cellular{match.group('suffix')}"
