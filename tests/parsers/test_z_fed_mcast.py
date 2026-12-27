@@ -198,7 +198,11 @@ def test_full_interface_column(runtime: Muninn, separator: str) -> None:
     text = _capture(command).replace("Po20               ", name + separator)
     route = runtime.parse("iosxe", _PREFIX + command, text)["mvrfs"]["2"]["225.1.1.1"]
     item = route["55.55.55.2"]["oif_details"]["0xf8004401"]
-    assert item == {"interface": name, "parent_if": "Fif1/0/41", "flags": ["F", "NS"]}
+    assert item == {
+        "interface": name,
+        "parent_if": "FiftyGigabitEthernet1/0/41",
+        "flags": ["F", "NS"],
+    }
 
 
 def test_sparse_oifset(runtime: Muninn) -> None:

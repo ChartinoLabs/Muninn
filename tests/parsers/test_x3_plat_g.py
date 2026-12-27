@@ -130,7 +130,10 @@ def test_monitor_continuation(runtime: Muninn) -> None:
         "1251", "(null)"
     )
     session = runtime.parse("iosxe", _PREFIX + command, output)["sessions"]["1"]
-    assert session["ingress_source_ports"] == ["Fif1/0/7", "GigabitEthernet1/0/3"]
+    assert session["ingress_source_ports"] == [
+        "FiftyGigabitEthernet1/0/7",
+        "GigabitEthernet1/0/3",
+    ]
     assert "fed_session" not in session
     assert "tunnel_id" not in session["erspan"]
 
