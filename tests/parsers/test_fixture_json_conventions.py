@@ -773,6 +773,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
 # adding here.
 _PIPE_IN_DICT_KEY_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # VRP prints pipes inside opaque SNMP community names.
+        "huawei_vrp/display_snmp-agent_community_read/001_views/expected.json",
         # Command regexes contain literal alternation operators.
         "iosxe/show_system_insecure_profile/001_modules/expected.json",
     }

@@ -359,6 +359,11 @@ _NO_EIGRP_NEIGHBORS = (
 _NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
 
 _NOTHING_TO_REPORT = {
+    OS.HUAWEI_VRP: re.compile(
+        r"(?:<[^<>\n]+>\s*)?(?:display eth-trunk\s+)?"
+        r"Info: No valid trunk in the system\.(?:\s*<[^<>\n]+>)?",
+        re.I,
+    ),
     OS.CISCO_ASA: re.compile(
         r"(?:(?:\S+[>#]\s*)?show crypto ikev2 sa\s+)?"
         r"There are no IKEv2 SAs(?:\s+\S+[>#])?",

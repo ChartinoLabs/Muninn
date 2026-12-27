@@ -96,6 +96,14 @@ class AristaEOS(OperatingSystem):
     aliases = ("arista_eos", "eos", "arista")
 
 
+class HuaweiVRP(OperatingSystem):
+    """Huawei Versatile Routing Platform."""
+
+    name = "huawei_vrp"
+    display_name = "Huawei VRP"
+    aliases = ("huawei_vrp", "huawei", "vrp")
+
+
 class JuniperJunos(OperatingSystem):
     """Juniper Junos (MX, QFX, EX, SRX, PTX)."""
 
@@ -172,6 +180,7 @@ class OS(Enum):
     CISCO_IOSXR = CiscoIOSXR
     CISCO_IOS = CiscoIOS
     ARISTA_EOS = AristaEOS
+    HUAWEI_VRP = HuaweiVRP
     JUNIPER_JUNOS = JuniperJunos
     PALOALTO_PANOS = PaloAltoPanOS
     CISCO_ASA = CiscoASA

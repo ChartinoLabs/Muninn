@@ -24,6 +24,17 @@ _IOS_VIRTUAL_PPP_PATTERN = re.compile(
     r"^Vp(?P<suffix>\d.*)$",
 )
 
+# VRP uses its own interface types, including Eth-Trunk, MEth and 40GE.
+_VRP_PREFIX_MAP = {
+    "ge": "GigabitEthernet",
+    "xge": "XGigabitEthernet",
+    "eth": "Ethernet",
+}
+_VRP_PREFIX_PATTERN = re.compile(
+    r"^(?P<prefix>" + "|".join(_VRP_PREFIX_MAP) + r")(?P<suffix>\d.*)$",
+    re.IGNORECASE,
+)
+
 # IOS-XR abbreviated prefixes that netutils does not expand.
 _IOSXR_PREFIX_MAP: dict[str, str] = {
     "be": "Bundle-Ether",
@@ -119,6 +130,9 @@ def canonical_interface_name(name: str, *, os: OS) -> str:
     Returns:
         Canonical interface name string.
     """
+    if os is OS.HUAWEI_VRP:
+        return _apply_prefix_map(name, _VRP_PREFIX_PATTERN, _VRP_PREFIX_MAP)
+
     if os in _NETUTILS_PASSTHROUGH_OSES:
         return name
 

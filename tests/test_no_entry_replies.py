@@ -16,6 +16,12 @@ import pytest
 from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
+    (
+        "vrp",
+        "display eth-trunk",
+        EmptyOutputError,
+        "Info: No valid trunk in the system.",
+    ),
     ("asa", "show crypto ikev2 sa", EmptyOutputError, "\nThere are no IKEv2 SAs\n"),
     ("junos", "monitor interface traffic", EmptyOutputError, "\n\n{master}"),
     ("juniper_junos", "show log messages", EmptyOutputError, "\n\n\n\n{master}"),
