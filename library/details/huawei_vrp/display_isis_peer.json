@@ -1,0 +1,153 @@
+{
+  "os": "huawei_vrp",
+  "command": "display isis peer",
+  "schema": {
+    "name": "DisplayIsisPeerResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IS-IS instance name or number.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IS-IS peer system ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "Peer",
+                      "fields": {
+                        "circuit_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "hold_time_seconds": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "priority": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "total_peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped system IDs across two processes",
+      "input": "\n                          Peer information for ISIS(1)\n                         \n  System Id     Interface          Circuit Id        State HoldTime Type     PRI\n--------------------------------------------------------------------------------\nRR-BD3515597G9- GE0/2/0            0000000006         Up   28s      L2       -- \n01H                                                                             \nRR-BD3514349G9- GE0/2/1            0000000005         Up   22s      L2       -- \n01H                                                                             \n\nTotal Peer(s): 2\n\n                          Peer information for ISIS(990)\n                         \n  System Id     Interface          Circuit Id        State HoldTime Type     PRI\n--------------------------------------------------------------------------------\nRR-BD3515597G9- GE0/2/0.1000       0000000057         Up   30s      L2       -- \n01H*                                                                            \nRR-BD3514349G9- GE0/2/1.1000       0000000056         Up   22s      L2       -- \n01H*                                                                            \n\nTotal Peer(s): 2",
+      "expected": {
+        "instances": {
+          "1": {
+            "peers": {
+              "RR-BD3515597G9-01H": {
+                "GigabitEthernet0/2/0": {
+                  "circuit_id": "0000000006",
+                  "state": "Up",
+                  "type": "L2",
+                  "hold_time_seconds": 28
+                }
+              },
+              "RR-BD3514349G9-01H": {
+                "GigabitEthernet0/2/1": {
+                  "circuit_id": "0000000005",
+                  "state": "Up",
+                  "type": "L2",
+                  "hold_time_seconds": 22
+                }
+              }
+            },
+            "total_peers": 2
+          },
+          "990": {
+            "peers": {
+              "RR-BD3515597G9-01H*": {
+                "GigabitEthernet0/2/0.1000": {
+                  "circuit_id": "0000000057",
+                  "state": "Up",
+                  "type": "L2",
+                  "hold_time_seconds": 30
+                }
+              },
+              "RR-BD3514349G9-01H*": {
+                "GigabitEthernet0/2/1.1000": {
+                  "circuit_id": "0000000056",
+                  "state": "Up",
+                  "type": "L2",
+                  "hold_time_seconds": 22
+                }
+              }
+            },
+            "total_peers": 2
+          }
+        }
+      }
+    },
+    {
+      "name": "Adjacencies on trunk interfaces",
+      "input": "                          Peer information for ISIS(1)\n\n  System Id     Interface          Circuit Id        State HoldTime Type     PRI\n--------------------------------------------------------------------------------\nMA-JK4961-01H   Eth-Trunk2         0000000087         Up   25s      L2       --\nPAG-JK1401-01H  Eth-Trunk0         0000000146         Up   29s      L2       --\n\nTotal Peer(s): 2\n",
+      "expected": {
+        "instances": {
+          "1": {
+            "peers": {
+              "MA-JK4961-01H": {
+                "Eth-Trunk2": {
+                  "circuit_id": "0000000087",
+                  "state": "Up",
+                  "type": "L2",
+                  "hold_time_seconds": 25
+                }
+              },
+              "PAG-JK1401-01H": {
+                "Eth-Trunk0": {
+                  "circuit_id": "0000000146",
+                  "state": "Up",
+                  "type": "L2",
+                  "hold_time_seconds": 29
+                }
+              }
+            },
+            "total_peers": 2
+          }
+        }
+      }
+    }
+  ]
+}

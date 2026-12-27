@@ -1,0 +1,247 @@
+{
+  "os": "huawei_vrp",
+  "command": "display bgp peer",
+  "schema": {
+    "name": "DisplayBgpPeerResult",
+    "fields": {
+      "local_router_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "local_as": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_peers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "established_peers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dynamic_peers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "Peer",
+            "fields": {
+              "version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "messages_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "messages_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "out_queue": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "up_down": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefixes_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Dynamic peer count and dotted AS numbers",
+      "input": " Status codes: * - Dynamic\n BGP local router ID        : 192.168.1.1\n Local AS number            : 635.88\n Total number of peers      : 4\n Peers in established state : 4\n Total number of dynamic peers : 0\n\n  Peer            V          AS  MsgRcvd  MsgSent  OutQ  Up/Down       State  PrefRcv\n  192.168.1.11    4      635.66    47622    49953     0  626h43m Established      551\n  192.168.1.12    4      635.66    47036    40065     0  626h43m Established      551\n  192.168.1.13    4      635.66    47795    40010     0  626h43m Established      551\n  192.168.1.14    4      635.66    47293    49912     0  626h43m Established      551\n",
+      "expected": {
+        "local_router_id": "192.168.1.1",
+        "local_as": "635.88",
+        "total_peers": 4,
+        "established_peers": 4,
+        "dynamic_peers": 0,
+        "peers": {
+          "192.168.1.11": {
+            "version": 4,
+            "remote_as": "635.66",
+            "messages_received": 47622,
+            "messages_sent": 49953,
+            "out_queue": 0,
+            "up_down": "626h43m",
+            "state": "Established",
+            "prefixes_received": 551
+          },
+          "192.168.1.12": {
+            "version": 4,
+            "remote_as": "635.66",
+            "messages_received": 47036,
+            "messages_sent": 40065,
+            "out_queue": 0,
+            "up_down": "626h43m",
+            "state": "Established",
+            "prefixes_received": 551
+          },
+          "192.168.1.13": {
+            "version": 4,
+            "remote_as": "635.66",
+            "messages_received": 47795,
+            "messages_sent": 40010,
+            "out_queue": 0,
+            "up_down": "626h43m",
+            "state": "Established",
+            "prefixes_received": 551
+          },
+          "192.168.1.14": {
+            "version": 4,
+            "remote_as": "635.66",
+            "messages_received": 47293,
+            "messages_sent": 49912,
+            "out_queue": 0,
+            "up_down": "626h43m",
+            "state": "Established",
+            "prefixes_received": 551
+          }
+        }
+      }
+    },
+    {
+      "name": "Idle and established peers",
+      "input": " BGP Local router ID : 10.2.3.4\n local AS number : 10\n Total number of peers : 2                 \n Peers in established state : 1\n\n  Peer        V    AS  MsgRcvd  MsgSent  OutQ  Up/Down       State PrefRcv\n  10.1.1.1    4   100        0        0     0 00:00:07        Idle       0\n  10.2.5.6    4   200       32       35     0 00:17:49 Established       0",
+      "expected": {
+        "local_router_id": "10.2.3.4",
+        "local_as": "10",
+        "total_peers": 2,
+        "established_peers": 1,
+        "peers": {
+          "10.1.1.1": {
+            "version": 4,
+            "remote_as": "100",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "out_queue": 0,
+            "up_down": "00:00:07",
+            "state": "Idle",
+            "prefixes_received": 0
+          },
+          "10.2.5.6": {
+            "version": 4,
+            "remote_as": "200",
+            "messages_received": 32,
+            "messages_sent": 35,
+            "out_queue": 0,
+            "up_down": "00:17:49",
+            "state": "Established",
+            "prefixes_received": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Combined peer and established counts",
+      "input": " BGP local router ID : 1.1.1.1\n Local AS number : 64666\n Total number of peers : 11                 Peers in established state : 3\n  Peer                             V          AS  MsgRcvd  MsgSent  OutQ  Up/Down       State  PrefRcv\n  5.5.5.5                          4       64666        0        0     0 00:08:50     Connect        0\n  5.5.5.6                          4       64666        0        0     0 00:08:50     Connect        0\n  5.55.66.5                        4       65000        0        0     0 00:08:50     Connect        0\n  172.16.20.20                     4       65000       46       60     0 00:07:09 Established        1\n  192.168.2.1                      4       64666       56      103     0 00:06:53 Established        1\n  192.168.3.1                      4       64666       98      104     0 00:06:52 Established       15",
+      "expected": {
+        "local_router_id": "1.1.1.1",
+        "local_as": "64666",
+        "total_peers": 11,
+        "established_peers": 3,
+        "peers": {
+          "5.5.5.5": {
+            "version": 4,
+            "remote_as": "64666",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "out_queue": 0,
+            "up_down": "00:08:50",
+            "state": "Connect",
+            "prefixes_received": 0
+          },
+          "5.5.5.6": {
+            "version": 4,
+            "remote_as": "64666",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "out_queue": 0,
+            "up_down": "00:08:50",
+            "state": "Connect",
+            "prefixes_received": 0
+          },
+          "5.55.66.5": {
+            "version": 4,
+            "remote_as": "65000",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "out_queue": 0,
+            "up_down": "00:08:50",
+            "state": "Connect",
+            "prefixes_received": 0
+          },
+          "172.16.20.20": {
+            "version": 4,
+            "remote_as": "65000",
+            "messages_received": 46,
+            "messages_sent": 60,
+            "out_queue": 0,
+            "up_down": "00:07:09",
+            "state": "Established",
+            "prefixes_received": 1
+          },
+          "192.168.2.1": {
+            "version": 4,
+            "remote_as": "64666",
+            "messages_received": 56,
+            "messages_sent": 103,
+            "out_queue": 0,
+            "up_down": "00:06:53",
+            "state": "Established",
+            "prefixes_received": 1
+          },
+          "192.168.3.1": {
+            "version": 4,
+            "remote_as": "64666",
+            "messages_received": 98,
+            "messages_sent": 104,
+            "out_queue": 0,
+            "up_down": "00:06:52",
+            "state": "Established",
+            "prefixes_received": 15
+          }
+        }
+      }
+    }
+  ]
+}

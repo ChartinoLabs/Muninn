@@ -1,0 +1,273 @@
+{
+  "os": "huawei_vrp",
+  "command": "display vlan",
+  "schema": {
+    "name": "DisplayVlanResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "Vlan",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Printed membership type, such as TG or UT.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "property": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_learning": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "statistics": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "broadcast": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "multicast": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "unicast": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped tagged and untagged port memberships",
+      "input": "The total number of VLANs is: 3\n--------------------------------------------------------------------------------\nU: Up;         D: Down;         TG: Tagged;         UT: Untagged;\nMP: Vlan-mapping;               ST: Vlan-stacking;\n#: ProtocolTransparent-vlan;    *: Management-vlan;\n--------------------------------------------------------------------------------\n\nVID  Type    Ports\n--------------------------------------------------------------------------------\n1    common  UT:XGE0/0/1(D)     XGE0/0/2(D)     XGE0/0/3(D)     XGE0/0/4(D)\n                XGE0/0/5(D)     XGE0/0/6(D)\n             TG:40GE0/0/1(D)    40GE0/0/2(D)    40GE0/0/3(D)    40GE0/0/4(D)\n                40GE0/0/5(D)    40GE0/0/6(D)\n10   common  UT:XGE0/0/7(D)     XGE0/0/8(D)     XGE0/0/9(D)     XGE0/0/10(D)\n                XGE0/0/11(D)    XGE0/0/12(D)\n20   common  TG:40GE0/0/1(D)    40GE0/0/2(D)    40GE0/0/3(D)    40GE0/0/4(D)\n                40GE0/0/5(D)    40GE0/0/6(D)\n30   common  UT:XGE0/0/13(D)    XGE0/0/14(D)   XGE0/0/15(D)    XGE0/0/16(D)\n                XGE0/0/17(D)    XGE0/0/18(D)\n             TG:40GE0/0/1(D)    40GE0/0/2(D)    40GE0/0/3(D)    40GE0/0/4(D)\n                40GE0/0/5(D)    40GE0/0/6(D)\n1555 common  TG:Eth-Trunk0(U)\n\nVID  Status  Property      MAC-LRN Statistics Description\n--------------------------------------------------------------------------------\n1    enable  default       enable  disable    VLAN 0001\n10   enable  default       enable  disable    VLAN 0010\n20   enable  default       enable  disable    VLAN 0020\n30   enable  default       enable  disable    VLAN 0030\n1555 enable  multicastVLAN enable  disable    VLAN 1555\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "type": "common",
+            "ports": {
+              "UT": {
+                "XGigabitEthernet0/0/1": "D",
+                "XGigabitEthernet0/0/2": "D",
+                "XGigabitEthernet0/0/3": "D",
+                "XGigabitEthernet0/0/4": "D",
+                "XGigabitEthernet0/0/5": "D",
+                "XGigabitEthernet0/0/6": "D"
+              },
+              "TG": {
+                "40GE0/0/1": "D",
+                "40GE0/0/2": "D",
+                "40GE0/0/3": "D",
+                "40GE0/0/4": "D",
+                "40GE0/0/5": "D",
+                "40GE0/0/6": "D"
+              }
+            },
+            "status": "enable",
+            "property": "default",
+            "mac_learning": "enable",
+            "statistics": "disable",
+            "description": "VLAN 0001"
+          },
+          "10": {
+            "type": "common",
+            "ports": {
+              "UT": {
+                "XGigabitEthernet0/0/7": "D",
+                "XGigabitEthernet0/0/8": "D",
+                "XGigabitEthernet0/0/9": "D",
+                "XGigabitEthernet0/0/10": "D",
+                "XGigabitEthernet0/0/11": "D",
+                "XGigabitEthernet0/0/12": "D"
+              }
+            },
+            "status": "enable",
+            "property": "default",
+            "mac_learning": "enable",
+            "statistics": "disable",
+            "description": "VLAN 0010"
+          },
+          "20": {
+            "type": "common",
+            "ports": {
+              "TG": {
+                "40GE0/0/1": "D",
+                "40GE0/0/2": "D",
+                "40GE0/0/3": "D",
+                "40GE0/0/4": "D",
+                "40GE0/0/5": "D",
+                "40GE0/0/6": "D"
+              }
+            },
+            "status": "enable",
+            "property": "default",
+            "mac_learning": "enable",
+            "statistics": "disable",
+            "description": "VLAN 0020"
+          },
+          "30": {
+            "type": "common",
+            "ports": {
+              "UT": {
+                "XGigabitEthernet0/0/13": "D",
+                "XGigabitEthernet0/0/14": "D",
+                "XGigabitEthernet0/0/15": "D",
+                "XGigabitEthernet0/0/16": "D",
+                "XGigabitEthernet0/0/17": "D",
+                "XGigabitEthernet0/0/18": "D"
+              },
+              "TG": {
+                "40GE0/0/1": "D",
+                "40GE0/0/2": "D",
+                "40GE0/0/3": "D",
+                "40GE0/0/4": "D",
+                "40GE0/0/5": "D",
+                "40GE0/0/6": "D"
+              }
+            },
+            "status": "enable",
+            "property": "default",
+            "mac_learning": "enable",
+            "statistics": "disable",
+            "description": "VLAN 0030"
+          },
+          "1555": {
+            "type": "common",
+            "ports": {
+              "TG": {
+                "Eth-Trunk0": "U"
+              }
+            },
+            "status": "enable",
+            "property": "multicastVLAN",
+            "mac_learning": "enable",
+            "statistics": "disable",
+            "description": "VLAN 1555"
+          }
+        },
+        "total": 3
+      }
+    },
+    {
+      "name": "Separate forwarding actions by traffic type",
+      "input": "--------------------------------------------------------------------------------\nU: Up;         D: Down;         TG: Tagged;         UT: Untagged;\nMP: Vlan-mapping;               ST: Vlan-stacking;\n#: ProtocolTransparent-vlan;    *: Management-vlan;\nMAC-LRN: MAC-address learning;  STAT: Statistic;\nBC: Broadcast; MC: Multicast;   UC: Unknown-unicast;\nFWD: Forward;  DSD: Discard;\n--------------------------------------------------------------------------------\n\nVID          Ports                                                          \n--------------------------------------------------------------------------------\n   3         TG:GE1/0/1(U)      GE1/0/2(U)      GE1/0/3(U)      GE1/0/4(U)      \n                GE1/0/5(U)      GE1/0/6(U)      GE1/0/7(D)      GE1/0/8(U)      \n                GE1/0/9(U)      GE1/0/10(U)     GE1/0/11(U)     GE1/0/12(U)     \n                GE1/0/13(U)     GE1/0/14(U)     GE1/0/15(U)     GE1/0/16(U)     \n                GE1/0/17(U)     GE1/0/18(U)     GE1/0/19(U)     GE1/0/20(U)     \n                GE1/0/21(U)     GE1/0/25(U)     GE1/0/27(D)                     \n                                                                                \nVID  Type     Status  Property  MAC-LRN STAT    BC  MC  UC  Description\n--------------------------------------------------------------------------------\n   3 common   enable  default   enable  disable FWD FWD FWD SOME_TEST           ",
+      "expected": {
+        "vlans": {
+          "3": {
+            "ports": {
+              "TG": {
+                "GigabitEthernet1/0/1": "U",
+                "GigabitEthernet1/0/2": "U",
+                "GigabitEthernet1/0/3": "U",
+                "GigabitEthernet1/0/4": "U",
+                "GigabitEthernet1/0/5": "U",
+                "GigabitEthernet1/0/6": "U",
+                "GigabitEthernet1/0/7": "D",
+                "GigabitEthernet1/0/8": "U",
+                "GigabitEthernet1/0/9": "U",
+                "GigabitEthernet1/0/10": "U",
+                "GigabitEthernet1/0/11": "U",
+                "GigabitEthernet1/0/12": "U",
+                "GigabitEthernet1/0/13": "U",
+                "GigabitEthernet1/0/14": "U",
+                "GigabitEthernet1/0/15": "U",
+                "GigabitEthernet1/0/16": "U",
+                "GigabitEthernet1/0/17": "U",
+                "GigabitEthernet1/0/18": "U",
+                "GigabitEthernet1/0/19": "U",
+                "GigabitEthernet1/0/20": "U",
+                "GigabitEthernet1/0/21": "U",
+                "GigabitEthernet1/0/25": "U",
+                "GigabitEthernet1/0/27": "D"
+              }
+            },
+            "type": "common",
+            "status": "enable",
+            "property": "default",
+            "mac_learning": "enable",
+            "statistics": "disable",
+            "broadcast": "FWD",
+            "multicast": "FWD",
+            "unicast": "FWD",
+            "description": "SOME_TEST"
+          }
+        }
+      }
+    },
+    {
+      "name": "Access point VLAN properties without a port table",
+      "input": "* : management-vlan\n---------------------\nThe total number of vlans is : 2\nVLAN ID Type         Status   MAC Learning Broadcast/Multicast/Unicast Property \n--------------------------------------------------------------------------------\n1       common       enable   enable       forward   forward   forward default  \n2       common       enable   enable       forward   forward   forward default  \n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "type": "common",
+            "status": "enable",
+            "mac_learning": "enable",
+            "broadcast": "forward",
+            "multicast": "forward",
+            "unicast": "forward",
+            "property": "default"
+          },
+          "2": {
+            "type": "common",
+            "status": "enable",
+            "mac_learning": "enable",
+            "broadcast": "forward",
+            "multicast": "forward",
+            "unicast": "forward",
+            "property": "default"
+          }
+        },
+        "total": 2
+      }
+    }
+  ]
+}

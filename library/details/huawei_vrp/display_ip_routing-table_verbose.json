@@ -1,0 +1,500 @@
+{
+  "os": "huawei_vrp",
+  "command": "display ip routing-table verbose",
+  "schema": {
+    "name": "DisplayIpRoutingTableVerboseResult",
+    "fields": {
+      "routing_tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing table name.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "destinations": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "routes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "entries": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Destination prefix or IPv6 destination address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Routing process ID.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Routing protocol name.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Next hop address.",
+                        "value": {
+                          "name": "Route",
+                          "fields": {
+                            "prefix_length": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "preference": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "cost": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "neighbour": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "state": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "age": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "age_seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "tag": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "priority": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "label": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "qos_info": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "indirect_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "relay_next_hop": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "interface": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "tunnel_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "flags": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "entry_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "entry_flags": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "reference_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Active and inactive paths for the default route",
+      "input": "Route Flags: R - relay, D - download to fib, T - to vpn-instance\n------------------------------------------------------------------------------\nRouting Tables: Public\n         Destinations : 13       Routes : 14       \n\n\nDestination: 0.0.0.0/0\n     Protocol: Static           Process ID: 0\n   Preference: 60                     Cost: 0\n      NextHop: 192.214.198.156   Neighbour: 0.0.0.0\n        State: Active Adv              Age: 1d01h58m07s\n          Tag: 0                  Priority: medium\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Dialer1\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 0.0.0.0/0\n     Protocol: EBGP             Process ID: 0\n   Preference: 255                    Cost: 0\n      NextHop: 23.90.232.243     Neighbour: 23.90.232.243\n        State: Inactive Adv            Age: 1d01h57m50s\n          Tag: 0                  Priority: low\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x1              \n RelayNextHop: 0.0.0.0           Interface: Dialer1\n     TunnelID: 0x0                   Flags: \n\nDestination: 23.90.232.243/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 23.90.232.243     Neighbour: 0.0.0.0\n        State: Active Adv              Age: 1d01h58m07s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Dialer1\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 100.95.15.240/30\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 100.95.15.241     Neighbour: 0.0.0.0\n        State: Active Adv              Age: 1d01h58m15s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Vlanif100\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 100.95.15.241/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h58m15s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Vlanif100\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 100.95.15.243/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h58m19s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Vlanif100\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 127.0.0.0/8\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h59m26s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: InLoopBack0\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 127.0.0.1/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h59m26s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: InLoopBack0\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 127.255.255.255/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h59m26s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: InLoopBack0\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 192.168.1.0/24               \n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 192.168.1.1       Neighbour: 0.0.0.0\n        State: Active Adv              Age: 1d01h58m54s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Vlanif1\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 192.168.1.1/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h58m55s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Vlanif1\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 192.168.1.255/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h58m55s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Vlanif1\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 192.214.198.156/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active Adv              Age: 1d01h58m13s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: Dialer1\n     TunnelID: 0x0                   Flags:  D\n\nDestination: 255.255.255.255/32\n     Protocol: Direct           Process ID: 0\n   Preference: 0                      Cost: 0\n      NextHop: 127.0.0.1         Neighbour: 0.0.0.0\n        State: Active NoAdv            Age: 1d01h59m27s\n          Tag: 0                  Priority: high\n        Label: NULL                QoSInfo: 0x0\n   IndirectID: 0x0              \n RelayNextHop: 0.0.0.0           Interface: InLoopBack0\n     TunnelID: 0x0                   Flags:  D\n",
+      "expected": {
+        "routing_tables": {
+          "Public": {
+            "destinations": 13,
+            "routes": 14,
+            "entries": {
+              "0.0.0.0/0": {
+                "0": {
+                  "Static": {
+                    "192.214.198.156": {
+                      "preference": 60,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active Adv",
+                      "age": "1d01h58m07s",
+                      "tag": 0,
+                      "priority": "medium",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Dialer1",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  },
+                  "EBGP": {
+                    "23.90.232.243": {
+                      "preference": 255,
+                      "cost": 0,
+                      "neighbour": "23.90.232.243",
+                      "state": "Inactive Adv",
+                      "age": "1d01h57m50s",
+                      "tag": 0,
+                      "priority": "low",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x1",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Dialer1",
+                      "tunnel_id": "0x0"
+                    }
+                  }
+                }
+              },
+              "23.90.232.243/32": {
+                "0": {
+                  "Direct": {
+                    "23.90.232.243": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active Adv",
+                      "age": "1d01h58m07s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Dialer1",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "100.95.15.240/30": {
+                "0": {
+                  "Direct": {
+                    "100.95.15.241": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active Adv",
+                      "age": "1d01h58m15s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Vlanif100",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "100.95.15.241/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h58m15s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Vlanif100",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "100.95.15.243/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h58m19s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Vlanif100",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "127.0.0.0/8": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h59m26s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "InLoopBack0",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "127.0.0.1/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h59m26s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "InLoopBack0",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "127.255.255.255/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h59m26s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "InLoopBack0",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "192.168.1.0/24": {
+                "0": {
+                  "Direct": {
+                    "192.168.1.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active Adv",
+                      "age": "1d01h58m54s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Vlanif1",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "192.168.1.1/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h58m55s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Vlanif1",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "192.168.1.255/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h58m55s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Vlanif1",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "192.214.198.156/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active Adv",
+                      "age": "1d01h58m13s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "Dialer1",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              },
+              "255.255.255.255/32": {
+                "0": {
+                  "Direct": {
+                    "127.0.0.1": {
+                      "preference": 0,
+                      "cost": 0,
+                      "neighbour": "0.0.0.0",
+                      "state": "Active NoAdv",
+                      "age": "1d01h59m27s",
+                      "tag": 0,
+                      "priority": "high",
+                      "qos_info": "0x0",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "0.0.0.0",
+                      "interface": "InLoopBack0",
+                      "tunnel_id": "0x0",
+                      "flags": "D"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Separate IPv6 prefix length and entry flags",
+      "input": "Routing Table : Public\n\tDestinations : 1\tRoutes : 1\n\n Destination  : ::1                             PrefixLength : 128\n NextHop      : ::1                             Preference   : 0\n Neighbour    : ::                              ProcessID    : 0\n Label        : NULL                            Protocol     : Direct\n State        : Active NoAdv                    Cost         : 0\n Entry ID     : 2826122436                      EntryFlags   : 0x80010050\n Reference Cnt: 2                               Tag          : 0\n Priority     : high                            Age          : 93545sec\n IndirectID   : 0x0                             \n RelayNextHop : ::                              TunnelID     : 0x0\n Interface    : InLoopBack0                     Flags        : D\n",
+      "expected": {
+        "routing_tables": {
+          "Public": {
+            "destinations": 1,
+            "routes": 1,
+            "entries": {
+              "::1": {
+                "0": {
+                  "Direct": {
+                    "::1": {
+                      "prefix_length": 128,
+                      "preference": 0,
+                      "neighbour": "::",
+                      "state": "Active NoAdv",
+                      "cost": 0,
+                      "entry_id": "2826122436",
+                      "entry_flags": "0x80010050",
+                      "reference_count": 2,
+                      "tag": 0,
+                      "priority": "high",
+                      "indirect_id": "0x0",
+                      "relay_next_hop": "::",
+                      "tunnel_id": "0x0",
+                      "interface": "InLoopBack0",
+                      "flags": "D",
+                      "age_seconds": 93545
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

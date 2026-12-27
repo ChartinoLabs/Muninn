@@ -1,0 +1,812 @@
+{
+  "os": "huawei_vrp",
+  "command": "display port vlan",
+  "schema": {
+    "name": "DisplayPortVlanResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Port",
+            "fields": {
+              "link_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pvid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "trunk_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped VLAN ranges and hybrid interfaces",
+      "input": "Port                        Link Type    PVID  Trunk VLAN List\n-------------------------------------------------------------------------------\nGigabitEthernet0/0/1        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/2        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/3        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/4        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/5        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/6        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/7        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/8        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/9        trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/10       trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/11       trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/12       trunk        1     1 191 212 214 218 224 238\n                                               250-255 300-301 303 306 330\n                                               332-333 335 350 400 450 999\nGigabitEthernet0/0/13       access       2     -\nGigabitEthernet0/0/14       access       2     -\nGigabitEthernet0/0/15       hybrid       1     2\nGigabitEthernet0/0/16       hybrid       69    2\nGigabitEthernet0/0/17       access       160   -\nGigabitEthernet0/0/18       access       160   -\nGigabitEthernet0/0/19       access       160   -\nGigabitEthernet0/0/20       access       160   -\nGigabitEthernet0/0/21       access       160   -\nGigabitEthernet0/0/22       hybrid       1     2\nGigabitEthernet0/0/23       hybrid       1     2\nGigabitEthernet0/0/24       hybrid       1     2\nGigabitEthernet0/0/25       auto         1     1-4094\nGigabitEthernet0/0/26       auto         1     1-4094\nGigabitEthernet0/0/27       trunk        1     1-4094\nGigabitEthernet0/0/28       trunk        1     1-4094\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet0/0/1": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/2": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/3": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/4": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/5": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/6": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/7": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/8": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/9": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/10": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/11": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/12": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "191",
+              "212",
+              "214",
+              "218",
+              "224",
+              "238",
+              "250-255",
+              "300-301",
+              "303",
+              "306",
+              "330",
+              "332-333",
+              "335",
+              "350",
+              "400",
+              "450",
+              "999"
+            ]
+          },
+          "GigabitEthernet0/0/13": {
+            "link_type": "access",
+            "pvid": 2
+          },
+          "GigabitEthernet0/0/14": {
+            "link_type": "access",
+            "pvid": 2
+          },
+          "GigabitEthernet0/0/15": {
+            "link_type": "hybrid",
+            "pvid": 1,
+            "trunk_vlans": [
+              "2"
+            ]
+          },
+          "GigabitEthernet0/0/16": {
+            "link_type": "hybrid",
+            "pvid": 69,
+            "trunk_vlans": [
+              "2"
+            ]
+          },
+          "GigabitEthernet0/0/17": {
+            "link_type": "access",
+            "pvid": 160
+          },
+          "GigabitEthernet0/0/18": {
+            "link_type": "access",
+            "pvid": 160
+          },
+          "GigabitEthernet0/0/19": {
+            "link_type": "access",
+            "pvid": 160
+          },
+          "GigabitEthernet0/0/20": {
+            "link_type": "access",
+            "pvid": 160
+          },
+          "GigabitEthernet0/0/21": {
+            "link_type": "access",
+            "pvid": 160
+          },
+          "GigabitEthernet0/0/22": {
+            "link_type": "hybrid",
+            "pvid": 1,
+            "trunk_vlans": [
+              "2"
+            ]
+          },
+          "GigabitEthernet0/0/23": {
+            "link_type": "hybrid",
+            "pvid": 1,
+            "trunk_vlans": [
+              "2"
+            ]
+          },
+          "GigabitEthernet0/0/24": {
+            "link_type": "hybrid",
+            "pvid": 1,
+            "trunk_vlans": [
+              "2"
+            ]
+          },
+          "GigabitEthernet0/0/25": {
+            "link_type": "auto",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "GigabitEthernet0/0/26": {
+            "link_type": "auto",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "GigabitEthernet0/0/27": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "GigabitEthernet0/0/28": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Trunk interfaces and ports with no link type",
+      "input": "Port                        Link Type    PVID  Trunk VLAN List\n-------------------------------------------------------------------------------\nEth-Trunk2                  trunk        1     60 77 80 91 99 134 210 299 497 \n                                               597 755 773 797 1021 1032 1050 \n                                               1080 1180 1797 1847\nXGigabitEthernet0/0/1       trunk        1     1 99 118 299 773 1021 1032 1080 \n                                               1180 1774 1823\nXGigabitEthernet0/0/2       trunk        1     1 149 299 773 1021 1080 1180 \n                                               1774 1823\nXGigabitEthernet0/0/3       trunk        1     1 299 601 773 1021 1080 1180 \n                                               1774 1823\nXGigabitEthernet0/0/4       trunk        1     1 118 299 773 1021 1080 1180 \n                                               1774 1823\nXGigabitEthernet0/0/5       trunk        1     1 99 136 197 299 773 1021 1080 \n                                               1180 1774 1823\nXGigabitEthernet0/0/6       trunk        1     1 142 299 617 773 1001 1021 1080\n                                               1180 1774 1823\nXGigabitEthernet0/0/7       trunk        1     1 143 299 773 1021 1080 1180 \n                                               1774 1823\nXGigabitEthernet0/0/8       trunk        1     1 182 299 773 1021 1080 1180 \n                                               1774 1823\nXGigabitEthernet0/0/9       trunk        1     1 142 182 186 299 773 1021 1080 \n                                               1180 1774 1823\nXGigabitEthernet0/0/10      trunk        1     1 153 197-198 299 773 1021 1080 \n                                               1180 1774 1823\nXGigabitEthernet0/0/11      trunk        1     1 136 143 212 299 604 773 1021 \n                                               1080 1180 1774 1823\nXGigabitEthernet0/0/12      trunk        1     1 180 299 773 798 1021 1080 1180\n                                               1769 1774 1823\nXGigabitEthernet0/0/13      trunk        1     1 299 604 773 1021 1080 1180 \n                                               1774 1805 1823\nXGigabitEthernet0/0/14      trunk        1     1 134 299 606 773 1021 1080 1180\n                                               1774 1823\nXGigabitEthernet0/0/15      trunk        1     1 100 1180\nXGigabitEthernet0/0/16      trunk        1     1 91 755 1180\nXGigabitEthernet0/0/17      trunk        1     1 91 172 299 755 773 1021 1050 \n                                               1080 1180 1774 1805 1823\nXGigabitEthernet0/0/18      trunk        1     1 91 172 299 755 773 1021 1050 \n                                               1080 1180 1774 1823\nXGigabitEthernet0/0/19      desirable    1     1-4094\nXGigabitEthernet0/0/20      desirable    1     1-4094\nXGigabitEthernet0/0/21      desirable    1     1-4094\nXGigabitEthernet0/0/22      desirable    1     1-4094\nXGigabitEthernet0/0/23      desirable    1     1-4094\nXGigabitEthernet0/0/24      desirable    1     1-4094\n40GE0/0/1                   -            0     -            \n40GE0/0/2                   -            0     -   \n40GE0/0/3                   access       1     -\n40GE0/0/4                   desirable    1     1-4094\n40GE0/0/5                   desirable    1     1-4094\n",
+      "expected": {
+        "interfaces": {
+          "Eth-Trunk2": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "60",
+              "77",
+              "80",
+              "91",
+              "99",
+              "134",
+              "210",
+              "299",
+              "497",
+              "597",
+              "755",
+              "773",
+              "797",
+              "1021",
+              "1032",
+              "1050",
+              "1080",
+              "1180",
+              "1797",
+              "1847"
+            ]
+          },
+          "XGigabitEthernet0/0/1": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "99",
+              "118",
+              "299",
+              "773",
+              "1021",
+              "1032",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/2": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "149",
+              "299",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/3": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "299",
+              "601",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/4": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "118",
+              "299",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/5": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "99",
+              "136",
+              "197",
+              "299",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/6": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "142",
+              "299",
+              "617",
+              "773",
+              "1001",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/7": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "143",
+              "299",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/8": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "182",
+              "299",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/9": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "142",
+              "182",
+              "186",
+              "299",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/10": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "153",
+              "197-198",
+              "299",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/11": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "136",
+              "143",
+              "212",
+              "299",
+              "604",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/12": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "180",
+              "299",
+              "773",
+              "798",
+              "1021",
+              "1080",
+              "1180",
+              "1769",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/13": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "299",
+              "604",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1805",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/14": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "134",
+              "299",
+              "606",
+              "773",
+              "1021",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/15": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "100",
+              "1180"
+            ]
+          },
+          "XGigabitEthernet0/0/16": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "91",
+              "755",
+              "1180"
+            ]
+          },
+          "XGigabitEthernet0/0/17": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "91",
+              "172",
+              "299",
+              "755",
+              "773",
+              "1021",
+              "1050",
+              "1080",
+              "1180",
+              "1774",
+              "1805",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/18": {
+            "link_type": "trunk",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1",
+              "91",
+              "172",
+              "299",
+              "755",
+              "773",
+              "1021",
+              "1050",
+              "1080",
+              "1180",
+              "1774",
+              "1823"
+            ]
+          },
+          "XGigabitEthernet0/0/19": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "XGigabitEthernet0/0/20": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "XGigabitEthernet0/0/21": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "XGigabitEthernet0/0/22": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "XGigabitEthernet0/0/23": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "XGigabitEthernet0/0/24": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "40GE0/0/1": {
+            "pvid": 0
+          },
+          "40GE0/0/2": {
+            "pvid": 0
+          },
+          "40GE0/0/3": {
+            "link_type": "access",
+            "pvid": 1
+          },
+          "40GE0/0/4": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          },
+          "40GE0/0/5": {
+            "link_type": "desirable",
+            "pvid": 1,
+            "trunk_vlans": [
+              "1-4094"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

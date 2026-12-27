@@ -1,0 +1,167 @@
+{
+  "os": "huawei_vrp",
+  "command": "display nat server",
+  "schema": {
+    "name": "DisplayNatServerResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Global address or current-interface keyword.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Global port number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "IP protocol number.",
+                "value": {
+                  "name": "Server",
+                  "fields": {
+                    "protocol": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "global_service": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "real_ip": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "inside_ip": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "inside_port": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "inside_service": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "acl_number": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "vrrp_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "description": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vpn_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Global address or current-interface keyword.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Global port number.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IP protocol number.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Server"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "TCP and UDP translations on the same global port",
+      "input": "  Nat Server Information:\n  Interface  : Dialer1\n    Global IP/Port     : current-interface/8080 (Real IP : 192.214.198.156)\n    Inside IP/Port     : 192.168.1.24/80(www)\n    Protocol : 6(tcp)   \n    VPN instance-name  : ----                            \n    Acl number         : 2600\n    Vrrp id            : ----\n    Description : ----\n\n    Global IP/Port     : current-interface/8080 (Real IP : 192.214.198.156)\n    Inside IP/Port     : 192.168.1.24/80\n    Protocol : 17(udp)  \n    VPN instance-name  : ----                            \n    Acl number         : 2600\n    Vrrp id            : ----\n    Description : ----\n\n  Interface  : Vlanif300                                                                                                            \n    Global IP/Port     : current-interface/0(any) (Real IP : 2.2.2.2)\n    Inside IP/Port     : 10.1.1.1/0(any)\n    Protocol : 6(tcp)\n    VPN instance-name  : ----\n    Acl number         : ----\n    Vrrp id            : ----\n    Description : ----\n\n  Total :    3\n",
+      "expected": {
+        "total": 3,
+        "interfaces": {
+          "Dialer1": {
+            "current-interface": {
+              "8080": {
+                "6": {
+                  "acl_number": 2600,
+                  "protocol": "tcp",
+                  "inside_ip": "192.168.1.24",
+                  "inside_port": 80,
+                  "inside_service": "www",
+                  "real_ip": "192.214.198.156"
+                },
+                "17": {
+                  "acl_number": 2600,
+                  "protocol": "udp",
+                  "inside_ip": "192.168.1.24",
+                  "inside_port": 80,
+                  "real_ip": "192.214.198.156"
+                }
+              }
+            }
+          },
+          "Vlanif300": {
+            "current-interface": {
+              "0": {
+                "6": {
+                  "protocol": "tcp",
+                  "inside_ip": "10.1.1.1",
+                  "inside_port": 0,
+                  "inside_service": "any",
+                  "global_service": "any",
+                  "real_ip": "2.2.2.2"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

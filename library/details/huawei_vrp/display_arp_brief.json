@@ -1,0 +1,181 @@
+{
+  "os": "huawei_vrp",
+  "command": "display arp brief",
+  "schema": {
+    "name": "DisplayArpAllResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address associated with the IP address.",
+            "value": {
+              "name": "ArpEntry",
+              "fields": {
+                "interface": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "expire_minutes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "cevlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vpn_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "MAC address associated with the IP address.",
+              "value": {
+                "type": "ref",
+                "name": "ArpEntry"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dynamic": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "static": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interface": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "remote": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "redirect": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Inline VLAN identifiers",
+      "input": "IP ADDRESS      MAC ADDRESS    EXPIRE(M) TYPE  INTERFACE           VLAN/CEVLAN  \n------------------------------------------------------------------------------  \n192.168.120.251 60de-4474-9640           I -   Vlanif1                          \n192.168.120.1   7054-f5df-9b40 3         D-0   GE0/0/0                1/-       \n192.168.120.252 04f9-3895-8300 19        D-0   GE0/0/0                1/-       \n------------------------------------------------------------------------------  \nTotal:3         Dynamic:2       Static:0     Interface:1  \n",
+      "expected": {
+        "total": 3,
+        "dynamic": 2,
+        "static": 0,
+        "interface": 1,
+        "entries": {
+          "192.168.120.251": {
+            "60de-4474-9640": {
+              "interface": "Vlanif1",
+              "type": "I -"
+            }
+          },
+          "192.168.120.1": {
+            "7054-f5df-9b40": {
+              "interface": "GigabitEthernet0/0/0",
+              "type": "D-0",
+              "expire_minutes": 3,
+              "vlan": 1
+            }
+          },
+          "192.168.120.252": {
+            "04f9-3895-8300": {
+              "interface": "GigabitEthernet0/0/0",
+              "type": "D-0",
+              "expire_minutes": 19,
+              "vlan": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Mixed inline and wrapped VLAN identifiers",
+      "input": "IP ADDRESS      MAC ADDRESS    EXPIRE(M) TYPE  INTERFACE           \n                                    VLAN/CEVLAN(SIP/DIP)      PVC\n------------------------------------------------------------------------------\n192.168.1.1     fc73-fb9e-601c           I -   Vlanif1             \n192.168.1.118   a078-17b2-7bc0 20        D-0   Wlan-Bss7              1/-      \n192.168.120.1   fc73-fb9e-601c           I -   Vlanif2             \n                                    10/-\n100.95.15.241   fc73-fb9e-601c           I -   Vlanif100           \n------------------------------------------------------------------------------\nTotal:4         Dynamic:1       Static:0     Interface:3    \n",
+      "expected": {
+        "total": 4,
+        "dynamic": 1,
+        "static": 0,
+        "interface": 3,
+        "entries": {
+          "192.168.1.1": {
+            "fc73-fb9e-601c": {
+              "interface": "Vlanif1",
+              "type": "I -"
+            }
+          },
+          "192.168.1.118": {
+            "a078-17b2-7bc0": {
+              "interface": "Wlan-Bss7",
+              "type": "D-0",
+              "expire_minutes": 20,
+              "vlan": 1
+            }
+          },
+          "192.168.120.1": {
+            "fc73-fb9e-601c": {
+              "interface": "Vlanif2",
+              "type": "I -",
+              "vlan": 10
+            }
+          },
+          "100.95.15.241": {
+            "fc73-fb9e-601c": {
+              "interface": "Vlanif100",
+              "type": "I -"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

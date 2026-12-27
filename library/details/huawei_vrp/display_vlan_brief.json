@@ -1,0 +1,111 @@
+{
+  "os": "huawei_vrp",
+  "command": "display vlan brief",
+  "schema": {
+    "name": "DisplayVlanBriefResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "VlanBrief",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Printed membership type, such as TG or UT.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": "str"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped wireless and Ethernet member ports",
+      "input": "U:Up;D:Down;TG:Tagged;UT:Untagged;\n\nVID  Name             Status  Ports                                             \n--------------------------------------------------------------------------------\n1                     enable  UT: MultiGE0/0/0(U) XGE0/0/0(D)                   \n2                     enable  TG: MultiGE0/0/1(U) Wlan-Bss3(U) Wlan-Bss19(U)    \n                                  XGE0/0/1(D)                                   \n4                     enable  TG: MultiGE0/0/2(U) Wlan-Bss1(U) Wlan-Bss17(U)    \n                                  XGE0/0/2(D)                                   \n5                     enable  TG: MultiGE0/0/3(U) Wlan-Bss2(U) Wlan-Bss18(U)    \n                                  XGE0/0/3(D)                                   \n100                   enable  TG: MultiGE0/0/4(U) Wlan-Bss0(U) Wlan-Bss16(U)    \n                                  XGE0/0/4(D)  \n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "status": "enable",
+            "ports": {
+              "UT": {
+                "MultiGE0/0/0": "U",
+                "XGigabitEthernet0/0/0": "D"
+              }
+            }
+          },
+          "2": {
+            "status": "enable",
+            "ports": {
+              "TG": {
+                "MultiGE0/0/1": "U",
+                "Wlan-Bss3": "U",
+                "Wlan-Bss19": "U",
+                "XGigabitEthernet0/0/1": "D"
+              }
+            }
+          },
+          "4": {
+            "status": "enable",
+            "ports": {
+              "TG": {
+                "MultiGE0/0/2": "U",
+                "Wlan-Bss1": "U",
+                "Wlan-Bss17": "U",
+                "XGigabitEthernet0/0/2": "D"
+              }
+            }
+          },
+          "5": {
+            "status": "enable",
+            "ports": {
+              "TG": {
+                "MultiGE0/0/3": "U",
+                "Wlan-Bss2": "U",
+                "Wlan-Bss18": "U",
+                "XGigabitEthernet0/0/3": "D"
+              }
+            }
+          },
+          "100": {
+            "status": "enable",
+            "ports": {
+              "TG": {
+                "MultiGE0/0/4": "U",
+                "Wlan-Bss0": "U",
+                "Wlan-Bss16": "U",
+                "XGigabitEthernet0/0/4": "D"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

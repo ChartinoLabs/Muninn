@@ -1,0 +1,299 @@
+{
+  "os": "huawei_vrp",
+  "command": "display acl all",
+  "schema": {
+    "name": "DisplayAclAllResult",
+    "fields": {
+      "total_nonempty": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "acls": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access control list number.",
+          "value": {
+            "name": "Acl",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rule_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "match_order": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "step": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rules": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Entry sequence number.",
+                  "value": {
+                    "name": "Rule",
+                    "fields": {
+                      "action": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "source": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "source_wildcard": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination_wildcard": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination_port_operator": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "destination_ports": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "matches": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "description": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Named and numbered ACLs with match counters and a description",
+      "input": " Total quantity of nonempty ACL number is 3 \n\nBasic ACL 2000, 7 rules\nAcl's step is 5\n rule 5 permit source 85.14.167.234 0 (94 matches)\n rule 10 permit source 85.14.167.193 0 (26939 matches)\n rule 15 permit source 5.10.130.152 0.0.0.3 (24 matches)\n rule 20 permit source 185.48.254.19 0 \n rule 25 permit source 10.0.0.0 0.255.255.255 \n rule 30 permit source 172.0.0.0 0.15.255.255 \n rule 35 permit source 192.168.0.0 0.0.255.255 \n\nBasic ACL 2500, 1 rule\nAcl's step is 5\n rule 35 permit source 192.168.0.0 0.0.255.255 (5431 matches)\n\nAdvanced ACL 3997, 1 rule\nAcl's step is 5\n rule 5 permit ip source 192.165.3.5 0 \n rule 5 description \"qsdqsdqsdqsdqsdqsdqs az\"\n\nAdvanced ACL REGLE_NAT 3998, 3 rules\nAcl's step is 5\n rule 5 permit tcp source 85.14.167.234 0 destination 192.214.198.156 0 destination-port eq 8022 (18 matches)\n rule 10 deny tcp destination 192.214.198.156 0 destination-port eq www (8 matches)\n rule 15 deny tcp destination 192.23.26.1 0.0.255.255 destination-port range 50 80 (8 matches)\n rule 20 permit ip (278450 matches)\n\nAdvanced ACL qsdqsd 3999, 0 rule\nAcl's step is 5\n",
+      "expected": {
+        "acls": {
+          "2000": {
+            "type": "Basic",
+            "rule_count": 7,
+            "rules": {
+              "5": {
+                "action": "permit",
+                "source": "85.14.167.234",
+                "source_wildcard": "0",
+                "matches": 94
+              },
+              "10": {
+                "action": "permit",
+                "source": "85.14.167.193",
+                "source_wildcard": "0",
+                "matches": 26939
+              },
+              "15": {
+                "action": "permit",
+                "source": "5.10.130.152",
+                "source_wildcard": "0.0.0.3",
+                "matches": 24
+              },
+              "20": {
+                "action": "permit",
+                "source": "185.48.254.19",
+                "source_wildcard": "0"
+              },
+              "25": {
+                "action": "permit",
+                "source": "10.0.0.0",
+                "source_wildcard": "0.255.255.255"
+              },
+              "30": {
+                "action": "permit",
+                "source": "172.0.0.0",
+                "source_wildcard": "0.15.255.255"
+              },
+              "35": {
+                "action": "permit",
+                "source": "192.168.0.0",
+                "source_wildcard": "0.0.255.255"
+              }
+            },
+            "step": 5
+          },
+          "2500": {
+            "type": "Basic",
+            "rule_count": 1,
+            "rules": {
+              "35": {
+                "action": "permit",
+                "source": "192.168.0.0",
+                "source_wildcard": "0.0.255.255",
+                "matches": 5431
+              }
+            },
+            "step": 5
+          },
+          "3997": {
+            "type": "Advanced",
+            "rule_count": 1,
+            "rules": {
+              "5": {
+                "action": "permit",
+                "protocol": "ip",
+                "source": "192.165.3.5",
+                "source_wildcard": "0",
+                "description": "qsdqsdqsdqsdqsdqsdqs az"
+              }
+            },
+            "step": 5
+          },
+          "3998": {
+            "type": "Advanced",
+            "rule_count": 3,
+            "rules": {
+              "5": {
+                "action": "permit",
+                "protocol": "tcp",
+                "source": "85.14.167.234",
+                "source_wildcard": "0",
+                "destination": "192.214.198.156",
+                "destination_wildcard": "0",
+                "destination_port_operator": "eq",
+                "destination_ports": [
+                  "8022"
+                ],
+                "matches": 18
+              },
+              "10": {
+                "action": "deny",
+                "protocol": "tcp",
+                "destination": "192.214.198.156",
+                "destination_wildcard": "0",
+                "destination_port_operator": "eq",
+                "destination_ports": [
+                  "www"
+                ],
+                "matches": 8
+              },
+              "15": {
+                "action": "deny",
+                "protocol": "tcp",
+                "destination": "192.23.26.1",
+                "destination_wildcard": "0.0.255.255",
+                "destination_port_operator": "range",
+                "destination_ports": [
+                  "50",
+                  "80"
+                ],
+                "matches": 8
+              },
+              "20": {
+                "action": "permit",
+                "protocol": "ip",
+                "matches": 278450
+              }
+            },
+            "name": "REGLE_NAT",
+            "step": 5
+          },
+          "3999": {
+            "type": "Advanced",
+            "rule_count": 0,
+            "rules": {},
+            "name": "qsdqsd",
+            "step": 5
+          }
+        },
+        "total_nonempty": 3
+      }
+    },
+    {
+      "name": "IPv6 prefixes and automatic match order",
+      "input": " Total nonempty acl6 number is 1\n\nAdvanced IPv6 ACL 3344, 1 rule, match-order is auto\nAcl's step is 5\n rule 5 permit ipv6 destination 34::/128 \n\nAdvanced IPv6 ACL 3999 name MyACL_IPv6, 2 rules\nAcl's step is 5\n rule 5 deny ipv6 source 2A01:728::/29 \n rule 10 permit ipv6 source 1291:3050:f5ed:9760::/23\n",
+      "expected": {
+        "acls": {
+          "3344": {
+            "type": "Advanced IPv6",
+            "rule_count": 1,
+            "rules": {
+              "5": {
+                "action": "permit",
+                "protocol": "ipv6",
+                "destination": "34::/128"
+              }
+            },
+            "match_order": "auto",
+            "step": 5
+          },
+          "3999": {
+            "type": "Advanced IPv6",
+            "rule_count": 2,
+            "rules": {
+              "5": {
+                "action": "deny",
+                "protocol": "ipv6",
+                "source": "2A01:728::/29"
+              },
+              "10": {
+                "action": "permit",
+                "protocol": "ipv6",
+                "source": "1291:3050:f5ed:9760::/23"
+              }
+            },
+            "name": "MyACL_IPv6",
+            "step": 5
+          }
+        },
+        "total_nonempty": 1
+      }
+    }
+  ]
+}

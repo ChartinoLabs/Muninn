@@ -1,0 +1,186 @@
+{
+  "os": "huawei_vrp",
+  "command": "display traffic-filter applied-record",
+  "schema": {
+    "name": "DisplayTrafficFilterAppliedRecordResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Traffic filter direction.",
+            "value": {
+              "name": "Records",
+              "fields": {
+                "filters": {
+                  "type": {
+                    "name": "Filters",
+                    "fields": {
+                      "acl_names": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "acl_numbers": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "address_families": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Address family, such as `IPv4 Unicast`.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Filters"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "interface_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "traffic_profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic profile name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Traffic filter direction.",
+            "value": {
+              "type": "ref",
+              "name": "Records"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "traffic_profile_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface and traffic profile records with multiple inbound ACLs",
+      "input": "-----------------------------------------------------------\nInterface                   Direction  AppliedRecord       \n-----------------------------------------------------------\nVlanif1                     inbound    acl name ACL_Test\nVlanif1                     outbound   ipv6 acl name MyACL_IPv6\nVlanif3                     inbound    acl 3998\nVlanif3                     inbound    ipv6 acl name MyACL_IPv6\nWlan-Bss0                   outbound   IPv4 ACL 4000\nWlan-Bss1                   outbound   IPv4 ACL 4000\n-----------------------------------------------------------             \nTotal:6                                                                         \n-----------------------------------------------------------             \nTraffic profile             Direction  AppliedRecord                    \n-----------------------------------------------------------             \np1                          inbound    IPv4 ACL 3000                         \np2                          outbound   IPv6 ACL 3001                    \n-----------------------------------------------------------             \nTotal:2 \n",
+      "expected": {
+        "interfaces": {
+          "Vlanif1": {
+            "inbound": {
+              "filters": {
+                "acl_names": [
+                  "ACL_Test"
+                ]
+              }
+            },
+            "outbound": {
+              "address_families": {
+                "ipv6": {
+                  "acl_names": [
+                    "MyACL_IPv6"
+                  ]
+                }
+              }
+            }
+          },
+          "Vlanif3": {
+            "inbound": {
+              "filters": {
+                "acl_numbers": [
+                  "3998"
+                ]
+              },
+              "address_families": {
+                "ipv6": {
+                  "acl_names": [
+                    "MyACL_IPv6"
+                  ]
+                }
+              }
+            }
+          },
+          "Wlan-Bss0": {
+            "outbound": {
+              "address_families": {
+                "IPv4": {
+                  "acl_numbers": [
+                    "4000"
+                  ]
+                }
+              }
+            }
+          },
+          "Wlan-Bss1": {
+            "outbound": {
+              "address_families": {
+                "IPv4": {
+                  "acl_numbers": [
+                    "4000"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "interface_total": 6,
+        "traffic_profiles": {
+          "p1": {
+            "inbound": {
+              "address_families": {
+                "IPv4": {
+                  "acl_numbers": [
+                    "3000"
+                  ]
+                }
+              }
+            }
+          },
+          "p2": {
+            "outbound": {
+              "address_families": {
+                "IPv6": {
+                  "acl_numbers": [
+                    "3001"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "traffic_profile_total": 2
+      }
+    }
+  ]
+}

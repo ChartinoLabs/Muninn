@@ -1,0 +1,69 @@
+{
+  "os": "huawei_vrp",
+  "command": "display ip vpn-instance",
+  "schema": {
+    "name": "DisplayIpVpnInstanceResult",
+    "fields": {
+      "vpn_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "name": "Family",
+              "fields": {
+                "rd": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_ipv4": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_ipv6": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "One VPN instance with two address families",
+      "input": " Total VPN-Instances configured      : 1\n Total IPv4 VPN-Instances configured : 1\n Total IPv6 VPN-Instances configured : 1\n\n  VPN-Instance Name               RD                    Address-family\n  red                             1:2                   IPv4\n  red                             1:2                   IPv6\n",
+      "expected": {
+        "vpn_instances": {
+          "red": {
+            "IPv4": {
+              "rd": "1:2"
+            },
+            "IPv6": {
+              "rd": "1:2"
+            }
+          }
+        },
+        "total": 1,
+        "total_ipv4": 1,
+        "total_ipv6": 1
+      }
+    }
+  ]
+}

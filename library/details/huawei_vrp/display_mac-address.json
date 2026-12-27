@@ -1,0 +1,93 @@
+{
+  "os": "huawei_vrp",
+  "command": "display mac-address",
+  "schema": {
+    "name": "DisplayMacAddressResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Learned MAC address.",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "learned_from": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vsi": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bd": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLAN, VSI, and bridge domain columns",
+      "input": "-------------------------------------------------------------------------------\nMAC Address    VLAN/VSI/BD                       Learned-From        Type\n-------------------------------------------------------------------------------\nb8d6-f6ff-7390 10/-/-                            XGE0/0/1            dynamic\n b8d6-f6ff-739b 10/-/-                            XGE0/0/1            dynamic\n\n-------------------------------------------------------------------------------\nTotal items displayed = 2\n",
+      "expected": {
+        "vlans": {
+          "10": {
+            "b8d6-f6ff-7390": {
+              "learned_from": "XGigabitEthernet0/0/1",
+              "type": "dynamic"
+            },
+            "b8d6-f6ff-739b": {
+              "learned_from": "XGigabitEthernet0/0/1",
+              "type": "dynamic"
+            }
+          }
+        },
+        "total": 2
+      }
+    },
+    {
+      "name": "VLAN and VSI columns",
+      "input": "-------------------------------------------------------------------------------\nMAC Address    VLAN/VSI                          Learned-From        Type      \n-------------------------------------------------------------------------------\naaaa-aaaa-aaaa 1/-                               GE0/0/25            dynamic   \nbbbb-bbbb-bbbb 1/-                               GE0/0/25            dynamic \n-------------------------------------------------------------------------------\nTotal items displayed = 2\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "aaaa-aaaa-aaaa": {
+              "learned_from": "GigabitEthernet0/0/25",
+              "type": "dynamic"
+            },
+            "bbbb-bbbb-bbbb": {
+              "learned_from": "GigabitEthernet0/0/25",
+              "type": "dynamic"
+            }
+          }
+        },
+        "total": 2
+      }
+    }
+  ]
+}

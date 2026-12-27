@@ -1,0 +1,168 @@
+{
+  "os": "huawei_vrp",
+  "command": "display ap all",
+  "schema": {
+    "name": "DisplayApAllResult",
+    "fields": {
+      "states": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "AP state code in the summary.",
+          "value": {
+            "name": "State",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point ID.",
+          "value": {
+            "name": "AccessPoint",
+            "fields": {
+              "mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sta": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "extra_info": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "scene": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Access point states and names containing spaces",
+      "input": "Total AP information:\nfault : fault           [1]\nidle  : idle            [1]\nnor   : normal          [1]\nstdby : standby         [1]\nExtraInfo : Extra information\nP     : insufficient power supply\n--------------------------------------------------------------------------------------------------------------------------------------------------------------\nID    MAC            Name                             Group               IP             Type               State  STA  Uptime          ExtraInfo Scene\n--------------------------------------------------------------------------------------------------------------------------------------------------------------\n0     aaaa-aaaa-aaaa APW_0055(WC VIP)                 AP_GROUP_OBIWAN     11.11.11.11    AirEngine1111-11   nor    0    4D:1H:10M:0S    -         -\n1     bbbb-bbbb-bbbb APW_0001                         AP_GROUP_HELLO      -              -                  idle   0    -               P         -\n2     cccc-cccc-cccc APW_0002                         AP_GROUP_THERE      -              AirEngine1111R-11E fault  0    -               -         -\n3     dddd-dddd-dddd APW_0003(Parkin VIP)             AP_GROUP_STAR_WARS  22.22.22.22    AirEngine1111R-11E stdby  0    17D:11H:4M:28S  P         -\n--------------------------------------------------------------------------------------------------------------------------------------------------------------\nTotal: 4",
+      "expected": {
+        "states": {
+          "fault": {
+            "description": "fault",
+            "count": 1
+          },
+          "idle": {
+            "description": "idle",
+            "count": 1
+          },
+          "nor": {
+            "description": "normal",
+            "count": 1
+          },
+          "stdby": {
+            "description": "standby",
+            "count": 1
+          }
+        },
+        "aps": {
+          "0": {
+            "mac": "aaaa-aaaa-aaaa",
+            "name": "APW_0055(WC VIP)",
+            "group": "AP_GROUP_OBIWAN",
+            "ip": "11.11.11.11",
+            "type": "AirEngine1111-11",
+            "state": "nor",
+            "sta": 0,
+            "uptime": "4D:1H:10M:0S"
+          },
+          "1": {
+            "mac": "bbbb-bbbb-bbbb",
+            "name": "APW_0001",
+            "group": "AP_GROUP_HELLO",
+            "state": "idle",
+            "sta": 0,
+            "extra_info": "P"
+          },
+          "2": {
+            "mac": "cccc-cccc-cccc",
+            "name": "APW_0002",
+            "group": "AP_GROUP_THERE",
+            "type": "AirEngine1111R-11E",
+            "state": "fault",
+            "sta": 0
+          },
+          "3": {
+            "mac": "dddd-dddd-dddd",
+            "name": "APW_0003(Parkin VIP)",
+            "group": "AP_GROUP_STAR_WARS",
+            "ip": "22.22.22.22",
+            "type": "AirEngine1111R-11E",
+            "state": "stdby",
+            "sta": 0,
+            "uptime": "17D:11H:4M:28S",
+            "extra_info": "P"
+          }
+        },
+        "total": 4
+      }
+    }
+  ]
+}

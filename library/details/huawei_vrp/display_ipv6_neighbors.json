@@ -1,0 +1,184 @@
+{
+  "os": "huawei_vrp",
+  "command": "display ipv6 neighbors",
+  "schema": {
+    "name": "DisplayIpv6NeighborsResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Local interface the neighbor is seen on.",
+            "value": {
+              "name": "Neighbor",
+              "fields": {
+                "link_layer": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "age": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "cevlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "is_router": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "secure_flag": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nickname": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vpn_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Local interface the neighbor is seen on.",
+              "value": {
+                "type": "ref",
+                "name": "Neighbor"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "dynamic": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "static": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Duration ages and omitted VPN labels",
+      "input": "-----------------------------------------------------------------------------   \nIPv6 Address : 2::1                                                             \nLink-layer   : 707b-e8e9-d329                     State : STALE                 \nInterface    : GE0/0/0                            Age   : 00h05m12s             \nVLAN         : 200                                CEVLAN: -                     \nVPN name     :                                    Is Router: TRUE               \nSecure FLAG  : UN-SECURE                                                        \n                                                                                \nIPv6 Address : FE80::727B:E8FF:FEE9:D329                                        \nLink-layer   : 707b-e8e9-d329                     State : STALE                 \nInterface    : GE0/0/1                            Age   : 00h03m02s             \nVLAN         : 100                                CEVLAN: -                     \nIs Router: TRUE               \nSecure FLAG  : UN-SECURE                                                        \n                                                                                \n-----------------------------------------------------------------------------   \nTotal: 2       Dynamic: 2       Static: 0                                       \n",
+      "expected": {
+        "total": 2,
+        "dynamic": 2,
+        "static": 0,
+        "neighbors": {
+          "2::1": {
+            "GigabitEthernet0/0/0": {
+              "link_layer": "707b-e8e9-d329",
+              "state": "STALE",
+              "age": "00h05m12s",
+              "vlan": 200,
+              "is_router": true,
+              "secure_flag": "UN-SECURE"
+            }
+          },
+          "FE80::727B:E8FF:FEE9:D329": {
+            "GigabitEthernet0/0/1": {
+              "link_layer": "707b-e8e9-d329",
+              "state": "STALE",
+              "age": "00h03m02s",
+              "vlan": 100,
+              "is_router": true,
+              "secure_flag": "UN-SECURE"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Numeric ages and an incomplete neighbor",
+      "input": "-----------------------------------------------------------------------------\nIPv6 Address : FC00:1::2\nLink-layer   : 0025-9e01-020a                     State   : STALE\nInterface    : 10GE4/17/6                          Age     : 75\nVLAN         : 35                                 CEVLAN  : -\nVPN name     : -                                  Is Router: TRUE\nSecure FLAG  : UNSECURE                           Nickname  : -\n\nIPv6 Address : FE80::225:9EFF:FE01:20A\nLink-layer   : 0025-9e01-020a                     State   : STALE\nInterface    : 10GE4/17/6                          Age     : 38\nVLAN         : 35                                 CEVLAN  : -\nVPN name     : -                                  Is Router: TRUE\nSecure FLAG  : UNSECURE                           Nickname  : -\n\nIPv6 Address : FC00:2::1\nLink-layer   : 0023-0045-0067                     State   : INCMP\nInterface    : 10GE4/17/3                          Age     : -\nVLAN         : -                                  CEVLAN  : -\nVPN name     : -                                  Is Router: TRUE\nSecure FLAG  : SECURE                             Nickname  : -\n\n-----------------------------------------------------------------------------\nTotal: 3        Dynamic: 2      Static: 1\n",
+      "expected": {
+        "total": 3,
+        "dynamic": 2,
+        "static": 1,
+        "neighbors": {
+          "FC00:1::2": {
+            "10GE4/17/6": {
+              "link_layer": "0025-9e01-020a",
+              "state": "STALE",
+              "age": 75,
+              "vlan": 35,
+              "is_router": true,
+              "secure_flag": "UNSECURE"
+            }
+          },
+          "FE80::225:9EFF:FE01:20A": {
+            "10GE4/17/6": {
+              "link_layer": "0025-9e01-020a",
+              "state": "STALE",
+              "age": 38,
+              "vlan": 35,
+              "is_router": true,
+              "secure_flag": "UNSECURE"
+            }
+          },
+          "FC00:2::1": {
+            "10GE4/17/3": {
+              "link_layer": "0023-0045-0067",
+              "state": "INCMP",
+              "is_router": true,
+              "secure_flag": "SECURE"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

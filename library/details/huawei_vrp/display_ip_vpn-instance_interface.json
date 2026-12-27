@@ -1,0 +1,87 @@
+{
+  "os": "huawei_vrp",
+  "command": "display ip vpn-instance interface",
+  "schema": {
+    "name": "DisplayIpVpnInstanceInterfaceResult",
+    "fields": {
+      "vpn_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "interface_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped interface lists in three VPN instances",
+      "input": " Total VPN-Instances configured      : 3\n\n VPN-Instance Name and ID : cftv, 1\n  Interface Number : 3 \n  Interface list : Vlanif1823, \n                   Vlanif1847, \n                   LoopBack5\n\n VPN-Instance Name and ID : met, 2\n  Interface Number : 5 \n  Interface list : 40GE0/0/3, \n                   Vlanif1774, \n                   Vlanif1797, \n                   LoopBack2, \n                   Vlanif1769\n\n VPN-Instance Name and ID : tel, 3\n  Interface Number : 4 \n  Interface list : Vlanif755, \n                   Vlanif773, \n                   Vlanif797, \n                   LoopBack1\n",
+      "expected": {
+        "vpn_instances": {
+          "cftv": {
+            "id": "1",
+            "interfaces": [
+              "Vlanif1823",
+              "Vlanif1847",
+              "LoopBack5"
+            ],
+            "interface_number": 3
+          },
+          "met": {
+            "id": "2",
+            "interfaces": [
+              "40GE0/0/3",
+              "Vlanif1774",
+              "Vlanif1797",
+              "LoopBack2",
+              "Vlanif1769"
+            ],
+            "interface_number": 5
+          },
+          "tel": {
+            "id": "3",
+            "interfaces": [
+              "Vlanif755",
+              "Vlanif773",
+              "Vlanif797",
+              "LoopBack1"
+            ],
+            "interface_number": 4
+          }
+        },
+        "total": 3
+      }
+    }
+  ]
+}
