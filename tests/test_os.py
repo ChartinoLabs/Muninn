@@ -10,6 +10,7 @@ from muninn.os import (
     CiscoISE,
     CiscoNXOS,
     CiscoViptela,
+    HuaweiVRP,
     MikroTikRouterOS,
     OperatingSystem,
     resolve_os,
@@ -35,6 +36,30 @@ class TestOperatingSystem:
         assert CiscoACI.name == "cisco_aci"
         assert "aci" in CiscoACI.aliases
         assert not set(CiscoACI.aliases) & set(CiscoNXOS.aliases)
+
+    def test_huawei_vrp(self) -> None:
+        """All VRP aliases resolve to the Huawei platform."""
+        assert HuaweiVRP.name == "huawei_vrp"
+        assert resolve_os(HuaweiVRP) is OS.HUAWEI_VRP
+        for alias in ("huawei_vrp", "Huawei", "VRP"):
+            assert resolve_os(alias) is OS.HUAWEI_VRP
+
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("GE0/0/1.10", "GigabitEthernet0/0/1.10"),
+            ("XGE0/0/2", "XGigabitEthernet0/0/2"),
+            ("Eth0/0/0", "Ethernet0/0/0"),
+            ("Eth-Trunk1", "Eth-Trunk1"),
+            ("40GE0/0/1", "40GE0/0/1"),
+            ("MEth0/0/1", "MEth0/0/1"),
+            ("Vlanif1", "Vlanif1"),
+            ("NULL0", "NULL0"),
+        ],
+    )
+    def test_vrp_interfaces(self, name: str, expected: str) -> None:
+        """Expand only abbreviations with a corresponding VRP long form."""
+        assert canonical_interface_name(name, os=OS.HUAWEI_VRP) == expected
 
     def test_cisco_asa(self) -> None:
         """ASA resolves independently of FTD and expands Cisco interface names."""
@@ -92,6 +117,7 @@ class TestDisplayName:
             (OS.CISCO_IOSXR, "Cisco IOS-XR"),
             (OS.CISCO_IOS, "Cisco IOS"),
             (OS.ARISTA_EOS, "Arista EOS"),
+            (OS.HUAWEI_VRP, "Huawei VRP"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),
             (OS.MIKROTIK_ROUTEROS, "MikroTik RouterOS"),
