@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers._fields import populated
-from muninn.parsers.huawei_vrp._vrp_fields import blocks, count, insert, lines
+from muninn.parsers.huawei_vrp._vrp_fields import blocks, count, insert, lines, yes_no
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -37,7 +37,7 @@ class Board(TypedDict, total=False):
     startup_time: str
     model: str
     board_type: str
-    support_poe: str
+    support_poe: bool
     slot_quantity: dict[BoardKind, int]
     memory_mb: dict[Memory, int]
     memory_kb: dict[Memory, int]
@@ -120,11 +120,12 @@ def _attribute(board: Board, line: str) -> None:
         if (value := count(quantity[2], line)) is not None:
             insert(board.setdefault("slot_quantity", {}), quantity[1], value, line)
     elif match := re.fullmatch(
-        r"(Board Type|If Supporting PoE|Support PoE)\s*:\s*(.+)", line
+        r"(Board Type|If Supporting PoE|Support PoE)\s*:\s*(.*)", line
     ):
         key = "board_type" if match[1] == "Board Type" else "support_poe"
         if populated(match[2]):
-            insert(cast(dict, board), key, match[2], line)
+            value = match[2] if key == "board_type" else yes_no(match[2], line)
+            insert(cast(dict, board), key, value, line)
     elif line != "Host processor :":
         raise ValueError(f"Unrecognized board field: {line}")
 

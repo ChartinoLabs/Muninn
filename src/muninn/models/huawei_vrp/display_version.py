@@ -31,7 +31,7 @@ class BoardModel(MuninnModel):
     startup_time: str | None = None
     model: str | None = None
     board_type: str | None = None
-    support_poe: str | None = None
+    support_poe: bool | None = None
     slot_quantity: (
         dict[Annotated[str, SchemaDoc(text="Board type, such as MPU or LPU.")], int]
         | None

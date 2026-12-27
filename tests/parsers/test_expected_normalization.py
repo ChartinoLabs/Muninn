@@ -29,6 +29,8 @@ _DIR_TO_OS: dict[str, OS] = _build_dir_to_os()
 
 # EnergyWise names such as "Gi1.0.11" only resemble interfaces.
 _NAMES_LIKE_INTERFACES = {
+    # An LLDP neighbor describes its port as "eth0".
+    "huawei_vrp/display_lldp_neighbor/003_aps/expected.json",
     "iosxe/show_smartpower_children/002_partial_subtotals/expected.json",
     "iosxe/show_smartpower_level_current_children/001_peers/expected.json",
 }
