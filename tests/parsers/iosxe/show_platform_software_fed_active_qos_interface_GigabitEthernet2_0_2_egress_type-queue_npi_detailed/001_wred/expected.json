@@ -1,0 +1,137 @@
+{
+    "policy": {
+        "interface": "GigabitEthernet2/0/2",
+        "policy_name": "1p1q",
+        "direction": "Egress",
+        "cgid": "0x383810",
+        "classes": 3,
+        "tcg_ref_count": 3,
+        "filter_state": "UP TO DATE",
+        "vmr_state": "DIRTY"
+    },
+    "class_maps": {
+        "tc7": {
+            "cgid": "0x383810",
+            "clid": "0x7A671",
+            "tccg_ref_count": 3,
+            "null_bind_count": 3,
+            "class_seq_no": "0x1FFFFF",
+            "child_classes": 0,
+            "filter": "FILTER_MATCH_TRAFFIC_CLASS",
+            "value": "0x7"
+        },
+        "tc6": {
+            "cgid": "0x383810",
+            "clid": "0x7A661",
+            "tccg_ref_count": 3,
+            "null_bind_count": 3,
+            "class_seq_no": "0x4003FE",
+            "child_classes": 0,
+            "filter": "FILTER_MATCH_TRAFFIC_CLASS",
+            "value": "0x6"
+        },
+        "class-default": {
+            "cgid": "0x383810",
+            "clid": "0x639",
+            "tccg_ref_count": 3,
+            "null_bind_count": 3,
+            "class_seq_no": "0xFFFFFFFF",
+            "child_classes": 0,
+            "filter": "FILTER_MATCH_ANY",
+            "value": "0x0"
+        }
+    },
+    "tcg": {
+        "config_state": "VALID",
+        "operational_state": "IN HARDWARE",
+        "parent_info": [
+            "0x0",
+            "0x0",
+            "0"
+        ],
+        "child_tcgs": 0,
+        "mark_action_count": 0,
+        "police_action_count": 0,
+        "queue_action_count": 3,
+        "tccg_count": 3,
+        "tccgs": {
+            "0": {
+                "class_map_name": "tc7",
+                "clid": "0x7A671",
+                "child_cgid": "0x0",
+                "null_bind": true,
+                "actions": {
+                    "0": {
+                        "action_type": "Queueing",
+                        "attributes": "0x7",
+                        "attribute_names": [
+                            "QPARAMS",
+                            "SHAPE",
+                            "PRIORITY"
+                        ],
+                        "queue_id": "7",
+                        "queue_limit_bytes": 32256,
+                        "shape_cir": 100000000,
+                        "priority_level": 1
+                    }
+                }
+            },
+            "1": {
+                "class_map_name": "tc6",
+                "clid": "0x7A661",
+                "child_cgid": "0x0",
+                "null_bind": true,
+                "actions": {
+                    "0": {
+                        "action_type": "Queueing",
+                        "attributes": "0x1",
+                        "attribute_names": [
+                            "QPARAMS"
+                        ],
+                        "queue_id": "6",
+                        "queue_limit_bytes": 96000,
+                        "bandwidth_remaining_ratio": 16
+                    }
+                }
+            },
+            "2": {
+                "class_map_name": "class-default",
+                "clid": "0x639",
+                "child_cgid": "0x0",
+                "null_bind": true,
+                "actions": {
+                    "0": {
+                        "action_type": "Queueing",
+                        "attributes": "0x9",
+                        "attribute_names": [
+                            "QPARAMS",
+                            "WRED"
+                        ],
+                        "queue_id": "0",
+                        "default_queue": true,
+                        "queue_limit_bytes": 96000,
+                        "bandwidth_remaining_ratio": 16,
+                        "wred": {
+                            "mode": "Discard Class",
+                            "threshold_unit": "Percent",
+                            "exponential_weighting_constant": 1,
+                            "configured_discard_classes": 2,
+                            "discard_classes": {
+                                "0": {
+                                    "min_thresh": 90,
+                                    "max_thresh": 100,
+                                    "mark_prob_denom": 1
+                                },
+                                "1": {
+                                    "min_thresh": 80,
+                                    "max_thresh": 100,
+                                    "mark_prob_denom": 1
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
