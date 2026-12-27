@@ -1,0 +1,124 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed switch <switch> ipv6 route",
+  "schema": {
+    "type": "union",
+    "options": [
+      {
+        "name": "ObjectTable",
+        "fields": {
+          "number_of_entries": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "routes": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route object ID.",
+              "value": {
+                "name": "Route",
+                "fields": {
+                  "address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "mask_length": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "parent_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "parent_object_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "sgt": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      },
+      {
+        "name": "DestinationTable",
+        "fields": {
+          "vrfs": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "VRF ID.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                "value": {
+                  "name": "Destination",
+                  "fields": {
+                    "htm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "flags": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "sgt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "dgid": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "mpls": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "last_modified": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "seconds_since_hit": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      }
+    ]
+  },
+  "examples": []
+}

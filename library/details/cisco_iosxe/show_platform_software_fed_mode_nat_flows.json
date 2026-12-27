@@ -1,0 +1,82 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed <mode> nat flows",
+  "schema": {
+    "name": "ShowFedNatFlowsResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "NAT flow ID.",
+            "value": {
+              "name": "Flow",
+              "fields": {
+                "protocol": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "inside_local": {
+                  "type": {
+                    "name": "Endpoint",
+                    "fields": {
+                      "ip": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "port": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "inside_global": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Endpoint"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "outside_local": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Endpoint"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "outside_global": {
+                  "type": {
+                    "type": "ref",
+                    "name": "Endpoint"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "number_of_flows": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
