@@ -99,6 +99,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "mikrotik_routeros/log_print_detail_without-paging/001_events/expected.json",
         # Multiple sessions can share a user and address without a session ID.
         "mikrotik_routeros/user_active_print/001_sessions/expected.json",
+        # ACL match keys and actions repeat independently within a rule priority.
+        "iosxe/show_platform_hardware_fed_switch_active_fwd-asic_insight_"
+        "acl_table_rules_1321/001_match/expected.json",
+        "iosxe/show_platform_hardware_fed_switch_active_fwd-asic_insight_"
+        "acl_table_rules_1343/001_actions/expected.json",
         # FED truncates distinct BGP causes to the same label within one source.
         "iosxe/show_platform_software_fed_switch_active_punt_asic-cause_brief/"
         "001_sources/expected.json",
