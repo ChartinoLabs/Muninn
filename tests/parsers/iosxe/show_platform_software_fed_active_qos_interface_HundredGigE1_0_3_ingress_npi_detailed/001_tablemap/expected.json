@@ -1,0 +1,70 @@
+{
+    "policy": {
+        "interface": "HundredGigabitEthernet1/0/3",
+        "policy_name": "map1_table",
+        "direction": "Ingress",
+        "cgid": "0x92B890",
+        "classes": 1,
+        "tcg_ref_count": 1,
+        "filter_state": "UP TO DATE",
+        "vmr_state": "DIRTY"
+    },
+    "class_maps": {
+        "class-default": {
+            "cgid": "0x92B890",
+            "clid": "0x639",
+            "tccg_ref_count": 1,
+            "null_bind_count": 1,
+            "class_seq_no": "0xFFFFFFFF",
+            "child_classes": 0,
+            "filter": "FILTER_MATCH_ANY",
+            "value": "0x0"
+        }
+    },
+    "tcg": {
+        "config_state": "VALID",
+        "operational_state": "IN HARDWARE",
+        "parent_info": [
+            "0x0",
+            "0x0",
+            "0"
+        ],
+        "child_tcgs": 0,
+        "mark_action_count": 1,
+        "police_action_count": 1,
+        "queue_action_count": 0,
+        "tccg_count": 1,
+        "tccgs": {
+            "0": {
+                "class_map_name": "class-default",
+                "clid": "0x639",
+                "child_cgid": "0x0",
+                "null_bind": true,
+                "actions": {
+                    "0": {
+                        "action_type": "Marking",
+                        "marking_method": "Tablemap",
+                        "qos_group": 255,
+                        "traffic_class": 255,
+                        "discard_class": 255,
+                        "table_map": {
+                            "table_id": "0x3B8D",
+                            "name": "t1",
+                            "source": "L2 COS",
+                            "destination": "Traffic Class",
+                            "mappings": {
+                                "1": 7,
+                                "2": 6,
+                                "3": 5,
+                                "4": 4,
+                                "5": 2
+                            },
+                            "default_value": 0,
+                            "default_behavior": "Copy"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

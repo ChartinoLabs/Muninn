@@ -1,0 +1,572 @@
+{
+    "interface": "TenGigabitEthernet1/0/25",
+    "interface_id": "0x420",
+    "priority_propagation": "Disabled",
+    "sub_interface_q_mode": "Disabled - No Priority Propagation",
+    "logical_port": "Disabled",
+    "tc_profile_sdk_oid": "76",
+    "voq_offsets": {
+        "TC0": 0,
+        "TC1": 1,
+        "TC2": 2,
+        "TC3": 3,
+        "TC4": 4,
+        "TC5": 5,
+        "TC6": 6,
+        "TC7": 7
+    },
+    "interface_rates": {
+        "755": {
+            "C-R": {
+                "cir": 11000000512,
+                "eir_pir": 11000000512,
+                "is_eir": "PIR",
+                "wfq_c": 1,
+                "wfq_e": 1,
+                "hw_id": "755"
+            },
+            "T-R": {
+                "cir": 11000000512,
+                "eir_pir": 11000000512,
+                "is_eir": "PIR",
+                "wfq_c": 1,
+                "wfq_e": 1,
+                "hw_id": "755"
+            }
+        }
+    },
+    "system_ports": {
+        "759": {
+            "OQPG-7": {
+                "c_pb": "P-CIR",
+                "cir": 11000000512,
+                "burst": 12,
+                "tx_cir": 11000000512,
+                "tx_burst": 12,
+                "eir_wfq": 1,
+                "act_wfq": 7,
+                "children": {
+                    "OQHSE": [
+                        "760",
+                        "760"
+                    ]
+                }
+            }
+        }
+    },
+    "oqhse": {
+        "760": {
+            "mode": "2-I",
+            "parents": {
+                "CIR": {
+                    "rate": "UNLIMITED",
+                    "burst": "DEFLT",
+                    "weight": 7,
+                    "hw_id": "7",
+                    "link_point": "OQPG-7",
+                    "hse_type": "Sys-P SCH",
+                    "hse_oid": "0"
+                },
+                "PIR": {
+                    "rate": "UNLIMITED",
+                    "burst": "DEFLT",
+                    "weight": 7,
+                    "hw_id": "7",
+                    "link_point": "OQPG-7",
+                    "hse_type": "Sys-P SCH",
+                    "hse_oid": "0"
+                }
+            },
+            "branches": {
+                "Left": {
+                    "sp_start": 0,
+                    "sp_count": 2,
+                    "scheduling_type": "WFQ",
+                    "start": 2,
+                    "count": 2,
+                    "links": {
+                        "0": {
+                            "link_type": "SP-Link",
+                            "hse_type": "CSTSE",
+                            "hse_oid": "763"
+                        },
+                        "2": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "CSTSE",
+                            "hse_oid": "763"
+                        }
+                    },
+                    "weights": [
+                        0,
+                        0,
+                        255,
+                        255,
+                        0,
+                        0,
+                        0,
+                        0
+                    ]
+                },
+                "Right": {
+                    "sp_start": 4,
+                    "sp_count": 2,
+                    "scheduling_type": "WFQ",
+                    "start": 6,
+                    "count": 2,
+                    "links": {
+                        "4": {
+                            "link_type": "SP-Link",
+                            "hse_type": "CSTSE",
+                            "hse_oid": "764"
+                        },
+                        "6": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "CSTSE",
+                            "hse_oid": "764"
+                        }
+                    },
+                    "weights": [
+                        0,
+                        0,
+                        255,
+                        255,
+                        0,
+                        0,
+                        0,
+                        0
+                    ]
+                }
+            }
+        }
+    },
+    "cstse": {
+        "763": {
+            "mode": "PP-S",
+            "parents": {
+                "CIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "262",
+                    "link_point": "0",
+                    "hse_type": "OQHSE",
+                    "hse_oid": "760"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "262",
+                    "link_point": "2",
+                    "hse_type": "OQHSE",
+                    "hse_oid": "760"
+                }
+            },
+            "branches": {
+                "Left": {
+                    "sp_start": 0,
+                    "sp_count": 7,
+                    "scheduling_type": "RR",
+                    "start": 7,
+                    "count": 1,
+                    "links": {
+                        "0": {
+                            "link_type": "SP-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "772"
+                        }
+                    }
+                },
+                "Right": {
+                    "sp_start": 8,
+                    "sp_count": 7,
+                    "scheduling_type": "WFQ",
+                    "start": 15,
+                    "count": 1,
+                    "links": {
+                        "8": {
+                            "link_type": "SP-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "772"
+                        }
+                    },
+                    "weights": [
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        0,
+                        255
+                    ]
+                }
+            }
+        },
+        "764": {
+            "mode": "PP-S",
+            "parents": {
+                "CIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "263",
+                    "link_point": "4",
+                    "hse_type": "OQHSE",
+                    "hse_oid": "760"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "263",
+                    "link_point": "6",
+                    "hse_type": "OQHSE",
+                    "hse_oid": "760"
+                }
+            },
+            "branches": {
+                "Left": {
+                    "sp_start": 0,
+                    "sp_count": 0,
+                    "scheduling_type": "RR",
+                    "start": 0,
+                    "count": 8,
+                    "links": {
+                        "1": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "771"
+                        },
+                        "2": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "770"
+                        },
+                        "3": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "769"
+                        },
+                        "4": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "768"
+                        },
+                        "5": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "767"
+                        },
+                        "6": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "766"
+                        },
+                        "7": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "765"
+                        }
+                    }
+                },
+                "Right": {
+                    "sp_start": 8,
+                    "sp_count": 0,
+                    "scheduling_type": "WFQ",
+                    "start": 8,
+                    "count": 8,
+                    "links": {
+                        "9": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "771"
+                        },
+                        "10": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "770"
+                        },
+                        "11": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "769"
+                        },
+                        "12": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "768"
+                        },
+                        "13": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "767"
+                        },
+                        "14": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "766"
+                        },
+                        "15": {
+                            "link_type": "RR/WFQ-Link",
+                            "hse_type": "SVCSE",
+                            "hse_oid": "765"
+                        }
+                    },
+                    "weights": [
+                        255,
+                        255,
+                        255,
+                        255,
+                        255,
+                        255,
+                        255,
+                        255
+                    ]
+                }
+            }
+        }
+    },
+    "svcse": {
+        "772": {
+            "parents": {
+                "CIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "55",
+                    "link_point": "0",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "763"
+                },
+                "PIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "55",
+                    "link_point": "8",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "763"
+                }
+            },
+            "children": {
+                "327": {
+                    "hse_type": "VSC",
+                    "voq_id": "327",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        },
+        "765": {
+            "parents": {
+                "CIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "48",
+                    "link_point": "7",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "48",
+                    "link_point": "15",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                }
+            },
+            "children": {
+                "320": {
+                    "hse_type": "VSC",
+                    "voq_id": "320",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        },
+        "766": {
+            "parents": {
+                "CIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "49",
+                    "link_point": "6",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "49",
+                    "link_point": "14",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                }
+            },
+            "children": {
+                "321": {
+                    "hse_type": "VSC",
+                    "voq_id": "321",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        },
+        "767": {
+            "parents": {
+                "CIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "50",
+                    "link_point": "5",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "50",
+                    "link_point": "13",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                }
+            },
+            "children": {
+                "322": {
+                    "hse_type": "VSC",
+                    "voq_id": "322",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        },
+        "768": {
+            "parents": {
+                "CIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "51",
+                    "link_point": "4",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "51",
+                    "link_point": "12",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                }
+            },
+            "children": {
+                "323": {
+                    "hse_type": "VSC",
+                    "voq_id": "323",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        },
+        "769": {
+            "parents": {
+                "CIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "52",
+                    "link_point": "3",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "52",
+                    "link_point": "11",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                }
+            },
+            "children": {
+                "324": {
+                    "hse_type": "VSC",
+                    "voq_id": "324",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        },
+        "770": {
+            "parents": {
+                "CIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "53",
+                    "link_point": "2",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "53",
+                    "link_point": "10",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                }
+            },
+            "children": {
+                "325": {
+                    "hse_type": "VSC",
+                    "voq_id": "325",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        },
+        "771": {
+            "parents": {
+                "CIR": {
+                    "rate": 0,
+                    "burst": "DEFLT",
+                    "weight": 0,
+                    "hw_id": "54",
+                    "link_point": "1",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                },
+                "PIR": {
+                    "rate": 2000000000,
+                    "burst": "DEFLT",
+                    "weight": 255,
+                    "hw_id": "54",
+                    "link_point": "9",
+                    "hse_type": "CSTSE",
+                    "hse_oid": "764"
+                }
+            },
+            "children": {
+                "326": {
+                    "hse_type": "VSC",
+                    "voq_id": "326",
+                    "in_device": "0",
+                    "in_slice": "0"
+                }
+            }
+        }
+    }
+}

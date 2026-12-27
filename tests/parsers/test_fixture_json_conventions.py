@@ -103,6 +103,29 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_platform_software_fed_switch_active_acl_info_db_detail/001_vacl/expected.json",
         "iosxe/show_platform_software_fed_switch_active_acl_info_db_detail/002_dual_stack/expected.json",
         "iosxe/show_platform_software_fed_switch_active_acl_info_db_detail/003_asics/expected.json",
+        # FED QoS meters and ACL entries are ordered and have no unique ID.
+        "iosxe/show_platform_software_fed_active_qos_interface_HundredGigE1_0_5_ingress_npd/"
+        "001_meters/expected.json",
+        "iosxe/show_platform_software_fed_active_qos_interface_FiftyGigE2_0_67_ingress_npd/"
+        "001_acls/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_qos_interface_hundredGigE_1_0_5_ingress_npd_detailed/"
+        "001_markdown/expected.json",
+        "iosxe/show_platform_software_fed_active_qos_interface_FiftyGigE6_0_25_ingress_npd_detailed/"
+        "001_logical/expected.json",
+        "iosxe/show_platform_software_fed_active_qos_interface_TenGigabitEthernet1_0_1_ingress_npd_detailed/"
+        "001_ace/expected.json",
+        "iosxe/show_platform_software_fed_switch_1_qos_interface_FiftyGigE1_1_1_ingress_npd_detailed/"
+        "001_mac/expected.json",
+        "iosxe/show_platform_software_fed_active_qos_interface_FiftyGigE2_0_67_ingress_sdk_detailed/"
+        "001_nbar/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_qos_interface_HundredGigE1_0_5_ingress_sdk_detailed_asic_all/"
+        "001_markdown/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_qos_interface_Port-channel10_ingress_sdk_detailed_asic_all/"
+        "001_profiles/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_qos_interface_Hu1_0_5_ingress_sdk_detailed_asic_all/"
+        "001_ipv6/expected.json",
+        "iosxe/show_platform_software_fed_active_qos_interface_HundredGigE1_0_5_ingress_sdk/"
+        "001_ingress/expected.json",
         # A multicast request can receive identical replies from the same address.
         "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
         # Trace messages are ordered and can share timestamps.
