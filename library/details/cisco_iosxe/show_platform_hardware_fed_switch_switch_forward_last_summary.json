@@ -1,0 +1,309 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> forward last summary",
+  "schema": {
+    "name": "ShowFedForwardLastSummaryResult",
+    "fields": {
+      "input_packet_details": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Packet layer name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Packet field name.",
+            "value": {
+              "type": "union",
+              "options": [
+                "str",
+                "int"
+              ]
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "ingress": {
+        "type": {
+          "name": "Ingress",
+          "fields": {
+            "port": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "global_port_number": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "local_port_number": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "asic_port_number": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "asic_instance": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "vlan": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "mapped_vlan_id": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "stp_instance": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "block_forward": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            },
+            "block_learn": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            },
+            "l3_interface": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ipv4_routing": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "ipv6_routing": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "vrf_id": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "adjacency": {
+              "type": {
+                "name": "Lookup",
+                "fields": {
+                  "station_index": {
+                    "type": {
+                      "name": "Code",
+                      "fields": {
+                        "value": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "name": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "destination_index": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Code"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "rewrite_index": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Code"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "dest_mod_index": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Code"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "cpu_map_index": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Code"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "forwarding_mode": {
+                    "type": {
+                      "type": "ref",
+                      "name": "Code"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "replication_bit_map": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "replication_targets": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "winner": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "qos_label": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sgt": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "dgtid": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "decision": {
+              "type": {
+                "type": "ref",
+                "name": "Lookup"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "egress": {
+        "type": {
+          "name": "Egress",
+          "fields": {
+            "possible_replication": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "output_port_data": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Interface name.",
+                "value": {
+                  "type": "list",
+                  "items": {
+                    "name": "OutputPort",
+                    "fields": {
+                      "asic_instance": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cpu_queue": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Code"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "unique_ri": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rewrite_type": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Code"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "mapped_rewrite_type": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Code"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "vlan": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "mapped_vlan_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

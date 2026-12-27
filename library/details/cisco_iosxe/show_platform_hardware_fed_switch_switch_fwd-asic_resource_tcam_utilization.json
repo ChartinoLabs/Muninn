@@ -1,0 +1,113 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> fwd-asic resource tcam utilization",
+  "schema": {
+    "type": "union",
+    "options": [
+      {
+        "name": "AsicUtilization",
+        "fields": {
+          "asics": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "ASIC number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "CAM table name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Table subtype.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Direction code.",
+                    "value": {
+                      "name": "CamUsage",
+                      "fields": {
+                        "max": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "used": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "used_percent": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "v4": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "v6": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "mpls": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "other": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      },
+      {
+        "name": "SliceUtilization",
+        "fields": {
+          "resources": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "TCAM resource name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Slice number.",
+                "value": {
+                  "name": "SliceUsage",
+                  "fields": {
+                    "used": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      }
+    ]
+  },
+  "examples": []
+}

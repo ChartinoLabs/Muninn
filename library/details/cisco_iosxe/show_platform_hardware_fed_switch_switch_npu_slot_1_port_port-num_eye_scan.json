@@ -1,0 +1,125 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> npu slot 1 port <port-num> eye_scan",
+  "schema": {
+    "name": "ShowFedNpuEyeScanResult",
+    "fields": {
+      "asic_instance": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "port": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "link": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "command": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "eye_capture": {
+        "type": {
+          "name": "EyeCapture",
+          "fields": {
+            "veye_data": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "SerDes identifier.",
+                "value": {
+                  "name": "Eye",
+                  "fields": {
+                    "serdes_id": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "serdes_index_in_port": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "left_eye_ber": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "right_eye_ber": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "is_left_eye_good": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "is_right_eye_good": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "veye_values": {
+                      "type": {
+                        "type": "list",
+                        "items": "int"
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "diagnostic": {
+        "type": {
+          "name": "Diagnostic",
+          "fields": {
+            "port": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "slot": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "command": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "rc": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "reason": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

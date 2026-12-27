@@ -1,0 +1,129 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed <mode> fwd-asic resource rewrite utilization",
+  "schema": {
+    "type": "union",
+    "options": [
+      {
+        "name": "AsicUtilization",
+        "fields": {
+          "asics": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "ASIC number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Resource name or rewrite data label.",
+                "value": {
+                  "name": "Allocation",
+                  "fields": {
+                    "allocated": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      },
+      {
+        "name": "ScopedUtilization",
+        "fields": {
+          "slices": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Slice, slice pair, slice/IFG, or device ID as printed.",
+              "value": {
+                "name": "ScopeUsage",
+                "fields": {
+                  "resources": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Resource name or rewrite data label.",
+                      "value": {
+                        "type": "list",
+                        "items": {
+                          "name": "Usage",
+                          "fields": {
+                            "utilized": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "total": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          },
+          "slice_pairs": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Slice, slice pair, slice/IFG, or device ID as printed.",
+              "value": {
+                "type": "ref",
+                "name": "ScopeUsage"
+              }
+            },
+            "required": false,
+            "description": null
+          },
+          "slice_ifg_ids": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Slice, slice pair, slice/IFG, or device ID as printed.",
+              "value": {
+                "type": "ref",
+                "name": "ScopeUsage"
+              }
+            },
+            "required": false,
+            "description": null
+          },
+          "devices": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Slice, slice pair, slice/IFG, or device ID as printed.",
+              "value": {
+                "type": "ref",
+                "name": "ScopeUsage"
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      }
+    ]
+  },
+  "examples": []
+}

@@ -1,0 +1,74 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> fwd-asic resource tcam table sghash asic_no <asic-no>",
+  "schema": {
+    "name": "ShowFedAsicSgMatrixResult",
+    "fields": {
+      "devices": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Matrix device ID.",
+          "value": {
+            "name": "Matrix",
+            "fields": {
+              "total_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cells": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source security group tag.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Destination security group tag.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "IP version.",
+                      "value": {
+                        "name": "Cell",
+                        "fields": {
+                          "s_no": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "monitor_mode": {
+                            "type": {
+                              "type": "union",
+                              "options": [
+                                "int",
+                                "str"
+                              ]
+                            },
+                            "required": false,
+                            "description": null
+                          },
+                          "acl_id": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
