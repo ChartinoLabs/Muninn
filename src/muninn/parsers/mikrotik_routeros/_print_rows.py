@@ -9,14 +9,41 @@ from typing import TypeVar, cast, get_type_hints
 from muninn.nulls import required_fields
 from muninn.os import OS
 from muninn.parsers._fields import populated
+from muninn.patterns import MAC_ADDRESS_COLON_RE
 from muninn.utils import canonical_interface_name
 
 _T = TypeVar("_T")
 Row = tuple[str, dict[str, str]]
 _ECHO = re.compile(r"\d\d:\d\d:\d\d echo: .+")
 _PROMPT = r"(?:\[[^\]]+@[^\]]+\]\s*|[\w.-]*)[>#]"
-_COMMAND = re.compile(rf"{_PROMPT}\s*/?(?:interface|log|snmp|system|tool|user)\s+.+")
-_NUMBER = re.compile(r"\s*\d+\s+(?P<flags>[A-Z* ]*?)(?=;;;|[a-z][\w-]*=)")
+_COMMAND = re.compile(
+    rf"{_PROMPT}\s*/?(?:ping(?:\s+.+)?|"
+    r"(?:interface|ip|ipv6|log|routing|snmp|system|tool|user)\s+.+)"
+)
+# Protocol and NAT flags can be lowercase, as in "Db" and "S Cs".
+_NUMBER = re.compile(r"\s*\d+\s+(?P<flags>(?:[A-Z* ]|[a-z](?= ))*)(?=;;;|[a-z][\w-]*=)")
+_ROUTE_FLAGS = re.compile(r"\s*(?P<flags>[A-Z]+[a-z]?)\s+(?=dst-address=)")
+_WRAPPED_NAME = re.compile(
+    r'(?:^|\s)(?:name|(?:in-|out-)?interface|interface-name|gateway|list|host-name|server)=[^"=]+$'
+)
+_QUOTED_LISTS = {
+    "interface",
+    "gateway",
+    "immediate_gw",
+    "gateway_status",
+    "address_lists",
+}
+_INTERFACES = {
+    "interface",
+    "on_interface",
+    "default_name",
+    "ifname",
+    "in_interface",
+    "out_interface",
+    "vrf_interface",
+    "interface_name",
+    "update_source",
+}
 _ITEM = r'(?:"(?:\\.|[^"\\])*"|[^",]*?)'
 _PAIR = re.compile(rf"([a-z][\w-]*)=({_ITEM}(?:,{_ITEM})*?)(?=\s+[a-z][\w-]*=|$)")
 
@@ -40,7 +67,7 @@ def lines(output: str) -> Iterator[str]:
     return iter(rows)
 
 
-def pairs(line: str) -> dict[str, str]:
+def pairs(line: str, *, lists: tuple[str, ...] = ("slaves",)) -> dict[str, str]:
     """Split at the next assignment, keeping unquoted spaces and base64 padding."""
     values: dict[str, str] = {}
     pos = 0
@@ -49,7 +76,7 @@ def pairs(line: str) -> dict[str, str]:
         if not match or match[1] in values:
             raise ValueError(f"Invalid or duplicate assignment: {line}")
         key, value = match.groups()
-        if key != "slaves" and value.startswith('"'):
+        if key not in lists and value.startswith('"'):
             value = value[1:-1]
         values[key] = value
         pos = match.end()
@@ -58,27 +85,28 @@ def pairs(line: str) -> dict[str, str]:
     return values
 
 
-def _comment(first: str, remaining: Iterator[str]) -> tuple[str, str]:
+def _comment(first: str, remaining: Iterator[str], field: str) -> tuple[str, str]:
     parts = [first.removeprefix(";;;").strip()]
     for line in remaining:
-        if line.lstrip().startswith("name="):
+        if line.lstrip().startswith(field + "="):
             return "\n".join(parts), line.strip()
-        if re.match(r"\s*\d+\s", line):
+        if field != "name" or re.match(r"\s*\d+\s", line):
             raise ValueError(f"Missing row after comment: {first}\n{line}")
         parts.append(line.strip())
     raise ValueError(f"Missing row after comment: {first}")
 
 
 def _continues(row: str, line: str) -> bool:
-    if not line[0].isspace() or re.match(r"\s*\d+\s", line):
+    if not line[0].isspace() or re.match(r"\s*\d+\s", line) or _ROUTE_FLAGS.match(line):
         return False
-    if not re.match(r"\s*(?:\d+\s+[A-Z* ]*)?[a-z][\w-]*=", row):
+    if not (
+        _ROUTE_FLAGS.match(row)
+        or re.match(r"\s*(?:\d+\s+[A-Za-z* ]*)?[a-z][\w-]*=", row)
+    ):
         return False
     if re.match(r"[a-z][\w-]*=", line.lstrip()) or row.count('"') % 2:
         return True
-    return bool(
-        re.search(r'(?:^|\s)name=[^"=]+$', row) and re.search(r"\s[a-z][\w-]*=", line)
-    )
+    return bool(_WRAPPED_NAME.search(row) and re.search(r"\s[a-z][\w-]*=", line))
 
 
 def _assignments(output: str) -> Iterator[str]:
@@ -95,21 +123,26 @@ def _assignments(output: str) -> Iterator[str]:
         yield row
 
 
-def print_rows(output: str) -> Iterator[Row]:
+def print_rows(
+    output: str, *, first_field: str = "name", lists: tuple[str, ...] = ("slaves",)
+) -> Iterator[Row]:
     """Read detail or terse assignments after a row position and optional flags."""
     remaining = _assignments(output)
     for index, line in enumerate(remaining):
         if index == 0 and line.startswith("Flags:"):
             continue
         match = _NUMBER.match(line)
+        if not match and first_field == "dst-address":
+            # Dynamic routes can start directly with the protocol flags.
+            match = _ROUTE_FLAGS.match(line)
         if not match:
             raise ValueError(f"Invalid print row: {line}")
         body = line[match.end() :]
         comment = None
         if body.startswith(";;;"):
-            comment, body = _comment(body, remaining)
+            comment, body = _comment(body, remaining, first_field)
             line = f"{line}\n{body}"
-        values = pairs(body)
+        values = pairs(body, lists=lists)
         if "flags" in values or (comment is not None and "comment" in values):
             raise ValueError(f"Duplicate field: {line}")
         if comment is not None:
@@ -128,6 +161,11 @@ def _value(key: str, value: str, kind: object) -> object:
     if key == "flags":
         return list(value)
     if kind == list[str]:
+        if key in _QUOTED_LISTS:
+            parts = next(csv.reader([value.replace(r"\"", '""')]))
+            if key in {"address_lists", "gateway_status"}:
+                return parts
+            return [interface_name(part) for part in parts]
         if key == "slaves":
             return [interface_name(part) for part in next(csv.reader([value]))]
         return value.split(",")
@@ -135,29 +173,22 @@ def _value(key: str, value: str, kind: object) -> object:
         return int(value)
     if kind is bool:
         return {"yes": True, "no": False}[value]
-    if key in {"interface", "on_interface", "default_name", "ifname", "primary"}:
+    if key in _INTERFACES or key == "primary":
         return interface_name(value)
     return value
 
 
 def _reported(key: str, value: str) -> bool:
     """Names and free text can literally be 'none' or 'unknown'."""
-    if key == "slaves" and value == '""':
+    if value == '""' and (key == "slaves" or key in _QUOTED_LISTS):
         return False
-    if key in {
-        "name",
-        "comment",
-        "message",
-        "interface",
-        "on_interface",
-        "default_name",
-        "ifname",
-        "slaves",
-    }:
+    if key in _INTERFACES or key in {"name", "comment", "message", "slaves"}:
         return bool(value)
     if key in {"authentication", "security"} and value == "none":
         return True
     if key == "status" and value == "unknown":
+        return True
+    if key in {"state", "tcp_state"} and value.lower() == "unknown":
         return True
     return populated(value)
 
@@ -207,6 +238,19 @@ def named_rows(
         add(result, name, entry(schema, values, line), line)
     if not result:
         raise ValueError("No named rows found")
+    return result
+
+
+def mac_rows(output: str, schema: type[_T]) -> dict[str, _T]:
+    """Index discovery or binding rows by the printed MAC address."""
+    result: dict[str, _T] = {}
+    for line, fields in print_rows(output, lists=("interface",)):
+        mac = identifier(fields, "mac-address", line)
+        if not MAC_ADDRESS_COLON_RE.fullmatch(mac):
+            raise ValueError(f"Invalid MAC address: {line}")
+        add(result, mac, entry(schema, fields, line), line)
+    if not result:
+        raise ValueError("No MAC addresses found")
     return result
 
 

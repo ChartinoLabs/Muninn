@@ -80,6 +80,21 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # Disabled and dynamic entries can share a list name and address.
+        "mikrotik_routeros/ip_firewall_address-list_print_terse/001_ipv4/expected.json",
+        "mikrotik_routeros/ip_firewall_address-list_print_terse/002_ipv6/expected.json",
+        # Connections have no printed ID. Ports are protocol dependent.
+        "mikrotik_routeros/ip_firewall_connection_print_terse_without-paging/"
+        "001_protocols/expected.json",
+        # Filter and NAT rules have a meaningful evaluation order and can repeat.
+        "mikrotik_routeros/ip_firewall_filter_print_all_without-paging/"
+        "001_rules/expected.json",
+        "mikrotik_routeros/ip_firewall_nat_print_all_without-paging/"
+        "001_rules/expected.json",
+        # Multiple paths can share both a destination and a gateway.
+        "mikrotik_routeros/ip_route_print_detail/001_paths/expected.json",
+        "mikrotik_routeros/ip_route_print_terse/001_ipv6/expected.json",
+        "mikrotik_routeros/ip_route_print_terse_without-paging/001_marks/expected.json",
         # Log events are ordered and can share a timestamp.
         "mikrotik_routeros/log_print_detail_without-paging/001_events/expected.json",
         # Multiple sessions can share a user and address without a session ID.

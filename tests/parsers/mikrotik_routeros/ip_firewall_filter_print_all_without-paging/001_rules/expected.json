@@ -1,0 +1,191 @@
+{
+    "rules": [
+        {
+            "chain": "input",
+            "action": "accept",
+            "connection_state": [
+                "established",
+                "related",
+                "untracked"
+            ],
+            "comment": "defconf: accept established,related,untracked"
+        },
+        {
+            "chain": "input",
+            "action": "drop",
+            "connection_state": [
+                "invalid"
+            ],
+            "comment": "defconf: drop invalid"
+        },
+        {
+            "chain": "forward",
+            "action": "accept",
+            "connection_state": [
+                "established",
+                "related",
+                "new"
+            ],
+            "in_interface": "dmz-1-vlan",
+            "out_interface": "pppoe-out1",
+            "comment": "FIREWALL-DMZ-1"
+        },
+        {
+            "chain": "forward",
+            "action": "accept",
+            "dst_address": "185.163.212.156/30"
+        },
+        {
+            "chain": "input",
+            "action": "accept",
+            "protocol": "icmp",
+            "comment": "defconf: accept ICMP"
+        },
+        {
+            "chain": "input",
+            "action": "accept",
+            "protocol": "udp",
+            "dst_port": [
+                "500",
+                "1701",
+                "4500"
+            ],
+            "log_prefix": "Acces VPN",
+            "comment": "Acces VPN"
+        },
+        {
+            "chain": "input",
+            "action": "accept",
+            "protocol": "ipsec-esp"
+        },
+        {
+            "chain": "input",
+            "action": "accept",
+            "protocol": "tcp",
+            "src_address_list": "Supervision",
+            "dst_port": [
+                "4430",
+                "22",
+                "8291"
+            ],
+            "comment": "Acces WAN"
+        },
+        {
+            "chain": "input",
+            "action": "accept",
+            "protocol": "udp",
+            "src_address_list": "Supervision",
+            "dst_port": [
+                "161"
+            ],
+            "comment": "Acces WAN SNMP"
+        },
+        {
+            "chain": "input",
+            "action": "accept",
+            "dst_address": "127.0.0.1",
+            "comment": "defconf: accept to local loopback (for CAPsMAN)"
+        },
+        {
+            "chain": "input",
+            "action": "drop",
+            "in_interface_list": "!LAN",
+            "comment": "defconf: drop all not coming from LAN"
+        },
+        {
+            "chain": "forward",
+            "action": "accept",
+            "ipsec_policy": "in,ipsec",
+            "comment": "defconf: accept in ipsec policy"
+        },
+        {
+            "chain": "forward",
+            "action": "accept",
+            "ipsec_policy": "out,ipsec",
+            "comment": "defconf: accept out ipsec policy"
+        },
+        {
+            "chain": "forward",
+            "action": "fasttrack-connection",
+            "hw_offload": true,
+            "connection_state": [
+                "established",
+                "related"
+            ],
+            "comment": "defconf: fasttrack",
+            "flags": [
+                "X"
+            ]
+        },
+        {
+            "chain": "forward",
+            "action": "accept",
+            "connection_state": [
+                "established",
+                "related",
+                "untracked"
+            ],
+            "comment": "defconf: accept established,related, untracked"
+        },
+        {
+            "chain": "forward",
+            "action": "drop",
+            "connection_state": [
+                "invalid"
+            ],
+            "comment": "defconf: drop invalid"
+        },
+        {
+            "chain": "forward",
+            "action": "drop",
+            "connection_state": [
+                "new"
+            ],
+            "connection_nat_state": "!dstnat",
+            "in_interface_list": "WAN",
+            "comment": "defconf: drop all from WAN not DSTNATed"
+        },
+        {
+            "chain": "input",
+            "action": "accept",
+            "src_address_list": "Eqinoxe",
+            "comment": "Input"
+        },
+        {
+            "chain": "input",
+            "connection_state": [
+                "established",
+                "related"
+            ],
+            "comment": "related established"
+        },
+        {
+            "chain": "forward",
+            "connection_state": [
+                "established",
+                "related"
+            ],
+            "src_mac_address": "67:33:EB:0E:EB:A8"
+        },
+        {
+            "chain": "forward",
+            "action": "drop",
+            "connection_state": [
+                "invalid"
+            ],
+            "protocol": "tcp",
+            "comment": "drop invalid connections"
+        },
+        {
+            "chain": "input",
+            "action": "drop",
+            "in_interface": "all-ppp",
+            "comment": "Block all entrant"
+        },
+        {
+            "chain": "input",
+            "action": "drop",
+            "in_interface": "all-ethernet"
+        }
+    ]
+}
