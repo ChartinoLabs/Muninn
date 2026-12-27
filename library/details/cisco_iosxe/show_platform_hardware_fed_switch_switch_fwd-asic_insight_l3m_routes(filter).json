@@ -1,0 +1,161 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> fwd-asic insight l3m_routes(<filter>)",
+  "schema": {
+    "name": "ShowFedInsightMulticastRoutesResult",
+    "fields": {
+      "switches": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Layer 2 switch global ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP version number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Multicast group address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Source IP address.",
+                "value": {
+                  "name": "Route",
+                  "fields": {
+                    "switch_cookie": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "vrf_cookie": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "l2_mcg_gid": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "l2_mcg_cookie": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "l3_mcg_gid": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "l3_mcg_cookie": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "snoop": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "bool",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "rpf_enabled": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "bool",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "rpf_path_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "rpf_path_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "rpf_fail_punt": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "bool",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "counter_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "counter_data": {
+                      "type": {
+                        "type": "list",
+                        "items": "int"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF global ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP version number.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Multicast group address.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Source IP address.",
+                "value": {
+                  "type": "ref",
+                  "name": "Route"
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "dev_ids": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
