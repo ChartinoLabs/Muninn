@@ -1,0 +1,161 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed switch <switch> acl info sdk feature <feature-name> dir <dir> detail asic <asic>",
+  "schema": {
+    "name": "ShowFedAclInfoSdkDetailResult",
+    "fields": {
+      "class_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "ACL class group ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "ACL direction.",
+            "value": {
+              "name": "ClassGroup",
+              "fields": {
+                "name": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "feature": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "protocol": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "policy_handle": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "acls": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "SDK ACL object ID.",
+                    "value": {
+                      "type": "list",
+                      "items": {
+                        "name": "SdkAcl",
+                        "fields": {
+                          "asic": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          },
+                          "num_aces": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "aces": {
+                            "type": {
+                              "type": "list",
+                              "items": {
+                                "name": "SdkAce",
+                                "fields": {
+                                  "protocol": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "key_mask": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Printed ACE key field name.",
+                                      "value": {
+                                        "name": "KeyMask",
+                                        "fields": {
+                                          "value": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "mask": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "result_action": {
+                                    "type": {
+                                      "name": "Action",
+                                      "fields": {
+                                        "punt": {
+                                          "type": "bool",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "drop": {
+                                          "type": "bool",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "mirror": {
+                                          "type": "bool",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "mir_cum": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "mir_cmd": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "counter": {
+                                          "type": "str",
+                                          "required": false,
+                                          "description": null
+                                        },
+                                        "count": {
+                                          "type": "int",
+                                          "required": false,
+                                          "description": null
+                                        }
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              }
+                            },
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
