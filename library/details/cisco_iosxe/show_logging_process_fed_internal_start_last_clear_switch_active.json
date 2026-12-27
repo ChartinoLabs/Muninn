@@ -1,0 +1,297 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show logging process fed internal start last clear switch active",
+  "schema": {
+    "name": "ShowLoggingProcessResult",
+    "fields": {
+      "requested_on": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "timezone": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "hostname": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "model": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "md_serial_number": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "window": {
+        "type": {
+          "name": "Window",
+          "fields": {
+            "days": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hours": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "minutes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "chassis": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis number or location.",
+          "value": {
+            "name": "ChassisActivity",
+            "fields": {
+              "actions": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "rp_slot": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "errors": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "decoder": {
+        "type": {
+          "name": "Decoder",
+          "fields": {
+            "levels": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "UTM statistic or level name.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "counters": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "UTM statistic or level name.",
+                "value": "int"
+              },
+              "required": true,
+              "description": null
+            },
+            "first_timestamp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "last_timestamp": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "process_filter": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "filter_rules": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_utm": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "total_utf": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "unique_streams": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "utf_streams": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "library_init": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "logs": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "LogEntry",
+            "fields": {
+              "timestamp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "process": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "instance": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "module": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "level": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "message": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "FED internal start last clear switch active output (decoder)",
+      "input": "Logging display requested on 2025/12/24 06:10:36 (UTC) for Hostname: [NGSVL], Model: [C9500X-28C8D], Version: [17.18.02], SN: [FDO24460AF2], MD_SN: [FDO2446000J]\n\nexecuting cmd on chassis: 1; rp slot: 0;  location: local ...\nUnified Decoder Library Init .. DONE\nFound 1 UTF Streams\n===========================================================\n======= Unified Trace Decoder Information/Statistics ======\n===========================================================\n----------------- Decoder Input Information ---------------\n===========================================================\n Num of Unique Streams .. 1\n Total UTF To Process ... 2\n Total UTM To Process ... 194446\n UTM Process Filter ..... fed\n MRST Filter Rules ...... 1\n===========================================================\n----------------- Decoder Output Information --------------\n===========================================================\n First UTM TimeStamp ............... 2025/12/24 06:04:58.686264592\n Last UTM TimeStamp ................ 2025/12/24 06:10:35.397489960\n UTM [Skipped / Rendered / Total] .. 194230 / 216 / 194446\n UTM [ENCODED] ..................... 216\n UTM [PLAIN TEXT] .................. 0\n UTM [DYN LIB] ..................... 0\n UTM [MODULE ID] ................... 0\n UTM [TDL TAN] ..................... 4\n UTM [APP CONTEXT] ................. 0\n UTM [MARKER] ...................... 0\n UTM [PCAP] ........................ 0\n UTM [LUID NOT FOUND] .............. 0\n UTM Level [EMERGENCY / ALERT / CRITICAL / ERROR] .. 0 / 0 / 0 / 0\n UTM Level [WARNING / NOTICE / INFO / DEBUG] ....... 216 / 0 / 0 / 0\n UTM Level [VERBOSE / NOISE / INVALID] ............. 0 / 0 / 0\n===========================================================",
+      "expected": {
+        "requested_on": "2025/12/24 06:10:36",
+        "timezone": "UTC",
+        "hostname": "NGSVL",
+        "model": "C9500X-28C8D",
+        "version": "17.18.02",
+        "serial_number": "FDO24460AF2",
+        "md_serial_number": "FDO2446000J",
+        "chassis": {
+          "1": {
+            "actions": [
+              "executing cmd on"
+            ],
+            "rp_slot": "0",
+            "location": "local"
+          }
+        },
+        "decoder": {
+          "levels": {
+            "EMERGENCY": 0,
+            "ALERT": 0,
+            "CRITICAL": 0,
+            "ERROR": 0,
+            "WARNING": 216,
+            "NOTICE": 0,
+            "INFO": 0,
+            "DEBUG": 0,
+            "VERBOSE": 0,
+            "NOISE": 0,
+            "INVALID": 0
+          },
+          "counters": {
+            "Skipped": 194230,
+            "Rendered": 216,
+            "Total": 194446,
+            "ENCODED": 216,
+            "PLAIN TEXT": 0,
+            "DYN LIB": 0,
+            "MODULE ID": 0,
+            "TDL TAN": 4,
+            "APP CONTEXT": 0,
+            "MARKER": 0,
+            "PCAP": 0,
+            "LUID NOT FOUND": 0
+          },
+          "library_init": "DONE",
+          "utf_streams": 1,
+          "unique_streams": 1,
+          "total_utf": 2,
+          "total_utm": 194446,
+          "process_filter": "fed",
+          "filter_rules": 1,
+          "first_timestamp": "2025/12/24 06:04:58.686264592",
+          "last_timestamp": "2025/12/24 06:10:35.397489960"
+        },
+        "logs": []
+      }
+    }
+  ]
+}
