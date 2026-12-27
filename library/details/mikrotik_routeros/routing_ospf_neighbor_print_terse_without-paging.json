@@ -1,0 +1,122 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "routing ospf neighbor print terse without-paging",
+  "schema": {
+    "name": "RoutingOspfNeighborPrintResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's OSPF router ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Local interface the neighbor is seen on.",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "address": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "priority": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "dr_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "backup_dr_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "state_changes": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ls_retransmits": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ls_requests": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "db_summaries": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "adjacency": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbors with and without an adjacency timer",
+      "input": " 0 instance=default router-id=1.2.3.4 address=1.2.3.58 interface=vlan1 priority=128 dr-address=0.0.0.0 backup-dr-address=0.0.0.0 state=Full state-changes=5 ls-retransmits=0 ls-requests=0 db-summaries=0 adjacency=7w5d8h47m54s\n 1 instance=default router-id=1.2.3.5 address=1.2.3.59 interface=vlan2 priority=128 dr-address=0.0.0.0 backup-dr-address=0.0.0.0 state=Full state-changes=5 ls-retransmits=0 ls-requests=0 db-summaries=0\n",
+      "expected": {
+        "instances": {
+          "default": {
+            "1.2.3.4": {
+              "vlan1": {
+                "address": "1.2.3.58",
+                "priority": 128,
+                "dr_address": "0.0.0.0",
+                "backup_dr_address": "0.0.0.0",
+                "state": "Full",
+                "state_changes": 5,
+                "ls_retransmits": 0,
+                "ls_requests": 0,
+                "db_summaries": 0,
+                "adjacency": "7w5d8h47m54s"
+              }
+            },
+            "1.2.3.5": {
+              "vlan2": {
+                "address": "1.2.3.59",
+                "priority": 128,
+                "dr_address": "0.0.0.0",
+                "backup_dr_address": "0.0.0.0",
+                "state": "Full",
+                "state_changes": 5,
+                "ls_retransmits": 0,
+                "ls_requests": 0,
+                "db_summaries": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

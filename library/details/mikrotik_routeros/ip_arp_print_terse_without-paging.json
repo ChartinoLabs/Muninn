@@ -1,0 +1,206 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip arp print terse without-paging",
+  "schema": {
+    "name": "IpArpPrintResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "ArpEntry",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "published": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "ref",
+              "name": "ArpEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Reachability states for entries in the main VRF",
+      "input": "0 DC address=192.168.1.100 mac-address=12:34:56:78:90:AC interface=bridge-lan published=no status=reachable vrf=main\n1 DC address=192.168.1.174 mac-address=12:34:56:78:90:AC interface=bridge-lan published=no status=stale vrf=main",
+      "expected": {
+        "vrfs": {
+          "main": {
+            "192.168.1.100": {
+              "mac_address": "12:34:56:78:90:AC",
+              "interface": "bridge-lan",
+              "published": false,
+              "status": "reachable",
+              "flags": [
+                "D",
+                "C"
+              ]
+            },
+            "192.168.1.174": {
+              "mac_address": "12:34:56:78:90:AC",
+              "interface": "bridge-lan",
+              "published": false,
+              "status": "stale",
+              "flags": [
+                "D",
+                "C"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Dynamic ARP entries with and without a MAC address",
+      "input": " 0 D  address=192.0.2.156 interface=dmz-1-vlan published=no\n 1 D  address=192.0.2.148 interface=dmz-1-vlan published=no\n 2 D  address=192.0.2.153 interface=dmz-1-vlan published=no\n 3 DC address=192.0.2.158 mac-address=12:34:56:78:90:AD interface=dmz-1-vlan published=no\n 4 D  address=192.0.2.150 interface=dmz-1-vlan published=no\n 5 D  address=192.0.2.155 interface=dmz-1-vlan published=no\n 6 D  address=192.0.2.147 interface=dmz-1-vlan published=no\n 7 DC address=192.0.2.152 mac-address=12:34:56:78:90:AD interface=dmz-1-vlan published=no\n 8 D  address=192.0.2.157 interface=dmz-1-vlan published=no\n 9 D  address=192.0.2.149 interface=dmz-1-vlan published=no\n10 D  address=192.0.2.154 interface=dmz-1-vlan published=no\n11 DC address=192.0.2.146 mac-address=12:34:56:78:90:AD interface=dmz-1-vlan published=no\n12 D  address=192.0.2.151 interface=dmz-1-vlan published=no\n",
+      "expected": {
+        "entries": {
+          "192.0.2.156": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.148": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.153": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.158": {
+            "mac_address": "12:34:56:78:90:AD",
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D",
+              "C"
+            ]
+          },
+          "192.0.2.150": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.155": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.147": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.152": {
+            "mac_address": "12:34:56:78:90:AD",
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D",
+              "C"
+            ]
+          },
+          "192.0.2.157": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.149": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.154": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          },
+          "192.0.2.146": {
+            "mac_address": "12:34:56:78:90:AD",
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D",
+              "C"
+            ]
+          },
+          "192.0.2.151": {
+            "interface": "dmz-1-vlan",
+            "published": false,
+            "flags": [
+              "D"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

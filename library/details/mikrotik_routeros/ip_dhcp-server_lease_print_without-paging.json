@@ -1,0 +1,161 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip dhcp-server lease print without-paging",
+  "schema": {
+    "name": "IpDhcpServerLeasePrintResult",
+    "fields": {
+      "leases": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Leased IPv4 address.",
+          "value": {
+            "name": "Lease",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "client_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "host_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rate_limit": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address_lists": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "dhcp_option": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "expires_after": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_seen": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "age": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_client_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "src_mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "class_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "unassigned": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MAC address of a client without a lease address.",
+          "value": {
+            "type": "ref",
+            "name": "Lease"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Waiting leases identified by MAC or IP address",
+      "input": "Flags: X - disabled, R - radius, D - dynamic, B - blocked \n #   ADDRESS                                 MAC-ADDRESS       HOST-NAME                     SERVER                     RATE-LIMIT                     STATUS  LAST-SEEN                               \n17:20:06 echo: system,error,critical login failure for user admin from 65.160.140.13 via ssh\n 0                                           AF:D6:C8:F2:36:16                                                                                         waiting never                                   \n 1 X 192.168.1.56                                                                                                       15                             waiting never                                   \n",
+      "expected": {
+        "unassigned": {
+          "AF:D6:C8:F2:36:16": {
+            "status": "waiting",
+            "last_seen": "never"
+          }
+        },
+        "leases": {
+          "192.168.1.56": {
+            "flags": [
+              "X"
+            ],
+            "rate_limit": "15",
+            "status": "waiting",
+            "last_seen": "never"
+          }
+        }
+      }
+    }
+  ]
+}

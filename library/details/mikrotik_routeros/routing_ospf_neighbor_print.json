@@ -1,0 +1,123 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "routing ospf neighbor print",
+  "schema": {
+    "name": "RoutingOspfNeighborPrintResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF process name or number.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's OSPF router ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Local interface the neighbor is seen on.",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "address": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "priority": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "dr_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "backup_dr_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "state_changes": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ls_retransmits": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ls_requests": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "db_summaries": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "adjacency": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Quoted adjacency states and timers",
+      "input": " 0 instance=default router-id=89.188.172.2 address=89.188.172.81 interface=vlan68 priority=128 dr-address=0.0.0.0 backup-dr-address=0.0.0.0 state=\"Full\" state-changes=5 ls-retransmits=0 ls-requests=0 db-summaries=0 adjacency=7w5d8h40m21s\n\n 1 instance=default router-id=89.188.172.3 address=89.188.172.93 interface=vlan71 priority=128 dr-address=0.0.0.0 backup-dr-address=0.0.0.0 state=\"Full\" state-changes=5 ls-retransmits=0 ls-requests=0 db-summaries=0 adjacency=7w5d8h40m21s\n",
+      "expected": {
+        "instances": {
+          "default": {
+            "89.188.172.2": {
+              "vlan68": {
+                "address": "89.188.172.81",
+                "priority": 128,
+                "dr_address": "0.0.0.0",
+                "backup_dr_address": "0.0.0.0",
+                "state": "Full",
+                "state_changes": 5,
+                "ls_retransmits": 0,
+                "ls_requests": 0,
+                "db_summaries": 0,
+                "adjacency": "7w5d8h40m21s"
+              }
+            },
+            "89.188.172.3": {
+              "vlan71": {
+                "address": "89.188.172.93",
+                "priority": 128,
+                "dr_address": "0.0.0.0",
+                "backup_dr_address": "0.0.0.0",
+                "state": "Full",
+                "state_changes": 5,
+                "ls_retransmits": 0,
+                "ls_requests": 0,
+                "db_summaries": 0,
+                "adjacency": "7w5d8h40m21s"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip dns cache print terse without-paging",
+  "schema": {
+    "name": "IpDnsCachePrintTerseResult",
+    "fields": {
+      "records": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "DNS name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "DNS record type.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Record data for this name and type.",
+              "value": {
+                "name": "Record",
+                "fields": {
+                  "ttl": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and IPv6 records sharing a name",
+      "input": "0 type=A data=216.58.215.142 name=google.com ttl=1m44s\n1 type=AAAA data=2a00:1450:4003:804::200e name=google.com ttl=1m24s",
+      "expected": {
+        "records": {
+          "google.com": {
+            "A": {
+              "216.58.215.142": {
+                "ttl": "1m44s"
+              }
+            },
+            "AAAA": {
+              "2a00:1450:4003:804::200e": {
+                "ttl": "1m24s"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

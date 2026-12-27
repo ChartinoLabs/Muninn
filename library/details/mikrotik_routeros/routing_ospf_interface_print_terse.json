@@ -1,0 +1,228 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "routing ospf interface print terse",
+  "schema": {
+    "name": "RoutingOspfInterfacePrintTerseResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF interface instance ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "OspfInterface",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "comment": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "area": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "network_type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "cost": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "authentication": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "authentication_key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "authentication_key_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "retransmit_interval": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "transmit_delay": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "hello_interval": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "dead_interval": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "use_bfd": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "addresses": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF address including its interface suffix.",
+          "value": {
+            "type": "ref",
+            "name": "OspfInterface"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Named interfaces with authentication settings and flags",
+      "input": " 0  P interface=all cost=10 priority=1 authentication=none authentication-key=foo authentication-key-id=1 network-type=broadcast instance-id=0 retransmit-interval=5s transmit-delay=1s hello-interval=10s dead-interval=40s use-bfd=no\n 1    comment=ospf comment interface=vlan906@bond1 cost=10 priority=1 authentication=none authentication-key=\"bar\" authentication-key-id=1 network-type=broadcast instance-id=0 retransmit-interval=5s transmit-delay=1s hello-interval=10s dead-interval=40s use-bfd=no\n 2 DP interface=lo0 cost=10 priority=1 authentication=none authentication-key=\"\" authentication-key-id=1 network-type=broadcast instance-id=0 retransmit-interval=5s transmit-delay=1s hello-interval=10s dead-interval=40s use-bfd=no\n",
+      "expected": {
+        "instances": {
+          "0": {
+            "all": {
+              "cost": 10,
+              "priority": 1,
+              "authentication": "none",
+              "authentication_key": "foo",
+              "authentication_key_id": 1,
+              "network_type": "broadcast",
+              "retransmit_interval": "5s",
+              "transmit_delay": "1s",
+              "hello_interval": "10s",
+              "dead_interval": "40s",
+              "use_bfd": false,
+              "flags": [
+                "P"
+              ]
+            },
+            "vlan906@bond1": {
+              "comment": "ospf comment",
+              "cost": 10,
+              "priority": 1,
+              "authentication": "none",
+              "authentication_key": "bar",
+              "authentication_key_id": 1,
+              "network_type": "broadcast",
+              "retransmit_interval": "5s",
+              "transmit_delay": "1s",
+              "hello_interval": "10s",
+              "dead_interval": "40s",
+              "use_bfd": false
+            },
+            "lo0": {
+              "cost": 10,
+              "priority": 1,
+              "authentication": "none",
+              "authentication_key_id": 1,
+              "network_type": "broadcast",
+              "retransmit_interval": "5s",
+              "transmit_delay": "1s",
+              "hello_interval": "10s",
+              "dead_interval": "40s",
+              "use_bfd": false,
+              "flags": [
+                "D",
+                "P"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Scoped addresses with area and state",
+      "input": "0 D address=1.1.1.1%vlan11@vlan975@sfp-sfpplus1 area=INET-v2 state=ptp network-type=ptp cost=1400 use-bfd=no retransmit-interval=5s transmit-delay=1s hello-interval=1s dead-interval=4s\n1 D address=1.1.1.1%vlan10@vlan975@sfp-sfpplus1 area=MGMT-v2 state=ptp network-type=ptp cost=10 use-bfd=no retransmit-interval=5s transmit-delay=1s hello-interval=10s dead-interval=40s\n2 D address=1.1.1.1%Lo0 area=MGMT-v2 state=passive network-type=broadcast cost=1 priority=128 use-bfd=no retransmit-interval=5s transmit-delay=1s hello-interval=10s dead-interval=40s\n",
+      "expected": {
+        "addresses": {
+          "1.1.1.1%vlan11@vlan975@sfp-sfpplus1": {
+            "area": "INET-v2",
+            "state": "ptp",
+            "network_type": "ptp",
+            "cost": 1400,
+            "use_bfd": false,
+            "retransmit_interval": "5s",
+            "transmit_delay": "1s",
+            "hello_interval": "1s",
+            "dead_interval": "4s",
+            "flags": [
+              "D"
+            ]
+          },
+          "1.1.1.1%vlan10@vlan975@sfp-sfpplus1": {
+            "area": "MGMT-v2",
+            "state": "ptp",
+            "network_type": "ptp",
+            "cost": 10,
+            "use_bfd": false,
+            "retransmit_interval": "5s",
+            "transmit_delay": "1s",
+            "hello_interval": "10s",
+            "dead_interval": "40s",
+            "flags": [
+              "D"
+            ]
+          },
+          "1.1.1.1%Lo0": {
+            "area": "MGMT-v2",
+            "state": "passive",
+            "network_type": "broadcast",
+            "cost": 1,
+            "priority": 128,
+            "use_bfd": false,
+            "retransmit_interval": "5s",
+            "transmit_delay": "1s",
+            "hello_interval": "10s",
+            "dead_interval": "40s",
+            "flags": [
+              "D"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

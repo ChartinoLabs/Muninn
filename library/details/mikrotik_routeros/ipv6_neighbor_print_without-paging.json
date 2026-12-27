@@ -1,0 +1,78 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ipv6 neighbor print without-paging",
+  "schema": {
+    "name": "Ipv6NeighborPrintResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "Neighbor",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "mac_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multicast and unicast neighbors including failed resolution",
+      "input": "Flags: R - router \n 0   address=ff02::5 interface=main mac-address=33:33:00:00:00:05 status=\"noarp\" \n\n 1   address=ff02::1 interface=main mac-address=33:33:00:00:00:01 status=\"noarp\" \n\n 2 R address=fe80::d7:4cff:fec1:2e32 interface=main mac-address=00:0C:42:28:79:45 status=\"stale\" \n\n 3   address=2a05:c100:1d::351c interface=bridge-lan status=\"failed\"\n",
+      "expected": {
+        "interfaces": {
+          "main": {
+            "ff02::5": {
+              "mac_address": "33:33:00:00:00:05",
+              "status": "noarp"
+            },
+            "ff02::1": {
+              "mac_address": "33:33:00:00:00:01",
+              "status": "noarp"
+            },
+            "fe80::d7:4cff:fec1:2e32": {
+              "mac_address": "00:0C:42:28:79:45",
+              "status": "stale",
+              "flags": [
+                "R"
+              ]
+            }
+          },
+          "bridge-lan": {
+            "2a05:c100:1d::351c": {
+              "status": "failed"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

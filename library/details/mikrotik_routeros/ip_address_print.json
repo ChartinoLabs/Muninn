@@ -1,0 +1,205 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip address print",
+  "schema": {
+    "name": "IpAddressPrintResult",
+    "fields": {
+      "addresses": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Address",
+              "fields": {
+                "network": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "comment": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Numbered comments and dynamic or disabled address assignments",
+      "input": "Flags: X - disabled, I - invalid, D - dynamic\n #   ADDRESS            NETWORK         INTERFACE\n 0   1.2.3.6/30         1.2.3.4         ether1\n 1   ;;; test ip1\n     192.167.1.5/27     192.167.1.0     eth2_vlan1\n 2 D 192.168.1.53/24    192.168.1.0     lte1\n 3 X ;;; test ip2\n     192.167.1.99/27    192.167.1.0     eth2_vlan2\n",
+      "expected": {
+        "addresses": {
+          "1.2.3.6/30": {
+            "ether1": {
+              "network": "1.2.3.4"
+            }
+          },
+          "192.167.1.5/27": {
+            "eth2_vlan1": {
+              "comment": "test ip1",
+              "network": "192.167.1.0"
+            }
+          },
+          "192.168.1.53/24": {
+            "lte1": {
+              "flags": [
+                "D"
+              ],
+              "network": "192.168.1.0"
+            }
+          },
+          "192.167.1.99/27": {
+            "eth2_vlan2": {
+              "flags": [
+                "X"
+              ],
+              "comment": "test ip2",
+              "network": "192.167.1.0"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Combined disabled and invalid flags",
+      "input": "Flags: X - disabled, I - invalid, D - dynamic\n #   ADDRESS            NETWORK         INTERFACE\n 0   10.156.1.229/30    10.156.1.228    ether4_CiscoPhone3\n 1   10.152.1.229/30    10.152.1.228    ether5_KFCcisco\n 2   10.160.1.229/30    10.160.1.228    ether2_BOX\n 3 XI 10.100.3.200/27    10.100.3.192    bridge70\n",
+      "expected": {
+        "addresses": {
+          "10.156.1.229/30": {
+            "ether4_CiscoPhone3": {
+              "network": "10.156.1.228"
+            }
+          },
+          "10.152.1.229/30": {
+            "ether5_KFCcisco": {
+              "network": "10.152.1.228"
+            }
+          },
+          "10.160.1.229/30": {
+            "ether2_BOX": {
+              "network": "10.160.1.228"
+            }
+          },
+          "10.100.3.200/27": {
+            "bridge70": {
+              "flags": [
+                "X",
+                "I"
+              ],
+              "network": "10.100.3.192"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Standalone comments with no flags legend",
+      "input": "Columns: ADDRESS, NETWORK, INTERFACE\n# ADDRESS           NETWORK        INTERFACE\n0 100.64.3.207/27   100.64.3.192   vlan906  \n1 100.64.1.207/27   100.64.1.192   vlan991  \n;;; MGMT Loopback\n2 100.64.1.135/32   100.64.1.135   Lo0      \n;;; INET Loopback\n3 1.1.1.1/32        1.1.1.1        Lo1      \n;;; INET\n4 1.1.1.82/30       1.1.1.80       vlan203  \n;;; INET\n5 1.1.1.86/30       1.1.1.84       vlan204\n",
+      "expected": {
+        "addresses": {
+          "100.64.3.207/27": {
+            "vlan906": {
+              "network": "100.64.3.192"
+            }
+          },
+          "100.64.1.207/27": {
+            "vlan991": {
+              "network": "100.64.1.192"
+            }
+          },
+          "100.64.1.135/32": {
+            "Lo0": {
+              "comment": "MGMT Loopback",
+              "network": "100.64.1.135"
+            }
+          },
+          "1.1.1.1/32": {
+            "Lo1": {
+              "comment": "INET Loopback",
+              "network": "1.1.1.1"
+            }
+          },
+          "1.1.1.82/30": {
+            "vlan203": {
+              "comment": "INET",
+              "network": "1.1.1.80"
+            }
+          },
+          "1.1.1.86/30": {
+            "vlan204": {
+              "comment": "INET",
+              "network": "1.1.1.84"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Same prefix assigned to different interfaces",
+      "input": "Flags: X - DISABLED, I - INVALID, D - DYNAMIC\nColumns: ADDRESS, NETWORK, INTERFACE\n #   ADDRESS            NETWORK         INTERFACE\n;;; Tech Access\n 0   192.168.10.1/24    192.168.10.0    sfp-sfpplus10\n;;; BACKHAUL DISABLED\n 2 X 1.1.1.1/29   1.1.1.0   vlan4009@bond1\n;;; FIBRE BACKHAUL\n 3 X 1.1.1.1/30  1.1.1.0  sfp-sfpplus2\n;;; BACKHAUL DISABLED\n 4 I 1.1.1.1/29   1.1.1.0   vlan4011@bond1\n 5 D 1.1.1.1/32   1.1.1.1    pppoe-out1\n",
+      "expected": {
+        "addresses": {
+          "192.168.10.1/24": {
+            "sfp-sfpplus10": {
+              "comment": "Tech Access",
+              "network": "192.168.10.0"
+            }
+          },
+          "1.1.1.1/29": {
+            "vlan4009@bond1": {
+              "comment": "BACKHAUL DISABLED",
+              "flags": [
+                "X"
+              ],
+              "network": "1.1.1.0"
+            },
+            "vlan4011@bond1": {
+              "comment": "BACKHAUL DISABLED",
+              "flags": [
+                "I"
+              ],
+              "network": "1.1.1.0"
+            }
+          },
+          "1.1.1.1/30": {
+            "sfp-sfpplus2": {
+              "comment": "FIBRE BACKHAUL",
+              "flags": [
+                "X"
+              ],
+              "network": "1.1.1.0"
+            }
+          },
+          "1.1.1.1/32": {
+            "pppoe-out1": {
+              "flags": [
+                "D"
+              ],
+              "network": "1.1.1.1"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

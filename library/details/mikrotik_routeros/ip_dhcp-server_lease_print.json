@@ -1,0 +1,167 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip dhcp-server lease print",
+  "schema": {
+    "name": "IpDhcpServerLeasePrintResult",
+    "fields": {
+      "leases": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Leased IPv4 address.",
+          "value": {
+            "name": "Lease",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "client_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "host_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rate_limit": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address_lists": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "dhcp_option": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "expires_after": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_seen": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "age": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_client_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "src_mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "class_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "unassigned": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MAC address of a client without a lease address.",
+          "value": {
+            "type": "ref",
+            "name": "Lease"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Lease table without a rate limit column",
+      "input": "Flags: D - DYNAMIC\nColumns: ADDRESS, MAC-ADDRESS, HOST-NAME, SERVER, STATUS, LAST-SEEN\n #   ADDRESS     MAC-ADDRESS        HOST-NAME    SERVER   STATUS  LAST-SEEN\n0  D 10.0.1.94   BA:98:2C:BD:EA:47  raspberrypi  Clients  bound   3m6s     \n1  D 10.0.1.99   DE:6E:70:C0:CC:B2  raspberrypi  Clients  bound   2m48s    \n",
+      "expected": {
+        "leases": {
+          "10.0.1.94": {
+            "flags": [
+              "D"
+            ],
+            "mac_address": "BA:98:2C:BD:EA:47",
+            "host_name": "raspberrypi",
+            "server": "Clients",
+            "status": "bound",
+            "last_seen": "3m6s"
+          },
+          "10.0.1.99": {
+            "flags": [
+              "D"
+            ],
+            "mac_address": "DE:6E:70:C0:CC:B2",
+            "host_name": "raspberrypi",
+            "server": "Clients",
+            "status": "bound",
+            "last_seen": "2m48s"
+          }
+        }
+      }
+    }
+  ]
+}

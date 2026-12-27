@@ -1,0 +1,236 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "routing bgp peer print status",
+  "schema": {
+    "name": "RoutingBgpPeerPrintStatusResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP instance name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "BGP peer name.",
+            "value": {
+              "name": "Peer",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "remote_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "remote_as": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_md5_key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nexthop_choice": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "multihop": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "route_reflect": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "hold_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "keepalive_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ttl": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "in_filter": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "out_filter": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "address_families": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "update_source": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "default_originate": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "remove_private_as": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "as_override": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "passive": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "use_bfd": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "remote_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "local_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "uptime": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "prefix_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "updates_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "updates_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "withdrawn_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "withdrawn_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remote_hold_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "used_hold_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "used_keepalive_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "refresh_capability": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "as4_capability": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Wrapped peer settings without session counters",
+      "input": "Flags: X - disabled, E - established\n 0   name=\"peer1\" instance=default remote-address=192.168.1.134 remote-as=65001 tcp-md5-key=\"\" nexthop-choice=default multihop=no route-reflect=no hold-time=3m\n     ttl=255 in-filter=\"\" out-filter=\"\" address-families=ip,ipv6 default-originate=never remove-private-as=no as-override=no passive=no use-bfd=no state=opensent\n",
+      "expected": {
+        "instances": {
+          "default": {
+            "peer1": {
+              "remote_address": "192.168.1.134",
+              "remote_as": "65001",
+              "nexthop_choice": "default",
+              "multihop": false,
+              "route_reflect": false,
+              "hold_time": "3m",
+              "ttl": 255,
+              "address_families": [
+                "ip",
+                "ipv6"
+              ],
+              "default_originate": "never",
+              "remove_private_as": false,
+              "as_override": false,
+              "passive": false,
+              "use_bfd": false,
+              "state": "opensent"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

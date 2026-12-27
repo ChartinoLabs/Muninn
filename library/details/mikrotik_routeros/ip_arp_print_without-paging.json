@@ -1,0 +1,114 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip arp print without-paging",
+  "schema": {
+    "name": "IpArpPrintResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "ArpEntry",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "published": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "type": "ref",
+              "name": "ArpEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Status column and interleaved console message",
+      "input": "Flags: D - DYNAMIC; C - COMPLETE\nColumns: ADDRESS, MAC-ADDRESS, INTERFACE, STATUS\n#    ADDRESS       MAC-ADDRESS        INTERFACE   STATUS   \n0 DC 192.168.1.10  50:50:40:40:2E:C1  bridge-lan  stale    \n17:20:06 echo: system,error,critical login failure for user admin from 80.100.100.11 via ssh\n1 D 192.168.1.11  C7:50:40:40:2A:C1  bridge-lan  reachable\n",
+      "expected": {
+        "entries": {
+          "192.168.1.10": {
+            "flags": [
+              "D",
+              "C"
+            ],
+            "mac_address": "50:50:40:40:2E:C1",
+            "interface": "bridge-lan",
+            "status": "stale"
+          },
+          "192.168.1.11": {
+            "flags": [
+              "D"
+            ],
+            "mac_address": "C7:50:40:40:2A:C1",
+            "interface": "bridge-lan",
+            "status": "reachable"
+          }
+        }
+      }
+    },
+    {
+      "name": "ARP table with a blank MAC address and a console message",
+      "input": "Flags: X - disabled, I - invalid, H - DHCP, D - dynamic, P - published, C - complete \n #    ADDRESS         MAC-ADDRESS       INTERFACE                                                                                                                                                      \n 0 D  185.163.212.158                   dmz-1-vlan                                                                                                                                                     \n17:20:06 echo: system,error,critical login failure for user admin from 65.160.140.13 via ssh\n 1    185.163.212.159 AF:D6:C8:F2:36:16 vlan-2                                                                                                                                                     \n",
+      "expected": {
+        "entries": {
+          "185.163.212.158": {
+            "flags": [
+              "D"
+            ],
+            "interface": "dmz-1-vlan"
+          },
+          "185.163.212.159": {
+            "mac_address": "AF:D6:C8:F2:36:16",
+            "interface": "vlan-2"
+          }
+        }
+      }
+    }
+  ]
+}

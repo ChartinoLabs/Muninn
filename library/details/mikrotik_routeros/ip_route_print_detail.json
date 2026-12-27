@@ -1,0 +1,279 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip route print detail",
+  "schema": {
+    "name": "IpRoutePrintDetailResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "Route",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "comment": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pref_src": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "gateway": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "gateway_status": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "immediate_gw": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "distance": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "scope": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "target_scope": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "vrf_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "routing_mark": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "check_gateway": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bgp_as_path": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bgp_local_pref": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "bgp_origin": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "received_from": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "suppress_hw_offload": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "local_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routing_tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing table name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "list",
+              "items": {
+                "type": "ref",
+                "name": "Route"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated destinations, recursive gateways, and a blackhole route",
+      "input": "Flags: X - disabled, A - active, D - dynamic, C - connect, S - static, r - rip, b - bgp, o - ospf, m - mme, B - blackhole, U - unreachable, P - prohibit\n 0 ADS  dst-address=0.0.0.0/0 gateway=192.168.8.1 gateway-status=192.168.8.1 reachable via  lte1 distance=2 scope=30 target-scope=10 vrf-interface=lte1\n\n 1 ADC  dst-address=10.160.1.228/30 pref-src=10.160.1.230 gateway=ether1 gateway-status=ether1 reachable distance=0 scope=10\n\n 2 A S  dst-address=10.213.20.64/32 gateway=10.160.1.229 gateway-status=10.160.1.229 reachable via  ether1 distance=1 scope=30 target-scope=10\n\n 3 A S  ;;; to Internet\n        dst-address=0.0.0.0/0 gateway=10.160.1.230 gateway-status=10.160.1.230 reachable via ether2 distance=1 scope=30 target-scope=10 routing-mark=to-reserve\n\n 4 A S  dst-address=0.0.0.0/0 gateway=1.2.3.4 gateway-status=1.2.3.4 recursive via 10.152.1.230 ether5 distance=1 scope=30 target-scope=10 routing-mark=Free_Wi-Fi\n\n 5 A SB dst-address=10.0.0.0/8 type=blackhole distance=100 routing-mark=Free_Wi-Fi\n\n 6 A S  dst-address=0.0.0.0/0 gateway=1.2.3.4 gateway-status=1.2.3.4 recursive via 10.152.1.230 ether5 check-gateway=ping distance=1 scope=30 target-scope=10\n",
+      "expected": {
+        "routes": {
+          "0.0.0.0/0": [
+            {
+              "gateway": [
+                "192.168.8.1"
+              ],
+              "gateway_status": [
+                "192.168.8.1 reachable via  lte1"
+              ],
+              "distance": 2,
+              "scope": 30,
+              "target_scope": 10,
+              "vrf_interface": "lte1",
+              "flags": [
+                "A",
+                "D",
+                "S"
+              ]
+            },
+            {
+              "gateway": [
+                "10.160.1.230"
+              ],
+              "gateway_status": [
+                "10.160.1.230 reachable via ether2"
+              ],
+              "distance": 1,
+              "scope": 30,
+              "target_scope": 10,
+              "routing_mark": "to-reserve",
+              "comment": "to Internet",
+              "flags": [
+                "A",
+                "S"
+              ]
+            },
+            {
+              "gateway": [
+                "1.2.3.4"
+              ],
+              "gateway_status": [
+                "1.2.3.4 recursive via 10.152.1.230 ether5"
+              ],
+              "distance": 1,
+              "scope": 30,
+              "target_scope": 10,
+              "routing_mark": "Free_Wi-Fi",
+              "flags": [
+                "A",
+                "S"
+              ]
+            },
+            {
+              "gateway": [
+                "1.2.3.4"
+              ],
+              "gateway_status": [
+                "1.2.3.4 recursive via 10.152.1.230 ether5"
+              ],
+              "check_gateway": "ping",
+              "distance": 1,
+              "scope": 30,
+              "target_scope": 10,
+              "flags": [
+                "A",
+                "S"
+              ]
+            }
+          ],
+          "10.160.1.228/30": [
+            {
+              "pref_src": "10.160.1.230",
+              "gateway": [
+                "ether1"
+              ],
+              "gateway_status": [
+                "ether1 reachable"
+              ],
+              "distance": 0,
+              "scope": 10,
+              "flags": [
+                "A",
+                "D",
+                "C"
+              ]
+            }
+          ],
+          "10.213.20.64/32": [
+            {
+              "gateway": [
+                "10.160.1.229"
+              ],
+              "gateway_status": [
+                "10.160.1.229 reachable via  ether1"
+              ],
+              "distance": 1,
+              "scope": 30,
+              "target_scope": 10,
+              "flags": [
+                "A",
+                "S"
+              ]
+            }
+          ],
+          "10.0.0.0/8": [
+            {
+              "type": "blackhole",
+              "distance": 100,
+              "routing_mark": "Free_Wi-Fi",
+              "flags": [
+                "A",
+                "S",
+                "B"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

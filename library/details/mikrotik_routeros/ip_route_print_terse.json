@@ -1,0 +1,248 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip route print terse",
+  "schema": {
+    "name": "IpRoutePrintDetailResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "Route",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "comment": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "pref_src": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "gateway": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "gateway_status": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "immediate_gw": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "distance": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "scope": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "target_scope": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "vrf_interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "routing_mark": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "check_gateway": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bgp_as_path": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "bgp_local_pref": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "bgp_origin": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "received_from": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "suppress_hw_offload": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "local_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routing_tables": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing table name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "list",
+              "items": {
+                "type": "ref",
+                "name": "Route"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv6 routes with reachable and unreachable gateways",
+      "input": " 0 ADS  dst-address=::/0 gateway=pppoe-out1 gateway-status=pppoe-out1 reachable distance=100 scope=30 target-scope=10 \n 1 ADC  dst-address=2a05:c100:7::/64 gateway=bridge-lan gateway-status=bridge-lan reachable distance=0 scope=10 \n 2   S  dst-address=9bb8:baac:d400::/38 gateway=ether4 gateway-status=ether4 unreachable distance=44 scope=30 target-scope=10 \n17:20:06 echo: system,error,critical login failure for user admin from 65.160.140.13 via ssh\n 3 X S  dst-address=ec64:a7fd:bc1c:14c:7960:5000::/84 gateway=ether2 gateway-status=ether2 inactive distance=7 scope=30 target-scope=10 \n 4   S  dst-address=fd79:f1d4:a400::/39 gateway=ether5 gateway-status=ether5 unreachable distance=24 scope=30 target-scope=10 \n",
+      "expected": {
+        "routes": {
+          "::/0": [
+            {
+              "gateway": [
+                "pppoe-out1"
+              ],
+              "gateway_status": [
+                "pppoe-out1 reachable"
+              ],
+              "distance": 100,
+              "scope": 30,
+              "target_scope": 10,
+              "flags": [
+                "A",
+                "D",
+                "S"
+              ]
+            }
+          ],
+          "2a05:c100:7::/64": [
+            {
+              "gateway": [
+                "bridge-lan"
+              ],
+              "gateway_status": [
+                "bridge-lan reachable"
+              ],
+              "distance": 0,
+              "scope": 10,
+              "flags": [
+                "A",
+                "D",
+                "C"
+              ]
+            }
+          ],
+          "9bb8:baac:d400::/38": [
+            {
+              "gateway": [
+                "ether4"
+              ],
+              "gateway_status": [
+                "ether4 unreachable"
+              ],
+              "distance": 44,
+              "scope": 30,
+              "target_scope": 10,
+              "flags": [
+                "S"
+              ]
+            }
+          ],
+          "ec64:a7fd:bc1c:14c:7960:5000::/84": [
+            {
+              "gateway": [
+                "ether2"
+              ],
+              "gateway_status": [
+                "ether2 inactive"
+              ],
+              "distance": 7,
+              "scope": 30,
+              "target_scope": 10,
+              "flags": [
+                "X",
+                "S"
+              ]
+            }
+          ],
+          "fd79:f1d4:a400::/39": [
+            {
+              "gateway": [
+                "ether5"
+              ],
+              "gateway_status": [
+                "ether5 unreachable"
+              ],
+              "distance": 24,
+              "scope": 30,
+              "target_scope": 10,
+              "flags": [
+                "S"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

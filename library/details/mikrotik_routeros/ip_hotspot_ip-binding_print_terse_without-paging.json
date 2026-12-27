@@ -1,0 +1,79 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip hotspot ip-binding print terse without-paging",
+  "schema": {
+    "name": "IpHotspotIpBindingPrintTerseResult",
+    "fields": {
+      "bindings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MAC address of the hotspot client.",
+          "value": {
+            "name": "Binding",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "server": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "to_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bypassed client and translated address binding",
+      "input": "0 P comment=Sonda_Mantenimiento mac-address=D8:3A:DD:48:B6:1C server=server1 type=bypassed\n1   mac-address=B0:4A:B4:76:A9:5D address=10.0.1.98 to-address=10.0.1.98 server=server1\n",
+      "expected": {
+        "bindings": {
+          "D8:3A:DD:48:B6:1C": {
+            "comment": "Sonda_Mantenimiento",
+            "server": "server1",
+            "type": "bypassed",
+            "flags": [
+              "P"
+            ]
+          },
+          "B0:4A:B4:76:A9:5D": {
+            "address": "10.0.1.98",
+            "to_address": "10.0.1.98",
+            "server": "server1"
+          }
+        }
+      }
+    }
+  ]
+}

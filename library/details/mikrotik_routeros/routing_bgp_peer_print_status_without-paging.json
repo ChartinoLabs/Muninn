@@ -1,0 +1,357 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "routing bgp peer print status without-paging",
+  "schema": {
+    "name": "RoutingBgpPeerPrintStatusResult",
+    "fields": {
+      "instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP instance name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "BGP peer name.",
+            "value": {
+              "name": "Peer",
+              "fields": {
+                "flags": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "remote_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "remote_as": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "tcp_md5_key": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "nexthop_choice": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "multihop": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "route_reflect": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "hold_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "keepalive_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ttl": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "in_filter": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "out_filter": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "address_families": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "update_source": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "default_originate": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "remove_private_as": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "as_override": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "passive": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "use_bfd": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "remote_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "local_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "uptime": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "prefix_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "updates_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "updates_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "withdrawn_sent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "withdrawn_received": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "remote_hold_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "used_hold_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "used_keepalive_time": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "refresh_capability": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "as4_capability": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Established peers with update sources and session counters",
+      "input": "Flags: X - disabled, E - established\n 0 E name=\"SRV-R1\" instance=default remote-address=1.2.3.4 remote-as=8491 tcp-md5-key=\"\" nexthop-choice=default multihop=no route-reflect=no hold-time=3m ttl=255 in-filter=INTERNAL-RR-IN out-filter=INTERNAL-RR-OUT address-families=ip update-source=Loopback0 default-originate=never remove-private-as=no as-override=no passive=no use-bfd=no remote-id=1.2.3.4 local-address=1.2.3.44 uptime=7w6d1h49m36s prefix-count=1836 updates-sent=331 updates-received=237257 withdrawn-sent=301 withdrawn-received=84853 remote-hold-time=1m30s used-hold-time=1m30s used-keepalive-time=30s refresh-capability=yes as4-capability=yes state=established\n\n 1 E name=\"SRV-R2\" instance=default remote-address=1.2.3.5 remote-as=8491 tcp-md5-key=\"\" nexthop-choice=default multihop=no route-reflect=no hold-time=3m ttl=255 in-filter=INTERNAL-RR-IN out-filter=INTERNAL-RR-OUT address-families=ip update-source=Loopback0 default-originate=never remove-private-as=no as-override=no passive=no use-bfd=no remote-id=1.2.3.5 local-address=1.2.3.44 uptime=7w6d1h49m43s prefix-count=1835 updates-sent=331 updates-received=243335 withdrawn-sent=301 withdrawn-received=84680 remote-hold-time=1m30s used-hold-time=1m30s used-keepalive-time=30s refresh-capability=yes as4-capability=yes state=established\n",
+      "expected": {
+        "instances": {
+          "default": {
+            "SRV-R1": {
+              "remote_address": "1.2.3.4",
+              "remote_as": "8491",
+              "nexthop_choice": "default",
+              "multihop": false,
+              "route_reflect": false,
+              "hold_time": "3m",
+              "ttl": 255,
+              "in_filter": "INTERNAL-RR-IN",
+              "out_filter": "INTERNAL-RR-OUT",
+              "address_families": [
+                "ip"
+              ],
+              "update_source": "Loopback0",
+              "default_originate": "never",
+              "remove_private_as": false,
+              "as_override": false,
+              "passive": false,
+              "use_bfd": false,
+              "remote_id": "1.2.3.4",
+              "local_address": "1.2.3.44",
+              "uptime": "7w6d1h49m36s",
+              "prefix_count": 1836,
+              "updates_sent": 331,
+              "updates_received": 237257,
+              "withdrawn_sent": 301,
+              "withdrawn_received": 84853,
+              "remote_hold_time": "1m30s",
+              "used_hold_time": "1m30s",
+              "used_keepalive_time": "30s",
+              "refresh_capability": true,
+              "as4_capability": true,
+              "state": "established",
+              "flags": [
+                "E"
+              ]
+            },
+            "SRV-R2": {
+              "remote_address": "1.2.3.5",
+              "remote_as": "8491",
+              "nexthop_choice": "default",
+              "multihop": false,
+              "route_reflect": false,
+              "hold_time": "3m",
+              "ttl": 255,
+              "in_filter": "INTERNAL-RR-IN",
+              "out_filter": "INTERNAL-RR-OUT",
+              "address_families": [
+                "ip"
+              ],
+              "update_source": "Loopback0",
+              "default_originate": "never",
+              "remove_private_as": false,
+              "as_override": false,
+              "passive": false,
+              "use_bfd": false,
+              "remote_id": "1.2.3.5",
+              "local_address": "1.2.3.44",
+              "uptime": "7w6d1h49m43s",
+              "prefix_count": 1835,
+              "updates_sent": 331,
+              "updates_received": 243335,
+              "withdrawn_sent": 301,
+              "withdrawn_received": 84680,
+              "remote_hold_time": "1m30s",
+              "used_hold_time": "1m30s",
+              "used_keepalive_time": "30s",
+              "refresh_capability": true,
+              "as4_capability": true,
+              "state": "established",
+              "flags": [
+                "E"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Idle and established peers using the default TTL",
+      "input": "Flags: X - disabled, E - established \n 0 E name=\"Hub02\" instance=default remote-address=172.16.66.254 remote-as=64564 tcp-md5-key=\"\" nexthop-choice=default multihop=no route-reflect=no hold-time=9s keepalive-time=3s ttl=default in-filter=\"\" out-filter=bgp_out_isp2 address-families=ip default-originate=never remove-private-as=no as-override=no passive=no use-bfd=no remote-id=100.64.164.253 local-address=172.16.66.1 uptime=5w3d1h12m48s prefix-count=8 updates-sent=43 updates-received=361 withdrawn-sent=42 withdrawn-received=353 \n     remote-hold-time=9s used-hold-time=9s used-keepalive-time=3s refresh-capability=yes as4-capability=yes state=established \n\n 1   name=\"Hub01\" instance=default remote-address=172.16.65.254 remote-as=64564 tcp-md5-key=\"\" nexthop-choice=default multihop=no route-reflect=no hold-time=9s keepalive-time=3s ttl=default in-filter=bgp_in_isp1 out-filter=\"\" address-families=ip default-originate=never remove-private-as=no as-override=no passive=no use-bfd=no state=idle \n",
+      "expected": {
+        "instances": {
+          "default": {
+            "Hub02": {
+              "remote_address": "172.16.66.254",
+              "remote_as": "64564",
+              "nexthop_choice": "default",
+              "multihop": false,
+              "route_reflect": false,
+              "hold_time": "9s",
+              "keepalive_time": "3s",
+              "ttl": "default",
+              "out_filter": "bgp_out_isp2",
+              "address_families": [
+                "ip"
+              ],
+              "default_originate": "never",
+              "remove_private_as": false,
+              "as_override": false,
+              "passive": false,
+              "use_bfd": false,
+              "remote_id": "100.64.164.253",
+              "local_address": "172.16.66.1",
+              "uptime": "5w3d1h12m48s",
+              "prefix_count": 8,
+              "updates_sent": 43,
+              "updates_received": 361,
+              "withdrawn_sent": 42,
+              "withdrawn_received": 353,
+              "remote_hold_time": "9s",
+              "used_hold_time": "9s",
+              "used_keepalive_time": "3s",
+              "refresh_capability": true,
+              "as4_capability": true,
+              "state": "established",
+              "flags": [
+                "E"
+              ]
+            },
+            "Hub01": {
+              "remote_address": "172.16.65.254",
+              "remote_as": "64564",
+              "nexthop_choice": "default",
+              "multihop": false,
+              "route_reflect": false,
+              "hold_time": "9s",
+              "keepalive_time": "3s",
+              "ttl": "default",
+              "in_filter": "bgp_in_isp1",
+              "address_families": [
+                "ip"
+              ],
+              "default_originate": "never",
+              "remove_private_as": false,
+              "as_override": false,
+              "passive": false,
+              "use_bfd": false,
+              "state": "idle"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

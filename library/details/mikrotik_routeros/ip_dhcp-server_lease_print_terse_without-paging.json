@@ -1,0 +1,255 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip dhcp-server lease print terse without-paging",
+  "schema": {
+    "name": "IpDhcpServerLeasePrintResult",
+    "fields": {
+      "leases": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Leased IPv4 address.",
+          "value": {
+            "name": "Lease",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "client_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "host_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rate_limit": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "address_lists": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "dhcp_option": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "expires_after": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_seen": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "age": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_client_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_server": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "src_mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "class_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "unassigned": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MAC address of a client without a lease address.",
+          "value": {
+            "type": "ref",
+            "name": "Lease"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Conflicting and bound leases with quoted client information",
+      "input": " 0 D address=192.168.69.254 address-lists=\"\" server=*1 dhcp-option=\"\" status=conflict expires-after=6m59s last-seen=35w12h24m42s active-address=192.168.69.254 active-server=*1 src-mac-address=12:34:56:78:90:AB\n 1   address=172.16.16.120 mac-address=30:07:4D:F5:07:49 client-id=\"1:30:7:4d:f5:7:49\" address-lists=\"\" server=defconf dhcp-option=\"\" status=bound expires-after=8m55s last-seen=1m5s active-address=172.16.16.120 active-mac-address=30:07:4D:F5:07:49 active-client-id=\"1:30:7:4d:f5:7:49\" active-server=defconf host-name=\"Galaxy-S8\"\n",
+      "expected": {
+        "leases": {
+          "192.168.69.254": {
+            "server": "*1",
+            "status": "conflict",
+            "expires_after": "6m59s",
+            "last_seen": "35w12h24m42s",
+            "active_address": "192.168.69.254",
+            "active_server": "*1",
+            "src_mac_address": "12:34:56:78:90:AB",
+            "flags": [
+              "D"
+            ]
+          },
+          "172.16.16.120": {
+            "mac_address": "30:07:4D:F5:07:49",
+            "client_id": "1:30:7:4d:f5:7:49",
+            "server": "defconf",
+            "status": "bound",
+            "expires_after": "8m55s",
+            "last_seen": "1m5s",
+            "active_address": "172.16.16.120",
+            "active_mac_address": "30:07:4D:F5:07:49",
+            "active_client_id": "1:30:7:4d:f5:7:49",
+            "active_server": "defconf",
+            "host_name": "Galaxy-S8"
+          }
+        }
+      }
+    },
+    {
+      "name": "Unquoted comments, lease age, and client class",
+      "input": " 0   comment=UniFi1 address=10.124.3.199 mac-address=74:83:C2:36:5A:6E client-id=1:74:83:c2:36:5a:6e address-lists=\"\" server=dhcp1 dhcp-option=unifi status=bound expires-after=6m51s last-seen=3m9s active-address=10.164.1.199 active-mac-address=74:83:C2:36:5A:6E active-client-id=1:74:83:c2:36:5a:6e active-server=dhcp1 host-name=Unifi3B \n 1   comment=PC address=10.124.3.252 mac-address=00:50:56:88:80:EE client-id=1:0:50:56:88:80:ee address-lists=\"\" server=dhcp1 dhcp-option=\"\" status=bound expires-after=6m18s last-seen=3m42s active-address=10.164.1.252 active-mac-address=00:50:56:88:80:EE active-client-id=1:0:50:56:88:80:ee active-server=dhcp1 host-name=RSNC-CLIENT1-VM \n 2   comment=SPA address=10.124.3.222 mac-address=C4:0A:CB:BC:65:C8 address-lists=\"\" server=dhcp1 dhcp-option=\"\" status=bound expires-after=5m56s last-seen=4m4s active-address=10.164.1.222 active-mac-address=C4:0A:CB:BC:65:C8 active-client-id=1:c4:a:cb:bc:65:c8 active-server=dhcp1 host-name=SPA122 \n 3 D address=10.0.1.56 mac-address=C2:39:B3:FA:81:D0 client-id=1:c2:39:b3:fa:81:d0 address-lists= server=Clients dhcp-option= status=bound expires-after=2m38s last-seen=2m22s age=2h11m23s active-address=10.0.1.56 active-mac-address=C2:39:B3:FA:81:D0 active-client-id=1:c2:39:b3:fa:81:d0 active-server=Clients\n 4 D address=192.168.80.254 mac-address=AA:C1:AB:E3:F5:E8 client-id=1:aa:c1:ab:e3:f5:e8 address-lists= server=dhcp1 dhcp-option= status=bound expires-after=16m59s last-seen=13m1s age=13m1s active-address=192.168.80.254 active-mac-address=AA:C1:AB:E3:F5:E8 active-client-id=1:aa:c1:ab:e3:f5:e8 active-server=dhcp1 class-id=udhcp 1.37.0",
+      "expected": {
+        "leases": {
+          "10.124.3.199": {
+            "comment": "UniFi1",
+            "mac_address": "74:83:C2:36:5A:6E",
+            "client_id": "1:74:83:c2:36:5a:6e",
+            "server": "dhcp1",
+            "dhcp_option": "unifi",
+            "status": "bound",
+            "expires_after": "6m51s",
+            "last_seen": "3m9s",
+            "active_address": "10.164.1.199",
+            "active_mac_address": "74:83:C2:36:5A:6E",
+            "active_client_id": "1:74:83:c2:36:5a:6e",
+            "active_server": "dhcp1",
+            "host_name": "Unifi3B"
+          },
+          "10.124.3.252": {
+            "comment": "PC",
+            "mac_address": "00:50:56:88:80:EE",
+            "client_id": "1:0:50:56:88:80:ee",
+            "server": "dhcp1",
+            "status": "bound",
+            "expires_after": "6m18s",
+            "last_seen": "3m42s",
+            "active_address": "10.164.1.252",
+            "active_mac_address": "00:50:56:88:80:EE",
+            "active_client_id": "1:0:50:56:88:80:ee",
+            "active_server": "dhcp1",
+            "host_name": "RSNC-CLIENT1-VM"
+          },
+          "10.124.3.222": {
+            "comment": "SPA",
+            "mac_address": "C4:0A:CB:BC:65:C8",
+            "server": "dhcp1",
+            "status": "bound",
+            "expires_after": "5m56s",
+            "last_seen": "4m4s",
+            "active_address": "10.164.1.222",
+            "active_mac_address": "C4:0A:CB:BC:65:C8",
+            "active_client_id": "1:c4:a:cb:bc:65:c8",
+            "active_server": "dhcp1",
+            "host_name": "SPA122"
+          },
+          "10.0.1.56": {
+            "mac_address": "C2:39:B3:FA:81:D0",
+            "client_id": "1:c2:39:b3:fa:81:d0",
+            "server": "Clients",
+            "status": "bound",
+            "expires_after": "2m38s",
+            "last_seen": "2m22s",
+            "age": "2h11m23s",
+            "active_address": "10.0.1.56",
+            "active_mac_address": "C2:39:B3:FA:81:D0",
+            "active_client_id": "1:c2:39:b3:fa:81:d0",
+            "active_server": "Clients",
+            "flags": [
+              "D"
+            ]
+          },
+          "192.168.80.254": {
+            "mac_address": "AA:C1:AB:E3:F5:E8",
+            "client_id": "1:aa:c1:ab:e3:f5:e8",
+            "server": "dhcp1",
+            "status": "bound",
+            "expires_after": "16m59s",
+            "last_seen": "13m1s",
+            "age": "13m1s",
+            "active_address": "192.168.80.254",
+            "active_mac_address": "AA:C1:AB:E3:F5:E8",
+            "active_client_id": "1:aa:c1:ab:e3:f5:e8",
+            "active_server": "dhcp1",
+            "class_id": "udhcp 1.37.0",
+            "flags": [
+              "D"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

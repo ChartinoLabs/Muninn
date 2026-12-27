@@ -1,0 +1,185 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "ip firewall nat print all without-paging",
+  "schema": {
+    "name": "IpFirewallNatPrintAllResult",
+    "fields": {
+      "rules": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Rule",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "chain": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "action": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "in_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "out_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "in_interface_list": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "out_interface_list": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "src_address_list": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dst_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dst_port": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "ipsec_policy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "log_prefix": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "src_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dst_address_list": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "src_port": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "log": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NAT rules with negated addresses and interface lists",
+      "input": "Flags: X - disabled, I - invalid, D - dynamic \n17:20:06 echo: system,error,critical login failure for user admin from 65.160.140.13 via ssh\n 0    ;;; dmz-1: masquerade\n      chain=srcnat action=masquerade src-address=!185.163.212.156/30 out-interface-list=WAN ipsec-policy=out,none \n\n 1    chain=dstnat action=redirect protocol=icmp src-address=192.168.1.16 dst-address=31.31.31.31 in-interface-list=dmz-1 log=no log-prefix=\"\" \n\n 2 X  ;;; qsdqsdqsd\n17:20:06 echo: system,error,critical login failure for user admin from 65.160.140.13 via ssh\n      chain=srcnat action=accept protocol=vmtp in-interface=all-ethernet out-interface=ether4 log=no log-prefix=\"\" \n\n 3 X  chain=srcnat action=accept protocol=tcp src-address-list=Supervision dst-address-list=Eqinoxe src-port=80 dst-port=8080 log=no log-prefix=\"\" \n\n 4    chain=srcnat action=masquerade protocol=icmp src-address=0.0.0.0 out-interface-list=DMZ log=no log-prefix=\"\" ipsec-policy=out,ipsec \n",
+      "expected": {
+        "rules": [
+          {
+            "chain": "srcnat",
+            "action": "masquerade",
+            "src_address": "!185.163.212.156/30",
+            "out_interface_list": "WAN",
+            "ipsec_policy": "out,none",
+            "comment": "dmz-1: masquerade"
+          },
+          {
+            "chain": "dstnat",
+            "action": "redirect",
+            "protocol": "icmp",
+            "src_address": "192.168.1.16",
+            "dst_address": "31.31.31.31",
+            "in_interface_list": "dmz-1",
+            "log": false
+          },
+          {
+            "chain": "srcnat",
+            "action": "accept",
+            "protocol": "vmtp",
+            "in_interface": "all-ethernet",
+            "out_interface": "ether4",
+            "log": false,
+            "comment": "qsdqsdqsd",
+            "flags": [
+              "X"
+            ]
+          },
+          {
+            "chain": "srcnat",
+            "action": "accept",
+            "protocol": "tcp",
+            "src_address_list": "Supervision",
+            "dst_address_list": "Eqinoxe",
+            "src_port": [
+              "80"
+            ],
+            "dst_port": [
+              "8080"
+            ],
+            "log": false,
+            "flags": [
+              "X"
+            ]
+          },
+          {
+            "chain": "srcnat",
+            "action": "masquerade",
+            "protocol": "icmp",
+            "src_address": "0.0.0.0",
+            "out_interface_list": "DMZ",
+            "log": false,
+            "ipsec_policy": "out,ipsec"
+          }
+        ]
+      }
+    }
+  ]
+}
