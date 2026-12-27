@@ -1,0 +1,113 @@
+{
+  "os": "huawei_vrp",
+  "command": "display device card",
+  "schema": {
+    "name": "DisplayDeviceResult",
+    "fields": {
+      "model": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis slot number or position.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "board": {
+                "type": {
+                  "name": "Board",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "online": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "power": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "registration": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "alarm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "primary": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "configured_inactive": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cards": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Card position within the slot.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Board"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Combined slot and card positions",
+      "input": "-------------------------------------------------------------------------------------\nSlot/Card  Card-Type      Online      Power     Register       Alarm\n-------------------------------------------------------------------------------------\n1/3        CE88-D16Q      Present     On        Registered     Normal\n1/4        CE88-D24S2CQ   Present     On        Registered     Normal\n-------------------------------------------------------------------------------------\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "cards": {
+              "3": {
+                "type": "CE88-D16Q",
+                "online": "Present",
+                "power": "On",
+                "registration": "Registered",
+                "alarm": "Normal"
+              },
+              "4": {
+                "type": "CE88-D24S2CQ",
+                "online": "Present",
+                "power": "On",
+                "registration": "Registered",
+                "alarm": "Normal"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

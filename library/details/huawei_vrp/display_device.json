@@ -1,0 +1,307 @@
+{
+  "os": "huawei_vrp",
+  "command": "display device",
+  "schema": {
+    "name": "DisplayDeviceResult",
+    "fields": {
+      "model": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis slot number or position.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "board": {
+                "type": {
+                  "name": "Board",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "online": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "power": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "registration": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "alarm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "primary": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "configured_inactive": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cards": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Card position within the slot.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Board"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Line cards, control units, power supplies, and fans",
+      "input": "CE12808S's Device status:\n-------------------------------------------------------------------------------------------\nSlot  Card   Type                     Online   Power Register     Alarm     Primary        \n-------------------------------------------------------------------------------------------\n3     -      CE-L24LQ-EC1             Present  On    Registered   Normal    NA             \n4     -      CE-L24LQ-EC1             Present  On    Registered   Normal    NA             \n6     -      CE-L24LQ-EC1             Present  On    Registered   Normal    NA             \n7     -      CE-L24LQ-EC1             Present  On    Registered   Normal    NA             \n8     -      CE-L48XS-EC              Present  On    Registered   Normal    NA             \n9     -      CE-MPUA-S                Present  On    Registered   Normal    Master         \n10    -      CE-MPUA-S                Present  On    Registered   Normal    Slave          \n11    -      CE-SFUC-S                Present  On    Registered   Normal    NA             \n12    -      CE-SFUC-S                Present  On    Registered   Normal    NA             \n13    -      CE-SFUC-S                Present  On    Registered   Normal    NA             \n14    -      CE-SFUC-S                Present  On    Registered   Normal    NA             \n15    -      CMU(MPU 9)               Present  On    Registered   Normal    Master         \n16    -      CMU(MPU 10)              Present  On    Registered   Normal    Slave          \nPWR1  -      PHD-3000WA               Present  On    Registered   Normal    NA             \nPWR2  -      PHD-3000WA               Present  On    Registered   Normal    NA             \nPWR3  -      PHD-3000WA               Present  On    Registered   Normal    NA             \nPWR4  -      PHD-3000WA               Present  On    Registered   Normal    NA             \nFAN1  -      FAN-600A-B               Present  On    Registered   Normal    NA             \nFAN2  -      FAN-600A-B               Present  On    Registered   Normal    NA             \nFAN3  -      FAN-600A-B               Present  On    Registered   Normal    NA             \nFAN4  -      FAN-600A-B               Present  On    Registered   Normal    NA             \nFAN5  -      FAN-600A-B               Present  On    Registered   Normal    NA             \nFAN6  -      FAN-600A-B               Present  On    Registered   Normal    NA  \n",
+      "expected": {
+        "slots": {
+          "3": {
+            "board": {
+              "type": "CE-L24LQ-EC1",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "4": {
+            "board": {
+              "type": "CE-L24LQ-EC1",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "6": {
+            "board": {
+              "type": "CE-L24LQ-EC1",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "7": {
+            "board": {
+              "type": "CE-L24LQ-EC1",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "8": {
+            "board": {
+              "type": "CE-L48XS-EC",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "9": {
+            "board": {
+              "type": "CE-MPUA-S",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal",
+              "primary": "Master"
+            }
+          },
+          "10": {
+            "board": {
+              "type": "CE-MPUA-S",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal",
+              "primary": "Slave"
+            }
+          },
+          "11": {
+            "board": {
+              "type": "CE-SFUC-S",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "12": {
+            "board": {
+              "type": "CE-SFUC-S",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "13": {
+            "board": {
+              "type": "CE-SFUC-S",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "14": {
+            "board": {
+              "type": "CE-SFUC-S",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "15": {
+            "board": {
+              "type": "CMU(MPU 9)",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal",
+              "primary": "Master"
+            }
+          },
+          "16": {
+            "board": {
+              "type": "CMU(MPU 10)",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal",
+              "primary": "Slave"
+            }
+          },
+          "PWR1": {
+            "board": {
+              "type": "PHD-3000WA",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "PWR2": {
+            "board": {
+              "type": "PHD-3000WA",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "PWR3": {
+            "board": {
+              "type": "PHD-3000WA",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "PWR4": {
+            "board": {
+              "type": "PHD-3000WA",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "FAN1": {
+            "board": {
+              "type": "FAN-600A-B",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "FAN2": {
+            "board": {
+              "type": "FAN-600A-B",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "FAN3": {
+            "board": {
+              "type": "FAN-600A-B",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "FAN4": {
+            "board": {
+              "type": "FAN-600A-B",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "FAN5": {
+            "board": {
+              "type": "FAN-600A-B",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          },
+          "FAN6": {
+            "board": {
+              "type": "FAN-600A-B",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal"
+            }
+          }
+        },
+        "model": "CE12808S"
+      }
+    }
+  ]
+}

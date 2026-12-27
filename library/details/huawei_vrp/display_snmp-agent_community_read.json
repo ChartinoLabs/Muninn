@@ -1,0 +1,68 @@
+{
+  "os": "huawei_vrp",
+  "command": "display snmp-agent community read",
+  "schema": {
+    "name": "DisplaySnmpAgentCommunityResult",
+    "fields": {
+      "communities": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Community name as printed.",
+          "value": {
+            "name": "Community",
+            "fields": {
+              "storage_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "view_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "acl": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Read communities with and without an ACL",
+      "input": "   Community name: %^%#9FN.Q|,$9%{xZHI(!/F-7GAxPSHn}H'Z7CP1~@pJ-;\"k)`q><)~;%aTv*'m#<>Y#(^h1S=_t:W&Wy8\"B%^%# \n   Storage type: nonVolatile \n   View name: ViewDefault \n   Acl: 2000\n\n   Community name: %^%#<F>aPR*-=3rz1|Bp|Q83\\4T!'b`$p2%{SFB6\"lAQ&E&|Bt+IFCF'_0B6KT8MLsAoL]*->2Zce&!doP6-%^%# \n   Storage type: nonVolatile \n   View name: ViewDefault \n\n   Total number is 2 \n",
+      "expected": {
+        "communities": {
+          "%^%#9FN.Q|,$9%{xZHI(!/F-7GAxPSHn}H'Z7CP1~@pJ-;\"k)`q><)~;%aTv*'m#<>Y#(^h1S=_t:W&Wy8\"B%^%#": {
+            "storage_type": "nonVolatile",
+            "view_name": "ViewDefault",
+            "acl": "2000"
+          },
+          "%^%#<F>aPR*-=3rz1|Bp|Q83\\4T!'b`$p2%{SFB6\"lAQ&E&|Bt+IFCF'_0B6KT8MLsAoL]*->2Zce&!doP6-%^%#": {
+            "storage_type": "nonVolatile",
+            "view_name": "ViewDefault"
+          }
+        },
+        "total": 2
+      }
+    }
+  ]
+}

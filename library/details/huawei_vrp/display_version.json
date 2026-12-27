@@ -1,0 +1,661 @@
+{
+  "os": "huawei_vrp",
+  "command": "display version",
+  "schema": {
+    "name": "DisplayVersionResult",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "product": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "software_version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "model": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "patch_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boards": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Board type, such as MPU or LPU.",
+          "value": {
+            "name": "Board",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "startup_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "board_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "support_poe": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "slot_quantity": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Board type, such as MPU or LPU.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "memory_mb": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Memory bank, such as Flash 0.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "memory_kb": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Memory bank, such as Flash 0.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "versions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Component whose version is reported.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "cpu_versions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Component whose version is reported.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "npu_versions": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Component whose version is reported.",
+                  "value": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "cards": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Subcard identifier, such as PIC2.",
+                  "value": {
+                    "name": "Card",
+                    "fields": {
+                      "model": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "startup_time": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "versions": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Component whose version is reported.",
+                          "value": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Board type, such as MPU or LPU.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Board slot number.",
+            "value": {
+              "type": "ref",
+              "name": "Board"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Redundant MPUs and an NPU with PICs",
+      "input": "Huawei Versatile Routing Platform Software\nVRP (R) software, Version 8.180 (NE40E V800R011C00SPC200)\nCopyright (C) 2012-2018 Huawei Technologies Co., Ltd.\nHUAWEI NE40E-X2-M8A uptime is 161 days, 0 hour, 20 minutes\n\nNE40E-X2-M8A version information:\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nBKP  version information:\n  PCB         Version : CX68BKP02D REV A\n  MPU  Slot  Quantity : 2\n  NPU  Slot  Quantity : 2\n  CARD Slot  Quantity : 8\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nMPU version information:\n\nMPU (Slave) 11 : uptime is 160 days, 22 hours, 1 minute\n  StartupTime 2019/09/10   03:33:17\n  SDRAM Memory Size   : 8192 M bytes\n  FLASH Memory Size   : 32 M bytes\n  NVRAM Memory Size   : 512 K bytes\n  CFCARD Memory Size  : 2048 M bytes\n  MPU CR5D0MPUK170 version information:\n  PCB         Version : CX68MPUK1 REV A\n  EPLD        Version : 111\n  FPGA        Version : 105\n  BootROM     Version : 06.14\n  BootLoad    Version : 06.14\n\nMPU (Master) 12 : uptime is 161 days, 0 hour, 18 minutes\n  StartupTime 2019/09/10   01:16:12\n  SDRAM Memory Size   : 8192 M bytes\n  FLASH Memory Size   : 32 M bytes\n  NVRAM Memory Size   : 512 K bytes\n  CFCARD Memory Size  : 2048 M bytes\n  MPU CR5D0MPUK170 version information:\n  PCB         Version : CX68MPUK1 REV A\n  EPLD        Version : 111\n  FPGA        Version : 105\n  BootROM     Version : 06.14\n  BootLoad    Version : 06.14\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nNPU version information:\n\nNPU 9 : uptime is 160 days, 12 hours, 38 minutes\n  StartupTime 2019/09/10   12:56:23\n  Host processor :\n  SDRAM Memory Size   : 16384 M bytes\n  Flash Memory Size   : 128 M bytes\n  NPU CR5DNPU48070 version information:\n  PCB Version         : CX68NPU480A REV A\n  EPLD Version        : 103\n  FPGA Version        : 103\n  FPGA2 Version       : 111\n  NP Version          : 100\n  TM  Version         : 110\n  BootROM Version     : 04.36\n  NSE Version         : NSE REV A\n  CMAC Version        : 110\n  PIC2: CR5D00L4XF72 version information\n  StartupTime         : 2019/09/12    15:05:27\n  PCB Version         : CX68L4XFD REV A\n  FPGA Version        : 010\n  BOM Version         : 000\n  PIC4: CR5D00L4XF72 version information\n  StartupTime         : 2019/09/12    15:05:54\n  PCB Version         : CX68L4XFD REV A\n  FPGA Version        : 010\n  BOM Version         : 000\n  PIC6: CR5D00L4XF72 version information\n  StartupTime         : 2019/09/11    14:59:36\n  PCB Version         : CX68L4XFD REV A\n  FPGA Version        : 010\n  BOM Version         : 000\n  PIC8: CR5D00EAGF70 version information\n  StartupTime         : 2019/09/10    12:56:35\n  PCB Version         : CX68EAGFD REV A\n  EPLD Version        : 007\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nPower version information:\n\nPOWER 13's version information:\n  PCB     Version : CX68PSUC REV C\n\nPOWER 14's version information:\n  PCB     Version : CX68PSUC REV C\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nFAN version information:\n\nFAN 15's version information:\n  PCB     Version : CX67FCBB REV A\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nCLK version information:\n\nCLK 16 : uptime is 160 days, 22 hours, 1 minute\n  StartupTime 2019/09/10   03:33:17\n  FPGA     Version : 105\n  DSP      Version : 17060011\n\nCLK 17 : uptime is 161 days, 0 hour, 18 minutes\n  StartupTime 2019/09/10   01:16:12\n  FPGA     Version : 105\n  DSP      Version : 17060011",
+      "expected": {
+        "version": "8.180",
+        "product": "NE40E",
+        "software_version": "V800R011C00SPC200",
+        "model": "NE40E-X2-M8A",
+        "uptime": "161 days, 0 hour, 20 minutes",
+        "boards": {
+          "BKP": {
+            "versions": {
+              "PCB": "CX68BKP02D REV A"
+            },
+            "slot_quantity": {
+              "MPU": 2,
+              "NPU": 2,
+              "CARD": 8
+            }
+          }
+        },
+        "slots": {
+          "MPU": {
+            "11": {
+              "uptime": "160 days, 22 hours, 1 minute",
+              "role": "Slave",
+              "startup_time": "2019/09/10 03:33:17",
+              "memory_mb": {
+                "SDRAM": 8192,
+                "FLASH": 32,
+                "CFCARD": 2048
+              },
+              "memory_kb": {
+                "NVRAM": 512
+              },
+              "model": "MPU CR5D0MPUK170",
+              "versions": {
+                "PCB": "CX68MPUK1 REV A",
+                "EPLD": "111",
+                "FPGA": "105",
+                "BootROM": "06.14",
+                "BootLoad": "06.14"
+              }
+            },
+            "12": {
+              "uptime": "161 days, 0 hour, 18 minutes",
+              "role": "Master",
+              "startup_time": "2019/09/10 01:16:12",
+              "memory_mb": {
+                "SDRAM": 8192,
+                "FLASH": 32,
+                "CFCARD": 2048
+              },
+              "memory_kb": {
+                "NVRAM": 512
+              },
+              "model": "MPU CR5D0MPUK170",
+              "versions": {
+                "PCB": "CX68MPUK1 REV A",
+                "EPLD": "111",
+                "FPGA": "105",
+                "BootROM": "06.14",
+                "BootLoad": "06.14"
+              }
+            }
+          },
+          "NPU": {
+            "9": {
+              "uptime": "160 days, 12 hours, 38 minutes",
+              "startup_time": "2019/09/10 12:56:23",
+              "memory_mb": {
+                "SDRAM": 16384,
+                "Flash": 128
+              },
+              "model": "NPU CR5DNPU48070",
+              "versions": {
+                "PCB": "CX68NPU480A REV A",
+                "EPLD": "103",
+                "FPGA": "103",
+                "FPGA2": "111",
+                "NP": "100",
+                "TM": "110",
+                "BootROM": "04.36",
+                "NSE": "NSE REV A",
+                "CMAC": "110"
+              },
+              "cards": {
+                "PIC2": {
+                  "model": "CR5D00L4XF72",
+                  "startup_time": "2019/09/12 15:05:27",
+                  "versions": {
+                    "PCB": "CX68L4XFD REV A",
+                    "FPGA": "010",
+                    "BOM": "000"
+                  }
+                },
+                "PIC4": {
+                  "model": "CR5D00L4XF72",
+                  "startup_time": "2019/09/12 15:05:54",
+                  "versions": {
+                    "PCB": "CX68L4XFD REV A",
+                    "FPGA": "010",
+                    "BOM": "000"
+                  }
+                },
+                "PIC6": {
+                  "model": "CR5D00L4XF72",
+                  "startup_time": "2019/09/11 14:59:36",
+                  "versions": {
+                    "PCB": "CX68L4XFD REV A",
+                    "FPGA": "010",
+                    "BOM": "000"
+                  }
+                },
+                "PIC8": {
+                  "model": "CR5D00EAGF70",
+                  "startup_time": "2019/09/10 12:56:35",
+                  "versions": {
+                    "PCB": "CX68EAGFD REV A",
+                    "EPLD": "007"
+                  }
+                }
+              }
+            }
+          },
+          "POWER": {
+            "13": {
+              "versions": {
+                "PCB": "CX68PSUC REV C"
+              }
+            },
+            "14": {
+              "versions": {
+                "PCB": "CX68PSUC REV C"
+              }
+            }
+          },
+          "FAN": {
+            "15": {
+              "versions": {
+                "PCB": "CX67FCBB REV A"
+              }
+            }
+          },
+          "CLK": {
+            "16": {
+              "uptime": "160 days, 22 hours, 1 minute",
+              "startup_time": "2019/09/10 03:33:17",
+              "versions": {
+                "FPGA": "105",
+                "DSP": "17060011"
+              }
+            },
+            "17": {
+              "uptime": "161 days, 0 hour, 18 minutes",
+              "startup_time": "2019/09/10 01:16:12",
+              "versions": {
+                "FPGA": "105",
+                "DSP": "17060011"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IPU processor versions, PIC, FIC, and patch",
+      "input": "Huawei Versatile Routing Platform Software\nVRP (R) software, Version 8.100 (CX600 V800R007C10SPC100)\nCopyright (C) 2012-2015 Huawei Technologies Co., Ltd.\nHUAWEI CX600-M2E uptime is 266 days, 8 hours, 59 minutes\nPatch Version: V800R007SPH019\n\nCX600-M2E version information:\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nBKP  version information:\n  PCB        Version  : CR68BKP01C REV A\n  IPU  Slot  Quantity : 1\n  CARD Slot  Quantity : 3\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nIPU version information:\n\nIPU (Master) 3 : uptime is 266 days, 8 hours, 58 minutes\n  StartupTime 2019/05/28   02:26:30\n  SDRAM Memory Size   : 4096 M bytes\n  FLASH Memory Size   : 32 M bytes\n  NVRAM Memory Size   : 512 K bytes\n  CFCARD Memory Size  : 2048 M bytes\n  IPU CX6B0BKP0371 version information\n  CPU PCB     Version : CX68L2XEFGFB REV B\n  EPLD        Version : 111\n  FPGA        Version : 107\n  NPU PCB     Version : CX68L2XEFGFA REV B\n  FPGA        Version : 107\n  NP          Version : 100\n  TM          Version : 110\n  NSE         Version : NSE REV A\n  BootROM     Version : 06.11\n  BootLoad    Version : 06.11\n  PIC1: CR5D00C4CF71 version information\n  StartupTime         : 2019/05/28    02:27:08\n  PCB Version         : CX68C4CF REV A\n  FPGA Version        : 004\n  FIC2: CR5D00P4CF70 version information\n  StartupTime         : 2019/05/28    02:27:21\n  PCB Version         : CX67P4CFA REV B\n  FPGA Version        : 014\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nPower version information:\n\nPOWER4's version information:\n  PCB     Version : CX68PSUF REV B\n\nPOWER5's version information:\n  PCB     Version : CX68PSUF REV B\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nFAN version information:\n\nFAN6's version information:\n  PCB     Version : CX68FCBD REV A\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nCLK version information:\n\nSlot 7 : uptime is 266 days, 8 hours, 58 minutes\n  StartupTime 2019/05/28   02:26:30\n  1. FPGA     Version : 017\n  2. DSP      Version : 17010002",
+      "expected": {
+        "version": "8.100",
+        "product": "CX600",
+        "software_version": "V800R007C10SPC100",
+        "model": "CX600-M2E",
+        "uptime": "266 days, 8 hours, 59 minutes",
+        "patch_version": "V800R007SPH019",
+        "boards": {
+          "BKP": {
+            "versions": {
+              "PCB": "CR68BKP01C REV A"
+            },
+            "slot_quantity": {
+              "IPU": 1,
+              "CARD": 3
+            }
+          }
+        },
+        "slots": {
+          "IPU": {
+            "3": {
+              "uptime": "266 days, 8 hours, 58 minutes",
+              "role": "Master",
+              "startup_time": "2019/05/28 02:26:30",
+              "memory_mb": {
+                "SDRAM": 4096,
+                "FLASH": 32,
+                "CFCARD": 2048
+              },
+              "memory_kb": {
+                "NVRAM": 512
+              },
+              "model": "IPU CX6B0BKP0371",
+              "cpu_versions": {
+                "PCB": "CX68L2XEFGFB REV B",
+                "EPLD": "111",
+                "FPGA": "107"
+              },
+              "npu_versions": {
+                "PCB": "CX68L2XEFGFA REV B",
+                "FPGA": "107",
+                "NP": "100",
+                "TM": "110",
+                "NSE": "NSE REV A",
+                "BootROM": "06.11",
+                "BootLoad": "06.11"
+              },
+              "cards": {
+                "PIC1": {
+                  "model": "CR5D00C4CF71",
+                  "startup_time": "2019/05/28 02:27:08",
+                  "versions": {
+                    "PCB": "CX68C4CF REV A",
+                    "FPGA": "004"
+                  }
+                },
+                "FIC2": {
+                  "model": "CR5D00P4CF70",
+                  "startup_time": "2019/05/28 02:27:21",
+                  "versions": {
+                    "PCB": "CX67P4CFA REV B",
+                    "FPGA": "014"
+                  }
+                }
+              }
+            }
+          },
+          "POWER": {
+            "4": {
+              "versions": {
+                "PCB": "CX68PSUF REV B"
+              }
+            },
+            "5": {
+              "versions": {
+                "PCB": "CX68PSUF REV B"
+              }
+            }
+          },
+          "FAN": {
+            "6": {
+              "versions": {
+                "PCB": "CX68FCBD REV A"
+              }
+            }
+          },
+          "CLK": {
+            "7": {
+              "uptime": "266 days, 8 hours, 58 minutes",
+              "startup_time": "2019/05/28 02:26:30",
+              "versions": {
+                "FPGA": "017",
+                "DSP": "17010002"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Compact memory units, second CF card, and board software",
+      "input": "Huawei Versatile Routing Platform Software\nVRP (R) software, Version 8.180 (ATN 910C-B V300R003C10SPC500)\nCopyright (C) 2012-2018 Huawei Technologies Co., Ltd.\nHUAWEI ATN 910C-B uptime is 358 days, 16 hours, 59 minutes\n\nATN 910C-B version information:\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nCXP version information:\n\nCXP (Master) 2  : uptime is 358 days, 16 hours, 58 minutes\n  StartupTime   2019/02/24   17:20:13\n  SDRAM Memory Size   : 4096M bytes\n  FLASH Memory Size   : 64M bytes\n  CFCARD Memory Size  : 800M bytes\n  CFCARD2 Memory Size : 800M bytes\n  ANGMHSTA0211 version information\n  PCB         Version : ANG1CXPH REV A\n  EPLD        Version : V120\n  FPGA1       Version : V110\n  PE          Version : 000\n  BootROM     Version : 08.84\n  BootLoad    Version : 08.84\n  Software    Version : Version 8.180 RELEASE 0001\n- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -\nPWR version information:\n\nPWR5's  version information:\n  PCB         Version : ES5MPSD17 REV D\n\nPWR6's  version information:\n  PCB         Version : ES5MPSD17 REV D",
+      "expected": {
+        "version": "8.180",
+        "product": "ATN 910C-B",
+        "software_version": "V300R003C10SPC500",
+        "model": "ATN 910C-B",
+        "uptime": "358 days, 16 hours, 59 minutes",
+        "slots": {
+          "CXP": {
+            "2": {
+              "uptime": "358 days, 16 hours, 58 minutes",
+              "role": "Master",
+              "startup_time": "2019/02/24 17:20:13",
+              "memory_mb": {
+                "SDRAM": 4096,
+                "FLASH": 64,
+                "CFCARD": 800,
+                "CFCARD2": 800
+              },
+              "model": "ANGMHSTA0211",
+              "versions": {
+                "PCB": "ANG1CXPH REV A",
+                "EPLD": "V120",
+                "FPGA1": "V110",
+                "PE": "000",
+                "BootROM": "08.84",
+                "BootLoad": "08.84",
+                "Software": "Version 8.180 RELEASE 0001"
+              }
+            }
+          },
+          "PWR": {
+            "5": {
+              "versions": {
+                "PCB": "ES5MPSD17 REV D"
+              }
+            },
+            "6": {
+              "versions": {
+                "PCB": "ES5MPSD17 REV D"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Numbered backplane and standalone fan",
+      "input": "Huawei Versatile Routing Platform Software\nVRP (R) software, Version 5.170 (AR6280 V300R019C10SPC300)\nCopyright (C) 2011-2020 HUAWEI TECH CO., LTD\nHuawei AR6280 Router uptime is 60 weeks, 4 days, 11 hours, 20 minutes\nBKP 0 version information:\n1. PCB      Version  : AR01BAK2B VER.A\n2. If Supporting PoE : Yes\n3. Board    Type     : AR6280\n4. MPU Slot Quantity : 1\n5. LPU Slot Quantity : 8\n\nMPU 11(Master) : uptime is 60 weeks, 4 days, 11 hours, 19 minutes\nSDRAM Memory Size    : 8192    M bytes\nFlash 0 Memory Size  : 2048    M bytes\nFlash 1 Memory Size  : 32      M bytes\nMPU version information :\n1. PCB      Version  : SRU-400H VER.A\n2. MAB      Version  : 1\n3. Board    Type     : SRU-400H\n4. CPLD0    Version  : 124\n5. BootROM  Version  : 1\n\nFAN version information :\n1. PCB      Version  : AR01DF05A VER.A\n2. Board    Type     : FAN\n3. Software Version  : 108\n",
+      "expected": {
+        "version": "5.170",
+        "product": "AR6280",
+        "software_version": "V300R019C10SPC300",
+        "model": "AR6280 Router",
+        "uptime": "60 weeks, 4 days, 11 hours, 20 minutes",
+        "slots": {
+          "BKP": {
+            "0": {
+              "versions": {
+                "PCB": "AR01BAK2B VER.A"
+              },
+              "support_poe": "Yes",
+              "board_type": "AR6280",
+              "slot_quantity": {
+                "MPU": 1,
+                "LPU": 8
+              }
+            }
+          },
+          "MPU": {
+            "11": {
+              "uptime": "60 weeks, 4 days, 11 hours, 19 minutes",
+              "role": "Master",
+              "memory_mb": {
+                "SDRAM": 8192,
+                "Flash 0": 2048,
+                "Flash 1": 32
+              },
+              "versions": {
+                "PCB": "SRU-400H VER.A",
+                "MAB": "1",
+                "CPLD0": "124",
+                "BootROM": "1"
+              },
+              "board_type": "SRU-400H"
+            }
+          }
+        },
+        "boards": {
+          "FAN": {
+            "versions": {
+              "PCB": "AR01DF05A VER.A",
+              "Software": "108"
+            },
+            "board_type": "FAN"
+          }
+        }
+      }
+    },
+    {
+      "name": "Redundant MPUs, line card, and control unit",
+      "input": "Huawei Versatile Routing Platform Software\nVRP (R) software, Version 5.170 (S7700 V200R010C00SPC600)\nCopyright (C) 2000-2016 HUAWEI TECH CO., LTD\nQuidway S7706 Terabit Routing Switch uptime is 85 weeks, 4 days, 0 hour, 10 minutes\nBKP 0 version information:\n1. PCB      Version  : LE02BAKI VER.E\n2. Support  PoE      : No\n3. Board    Type     : ES0B00770600\n4. MPU Slot Quantity : 2\n5. LPU Slot Quantity : 6\n\nMPU 7(Master)  : uptime is 85 weeks, 4 days, 0 hour, 9 minutes\nSDRAM Memory Size    : 1024    M bytes\nFlash Memory Size    : 64      M bytes\nNVRAM Memory Size    : 512     K bytes\nCF Card1 Memory Size : 488     M bytes\nMPU version information : \n1. PCB      Version  : LE02SRUA VER.D\n2. MAB      Version  : 8\n3. Board    Type     : ES0D00SRUA00\n4. CPLD0    Version  : 1411.2116\n5. BootROM  Version  : 020a.010f\n6. BootLoad Version  : 020a.012d\n\nMPU 8(Slave)  : uptime is 85 weeks, 4 days, 0 hour, 8 minutes\nSDRAM Memory Size    : 1024    M bytes\nFlash Memory Size    : 64      M bytes\nNVRAM Memory Size    : 512     K bytes\nCF Card1 Memory Size : 488     M bytes\nMPU version information : \n1. PCB      Version  : LE02SRUA VER.D\n2. MAB      Version  : 8\n3. Board    Type     : ES0D00SRUA00\n4. CPLD0    Version  : 1411.2116\n5. BootROM  Version  : 020a.010f\n6. BootLoad Version  : 020a.012d\n\nLPU 1  : uptime is 85 weeks, 4 days, 0 hour, 7 minutes\nSDRAM Memory Size    : 1024    M bytes\nFlash Memory Size    : 64      M bytes\nLPU version information : \n1. PCB      Version  : SWC02X32SX2S VER.A\n2. MAB      Version  : 1\n3. Board    Type     : ES1D2S16SX2S\n4. CPLD0    Version  : 1609.0516\n5. BootROM  Version  : 020a.0065\n6. BootLoad Version  : 020a.0079\n\nCMU 9(Master)  : uptime is 85 weeks, 4 days, 0 hour, 9 minutes\nCMU version information : \n1. PCB      Version  : LE02CMUA VER.B\n2. MAB      Version  : 8\n3. Board    Type     : EH1D200CMU00",
+      "expected": {
+        "version": "5.170",
+        "product": "S7700",
+        "software_version": "V200R010C00SPC600",
+        "model": "S7706 Terabit Routing Switch",
+        "uptime": "85 weeks, 4 days, 0 hour, 10 minutes",
+        "slots": {
+          "BKP": {
+            "0": {
+              "versions": {
+                "PCB": "LE02BAKI VER.E"
+              },
+              "support_poe": "No",
+              "board_type": "ES0B00770600",
+              "slot_quantity": {
+                "MPU": 2,
+                "LPU": 6
+              }
+            }
+          },
+          "MPU": {
+            "7": {
+              "uptime": "85 weeks, 4 days, 0 hour, 9 minutes",
+              "role": "Master",
+              "memory_mb": {
+                "SDRAM": 1024,
+                "Flash": 64,
+                "CF Card1": 488
+              },
+              "memory_kb": {
+                "NVRAM": 512
+              },
+              "versions": {
+                "PCB": "LE02SRUA VER.D",
+                "MAB": "8",
+                "CPLD0": "1411.2116",
+                "BootROM": "020a.010f",
+                "BootLoad": "020a.012d"
+              },
+              "board_type": "ES0D00SRUA00"
+            },
+            "8": {
+              "uptime": "85 weeks, 4 days, 0 hour, 8 minutes",
+              "role": "Slave",
+              "memory_mb": {
+                "SDRAM": 1024,
+                "Flash": 64,
+                "CF Card1": 488
+              },
+              "memory_kb": {
+                "NVRAM": 512
+              },
+              "versions": {
+                "PCB": "LE02SRUA VER.D",
+                "MAB": "8",
+                "CPLD0": "1411.2116",
+                "BootROM": "020a.010f",
+                "BootLoad": "020a.012d"
+              },
+              "board_type": "ES0D00SRUA00"
+            }
+          },
+          "LPU": {
+            "1": {
+              "uptime": "85 weeks, 4 days, 0 hour, 7 minutes",
+              "memory_mb": {
+                "SDRAM": 1024,
+                "Flash": 64
+              },
+              "versions": {
+                "PCB": "SWC02X32SX2S VER.A",
+                "MAB": "1",
+                "CPLD0": "1609.0516",
+                "BootROM": "020a.0065",
+                "BootLoad": "020a.0079"
+              },
+              "board_type": "ES1D2S16SX2S"
+            }
+          },
+          "CMU": {
+            "9": {
+              "uptime": "85 weeks, 4 days, 0 hour, 9 minutes",
+              "role": "Master",
+              "versions": {
+                "PCB": "LE02CMUA VER.B",
+                "MAB": "8"
+              },
+              "board_type": "EH1D200CMU00"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

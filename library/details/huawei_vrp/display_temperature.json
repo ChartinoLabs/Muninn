@@ -1,0 +1,228 @@
+{
+  "os": "huawei_vrp",
+  "command": "display temperature",
+  "schema": {
+    "name": "DisplayTemperatureResult",
+    "fields": {
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Temperature report slot ID.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "board": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "sensors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "PCB name.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "I2C bus number.",
+                    "value": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "I2C address.",
+                      "value": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Sensor channel.",
+                        "value": {
+                          "name": "Sensor",
+                          "fields": {
+                            "status": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "minor_c": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "major_c": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "fatal_c": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "adj_speed_tmin_c": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "adj_speed_tmax_c": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "temperature_c": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Sensor channels, blank slots, and an explicit absence of sensors",
+      "input": "SlotID2 :\n Base-Board, Unit:C, Slot2\nPCB       I2C Addr Chl  Status  Minor Major Fatal Adj_speed Temp\n                                               TMin Tmax (C)\n---------------------------------------------------------------\nLPUF41A   0   0    0    NORMAL  68    76    83    55   65   38\nLPUF41A   0   1    0    NORMAL  63    71    78    50   60   36\nLPUF41A   0   2    0    NORMAL  69    77    85    56   66   28\nLPUF41A   7   175  0    NORMAL  89    94    105   76   86   55\nLPUF41A   7   175  1    NORMAL  89    94    105   76   86   37\nLPUF41A   7   175  2    NORMAL  89    94    105   76   86   41\nEFGF      2   73   0    NORMAL  77    83    92    64   74   30\nEFGF      3   73   0    NORMAL  77    83    92    64   74   36\n\nSlotID25 :\n\nSlotID26 :\n\nSlotID27 :\n Base-Board, Unit:C, SlotID27\nPCB   I2C Addr Chl  Status  Minor Major Fatal Adj_speed Temp\n                                              TMin Tmax (C)\n-----------------------------------------------------------------\nFAN   1   0    0    NORMAL  70    80    95    32   45   25\n\n\n\nSlotID31 : No temp sensors.\n",
+      "expected": {
+        "slots": {
+          "2": {
+            "board": "Base-Board",
+            "sensors": {
+              "LPUF41A": {
+                "0": {
+                  "0": {
+                    "0": {
+                      "status": "NORMAL",
+                      "minor_c": 68,
+                      "major_c": 76,
+                      "fatal_c": 83,
+                      "adj_speed_tmin_c": 55,
+                      "adj_speed_tmax_c": 65,
+                      "temperature_c": 38
+                    }
+                  },
+                  "1": {
+                    "0": {
+                      "status": "NORMAL",
+                      "minor_c": 63,
+                      "major_c": 71,
+                      "fatal_c": 78,
+                      "adj_speed_tmin_c": 50,
+                      "adj_speed_tmax_c": 60,
+                      "temperature_c": 36
+                    }
+                  },
+                  "2": {
+                    "0": {
+                      "status": "NORMAL",
+                      "minor_c": 69,
+                      "major_c": 77,
+                      "fatal_c": 85,
+                      "adj_speed_tmin_c": 56,
+                      "adj_speed_tmax_c": 66,
+                      "temperature_c": 28
+                    }
+                  }
+                },
+                "7": {
+                  "175": {
+                    "0": {
+                      "status": "NORMAL",
+                      "minor_c": 89,
+                      "major_c": 94,
+                      "fatal_c": 105,
+                      "adj_speed_tmin_c": 76,
+                      "adj_speed_tmax_c": 86,
+                      "temperature_c": 55
+                    },
+                    "1": {
+                      "status": "NORMAL",
+                      "minor_c": 89,
+                      "major_c": 94,
+                      "fatal_c": 105,
+                      "adj_speed_tmin_c": 76,
+                      "adj_speed_tmax_c": 86,
+                      "temperature_c": 37
+                    },
+                    "2": {
+                      "status": "NORMAL",
+                      "minor_c": 89,
+                      "major_c": 94,
+                      "fatal_c": 105,
+                      "adj_speed_tmin_c": 76,
+                      "adj_speed_tmax_c": 86,
+                      "temperature_c": 41
+                    }
+                  }
+                }
+              },
+              "EFGF": {
+                "2": {
+                  "73": {
+                    "0": {
+                      "status": "NORMAL",
+                      "minor_c": 77,
+                      "major_c": 83,
+                      "fatal_c": 92,
+                      "adj_speed_tmin_c": 64,
+                      "adj_speed_tmax_c": 74,
+                      "temperature_c": 30
+                    }
+                  }
+                },
+                "3": {
+                  "73": {
+                    "0": {
+                      "status": "NORMAL",
+                      "minor_c": 77,
+                      "major_c": 83,
+                      "fatal_c": 92,
+                      "adj_speed_tmin_c": 64,
+                      "adj_speed_tmax_c": 74,
+                      "temperature_c": 36
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "25": {},
+          "26": {},
+          "27": {
+            "board": "Base-Board",
+            "sensors": {
+              "FAN": {
+                "1": {
+                  "0": {
+                    "0": {
+                      "status": "NORMAL",
+                      "minor_c": 70,
+                      "major_c": 80,
+                      "fatal_c": 95,
+                      "adj_speed_tmin_c": 32,
+                      "adj_speed_tmax_c": 45,
+                      "temperature_c": 25
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "31": {
+            "sensors": {}
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "os": "huawei_vrp",
+  "command": "virtual-cable-test",
+  "schema": {
+    "name": "VirtualCableTestResult",
+    "fields": {
+      "pairs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Cable pair letter.",
+          "value": {
+            "name": "Pair",
+            "fields": {
+              "length": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Four cable pairs with unknown lengths",
+      "input": "Warning: The command will stop service for a while. Continue? [Y/N]:Y\nInfo: This operation may take a few seconds. Please wait for a moment..done.\nPair A length: Unknown\nPair B length: Unknown\nPair C length: Unknown\nPair D length: Unknown\nPair A state: Ok\nPair B state: Ok\nPair C state: Ok\nPair D state: Ok\nInfo: The test result is only for reference.",
+      "expected": {
+        "pairs": {
+          "A": {
+            "state": "Ok"
+          },
+          "B": {
+            "state": "Ok"
+          },
+          "C": {
+            "state": "Ok"
+          },
+          "D": {
+            "state": "Ok"
+          }
+        }
+      }
+    }
+  ]
+}

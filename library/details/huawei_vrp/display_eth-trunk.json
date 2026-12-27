@@ -1,0 +1,228 @@
+{
+  "os": "huawei_vrp",
+  "command": "display eth-trunk",
+  "schema": {
+    "name": "DisplayEthTrunkResult",
+    "fields": {
+      "trunks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Trunk",
+            "fields": {
+              "working_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hash_arithmetic": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "least_active_linknumber": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_bandwidth_affected_linknumber": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_active_linknumber": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "operate_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "up_ports": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "lag_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "preempt_delay": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "system_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "TrunkPort",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "weight": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_number": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_key": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "port_state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "system_priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "system_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "partner_ports": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "TrunkPort"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Manual aggregation and local and partner LACP parameters",
+      "input": "Eth-Trunk0's state information is:\nWorkingMode: NORMAL         Hash arithmetic: According to SIP-XOR-DIP         \nLeast Active-linknumber: 1  Max Bandwidth-affected-linknumber: 8              \nOperate status: up          Number Of Up Port In Trunk: 2                     \n--------------------------------------------------------------------------------\nPortName                      Status      Weight \nGigabitEthernet0/0/27         Up          1      \nGigabitEthernet0/0/28         Up          1      \n  \nEth-Trunk1's state information is:\nLocal:\nLAG ID: 1                   WorkingMode: LACP                                 \nPreempt Delay: Disabled     Hash arithmetic: According to SIP-XOR-DIP         \nSystem Priority: 32768      System ID: aaaa-aaaa-aaaa                         \nLeast Active-linknumber: 1  Max Active-linknumber: 8                          \nOperate status: up          Number Of Up Port In Trunk: 2                     \n--------------------------------------------------------------------------------\nActorPortName          Status   PortType PortPri PortNo PortKey PortState Weight\nGigabitEthernet0/0/11  Selected 1GE      32768   1      305     10111100  1     \nGigabitEthernet0/0/12  Selected 1GE      32768   2      305     10111100  1     \n\nPartner:\n--------------------------------------------------------------------------------\nActorPortName          SysPri   SystemID        PortPri PortNo PortKey PortState\nGigabitEthernet0/0/11  65535    bbbb-bbbb-bbbb  255     1      9       10111100\nGigabitEthernet0/0/12  65535    bbbb-bbbb-bbbb  255     2      9       10111100\n",
+      "expected": {
+        "trunks": {
+          "Eth-Trunk0": {
+            "working_mode": "NORMAL",
+            "hash_arithmetic": "According to SIP-XOR-DIP",
+            "least_active_linknumber": 1,
+            "max_bandwidth_affected_linknumber": 8,
+            "operate_status": "up",
+            "up_ports": 2,
+            "ports": {
+              "GigabitEthernet0/0/27": {
+                "status": "Up",
+                "weight": 1
+              },
+              "GigabitEthernet0/0/28": {
+                "status": "Up",
+                "weight": 1
+              }
+            }
+          },
+          "Eth-Trunk1": {
+            "lag_id": "1",
+            "working_mode": "LACP",
+            "preempt_delay": "Disabled",
+            "hash_arithmetic": "According to SIP-XOR-DIP",
+            "system_priority": 32768,
+            "system_id": "aaaa-aaaa-aaaa",
+            "least_active_linknumber": 1,
+            "max_active_linknumber": 8,
+            "operate_status": "up",
+            "up_ports": 2,
+            "ports": {
+              "GigabitEthernet0/0/11": {
+                "status": "Selected",
+                "port_type": "1GE",
+                "port_priority": 32768,
+                "port_number": 1,
+                "port_key": 305,
+                "port_state": "10111100",
+                "weight": 1
+              },
+              "GigabitEthernet0/0/12": {
+                "status": "Selected",
+                "port_type": "1GE",
+                "port_priority": 32768,
+                "port_number": 2,
+                "port_key": 305,
+                "port_state": "10111100",
+                "weight": 1
+              }
+            },
+            "partner_ports": {
+              "GigabitEthernet0/0/11": {
+                "system_priority": 65535,
+                "system_id": "bbbb-bbbb-bbbb",
+                "port_priority": 255,
+                "port_number": 1,
+                "port_key": 9,
+                "port_state": "10111100"
+              },
+              "GigabitEthernet0/0/12": {
+                "system_priority": 65535,
+                "system_id": "bbbb-bbbb-bbbb",
+                "port_priority": 255,
+                "port_number": 2,
+                "port_key": 9,
+                "port_state": "10111100"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

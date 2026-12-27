@@ -1,0 +1,139 @@
+{
+  "os": "huawei_vrp",
+  "command": "dir",
+  "schema": {
+    "name": "DirResult",
+    "fields": {
+      "directory": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "files": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File or directory name.",
+          "value": {
+            "name": "FileEntry",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "attributes": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "date": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "free_kb": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Directory sizes in bytes and capacity in KB",
+      "input": "Directory of flash:/\n\n  Idx  Attr     Size(Byte)  Date        Time       FileName\n    0  dr-x              -  Nov 11 2019 20:16:35   $_checkpoint\n    1  dr-x              -  Nov 06 2019 15:51:57   $_install_mod\n    2  dr-x              -  Oct 12 2019 18:12:15   $_license\n    3  dr-x              -  Oct 12 2019 18:12:26   $_security_info\n    4  dr-x              -  Nov 11 2019 20:16:31   $_startup\n    5  dr-x              -  Nov 11 2019 20:15:06   $_system\n    6  -rw-         14,940  Nov 11 2019 17:56:29   111.cc\n    7  -rw-    572,847,476  Oct 21 2019 15:21:23   123.cc\n    8  -rw-         34,505  Nov 11 2019 20:01:07   device.sys\n    9  drwx              -  Nov 11 2019 21:01:39   logfile\n\n2,994,228 KB total (801,664 KB free)\n",
+      "expected": {
+        "directory": "flash:/",
+        "files": {
+          "$_checkpoint": {
+            "index": 0,
+            "attributes": "dr-x",
+            "date": "Nov 11 2019",
+            "time": "20:16:35"
+          },
+          "$_install_mod": {
+            "index": 1,
+            "attributes": "dr-x",
+            "date": "Nov 06 2019",
+            "time": "15:51:57"
+          },
+          "$_license": {
+            "index": 2,
+            "attributes": "dr-x",
+            "date": "Oct 12 2019",
+            "time": "18:12:15"
+          },
+          "$_security_info": {
+            "index": 3,
+            "attributes": "dr-x",
+            "date": "Oct 12 2019",
+            "time": "18:12:26"
+          },
+          "$_startup": {
+            "index": 4,
+            "attributes": "dr-x",
+            "date": "Nov 11 2019",
+            "time": "20:16:31"
+          },
+          "$_system": {
+            "index": 5,
+            "attributes": "dr-x",
+            "date": "Nov 11 2019",
+            "time": "20:15:06"
+          },
+          "111.cc": {
+            "index": 6,
+            "attributes": "-rw-",
+            "date": "Nov 11 2019",
+            "time": "17:56:29",
+            "size_bytes": 14940
+          },
+          "123.cc": {
+            "index": 7,
+            "attributes": "-rw-",
+            "date": "Oct 21 2019",
+            "time": "15:21:23",
+            "size_bytes": 572847476
+          },
+          "device.sys": {
+            "index": 8,
+            "attributes": "-rw-",
+            "date": "Nov 11 2019",
+            "time": "20:01:07",
+            "size_bytes": 34505
+          },
+          "logfile": {
+            "index": 9,
+            "attributes": "drwx",
+            "date": "Nov 11 2019",
+            "time": "21:01:39"
+          }
+        },
+        "total_kb": 2994228,
+        "free_kb": 801664
+      }
+    }
+  ]
+}

@@ -1,0 +1,358 @@
+{
+  "os": "huawei_vrp",
+  "command": "display interface brief",
+  "schema": {
+    "name": "DisplayInterfaceBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceBrief",
+            "fields": {
+              "phy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "annotation": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trunk": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "input_utilization_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "output_utilization_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "input_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "output_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Indented trunk members and speed annotations",
+      "input": "PHY: Physical\n*down: administratively down\n^down: standby\n(l): loopback\n(s): spoofing\n(E): E-Trunk down\n(b): BFD down\n(B): Bit-error-detection down\n(e): ETHOAM down\n(d): Dampening Suppressed\nInUti/OutUti: input utility/output utility\nInterface                   PHY   Protocol  InUti OutUti   inErrors  outErrors\nAux0/0/1                    down  down         0%     0%          0          0\nEth-Trunk2                  up    up           0%  0.38%          0          0\n  GigabitEthernet8/1/16     up    up           0%  0.04%          0          0\n  GigabitEthernet8/1/17     up    up           0%  1.66%          0          0\n  GigabitEthernet8/1/18     up    up           0%  0.01%          0          0\n  GigabitEthernet8/1/19     up    up           0%     0%          0          0\n  GigabitEthernet8/1/20     up    up           0%  0.47%          0          0\nEth-Trunk3                  up    up           0%     0%          0          0\n  GigabitEthernet8/1/21     up    up           0%     0%          0          0\n  GigabitEthernet8/1/22     up    up           0%     0%          0          0\n  GigabitEthernet8/1/23     up    up        0.01%  0.01%          0          0\nEth-Trunk4                  up    down      0.69% 13.57%       4625          0\n  GigabitEthernet15/1/0(10G) up    up        0.69% 14.30%          0          0\n  GigabitEthernet16/0/1(10G) up    up        0.71% 12.84%       4625          0\nEth-Trunk4.10               up    up        0.69% 13.57%          0          0\nEth-Trunk5                  up    down      0.01%     0%          0          0\n  GigabitEthernet4/0/4(10G) up    up        0.01%     0%          0          0\nEth-Trunk5.100              up    up           0%     0%          0          0\n",
+      "expected": {
+        "interfaces": {
+          "Aux0/0/1": {
+            "phy": "down",
+            "protocol": "down",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Eth-Trunk2": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.38,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet8/1/16": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.04,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk2"
+          },
+          "GigabitEthernet8/1/17": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 1.66,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk2"
+          },
+          "GigabitEthernet8/1/18": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.01,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk2"
+          },
+          "GigabitEthernet8/1/19": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk2"
+          },
+          "GigabitEthernet8/1/20": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.47,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk2"
+          },
+          "Eth-Trunk3": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet8/1/21": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk3"
+          },
+          "GigabitEthernet8/1/22": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk3"
+          },
+          "GigabitEthernet8/1/23": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.01,
+            "output_utilization_percent": 0.01,
+            "input_errors": 0,
+            "output_errors": 0,
+            "trunk": "Eth-Trunk3"
+          },
+          "Eth-Trunk4": {
+            "phy": "up",
+            "protocol": "down",
+            "input_utilization_percent": 0.69,
+            "output_utilization_percent": 13.57,
+            "input_errors": 4625,
+            "output_errors": 0
+          },
+          "GigabitEthernet15/1/0": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.69,
+            "output_utilization_percent": 14.3,
+            "input_errors": 0,
+            "output_errors": 0,
+            "annotation": "10G",
+            "trunk": "Eth-Trunk4"
+          },
+          "GigabitEthernet16/0/1": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.71,
+            "output_utilization_percent": 12.84,
+            "input_errors": 4625,
+            "output_errors": 0,
+            "annotation": "10G",
+            "trunk": "Eth-Trunk4"
+          },
+          "Eth-Trunk4.10": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.69,
+            "output_utilization_percent": 13.57,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Eth-Trunk5": {
+            "phy": "up",
+            "protocol": "down",
+            "input_utilization_percent": 0.01,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet4/0/4": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.01,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0,
+            "annotation": "10G",
+            "trunk": "Eth-Trunk5"
+          },
+          "Eth-Trunk5.100": {
+            "phy": "up",
+            "protocol": "up",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Virtual port, standby, spoofing, and absent utilization",
+      "input": "PHY: Physical\n*down: administratively down\n(l): loopback\n(s): spoofing\n(b): BFD down\n^down: standby\n(e): ETHOAM down\n(v): VirtualPort\nInUti/OutUti: input utility/output utility\nInterface                   PHY   Protocol  InUti OutUti   inErrors  outErrors\nCellular0/0/0               down  down         0%     0%          0          0\nDialer1                     up    up(s)        --     --          0          0\nEthernet0/0/0               down  down         0%     0%          0          0\nGigabitEthernet0/0/0        down  down         0%     0%          0          0\nGigabitEthernet0/0/1        ^down  down         0%     0%          0          0\nGigabitEthernet0/0/2        up(l) up        0.01%  0.01%          0          0\nGigabitEthernet0/0/3        down  down         0%     0%          0          0\nGigabitEthernet0/0/4        up    down      0.01%  0.01%          0          0\nGigabitEthernet0/0/5(v)     up    down      0.01%     0%          0          0\nNULL0                       up    up(s)        --     --          0          0\nVlanif1                     up    up           --     --          0          0\nVlanif2                     down  down         --     --          0          0\nVlanif100                   up    up           --     --          0          0\nWlan-Bss1                   up    up           --     --          0          0\nWlan-Bss7                   up    up           --     --          0          0\nWlan-Radio0/0/0             up    up           --     --          0          0\nWlan-Radio0/0/1             up    up           --     --          0          0\n",
+      "expected": {
+        "interfaces": {
+          "Cellular0/0/0": {
+            "phy": "down",
+            "protocol": "down",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Dialer1": {
+            "phy": "up",
+            "protocol": "up(s)",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Ethernet0/0/0": {
+            "phy": "down",
+            "protocol": "down",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet0/0/0": {
+            "phy": "down",
+            "protocol": "down",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet0/0/1": {
+            "phy": "^down",
+            "protocol": "down",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet0/0/2": {
+            "phy": "up(l)",
+            "protocol": "up",
+            "input_utilization_percent": 0.01,
+            "output_utilization_percent": 0.01,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet0/0/3": {
+            "phy": "down",
+            "protocol": "down",
+            "input_utilization_percent": 0.0,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet0/0/4": {
+            "phy": "up",
+            "protocol": "down",
+            "input_utilization_percent": 0.01,
+            "output_utilization_percent": 0.01,
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "GigabitEthernet0/0/5": {
+            "phy": "up",
+            "protocol": "down",
+            "input_utilization_percent": 0.01,
+            "output_utilization_percent": 0.0,
+            "input_errors": 0,
+            "output_errors": 0,
+            "annotation": "v"
+          },
+          "NULL0": {
+            "phy": "up",
+            "protocol": "up(s)",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Vlanif1": {
+            "phy": "up",
+            "protocol": "up",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Vlanif2": {
+            "phy": "down",
+            "protocol": "down",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Vlanif100": {
+            "phy": "up",
+            "protocol": "up",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Wlan-Bss1": {
+            "phy": "up",
+            "protocol": "up",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Wlan-Bss7": {
+            "phy": "up",
+            "protocol": "up",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Wlan-Radio0/0/0": {
+            "phy": "up",
+            "protocol": "up",
+            "input_errors": 0,
+            "output_errors": 0
+          },
+          "Wlan-Radio0/0/1": {
+            "phy": "up",
+            "protocol": "up",
+            "input_errors": 0,
+            "output_errors": 0
+          }
+        }
+      }
+    }
+  ]
+}

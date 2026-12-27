@@ -1,0 +1,136 @@
+{
+  "os": "huawei_vrp",
+  "command": "display device all",
+  "schema": {
+    "name": "DisplayDeviceResult",
+    "fields": {
+      "model": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Chassis slot number or position.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "board": {
+                "type": {
+                  "name": "Board",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "online": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "power": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "registration": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "alarm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "primary": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "configured_inactive": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "cards": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Card position within the slot.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Board"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Indented fan and power entries and an inactive board",
+      "input": "*: configured, unactived board\nDevice status:\n--------------------------------------------------------------------------------------\nSlot  Card   Type                Online   Power Register     Alarm     Primary\n--------------------------------------------------------------------------------------\n1     -      CE6850-48S4Q-EI     Present  On    Registered   Normal    Master\n      FAN1   FAN-40SA-B          Present  On    Registered   Normal    NA\n      FAN2   PAC-150WA           Present  On    Registered   Normal    NA\n      PWR2   W1PA04BF0           Present  On    Registered   Normal    NA\n2     -      *CE6850-48S4Q-EI    Offline  -     Unregistered -         NA\n--------------------------------------------------------------------------------------\n",
+      "expected": {
+        "slots": {
+          "1": {
+            "board": {
+              "type": "CE6850-48S4Q-EI",
+              "online": "Present",
+              "power": "On",
+              "registration": "Registered",
+              "alarm": "Normal",
+              "primary": "Master"
+            },
+            "cards": {
+              "FAN1": {
+                "type": "FAN-40SA-B",
+                "online": "Present",
+                "power": "On",
+                "registration": "Registered",
+                "alarm": "Normal"
+              },
+              "FAN2": {
+                "type": "PAC-150WA",
+                "online": "Present",
+                "power": "On",
+                "registration": "Registered",
+                "alarm": "Normal"
+              },
+              "PWR2": {
+                "type": "W1PA04BF0",
+                "online": "Present",
+                "power": "On",
+                "registration": "Registered",
+                "alarm": "Normal"
+              }
+            }
+          },
+          "2": {
+            "board": {
+              "type": "CE6850-48S4Q-EI",
+              "configured_inactive": true,
+              "online": "Offline",
+              "registration": "Unregistered"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

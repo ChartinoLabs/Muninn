@@ -1,0 +1,128 @@
+{
+  "os": "huawei_vrp",
+  "command": "display module-information verbose",
+  "schema": {
+    "name": "DisplayModuleInformationVerboseResult",
+    "fields": {
+      "modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module name.",
+          "value": {
+            "name": "Module",
+            "fields": {
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "install_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "package_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "module_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "patch_error_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "boards": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Board slot ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "CPU ID within the slot.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Process name.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Module name.",
+                "value": {
+                  "name": "BoardEntry",
+                  "fields": {
+                    "type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "file_name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "effective_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "board_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Module installation, patch error count, and board process",
+      "input": "                       Module Information\n--------------------------------------------------------------------------------------------------------\nModule               Version             InstallTime                   PackageName\n--------------------------------------------------------------------------------------------------------\nsemls                xxxxxx              2020-05-29 09:57:32           xxxxxx.MOD\n--------------------------------------------------------------------------------------------------------\nTotal = 1\n****************************************************************************\n*             Information about patch errors is as follows:                *\n****************************************************************************\n\nSlotID/CpuID   CurrentVersion\n----------------------------------------------------------------------------\nNo patch error occurs on any board\n----------------------------------------------------------------------------\nTotal = 0\nBoard Info :\n--------------------------------------------------------------------------------------------------------------\nSlotID/CpuID    ProcName            Type     FileName      EffectiveTime                      Module\n--------------------------------------------------------------------------------------------------------------\n1/0             swm_daemon_master   C        HM780000.mod  2020-05-29 09:57:28.050            semls\n--------------------------------------------------------------------------------------------------------------\nTotal = 1\n",
+      "expected": {
+        "modules": {
+          "semls": {
+            "version": "xxxxxx",
+            "install_time": "2020-05-29 09:57:32",
+            "package_name": "xxxxxx.MOD"
+          }
+        },
+        "module_total": 1,
+        "patch_error_total": 0,
+        "boards": {
+          "1": {
+            "0": {
+              "swm_daemon_master": {
+                "semls": {
+                  "type": "C",
+                  "file_name": "HM780000.mod",
+                  "effective_time": "2020-05-29 09:57:28.050"
+                }
+              }
+            }
+          }
+        },
+        "board_total": 1
+      }
+    }
+  ]
+}
