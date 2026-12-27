@@ -446,6 +446,11 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
+        r"|(?:(?:[\w.-]+[#>]\s*)?show platform software fed switch \S+ fnf "
+        r"flow-table mon-id \d+ asic \d+ start-index \d+ num-flows \d+\s+)?"
+        r"(?:Internal Flow Monitors for AVC - Monitor ID: \d+, ASIC: \d+\s+"
+        r"Range: \d+ to \d+ \(start_index: \d+, num_flows: \d+\)\s+=+\s+)?"
+        r"No flow entries found for ASIC \d+(?:\s+[\w.-]+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?show alignment\s+)?No alignment data recorded\s+"
         r"No spurious memory references have been recorded\.?(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>]\s*)?acm merge \S+ validate\s+)?"

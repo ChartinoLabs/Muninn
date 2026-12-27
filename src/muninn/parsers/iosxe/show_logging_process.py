@@ -1,4 +1,4 @@
-"""Parse show logging process smd reverse on IOS-XE."""
+"""Parse unified process traces on IOS-XE."""
 
 import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
@@ -76,7 +76,7 @@ class ShowLoggingProcessResult(TypedDict):
     version: str
     serial_number: str
     md_serial_number: str
-    window: Window
+    window: NotRequired[Window]
     chassis: dict[Chassis, ChassisActivity]
     decoder: Decoder
     logs: list[LogEntry]
@@ -106,11 +106,11 @@ def _header(lines: Lines) -> ShowLoggingProcessResult:
         r"\[(.+?)\], Model: \[(.+?)\], Version: \[(.+?)\],"
         r" SN: \[(.+?)\], MD_SN: \[(.+?)\]"
     )
-    window = lines.expect(
+    window = lines.take(
         rf"Displaying logs from the last {NUMBER} days, {NUMBER} hours, "
         rf"{NUMBER} minutes, {NUMBER} seconds"
     )
-    return ShowLoggingProcessResult(
+    result = ShowLoggingProcessResult(
         requested_on=header[1],
         timezone=header[2],
         hostname=header[3],
@@ -118,13 +118,15 @@ def _header(lines: Lines) -> ShowLoggingProcessResult:
         version=header[5],
         serial_number=header[6],
         md_serial_number=header[7],
-        window=cast(
-            Window, number_fields(window, "days", "hours", "minutes", "seconds")
-        ),
         chassis=_chassis(lines),
         decoder=Decoder(levels={}, counters={}),
         logs=[],
     )
+    if window:
+        result["window"] = cast(
+            Window, number_fields(window, "days", "hours", "minutes", "seconds")
+        )
+    return result
 
 
 def _counters(decoder: Decoder, row: re.Match[str]) -> None:
@@ -195,6 +197,9 @@ _BANNER = (
 )
 
 
+@register(
+    OS.CISCO_IOSXE, "show logging process fed internal start last clear switch active"
+)
 @register(OS.CISCO_IOSXE, "show logging process ios module pki level notice")
 @register(
     OS.CISCO_IOSXE,
@@ -205,7 +210,7 @@ _BANNER = (
 class ShowLoggingProcessParser(
     BaseParser[ShowLoggingProcessResult, "ShowLoggingProcessResultWithNulls"]
 ):
-    """Parse show logging process smd reverse on IOS-XE."""
+    """Parse unified process traces on IOS-XE."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.LOGGING})
 
@@ -215,7 +220,7 @@ class ShowLoggingProcessParser(
         lines = Lines(
             output,
             r"show logging process (?:smd(?: \S+ \S+)? reverse|"
-            r"ios module pki level notice)",
+            r"ios module pki level notice|fed internal start last clear switch active)",
         )
         result = _header(lines)
         while lines.rows:

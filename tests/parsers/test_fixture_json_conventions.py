@@ -84,6 +84,13 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "mikrotik_routeros/log_print_detail_without-paging/001_events/expected.json",
         # Multiple sessions can share a user and address without a session ID.
         "mikrotik_routeros/user_active_print/001_sessions/expected.json",
+        # FED truncates distinct BGP causes to the same label within one source.
+        "iosxe/show_platform_software_fed_switch_active_punt_asic-cause_brief/"
+        "001_sources/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_punt_asic-cause_brief/"
+        "002_repeated_cause/expected.json",
+        "iosxe/show_platform_software_fed_active_punt_asic-cause_brief/"
+        "001_no_title/expected.json",
         # A multicast request can receive identical replies from the same address.
         "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
         # Trace messages are ordered and can share timestamps.

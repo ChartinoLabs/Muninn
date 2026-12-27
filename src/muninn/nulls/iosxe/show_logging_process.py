@@ -64,7 +64,7 @@ class ShowLoggingProcessResultWithNulls(TypedDict):
     version: str
     serial_number: str
     md_serial_number: str
-    window: WindowWithNulls
+    window: WindowWithNulls | None
     chassis: dict[
         Annotated[str, SchemaDoc(text="Chassis number or location.")],
         ChassisActivityWithNulls,
