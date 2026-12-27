@@ -127,3 +127,36 @@ def port_name(value: str, line: str) -> str:
     if not re.fullmatch(rf"\d*{INTERFACE_NAME}", value):
         raise ValueError(f"Invalid interface: {line}")
     return interface(value)
+
+
+def yes_no(value: str, line: str) -> bool:
+    """Read an explicit VRP Yes/No field after excluding placeholders."""
+    if value not in ("Yes", "No"):
+        raise ValueError(f"Expected Yes or No: {line}")
+    return value == "Yes"
+
+
+def paired_fields(
+    rows: Iterable[str], labels: Mapping[str, str], *, numbers: tuple[str, ...] = ()
+) -> dict[str, str | int]:
+    """Split side-by-side labels without splitting IPv6 addresses or times."""
+    boundary = re.compile(
+        r"\s+(?=(?:" + "|".join(map(re.escape, labels)) + r")\s*:)"
+        r"|\s{2,}(?=[A-Za-z][\w -]*:\s)"
+    )
+    return fields(
+        (item for row in rows for item in boundary.split(row)), labels, numbers=numbers
+    )
+
+
+def totals(line: str, names: tuple[str, ...]) -> dict[str, int]:
+    """Read a row of named counts such as Total, Dynamic and Static."""
+    pattern = r"\s+".join(rf"{name}\s*:\s*(\S+)" for name in names)
+    match = re.fullmatch(pattern, line)
+    if not match:
+        raise ValueError(f"Invalid totals: {line}")
+    return {
+        name.lower(): number
+        for name, value in zip(names, match.groups(), strict=True)
+        if (number := count(value, line)) is not None
+    }

@@ -29,7 +29,7 @@ class BoardWithNulls(TypedDict):
     startup_time: str | None
     model: str | None
     board_type: str | None
-    support_poe: str | None
+    support_poe: bool | None
     slot_quantity: (
         dict[Annotated[str, SchemaDoc(text="Board type, such as MPU or LPU.")], int]
         | None
