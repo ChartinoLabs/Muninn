@@ -1,0 +1,59 @@
+{
+    "rules": [
+        {
+            "chain": "srcnat",
+            "action": "masquerade",
+            "src_address": "!185.163.212.156/30",
+            "out_interface_list": "WAN",
+            "ipsec_policy": "out,none",
+            "comment": "dmz-1: masquerade"
+        },
+        {
+            "chain": "dstnat",
+            "action": "redirect",
+            "protocol": "icmp",
+            "src_address": "192.168.1.16",
+            "dst_address": "31.31.31.31",
+            "in_interface_list": "dmz-1",
+            "log": false
+        },
+        {
+            "chain": "srcnat",
+            "action": "accept",
+            "protocol": "vmtp",
+            "in_interface": "all-ethernet",
+            "out_interface": "ether4",
+            "log": false,
+            "comment": "qsdqsdqsd",
+            "flags": [
+                "X"
+            ]
+        },
+        {
+            "chain": "srcnat",
+            "action": "accept",
+            "protocol": "tcp",
+            "src_address_list": "Supervision",
+            "dst_address_list": "Eqinoxe",
+            "src_port": [
+                "80"
+            ],
+            "dst_port": [
+                "8080"
+            ],
+            "log": false,
+            "flags": [
+                "X"
+            ]
+        },
+        {
+            "chain": "srcnat",
+            "action": "masquerade",
+            "protocol": "icmp",
+            "src_address": "0.0.0.0",
+            "out_interface_list": "DMZ",
+            "log": false,
+            "ipsec_policy": "out,ipsec"
+        }
+    ]
+}

@@ -4,9 +4,10 @@ import re
 from collections import deque
 from collections.abc import Iterator
 
-from muninn.patterns import MAC_ADDRESS_COLON_RE
+from muninn.parsers._fields import populated
+from muninn.patterns import IPV4_ADDRESS, MAC_ADDRESS_COLON_RE
 
-from ._print_rows import Row, lines
+from ._print_rows import Row, lines, print_rows
 
 
 def _data_line(
@@ -50,38 +51,75 @@ def _cells(body: str, columns: list[tuple[str, int]], tail: str) -> dict[str, st
     values: dict[str, str] = {}
     for index, (key, start) in enumerate(columns):
         end = columns[index + 1][1] if index + 1 < len(columns) else None
-        if key == "name" and tail:
+        if key in {"name", "interface", "host-name"} and tail:
             values[key] = body[start:].strip()
             body = tail
         else:
             values[key] = body[start:end].strip()
-    if "mac-address" in values and not MAC_ADDRESS_COLON_RE.fullmatch(
-        values["mac-address"]
-    ):
+    mac = values.get("mac-address")
+    if populated(mac) and not MAC_ADDRESS_COLON_RE.fullmatch(mac):
         raise ValueError(f"Invalid Ethernet address: {body}")
     return values
+
+
+def table_header(remaining: deque[str], *headings: str) -> str:
+    """Read the legend, optional column list, and aligned headings."""
+    header = remaining.popleft() if remaining else ""
+    if header.startswith("Flags:"):
+        header = remaining.popleft() if remaining else ""
+    if header.startswith("Columns:"):
+        labels = header.removeprefix("Columns:").replace(",", "").split()
+        header = remaining.popleft() if remaining else ""
+        if labels != header.split()[1:]:
+            raise ValueError(f"Inconsistent columns {labels}: {header}")
+    if " ".join(header.split()) not in headings:
+        raise ValueError(f"Invalid table heading: {header}")
+    return header
 
 
 def table_rows(output: str, *headings: str) -> Iterator[Row]:
     """Use heading offsets to distinguish blank fields from adjacent values."""
     remaining = deque(lines(output))
-    header = remaining.popleft() if remaining else ""
-    if header.startswith("Flags:"):
-        header = remaining.popleft() if remaining else ""
-    if " ".join(header.split()) not in headings:
-        raise ValueError(f"Invalid table heading: {header}")
+    header = table_header(remaining, *headings)
     columns = [(m[0].lower(), m.start()) for m in re.finditer(r"\S+", header)][1:]
     # The four-digit MTU is right-aligned under the three-letter heading.
     # Other columns start at their heading even when a name fills its width.
     if columns[1][0] == "mtu":
         columns[1] = ("mtu", columns[1][1] - 1)
-    name = next(i for i, (key, _) in enumerate(columns) if key == "name")
+    name = next(
+        (
+            i
+            for i, (key, _) in enumerate(columns[:-1])
+            if key in {"name", "interface", "host-name"}
+        ),
+        None,
+    )
     while remaining:
         line = remaining.popleft()
-        body, values = _data_line(line, columns[0][1], remaining)
-        tail = continuation(remaining, body, columns[name + 1][1])
+        start = columns[0][1]
+        body = line
+        if columns[0][0] == "address":
+            # A shortened ARP flag column can shift all cells one space left.
+            match = re.match(rf"\s*\d+\s+[A-Z ]*(?={IPV4_ADDRESS}(?:\s|$))", line)
+            if match and match.end() < start:
+                body = line.rjust(len(line) + start - match.end())
+        body, values = _data_line(body, start, remaining)
+        tail = (
+            continuation(remaining, body, columns[name + 1][1])
+            if name is not None
+            else ""
+        )
         values.update(_cells(body, columns, tail))
         yield (
-            "\n".join(filter(None, (line if line != body else "", body, tail))),
+            "\n".join(filter(None, (line, body if "comment" in values else "", tail))),
             values,
         )
+
+
+def address_rows(output: str, *headings: str) -> Iterator[Row]:
+    """Read an ARP or lease menu in its columnar or terse layout."""
+    first = next((line for line in lines(output) if not line.startswith("Flags:")), "")
+    if first.lstrip().startswith(("#", "Columns:")):
+        yield from table_rows(output, *headings)
+    else:
+        yield from print_rows(output, lists=("address-lists",))
