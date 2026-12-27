@@ -1,0 +1,134 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> sgacl resource usage",
+  "schema": {
+    "type": "union",
+    "options": [
+      {
+        "name": "AsicReport",
+        "fields": {
+          "asics": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "ASIC number.",
+              "value": {
+                "name": "Resources",
+                "fields": {
+                  "thresholds": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Hardware resource name.",
+                      "value": {
+                        "name": "Thresholds",
+                        "fields": {
+                          "upper": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "lower": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "entries": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Hardware resource name.",
+                      "value": {
+                        "name": "Usage",
+                        "fields": {
+                          "used": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "max": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "percent_used": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "state": {
+                            "type": "str",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  },
+                  "sgacl_tcam_entries": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Hardware resource name.",
+                      "value": {
+                        "name": "TcamUsage",
+                        "fields": {
+                          "total_used": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "percent_used": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      },
+      {
+        "name": "DeviceReport",
+        "fields": {
+          "devices": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Hardware device ID.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Hardware resource name.",
+                "value": {
+                  "type": "ref",
+                  "name": "Usage"
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      }
+    ]
+  },
+  "examples": []
+}
