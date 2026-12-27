@@ -1,0 +1,71 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "user active print",
+  "schema": {
+    "name": "UserActivePrintResult",
+    "fields": {
+      "sessions": {
+        "type": {
+          "type": "list",
+          "items": {
+            "name": "Session",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "when": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "via": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Concurrent SSH and Telnet sessions",
+      "input": "Flags: R - radius, M - by-romon\n #    WHEN                 NAME       ADDRESS         VIA\n 0    jul/21/2023 09:38:39 user1      1.2.3.4         ssh\n 1    jul/21/2023 11:00:32 user2      1.2.3.5         telnet\n",
+      "expected": {
+        "sessions": [
+          {
+            "when": "jul/21/2023 09:38:39",
+            "name": "user1",
+            "address": "1.2.3.4",
+            "via": "ssh"
+          },
+          {
+            "when": "jul/21/2023 11:00:32",
+            "name": "user2",
+            "address": "1.2.3.5",
+            "via": "telnet"
+          }
+        ]
+      }
+    }
+  ]
+}

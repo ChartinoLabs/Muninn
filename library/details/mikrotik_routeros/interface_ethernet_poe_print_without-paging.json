@@ -1,0 +1,106 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface ethernet poe print without-paging",
+  "schema": {
+    "name": "InterfaceEthernetPoePrintResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "PoePort",
+            "fields": {
+              "poe_out": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "poe_voltage": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "poe_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "power_cycle_ping_enabled": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              },
+              "power_cycle_interval": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PoE priorities with no voltage column",
+      "input": " # NAME                                                                                 POE-OUT   POE-PRIORITY POWER-CYCLE-PING-ENABLED POWER-CYCLE-INTERVAL\n 0 ether2                                                                               auto-on             10 no                       none\n 1 ether3                                                                               auto-on             10 no                       none\n 2 ether4                                                                               auto-on             10 no                       none\n 3 ether5                                                                               auto-on             10 no                       none\n",
+      "expected": {
+        "interfaces": {
+          "ether2": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          },
+          "ether3": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          },
+          "ether4": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          },
+          "ether5": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Empty voltage column before the PoE priority",
+      "input": " # NAME                                                                           POE-OUT   POE-VOLTAGE POE-PRIORITY POWER-CYCLE-PING-ENABLED POWER-CYCLE-INTERVAL\n 0 ether2                                                                         auto-on                         10 no                       none\n 1 ether3                                                                         auto-on                         10 no                       none\n 2 ether4                                                                         auto-on                         10 no                       none\n 3 ether5                                                                         auto-on                         10 no                       none\n",
+      "expected": {
+        "interfaces": {
+          "ether2": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          },
+          "ether3": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          },
+          "ether4": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          },
+          "ether5": {
+            "poe_out": "auto-on",
+            "poe_priority": 10,
+            "power_cycle_ping_enabled": false
+          }
+        }
+      }
+    }
+  ]
+}

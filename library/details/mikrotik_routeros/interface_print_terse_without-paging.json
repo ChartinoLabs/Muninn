@@ -1,0 +1,401 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface print terse without-paging",
+  "schema": {
+    "name": "InterfacePrintDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "default_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mtu": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "actual_mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "l2mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_l2mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifname": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifindex": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fast_path": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "last_link_down_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_link_up_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_downs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "ref",
+              "name": "Interface"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Unquoted comments and named VRF membership",
+      "input": " 0  R  comment=this is a comment name=ether1 default-name=ether1 type=ether mtu=1500 actual-mtu=1500 l2mtu=1596 max-l2mtu=9582 mac-address=12:34:56:78:90:01 last-link-down-time=1970-01-01 01:02:03 last-link-up-time=1970-01-01 01:02:03 link-downs=5\n 1  R  comment=this is a comment name=ether2 default-name=ether2 type=ether mtu=1500 actual-mtu=1500 l2mtu=1596 max-l2mtu=9582 mac-address=12:34:56:78:90:02 last-link-down-time=1970-01-01 01:02:03 last-link-up-time=1970-01-01 01:02:03 link-downs=17\n 2   S name=ether3 default-name=ether3 type=ether mtu=1500 actual-mtu=1500 l2mtu=1596 max-l2mtu=9582 vrf=myvrf mac-address=12:34:56:78:90:03 last-link-down-time=1970-01-01 01:02:03 last-link-up-time=1970-01-01 01:02:03 link-downs=1\n 3   S name=ether4 default-name=ether4 type=ether mtu=1500 actual-mtu=1500 l2mtu=1596 max-l2mtu=9582 vrf=myvrf mac-address=12:34:56:78:90:04 last-link-down-time=1970-01-01 01:02:03 last-link-up-time=1970-01-01 01:02:03 link-downs=1\n 4     name=sfp-sfpplus1 default-name=sfp-sfpplus1 type=ether mtu=1500 actual-mtu=1500 l2mtu=1600 max-l2mtu=9586 mac-address=12:34:56:78:90:11 link-downs=0\n 5     name=sfp-sfpplus2 default-name=sfp-sfpplus2 type=ether mtu=1500 actual-mtu=1500 l2mtu=1600 max-l2mtu=9586 mac-address=12:34:56:78:90:12 link-downs=0\n 6  R  name=lan-bridge type=bridge mtu=auto actual-mtu=1500 l2mtu=1596 vrf=myvrf mac-address=12:34:56:78:90:13 last-link-up-time=1970-01-01 01:02:03 link-downs=0\n 7  R  name=lo type=loopback mtu=65536 actual-mtu=65536 mac-address=00:00:00:00:00:00 last-link-up-time=1970-01-01 01:02:03 link-downs=0\n 8  R  name=myvrf type=vrf mtu=65536 actual-mtu=65536 mac-address=12:34:56:78:90:FF last-link-up-time=1970-01-01 01:02:03 link-downs=0\n",
+      "expected": {
+        "interfaces": {
+          "ether1": {
+            "comment": "this is a comment",
+            "default_name": "ether1",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1596,
+            "max_l2mtu": 9582,
+            "mac_address": "12:34:56:78:90:01",
+            "last_link_down_time": "1970-01-01 01:02:03",
+            "last_link_up_time": "1970-01-01 01:02:03",
+            "link_downs": 5,
+            "flags": [
+              "R"
+            ]
+          },
+          "ether2": {
+            "comment": "this is a comment",
+            "default_name": "ether2",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1596,
+            "max_l2mtu": 9582,
+            "mac_address": "12:34:56:78:90:02",
+            "last_link_down_time": "1970-01-01 01:02:03",
+            "last_link_up_time": "1970-01-01 01:02:03",
+            "link_downs": 17,
+            "flags": [
+              "R"
+            ]
+          },
+          "sfp-sfpplus1": {
+            "default_name": "sfp-sfpplus1",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1600,
+            "max_l2mtu": 9586,
+            "mac_address": "12:34:56:78:90:11",
+            "link_downs": 0
+          },
+          "sfp-sfpplus2": {
+            "default_name": "sfp-sfpplus2",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1600,
+            "max_l2mtu": 9586,
+            "mac_address": "12:34:56:78:90:12",
+            "link_downs": 0
+          },
+          "lo": {
+            "type": "loopback",
+            "mtu": 65536,
+            "actual_mtu": 65536,
+            "mac_address": "00:00:00:00:00:00",
+            "last_link_up_time": "1970-01-01 01:02:03",
+            "link_downs": 0,
+            "flags": [
+              "R"
+            ]
+          },
+          "myvrf": {
+            "type": "vrf",
+            "mtu": 65536,
+            "actual_mtu": 65536,
+            "mac_address": "12:34:56:78:90:FF",
+            "last_link_up_time": "1970-01-01 01:02:03",
+            "link_downs": 0,
+            "flags": [
+              "R"
+            ]
+          }
+        },
+        "vrfs": {
+          "myvrf": {
+            "ether3": {
+              "default_name": "ether3",
+              "type": "ether",
+              "mtu": 1500,
+              "actual_mtu": 1500,
+              "l2mtu": 1596,
+              "max_l2mtu": 9582,
+              "mac_address": "12:34:56:78:90:03",
+              "last_link_down_time": "1970-01-01 01:02:03",
+              "last_link_up_time": "1970-01-01 01:02:03",
+              "link_downs": 1,
+              "flags": [
+                "S"
+              ]
+            },
+            "ether4": {
+              "default_name": "ether4",
+              "type": "ether",
+              "mtu": 1500,
+              "actual_mtu": 1500,
+              "l2mtu": 1596,
+              "max_l2mtu": 9582,
+              "mac_address": "12:34:56:78:90:04",
+              "last_link_down_time": "1970-01-01 01:02:03",
+              "last_link_up_time": "1970-01-01 01:02:03",
+              "link_downs": 1,
+              "flags": [
+                "S"
+              ]
+            },
+            "lan-bridge": {
+              "type": "bridge",
+              "mtu": "auto",
+              "actual_mtu": 1500,
+              "l2mtu": 1596,
+              "mac_address": "12:34:56:78:90:13",
+              "last_link_up_time": "1970-01-01 01:02:03",
+              "link_downs": 0,
+              "flags": [
+                "R"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wireless and Ethernet interface indices",
+      "input": "0  S name=ether1 default-name=ether1 type=ether mtu=1500 actual-mtu=1500 l2mtu=1598 max-l2mtu=9214 mac-address=12:34:56:78:90:01 ifname=eth0 ifindex=8 id=1 link-downs=0\n1  S name=ether2 default-name=ether2 type=ether mtu=1500 actual-mtu=1500 l2mtu=1598 max-l2mtu=9214 mac-address=12:34:56:78:90:02 ifname=eth1 ifindex=9 id=2 link-downs=0\n2  S name=ether3 default-name=ether3 type=ether mtu=1500 actual-mtu=1500 l2mtu=1598 max-l2mtu=9214 mac-address=12:34:56:78:90:03 ifname=eth2 ifindex=10 id=3 link-downs=0\n3    comment=temp uplink to peer name=ether4 default-name=ether4 type=ether mtu=1500 actual-mtu=1500 l2mtu=1598 max-l2mtu=9214 mac-address=12:34:56:78:90:04 ifname=eth3 ifindex=11 id=4 link-downs=0\n4 R  comment=uplink to internet name=ether5 default-name=ether5 type=ether mtu=1500 actual-mtu=1500 l2mtu=1598 max-l2mtu=9214 mac-address=12:34:56:78:90:05 ifname=eth4 ifindex=12 id=5 last-link-down-time=2026-08-18 07:20:12 last-link-up-time=2026-08-18 07:20:13 link-downs=5\n5 RS name=wlan1 default-name=wlan1 type=wlan mtu=1500 actual-mtu=1500 l2mtu=1600 max-l2mtu=2290 mac-address=12:34:56:78:90:06 ifname=ath0 ifindex=13 id=6 last-link-up-time=2026-08-18 05:28:19 link-downs=0\n6 RS name=wlan2 default-name=wlan2 type=wlan mtu=1500 actual-mtu=1500 l2mtu=1600 max-l2mtu=2290 mac-address=12:34:56:78:90:07 ifname=ath1 ifindex=14 id=7 last-link-up-time=2026-08-18 05:25:31 link-downs=0\n7 R  comment=defconf name=lan_bridge type=bridge mtu=auto actual-mtu=1500 l2mtu=1598 mac-address=12:34:56:78:90:01 ifname=br0 ifindex=6 id=8 last-link-up-time=2026-08-18 05:25:07 link-downs=0\n",
+      "expected": {
+        "interfaces": {
+          "ether1": {
+            "default_name": "ether1",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1598,
+            "max_l2mtu": 9214,
+            "mac_address": "12:34:56:78:90:01",
+            "ifname": "eth0",
+            "ifindex": 8,
+            "id": "1",
+            "link_downs": 0,
+            "flags": [
+              "S"
+            ]
+          },
+          "ether2": {
+            "default_name": "ether2",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1598,
+            "max_l2mtu": 9214,
+            "mac_address": "12:34:56:78:90:02",
+            "ifname": "eth1",
+            "ifindex": 9,
+            "id": "2",
+            "link_downs": 0,
+            "flags": [
+              "S"
+            ]
+          },
+          "ether3": {
+            "default_name": "ether3",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1598,
+            "max_l2mtu": 9214,
+            "mac_address": "12:34:56:78:90:03",
+            "ifname": "eth2",
+            "ifindex": 10,
+            "id": "3",
+            "link_downs": 0,
+            "flags": [
+              "S"
+            ]
+          },
+          "ether4": {
+            "comment": "temp uplink to peer",
+            "default_name": "ether4",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1598,
+            "max_l2mtu": 9214,
+            "mac_address": "12:34:56:78:90:04",
+            "ifname": "eth3",
+            "ifindex": 11,
+            "id": "4",
+            "link_downs": 0
+          },
+          "ether5": {
+            "comment": "uplink to internet",
+            "default_name": "ether5",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1598,
+            "max_l2mtu": 9214,
+            "mac_address": "12:34:56:78:90:05",
+            "ifname": "eth4",
+            "ifindex": 12,
+            "id": "5",
+            "last_link_down_time": "2026-08-18 07:20:12",
+            "last_link_up_time": "2026-08-18 07:20:13",
+            "link_downs": 5,
+            "flags": [
+              "R"
+            ]
+          },
+          "wlan1": {
+            "default_name": "wlan1",
+            "type": "wlan",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1600,
+            "max_l2mtu": 2290,
+            "mac_address": "12:34:56:78:90:06",
+            "ifname": "ath0",
+            "ifindex": 13,
+            "id": "6",
+            "last_link_up_time": "2026-08-18 05:28:19",
+            "link_downs": 0,
+            "flags": [
+              "R",
+              "S"
+            ]
+          },
+          "wlan2": {
+            "default_name": "wlan2",
+            "type": "wlan",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1600,
+            "max_l2mtu": 2290,
+            "mac_address": "12:34:56:78:90:07",
+            "ifname": "ath1",
+            "ifindex": 14,
+            "id": "7",
+            "last_link_up_time": "2026-08-18 05:25:31",
+            "link_downs": 0,
+            "flags": [
+              "R",
+              "S"
+            ]
+          },
+          "lan_bridge": {
+            "comment": "defconf",
+            "type": "bridge",
+            "mtu": "auto",
+            "actual_mtu": 1500,
+            "l2mtu": 1598,
+            "mac_address": "12:34:56:78:90:01",
+            "ifname": "br0",
+            "ifindex": 6,
+            "id": "8",
+            "last_link_up_time": "2026-08-18 05:25:07",
+            "link_downs": 0,
+            "flags": [
+              "R"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

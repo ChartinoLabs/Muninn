@@ -1,0 +1,67 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "tool profile",
+  "schema": {
+    "name": "ToolProfileResult",
+    "fields": {
+      "tasks": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Profile task name or printed total.",
+          "value": {
+            "name": "Task",
+            "fields": {
+              "cpu": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "usage": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-task usage and printed total with blank CPU column",
+      "input": "NAME                    CPU        USAGE\nspi                                   1%\nconsole                               0%\nfirewall                            0.5%\nnetworking                            0%\nmanagement                          0.5%\nprofiling                             0%\nunclassified                        0.5%\ntotal                               2.5%\n",
+      "expected": {
+        "tasks": {
+          "spi": {
+            "usage": "1%"
+          },
+          "console": {
+            "usage": "0%"
+          },
+          "firewall": {
+            "usage": "0.5%"
+          },
+          "networking": {
+            "usage": "0%"
+          },
+          "management": {
+            "usage": "0.5%"
+          },
+          "profiling": {
+            "usage": "0%"
+          },
+          "unclassified": {
+            "usage": "0.5%"
+          },
+          "total": {
+            "usage": "2.5%"
+          }
+        }
+      }
+    }
+  ]
+}

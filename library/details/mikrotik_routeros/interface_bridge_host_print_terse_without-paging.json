@@ -1,0 +1,156 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface bridge host print terse without-paging",
+  "schema": {
+    "name": "InterfaceBridgeHostPrintTerseResult",
+    "fields": {
+      "bridges": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Bridge",
+            "fields": {
+              "hosts": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Host MAC address.",
+                  "value": {
+                    "name": "BridgeHost",
+                    "fields": {
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "comment": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "on_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Host MAC address.",
+                    "value": {
+                      "type": "ref",
+                      "name": "BridgeHost"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bridge hosts with separated flags and a VLAN-specific entry",
+      "input": "0 D E  mac-address=11:22:33:44:55:01 interface=ether4 bridge=lan-bridge on-interface=ether4\n1 D E  mac-address=11:22:33:44:55:02 interface=ether3 bridge=lan-bridge on-interface=ether3\n2 DLE  mac-address=11:22:33:44:55:03 interface=lan-bridge bridge=lan-bridge on-interface=lan-bridge\n3 DL   mac-address=11:22:33:44:55:04 interface=ether4 bridge=lan-bridge on-interface=ether4\n4  I   mac-address=11:22:33:44:55:05 interface=lan-bridge bridge=lan-bridge\n5  I   comment=test comment mac-address=11:22:33:44:55:06 interface=lan-bridge bridge=lan-bridge\n6 XI   mac-address=11:22:33:44:55:07 interface=lan-bridge bridge=lan-bridge\n7 XI   mac-address=11:22:33:44:55:08 vid=123 interface=lan-bridge bridge=lan-bridge\n",
+      "expected": {
+        "bridges": {
+          "lan-bridge": {
+            "hosts": {
+              "11:22:33:44:55:01": {
+                "interface": "ether4",
+                "on_interface": "ether4",
+                "flags": [
+                  "D",
+                  "E"
+                ]
+              },
+              "11:22:33:44:55:02": {
+                "interface": "ether3",
+                "on_interface": "ether3",
+                "flags": [
+                  "D",
+                  "E"
+                ]
+              },
+              "11:22:33:44:55:03": {
+                "interface": "lan-bridge",
+                "on_interface": "lan-bridge",
+                "flags": [
+                  "D",
+                  "L",
+                  "E"
+                ]
+              },
+              "11:22:33:44:55:04": {
+                "interface": "ether4",
+                "on_interface": "ether4",
+                "flags": [
+                  "D",
+                  "L"
+                ]
+              },
+              "11:22:33:44:55:05": {
+                "interface": "lan-bridge",
+                "flags": [
+                  "I"
+                ]
+              },
+              "11:22:33:44:55:06": {
+                "comment": "test comment",
+                "interface": "lan-bridge",
+                "flags": [
+                  "I"
+                ]
+              },
+              "11:22:33:44:55:07": {
+                "interface": "lan-bridge",
+                "flags": [
+                  "X",
+                  "I"
+                ]
+              }
+            },
+            "vlans": {
+              "123": {
+                "11:22:33:44:55:08": {
+                  "interface": "lan-bridge",
+                  "flags": [
+                    "X",
+                    "I"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

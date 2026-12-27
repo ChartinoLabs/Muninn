@@ -1,0 +1,595 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface print detail",
+  "schema": {
+    "name": "InterfacePrintDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "default_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "mtu": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "actual_mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "l2mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "max_l2mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifname": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifindex": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "fast_path": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "last_link_down_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "last_link_up_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_downs": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "ref",
+              "name": "Interface"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface indices, IDs, and VLANs in a named VRF",
+      "input": "Flags: D - dynamic; X - disabled, R - running; S - slave; P - passthrough\n 0  R   ;;; Management Port - 4G OOB\n        name=\"ether1\" default-name=\"ether1\" type=\"ether\" mtu=1500 actual-mtu=1500 l2mtu=1600 max-l2mtu=9586 mac-address=AA:BB:CC:11:22:33 ifname=\"eth0\" ifindex=7 id=1 last-link-down-time=2024-10-08 11:14:27 last-link-up-time=2024-10-08 11:14:36 link-downs=166\n\n 1  R   ;;; Uplink\n        name=\"sfp-sfpplus1\" default-name=\"sfp-sfpplus1\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth1\" ifindex=9 id=2 last-link-up-time=2024-07-23 10:13:23 link-downs=0\n\n 2  X   ;;; Spare Optic\n        name=\"sfp-sfpplus2\" default-name=\"sfp-sfpplus2\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth2\" ifindex=10 id=3 link-downs=0\n\n 3  X   name=\"sfp-sfpplus3\" default-name=\"sfp-sfpplus3\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth3\" ifindex=11 id=4 link-downs=0\n\n 4  X   name=\"sfp-sfpplus4\" default-name=\"sfp-sfpplus4\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth4\" ifindex=12 id=5 link-downs=0\n\n 5  X   name=\"sfp-sfpplus5\" default-name=\"sfp-sfpplus5\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth5\" ifindex=13 id=6 link-downs=0\n\n 6  X   name=\"sfp-sfpplus6\" default-name=\"sfp-sfpplus6\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth6\" ifindex=14 id=7 link-downs=0\n\n 7  X   name=\"sfp-sfpplus7\" default-name=\"sfp-sfpplus7\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth7\" ifindex=15 id=8 link-downs=0\n\n 8  X   name=\"sfp-sfpplus8\" default-name=\"sfp-sfpplus8\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth8\" ifindex=16 id=9 link-downs=0\n\n 9  RS  ;;; Link to\n        name=\"sfp-sfpplus9\" default-name=\"sfp-sfpplus9\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth9\" ifindex=17 id=10 last-link-down-time=2024-08-23 12:53:56 last-link-up-time=2024-08-23 12:53:56 link-downs=4\n\n10  RS  ;;; Link to\n        name=\"sfp-sfpplus10\" default-name=\"sfp-sfpplus10\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth10\" ifindex=18 id=11 last-link-down-time=2024-08-23 12:53:27 last-link-up-time=2024-08-23 12:53:55 link-downs=5\n\n11  R   ;;; Cust\n        name=\"sfp-sfpplus11\" default-name=\"sfp-sfpplus11\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth11\" ifindex=19 id=12 last-link-down-time=2024-08-29 20:57:53 last-link-up-time=2024-09-19 23:00:35 link-downs=1\n\n12  X   ;;; Cust\n        name=\"sfp-sfpplus12\" default-name=\"sfp-sfpplus12\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth12\" ifindex=20 id=13 link-downs=0\n\n13  X   name=\"sfp28-1\" default-name=\"sfp28-1\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth13\" ifindex=21 id=14 link-downs=0\n\n14  X   name=\"sfp28-2\" default-name=\"sfp28-2\" type=\"ether\" mtu=9216 actual-mtu=9216 l2mtu=9216 max-l2mtu=9578 mac-address=AA:BB:CC:11:22:33 ifname=\"eth14\" ifindex=22 id=15 link-downs=0\n\n15  R   ;;; Loopback\n        name=\"Lo0\" type=\"bridge\" mtu=auto actual-mtu=1500 l2mtu=65535 mac-address=AA:BB:CC:11:22:33 ifname=\"br0\" ifindex=24 id=23 last-link-up-time=2024-07-23 10:13:19 link-downs=0\n\n16  R   ;;; INET Loopback\n        name=\"Lo1\" type=\"bridge\" mtu=auto actual-mtu=1500 l2mtu=65535 vrf=INET mac-address=AA:BB:CC:11:22:33 ifname=\"br1\" ifindex=36 id=27 last-link-up-time=2024-07-23 10:19:01 link-downs=0\n\n17  R   ;;; Link to\n        name=\"bond1\" type=\"bond\" mtu=1500 actual-mtu=1500 l2mtu=9216 mac-address=AA:BB:CC:11:22:33 ifname=\"bond24\" ifindex=23 id=24 last-link-down-time=2024-08-23 12:53:27 last-link-up-time=2024-08-23 12:53:55 link-downs=3\n\n18  R   name=\"pppoe-out1\" type=\"pppoe-out\" mtu=1400 actual-mtu=1400 ifname=\"ppp25889\" ifindex=25948 id=20 last-link-down-time=2024-10-08 12:36:57 last-link-up-time=2024-10-08 12:39:16 link-downs=7208\n\n19  R   ;;; MGMT\n        name=\"vlan1@bond1\" type=\"vlan\" mtu=1574 actual-mtu=1574 l2mtu=9212 mac-address=AA:BB:CC:11:22:33 ifname=\"vlan25\" ifindex=27 id=25 last-link-down-time=2024-08-23 12:53:27 last-link-up-time=2024-08-23 12:53:55 link-downs=3\n\n20  R   ;;; INET\n        name=\"vlan2@bond1\" type=\"vlan\" mtu=1574 actual-mtu=1574 l2mtu=9212 vrf=INET mac-address=AA:BB:CC:11:22:33 ifname=\"vlan26\" ifindex=28 id=26 last-link-down-time=2024-08-23 12:53:27 last-link-up-time=2024-08-23 12:53:55 link-downs=3\n\n21  R   ;;; MGMT Uplink YDCE-M1\n        name=\"vlan10@vlan975@sfp-sfpplus1\" type=\"vlan\" mtu=1574 actual-mtu=1574 l2mtu=9208 mac-address=AA:BB:CC:11:22:33 ifname=\"vlan22\" ifindex=33 id=22 last-link-up-time=2024-07-23 10:13:23 link-downs=0\n\n22  R   ;;; INET: IX\n        name=\"vlan11@vlan975@sfp-sfpplus1\" type=\"vlan\" mtu=1500 actual-mtu=1500 l2mtu=9208 vrf=INET mac-address=AA:BB:CC:11:22:33 ifname=\"vlan21\" ifindex=31 id=21 last-link-up-time=2024-07-23 10:13:23 link-downs=0\n\n23  R   ;;; INET: IX\n        name=\"vlan12@vlan975@sfp-sfpplus1\" type=\"vlan\" mtu=1500 actual-mtu=1500 l2mtu=9208 vrf=INET mac-address=AA:BB:CC:11:22:33 ifname=\"vlan29\" ifindex=38 id=29 last-link-up-time=2024-07-23 11:45:31 link-downs=0\n\n24  R   ;;; INET: IX\n        name=\"vlan111@sfp-sfpplus1\" type=\"vlan\" mtu=1500 actual-mtu=1500 l2mtu=9212 vrf=INET mac-address=AA:BB:CC:11:22:33 ifname=\"vlan18\" ifindex=26 id=18 last-link-up-time=2024-07-23 10:13:23 link-downs=0\n\n25  R   ;;; Intercap\n        name=\"vlan975@sfp-sfpplus1\" type=\"vlan\" mtu=1500 actual-mtu=1500 l2mtu=9212 mac-address=AA:BB:CC:11:22:33 ifname=\"vlan16\" ifindex=25 id=16 last-link-up-time=2024-07-23 10:13:23 link-downs=0\n\n26  R   name=\"vlan4050@sfp-sfpplus11\" type=\"vlan\" mtu=9212 actual-mtu=9212 l2mtu=9212 vrf=INET mac-address=AA:BB:CC:11:22:33 ifname=\"vlan30\" ifindex=239 id=30 last-link-down-time=2024-08-29 20:57:53 last-link-up-time=2024-09-19 23:00:35 link-downs=1",
+      "expected": {
+        "interfaces": {
+          "ether1": {
+            "default_name": "ether1",
+            "type": "ether",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 1600,
+            "max_l2mtu": 9586,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth0",
+            "ifindex": 7,
+            "id": "1",
+            "last_link_down_time": "2024-10-08 11:14:27",
+            "last_link_up_time": "2024-10-08 11:14:36",
+            "link_downs": 166,
+            "comment": "Management Port - 4G OOB",
+            "flags": [
+              "R"
+            ]
+          },
+          "sfp-sfpplus1": {
+            "default_name": "sfp-sfpplus1",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth1",
+            "ifindex": 9,
+            "id": "2",
+            "last_link_up_time": "2024-07-23 10:13:23",
+            "link_downs": 0,
+            "comment": "Uplink",
+            "flags": [
+              "R"
+            ]
+          },
+          "sfp-sfpplus2": {
+            "default_name": "sfp-sfpplus2",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth2",
+            "ifindex": 10,
+            "id": "3",
+            "link_downs": 0,
+            "comment": "Spare Optic",
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp-sfpplus3": {
+            "default_name": "sfp-sfpplus3",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth3",
+            "ifindex": 11,
+            "id": "4",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp-sfpplus4": {
+            "default_name": "sfp-sfpplus4",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth4",
+            "ifindex": 12,
+            "id": "5",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp-sfpplus5": {
+            "default_name": "sfp-sfpplus5",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth5",
+            "ifindex": 13,
+            "id": "6",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp-sfpplus6": {
+            "default_name": "sfp-sfpplus6",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth6",
+            "ifindex": 14,
+            "id": "7",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp-sfpplus7": {
+            "default_name": "sfp-sfpplus7",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth7",
+            "ifindex": 15,
+            "id": "8",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp-sfpplus8": {
+            "default_name": "sfp-sfpplus8",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth8",
+            "ifindex": 16,
+            "id": "9",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp-sfpplus9": {
+            "default_name": "sfp-sfpplus9",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth9",
+            "ifindex": 17,
+            "id": "10",
+            "last_link_down_time": "2024-08-23 12:53:56",
+            "last_link_up_time": "2024-08-23 12:53:56",
+            "link_downs": 4,
+            "comment": "Link to",
+            "flags": [
+              "R",
+              "S"
+            ]
+          },
+          "sfp-sfpplus10": {
+            "default_name": "sfp-sfpplus10",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth10",
+            "ifindex": 18,
+            "id": "11",
+            "last_link_down_time": "2024-08-23 12:53:27",
+            "last_link_up_time": "2024-08-23 12:53:55",
+            "link_downs": 5,
+            "comment": "Link to",
+            "flags": [
+              "R",
+              "S"
+            ]
+          },
+          "sfp-sfpplus11": {
+            "default_name": "sfp-sfpplus11",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth11",
+            "ifindex": 19,
+            "id": "12",
+            "last_link_down_time": "2024-08-29 20:57:53",
+            "last_link_up_time": "2024-09-19 23:00:35",
+            "link_downs": 1,
+            "comment": "Cust",
+            "flags": [
+              "R"
+            ]
+          },
+          "sfp-sfpplus12": {
+            "default_name": "sfp-sfpplus12",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth12",
+            "ifindex": 20,
+            "id": "13",
+            "link_downs": 0,
+            "comment": "Cust",
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp28-1": {
+            "default_name": "sfp28-1",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth13",
+            "ifindex": 21,
+            "id": "14",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "sfp28-2": {
+            "default_name": "sfp28-2",
+            "type": "ether",
+            "mtu": 9216,
+            "actual_mtu": 9216,
+            "l2mtu": 9216,
+            "max_l2mtu": 9578,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "eth14",
+            "ifindex": 22,
+            "id": "15",
+            "link_downs": 0,
+            "flags": [
+              "X"
+            ]
+          },
+          "Lo0": {
+            "type": "bridge",
+            "mtu": "auto",
+            "actual_mtu": 1500,
+            "l2mtu": 65535,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "br0",
+            "ifindex": 24,
+            "id": "23",
+            "last_link_up_time": "2024-07-23 10:13:19",
+            "link_downs": 0,
+            "comment": "Loopback",
+            "flags": [
+              "R"
+            ]
+          },
+          "bond1": {
+            "type": "bond",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 9216,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "bond24",
+            "ifindex": 23,
+            "id": "24",
+            "last_link_down_time": "2024-08-23 12:53:27",
+            "last_link_up_time": "2024-08-23 12:53:55",
+            "link_downs": 3,
+            "comment": "Link to",
+            "flags": [
+              "R"
+            ]
+          },
+          "pppoe-out1": {
+            "type": "pppoe-out",
+            "mtu": 1400,
+            "actual_mtu": 1400,
+            "ifname": "ppp25889",
+            "ifindex": 25948,
+            "id": "20",
+            "last_link_down_time": "2024-10-08 12:36:57",
+            "last_link_up_time": "2024-10-08 12:39:16",
+            "link_downs": 7208,
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan1@bond1": {
+            "type": "vlan",
+            "mtu": 1574,
+            "actual_mtu": 1574,
+            "l2mtu": 9212,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "vlan25",
+            "ifindex": 27,
+            "id": "25",
+            "last_link_down_time": "2024-08-23 12:53:27",
+            "last_link_up_time": "2024-08-23 12:53:55",
+            "link_downs": 3,
+            "comment": "MGMT",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan10@vlan975@sfp-sfpplus1": {
+            "type": "vlan",
+            "mtu": 1574,
+            "actual_mtu": 1574,
+            "l2mtu": 9208,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "vlan22",
+            "ifindex": 33,
+            "id": "22",
+            "last_link_up_time": "2024-07-23 10:13:23",
+            "link_downs": 0,
+            "comment": "MGMT Uplink YDCE-M1",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan975@sfp-sfpplus1": {
+            "type": "vlan",
+            "mtu": 1500,
+            "actual_mtu": 1500,
+            "l2mtu": 9212,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "ifname": "vlan16",
+            "ifindex": 25,
+            "id": "16",
+            "last_link_up_time": "2024-07-23 10:13:23",
+            "link_downs": 0,
+            "comment": "Intercap",
+            "flags": [
+              "R"
+            ]
+          }
+        },
+        "vrfs": {
+          "INET": {
+            "Lo1": {
+              "type": "bridge",
+              "mtu": "auto",
+              "actual_mtu": 1500,
+              "l2mtu": 65535,
+              "mac_address": "AA:BB:CC:11:22:33",
+              "ifname": "br1",
+              "ifindex": 36,
+              "id": "27",
+              "last_link_up_time": "2024-07-23 10:19:01",
+              "link_downs": 0,
+              "comment": "INET Loopback",
+              "flags": [
+                "R"
+              ]
+            },
+            "vlan2@bond1": {
+              "type": "vlan",
+              "mtu": 1574,
+              "actual_mtu": 1574,
+              "l2mtu": 9212,
+              "mac_address": "AA:BB:CC:11:22:33",
+              "ifname": "vlan26",
+              "ifindex": 28,
+              "id": "26",
+              "last_link_down_time": "2024-08-23 12:53:27",
+              "last_link_up_time": "2024-08-23 12:53:55",
+              "link_downs": 3,
+              "comment": "INET",
+              "flags": [
+                "R"
+              ]
+            },
+            "vlan11@vlan975@sfp-sfpplus1": {
+              "type": "vlan",
+              "mtu": 1500,
+              "actual_mtu": 1500,
+              "l2mtu": 9208,
+              "mac_address": "AA:BB:CC:11:22:33",
+              "ifname": "vlan21",
+              "ifindex": 31,
+              "id": "21",
+              "last_link_up_time": "2024-07-23 10:13:23",
+              "link_downs": 0,
+              "comment": "INET: IX",
+              "flags": [
+                "R"
+              ]
+            },
+            "vlan12@vlan975@sfp-sfpplus1": {
+              "type": "vlan",
+              "mtu": 1500,
+              "actual_mtu": 1500,
+              "l2mtu": 9208,
+              "mac_address": "AA:BB:CC:11:22:33",
+              "ifname": "vlan29",
+              "ifindex": 38,
+              "id": "29",
+              "last_link_up_time": "2024-07-23 11:45:31",
+              "link_downs": 0,
+              "comment": "INET: IX",
+              "flags": [
+                "R"
+              ]
+            },
+            "vlan111@sfp-sfpplus1": {
+              "type": "vlan",
+              "mtu": 1500,
+              "actual_mtu": 1500,
+              "l2mtu": 9212,
+              "mac_address": "AA:BB:CC:11:22:33",
+              "ifname": "vlan18",
+              "ifindex": 26,
+              "id": "18",
+              "last_link_up_time": "2024-07-23 10:13:23",
+              "link_downs": 0,
+              "comment": "INET: IX",
+              "flags": [
+                "R"
+              ]
+            },
+            "vlan4050@sfp-sfpplus11": {
+              "type": "vlan",
+              "mtu": 9212,
+              "actual_mtu": 9212,
+              "l2mtu": 9212,
+              "mac_address": "AA:BB:CC:11:22:33",
+              "ifname": "vlan30",
+              "ifindex": 239,
+              "id": "30",
+              "last_link_down_time": "2024-08-29 20:57:53",
+              "last_link_up_time": "2024-09-19 23:00:35",
+              "link_downs": 1,
+              "flags": [
+                "R"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

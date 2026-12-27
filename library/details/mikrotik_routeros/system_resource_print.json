@@ -1,0 +1,194 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "system resource print",
+  "schema": {
+    "name": "SystemResourcePrintResult",
+    "fields": {
+      "uptime": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "build_time": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "factory_software": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "free_memory": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_memory": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "cpu": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "cpu_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "cpu_frequency": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cpu_load": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "free_hdd_space": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_hdd_space": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "write_sect_since_reboot": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "write_sect_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "bad_blocks": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "architecture_name": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "board_name": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "platform": {
+        "type": "str",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Resource report without a factory software version",
+      "input": "                   uptime: 6w5d11h55m45s\n                  version: 6.48.6 (long-term)\n               build-time: Dec/03/2021 12:15:05\n              free-memory: 40.2MiB\n             total-memory: 64.0MiB\n                      cpu: MIPS 24Kc V7.4\n                cpu-count: 1\n            cpu-frequency: 650MHz\n                 cpu-load: 1%\n           free-hdd-space: 1196.0KiB\n          total-hdd-space: 16.0MiB\n  write-sect-since-reboot: 44663\n         write-sect-total: 572180\n               bad-blocks: 0%\n        architecture-name: mipsbe\n               board-name: hEX PoE lite\n                 platform: MikroTik\n",
+      "expected": {
+        "uptime": "6w5d11h55m45s",
+        "version": "6.48.6 (long-term)",
+        "build_time": "Dec/03/2021 12:15:05",
+        "free_memory": "40.2MiB",
+        "total_memory": "64.0MiB",
+        "cpu": "MIPS 24Kc V7.4",
+        "cpu_count": 1,
+        "cpu_frequency": "650MHz",
+        "cpu_load": "1%",
+        "free_hdd_space": "1196.0KiB",
+        "total_hdd_space": "16.0MiB",
+        "write_sect_since_reboot": 44663,
+        "write_sect_total": 572180,
+        "bad_blocks": "0%",
+        "architecture_name": "mipsbe",
+        "board_name": "hEX PoE lite",
+        "platform": "MikroTik"
+      }
+    },
+    {
+      "name": "Virtual router without bad block statistics",
+      "input": "\t\t\t\t   uptime: 5w3d20m51s\n                  version: 7.12.2 (stable)\n               build-time: Dec/20/2023 08:41:00\n         factory-software: 7.1\n              free-memory: 36.7MiB\n             total-memory: 192.0MiB\n                      cpu: Common\n                cpu-count: 2\n            cpu-frequency: 2294MHz\n                 cpu-load: 53%\n           free-hdd-space: 69.8MiB\n          total-hdd-space: 89.2MiB\n  write-sect-since-reboot: 213432\n         write-sect-total: 213432\n        architecture-name: x86_64\n               board-name: CHR\n                 platform: MikroTik\n",
+      "expected": {
+        "uptime": "5w3d20m51s",
+        "version": "7.12.2 (stable)",
+        "build_time": "Dec/20/2023 08:41:00",
+        "factory_software": "7.1",
+        "free_memory": "36.7MiB",
+        "total_memory": "192.0MiB",
+        "cpu": "Common",
+        "cpu_count": 2,
+        "cpu_frequency": "2294MHz",
+        "cpu_load": "53%",
+        "free_hdd_space": "69.8MiB",
+        "total_hdd_space": "89.2MiB",
+        "write_sect_since_reboot": 213432,
+        "write_sect_total": 213432,
+        "architecture_name": "x86_64",
+        "board_name": "CHR",
+        "platform": "MikroTik"
+      }
+    },
+    {
+      "name": "Resource report without CPU frequency",
+      "input": "                   uptime: 10w2d6h21m59s\n                  version: 7.12.2 (stable)\n               build-time: Dec/20/2023 08:41:00\n         factory-software: 7.6\n              free-memory: 3704.1MiB\n             total-memory: 4032.0MiB\n                      cpu: ARM64\n                cpu-count: 4\n                 cpu-load: 36%\n           free-hdd-space: 104.4MiB\n          total-hdd-space: 128.0MiB\n  write-sect-since-reboot: 54120\n         write-sect-total: 291965\n               bad-blocks: 0%\n        architecture-name: arm64\n               board-name: CCR2004-1G-12S+2XS\n                 platform: MikroTik\n",
+      "expected": {
+        "uptime": "10w2d6h21m59s",
+        "version": "7.12.2 (stable)",
+        "build_time": "Dec/20/2023 08:41:00",
+        "factory_software": "7.6",
+        "free_memory": "3704.1MiB",
+        "total_memory": "4032.0MiB",
+        "cpu": "ARM64",
+        "cpu_count": 4,
+        "cpu_load": "36%",
+        "free_hdd_space": "104.4MiB",
+        "total_hdd_space": "128.0MiB",
+        "write_sect_since_reboot": 54120,
+        "write_sect_total": 291965,
+        "bad_blocks": "0%",
+        "architecture_name": "arm64",
+        "board_name": "CCR2004-1G-12S+2XS",
+        "platform": "MikroTik"
+      }
+    },
+    {
+      "name": "Resource report with ISO build date and GiB memory",
+      "input": "                   uptime: 1w6d16h48m43s\n                  version: 7.15.3 (stable)\n               build-time: 2024-07-24 10:39:01\n         factory-software: 7.8\n              free-memory: 14.7GiB\n             total-memory: 16.0GiB\n                      cpu: ARM64\n                cpu-count: 16\n            cpu-frequency: 2000MHz\n                 cpu-load: 4%\n           free-hdd-space: 106.8MiB\n          total-hdd-space: 128.0MiB\n  write-sect-since-reboot: 33194\n         write-sect-total: 2272262\n               bad-blocks: 0%\n        architecture-name: arm64\n               board-name: CCR2116-12G-4S+\n                 platform: MikroTik\n",
+      "expected": {
+        "uptime": "1w6d16h48m43s",
+        "version": "7.15.3 (stable)",
+        "build_time": "2024-07-24 10:39:01",
+        "factory_software": "7.8",
+        "free_memory": "14.7GiB",
+        "total_memory": "16.0GiB",
+        "cpu": "ARM64",
+        "cpu_count": 16,
+        "cpu_frequency": "2000MHz",
+        "cpu_load": "4%",
+        "free_hdd_space": "106.8MiB",
+        "total_hdd_space": "128.0MiB",
+        "write_sect_since_reboot": 33194,
+        "write_sect_total": 2272262,
+        "bad_blocks": "0%",
+        "architecture_name": "arm64",
+        "board_name": "CCR2116-12G-4S+",
+        "platform": "MikroTik"
+      }
+    }
+  ]
+}

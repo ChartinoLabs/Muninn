@@ -1,0 +1,79 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface wireguard print terse without-paging",
+  "schema": {
+    "name": "InterfaceWireguardPrintTerseResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "WireguardInterface",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "listen_port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "private_key": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "public_key": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two running WireGuard interfaces with padded keys",
+      "input": "0 R name=wg1 mtu=1420 listen-port=13231 private-key=+NLZfYaDm6qMfroVg6wf0pZ+0PyriGCd8oO/HkyQqFg= public-key=oeyOeBGeRb8UfvpqFT8XkaG1euGU0viW7Ep4fZEQKyM=\n1 R name=wg2 mtu=1420 listen-port=13232 private-key=YEvXxfzV5w8hiS4qZ4keoCe2gsYBJWuOxS3V38rpWH8= public-key=LZoLYLOGTqe2p+S3jcdNAKABYEEFRChELB1p34H2STY=",
+      "expected": {
+        "interfaces": {
+          "wg1": {
+            "mtu": 1420,
+            "listen_port": 13231,
+            "private_key": "+NLZfYaDm6qMfroVg6wf0pZ+0PyriGCd8oO/HkyQqFg=",
+            "public_key": "oeyOeBGeRb8UfvpqFT8XkaG1euGU0viW7Ep4fZEQKyM=",
+            "flags": [
+              "R"
+            ]
+          },
+          "wg2": {
+            "mtu": 1420,
+            "listen_port": 13232,
+            "private_key": "YEvXxfzV5w8hiS4qZ4keoCe2gsYBJWuOxS3V38rpWH8=",
+            "public_key": "LZoLYLOGTqe2p+S3jcdNAKABYEEFRChELB1p34H2STY=",
+            "flags": [
+              "R"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

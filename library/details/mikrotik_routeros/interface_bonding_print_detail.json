@@ -1,0 +1,192 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface bonding print detail",
+  "schema": {
+    "name": "InterfaceBondingPrintDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Bond",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "arp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "arp_timeout": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "slaves": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": true,
+                "description": null
+              },
+              "mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "primary": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_monitoring": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "arp_interval": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "arp_ip_targets": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mii_interval": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "down_delay": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "up_delay": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "lacp_rate": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "transmit_hash_policy": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "min_links": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bond with two member links and an interface comment",
+      "input": "Flags: X - disabled, R - running\n 0  R ;;; To Cisco Te1/3 - Te1/4\n      name=\"bond1\" mtu=9000 mac-address=4C:5E:0C:14:3F:9D arp=enabled arp-timeout=auto slaves=sfp-sfpplus7,sfp-sfpplus8 mode=802.3ad primary=none link-monitoring=mii arp-interval=100ms arp-ip-targets=\"\" mii-interval=100ms down-delay=0ms up-delay=0ms lacp-rate=1sec transmit-hash-policy=layer-3-and-4 min-links=0\n",
+      "expected": {
+        "interfaces": {
+          "bond1": {
+            "mtu": 9000,
+            "mac_address": "4C:5E:0C:14:3F:9D",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "slaves": [
+              "sfp-sfpplus7",
+              "sfp-sfpplus8"
+            ],
+            "mode": "802.3ad",
+            "link_monitoring": "mii",
+            "arp_interval": "100ms",
+            "mii_interval": "100ms",
+            "down_delay": "0ms",
+            "up_delay": "0ms",
+            "lacp_rate": "1sec",
+            "transmit_hash_policy": "layer-3-and-4",
+            "min_links": 0,
+            "comment": "To Cisco Te1/3 - Te1/4",
+            "flags": [
+              "R"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Bond with a comment spanning two lines",
+      "input": "Flags: X - disabled; R - running\n 0  R ;;; Link to Mikrotik\nand other things\n      name=\"bond1\" mtu=1500 mac-address=48:A9:8A:5D:24:05 arp=enabled arp-timeout=auto slaves=sfp-sfpplus9,sfp-sfpplus10 mode=802.3ad primary=none link-monitoring=mii arp-interval=100ms arp-ip-targets=\"\" mii-interval=100ms down-delay=0ms up-delay=0ms lacp-rate=30secs transmit-hash-policy=layer-2 min-links=0\n",
+      "expected": {
+        "interfaces": {
+          "bond1": {
+            "mtu": 1500,
+            "mac_address": "48:A9:8A:5D:24:05",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "slaves": [
+              "sfp-sfpplus9",
+              "sfp-sfpplus10"
+            ],
+            "mode": "802.3ad",
+            "link_monitoring": "mii",
+            "arp_interval": "100ms",
+            "mii_interval": "100ms",
+            "down_delay": "0ms",
+            "up_delay": "0ms",
+            "lacp_rate": "30secs",
+            "transmit_hash_policy": "layer-2",
+            "min_links": 0,
+            "comment": "Link to Mikrotik\nand other things",
+            "flags": [
+              "R"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

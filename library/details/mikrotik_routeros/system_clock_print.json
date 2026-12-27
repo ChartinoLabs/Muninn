@@ -1,0 +1,53 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "system clock print",
+  "schema": {
+    "name": "SystemClockPrintResult",
+    "fields": {
+      "time": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "date": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "time_zone_autodetect": {
+        "type": "bool",
+        "required": true,
+        "description": null
+      },
+      "time_zone_name": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "gmt_offset": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dst_active": {
+        "type": "bool",
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Clock with automatic time zone detection",
+      "input": "                  time: 10:00:47\n                  date: jul/21/2023\n  time-zone-autodetect: yes\n        time-zone-name: Europe/Moscow\n            gmt-offset: +03:00\n            dst-active: no",
+      "expected": {
+        "time": "10:00:47",
+        "date": "jul/21/2023",
+        "time_zone_autodetect": true,
+        "time_zone_name": "Europe/Moscow",
+        "gmt_offset": "+03:00",
+        "dst_active": false
+      }
+    }
+  ]
+}

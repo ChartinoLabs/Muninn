@@ -1,0 +1,433 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface vlan print detail",
+  "schema": {
+    "name": "InterfaceVlanPrintDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Vlan",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "comment": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "l2mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "arp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "arp_timeout": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "loop_protect": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "loop_protect_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "loop_protect_send_interval": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "loop_protect_disable_time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "vlan_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "use_service_tag": {
+                "type": "bool",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VLANs over VLANs and an uncommented interface",
+      "input": "Flags: X - disabled, R - running\n 0 R ;;; MGMT\n     name=\"vlan1@bond1\" mtu=1574 l2mtu=9212 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=1 interface=bond1 use-service-tag=no\n\n 1 R ;;; INET\n     name=\"vlan2@bond1\" mtu=1574 l2mtu=9212 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=2 interface=bond1 use-service-tag=no\n\n 2 R ;;; MGMT\n     name=\"vlan10@vlan975@sfp-sfpplus1\" mtu=1574 l2mtu=9208 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=10 interface=vlan975@sfp-sfpplus1 use-service-tag=no\n\n 3 R ;;; INET\n     name=\"vlan11@vlan975@sfp-sfpplus1\" mtu=1500 l2mtu=9208 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=11 interface=vlan975@sfp-sfpplus1 use-service-tag=no\n\n 4 R ;;; INET\n     name=\"vlan12@vlan975@sfp-sfpplus1\" mtu=1500 l2mtu=9208 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=12 interface=vlan975@sfp-sfpplus1 use-service-tag=no\n\n 5 R ;;; INET\n     name=\"vlan111@sfp-sfpplus1\" mtu=1500 l2mtu=9212 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=111 interface=sfp-sfpplus1 use-service-tag=no\n\n 6 R ;;; Intercap\n     name=\"vlan975@sfp-sfpplus1\" mtu=1500 l2mtu=9212 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=975 interface=sfp-sfpplus1 use-service-tag=no\n\n 7 R name=\"vlan4050@sfp-sfpplus11\" mtu=9212 l2mtu=9212 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=4050 interface=sfp-sfpplus11 use-service-tag=no\n",
+      "expected": {
+        "interfaces": {
+          "vlan1@bond1": {
+            "mtu": 1574,
+            "l2mtu": 9212,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 1,
+            "interface": "bond1",
+            "use_service_tag": false,
+            "comment": "MGMT",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan2@bond1": {
+            "mtu": 1574,
+            "l2mtu": 9212,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 2,
+            "interface": "bond1",
+            "use_service_tag": false,
+            "comment": "INET",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan10@vlan975@sfp-sfpplus1": {
+            "mtu": 1574,
+            "l2mtu": 9208,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 10,
+            "interface": "vlan975@sfp-sfpplus1",
+            "use_service_tag": false,
+            "comment": "MGMT",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan11@vlan975@sfp-sfpplus1": {
+            "mtu": 1500,
+            "l2mtu": 9208,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 11,
+            "interface": "vlan975@sfp-sfpplus1",
+            "use_service_tag": false,
+            "comment": "INET",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan12@vlan975@sfp-sfpplus1": {
+            "mtu": 1500,
+            "l2mtu": 9208,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 12,
+            "interface": "vlan975@sfp-sfpplus1",
+            "use_service_tag": false,
+            "comment": "INET",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan111@sfp-sfpplus1": {
+            "mtu": 1500,
+            "l2mtu": 9212,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 111,
+            "interface": "sfp-sfpplus1",
+            "use_service_tag": false,
+            "comment": "INET",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan975@sfp-sfpplus1": {
+            "mtu": 1500,
+            "l2mtu": 9212,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 975,
+            "interface": "sfp-sfpplus1",
+            "use_service_tag": false,
+            "comment": "Intercap",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan4050@sfp-sfpplus11": {
+            "mtu": 9212,
+            "l2mtu": 9212,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 4050,
+            "interface": "sfp-sfpplus11",
+            "use_service_tag": false,
+            "flags": [
+              "R"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN IDs repeated on different parent interfaces",
+      "input": "Flags: X - disabled, R - running\n 0 R ;;; CUST\n     name=\"vlan1@vlan602@interface\" mtu=1574 l2mtu=8992 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=1 interface=vlan602@interface use-service-tag=no\n\n 1 R ;;; PPPoE Termination on BNGs\n     name=\"vlan6@bond1\" mtu=1508 l2mtu=8996 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=6 interface=bond1 use-service-tag=no\n\n 2 R ;;; Cust\n     name=\"vlan10@vlan975@interface\" mtu=1574 l2mtu=8992 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=10 interface=vlan975@interface use-service-tag=no\n\n 3 R ;;; test pppoe\n     name=\"vlan11@bond1\" mtu=1500 l2mtu=8996 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=11 interface=bond1 use-service-tag=no\n\n 4 R ;;; Intercap\n     name=\"vlan11@vlan975@interface\" mtu=1574 l2mtu=8992 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=11 interface=vlan975@interface use-service-tag=no\n\n 5 R ;;; Intercap\n     name=\"vlan12@vlan975@interface\" mtu=1574 l2mtu=8992 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=12 interface=vlan975@interface use-service-tag=no\n\n 6 R ;;; Carrier\n     name=\"vlan60@interface\" mtu=1600 l2mtu=8996 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=60 interface=sfp-sfpplus1 use-service-tag=no\n\n 7 R ;;; Carrier\n     name=\"vlan60@bond1\" mtu=1600 l2mtu=8996 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=60 interface=bond1 use-service-tag=no\n",
+      "expected": {
+        "interfaces": {
+          "vlan1@vlan602@interface": {
+            "mtu": 1574,
+            "l2mtu": 8992,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 1,
+            "interface": "vlan602@interface",
+            "use_service_tag": false,
+            "comment": "CUST",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan6@bond1": {
+            "mtu": 1508,
+            "l2mtu": 8996,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 6,
+            "interface": "bond1",
+            "use_service_tag": false,
+            "comment": "PPPoE Termination on BNGs",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan10@vlan975@interface": {
+            "mtu": 1574,
+            "l2mtu": 8992,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 10,
+            "interface": "vlan975@interface",
+            "use_service_tag": false,
+            "comment": "Cust",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan11@bond1": {
+            "mtu": 1500,
+            "l2mtu": 8996,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 11,
+            "interface": "bond1",
+            "use_service_tag": false,
+            "comment": "test pppoe",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan11@vlan975@interface": {
+            "mtu": 1574,
+            "l2mtu": 8992,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 11,
+            "interface": "vlan975@interface",
+            "use_service_tag": false,
+            "comment": "Intercap",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan12@vlan975@interface": {
+            "mtu": 1574,
+            "l2mtu": 8992,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 12,
+            "interface": "vlan975@interface",
+            "use_service_tag": false,
+            "comment": "Intercap",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan60@interface": {
+            "mtu": 1600,
+            "l2mtu": 8996,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 60,
+            "interface": "sfp-sfpplus1",
+            "use_service_tag": false,
+            "comment": "Carrier",
+            "flags": [
+              "R"
+            ]
+          },
+          "vlan60@bond1": {
+            "mtu": 1600,
+            "l2mtu": 8996,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 60,
+            "interface": "bond1",
+            "use_service_tag": false,
+            "comment": "Carrier",
+            "flags": [
+              "R"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN with a two-line comment",
+      "input": "Flags: X - disabled, R - running\n 0 R ;;; CUST\nwho has a multiline comment\n     name=\"vlan1@vlan602@interface\" mtu=1574 l2mtu=8992 mac-address=AA:BB:CC:11:22:33 arp=enabled arp-timeout=auto loop-protect=default loop-protect-status=off loop-protect-send-interval=5s loop-protect-disable-time=5m vlan-id=1 interface=vlan602@interface use-service-tag=no\n",
+      "expected": {
+        "interfaces": {
+          "vlan1@vlan602@interface": {
+            "mtu": 1574,
+            "l2mtu": 8992,
+            "mac_address": "AA:BB:CC:11:22:33",
+            "arp": "enabled",
+            "arp_timeout": "auto",
+            "loop_protect": "default",
+            "loop_protect_status": "off",
+            "loop_protect_send_interval": "5s",
+            "loop_protect_disable_time": "5m",
+            "vlan_id": 1,
+            "interface": "vlan602@interface",
+            "use_service_tag": false,
+            "comment": "CUST\nwho has a multiline comment",
+            "flags": [
+              "R"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface ethernet print",
+  "schema": {
+    "name": "InterfaceEthernetPrintResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "EthernetPort",
+            "fields": {
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "arp": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "switch": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Ethernet switch ports with running and slave flags",
+      "input": "Flags: X - disabled, R - running, S - slave\n #    NAME     MTU MAC-ADDRESS       ARP             SWITCH\n 0    ether1  1500 12:34:56:78:90:AA enabled         switch1\n 1 R  ether2  1500 12:34:56:78:90:AB enabled         switch1\n 2 XS ether3  1500 12:34:56:78:90:AC enabled         switch1\n 3  S ether4  1500 12:34:56:78:90:AD enabled         switch1\n 4 R  ether5  1500 12:34:56:78:90:AE enabled         switch1\n",
+      "expected": {
+        "interfaces": {
+          "ether1": {
+            "mtu": 1500,
+            "mac_address": "12:34:56:78:90:AA",
+            "arp": "enabled",
+            "switch": "switch1"
+          },
+          "ether2": {
+            "flags": [
+              "R"
+            ],
+            "mtu": 1500,
+            "mac_address": "12:34:56:78:90:AB",
+            "arp": "enabled",
+            "switch": "switch1"
+          },
+          "ether3": {
+            "flags": [
+              "X",
+              "S"
+            ],
+            "mtu": 1500,
+            "mac_address": "12:34:56:78:90:AC",
+            "arp": "enabled",
+            "switch": "switch1"
+          },
+          "ether4": {
+            "flags": [
+              "S"
+            ],
+            "mtu": 1500,
+            "mac_address": "12:34:56:78:90:AD",
+            "arp": "enabled",
+            "switch": "switch1"
+          },
+          "ether5": {
+            "flags": [
+              "R"
+            ],
+            "mtu": 1500,
+            "mac_address": "12:34:56:78:90:AE",
+            "arp": "enabled",
+            "switch": "switch1"
+          }
+        }
+      }
+    }
+  ]
+}

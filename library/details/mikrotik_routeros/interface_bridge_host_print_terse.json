@@ -1,0 +1,79 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "interface bridge host print terse",
+  "schema": {
+    "name": "InterfaceBridgeHostPrintTerseResult",
+    "fields": {
+      "bridges": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Bridge",
+            "fields": {
+              "hosts": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Host MAC address.",
+                  "value": {
+                    "name": "BridgeHost",
+                    "fields": {
+                      "flags": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "comment": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "on_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "vlans": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VLAN ID.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Host MAC address.",
+                    "value": {
+                      "type": "ref",
+                      "name": "BridgeHost"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

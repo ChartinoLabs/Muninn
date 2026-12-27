@@ -1,0 +1,91 @@
+{
+  "os": "mikrotik_routeros",
+  "command": "system routerboard print",
+  "schema": {
+    "name": "SystemRouterboardPrintResult",
+    "fields": {
+      "comment": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "routerboard": {
+        "type": "bool",
+        "required": true,
+        "description": null
+      },
+      "board_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "model": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "revision": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "firmware_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "factory_firmware": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "current_firmware": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "upgrade_firmware": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Board revision and firmware versions",
+      "input": "       routerboard: yes\n        board-name: hEX\n             model: RB750Gr3\n          revision: r4\n     serial-number: CC210E592C82\n     firmware-type: mt7621L\n  factory-firmware: 6.48\n  current-firmware: 6.49\n  upgrade-firmware: 6.49\n",
+      "expected": {
+        "routerboard": true,
+        "board_name": "hEX",
+        "model": "RB750Gr3",
+        "revision": "r4",
+        "serial_number": "CC210E592C82",
+        "firmware_type": "mt7621L",
+        "factory_firmware": "6.48",
+        "current_firmware": "6.49",
+        "upgrade_firmware": "6.49"
+      }
+    },
+    {
+      "name": "Pending reboot after a firmware upgrade",
+      "input": ";;; Firmware upgraded successfully, please reboot for changes to take effect!\n       routerboard: yes\n        board-name: hAP ac^3\n             model: RBD53iG-5HacD2HnD\n     serial-number: HCQ08FX50J7\n     firmware-type: ipq4000\n  factory-firmware: 7.2.3\n  current-firmware: 7.2.3\n  upgrade-firmware: 7.5\n",
+      "expected": {
+        "comment": "Firmware upgraded successfully, please reboot for changes to take effect!",
+        "routerboard": true,
+        "board_name": "hAP ac^3",
+        "model": "RBD53iG-5HacD2HnD",
+        "serial_number": "HCQ08FX50J7",
+        "firmware_type": "ipq4000",
+        "factory_firmware": "7.2.3",
+        "current_firmware": "7.2.3",
+        "upgrade_firmware": "7.5"
+      }
+    }
+  ]
+}
