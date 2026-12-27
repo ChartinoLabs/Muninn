@@ -4,6 +4,1026 @@ All notable changes to Muninn are documented in this file.
 
 <!-- towncrier release notes start -->
 
+## 0.19.0 - 2026-12-28
+
+### Upgrading from 0.18.0
+
+This release adds about 1,150 commands and three platforms: Cisco ASA (`cisco_asa`), Huawei VRP (`huawei_vrp`) and MikroTik RouterOS (`mikrotik_routeros`). It changes the results of the commands below. Pin `muninn-parsers<0.19` if your scripts use them and aren't ready.
+
+#### 50-gigabit interface names
+
+IOS and IOS-XE interface names printed as `Fif1/0/41` are returned as `FiftyGigabitEthernet1/0/41`, in every command that expands interface names. `FiftyGigE1/0/41` was already returned that way. Update scripts and saved results that look for `Fif` names.
+
+#### Fields that can now be missing
+
+Read these with `.get()`, or call `parse_with_nulls()` to get `None` for them.
+
+| Platform | Command | Fields |
+|---|---|---|
+| IOS-XE | `show sdwan bfd sessions` | `destination_public_port`, `detect_multiplier`, `tx_interval_msec`, `uptime`, `transitions` |
+| Viptela | `show ip route` | `status` |
+
+Viptela `show ip route` returned `["-"]` as the `status` of a route without flags, and now leaves `status` out. Results saved with 0.18.0 have the dash, so save them again before comparing.
+
+### Added Parsers
+
+- Added parser support for BGP instance neighbor details across all or selected VRFs and address families on IOS-XR.
+- Added parser support for `acm configlet status` on IOS-XE.
+- Added parser support for `acm log <index>` on IOS-XE.
+- Added parser support for `acm log` on IOS-XE.
+- Added parser support for `acm merge <configlet> validate` on IOS-XE.
+- Added parser support for `acm merge <configlet>` on IOS-XE.
+- Added parser support for `acm replace <source> diff` on IOS-XE.
+- Added parser support for `acm replace <source> validate` on IOS-XE.
+- Added parser support for `acm replace <source>` on IOS-XE.
+- Added parser support for `acm rollback <id>` on IOS-XE.
+- Added parser support for `admin show controller fabric health` on IOS-XR.
+- Added parser support for `dchal module <module> "mroutepd l3 show"` on NX-OS.
+- Added parser support for `dir` on Cisco ASA.
+- Added parser support for `dir` on Huawei VRP.
+- Added parser support for `display acl all` on Huawei VRP.
+- Added parser support for `display ap all` on Huawei VRP.
+- Added parser support for `display arp all` on Huawei VRP.
+- Added parser support for `display arp brief` on Huawei VRP.
+- Added parser support for `display bgp peer verbose` with address family and VPN instance options on Huawei VRP.
+- Added parser support for `display bgp peer` with address family and VPN instance options on Huawei VRP.
+- Added parser support for `display device`, `display device all`, and `display device card` on Huawei VRP.
+- Added parser support for `display eth-trunk` on Huawei VRP.
+- Added parser support for `display http server` on Huawei VRP.
+- Added parser support for `display interface brief` on Huawei VRP.
+- Added parser support for `display interface description` on Huawei VRP.
+- Added parser support for `display interface`, `display interface <interface>`, and `display interface gigabitethernet` on Huawei VRP.
+- Added parser support for `display ip routing-table verbose` on Huawei VRP.
+- Added parser support for `display ip vpn-instance interface` on Huawei VRP.
+- Added parser support for `display ip vpn-instance` on Huawei VRP.
+- Added parser support for `display ipv6 neighbors` on Huawei VRP.
+- Added parser support for `display isis peer` on Huawei VRP.
+- Added parser support for `display license verbose` on Huawei VRP.
+- Added parser support for `display lldp neighbor` on Huawei VRP.
+- Added parser support for `display mac-address` on Huawei VRP.
+- Added parser support for `display module-information verbose` on Huawei VRP.
+- Added parser support for `display mpls te tunnel` on Huawei VRP.
+- Added parser support for `display nat server` on Huawei VRP.
+- Added parser support for `display ntp status` on Huawei VRP.
+- Added parser support for `display patch-information` on Huawei VRP.
+- Added parser support for `display port vlan` on Huawei VRP.
+- Added parser support for `display service-set all` on Huawei VRP.
+- Added parser support for `display service-set id <id>` on Huawei VRP.
+- Added parser support for `display sn license` on Huawei VRP.
+- Added parser support for `display snmp-agent community read` and `display snmp-agent community write` on Huawei VRP.
+- Added parser support for `display startup` on Huawei VRP.
+- Added parser support for `display telnet server status` on Huawei VRP.
+- Added parser support for `display temperature` on Huawei VRP.
+- Added parser support for `display traffic-filter applied-record` on Huawei VRP.
+- Added parser support for `display version` on Huawei VRP.
+- Added parser support for `display vlan brief` on Huawei VRP.
+- Added parser support for `display vlan` on Huawei VRP.
+- Added parser support for `file list <path> detail` on Juniper Junos.
+- Added parser support for `file list` on Juniper Junos.
+- Added parser support for `hw-module beacon RP <supervisor> status` on IOS-XE.
+- Added parser support for `hw-module beacon fan-tray <tray> status` on IOS-XE.
+- Added parser support for `hw-module beacon fan-tray status` on IOS-XE.
+- Added parser support for `hw-module beacon slot <slot> port <port> status` on IOS-XE.
+- Added parser support for `hw-module beacon slot <slot> status` on IOS-XE.
+- Added parser support for `hw-module beacon switch <switch> slot <slot> port <port> status` on IOS-XE.
+- Added parser support for `interface bonding print detail` on MikroTik RouterOS.
+- Added parser support for `interface bridge host print terse` on MikroTik RouterOS.
+- Added parser support for `interface ethernet monitor <name> once` on MikroTik RouterOS.
+- Added parser support for `interface ethernet poe print` on MikroTik RouterOS.
+- Added parser support for `interface ethernet print` on MikroTik RouterOS.
+- Added parser support for `interface lte apn print terse` on MikroTik RouterOS.
+- Added parser support for `interface print detail` on MikroTik RouterOS.
+- Added parser support for `interface print terse` on MikroTik RouterOS.
+- Added parser support for `interface vlan print detail` on MikroTik RouterOS.
+- Added parser support for `interface wireguard print terse` on MikroTik RouterOS.
+- Added parser support for `ip address print` on MikroTik RouterOS.
+- Added parser support for `ip arp print terse` on MikroTik RouterOS.
+- Added parser support for `ip arp print` on MikroTik RouterOS.
+- Added parser support for `ip dhcp-server lease print terse` on MikroTik RouterOS.
+- Added parser support for `ip dhcp-server lease print` on MikroTik RouterOS.
+- Added parser support for `ip dns cache print terse` on MikroTik RouterOS.
+- Added parser support for `ip firewall address-list print terse` on MikroTik RouterOS.
+- Added parser support for `ip firewall connection print terse` on MikroTik RouterOS.
+- Added parser support for `ip firewall filter print all` on MikroTik RouterOS.
+- Added parser support for `ip firewall nat print all` on MikroTik RouterOS.
+- Added parser support for `ip hotspot ip-binding print terse` on MikroTik RouterOS.
+- Added parser support for `ip neighbor print detail` on MikroTik RouterOS.
+- Added parser support for `ip route print detail` on MikroTik RouterOS.
+- Added parser support for `ip route print terse` on MikroTik RouterOS.
+- Added parser support for `ip route show table all` on Linux.
+- Added parser support for `ipv6 neighbor print` on MikroTik RouterOS.
+- Added parser support for `log print detail` on MikroTik RouterOS.
+- Added parser support for `monitor interface traffic` on Juniper Junos.
+- Added parser support for `monitor interface` on IOS-XR.
+- Added parser support for `netstat -rn` on Linux.
+- Added parser support for `nslookup` on IOS-XE.
+- Added parser support for `oam mac-ping` on Nokia SR OS.
+- Added parser support for `ping <address> [source <source> repeat <count>]` on IOS-XR.
+- Added parser support for `ping <address> count <count>` on Juniper Junos.
+- Added parser support for `ping <destination>` and `ping <destination> source <source> count <count>` on NX-OS.
+- Added parser support for `ping ipv6` on IOS-XE.
+- Added parser support for `ping mpls rsvp <lsp-name>` on Juniper Junos.
+- Added parser support for `ping mpls` on IOS-XE.
+- Added parser support for `ping` on Cisco ASA.
+- Added parser support for `ping` on Cisco FTD.
+- Added parser support for `ping` on MikroTik RouterOS.
+- Added parser support for `ping` on Nokia SR OS.
+- Added parser support for `ps -ef` on Linux.
+- Added parser support for `routing bgp peer print status` on MikroTik RouterOS.
+- Added parser support for `routing ospf interface print terse` on MikroTik RouterOS.
+- Added parser support for `routing ospf neighbor print terse` on MikroTik RouterOS.
+- Added parser support for `routing ospf neighbor print` on MikroTik RouterOS.
+- Added parser support for `run bash sudo docker images` on NX-OS.
+- Added parser support for `run bash sudo docker ps` on NX-OS.
+- Added parser support for `service system hypershield connect session ./agwctl policies show` on NX-OS.
+- Added parser support for `service system hypershield connect session ./agwctl show_dpu` on NX-OS.
+- Added parser support for `show access-list brief` on Cisco ASA.
+- Added parser support for `show access-list` on Cisco ASA.
+- Added parser support for `show access-session event-logging mac <mac>` on IOS-XE.
+- Added parser support for `show alert counters` on IOS and IOS-XE.
+- Added parser support for `show alignment` on IOS and IOS-XE.
+- Added parser support for `show archive config incremental-diffs <file>` on IOS-XE.
+- Added parser support for `show arp` on Cisco ASA.
+- Added parser support for `show arp` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show arp` on Juniper Junos.
+- Added parser support for `show asp drop` on Cisco ASA.
+- Added parser support for `show asp table vpn-context detail` on Cisco ASA.
+- Added parser support for `show bfd session address <address> detail` on Juniper Junos.
+- Added parser support for `show bfd session address <address> extensive` on Juniper Junos.
+- Added parser support for `show bfd session` on Juniper Junos.
+- Added parser support for `show bfd sessions` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show bfd summary` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show bgp group brief` on Juniper Junos.
+- Added parser support for `show bgp group detail` on Juniper Junos.
+- Added parser support for `show bgp group summary` on Juniper Junos.
+- Added parser support for `show bgp ipv4 unicast summary` on IOS-XR.
+- Added parser support for `show bgp summary instance <instance>` on Juniper Junos.
+- Added parser support for `show bgp summary` on Cisco ASA.
+- Added parser support for `show bgp vrf all neighbors advertised-routes` on IOS-XR.
+- Added parser support for `show boot-partition` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show capability feature monitor <target>` on IOS-XE.
+- Added parser support for `show capability feature routing` on IOS and IOS-XE.
+- Added parser support for `show chassis alarms` on Juniper Junos.
+- Added parser support for `show chassis environment <component>` on Juniper Junos.
+- Added parser support for `show chassis environment fpc` on Juniper Junos.
+- Added parser support for `show chassis environment routing-engine` on Juniper Junos.
+- Added parser support for `show chassis environment` on Juniper Junos.
+- Added parser support for `show chassis fabric plane` on Juniper Junos.
+- Added parser support for `show chassis fabric summary` on Juniper Junos.
+- Added parser support for `show chassis firmware no-forwarding` on Juniper Junos.
+- Added parser support for `show chassis fpc detail` on Juniper Junos.
+- Added parser support for `show chassis fpc pic-status` on Juniper Junos.
+- Added parser support for `show chassis fpc` on Juniper Junos.
+- Added parser support for `show chassis hardware detail no-forwarding` on Juniper Junos.
+- Added parser support for `show chassis hardware detail` on Juniper Junos.
+- Added parser support for `show chassis hardware extensive no-forwarding` on Juniper Junos.
+- Added parser support for `show chassis hardware extensive` on Juniper Junos.
+- Added parser support for `show chassis pic fpc-slot <fpc-slot> pic-slot <pic-slot>` on Juniper Junos.
+- Added parser support for `show chassis power` on Juniper Junos.
+- Added parser support for `show chassis routing-engine no-forwarding` on Juniper Junos.
+- Added parser support for `show chassis routing-engine` on Juniper Junos.
+- Added parser support for `show class-of-service interface <interface>` on Juniper Junos.
+- Added parser support for `show cloudexpress applications` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show configuration session summary` on NX-OS.
+- Added parser support for `show consistency-checker run-id <id> detail` on IOS-XE.
+- Added parser support for `show consistency-checker run-id <id>` on IOS-XE.
+- Added parser support for `show context detail` on Cisco ASA.
+- Added parser support for `show context` on Cisco ASA.
+- Added parser support for `show control connection-history` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show controller fia diagshell <unit> 'l2 show' location <location>` on IOS-XR.
+- Added parser support for `show controllers HundredGigE all` on IOS-XR.
+- Added parser support for `show controllers fia diagshell <unit> "diag cosq qpair egq map" location <location>` on IOS-XR.
+- Added parser support for `show controllers fia diagshell <unit> "diag egr_calendars" location <location>` on IOS-XR.
+- Added parser support for `show cpu usage detailed` on Cisco ASA.
+- Added parser support for `show crypto gdoi feature ckm` on IOS-XE.
+- Added parser support for `show crypto gdoi feature crl-check` on IOS-XE.
+- Added parser support for `show crypto gdoi feature cts-sgt` on IOS-XE.
+- Added parser support for `show crypto gdoi feature dp-recovery` on IOS-XE.
+- Added parser support for `show crypto gdoi feature gdoi-interop-ack` on IOS-XE.
+- Added parser support for `show crypto gdoi feature gdoi-mib` on IOS-XE.
+- Added parser support for `show crypto gdoi feature gikev2` on IOS-XE.
+- Added parser support for `show crypto gdoi feature gm-removal` on IOS-XE.
+- Added parser support for `show crypto gdoi feature ip-d3p` on IOS-XE.
+- Added parser support for `show crypto gdoi feature long-sa-lifetime` on IOS-XE.
+- Added parser support for `show crypto gdoi feature pfs` on IOS-XE.
+- Added parser support for `show crypto gdoi feature policy-replace` on IOS-XE.
+- Added parser support for `show crypto gdoi feature suite-b` on IOS-XE.
+- Added parser support for `show crypto gdoi feature` on IOS-XE.
+- Added parser support for `show crypto gdoi gm identifier detail` on IOS-XE.
+- Added parser support for `show crypto gdoi gm identifier` on IOS-XE.
+- Added parser support for `show crypto gdoi ks coop identifier detail` on IOS-XE.
+- Added parser support for `show crypto gdoi ks coop identifier` on IOS-XE.
+- Added parser support for `show crypto gdoi ks identifier detail` on IOS-XE.
+- Added parser support for `show crypto gdoi ks identifier` on IOS-XE.
+- Added parser support for `show crypto ikev1 sa detail` on Cisco ASA.
+- Added parser support for `show crypto ikev2 sa` on Cisco ASA.
+- Added parser support for `show crypto ipsec sa` on Cisco ASA.
+- Added parser support for `show crypto session` on Cisco IOS.
+- Added parser support for `show ddos-protection protocols <protocol>` on Juniper Junos.
+- Added parser support for `show debug` on IOS-XE.
+- Added parser support for `show diagnostic content module <module>` on IOS-XE.
+- Added parser support for `show diagnostic content module` on IOS-XE.
+- Added parser support for `show eigrp neighbors` on IOS-XR.
+- Added parser support for `show fabricpath route` on NX-OS.
+- Added parser support for `show failover interface` on Cisco ASA.
+- Added parser support for `show failover` on Cisco ASA.
+- Added parser support for `show fips status` on NX-OS.
+- Added parser support for `show firewall counter filter <filter-name> <counter-name>` on Juniper Junos.
+- Added parser support for `show firewall log` on Juniper Junos.
+- Added parser support for `show firewall` on Juniper Junos.
+- Added parser support for `show forwarding internal trace mfib v4-route-history` on NX-OS.
+- Added parser support for `show fqdn debug statistics` on IOS-XE.
+- Added parser support for `show hardware internal bigsur all-ports detail` on NX-OS.
+- Added parser support for `show hardware internal errors all` on NX-OS.
+- Added parser support for `show hardware internal tctrl_usd dpll state` on NX-OS.
+- Added parser support for `show hsrp internal event-history debugs` on NX-OS.
+- Added parser support for `show hsrp internal event-history errors` on NX-OS.
+- Added parser support for `show hsrp internal event-history msgs` on NX-OS.
+- Added parser support for `show hw-programmable all` on IOS-XE.
+- Added parser support for `show interface <interface> counters` on IOS-XE.
+- Added parser support for `show interface detail` on Cisco ASA.
+- Added parser support for `show interface ip brief` on Cisco ASA.
+- Added parser support for `show interface summary` on Cisco ASA.
+- Added parser support for `show interface transceiver` on IOS and IOS-XE.
+- Added parser support for `show interface` on Cisco ASA.
+- Added parser support for `show interface` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show interfaces <interface> detail` on Juniper Junos.
+- Added parser support for `show interfaces descriptions` on Juniper Junos.
+- Added parser support for `show interfaces diagnostics optics <interface>` and `show interfaces diagnostics optics` on Juniper Junos.
+- Added parser support for `show interfaces extensive`, `show interfaces extensive <interface>`, and `show interfaces <interface> extensive` on Juniper Junos.
+- Added parser support for `show interfaces policers <interface>` on Juniper Junos.
+- Added parser support for `show interfaces queue <interface>` on Juniper Junos.
+- Added parser support for `show interfaces statistics` on Juniper Junos.
+- Added parser support for `show interfaces terse` and `show interfaces <interface> terse` on Juniper Junos.
+- Added parser support for `show inventory` on Cisco ASA.
+- Added parser support for `show ip bgp summary` on IOS-XR.
+- Added parser support for `show ip device tracking all` on IOS and IOS-XE.
+- Added parser support for `show ip flow toptalkers` on IOS and IOS-XE.
+- Added parser support for `show ip igmp interface [vrf <vrf>]` on NX-OS.
+- Added parser support for `show ip igmp internal host-proxy sg-cache` on NX-OS.
+- Added parser support for `show ip local pool <pool>` on Cisco ASA.
+- Added parser support for `show ip msdp peer [vrf <vrf>]` on NX-OS.
+- Added parser support for `show ip ospf mpls ldp interface` on IOS-XE.
+- Added parser support for `show ip pim rp vrf <vrf>` on NX-OS.
+- Added parser support for `show ip pim vrf internal` on NX-OS.
+- Added parser support for `show ip routes` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show ipv6 eigrp neighbors` on Cisco IOS.
+- Added parser support for `show ipv6 mld snooping groups` on NX-OS.
+- Added parser support for `show ipv6 pim interface [<interface>] [vrf <vrf>]` on NX-OS.
+- Added parser support for `show ipv6 routers [vrf <vrf>]` on NX-OS.
+- Added parser support for `show issu rollback-timer` on IOS-XE.
+- Added parser support for `show issu state detail` on IOS-XE.
+- Added parser support for `show key chain` on Cisco IOS.
+- Added parser support for `show krt state` on Juniper Junos.
+- Added parser support for `show l2rib internal permanently-frozen-list` on NX-OS.
+- Added parser support for `show l2vpn mac-learning <mac-type> all location <location>` on IOS-XR.
+- Added parser support for `show lacp interfaces <interface>` on Juniper Junos.
+- Added parser support for `show lacp statistics interfaces <interface>` on Juniper Junos.
+- Added parser support for `show ldp database <address>` on Juniper Junos.
+- Added parser support for `show ldp database session <address>` on Juniper Junos.
+- Added parser support for `show ldp interface <interface> detail` on Juniper Junos.
+- Added parser support for `show ldp interface <interface>` on Juniper Junos.
+- Added parser support for `show ldp overview` on Juniper Junos.
+- Added parser support for `show ldp session <address> detail` on Juniper Junos.
+- Added parser support for `show license all` on Cisco ASA.
+- Added parser support for `show license tech support` on IOS-XE.
+- Added parser support for `show lldp` on Juniper Junos.
+- Added parser support for `show log <filename>` on Juniper Junos.
+- Added parser support for `show logging process fed internal start last clear switch active` on IOS-XE.
+- Added parser support for `show logging process ios module pki level notice` on IOS-XE.
+- Added parser support for `show logging process smd <switch> <mode> reverse` on IOS-XE.
+- Added parser support for `show logging process smd reverse` on IOS-XE.
+- Added parser support for `show logging` on Cisco ASA.
+- Added parser support for `show memory debug incremental leaks` on IOS-XE.
+- Added parser support for `show memory debug leaks chunks` on IOS-XE.
+- Added parser support for `show memory debug leaks` on IOS-XE.
+- Added parser support for `show memory platform information` on IOS-XE.
+- Added parser support for `show mfib platform evpn bucket location <location>` on IOS-XR.
+- Added parser support for `show mld [vrf <vrf>] summary internal` on IOS-XR.
+- Added parser support for `show module` on Cisco ASA.
+- Added parser support for `show monitor event-trace crypto all detail` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto from-boot` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto ikev2 event all` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto ipsec event all` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto ipsec event back <line-range>` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto ipsec event latest` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto latest detail` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto merged <mode> <detail>` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto merged <mode> <lines> <detail>` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto pki error all` on IOS-XE.
+- Added parser support for `show monitor event-trace crypto pki event all` on IOS-XE.
+- Added parser support for `show mpls lsp name <lsp-name> extensive` on Juniper Junos.
+- Added parser support for `show name` on Cisco ASA.
+- Added parser support for `show nameif` on Cisco ASA.
+- Added parser support for `show ntp config` on Cisco IOS.
+- Added parser support for `show object-group network` on Cisco ASA.
+- Added parser support for `show omp peers` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show omp routes` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show omp summary` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show omp tloc-paths` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show omp tlocs` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show orchestrator connections` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show orchestrator reverse-proxy-mapping` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show ospf database <lsa-type> extensive` on Juniper Junos.
+- Added parser support for `show ospf database advertising-router <address> extensive` on Juniper Junos.
+- Added parser support for `show ospf database advertising-router self detail` on Juniper Junos.
+- Added parser support for `show ospf database extensive` on Juniper Junos.
+- Added parser support for `show ospf database external extensive` on Juniper Junos.
+- Added parser support for `show ospf database lsa-id <lsa-id> detail` on Juniper Junos.
+- Added parser support for `show ospf database network lsa-id <lsa-id> detail` on Juniper Junos.
+- Added parser support for `show ospf database opaque-area` on Juniper Junos.
+- Added parser support for `show ospf database summary` on Juniper Junos.
+- Added parser support for `show ospf database` on Juniper Junos.
+- Added parser support for `show ospf interface <interface> brief` on Juniper Junos.
+- Added parser support for `show ospf interface <interface> detail instance <instance>` on Juniper Junos.
+- Added parser support for `show ospf interface <interface> detail` on Juniper Junos.
+- Added parser support for `show ospf interface <interface>` on Juniper Junos.
+- Added parser support for `show ospf interface brief instance <instance>` on Juniper Junos.
+- Added parser support for `show ospf interface brief` on Cisco ASA.
+- Added parser support for `show ospf interface brief` on Juniper Junos.
+- Added parser support for `show ospf interface detail instance <instance>` on Juniper Junos.
+- Added parser support for `show ospf interface detail` on Juniper Junos.
+- Added parser support for `show ospf interface extensive` on Juniper Junos.
+- Added parser support for `show ospf interface instance <instance>` on Juniper Junos.
+- Added parser support for `show ospf interface` on Juniper Junos.
+- Added parser support for `show ospf neighbor detail` on Juniper Junos.
+- Added parser support for `show ospf neighbor extensive` on Juniper Junos.
+- Added parser support for `show ospf neighbor instance all` on Juniper Junos.
+- Added parser support for `show ospf neighbor` on Cisco ASA.
+- Added parser support for `show ospf overview extensive` on Juniper Junos.
+- Added parser support for `show ospf overview` on Juniper Junos.
+- Added parser support for `show ospf route <prefix>` on Juniper Junos.
+- Added parser support for `show ospf route brief` on Juniper Junos.
+- Added parser support for `show ospf route detail` on Juniper Junos.
+- Added parser support for `show ospf route network extensive` on Juniper Junos.
+- Added parser support for `show ospf statistics` on Juniper Junos.
+- Added parser support for `show ospf3 database <lsa-type> advertising-router <address> extensive` on Juniper Junos.
+- Added parser support for `show ospf3 database advertising-router <address> extensive` on Juniper Junos.
+- Added parser support for `show ospf3 database extensive` on Juniper Junos.
+- Added parser support for `show ospf3 database external extensive` on Juniper Junos.
+- Added parser support for `show ospf3 database link advertising-router <address> detail` on Juniper Junos.
+- Added parser support for `show ospf3 database network detail` on Juniper Junos.
+- Added parser support for `show ospf3 database` on Juniper Junos.
+- Added parser support for `show ospf3 interface extensive` on Juniper Junos.
+- Added parser support for `show ospf3 interface` on Juniper Junos.
+- Added parser support for `show ospf3 neighbor detail` on Juniper Junos.
+- Added parser support for `show ospf3 neighbor extensive` on Juniper Junos.
+- Added parser support for `show ospf3 neighbor instance all` on Juniper Junos.
+- Added parser support for `show ospf3 overview extensive` on Juniper Junos.
+- Added parser support for `show ospf3 overview` on Juniper Junos.
+- Added parser support for `show ospf3 route <prefix>` on Juniper Junos.
+- Added parser support for `show ospf3 route network extensive` on Juniper Junos.
+- Added parser support for `show parser statistics` on IOS-XE.
+- Added parser support for `show pfe route summary` on Juniper Junos.
+- Added parser support for `show pfe statistics ip icmp` on Juniper Junos.
+- Added parser support for `show pim neighbor` on IOS-XR.
+- Added parser support for `show platform hardware cpp active infrastructure exmem statistics user` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fnf record-count asic <asic-num>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> forward last summary` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic abstraction print-resource-handle <handle> <value>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic drops asic <asic-id> slice <slice-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic drops exceptions` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic register read register-name <reg-name> asic <asic> core <core>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic resource feature-id-mapping` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic resource rewrite utilization` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic resource tcam utilization <asic> slice-id <slice-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic resource tcam utilization <asic>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic resource tcam utilization` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic resource utilization feature <feature-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic resource utilization` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic traps npu-traps asic <asic-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> fwd-asic traps tm-traps asic <asic-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> npu slot 1 port <port-num> eye_scan` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> npu slot 1 port <port-num> loopback <num>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> npu slot 1 port <port-num> prbs_cmd <num>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> npu slot 1 port <port-num> prbs_polynomial <num>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos dscp-cos counters interface <interface>` and `show platform hardware fed switch <switch> qos dscp-cos counters interface <interface>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue config interface <interface>` and `show platform hardware fed switch <switch> qos queue config interface <interface>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue config internal port_type recycle-port port_num all asic <asic_number>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue label2qmap qmap-egress-data interface <interface>` and `show platform hardware fed switch <switch> qos queue label2qmap qmap-egress-data interface <interface>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats interface <interface> clear` and `show platform hardware fed switch <switch> qos queue stats interface <interface> clear` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats interface <interface>` and `show platform hardware fed switch <switch> qos queue stats interface <interface>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats internal cpu policer` and `show platform hardware fed switch <switch> qos queue stats internal cpu policer` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats internal port_type punt queue <voq_id>` and `show platform hardware fed switch <switch> qos queue stats internal port_type punt queue <voq_id>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats internal port_type recycle-port port_num <port_num> asic <asic>` and `show platform hardware fed switch <switch> qos queue stats internal port_type recycle-port port_num <port_num> asic <asic>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats oq multicast attach` and `show platform hardware fed switch <switch> qos queue stats oq multicast attach` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats oq multicast interface <interface> oq_id <oq_id> clear-on-read` and `show platform hardware fed switch <switch> qos queue stats oq multicast interface <interface> oq_id <oq_id> clear-on-read` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos queue stats oq multicast interface <interface> oq_id <oq_id>` and `show platform hardware fed switch <switch> qos queue stats oq multicast interface <interface> oq_id <oq_id>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos schedule interface <interface>` and `show platform hardware fed switch <switch> qos schedule interface <interface>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> qos scheduler sdk interface <interface>` and `show platform hardware fed switch <switch> qos scheduler sdk interface <interface>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> sgacl resource usage` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> sgacl table vlan-mapping <vlan>` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> sgacl table vlan-mapping` on IOS-XE.
+- Added parser support for `show platform hardware fed <mode> vlan <num> ingress` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fnf record-count asic <asic-num>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> forward interface <interface> pcap <pcap-path> number <number> flowid <flowid>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> forward last summary` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic abstraction print-resource-handle <handle> <value>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic drops asic <asic-id> slice <slice-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic drops asic <asic>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic drops exceptions` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight accsec_client_classification_enablement()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_attachment_circuit` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_eth_port_dense` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_eth_port_special_lkup_order` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_group_details` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_l2_acl_attachment_circuits()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_svi_attachment_circuits` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_table_def()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_table_rules(<acl-oid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight acl_table_statistics()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_ingress_vlan_member_tbl(<files>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_lag_members(<lag-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_lag_status(<lag-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_port_an37_status(<system-port-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_port_anlt_status(<system-port-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_port_err_status(<system-port-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_port_serdes_status(<system-port-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ifm_port_status(<system-port-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ip_source_guard_acl` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ip_source_guard_def` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ipsec_security_association` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ipsec_security_engine` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ipsec_session_oid` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ipsec_tunnels` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ipv4_sgt_mapping(<devid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight ipv6_sgt_mapping(<devid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_attachment_circuit_l2(<port-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_attachment_circuit_l2_detail(<l2-ac-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_attachment_circuit_status()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_mirror_command_erspan(<mirror-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_mirror_command_l2` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_mirror_command_status` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_switch_attachment_circuits(<l2-ac-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2_switch_mac_table` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2m_group_members` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2m_groups` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l2m_routes` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l3m_group_members` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l3m_groups` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l3m_routes` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight l3u_nexthop(<nh-gid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight npl_summary_diff(<files-compare>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight npl_table(<table-name>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight s1_sec_groups_matrix_map_status(<devid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight s1_sgt_mapping_status_v4(<devid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight s1_sgt_mapping_status_v6(<devid>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight s1_trap_status()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight sanet_accsec_client_table()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight sanet_client_acl` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight sanet_client_definition` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight sdk_object(<otype>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight sdk_objects(<otype>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight sgacl_usage_aux(<device-id>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight sgmatrix(<max-asic>)` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight vrf_for_us_routes` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight vrf_host_routes` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight vrf_next_hops` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight vrf_ports_detail` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight vrf_ports` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight vrf_properties()` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic insight vrf_route_table` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic register read register-name <reg-name> asic <asic> core <core>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource asic all cpp-vbin all` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource feature-id-mapping` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource rewrite utilization` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource tcam table nfl_acl format 0` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource tcam table sghash all` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource tcam table sghash asic_no <asic-no>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource tcam utilization <asic>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource tcam utilization` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource utilization feature <feature-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic resource utilization` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic traps npu-traps asic <asic-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> fwd-asic traps tm-traps asic <asic-id>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> matm macTable` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> npu slot 1 port <port-num> dsc_dump` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> npu slot 1 port <port-num> eye_scan` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> npu slot 1 port <port-num> link_status` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> npu slot 1 port <port-num> loopback <num>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> npu slot 1 port <port-num> port-info` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> npu slot 1 port <port-num> prbs_cmd <num>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> npu slot 1 port <port-num> prbs_polynomial <num>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> sgacl resource usage` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> sgacl table vlan-mapping <vlan>` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> sgacl table vlan-mapping` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> vlan <num> egress` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> vlan <num> ingress` on IOS-XE.
+- Added parser support for `show platform hardware fed switch <switch> xcvr <local-port> <phy> <mode-1> <device-num> <page-number> <register> <byte>` on IOS-XE.
+- Added parser support for `show platform hardware iomd <iomd> ethernet_controllers phy <phy> histogram` on IOS-XE.
+- Added parser support for `show platform hardware qfp <processor> feature firewall memory` on IOS-XE.
+- Added parser support for `show platform hardware qfp <status> statistics drop` on IOS-XE.
+- Added parser support for `show platform hardware qfp active feature alg memory` on IOS-XE.
+- Added parser support for `show platform hardware qfp active infrastructure exmem statistics` on IOS-XE.
+- Added parser support for `show platform hardware slot <slot> serdes statistics internal` on IOS-XE.
+- Added parser support for `show platform hardware slot <slot> serdes statistics` on IOS-XE.
+- Added parser support for `show platform hardware subslot <subslot> module device "debug macflt show_range <start> <end>"` on IOS-XE.
+- Added parser support for `show platform security tam device-info location all` on IOS-XR.
+- Added parser support for `show platform software bp crimson content config` on IOS-XE.
+- Added parser support for `show platform software bp crimson content oper` on IOS-XE.
+- Added parser support for `show platform software bp crimson statistics` on IOS-XE.
+- Added parser support for `show platform software dbal smd R0 database all` on IOS-XE.
+- Added parser support for `show platform software factory-reset secure log` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> mfib <group> <source> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> mfib <group> <source>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> mfib <group>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> mfib count` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> mfib summary` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> mfib vrf <vrf-name> <group> <source> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> mfib vrf <vrf-name> <group> <source>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> <ip-type> multicast interface <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> acl counters hardware` on IOS-XE.
+- Added parser support for `show platform software fed <mode> acl info summary` on IOS-XE.
+- Added parser support for `show platform software fed <mode> acl manager acl-group iif_id <if-id-num>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> acl policy` on IOS-XE.
+- Added parser support for `show platform software fed <mode> acl usage` on IOS-XE.
+- Added parser support for `show platform software fed <mode> etherchannel <port-channel> load-balance mac-addr <src-mac> <dst-mac>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> fnf et-analytics-flows` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm interface_name <interface> vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm interface_name <interface>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm interfaces detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm interfaces svi` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm interfaces tunnel` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm interfaces vlan` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm mappings etherchannel` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm mappings gpn` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm mappings l3if-le` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm mappings lpn` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm mappings port-le` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ifm mappings` on IOS-XE.
+- Added parser support for `show platform software fed <mode> inject packet-capture detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip igmp snooping groups count` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip igmp snooping groups vlan <vlan> count` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip igmp snooping groups vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip igmp snooping summary` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip igmp snooping vlan <vlan> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip igmp snooping vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip mfib vrf <vrf-name> <group> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip mfib vrf <vrf-name> count` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip route vrf <vrf-name>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip route` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ip urpf` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipsec counters if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipsec counters if-id all` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipv6 mld snooping groups count` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipv6 mld snooping groups vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipv6 mld snooping summary` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipv6 mld snooping vlan <vlan> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipv6 mld snooping vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipv6 route vrf <vrf-name>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> ipv6 route` on IOS-XE.
+- Added parser support for `show platform software fed <mode> learning stats` on IOS-XE.
+- Added parser support for `show platform software fed <mode> matm adjacencies adjkey <adj-key>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> matm adjacencies vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> matm macTable vlan <vlan> mac <mac> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> matm macTable vlan <vlan> mac <mac>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> matm macTable vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> matm macTable` on IOS-XE.
+- Added parser support for `show platform software fed <mode> matm stats` on IOS-XE.
+- Added parser support for `show platform software fed <mode> mpls forwarding label <label> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> mpls ipv4 vrf-name <vn-name> <ip-address>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> mpls lspa all` on IOS-XE.
+- Added parser support for `show platform software fed <mode> nat acl` on IOS-XE.
+- Added parser support for `show platform software fed <mode> nat flows` on IOS-XE.
+- Added parser support for `show platform software fed <mode> nat interfaces` on IOS-XE.
+- Added parser support for `show platform software fed <mode> nat pools` on IOS-XE.
+- Added parser support for `show platform software fed <mode> nat rules` on IOS-XE.
+- Added parser support for `show platform software fed <mode> oifset config` on IOS-XE.
+- Added parser support for `show platform software fed <mode> oifset` on IOS-XE.
+- Added parser support for `show platform software fed <mode> port if_id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> port summary` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> egress npd detailed` and `show platform software fed switch <switch> qos interface <interface> egress npd detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> egress sdk detailed` and `show platform software fed switch <switch> qos interface <interface> egress sdk detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> egress type-queue npd detailed` and `show platform software fed switch <switch> qos interface <interface> egress type-queue npd detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> egress type-queue npi detailed` and `show platform software fed switch <switch> qos interface <interface> egress type-queue npi detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> egress type-queue sdk detailed` and `show platform software fed switch <switch> qos interface <interface> egress type-queue sdk detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> ingress npd detailed` and `show platform software fed switch <switch> qos interface <interface> ingress npd detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> ingress npd` and `show platform software fed switch <switch> qos interface <interface> ingress npd` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> ingress npi detailed` and `show platform software fed switch <switch> qos interface <interface> ingress npi detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> ingress sdk detailed asic <asic>` and `show platform software fed switch <switch> qos interface <interface> ingress sdk detailed asic <asic>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> ingress sdk detailed` and `show platform software fed switch <switch> qos interface <interface> ingress sdk detailed` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos interface <interface> ingress sdk` and `show platform software fed switch <switch> qos interface <interface> ingress sdk` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos policy target brief` and `show platform software fed switch <switch> qos policy target brief` on IOS-XE.
+- Added parser support for `show platform software fed <mode> qos policy target status` and `show platform software fed switch <switch> qos policy target status` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed ipsg if-id <if-id> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed ipsg if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed ipv6sg if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed pm if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed sis-redirect acl all` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed sis-redirect firewall all` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed sis-redirect firewall service-id <service-id> detail` on IOS-XE.
+- Added parser support for `show platform software fed <mode> security-fed storm-control if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> sgacl bd-mapping <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> sgacl bd-mapping` on IOS-XE.
+- Added parser support for `show platform software fed <mode> sgacl port` on IOS-XE.
+- Added parser support for `show platform software fed <mode> sgacl vlan-mapping <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> sgacl vlan-mapping` on IOS-XE.
+- Added parser support for `show platform software fed <mode> stp-vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> vp summary interface if_id <interface-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> vp summary vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> vt all` on IOS-XE.
+- Added parser support for `show platform software fed <mode> vt hardware if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> vt if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed <mode> xcvr lpn <lpn-value> link_status` on IOS-XE.
+- Added parser support for `show platform software fed active qos policy summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> <snooping-type> snooping groups vlan <vlan> <group> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> ecr exact-route <sourceip> <destinationip> <sourceport> <destinationport> <protocol>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib <group> <source> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib <group> <source>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib <group>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib count` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib vrf <vrf-name> <group> <source> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib vrf <vrf-name> <group> <source>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib vrf <vrf-name> <group> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> mfib vrf <vrf-name> <group>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <ip-type> multicast interface <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> <mode> if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security auth-acl summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security dc-table interface if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security dc-table summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security mac-client-table interface if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security mac-client-table mac <client-mac>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security mac-client-table summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security sec-mac-lrn-table interface if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security sec-mac-lrn-table mac <client-mac>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security sec-mac-lrn-table summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security table interface if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security table mac <client-mac>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security table summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> access-security table usage` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl bind db detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl bind db if-id <if-id> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl bind db interface <interface> feature <feature> dir <dir> detail asic <asic>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl bind db summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl bind sdk detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl bind sdk feature <feature-name> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl bind sdk interface <interface> feature <feature> dir <dir> detail asic <asic>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl info db detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl info db feature <feature-name> summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl info db summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl info sdk detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl man key-profile egress all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl man key-profile ingress all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl man parallel-key-profile egress all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl man parallel-key-profile ingress all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl manager acl-group interface <interface>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl og-pcl` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl sgacl cell <sgt> <dgt>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl sgacl cell all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl statistics events` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> acl` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> cpu-interface` and `show platform software fed <mode> cpu-interface` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> drop packet-capture interfaces-stats` and `show platform software fed <mode> drop packet-capture interfaces-stats` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> drop packet-capture statistics` and `show platform software fed <mode> drop packet-capture statistics` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance ip-fl-nh-port-v6 <source> <destination> <flow-label> <next-header> <src-port> <dst-port>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance ip-fl-nh-v6 <source> <destination> <flow-label> <next-header>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance ip-protocol-port-v4 <source> <destination> <protocol> <src-port> <dst-port>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance ip-protocol-v4 <source> <destination> <protocol>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-addr <src-mac> <dst-mac>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-addr <src-mac>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-ip-fl-nh-port-v6 <src-mac> <source> <destination> <flow-label> <next-header> <src-port> <dst-port>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-ip-fl-nh-v6 <src-mac> <source> <destination> <flow-label> <next-header>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-ip-protocol-port-v4 <src-mac> <source> <destination> <protocol> <src-port> <dst-port>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-ip-protocol-v4 <src-mac> <source> <destination> <protocol>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-vlan-ip-fl-nh-port-v6 <src-mac> <vlan> <source> <destination> <flow-label> <next-header> <src-port> <dst-port>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-vlan-ip-fl-nh-v6 <src-mac> <vlan> <source> <destination> <flow-label> <next-header>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-vlan-ip-protocol-port-v4 <src-mac> <vlan> <source> <destination> <protocol> <src-port> <dst-port>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-vlan-ip-protocol-v4 <src-mac> <vlan> <source> <destination> <protocol>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> etherchannel <port-channel> load-balance mac-vlanid <src-mac> <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf attach-points-dump` and `show platform software fed <mode> fnf attach-points-dump` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf flow-record asic <asic> start-index <index> num-flows <flow>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf flow-table mon-id <mon-id> asic <asic> start-index <start-index> num-flows <num-flows>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf monitor-rules asic 0` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf monitors-dump` and `show platform software fed <mode> fnf monitors-dump` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf profile-maps-dump` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf profiles-dump` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf record-count all-asic` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf record-count asic <asic-num>` and `show platform software fed <mode> fnf record-count asic <asic-num>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> fnf sw-stats-show` and `show platform software fed <mode> fnf sw-stats-show` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm interface_name <interface> vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm interface_name <interface>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm interfaces detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm interfaces internal <interface>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm interfaces svi` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm interfaces tunnel` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm interfaces vlan` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings <ifm-type>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings etherchannel` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings gid <gid-num>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings gpn` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings l3if-le` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings lpn` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings port-le` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ifm mappings` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> inject ios-cause brief` and `show platform software fed <mode> inject ios-cause brief` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip adj <ip-addr> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip adj <ip-addr>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip adj` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip ecr exact-route <sourceip> <destinationip>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping group vlan <vlan> <group> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping group vlan <vlan> <group>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping group` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping groups count` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping groups vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping vlan <vlan> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip igmp snooping vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip mfib vrf <vrf-name> count` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip route <ip-add> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip route <ip-add>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip route summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip route vrf <vrf-name> <ip-add> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip route vrf <vrf-name>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip route` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ip urpf` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipsec counters if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipsec counters if-id all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 mfib <group> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 mld snooping group` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 mld snooping groups count` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 mld snooping groups vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 mld snooping summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 mld snooping vlan <vlan> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 mld snooping vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 route <ip-add> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 route vrf <vrf-name> <ip-add> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 route vrf <vrf-name>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ipv6 route` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> learning stats` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm adjacencies adjkey <adj-key>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm adjacencies vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm adjacencies` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm macTable vlan <vlan> mac <mac> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm macTable vlan <vlan> mac <mac>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm macTable vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm macTable` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> matm stats` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> monitor <session>` and `show platform software fed <mode> monitor <session>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> mpls forwarding label <label> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> mpls ipv4 vrf-name <vn-name> <ip-address>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> mpls lspa all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> mpls rlist summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> nat acl` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> nat flows <flow-based-on> <flow-based-on-value>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> nat flows` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> nat interfaces` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> nat pools` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> nat rules` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset config` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset l2m hash <hash> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset l2m hash <hash>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset l2m` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset l3m hash <hash> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset l3m` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset urid <id> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset urid <id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> oifset` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> pbr info route-map <route-map>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> pbr usage route-map <route-map>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> port if_id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> port summary` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ptp domain` and `show platform software fed <mode> ptp domain` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> ptp interface <interface>` and `show platform software fed <mode> ptp interface <interface>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt acl statistics` and `show platform software fed <mode> punt acl statistics` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt asic-cause brief` and `show platform software fed <mode> punt asic-cause brief` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt cpuq <cpu-q-id>` and `show platform software fed <mode> punt cpuq <cpu-q-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt cpuq brief` and `show platform software fed <mode> punt cpuq brief` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt entries` and `show platform software fed <mode> punt entries` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt ios-cause brief` and `show platform software fed <mode> punt ios-cause brief` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt packet-capture display-filter <key> brief` and `show platform software fed <mode> punt packet-capture display-filter <key> brief` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> punt packet-capture status` and `show platform software fed <mode> punt packet-capture status` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sdm feature` and `show platform software fed <mode> sdm feature` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security dhcp statistics` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed arp if <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed arp statistics` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed arp vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed arp-snoop if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed arp-snoop statistics` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed arp-snoop vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed dhcp vlan <vlan> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed dhcp-snoop vlan <vlan> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed dhcp-snoop vlan vlan-id <vlan-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed ipsg if-id <if-id> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed ipsg if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed ipv6sg if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed pm if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed sis-redirect acl all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed sis-redirect firewall all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed sis-redirect firewall service-id <service-id> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed sisf if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed sisf statistics` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed sisf vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed storm-control if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> security-fed wrclients if_id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sgacl bd-mapping <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sgacl bd-mapping` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sgacl detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sgacl port` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sgacl vlan-mapping <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sgacl vlan-mapping` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> sgacl vlan` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> statistics init` and `show platform software fed <mode> statistics init` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> stp-vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> swc statistics` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> vmap all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> vp key <iif-id> <vlan-id> detail` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> vp summary interface if_id <interface-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> vp summary vlan <vlan>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> vt all` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> vt hardware if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> vt if-id <if-id>` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> wdavc flows` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> wdavc function wdavc_ft_show_all_flows_seg_ui` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> wdavc function wdavc_stile_cp_show_info_ui` on IOS-XE.
+- Added parser support for `show platform software fed switch <switch> xcvr lpn <lpn-value> link_status` on IOS-XE.
+- Added parser support for `show platform software mcu switch <switch> <processor> snapshot_detail display` on IOS-XE.
+- Added parser support for `show platform software mcu switch <switch> <processor> subordinate 0` on IOS-XE.
+- Added parser support for `show platform software mcu switch <switch> <processor> version 0` on IOS-XE.
+- Added parser support for `show platform software mcu switch <switch> R0 manager 0` on IOS-XE.
+- Added parser support for `show platform software memory <process> <hardware> <state> alloc callsite brief` on IOS-XE.
+- Added parser support for `show platform software memory <process> <hardware> active <slot> alloc callsite brief` on IOS-XE.
+- Added parser support for `show platform software memory <process> RP active alloc callsite` on IOS-XE.
+- Added parser support for `show platform software memory <process> RP active alloc type <alloc-type> brief` on IOS-XE.
+- Added parser support for `show platform software memory <process> RP active alloc type <alloc-type>` on IOS-XE.
+- Added parser support for `show platform software memory <process> RP active brief` on IOS-XE.
+- Added parser support for `show platform software memory <process> RP active` on IOS-XE.
+- Added parser support for `show platform software memory <process> chassis active <slot> brief` on IOS-XE.
+- Added parser support for `show platform software memory <process> chassis active <slot>` on IOS-XE.
+- Added parser support for `show platform software memory <process> switch <state> alloc backtrace` on IOS-XE.
+- Added parser support for `show platform software memory <process> switch active <slot> alloc backtrace` on IOS-XE.
+- Added parser support for `show platform software memory <process> switch active <slot> alloc callsite` on IOS-XE.
+- Added parser support for `show platform software memory <process> switch active <slot> alloc type <alloc-type> brief` on IOS-XE.
+- Added parser support for `show platform software memory <process> switch active <slot> alloc type <alloc-type>` on IOS-XE.
+- Added parser support for `show platform software memory <process> switch active <slot> brief` on IOS-XE.
+- Added parser support for `show platform software memory <process> switch active <slot>` on IOS-XE.
+- Added parser support for `show platform software memory database fed switch <switch> callsite` and `show platform software memory database fed <mode> callsite` on IOS-XE.
+- Added parser support for `show platform software memory database fed switch <switch>` on IOS-XE.
+- Added parser support for `show platform software object-manager <processor> <type> pending-ack-update` on IOS-XE.
+- Added parser support for `show platform software object-manager <processor> statistics` on IOS-XE.
+- Added parser support for `show platform software object-manager <scope> <state> F0 error-object` on IOS-XE.
+- Added parser support for `show platform software object-manager <scope> <state> F0 pending-ack-update` on IOS-XE.
+- Added parser support for `show platform software object-manager <scope> <state> F0 statistics` on IOS-XE.
+- Added parser support for `show platform software object-manager F0 error-object` on IOS-XE.
+- Added parser support for `show platform software object-manager F0 pending-ack-update` on IOS-XE.
+- Added parser support for `show platform software object-manager FP <state> statistics` on IOS-XE.
+- Added parser support for `show platform software object-manager f0 object <object> <identifier>` on IOS-XE.
+- Added parser support for `show platform software object-manager switch <state> <processor> active statistics` on IOS-XE.
+- Added parser support for `show platform software object-manager switch <state> <processor> statistics` on IOS-XE.
+- Added parser support for `show platform software object-manager switch <switch> F0 object <object>` on IOS-XE.
+- Added parser support for `show platform software object-manager switch <switch> fp active error` on IOS-XE.
+- Added parser support for `show platform software selinux` on IOS-XE.
+- Added parser support for `show platform software tdl-database content bp config <mode>` on IOS-XE.
+- Added parser support for `show platform summary location all` on IOS-XR.
+- Added parser support for `show platform vm` on IOS-XR.
+- Added parser support for `show port-channel summary` on Cisco ASA.
+- Added parser support for `show rcmd interface event` on IOS-XR.
+- Added parser support for `show rcmd isis <instance> event ip-frr` on IOS-XR.
+- Added parser support for `show rcmd isis <instance> event prefix <prefix> [last <count>] detail` on IOS-XR.
+- Added parser support for `show rcmd isis <instance> event prefix [<prefix>]` on IOS-XR.
+- Added parser support for `show rcmd isis <instance> event spf [<run>]` on IOS-XR.
+- Added parser support for `show rcmd isis <instance> event spf {last <count>|<run>} detail` on IOS-XR.
+- Added parser support for `show rcmd isis <instance> event statistics prefix` on IOS-XR.
+- Added parser support for `show rcmd ldp event remote-lfa` on IOS-XR.
+- Added parser support for `show rcmd ldp event session` on IOS-XR.
+- Added parser support for `show rcmd memory` on IOS-XR.
+- Added parser support for `show rcmd node` on IOS-XR.
+- Added parser support for `show rcmd process` on IOS-XR.
+- Added parser support for `show rcmd server` on IOS-XR.
+- Added parser support for `show reboot history` on Cisco SD-WAN (Viptela OS).
+- Added parser support for `show resource usage` on Cisco ASA.
+- Added parser support for `show route <route> extensive` on Juniper Junos.
+- Added parser support for `show route advertising-protocol <protocol> <neighbor> <route> detail` on Juniper Junos.
+- Added parser support for `show route advertising-protocol <protocol> <neighbor> [<route>]` on Juniper Junos.
+- Added parser support for `show route extensive` on Juniper Junos.
+- Added parser support for `show route forwarding-table label <label>` on Juniper Junos.
+- Added parser support for `show route forwarding-table summary` on Juniper Junos.
+- Added parser support for `show route instance <name>` on Juniper Junos.
+- Added parser support for `show route instance detail` on Juniper Junos.
+- Added parser support for `show route protocol <protocol> [table <table>] extensive [<destination>]` on Juniper Junos.
+- Added parser support for `show route receive-protocol <protocol> <peer> [<target>] extensive` on Juniper Junos.
+- Added parser support for `show route receive-protocol <protocol> <peer> [<target>]` on Juniper Junos.
+- Added parser support for `show route table <table> [<prefix> [<destination>]]` on Juniper Junos.
+- Added parser support for `show route table <table> label-switched-path <name>` on Juniper Junos.
+- Added parser support for `show route` on Cisco ASA.
+- Added parser support for `show router isis adjacency detail` on Nokia SR OS.
+- Added parser support for `show routing [<address>] vrf <vrf>` on NX-OS.
+- Added parser support for `show rsvp neighbor detail` on Juniper Junos.
+- Added parser support for `show rsvp neighbor` on IOS-XR.
+- Added parser support for `show rsvp neighbor` on Juniper Junos.
+- Added parser support for `show rsvp session transit` on Juniper Junos.
+- Added parser support for `show rsvp session` on Juniper Junos.
+- Added parser support for `show sdwan bfd sessions table` on IOS-XE.
+- Added parser support for `show service-policy` on Cisco ASA.
+- Added parser support for `show services accounting aggregation template template-name <name> extensive` on Juniper Junos.
+- Added parser support for `show services accounting errors` on Juniper Junos.
+- Added parser support for `show services accounting flow` on Juniper Junos.
+- Added parser support for `show services accounting memory` on Juniper Junos.
+- Added parser support for `show services accounting status` on Juniper Junos.
+- Added parser support for `show services accounting usage` on Juniper Junos.
+- Added parser support for `show snmp mib walk system` on Juniper Junos.
+- Added parser support for `show snmp statistics` on Juniper Junos.
+- Added parser support for `show software authenticity running` on NX-OS.
+- Added parser support for `show subsys name <name>` on IOS-XE.
+- Added parser support for `show system buffers no-forwarding` on Juniper Junos.
+- Added parser support for `show system buffers` on Juniper Junos.
+- Added parser support for `show system commit` on Juniper Junos.
+- Added parser support for `show system connections` on Juniper Junos.
+- Added parser support for `show system core-dumps no-forwarding` on Juniper Junos.
+- Added parser support for `show system core-dumps` on Juniper Junos.
+- Added parser support for `show system information` on Juniper Junos.
+- Added parser support for `show system internal dme candidate-list` on NX-OS.
+- Added parser support for `show system internal flash` on NX-OS.
+- Added parser support for `show system internal nbm info shm table context` on NX-OS.
+- Added parser support for `show system internal processes memory` on NX-OS.
+- Added parser support for `show system internal service-acceleration agent status` on NX-OS.
+- Added parser support for `show system internal sysmgr service name <process>` on NX-OS.
+- Added parser support for `show system internal system internal kernel meminfo` on NX-OS.
+- Added parser support for `show system queues no-forwarding` on Juniper Junos.
+- Added parser support for `show system queues` on Juniper Junos.
+- Added parser support for `show system statistics no-forwarding` on Juniper Junos.
+- Added parser support for `show system statistics` on Juniper Junos.
+- Added parser support for `show system storage no-forwarding` on Juniper Junos.
+- Added parser support for `show system storage` on Juniper Junos.
+- Added parser support for `show system uptime no-forwarding` on Juniper Junos.
+- Added parser support for `show system users` on Juniper Junos.
+- Added parser support for `show ted database <address>` on Juniper Junos.
+- Added parser support for `show terminal` on NX-OS.
+- Added parser support for `show traffic` on Cisco ASA.
+- Added parser support for `show usb0:` on IOS-XE.
+- Added parser support for `show version detail no-forwarding` on Juniper Junos.
+- Added parser support for `show version detail` on Juniper Junos.
+- Added parser support for `show version invoke-on all-routing-engines` on Juniper Junos.
+- Added parser support for `show version` on Cisco ASA.
+- Added parser support for `show vlan group` on IOS and IOS-XE.
+- Added parser support for `show vlan internal info` on NX-OS.
+- Added parser support for `show vpn load-balancing` on Cisco ASA.
+- Added parser support for `show vpn-sessiondb anyconnect sort inactivity` on Cisco ASA.
+- Added parser support for `show vpn-sessiondb anyconnect` on Cisco ASA.
+- Added parser support for `show vpn-sessiondb anyconnect` on Cisco FTD.
+- Added parser support for `show vpn-sessiondb detail l2l` on Cisco ASA.
+- Added parser support for `show vpn-sessiondb summary` on Cisco ASA.
+- Added parser support for `show vpn-sessiondb webvpn` on Cisco ASA.
+- Added parser support for `show vpn-sessiondb` on Cisco ASA.
+- Added parser support for `show wireless tag policy summary` on IOS-XE.
+- Added parser support for `show x25 vc` on IOS-XE.
+- Added parser support for `show xlate` on Cisco ASA.
+- Added parser support for `slot <slot> dpu <dpu> dpctl hs ha peers show` on NX-OS.
+- Added parser support for `slot <slot> dpu <dpu> dpctl show flow --summary` on NX-OS.
+- Added parser support for `slot <slot> dpu <dpu> quoted "dpctl show flow"` on NX-OS.
+- Added parser support for `slot <slot> dpu <dpu> quoted "dpctl show pipeline statistics datapath-assist"` on NX-OS.
+- Added parser support for `slot <slot> dpu <dpu> quoted "pdsctl show port statistics"` on NX-OS.
+- Added parser support for `snmp community print` on MikroTik RouterOS.
+- Added parser support for `snmp get-bulk` on IOS-XE.
+- Added parser support for `snmp get` on IOS-XE.
+- Added parser support for `system clock print` on MikroTik RouterOS.
+- Added parser support for `system identity print` on MikroTik RouterOS.
+- Added parser support for `system resource print` on MikroTik RouterOS.
+- Added parser support for `system routerboard print` on MikroTik RouterOS.
+- Added parser support for `test crypto master-key present` on IOS-XE.
+- Added parser support for `test platform hardware fep switch <switch> <slot> dump-statistics` on IOS-XE.
+- Added parser support for `test platform software database get-n all ios_oper/<component>` on IOS-XE.
+- Added parser support for `test vdsl option <option1> <option2>` on IOS-XE.
+- Added parser support for `test vdsl rawcli "basic show summary <number>"` on IOS-XE.
+- Added parser support for `tool profile` on MikroTik RouterOS.
+- Added parser support for `tool speed-test <address>` on MikroTik RouterOS.
+- Added parser support for `top -n 1` on NX-OS.
+- Added parser support for `traceroute <address> no-resolve` on Juniper Junos.
+- Added parser support for `traceroute ipv6` on IOS-XE.
+- Added parser support for `traceroute mpls ipv4` on IOS-XE.
+- Added parser support for `traceroute mpls traffic-eng tunnel` on IOS-XE.
+- Added parser support for `traceroute` and `traceroute vrf <vrf> <address>` on IOS-XR.
+- Added parser support for `user active print` on MikroTik RouterOS.
+- Added parser support for `user print` on MikroTik RouterOS.
+- Added parser support for `virtual-cable-test` on Huawei VRP.
+- Added support for parsing PAN-OS output under the base command name `test security-policy-match`.
+
+### Updated Parsers
+
+- Added controller statistics and topology fields to `show sdwan omp summary` on IOS-XE.
+- Added prefix and path totals to `show bgp vrf all neighbors <neighbor> advertised-routes` on IOS-XR.
+- Added the destination, echo count, packet size, and timeout to `ping` on IOS-XR.
+- Added the last statistics clearing time to IOS-XR `show lpts pifib hardware police location <location>` output.
+- Expanded `show system internal kernel meminfo` on NX-OS to include memory usage, allocation, and huge page statistics.
+
+### Core Features
+
+- Added Cisco ASA as a supported operating system.
+- Added Huawei VRP platform support.
+- Added support for MikroTik RouterOS with the aliases `mikrotik_routeros`, `mikrotik`, and `routeros`.
+- MikroTik RouterOS commands can be written with slashes, as in `/ip address print` and `/ip/address/print`.
+
+### Breaking Changes
+
+- On IOS and IOS-XE, abbreviated 50-gigabit interface names are now expanded, so `Fif1/0/41` becomes `FiftyGigabitEthernet1/0/41`.
+- On IOS-XE, `show sdwan bfd sessions` now omits unavailable destination ports, timers, multipliers, uptimes, and transition counts.
+- On Viptela OS, `show ip route` now omits `status` for paths without status flags.
+
+
 ## 0.18.0 - 2026-12-26
 
 ### Upgrading from 0.17.0
