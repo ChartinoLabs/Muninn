@@ -1,0 +1,64 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> qos dscp-cos counters interface <interface>",
+  "schema": {
+    "name": "ShowPlatformHardwareFedQosDscpCosCountersResult",
+    "fields": {
+      "ingress": {
+        "type": {
+          "name": "Direction",
+          "fields": {
+            "dscp": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "DSCP or CoS number.",
+                "value": {
+                  "name": "Counters",
+                  "fields": {
+                    "frames": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "cos": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "DSCP or CoS number.",
+                "value": {
+                  "type": "ref",
+                  "name": "Counters"
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "egress": {
+        "type": {
+          "type": "ref",
+          "name": "Direction"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

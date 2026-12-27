@@ -1,0 +1,86 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed active qos policy summary",
+  "schema": {
+    "name": "ShowPlatformSoftwareFedQosPolicySummaryResult",
+    "fields": {
+      "policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "QoS policy map name.",
+          "value": {
+            "name": "Policy",
+            "fields": {
+              "cgid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "classes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "targets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "child": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "cfg_err": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "in_hw": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "op_err": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Policy map class and target totals",
+      "input": "show platform software fed active qos policy summary \nPolicymap Summary: (counters)\n  CGID     Clases Targets Child CfgErr InHw  OpErr Policy Name        \n---------- ------ ------- ----- ------ ----- ----- ------------------\n15212688   22     33      0     0      33    0     system-cpp-policy  \n10366368   24     384     0     0      384   0     DNA-MARKING_IN  \n\n",
+      "expected": {
+        "policies": {
+          "system-cpp-policy": {
+            "cgid": "15212688",
+            "classes": 22,
+            "targets": 33,
+            "child": 0,
+            "cfg_err": 0,
+            "in_hw": 33,
+            "op_err": 0
+          },
+          "DNA-MARKING_IN": {
+            "cgid": "10366368",
+            "classes": 24,
+            "targets": 384,
+            "child": 0,
+            "cfg_err": 0,
+            "in_hw": 384,
+            "op_err": 0
+          }
+        }
+      }
+    }
+  ]
+}

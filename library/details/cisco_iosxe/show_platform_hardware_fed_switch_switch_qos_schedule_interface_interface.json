@@ -1,0 +1,934 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> qos schedule interface <interface>",
+  "schema": {
+    "name": "ShowPlatformHardwareFedQosSchedulerResult",
+    "fields": {
+      "interface": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "interface_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "interface_sch_oid": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_port_sch_oid": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "priority_propagation": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sub_interface_q_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "logical_port": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "tc_profile_sdk_oid": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "voq_offsets": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Traffic class label.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "interface_rates": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Scheduler object ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Rate column or row identifier.",
+            "value": {
+              "name": "InterfaceRate",
+              "fields": {
+                "cir": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "eir_pir": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "is_eir": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "wfq_c": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "wfq_e": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "hw_id": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "system_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Scheduler object ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Output queue priority group.",
+            "value": {
+              "name": "SystemGroup",
+              "fields": {
+                "c_pb": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "cir": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "burst": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "tx_cir": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "tx_burst": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "eir_wfq": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "act_wfq": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "children": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Child scheduler type.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "oqhse": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Scheduler object ID.",
+          "value": {
+            "name": "Hierarchy",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "parents": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Rate column or row identifier.",
+                  "value": {
+                    "name": "Parent",
+                    "fields": {
+                      "rate": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "burst": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "int",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "weight": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hw_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "link_point": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "hse_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "hse_oid": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "branches": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Branch side.",
+                  "value": {
+                    "name": "Branch",
+                    "fields": {
+                      "sp_start": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "sp_count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "scheduling_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "start": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "count": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "weights": {
+                        "type": {
+                          "type": "list",
+                          "items": "int"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "links": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Scheduler link point.",
+                          "value": {
+                            "name": "Link",
+                            "fields": {
+                              "link_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "hse_type": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "hse_oid": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "cstse": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Scheduler object ID.",
+          "value": {
+            "type": "ref",
+            "name": "Hierarchy"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "svcse": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Scheduler object ID.",
+          "value": {
+            "name": "Service",
+            "fields": {
+              "parents": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Rate column or row identifier.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Parent"
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "children": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Scheduler object ID.",
+                  "value": {
+                    "name": "Child",
+                    "fields": {
+                      "hse_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "voq_id": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "in_device": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "in_slice": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "interface_scheduler": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Rate column or row identifier.",
+          "value": {
+            "name": "InterfaceSetting",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "credit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "transmit": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "weight": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "oqpg": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Output queue priority group.",
+          "value": {
+            "name": "PriorityGroup",
+            "fields": {
+              "credit_cir": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "credit_burst": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "transmit_cir": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "transmit_burst": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "weights_pir": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "weights_actual": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "oq_list": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "output_queues": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Queue ID.",
+          "value": {
+            "name": "OutputQueue",
+            "fields": {
+              "oqpg_associated": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "credit_pir": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "credit_burst": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "transmit_pir": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "transmit_burst": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "uc_weight": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mc_weight": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "oqse_oid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "lpse_oid": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "lpse": {
+        "type": {
+          "name": "Lpse",
+          "fields": {
+            "oid": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "cir_weight": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "eir_weight": {
+              "type": {
+                "type": "list",
+                "items": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "main_interface_oqse": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Scheduler object ID.",
+                "value": {
+                  "name": "Credit",
+                  "fields": {
+                    "credit_cir": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "credit_cir_burst": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "credit_pir": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "credit_pir_burst": {
+                      "type": {
+                        "type": "union",
+                        "options": [
+                          "int",
+                          "str"
+                        ]
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "total_attached_oqses": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "priority_queue_cir_rate": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            },
+            "priority_queue_cir_burst": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            },
+            "sub_interface_port_pir_rate": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            },
+            "sub_interface_port_pir_burst": {
+              "type": {
+                "type": "union",
+                "options": [
+                  "int",
+                  "str"
+                ]
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "oqse": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Scheduler object ID.",
+          "value": {
+            "name": "Oqse",
+            "fields": {
+              "oq_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "scheduling_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "credit_cir": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "credit_cir_burst": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "credit_pir": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "credit_pir_burst": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "transmit_pir": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "transmit_pir_burst": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "rr_weights": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "rr_weights_actual": {
+                "type": {
+                  "type": "list",
+                  "items": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "round_robin": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Round robin label.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Virtual scheduling channel ID.",
+                    "value": {
+                      "name": "Vsc",
+                      "fields": {
+                        "in_device": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "in_slice": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "voq_id": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "vsc_pir": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "str"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "vsc_burst": {
+                          "type": {
+                            "type": "union",
+                            "options": [
+                              "int",
+                              "str"
+                            ]
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

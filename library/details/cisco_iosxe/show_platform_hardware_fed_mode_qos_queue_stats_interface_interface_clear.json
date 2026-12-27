@@ -1,0 +1,292 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed <mode> qos queue stats interface <interface> clear",
+  "schema": {
+    "type": "union",
+    "options": [
+      {
+        "name": "VoqStats",
+        "fields": {
+          "interface": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "interface_id": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "stats_polling": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "warning": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "asics": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "ASIC number.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Queue ID.",
+                "value": {
+                  "name": "Voq",
+                  "fields": {
+                    "enqueued": {
+                      "type": {
+                        "name": "Traffic",
+                        "fields": {
+                          "packets": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": false,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "dropped": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Traffic"
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "total": {
+                      "type": {
+                        "type": "ref",
+                        "name": "Traffic"
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "slices": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Slice number.",
+                        "value": {
+                          "name": "SliceSize",
+                          "fields": {
+                            "sms_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "hbm_blocks": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "hbm_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          },
+          "voqs": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Queue ID.",
+              "value": {
+                "type": "ref",
+                "name": "Voq"
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      },
+      {
+        "name": "AqmStats",
+        "fields": {
+          "global_hard_limit": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "global_hard_buf_count": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "global_soft_limit": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "global_soft_buf_count": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "high_watermark_soft_buffers": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "enqueue_counters": {
+            "type": {
+              "name": "EnqueueTable",
+              "fields": {
+                "asic": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "core": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "data_port": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "queues": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Queue ID.",
+                    "value": {
+                      "name": "Enqueue",
+                      "fields": {
+                        "buffers": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "enqueue_th0_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "enqueue_th1_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "enqueue_th2_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "qpolicer_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          },
+          "drop_counters": {
+            "type": {
+              "name": "DropTable",
+              "fields": {
+                "asic": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "core": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "data_port": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "queues": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Queue ID.",
+                    "value": {
+                      "name": "Drop",
+                      "fields": {
+                        "drop_th0_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "drop_th1_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "drop_th2_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "sbuf_drop_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "qeb_drop_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "qpolicer_drop_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      }
+    ]
+  },
+  "examples": []
+}

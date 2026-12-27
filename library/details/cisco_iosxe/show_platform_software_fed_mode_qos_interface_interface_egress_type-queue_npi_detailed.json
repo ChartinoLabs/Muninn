@@ -1,0 +1,398 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed <mode> qos interface <interface> egress type-queue npi detailed",
+  "schema": {
+    "name": "ShowPlatformSoftwareFedQosInterfaceNpiResult",
+    "fields": {
+      "policy": {
+        "type": {
+          "name": "Policy",
+          "fields": {
+            "interface": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "policy_name": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "direction": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "cgid": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "classes": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tcg_ref_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "filter_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "vmr_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "class_maps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Class map name.",
+          "value": {
+            "name": "ClassMap",
+            "fields": {
+              "cgid": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "clid": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "tccg_ref_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "null_bind_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "class_seq_no": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "child_classes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "filter": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "value": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "tcg": {
+        "type": {
+          "name": "Tcg",
+          "fields": {
+            "config_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "operational_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "parent_info": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": true,
+              "description": null
+            },
+            "child_tcgs": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "mark_action_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "police_action_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "queue_action_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tccg_count": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tccgs": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "TCCG number.",
+                "value": {
+                  "name": "Tccg",
+                  "fields": {
+                    "class_map_name": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "clid": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "child_cgid": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "null_bind": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "actions": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Action number within a TCCG.",
+                        "value": {
+                          "name": "Action",
+                          "fields": {
+                            "action_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "marking_method": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "mark_value": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "mark_type": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "qos_group": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "traffic_class": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "discard_class": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "table_map": {
+                              "type": {
+                                "name": "TableMap",
+                                "fields": {
+                                  "table_id": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "name": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "source": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "destination": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "mappings": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Input marking value.",
+                                      "value": "int"
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "default_value": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "default_behavior": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "attributes": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "attribute_names": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "queue_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "default_queue": {
+                              "type": "bool",
+                              "required": false,
+                              "description": null
+                            },
+                            "queue_limit_bytes": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "bandwidth_remaining_ratio": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "shape_cir": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "priority_level": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "wred": {
+                              "type": {
+                                "name": "Wred",
+                                "fields": {
+                                  "mode": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "threshold_unit": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "exponential_weighting_constant": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "configured_discard_classes": {
+                                    "type": "int",
+                                    "required": false,
+                                    "description": null
+                                  },
+                                  "discard_classes": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Discard class number.",
+                                      "value": {
+                                        "name": "Threshold",
+                                        "fields": {
+                                          "min_thresh": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "max_thresh": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          },
+                                          "mark_prob_denom": {
+                                            "type": "int",
+                                            "required": false,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

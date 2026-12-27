@@ -1,0 +1,555 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> qos queue config interface <interface>",
+  "schema": {
+    "type": "union",
+    "options": [
+      {
+        "name": "VoqConfig",
+        "fields": {
+          "interface": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "interface_id": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "voq_oid": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "voq_set_size": {
+            "type": "int",
+            "required": false,
+            "description": null
+          },
+          "base_voq_id": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "base_vsc_ids": {
+            "type": {
+              "type": "list",
+              "items": "str"
+            },
+            "required": true,
+            "description": null
+          },
+          "voq_state": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "voq_flush": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "is_empty": {
+            "type": "bool",
+            "required": false,
+            "description": null
+          },
+          "profiles": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Profile object ID, decimal and hexadecimal.",
+              "value": {
+                "name": "Profile",
+                "fields": {
+                  "device_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "cgm_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "reference_count": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "is_reserved": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "for_speeds": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "associated_voq_offsets": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "hbm_enabled": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "hbm_block_size": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "q_block_size": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "red_enabled": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "fcn_enabled": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "queue_user_config": {
+                    "type": {
+                      "name": "UserConfig",
+                      "fields": {
+                        "q_limit_bytes": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "q_limit_hbm_blocks": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "q_limit_blocks": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "red_ema_coefficient": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "red_green": {
+                          "type": {
+                            "name": "Red",
+                            "fields": {
+                              "minimum": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "maximum": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "minimum_hbm_blocks": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "maximum_hbm_blocks": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "maximum_probability": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "red_yellow": {
+                          "type": {
+                            "type": "ref",
+                            "name": "Red"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "queue_hw_values": {
+                    "type": {
+                      "name": "Hardware",
+                      "fields": {
+                        "red_ema_coefficient": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "red_action": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "red_drop_thresholds": {
+                          "type": {
+                            "type": "list",
+                            "items": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "red_drop_probabilities_green": {
+                          "type": {
+                            "type": "list",
+                            "items": "float"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "red_drop_probabilities_yellow": {
+                          "type": {
+                            "type": "list",
+                            "items": "float"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "hbm_free_thresholds": {
+                          "type": {
+                            "type": "list",
+                            "items": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "hbm_voq_age_thresholds": {
+                          "type": {
+                            "type": "list",
+                            "items": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "hbm_voq_thresholds": {
+                          "type": {
+                            "type": "list",
+                            "items": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          }
+        }
+      },
+      {
+        "name": "PortConfig",
+        "fields": {
+          "load": {
+            "type": {
+              "name": "CpuLoad",
+              "fields": {
+                "five_seconds_percent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "five_seconds_interrupt_percent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "one_minute_percent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "five_minutes_percent": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            },
+            "required": false,
+            "description": null
+          },
+          "time_source": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "time": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "asic": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "core": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "data_port": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "gpn": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "link_speed": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "afd": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "flat_afd": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "qos_map": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "hw_queues_start": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "hw_queues_end": {
+            "type": "str",
+            "required": true,
+            "description": null
+          },
+          "drain_fast": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "port_soft_start": {
+            "type": {
+              "type": "list",
+              "items": "int"
+            },
+            "required": true,
+            "description": null
+          },
+          "buffer_sharing": {
+            "type": "str",
+            "required": false,
+            "description": null
+          },
+          "buffers": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Queue ID.",
+              "value": {
+                "name": "BufferConfig",
+                "fields": {
+                  "dts": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "hardmax": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "softmax": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "port_s_min": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "glbl_s_min": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "port_st_end": {
+                    "type": {
+                      "type": "list",
+                      "items": "int"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "q_enable": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          },
+          "shaping": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Queue ID.",
+              "value": {
+                "name": "Shaping",
+                "fields": {
+                  "priority": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "shaped_shared": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "weight": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "shaping_step": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sharped_weight": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          },
+          "port_shaping": {
+            "type": {
+              "type": "ref",
+              "name": "Shaping"
+            },
+            "required": true,
+            "description": null
+          },
+          "thresholds": {
+            "type": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Queue ID.",
+              "value": {
+                "name": "Thresholds",
+                "fields": {
+                  "weight0": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "max_th0": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "min_th0": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "weight1": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "max_th1": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "min_th1": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "weight2": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "max_th2": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "min_th2": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            },
+            "required": true,
+            "description": null
+          }
+        }
+      }
+    ]
+  },
+  "examples": []
+}
