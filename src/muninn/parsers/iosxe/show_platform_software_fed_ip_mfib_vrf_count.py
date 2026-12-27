@@ -26,6 +26,20 @@ class ShowPlatformSoftwareFedIpMfibVrfCountResult(TypedDict):
     mfib_count: MfibVrfCount
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed switch (?P<switch>[^\s|]+) ip mfib vrf "
+    r"(?P<vrf_name>[^\s|]+) count",
+    doc_template=(
+        "show platform software fed switch <switch> ip mfib vrf <vrf-name> count"
+    ),
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed (?P<mode>active|standby) ip mfib vrf "
+    r"(?P<vrf_name>[^\s|]+) count",
+    doc_template="show platform software fed <mode> ip mfib vrf <vrf-name> count",
+)
 @register(OS.CISCO_IOSXE, "show platform software fed ip mfib vrf count")
 class ShowPlatformSoftwareFedIpMfibVrfCountParser(
     BaseParser[

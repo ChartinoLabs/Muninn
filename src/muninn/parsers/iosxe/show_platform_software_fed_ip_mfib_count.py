@@ -26,6 +26,18 @@ class ShowPlatformSoftwareFedIpMfibCountResult(TypedDict):
     mfib_count: MfibCount
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed switch (?P<switch>[^\s|]+) "
+    r"(?P<ip_type>ip|ipv6) mfib count",
+    doc_template="show platform software fed switch <switch> <ip-type> mfib count",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed (?P<mode>active|standby) "
+    r"(?P<ip_type>ip|ipv6) mfib count",
+    doc_template="show platform software fed <mode> <ip-type> mfib count",
+)
 @register(OS.CISCO_IOSXE, "show platform software fed ip mfib count")
 class ShowPlatformSoftwareFedIpMfibCountParser(
     BaseParser[
