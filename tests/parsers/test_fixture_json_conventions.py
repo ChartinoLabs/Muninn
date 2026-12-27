@@ -91,6 +91,18 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "002_repeated_cause/expected.json",
         "iosxe/show_platform_software_fed_active_punt_asic-cause_brief/"
         "001_no_title/expected.json",
+        # ACL OIDs may repeat across ASICs and the ASIC number is optional.
+        # FED SDK ACEs have no sequence numbers and can repeat in order.
+        "iosxe/show_platform_software_fed_switch_active_acl_info_sdk_detail/001_mac_masks/expected.json",
+        "iosxe/show_platform_software_fed_switch_4_acl_info_sdk_detail/001_mirror/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_acl_info_sdk_detail/002_asic/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_acl_bind_sdk_interface_Vl300_feature_racl_dir_in_detail_asic_0/001_addresses/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_acl_bind_sdk_detail/001_ports/expected.json",
+        # A FED VACL sequence can expand into several ordered matches.
+        "iosxe/show_platform_software_fed_active_acl_info_db_detail/001_legacy/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_acl_info_db_detail/001_vacl/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_acl_info_db_detail/002_dual_stack/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_acl_info_db_detail/003_asics/expected.json",
         # A multicast request can receive identical replies from the same address.
         "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
         # Trace messages are ordered and can share timestamps.
