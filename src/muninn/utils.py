@@ -53,6 +53,7 @@ _VLAN_PREFIX_PATTERN = re.compile(
 _NETUTILS_PASSTHROUGH_OSES = frozenset(
     {
         OS.JUNIPER_JUNOS,
+        OS.MIKROTIK_ROUTEROS,
         OS.NOKIA_SROS,
         OS.PALOALTO_PANOS,
         OS.LINUX,

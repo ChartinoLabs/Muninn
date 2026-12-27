@@ -80,6 +80,10 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # Log events are ordered and can share a timestamp.
+        "mikrotik_routeros/log_print_detail_without-paging/001_events/expected.json",
+        # Multiple sessions can share a user and address without a session ID.
+        "mikrotik_routeros/user_active_print/001_sessions/expected.json",
         # A multicast request can receive identical replies from the same address.
         "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
         # Trace messages are ordered and can share timestamps.

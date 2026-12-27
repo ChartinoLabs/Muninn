@@ -752,7 +752,8 @@ _AFTER_REPLY = r"[ \t]*(?:\n\s*[^\n]*)?"
 
 _REJECTED = re.compile(
     _BEFORE_REPLY + r"(?P<reply>% ?(?:Invalid input|Invalid command"
-    r"|Incomplete command|Ambiguous command)[^\n]*)" + _AFTER_REPLY,
+    r"|Incomplete command|Ambiguous command)[^\n]*"
+    r"|bad command name \S+ \(line \d+ column \d+\))\r?" + _AFTER_REPLY,
     re.I,
 )
 _FEATURE_OFF = re.compile(
