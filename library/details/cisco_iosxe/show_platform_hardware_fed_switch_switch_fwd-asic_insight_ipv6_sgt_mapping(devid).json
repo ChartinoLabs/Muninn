@@ -1,0 +1,92 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> fwd-asic insight ipv6_sgt_mapping(<devid>)",
+  "schema": {
+    "name": "ShowFedInsightIpSgtMappingResult",
+    "fields": {
+      "asic": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "ip_version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "total_em_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_lpm_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "em": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP address in the SGT map.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Mask length in bits.",
+              "value": {
+                "name": "Mapping",
+                "fields": {
+                  "sno": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "sgt": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "valid": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "lpm": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP address in the SGT map.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Mask length in bits.",
+              "value": {
+                "type": "ref",
+                "name": "Mapping"
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

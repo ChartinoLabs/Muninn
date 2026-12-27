@@ -1,0 +1,99 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform hardware fed switch <switch> fwd-asic insight acl_table_rules(<acl-oid>)",
+  "schema": {
+    "name": "ShowFedInsightAclTableRulesResult",
+    "fields": {
+      "acl_oid": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "acl_cookie": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Rule priority.",
+          "value": {
+            "name": "Rule",
+            "fields": {
+              "acl_rule_counter_pkts": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "match_keys": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "MatchKey",
+                    "fields": {
+                      "key_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "value": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mask": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "actions": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "Action",
+                    "fields": {
+                      "action_type": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "action_data": {
+                        "type": {
+                          "type": "union",
+                          "options": [
+                            "bool",
+                            "str"
+                          ]
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "oid": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
