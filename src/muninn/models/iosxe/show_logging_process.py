@@ -66,7 +66,7 @@ class ShowLoggingProcessModel(MuninnModel):
     version: str
     serial_number: str
     md_serial_number: str
-    window: WindowModel
+    window: WindowModel | None = None
     chassis: dict[
         Annotated[str, SchemaDoc(text="Chassis number or location.")],
         ChassisActivityModel,
