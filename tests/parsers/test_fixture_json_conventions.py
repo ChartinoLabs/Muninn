@@ -157,6 +157,18 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "001_ipv6/expected.json",
         "iosxe/show_platform_software_fed_active_qos_interface_HundredGigE1_0_5_ingress_sdk/"
         "001_ingress/expected.json",
+        # Several FED route events can share a timestamp. Keep their log order.
+        "iosxe/show_platform_software_fed_switch_active_ipv6_route_2001_10_10_1___detail/"
+        "001_lookup/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_ipv6_route_vrf_blue_2001_10_10_1___detail/"
+        "001_vxlan/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_ip_route_vrf_blue_10.10.1.0_detail/"
+        "001_vxlan/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_ip_route_10.10.1.0_detail/"
+        "001_lookup/expected.json",
+        # FED NAT ACEs have no sequence ID and their order matters.
+        "iosxe/show_platform_software_fed_active_nat_acl/001_global/expected.json",
+        "iosxe/show_platform_software_fed_switch_active_nat_acl/001_asic/expected.json",
         # A multicast request can receive identical replies from the same address.
         "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
         # Trace messages are ordered and can share timestamps.
