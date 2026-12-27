@@ -6,12 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._cli import PLACEHOLDER
-from muninn.parsers.iosxe._fields import (
-    add,
-    cli_lines,
-    is_placeholder,
-    sparse_row,
-)
+from muninn.parsers.iosxe._fields import add, cli_lines, is_placeholder, sparse_row
 from muninn.parsers.iosxe._lisp_reports import table_lines
 from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
@@ -41,6 +36,36 @@ class ShowPlatformSoftwareFedIfmInterfacesResult(TypedDict):
 _ROW = re.compile(rf"(\S+)\s+(0x[\da-fA-F]+|{PLACEHOLDER})(?:\s+(.+))?")
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed switch (?P<switch>[^\s|]+) ifm interfaces tunnel",
+    doc_template="show platform software fed switch <switch> ifm interfaces tunnel",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed (?P<mode>active|standby) ifm interfaces tunnel",
+    doc_template="show platform software fed <mode> ifm interfaces tunnel",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed switch (?P<switch>[^\s|]+) ifm interfaces vlan",
+    doc_template="show platform software fed switch <switch> ifm interfaces vlan",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed (?P<mode>active|standby) ifm interfaces vlan",
+    doc_template="show platform software fed <mode> ifm interfaces vlan",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed switch (?P<switch>[^\s|]+) ifm interfaces svi",
+    doc_template="show platform software fed switch <switch> ifm interfaces svi",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform software fed (?P<mode>active|standby) ifm interfaces svi",
+    doc_template="show platform software fed <mode> ifm interfaces svi",
+)
 @register(
     OS.CISCO_IOSXE, "show platform software fed switch active ifm interfaces lisp"
 )
@@ -84,6 +109,8 @@ class ShowPlatformSoftwareFedIfmInterfacesParser(
             or not SEPARATOR_DASH_RE.fullmatch(rows[1])
         ):
             raise ValueError(f"Missing IFM interface table: {rows[:2]}")
+        if len(rows) > 3 and SEPARATOR_DASH_RE.fullmatch(rows[-1]):
+            rows.pop()
         interfaces: dict[str, Interface] = {}
         width = rows[0].index("IF_ID")
         gaps = (width - 1, rows[0].index("State") - 1)
