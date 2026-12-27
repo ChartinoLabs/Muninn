@@ -60,6 +60,13 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         # NONE is an explicit flow control, FEC, loopback, or test mode.
         "iosxe/show_controllers_ethernet-controller_Gi1_0_24_mac/001_gigabit/expected.json",
         "iosxe/show_controllers_ethernet-controller_Te1_0_1_mac/001_fec/expected.json",
+        # Insight reports NONE as an explicit port or uRPF mode.
+        "iosxe/show_platform_hardware_fed_switch_2_fwd-asic_insight_"
+        "ifm_port_anlt_status_305/001_link_up/expected.json",
+        "iosxe/show_platform_hardware_fed_switch_2_fwd-asic_insight_"
+        "ifm_port_status_305/001_pause/expected.json",
+        "iosxe/show_platform_hardware_fed_switch_active_fwd-asic_insight_"
+        "vrf_ports_detail/001_tagged/expected.json",
         # The SR policy legend lists "none" alongside the three other metric modes.
         "iosxe/show_isis_teapp_policy_5.5.5.5/001_detail/expected.json",
         # ACI and NX-OS print "none" as the literal Reason for an up interface.
