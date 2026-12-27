@@ -65,6 +65,13 @@ _NONE_LIKE_PLACEHOLDER_EXEMPT_EXPECTED_FILES: Final[frozenset[str]] = frozenset(
         # NONE is an explicit flow control, FEC, loopback, or test mode.
         "iosxe/show_controllers_ethernet-controller_Gi1_0_24_mac/001_gigabit/expected.json",
         "iosxe/show_controllers_ethernet-controller_Te1_0_1_mac/001_fec/expected.json",
+        # NPU diagnostics use NONE for loopback, FEC, flow control, and test modes.
+        "iosxe/show_platform_hardware_fed_switch_active_npu_slot_1_port_41_link_status/"
+        "001_mac/expected.json",
+        "iosxe/show_platform_hardware_fed_switch_active_npu_slot_1_port_23_dsc_dump/"
+        "001_fec/expected.json",
+        "iosxe/show_platform_hardware_fed_switch_active_npu_slot_1_port_3_dsc_dump/"
+        "001_registers/expected.json",
         # Insight reports NONE as an explicit port or uRPF mode.
         "iosxe/show_platform_hardware_fed_switch_2_fwd-asic_insight_"
         "ifm_port_anlt_status_305/001_link_up/expected.json",

@@ -77,6 +77,20 @@ _COUNTERS = {
 
 @register(
     OS.CISCO_IOSXE,
+    r"show platform hardware fed switch (?P<switch>[^\s|]+) fnf "
+    r"record-count asic (?P<asic_num>\d+)",
+    doc_template=(
+        "show platform hardware fed switch <switch> fnf record-count asic <asic-num>"
+    ),
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show platform hardware fed (?P<mode>active|standby) fnf "
+    r"record-count asic (?P<asic_num>\d+)",
+    doc_template="show platform hardware fed <mode> fnf record-count asic <asic-num>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show platform software fed switch (?P<switch>[^\s|]+) fnf "
     r"record-count asic (?P<asic_num>\d+)",
     doc_template=(
