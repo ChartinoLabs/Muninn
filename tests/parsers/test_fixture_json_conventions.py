@@ -95,6 +95,17 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "mikrotik_routeros/ip_route_print_detail/001_paths/expected.json",
         "mikrotik_routeros/ip_route_print_terse/001_ipv6/expected.json",
         "mikrotik_routeros/ip_route_print_terse_without-paging/001_marks/expected.json",
+        # Multiple CPU rewrites share the same output port and queue.
+        "iosxe/show_platform_hardware_fed_switch_active_forward_last_summary/"
+        "001_egress/expected.json",
+        # Resource labels can repeat within the same scope with no further ID.
+        "iosxe/show_platform_hardware_fed_switch_active_fwd-asic_resource_utilization/"
+        "002_scopes/expected.json",
+        # DSC transitions share timestamps. RX/TX and debug banks lack lane IDs.
+        "iosxe/show_platform_hardware_fed_switch_active_npu_slot_1_port_23_dsc_dump/"
+        "001_fec/expected.json",
+        "iosxe/show_platform_hardware_fed_switch_active_npu_slot_1_port_3_dsc_dump/"
+        "001_registers/expected.json",
         # Log events are ordered and can share a timestamp.
         "mikrotik_routeros/log_print_detail_without-paging/001_events/expected.json",
         # Multiple sessions can share a user and address without a session ID.
