@@ -20,6 +20,8 @@ class PoliceEntryModel(MuninnModel):
 
     rate_bps: int | None = None
     burst_bytes: int | None = None
+    cir_percent: int | None = None
+    pir_percent: int | None = None
     cir_bps: int | None = None
     bc_bytes: int | None = None
     pir_bps: int | None = None

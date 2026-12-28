@@ -13,6 +13,8 @@ class PoliceEntryWithNulls(TypedDict):
 
     rate_bps: int | None
     burst_bytes: int | None
+    cir_percent: int | None
+    pir_percent: int | None
     cir_bps: int | None
     bc_bytes: int | None
     pir_bps: int | None

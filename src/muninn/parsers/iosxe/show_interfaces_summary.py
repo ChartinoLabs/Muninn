@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._switching_ports import SELECTED_PORT
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName
@@ -69,6 +70,11 @@ class ShowInterfacesSummaryResult(TypedDict):
     interfaces: dict[InterfaceName, InterfaceSummaryEntry]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show interfaces (?P<interface>{SELECTED_PORT}) summary",
+    doc_template="show interfaces <interface> summary",
+)
 @register(OS.CISCO_IOSXE, "show interfaces summary")
 class ShowInterfacesSummaryParser(
     BaseParser[ShowInterfacesSummaryResult, "ShowInterfacesSummaryResultWithNulls"]

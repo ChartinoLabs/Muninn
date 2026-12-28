@@ -76,6 +76,19 @@ def _permission(result: ShowCtsRoleBasedPermissionsResult, line: str) -> Permiss
 
 @register(
     OS.CISCO_IOSXE,
+    r"show cts role-based permissions from (?P<source_sgt>\d+) "
+    r"(?:to (?P<destination_sgt>\d+) )?(?P<family>ipv4|ipv6)",
+    doc_template="show cts role-based permissions from <source-sgt> "
+    "[to <destination-sgt>] <family>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show cts role-based permissions (?P<family>ipv4|ipv6)",
+    doc_template="show cts role-based permissions <family>",
+)
+@register(OS.CISCO_IOSXE, "show cts role-based permissions default")
+@register(
+    OS.CISCO_IOSXE,
     r"show cts role-based permissions "
     r"from (?P<source_sgt>\d+) to (?P<destination_sgt>\d+)",
 )

@@ -23,6 +23,8 @@ class ShowTacacsResult(TypedDict):
     servers: dict[ServerAddress, dict[ServerPort, TacacsServerEntry]]
 
 
+@register(OS.CISCO_IOSXE, "show tacacs private")
+@register(OS.CISCO_IOSXE, "show tacacs public")
 @register(OS.CISCO_IOSXE, r"show tacacs")
 class ShowTacacsParser(BaseParser[ShowTacacsResult, "ShowTacacsResultWithNulls"]):
     """Parse show tacacs."""

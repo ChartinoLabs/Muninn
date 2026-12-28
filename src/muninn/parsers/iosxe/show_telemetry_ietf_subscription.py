@@ -44,6 +44,7 @@ _COLUMNS = {
 }
 
 
+@register(OS.CISCO_IOSXE, "show telemetry ietf subscription all")
 @register(OS.CISCO_IOSXE, "show telemetry ietf subscription dynamic")
 @register(OS.CISCO_IOSXE, "show telemetry ietf subscription dynamic brief")
 @register(

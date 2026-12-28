@@ -22,6 +22,7 @@ class TacacsServerEntryModel(MuninnModel):
     failed_connect_attempts: int
     total_packets_sent: int
     total_packets_recv: int
+    expected_replies: int | None = None
     server_name: str | None = None
     server_status: str | None = None
     authc_fail_count: int | None = None

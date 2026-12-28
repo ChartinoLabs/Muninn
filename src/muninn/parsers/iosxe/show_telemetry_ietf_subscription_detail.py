@@ -178,6 +178,7 @@ def _subscription(lines: list[str]) -> SubscriptionDetail:
     return cast(SubscriptionDetail, fields)
 
 
+@register(OS.CISCO_IOSXE, "show telemetry ietf subscription all detail")
 @register(OS.CISCO_IOSXE, "show telemetry ietf subscription dynamic detail")
 @register(
     OS.CISCO_IOSXE,

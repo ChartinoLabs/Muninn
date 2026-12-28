@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._cli import NUMBER
+from muninn.parsers.iosxe._switching_ports import SELECTED_PORT
 from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
@@ -32,6 +34,8 @@ class PoliceEntry(TypedDict):
 
     rate_bps: NotRequired[int]
     burst_bytes: NotRequired[int]
+    cir_percent: NotRequired[int]
+    pir_percent: NotRequired[int]
     cir_bps: NotRequired[int]
     bc_bytes: NotRequired[int]
     pir_bps: NotRequired[int]
@@ -149,7 +153,10 @@ _MATCH_RE = re.compile(r"^\s*Match:\s+(.*\S)")
 
 _POLICE_RATE_RE = re.compile(r"^\s*rate\s+(\d+)\s+bps,\s+burst\s+(\d+)\s+bytes")
 
-_POLICE_CIR_RE = re.compile(r"^\s*cir\s+(\d+)\s+bps,\s+bc\s+(\d+)\s+bytes")
+_POLICE_PERCENT_RE = re.compile(rf"(cir|pir)\s+({NUMBER})\s*%")
+_POLICE_CIR_RE = re.compile(
+    r"^\s*cir\s+(\d+)\s+bps,\s+bc\s+(\d+)\s+bytes(?:,\s+be\s+(\d+)\s+bytes)?"
+)
 
 _POLICE_PIR_RE = re.compile(r"^\s*pir\s+(\d+)\s+bps,\s+be\s+(\d+)\s+bytes")
 
@@ -292,10 +299,17 @@ def _parse_police_rates(
         police["burst_bytes"] = int(rate_m.group(2))
         return True
 
+    if percent := _POLICE_PERCENT_RE.fullmatch(stripped):
+        if percent[2].isdecimal():
+            police[f"{percent[1]}_percent"] = int(percent[2])
+        return True
+
     cir_m = _POLICE_CIR_RE.match(stripped)
     if cir_m:
         police["cir_bps"] = int(cir_m.group(1))
         police["bc_bytes"] = int(cir_m.group(2))
+        if cir_m.group(3) is not None:
+            police["be_bytes"] = int(cir_m.group(3))
         return True
 
     pir_m = _POLICE_PIR_RE.match(stripped)
@@ -633,6 +647,12 @@ def _handle_policy_block(
     if stripped == "Queueing":
         return True, _parse_queueing(class_entry, lines, idx + 1)
 
+    if "queueing" not in class_entry and (
+        limit := re.fullmatch(rf"queue\s+limit\s+({NUMBER})\s+packets", stripped)
+    ):
+        start = idx if limit[1].isdecimal() else idx + 1
+        return True, _parse_queueing(class_entry, lines, start)
+
     if _SHAPE_RE.match(stripped):
         return True, _parse_shape(class_entry, lines, idx)
 
@@ -882,6 +902,21 @@ def _build_result(output: str) -> ShowPolicyMapInterfaceResult:
     return result
 
 
+# Compact, unfiltered commands have a released result shape on each OS.
+_SPACED = (
+    rf"show policy-map interface (?P<interface>(?=[A-Za-z-]+ ){SELECTED_PORT}) "
+    r"(?P<direction>input|output)"
+)
+_SELECTED_DOC = "show policy-map interface <interface> <direction>"
+_FILTERED = (
+    rf"show policy-map interface (?P<interface>{SELECTED_PORT}) "
+    r"(?P<direction>input|output) class "
+    r"(?P<class_name>(?!(?:input|output|class|all|detail|summary|vrf|interface)$)[^\s|]+)"
+)
+
+
+@register(OS.CISCO_IOS, _FILTERED, doc_template=_SELECTED_DOC + " class <class-name>")
+@register(OS.CISCO_IOS, _SPACED, doc_template=_SELECTED_DOC)
 @register(
     OS.CISCO_IOSXE, rf"show policy-map interface (?P<interface>{INTERFACE_ARGUMENT})"
 )
@@ -926,6 +961,8 @@ class ShowPolicyMapInterfaceParser(
         return result
 
 
+@register(OS.CISCO_IOSXE, _FILTERED, doc_template=_SELECTED_DOC + " class <class-name>")
+@register(OS.CISCO_IOSXE, _SPACED, doc_template=_SELECTED_DOC)
 @register(OS.CISCO_IOSXE, r"show policy-map interface (?P<interface>\S+) input")
 @register(OS.CISCO_IOSXE, r"show policy-map interface (?P<interface>\S+) output")
 class ShowOutputPolicyParser(BaseParser[InterfaceEntry, "InterfaceEntryWithNulls"]):
