@@ -54,13 +54,12 @@ def test_multiple_clients(runtime: Muninn) -> None:
 
 
 def test_dhcp_messages(runtime: Muninn) -> None:
-    """Handle a missing counter and reject the unverified VLAN form."""
+    """Handle a missing counter and accept a VLAN filter."""
     command = "show ip dhcp snooping statistics"
     output = _capture(command).replace("242217", "N/A", 1)
     result = runtime.parse("nxos", command, output)
     assert result["message_types"]["Discover"] == {"tx": 242217, "drops": 0}
-    with pytest.raises(ParserNotFoundError):
-        runtime.parse("nxos", command + " vlan 10", output)
+    assert runtime.parse("nxos", command + " vlan 10", output) == result
 
 
 def test_secy_interface(runtime: Muninn) -> None:
