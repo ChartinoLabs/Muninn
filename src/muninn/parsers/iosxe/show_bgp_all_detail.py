@@ -5,6 +5,9 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDi
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._bgp import present
+from muninn.parsers.iosxe._fields import add, cli_lines
+from muninn.patterns import IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import AddressFamily, Prefix, SchemaDoc
 from muninn.tags import ParserTag
@@ -25,6 +28,7 @@ class PathEntry(TypedDict):
     as_path: NotRequired[str]
     origin: NotRequired[str]
     next_hop: str
+    link_local_next_hop: NotRequired[str]
     from_peer: str
     router_id: str
     metric: NotRequired[int]
@@ -60,6 +64,7 @@ class PathEntry(TypedDict):
     next_hop_metric: NotRequired[int]
     evpn_label: NotRequired[int]
     updated: NotRequired[str]
+    origin_flags: NotRequired[list[str]]
 
 
 class RouteEntry(TypedDict):
@@ -147,10 +152,10 @@ _ORIGIN_LINE_RE = re.compile(
 )
 
 _NEXT_HOP_RE = re.compile(
-    r"^\s+(?P<nexthop>\S+)"
-    r"(?:\s+\([0-9A-Fa-f]*:[0-9A-Fa-f:]+\))?"  # IPv6 link-local address
+    r"^\s*(?P<nexthop>\S+)"
+    r"(?:\s+\((?P<link_local>[0-9A-Fa-f]*:[0-9A-Fa-f:]+)\))?"
     r"(?:\s+\(metric\s+(?P<nh_metric>\d+)\s*\))?"  # optional (metric N)
-    r"(?:\s+\((?:(?P<inaccessible>inaccessible)|via\s+(?P<via>vrf\s+\S+|default))\)){0,2}"
+    r"(?:\s+\((?:(?P<inaccessible>inaccessible)|via\s+(?P<via>(?:vrf\s+)?\S+))\)){0,2}"
     r"\s+from\s+(?P<from>\S+)"
     r"\s+\((?P<rid>[^)]+)\)"
 )
@@ -222,13 +227,15 @@ def _path_from_hop(nh_match: re.Match[str], source: str) -> PathEntry:
         "router_id": nh_match.group("rid"),
     }
     _apply_path_source(source, path)
+    if nh_match["link_local"]:
+        path["link_local_next_hop"] = nh_match["link_local"]
     if nh_match["inaccessible"]:
         path["inaccessible"] = True
     nh_metric = nh_match.group("nh_metric")
     if nh_metric:
         path["next_hop_metric"] = int(nh_metric)
     via = nh_match.group("via")
-    if via:
+    if present(via):
         path["via"] = via
     return path
 
@@ -513,14 +520,9 @@ def _parse_route_block(lines: list[str], idx: int) -> tuple[str, RouteEntry, int
 
     route: RouteEntry = {"version": version}
     _apply_paths_summary(route, paths_available, best_path, no_best_path, table)
-    # Header positions are reliable only when every advertised path was parsed.
-    if len(paths) == paths_available and (
-        no_best_path or (best_path is not None and 1 <= best_path <= len(paths))
-    ):
-        for position, path in enumerate(paths, start=1):
-            path.setdefault("best", position == best_path)
     if paths or paths_available == 0:
         route["paths"] = paths
+        _set_best_paths(route)
     if not_advertised_to_any:
         route["not_advertised_to_any_peer"] = True
     if advertised_groups:
@@ -535,6 +537,18 @@ def _parse_route_block(lines: list[str], idx: int) -> tuple[str, RouteEntry, int
         route["bestpath"] = bestpath
 
     return prefix, route, idx
+
+
+def _set_best_paths(route: RouteEntry) -> None:
+    paths = route.get("paths", [])
+    best_path = route.get("best_path")
+    # Header positions are reliable only when every advertised path was parsed.
+    if len(paths) == route.get("paths_available") and (
+        route.get("no_best_path")
+        or (best_path is not None and 1 <= best_path <= len(paths))
+    ):
+        for position, path in enumerate(paths, start=1):
+            path.setdefault("best", position == best_path)
 
 
 def _is_update_group_line(text: str) -> bool:
@@ -774,6 +788,35 @@ def _copy_rd_entry(rd_entry: RouteDistinguisherEntry) -> RouteDistinguisherEntry
     return copied
 
 
+def _unheaded_ipv4(output: str) -> dict[str, AddressFamilyEntry]:
+    # Scoped detail shares the path types above and reads the same unheaded
+    # route blocks. Defer the import until both parser modules are loaded.
+    from muninn.parsers.iosxe.show_bgp_detail import _route
+
+    lines = [line for line in cli_lines(output) if not _is_noise_line(line)]
+    routes: dict[str, RouteEntry] = {}
+    index = 0
+    while index < len(lines):
+        header = lines[index]
+        prefix, entry, index = _route(lines, index)
+        if not re.fullmatch(IPV4_PREFIX, prefix) or "version" not in entry:
+            raise ValueError(f"Invalid IPv4 entry: {header}")
+        # A bare IPv4 entry has no VPN-only route or path attributes.
+        if entry.keys() - RouteEntry.__annotations__.keys() or any(
+            path.keys() - PathEntry.__annotations__.keys()
+            for path in entry.get("paths", [])
+        ):
+            raise ValueError(f"Unexpected VPN attribute in IPv4 entry: {header}")
+        route = cast(RouteEntry, entry)
+        if not present(route.get("flag")):
+            route.pop("flag", None)
+        if not present(route.get("multipath")):
+            route.pop("multipath", None)
+        _set_best_paths(route)
+        add(routes, prefix, route, header)
+    return {"IPv4 Unicast": {"routes": routes}} if routes else {}
+
+
 @register(OS.CISCO_IOSXE, "show bgp all detail")
 @register(OS.CISCO_IOSXE, "show ip bgp all detail")
 class ShowBgpAllDetailParser(
@@ -833,6 +876,9 @@ class ShowBgpAllDetailParser(
 
             idx += 1
 
+        if not address_families:
+            # A single IPv4 table can start directly with the prefix.
+            address_families = _unheaded_ipv4(output)
         if not address_families:
             msg = "No BGP route detail entries found in output"
             raise ValueError(msg)

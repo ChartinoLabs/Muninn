@@ -102,6 +102,9 @@ class RefreshActivityModel(MuninnModel):
 class AddressFamilyInfoModel(MuninnModel):
     """Schema for per-address-family information."""
 
+    diverse_paths_computation: str | None = None
+    policy_template: str | None = None
+    prefers: str | None = None
     translates_address_family: str | None = None
     translates_for_vrf: str | None = None
     session: str | None = None
@@ -254,6 +257,8 @@ class NeighborSessionModel(MuninnModel):
     bfd_configured: bool | None = None
     bfd_state: str | None = None
     bfd_fast_fallover: str | None = None
+    bfd_c_bit: str | None = None
+    session_template: str | None = None
     bgp_version: int | None = None
     router_id: str | None = None
     bgp_state: str | None = None

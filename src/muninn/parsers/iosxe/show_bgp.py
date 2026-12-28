@@ -11,7 +11,7 @@ from muninn.registry import register
 from muninn.schema import AddressFamily
 from muninn.tags import ParserTag
 
-from ._bgp import present
+from ._bgp import IP, RD, present
 from ._fields import ReportHeader, add, blocks, cli_lines, report_header
 from .show_bgp_all import (
     _AF_HEADER_RE,
@@ -160,6 +160,18 @@ def _table(lines: deque[str]) -> Table:
     return table
 
 
+@register(OS.CISCO_IOSXE, "show ip bgp l2vpn evpn all")
+@register(OS.CISCO_IOSXE, "show ip bgp l2vpn vpls all")
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip bgp vpnv4 rd (?P<rd>{RD})",
+    doc_template="show ip bgp vpnv4 rd <rd>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip bgp vpnv4 all neighbors (?P<neighbor>{IP}) received-routes",
+    doc_template="show ip bgp vpnv4 all neighbors <neighbor> received-routes",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show bgp l2vpn evpn evi (?P<evi>\d+)",

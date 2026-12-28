@@ -100,6 +100,9 @@ class RefreshActivityWithNulls(TypedDict):
 class AddressFamilyInfoWithNulls(TypedDict):
     """Schema for per-address-family information."""
 
+    diverse_paths_computation: str | None
+    policy_template: str | None
+    prefers: str | None
     translates_address_family: str | None
     translates_for_vrf: str | None
     session: str | None
@@ -254,6 +257,8 @@ class NeighborEntryWithNulls(TypedDict):
     bfd_configured: bool | None
     bfd_state: str | None
     bfd_fast_fallover: str | None
+    bfd_c_bit: str | None
+    session_template: str | None
     bgp_version: int | None
     router_id: str | None
     bgp_state: str | None

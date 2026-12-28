@@ -29,12 +29,35 @@ class LocalIrbVtepWithNulls(TypedDict):
     sec_vtep_ip: str | None
 
 
+class LocalVtepWithNulls(TypedDict):
+    """Local VXLAN endpoint of an imported route."""
+
+    vrf: str | None
+    vni: int | None
+    local_router_mac: str | None
+    encap: int | None
+    vtep_ip: str | None
+    bdi: str | None
+
+
+class RemoteVxlanWithNulls(TypedDict):
+    """Remote VXLAN forwarding information."""
+
+    topoid: str | None
+    vrf: str | None
+    remote_router_mac: str | None
+    encap: int | None
+    egress_vni: int | None
+    rtep: str | None
+
+
 class DetailPathWithNulls(TypedDict):
     """Path attributes printed in VPN and EVPN route detail."""
 
     as_path: str | None
     origin: str | None
     next_hop: str
+    link_local_next_hop: str | None
     from_peer: str
     router_id: str
     metric: int | None
@@ -70,12 +93,12 @@ class DetailPathWithNulls(TypedDict):
     next_hop_metric: int | None
     evpn_label: int | None
     updated: str | None
+    origin_flags: list[str] | None
     received_and_used: bool | None
     received_from_rr_client: bool | None
     imported_safety_path: bool | None
     local: bool | None
     multipath_oldest: bool | None
-    origin_flags: list[str] | None
     evpn_label1: int | None
     evpn_label2: int | None
     vni_label: int | None
@@ -85,6 +108,9 @@ class DetailPathWithNulls(TypedDict):
     igmp_mld: str | None
     pmsi_attribute: PmsiAttributeWithNulls | None
     local_irb_vxlan_vtep: LocalIrbVtepWithNulls | None
+    local_vxlan_vtep: LocalVtepWithNulls | None
+    remote_vxlan: RemoteVxlanWithNulls | None
+    recursive_via: str | None
     net: str | None
     path: str | None
     pathext: str | None
@@ -115,6 +141,7 @@ class RouteEntryWithNulls(TypedDict):
     advertised_to_update_groups: list[int] | None
     flag: str | None
     multipath: str | None
+    additional_path: bool | None
     paths: list[DetailPathWithNulls] | None
 
 

@@ -16,6 +16,7 @@ class PathEntryModel(MuninnModel):
     as_path: str | None = None
     origin: str | None = None
     next_hop: str
+    link_local_next_hop: str | None = None
     from_peer: str
     router_id: str
     metric: int | None = None
@@ -51,6 +52,7 @@ class PathEntryModel(MuninnModel):
     next_hop_metric: int | None = None
     evpn_label: int | None = None
     updated: str | None = None
+    origin_flags: list[str] | None = None
 
 
 class RouteEntryModel(MuninnModel):

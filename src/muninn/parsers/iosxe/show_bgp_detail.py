@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._bgp import MISSING, NUMBER, bgp_lines, present
+from muninn.parsers.iosxe._bgp import MISSING, NUMBER, RD, VRF, bgp_lines, present
 from muninn.parsers.iosxe.show_bgp_all_detail import (
     _NEXT_HOP_RE,
     _RD_RE,
@@ -15,6 +15,7 @@ from muninn.parsers.iosxe.show_bgp_all_detail import (
     _parse_single_attribute,
     _path_from_hop,
 )
+from muninn.patterns import IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -48,6 +49,28 @@ class LocalIrbVtep(TypedDict, total=False):
     sec_vtep_ip: str
 
 
+class LocalVtep(TypedDict, total=False):
+    """Local VXLAN endpoint of an imported route."""
+
+    vrf: str
+    vni: int
+    local_router_mac: str
+    encap: int
+    vtep_ip: str
+    bdi: str
+
+
+class RemoteVxlan(TypedDict, total=False):
+    """Remote VXLAN forwarding information."""
+
+    topoid: str
+    vrf: str
+    remote_router_mac: str
+    encap: int
+    egress_vni: int
+    rtep: str
+
+
 class DetailPath(PathEntry, total=False):
     """Path attributes printed in VPN and EVPN route detail."""
 
@@ -56,7 +79,6 @@ class DetailPath(PathEntry, total=False):
     imported_safety_path: bool
     local: bool
     multipath_oldest: bool
-    origin_flags: list[str]
     evpn_label1: int
     evpn_label2: int
     vni_label: int
@@ -66,6 +88,9 @@ class DetailPath(PathEntry, total=False):
     igmp_mld: str
     pmsi_attribute: PmsiAttribute
     local_irb_vxlan_vtep: LocalIrbVtep
+    local_vxlan_vtep: LocalVtep
+    remote_vxlan: RemoteVxlan
+    recursive_via: str
     net: str
     path: str
     pathext: str
@@ -96,6 +121,7 @@ class RouteEntry(TypedDict, total=False):
     advertised_to_update_groups: list[int]
     flag: str
     multipath: str
+    additional_path: bool
     paths: list[DetailPath]
 
 
@@ -166,9 +192,12 @@ _NUMERIC = {
     "binding_sid",
     "binding_sid_color",
     "ref",
+    "encap",
+    "vni",
+    "egress_vni",
 }
 _CONTINUATION = re.compile(
-    r"(?:RT:|Color:|0x[\dA-Fa-f]+:|Router MAC:|EVPN DEF GW:)\S+.*"
+    r"(?:RT:|Color:|0x[\dA-Fa-f]+:|Router MAC:|MVPN VRF:|EVPN DEF GW:)\S+.*"
 )
 
 
@@ -195,7 +224,59 @@ def _vtep(line: str, vtep: LocalIrbVtep) -> bool:
     return True
 
 
+_LOCAL_VXLAN = (
+    re.compile(rf"vrf:(?P<vrf>\S+), vni:(?P<vni>{NUMBER})"),
+    re.compile(r"local router mac:(?P<local_router_mac>\S+)"),
+    re.compile(rf"encap:(?P<encap>{NUMBER})"),
+    re.compile(r"vtep-ip:(?P<vtep_ip>\S+)"),
+    re.compile(r"bdi:(?P<bdi>\S+)"),
+)
+_REMOTE_VXLAN = (
+    re.compile(r"Topoid (?P<topoid>\S+)\(vrf (?P<vrf>\S+)\)"),
+    re.compile(r"Remote Router MAC:(?P<remote_router_mac>\S+)"),
+    re.compile(rf"Encap (?P<encap>{NUMBER})"),
+    re.compile(rf"Egress VNI (?P<egress_vni>{NUMBER})"),
+    re.compile(r"RTEP (?P<rtep>\S+)"),
+)
+
+
+def _named_attribute(
+    line: str, patterns: tuple[re.Pattern[str], ...], target: dict[str, object]
+) -> bool:
+    for pattern in patterns:
+        if not (match := pattern.fullmatch(line)):
+            continue
+        for key, value in match.groupdict().items():
+            if not present(value):
+                continue
+            if key in target:
+                raise ValueError(f"Duplicate BGP path attribute: {line}")
+            if key == "bdi":
+                value = canonical_interface_name(value, os=OS.CISCO_IOSXE)
+            target[key] = int(value) if key in _NUMERIC else value
+        return True
+    return False
+
+
+def _vxlan_attribute(line: str, path: DetailPath) -> bool:
+    if "remote_vxlan" in path:
+        return _named_attribute(
+            line, _REMOTE_VXLAN, cast(dict[str, object], path["remote_vxlan"])
+        )
+    if "local_vxlan_vtep" in path:
+        return _named_attribute(
+            line, _LOCAL_VXLAN, cast(dict[str, object], path["local_vxlan_vtep"])
+        )
+    return False
+
+
 def _vpn_attribute(line: str, path: DetailPath) -> bool:
+    if line == "Local vxlan vtep:":
+        path["local_vxlan_vtep"] = {}
+        return True
+    if line == "Remote VxLAN:":
+        path["remote_vxlan"] = {}
+        return True
     if line == "Local irb vxlan vtep:":
         path["local_irb_vxlan_vtep"] = {}
         return True
@@ -212,15 +293,7 @@ def _vpn_attribute(line: str, path: DetailPath) -> bool:
         if match[4].isdigit():
             path["pmsi_attribute"]["vni"] = int(match[4])
         return True
-    for pattern in _ATTRIBUTES:
-        if match := pattern.fullmatch(line):
-            for field, value in match.groupdict().items():
-                if present(value):
-                    cast(dict[str, object], path)[field] = (
-                        int(value) if field in _NUMERIC else value
-                    )
-            return True
-    return False
+    return _named_attribute(line, _ATTRIBUTES, cast(dict[str, object], path))
 
 
 def _origin_flags(line: str, path: DetailPath) -> None:
@@ -255,9 +328,19 @@ def _attribute(line: str, path: DetailPath, seen: set[str]) -> None:
         return
     # Each attribute has a distinct heading. Wrapped communities are one field.
     heading = line.split()[0].partition(":")[0]
+    if _vxlan_attribute(line, path):
+        return
     if heading in seen:
         raise ValueError(f"Duplicate BGP path attribute: {line}")
     seen.add(heading)
+    if via := re.fullmatch(
+        r"((?:Originator:|Extended Community:).+?)\s*,\s*recursive-via-(\S+)", line
+    ):
+        line = via[1]
+        if "recursive_via" in path:
+            raise ValueError(f"Duplicate recursion: {via[0]}")
+        if present(via[2]):
+            path["recursive_via"] = via[2]
     _read_attribute(line, path)
 
 
@@ -272,6 +355,7 @@ def _read_attribute(line: str, path: DetailPath) -> None:
         return
     if line.startswith("Origin "):
         line = re.sub(rf",\s*(?:metric|localpref|weight) {MISSING}(?=,|$)", "", line)
+
     if not line.startswith("EVPN ESI:") and _parse_single_attribute(line, path):
         if line.startswith("Origin "):
             _origin_flags(line, path)
@@ -315,6 +399,10 @@ def _source(source: str, hop: re.Match[str]) -> DetailPath:
     return path
 
 
+def _next_hop(line: str) -> re.Match[str] | None:
+    return _NEXT_HOP_RE.fullmatch(re.sub(rf" \(metric {MISSING}\)", "", line))
+
+
 def _path(lines: list[str], index: int) -> tuple[DetailPath, int]:
     epoch = _EPOCH.fullmatch(lines[index].strip())
     if epoch:
@@ -322,8 +410,7 @@ def _path(lines: list[str], index: int) -> tuple[DetailPath, int]:
     if index + 1 >= len(lines):
         raise ValueError(f"Expected BGP path: {lines[index - 1 :]!r}")
     source = lines[index].strip()
-    hop_line = re.sub(rf" \(metric {MISSING}\)", "", lines[index + 1])
-    hop = _NEXT_HOP_RE.fullmatch(hop_line)
+    hop = _next_hop(lines[index + 1])
     if not hop:
         raise ValueError(f"Invalid BGP next hop after {source}: {lines[index + 1]}")
     path = _source(source, hop)
@@ -362,22 +449,28 @@ _PATHS = re.compile(
 )
 
 
+def _path_counts(match: re.Match[str], route: RouteEntry) -> None:
+    if match[1].isdigit():
+        route["paths_available"] = int(match[1])
+    if match[4]:
+        route["no_best_path"] = True
+    elif match[2].isdigit():
+        route["best_path"] = int(match[2])
+    if match[3] and present(match[3]):
+        route["table"] = match[3]
+    elif match[0].endswith(", no table)"):
+        route["no_table"] = True
+
+
 def _summary(line: str, route: RouteEntry) -> None:
     if match := _PATHS.fullmatch(line):
-        if match[1].isdigit():
-            route["paths_available"] = int(match[1])
-        if match[4]:
-            route["no_best_path"] = True
-        elif match[2].isdigit():
-            route["best_path"] = int(match[2])
-        if match[3] and present(match[3]):
-            route["table"] = match[3]
-        elif line.endswith(", no table)"):
-            route["no_table"] = True
+        _path_counts(match, route)
     elif match := re.fullmatch(r"Flag: (\S+)", line):
         route["flag"] = match[1]
     elif match := re.fullmatch(r"Multipath: (.+)", line):
         route["multipath"] = match[1]
+    elif line == "Additional-path":
+        route["additional_path"] = True
     elif line == "Not advertised to any peer":
         route["not_advertised_to_any_peer"] = True
     else:
@@ -386,7 +479,7 @@ def _summary(line: str, route: RouteEntry) -> None:
 
 def _update_groups(lines: list[str], index: int, route: RouteEntry) -> int:
     while index < len(lines) and re.fullmatch(r"[\d\s]+", lines[index]):
-        if index + 1 < len(lines) and _NEXT_HOP_RE.fullmatch(lines[index + 1]):
+        if index + 1 < len(lines) and _next_hop(lines[index + 1]):
             break
         route.setdefault("advertised_to_update_groups", []).extend(
             map(int, lines[index].split())
@@ -395,11 +488,10 @@ def _update_groups(lines: list[str], index: int, route: RouteEntry) -> int:
     return index
 
 
-def _route(lines: list[str], index: int) -> tuple[str, str, RouteEntry, int]:
+def _route(lines: list[str], index: int) -> tuple[str, RouteEntry, int]:
     match = _ROUTE.fullmatch(lines[index].strip())
     if not match:
         raise ValueError(f"Invalid BGP route: {lines[index]}")
-    rd, prefix = _route_key(match[1])
     route: RouteEntry = {}
     if match[2].isdigit():
         route["version"] = int(match[2])
@@ -424,7 +516,7 @@ def _route(lines: list[str], index: int) -> tuple[str, str, RouteEntry, int]:
             _summary(line, route)
     if route.get("paths_available") == 0:
         route.setdefault("paths", [])
-    return rd, prefix, route, index
+    return match[1], route, index
 
 
 def _parse_routes(lines: list[str]) -> ShowBgpDetailResult:
@@ -442,7 +534,8 @@ def _parse_routes(lines: list[str]) -> ShowBgpDetailResult:
                 entry["default_vrf"] = match[2]
             index += 1
         else:
-            rd, prefix, route, index = _route(lines, index)
+            raw, route, index = _route(lines, index)
+            rd, prefix = _route_key(raw)
             if current and rd != current:
                 raise ValueError(f"Inconsistent route distinguisher: {line}")
             routes = entries.setdefault(rd, RdEntry(rd=rd, routes={}))["routes"]
@@ -454,6 +547,23 @@ def _parse_routes(lines: list[str]) -> ShowBgpDetailResult:
     return {"route_distinguishers": entries}
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show bgp vpnv4 unicast vrf (?P<vrf>{VRF}) "
+    rf"(?P<prefix>{RD}:{IPV4_PREFIX})",
+    doc_template="show bgp vpnv4 unicast vrf <vrf> <prefix>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show bgp vrf (?P<vrf>{VRF}) (?P<prefix>{IPV4_ADDRESS}(?:/\d\d?)?)",
+    doc_template="show bgp vrf <vrf> <prefix>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip bgp vpnv4 vrf (?P<vrf>{VRF}) "
+    rf"(?P<prefix>{IPV4_ADDRESS}(?:/\d\d?)?)",
+    doc_template="show ip bgp vpnv4 vrf <vrf> <prefix>",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show ip bgp (?P<address_family>l2vpn evpn)(?: evi (?P<evi>\d+))?"

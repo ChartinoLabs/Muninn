@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._bgp import RD, VRF
 from muninn.registry import register
 from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
@@ -417,6 +418,26 @@ def _split_address_families(lines: list[str]) -> list[tuple[str, list[str]]]:
     return sections
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show bgp vpnv4 unicast rd (?P<rd>{RD}) summary",
+    doc_template="show bgp vpnv4 unicast rd <rd> summary",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show bgp vpnv4 unicast rd (?P<rd>{RD}) summary",
+    doc_template="show bgp vpnv4 unicast rd <rd> summary",
+)
+@register(
+    OS.CISCO_IOS,
+    rf"show bgp vpnv4 unicast vrf (?P<vrf>{VRF}) summary",
+    doc_template="show bgp vpnv4 unicast vrf <vrf> summary",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show bgp vpnv4 unicast vrf (?P<vrf>{VRF}) summary",
+    doc_template="show bgp vpnv4 unicast vrf <vrf> summary",
+)
 @register(OS.CISCO_IOS, r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) summary")
 @register(OS.CISCO_IOS, r"show ip bgp ipv4 unicast summary")
 @register(OS.CISCO_IOSXE, r"show ip bgp vpnv4 vrf (?P<vrf>[^\s*]+) summary")
