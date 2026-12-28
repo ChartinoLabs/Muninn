@@ -93,6 +93,8 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Nokia SR OS | `nokia_sros`, `sros`, `nokia`, `sr-os` |
 | Linux | `linux` |
 
+MikroTik RouterOS commands can be written as `ip address print`, `/ip address print` or `/ip/address/print`.
+
 Browse all available parsers in the [Parser Library](library.md).
 
 ## Next Steps

@@ -206,7 +206,7 @@ class RuntimeRegistry:
     ) -> list[ParserCandidate]:
         """Get ordered parser candidates for an OS/command pair."""
         resolved_os = resolve_os(os)
-        normalized_command = _normalize_command(command)
+        normalized_command = _normalize_command(command, resolved_os)
 
         literal_candidates = self._ordered_literal_candidates(
             resolved_os,
@@ -370,7 +370,7 @@ def _build_command_spec(
         raise ValueError("command must be non-empty")
 
     if "(?P<" not in collapsed_command:
-        normalized_command = _normalize_command(collapsed_command)
+        normalized_command = _normalize_command(collapsed_command, os)
         template = _resolve_doc_template(
             doc_template=doc_template,
             fallback=normalized_command,
@@ -511,6 +511,11 @@ def _collapse_command_whitespace(command: str) -> str:
     return " ".join(command.split())
 
 
-def _normalize_command(command: str) -> str:
+def _normalize_command(command: str, os: OS | None = None) -> str:
     """Normalize a command string for consistent registry lookup."""
+    if os is OS.MIKROTIK_ROUTEROS:
+        # RouterOS accepts `/ip/address/print` for `ip address print`. Only the
+        # first word is a menu path; later words can hold prefixes or names.
+        path, *arguments = command.split(maxsplit=1) or [""]
+        command = " ".join([path.replace("/", " "), *arguments])
     return _collapse_command_whitespace(command).lower()
