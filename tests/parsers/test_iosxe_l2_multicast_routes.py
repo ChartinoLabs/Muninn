@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from muninn import OS, EmptyOutputError, Muninn, ParseError, ParserNotFoundError
+from muninn import OS, EmptyOutputError, Muninn, ParseError
 from muninn.parsers.iosxe.show_ip_route_default import ShowIpRouteDefaultParser
 from muninn.parsers.iosxe.show_ip_route_prefix import ShowIpRoutePrefixParser
 
@@ -41,9 +41,7 @@ def test_lookup_commands(os: OS) -> None:
     """Keep route keywords and the IOS-XE default lookup separate."""
     runtime = Muninn()
     runtime.load_builtin_parsers()
-    with pytest.raises(ParserNotFoundError):
-        runtime.registry.get_parser_candidates(os, "show ip route bgp")
-    for suffix in ("summary", "vrf RED", "vrf RED summary"):
+    for suffix in ("bgp", "summary", "vrf RED", "vrf RED summary"):
         candidates = runtime.registry.get_parser_candidates(
             os, f"show ip route {suffix}"
         )
