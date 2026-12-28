@@ -9,7 +9,7 @@ from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
 
 from ._fields import add
-from ._lisp_reports import NAME
+from ._lisp_reports import NAME, NUMBERED_INSTANCE, SCOPE_NAME
 from ._lisp_tables import InstanceId, lisp_lines
 from ._security import NUMBER, PLACEHOLDER, Lines
 
@@ -61,6 +61,11 @@ def _policy_table(lines: Lines) -> PolicyTable:
     return table
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show lisp all extranet (?P<extranet_name>{SCOPE_NAME}) {NUMBERED_INSTANCE}",
+    doc_template="show lisp all extranet <extranet-name> instance-id <instance-id>",
+)
 @register(
     OS.CISCO_IOSXE,
     rf"show lisp extranet (?P<extranet_name>{NAME}) instance-id "

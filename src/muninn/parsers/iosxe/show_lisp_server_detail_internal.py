@@ -12,6 +12,7 @@ from muninn.tags import ParserTag
 
 from ._fields import add, read_fields
 from ._lisp_reports import (
+    AF,
     ENDPOINT,
     INSTANCE,
     INSTANCE_DOC,
@@ -19,6 +20,8 @@ from ._lisp_reports import (
     IP_EID,
     MAC_EID,
     NAME,
+    NUMBERED_INSTANCE,
+    SCOPE_NAME,
     SCOPED,
     SCOPED_DOC,
     SERVICE,
@@ -332,7 +335,20 @@ def _sites(lines: Lines) -> dict[str, Site]:
     return sites
 
 
+_LOCATOR_TABLE = rf"show lisp locator-table (?P<locator_table>{SCOPE_NAME})"
+_EID_VRF = rf"show lisp eid-table vrf (?P<vrf>{SCOPE_NAME})"
+_SERVER_FILTER = (
+    rf"(?:name (?P<site_name>{SCOPE_NAME})|etr-address (?P<etr_address>{IP_ADDRESS}))"
+)
+_SERVER_FILTER_DOC = "{name <site-name> | etr-address <etr-address>}"
+
+
 @register(OS.CISCO_IOSXE, "show lisp multihoming site-id * server detail")
+@register(
+    OS.CISCO_IOSXE,
+    r"show lisp multihoming site-id (?P<site_id>\d+) server detail",
+    doc_template="show lisp multihoming site-id <site-id> server detail",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show lisp multihoming site-id (?P<site_id>\d+)"
@@ -381,6 +397,46 @@ def _sites(lines: Lines) -> dict[str, Site]:
     OS.CISCO_IOSXE,
     rf"show lisp (?P<lisp_id>\d+) site name (?P<site_name>{NAME})",
     doc_template="show lisp <lisp-id> site name <site-name>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show lisp (?P<lisp_id>\d+) site (?P<eid>{IP_EID})(?: {NUMBERED_INSTANCE})?",
+    doc_template="show lisp <lisp-id> site <eid> [instance-id <instance-id>]",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_LOCATOR_TABLE} site detail",
+    doc_template="show lisp locator-table <locator-table> site detail",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_LOCATOR_TABLE} site (?P<eid>{IP_EID}) "
+    rf"(?:{NUMBERED_INSTANCE}|eid-table vrf (?P<vrf>{SCOPE_NAME}))",
+    doc_template="show lisp locator-table <locator-table> site <eid> "
+    "{instance-id <instance-id> | eid-table vrf <vrf>}",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_EID_VRF} {IP_AF} server detail",
+    doc_template="show lisp eid-table vrf <vrf> <address-family> server detail",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_EID_VRF} {AF} server {_SERVER_FILTER}",
+    doc_template="show lisp eid-table vrf <vrf> <address-family> server "
+    + _SERVER_FILTER_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_LOCATOR_TABLE} {NUMBERED_INSTANCE} ethernet server detail",
+    doc_template="show lisp locator-table <locator-table> instance-id <instance-id> "
+    "ethernet server detail",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_LOCATOR_TABLE} {NUMBERED_INSTANCE} {AF} server {_SERVER_FILTER}",
+    doc_template="show lisp locator-table <locator-table> instance-id <instance-id> "
+    "<address-family> server " + _SERVER_FILTER_DOC,
 )
 @register(
     OS.CISCO_IOSXE,

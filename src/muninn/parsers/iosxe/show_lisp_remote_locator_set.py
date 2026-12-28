@@ -57,7 +57,7 @@ _ROW = re.compile(
 
 @register(
     OS.CISCO_IOSXE,
-    r"show lisp remote-locator-set (?P<remote_locator_type>ipv4|ipv6)",
+    r"show lisp remote-locator-set (?P<remote_locator_type>ipv4|ipv6|default-etrs)",
     doc_template="show lisp remote-locator-set <remote-locator-type>",
 )
 @register(
@@ -68,7 +68,7 @@ _ROW = re.compile(
 @register(
     OS.CISCO_IOSXE,
     r"show lisp (?P<lisp_id>\d+) remote-locator-set "
-    r"(?P<remote_locator_type>ipv4|ipv6)",
+    r"(?P<remote_locator_type>ipv4|ipv6|default-etrs)",
     doc_template="show lisp <lisp-id> remote-locator-set <remote-locator-type>",
 )
 @register(

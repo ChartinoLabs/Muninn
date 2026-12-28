@@ -11,7 +11,7 @@ from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
-from ._lisp_reports import ROUTER
+from ._lisp_reports import IID, ROUTER
 from ._lisp_resolution import HardwareAddress, resolution_tables
 from ._lisp_tables import InstanceId, RouterId
 from ._security import IP_ADDRESS as IP
@@ -53,6 +53,12 @@ def _hosts(rows: list[str]) -> dict[str, list[str]]:
     return hosts
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show lisp all {IID} ethernet server reverse-address-resolution",
+    doc_template="show lisp all instance-id <instance-id> ethernet server "
+    "reverse-address-resolution",
+)
 @register(
     OS.CISCO_IOSXE,
     rf"{ROUTER} ethernet server reverse-address-resolution",

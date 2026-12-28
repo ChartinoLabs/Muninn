@@ -8,11 +8,13 @@ from muninn.registry import register
 from muninn.schema import Prefix, VrfName
 from muninn.tags import ParserTag
 
+from ._cef import IPV6_LOOKUP, LOOKUP
 from ._fields import CELL, add, counter_value
 from ._lisp_reports import (
     IP_AF,
     IP_EID,
     IP_PREFIX,
+    SCOPE_NAME,
     SCOPED,
     SCOPED_DOC,
     match_row,
@@ -52,8 +54,19 @@ _HEADER = (
 )
 _COLUMNS = "Prefix Producer Created"
 _ROW = rf"({IP_PREFIX}) (?P<producer>{CELL}) (?P<created>\S+)"
+_EID_TABLE = rf"show lisp eid-table (?:default|vrf (?P<vrf>{SCOPE_NAME}))"
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_EID_TABLE} ipv4 away(?: (?P<eid>{LOOKUP}))?",
+    doc_template="show lisp eid-table {default | vrf <vrf>} ipv4 away [<eid>]",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"{_EID_TABLE} ipv6 away(?: (?P<eid>{IPV6_LOOKUP}))?",
+    doc_template="show lisp eid-table {default | vrf <vrf>} ipv6 away [<eid>]",
+)
 @register(
     OS.CISCO_IOSXE,
     rf"{SCOPED} {IP_AF} away(?: (?P<eid>{IP_EID}))?",
