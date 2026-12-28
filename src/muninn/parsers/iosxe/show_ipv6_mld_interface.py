@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._ipv6_multicast import add_fields, fields, rows
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.schema import InterfaceName
@@ -95,6 +96,11 @@ def _detail(entry: dict[str, object], line: str) -> None:
         entry["querying_router_local"] = True
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 mld vrf (?P<vrf>{VRF_ARGUMENT}) interface",
+    doc_template="show ipv6 mld vrf <vrf> interface",
+)
 @register(OS.CISCO_IOSXE, "show ipv6 mld interface")
 class ShowIpv6MldInterfaceParser(
     BaseParser[ShowIpv6MldInterfaceResult, "ShowIpv6MldInterfaceResultWithNulls"]

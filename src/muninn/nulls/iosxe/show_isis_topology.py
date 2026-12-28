@@ -56,3 +56,4 @@ class ShowIsisTopologyResultWithNulls(TypedDict):
         ],
     ]
     total_path_count: int | None
+    flex_algo: int | None

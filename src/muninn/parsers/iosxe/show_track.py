@@ -113,6 +113,8 @@ _DELAY_LINE = re.compile(
     r"^Delay\s+up\s+(?P<delay_up>\d+)\s+secs?,\s*down\s+(?P<delay_down>\d+)\s+secs?$"
 )
 
+_VRF_LINE = re.compile(r'VPN Routing/Forwarding table "([^"]+)"')
+
 _FIRST_HOP_LINE = re.compile(
     r"^First-hop\s+interface\s+is\s+(?P<state>\S+)"
     r"(?:\s+\(was\s+(?P<prev_interface>\S+)\))?$"
@@ -255,8 +257,9 @@ def _parse_tracked_by_line(
     line: str, entry: TrackEntry, *, route: bool = False
 ) -> bool:
     """Parse a tracked-by entry line. Returns True if matched."""
-    if route and (match := re.fullmatch(r"Route Map (\S+)", line)):
-        entry.setdefault("tracked_by_route_maps", []).append(match[1])
+    if match := re.fullmatch(r"Route Map (\S+)", line):
+        if route or present(match[1]):
+            entry.setdefault("tracked_by_route_maps", []).append(match[1])
         return True
     match = _TRACKED_BY_ENTRY.match(line)
     if not match:
@@ -293,7 +296,7 @@ def _route_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool
         return True
 
     fields = TrackEntry()
-    if match := re.fullmatch(r'VPN Routing/Forwarding table "([^"]+)"', line):
+    if match := _VRF_LINE.fullmatch(line):
         fields["vrf"] = match[1]
     elif match := _IPV6_ROUTE_LINE.fullmatch(line):
         fields["track_type"] = "IPv6 route"
@@ -404,6 +407,10 @@ def _parse_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool
             return True
         # Fall through — line doesn't belong to tracked-by section
 
+    if (match := _VRF_LINE.fullmatch(line)) and present(match[1]):
+        entry["vrf"] = match[1]
+        return False
+
     if _parse_type_line(line, entry):
         return False
 
@@ -414,6 +421,11 @@ def _parse_entry_line(line: str, entry: TrackEntry, in_tracked_by: bool) -> bool
     return False
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show track (?P<track_id>\d+)",
+    doc_template="show track <track-id>",
+)
 @register(OS.CISCO_IOSXE, "show track")
 class ShowTrackParser(BaseParser[ShowTrackResult, "ShowTrackResultWithNulls"]):
     """Parser for 'show track' command.

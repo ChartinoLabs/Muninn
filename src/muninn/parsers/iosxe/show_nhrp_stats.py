@@ -51,7 +51,7 @@ _LEGEND = {
     "[S] - Sent from NHRP, [R] - Received by NHRP",
     "[number] - Error associated with an event",
 }
-_ECHO = r"show (?:ip )?nhrp stats(?: tunnel ?\d+)?(?: detail)?"
+_ECHO = r"show (?:ip(?:v6)? )?nhrp stats(?: tunnel ?\d+)?(?: detail)?"
 _SECTION = re.compile(r"([^:\[\]]+ Stats):")
 _EVENT = re.compile(rf"\[([^\s\]]+)\]([^:\[\]]+?)\s*:\s*({NUMBER})?\[({NUMBER})?\]")
 
@@ -95,6 +95,12 @@ def _table(lines: list[str]) -> Statistics:
     return table
 
 
+@register(OS.CISCO_IOSXE, "show ipv6 nhrp stats")
+@register(
+    OS.CISCO_IOSXE,
+    r"show ipv6 nhrp stats (?P<tunnel>tunnel ?\d+)",
+    doc_template="show ipv6 nhrp stats <tunnel>",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show nhrp stats (?P<tunnel>tunnel ?\d+) detail",

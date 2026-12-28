@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.registry import register
 from muninn.schema import VrfName
 from muninn.tags import ParserTag
@@ -27,6 +28,11 @@ class ShowIpVrfResult(TypedDict):
     vrfs: dict[VrfName, VrfEntry]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip vrf (?P<vrf>{VRF_ARGUMENT})",
+    doc_template="show ip vrf <vrf>",
+)
 @register(OS.CISCO_IOSXE, "show ip vrf")
 class ShowIpVrfParser(BaseParser[ShowIpVrfResult, "ShowIpVrfResultWithNulls"]):
     """Parser for 'show ip vrf' command.
@@ -54,6 +60,10 @@ class ShowIpVrfParser(BaseParser[ShowIpVrfResult, "ShowIpVrfResultWithNulls"]):
         """Check if a line should be skipped (header, empty, prompt)."""
         stripped = line.strip()
         if not stripped or "Default RD" in line or line.startswith("#"):
+            return True
+        if re.fullmatch(
+            rf"(?:\S+[>#]\s*)?show ip vrf {VRF_ARGUMENT}", " ".join(line.split()), re.I
+        ):
             return True
         return "#" in line and "show" in line
 

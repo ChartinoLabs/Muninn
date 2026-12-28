@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, Typ
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._ip_binding import ENTRY_PATTERN, TOTAL_PATTERN
-from muninn.patterns import INTERFACE_ARGUMENT
+from muninn.patterns import INTERFACE_ARGUMENT, MAC_ADDRESS
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc, VlanId
 from muninn.tags import ParserTag
@@ -40,6 +40,16 @@ class ShowIpSourceBindingResult(TypedDict):
     interfaces: NotRequired[dict[InterfaceName, SourceBindingInterface]]
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show ip dhcp snooping binding (?P<mac>{MAC_ADDRESS})",
+    doc_template="show ip dhcp snooping binding <mac>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip dhcp snooping binding (?P<mac>{MAC_ADDRESS})",
+    doc_template="show ip dhcp snooping binding <mac>",
+)
 @register(OS.CISCO_IOS, r"show ip source binding vlan (?P<vlan>\d+)")
 @register(
     OS.CISCO_IOS,

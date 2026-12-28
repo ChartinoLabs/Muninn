@@ -9,6 +9,9 @@ from muninn.parsers.iosxe._columns import is_placeholder
 from muninn.utils import canonical_interface_name
 
 T = TypeVar("T")
+
+# Keep command keywords out of the name slot, including before a trailing filter.
+VRF_ARGUMENT = r"(?!(?:all|detail|summary|interfaces?|vrf|ipv[46])(?: |$))[^\s|*]+"
 NUMBER = r"(?:\d+|(?i:-{1,3}|n/?a|none|unknown|not set))"
 
 

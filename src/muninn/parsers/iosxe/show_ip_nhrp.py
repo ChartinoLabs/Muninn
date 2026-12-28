@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import InterfaceName, Prefix, SchemaDoc
@@ -154,6 +155,11 @@ def _cache_entry(lines: list[str]) -> tuple[str, Mapping]:
     return canonical_interface_name(timing[1], os=OS.CISCO_IOSXE), entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip nhrp vrf (?P<vrf>{VRF_ARGUMENT}) (?P<address>{IPV4_ADDRESS})",
+    doc_template="show ip nhrp vrf <vrf> <address>",
+)
 @register(OS.CISCO_IOSXE, r"show ip nhrp vrf (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOSXE, "show ip nhrp self")
 @register(OS.CISCO_IOSXE, "show ip nhrp detail")

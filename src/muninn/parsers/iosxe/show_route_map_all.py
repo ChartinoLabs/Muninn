@@ -158,6 +158,11 @@ def _parse_entry(
     return entry, idx
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show route-map (?P<name>(?!(?:all|summary|detail|vrf|interface)$)[^\s|*]+)",
+    doc_template="show route-map <name>",
+)
 @register(OS.CISCO_IOSXE, "show platform software route-map R0 map")
 @register(OS.CISCO_IOSXE, "show route-map all")
 class ShowRouteMapAllParser(

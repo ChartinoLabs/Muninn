@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._ipv6_multicast import add_fields, fields, table_rows
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.schema import InterfaceName
@@ -45,6 +46,11 @@ _DETAILS = (
 )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 pim vrf (?P<vrf>{VRF_ARGUMENT}) interface",
+    doc_template="show ipv6 pim vrf <vrf> interface",
+)
 @register(OS.CISCO_IOSXE, "show ipv6 pim interface")
 class ShowIpv6PimInterfaceParser(
     BaseParser[ShowIpv6PimInterfaceResult, "ShowIpv6PimInterfaceResultWithNulls"]

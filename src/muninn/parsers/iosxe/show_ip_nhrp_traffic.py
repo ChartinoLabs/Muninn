@@ -105,6 +105,11 @@ def _interface(header: re.Match[str], rows: list[str]) -> InterfaceTraffic:
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show ipv6 nhrp traffic interface (?!.*\|)(?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show ipv6 nhrp traffic interface <interface>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show ip nhrp traffic interface "
     rf"(?P<interface>{INTERFACE_ARGUMENT})(?: detail)?",
     doc_template="show ip nhrp traffic interface <interface> [detail]",

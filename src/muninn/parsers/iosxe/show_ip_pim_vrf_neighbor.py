@@ -31,6 +31,7 @@ class ShowIpPimVrfNeighborResult(TypedDict):
     neighbors: dict[LocalInterface, dict[NeighborAddress, PimNeighbor]]
 
 
+@register(OS.CISCO_IOSXE, "show ip pim neighbor")
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) neighbor")
 class ShowIpPimVrfNeighborParser(
     BaseParser[ShowIpPimVrfNeighborResult, "ShowIpPimVrfNeighborResultWithNulls"]

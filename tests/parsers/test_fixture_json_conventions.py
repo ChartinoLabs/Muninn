@@ -378,6 +378,10 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ipv6_static_detail/001_resolution/expected.json",
         "iosxe/show_ipv6_static_vrf_VRF1_detail/001_discard/expected.json",
         # Connected paths lack gateways, and routing descriptors can share one.
+        "iosxe/show_ip_route_vrf_vrf-a_bgp/001_recursive/expected.json",
+        "iosxe/show_ip_route_vrf_vrf-a_connected/001_replicated/expected.json",
+        "iosxe/show_ip_route_vrf_foo_static/001_replicated/expected.json",
+        "iosxe/show_ip_route_vrf_v2_static/001_leaked/expected.json",
         "iosxe/show_ip_route_multicast/001_subnets/expected.json",
         "iosxe/show_ip_route_multicast_static/001_recursive/expected.json",
         "iosxe/show_ip_route_multicast_vrf_foo_topology_test/001_replicated/expected.json",

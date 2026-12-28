@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import MISSING
 from muninn.registry import register
 from muninn.schema import AddressFamily, VrfName
 from muninn.tags import ParserTag
@@ -45,6 +46,7 @@ class VrfDetailEntry(TypedDict):
     flags: NotRequired[str]
     being_deleted: NotRequired[bool]
     interfaces: NotRequired[list[str]]
+    table: NotRequired[AddressFamilyEntry]
     address_families: NotRequired[dict[AddressFamily, AddressFamilyEntry]]
 
 
@@ -408,8 +410,18 @@ def _handle_vrf_level_line(
     return _parse_interfaces_section(stripped, lines, idx, vrf_entry)
 
 
-def _handle_af_header(stripped: str, vrf_entry: VrfDetailEntry) -> str | None:
-    """Check for an address family header. Returns the AF name or None."""
+def _handle_af_header(
+    stripped: str, vrf_entry: VrfDetailEntry
+) -> AddressFamilyEntry | None:
+    """The IPv4-only layout prints a table ID without an address family name."""
+    if table := re.fullmatch(
+        rf"VRF Table ID\s*=\s*(?:(0x[\da-fA-F]+|\d+)|{MISSING}|<not set>)", stripped
+    ):
+        vrf_entry["table"] = AddressFamilyEntry()
+        if table[1]:
+            vrf_entry["table"]["table_id"] = table[1]
+        return vrf_entry["table"]
+
     af_match = _AF_ACTIVE.match(stripped)
     if not af_match:
         return None
@@ -422,7 +434,7 @@ def _handle_af_header(stripped: str, vrf_entry: VrfDetailEntry) -> str | None:
     if "address_families" not in vrf_entry:
         vrf_entry["address_families"] = {}
     vrf_entry["address_families"][af_name] = af_entry
-    return af_name
+    return af_entry
 
 
 def _dispatch_line(
@@ -431,8 +443,8 @@ def _dispatch_line(
     idx: int,
     vrfs: dict[str, VrfDetailEntry],
     current_vrf: str | None,
-    current_af: str | None,
-) -> tuple[str | None, str | None, int]:
+    current_af: AddressFamilyEntry | None,
+) -> tuple[str | None, AddressFamilyEntry | None, int]:
     """Dispatch a single non-empty line to the appropriate handler.
 
     Returns (current_vrf, current_af, next_line_index).
@@ -459,9 +471,9 @@ def _dispatch_line(
             return current_vrf, None, new_idx
 
     # Address family header
-    af_name = _handle_af_header(stripped, vrfs[current_vrf])
-    if af_name is not None:
-        return current_vrf, af_name, idx + 1
+    af_entry = _handle_af_header(stripped, vrfs[current_vrf])
+    if af_entry is not None:
+        return current_vrf, af_entry, idx + 1
 
     # Address family not active
     if _AF_NOT_ACTIVE.match(stripped):
@@ -469,17 +481,13 @@ def _dispatch_line(
 
     # Inside an address family
     if current_af is not None:
-        af_data = vrfs[current_vrf].get("address_families", {}).get(current_af)
-        if af_data is not None:
-            return (
-                current_vrf,
-                current_af,
-                _parse_af_line(stripped, lines, idx, af_data),
-            )
+        return current_vrf, current_af, _parse_af_line(stripped, lines, idx, current_af)
 
     return current_vrf, current_af, idx + 1
 
 
+@register(OS.CISCO_IOS, "show ip vrf detail")
+@register(OS.CISCO_IOSXE, "show ip vrf detail")
 @register(OS.CISCO_IOS, r"show vrf detail (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOS, r"show ip vrf detail (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOSXE, r"show vrf detail (?P<vrf>[^\s*]+)")
@@ -519,7 +527,7 @@ class ShowVrfDetailParser(
         lines = output.splitlines()
         idx = 0
         current_vrf: str | None = None
-        current_af: str | None = None
+        current_af: AddressFamilyEntry | None = None
 
         while idx < len(lines):
             stripped = lines[idx].strip()

@@ -39,6 +39,7 @@ class VrfDetailEntryWithNulls(TypedDict):
     flags: str | None
     being_deleted: bool | None
     interfaces: list[str] | None
+    table: AddressFamilyEntryWithNulls | None
     address_families: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],

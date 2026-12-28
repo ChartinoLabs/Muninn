@@ -5,7 +5,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
+from muninn.patterns import (
+    INTERFACE_ARGUMENT,
+    INTERFACE_NAME,
+    IPV4_ADDRESS,
+    MAC_ADDRESS,
+)
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -45,6 +51,18 @@ class ShowArpResult(TypedDict):
     time: NotRequired[str]
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show arp vrf (?P<vrf>{VRF_ARGUMENT}) "
+    rf"(?!.*\|)(?P<interface_or_ip>{INTERFACE_ARGUMENT}|{IPV4_ADDRESS})",
+    doc_template="show arp vrf <vrf> <interface-or-ip>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show arp vrf (?P<vrf>{VRF_ARGUMENT}) "
+    rf"(?!.*\|)(?P<interface_or_ip>{INTERFACE_ARGUMENT}|{IPV4_ADDRESS})",
+    doc_template="show arp vrf <vrf> <interface-or-ip>",
+)
 @register(
     OS.CISCO_IOSXE,
     rf"show arp(?: (?P<interface_or_ip>{INTERFACE_NAME}|{IPV4_ADDRESS}))?",

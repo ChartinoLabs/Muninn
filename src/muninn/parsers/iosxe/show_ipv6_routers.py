@@ -6,7 +6,14 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._ipv6_routing import settings
-from muninn.parsers.iosxe._routing import NUMBER, add, interface, lines, present
+from muninn.parsers.iosxe._routing import (
+    NUMBER,
+    VRF_ARGUMENT,
+    add,
+    interface,
+    lines,
+    present,
+)
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.schema import InterfaceName, NeighborAddress, Prefix
@@ -101,6 +108,11 @@ def _lifetimes(prefix: PrefixInfo, line: str) -> None:
         )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 routers vrf (?P<vrf>{VRF_ARGUMENT})",
+    doc_template="show ipv6 routers vrf <vrf>",
+)
 @register(OS.CISCO_IOSXE, "show ipv6 routers")
 class ShowIpv6RoutersParser(
     BaseParser[ShowIpv6RoutersResult, "ShowIpv6RoutersResultWithNulls"]

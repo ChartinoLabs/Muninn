@@ -58,6 +58,7 @@ class ShowIsisTopologyModel(MuninnModel):
         ],
     ]
     total_path_count: int | None = None
+    flex_algo: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
