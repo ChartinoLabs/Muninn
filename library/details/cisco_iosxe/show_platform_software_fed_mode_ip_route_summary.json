@@ -1,0 +1,102 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software fed <mode> ip route summary",
+  "schema": {
+    "name": "ShowFedIpRouteSummaryResult",
+    "fields": {
+      "fib_sw_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "hardware": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hardware device number.",
+          "value": {
+            "name": "Hardware",
+            "fields": {
+              "lpm_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "em_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "name": "Updates",
+          "fields": {
+            "successful": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Platform update or statistics counter label.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            },
+            "failed": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Platform update or statistics counter label.",
+                "value": "int"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "ecr": {
+        "type": {
+          "type": "ref",
+          "name": "Updates"
+        },
+        "required": false,
+        "description": null
+      },
+      "adjacency": {
+        "type": {
+          "type": "ref",
+          "name": "Updates"
+        },
+        "required": false,
+        "description": null
+      },
+      "misc_adj_stats": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Platform update or statistics counter label.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "l3_ac_port": {
+        "type": {
+          "type": "ref",
+          "name": "Updates"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
