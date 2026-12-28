@@ -1,0 +1,196 @@
+{
+  "os": "cisco_nxos",
+  "command": "show vpc peer-keepalive",
+  "schema": {
+    "name": "ShowVpcPeerKeepaliveResult",
+    "fields": {
+      "keepalive_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "peer_alive_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "peer_alive_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_update_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "last_update_ms": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "send_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_send_at": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "sent_on_interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "receive_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "last_receive_at": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "received_on_interface": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "parameters": {
+        "type": {
+          "name": "Parameters",
+          "fields": {
+            "destination": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "interval_ms": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "timeout_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "hold_timeout_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "vrf": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "udp_port": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "tos": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Live peer with both send and receive timestamps",
+      "input": "\nvPC keep-alive status             : peer is alive                 \n--Peer is alive for             : (19) seconds, (518) msec\n--Send status                   : Success \n--Last send at                  : 2026.12.24 10:24:22 227 ms\n--Sent on interface             : mgmt0\n--Receive status                : Success\n--Last receive at               : 2026.12.24 10:24:21 740 ms\n--Received on interface         : mgmt0\n--Last update from peer         : (0) seconds, (500) msec\n\nvPC Keep-alive parameters\n--Destination                   : 10.10.20.174\n--Keepalive interval            : 1000 msec\n--Keepalive timeout             : 5 seconds\n--Keepalive hold timeout        : 3 seconds\n--Keepalive vrf                 : management\n--Keepalive udp port            : 3200\n--Keepalive tos                 : 192\n",
+      "expected": {
+        "keepalive_status": "peer is alive",
+        "peer_alive_seconds": 19,
+        "peer_alive_ms": 518,
+        "send_status": "Success",
+        "last_send_at": "2026.12.24 10:24:22 227 ms",
+        "sent_on_interface": "mgmt0",
+        "receive_status": "Success",
+        "last_receive_at": "2026.12.24 10:24:21 740 ms",
+        "received_on_interface": "mgmt0",
+        "last_update_seconds": 0,
+        "last_update_ms": 500,
+        "parameters": {
+          "destination": "10.10.20.174",
+          "interval_ms": 1000,
+          "timeout_seconds": 5,
+          "hold_timeout_seconds": 3,
+          "vrf": "management",
+          "udp_port": 3200,
+          "tos": 192
+        }
+      }
+    },
+    {
+      "name": "Disabled keepalive with unavailable destination and timers",
+      "input": "\nvPC keep-alive status             : Disabled                      \n--Send status                   : Failed \n--Receive status                : Failed\n--Last update from peer         : (-n-a-) seconds, (-n-a-) msec\n\nvPC Keep-alive parameters\n--Destination                   : N/A\n--Keepalive interval            : 1000 msec\n--Keepalive timeout             : 5 seconds\n--Keepalive hold timeout        : 3 seconds\n--Keepalive vrf                 : management\n--Keepalive udp port            : 3200\n--Keepalive tos                 : 192",
+      "expected": {
+        "keepalive_status": "Disabled",
+        "send_status": "Failed",
+        "receive_status": "Failed",
+        "parameters": {
+          "interval_ms": 1000,
+          "timeout_seconds": 5,
+          "hold_timeout_seconds": 3,
+          "vrf": "management",
+          "udp_port": 3200,
+          "tos": 192
+        }
+      }
+    },
+    {
+      "name": "Unreachable peer with failed receive status",
+      "input": "\nvPC keep-alive status             : peer is not reachable through peer-keepalive\n--Send status                   : Success \n--Last send at                  : 2026.12.24 10:25:28 284 ms\n--Sent on interface             : mgmt0\n--Receive status                : Failed\n--Last update from peer         : (45) seconds, (551) msec\n\nvPC Keep-alive parameters\n--Destination                   : 10.10.20.174\n--Keepalive interval            : 1000 msec\n--Keepalive timeout             : 5 seconds\n--Keepalive hold timeout        : 3 seconds\n--Keepalive vrf                 : management\n--Keepalive udp port            : 3200\n--Keepalive tos                 : 192\n",
+      "expected": {
+        "keepalive_status": "peer is not reachable through peer-keepalive",
+        "send_status": "Success",
+        "last_send_at": "2026.12.24 10:25:28 284 ms",
+        "sent_on_interface": "mgmt0",
+        "receive_status": "Failed",
+        "last_update_seconds": 45,
+        "last_update_ms": 551,
+        "parameters": {
+          "destination": "10.10.20.174",
+          "interval_ms": 1000,
+          "timeout_seconds": 5,
+          "hold_timeout_seconds": 3,
+          "vrf": "management",
+          "udp_port": 3200,
+          "tos": 192
+        }
+      }
+    },
+    {
+      "name": "Suspended keepalive with blank send interface",
+      "input": "\nvPC keep-alive status       : Suspended (Destination IP not reachable)\n\n--Send status : Success \n--Last send at : 2018.04.21 03:27:23 172 ms\n--Sent on interface : \n--Receive status : Failed\n--Last update from peer : (106962) seconds, (834) msec\n\nvPC Keep-alive parameters\n--Destination : 192.168.100.20\n--Keepalive interval : 1000 msec\n--Keepalive timeout : 5 seconds\n--Keepalive hold timeout : 3 seconds\n--Keepalive vrf : vpc-keepalive\n--Keepalive udp port : 3200\n--Keepalive tos : 192",
+      "expected": {
+        "keepalive_status": "Suspended (Destination IP not reachable)",
+        "send_status": "Success",
+        "last_send_at": "2018.04.21 03:27:23 172 ms",
+        "receive_status": "Failed",
+        "last_update_seconds": 106962,
+        "last_update_ms": 834,
+        "parameters": {
+          "destination": "192.168.100.20",
+          "interval_ms": 1000,
+          "timeout_seconds": 5,
+          "hold_timeout_seconds": 3,
+          "vrf": "vpc-keepalive",
+          "udp_port": 3200,
+          "tos": 192
+        }
+      }
+    }
+  ]
+}

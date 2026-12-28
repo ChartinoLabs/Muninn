@@ -1,0 +1,100 @@
+{
+  "os": "linux",
+  "command": "vim-cmd vmsvc/getallvms",
+  "schema": {
+    "name": "VimCmdVmsvcGetallvmsResult",
+    "fields": {
+      "vms": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual machine ID.",
+          "value": {
+            "name": "VirtualMachine",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "datastore": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "file": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "guest_os": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VM inventory and datastore paths",
+      "input": "\n         42     P1-4          [VM_storage] P1-4/P1-4.vmx                 other26xLinuxGuest     vmx-07              \n         43     PE1-4_old     [VM_storage] PE1-4/PE1-4.vmx               other26xLinuxGuest     vmx-07              \n         45     N7K-PE1-2     [VM_storage] N7K-PE1-2/N7K-PE1-2.vmx       other24xLinuxGuest     vmx-08              \n         51     n9kv1_1       [VM_storage] n9kv1_1/n9kv1_1.vmx           otherGuest64           vmx-10              \n         52     n9kv2_1       [VM_storage] n9kv2_1/n9kv2_1.vmx           otherGuest64           vmx-10              \n          9     PE1-2         [VM_storage] PE1/PE1.vmx                   other24xLinuxGuest     vmx-08\n    ",
+      "expected": {
+        "vms": {
+          "42": {
+            "name": "P1-4",
+            "datastore": "VM_storage",
+            "file": "P1-4/P1-4.vmx",
+            "guest_os": "other26xLinuxGuest",
+            "version": "vmx-07"
+          },
+          "43": {
+            "name": "PE1-4_old",
+            "datastore": "VM_storage",
+            "file": "PE1-4/PE1-4.vmx",
+            "guest_os": "other26xLinuxGuest",
+            "version": "vmx-07"
+          },
+          "45": {
+            "name": "N7K-PE1-2",
+            "datastore": "VM_storage",
+            "file": "N7K-PE1-2/N7K-PE1-2.vmx",
+            "guest_os": "other24xLinuxGuest",
+            "version": "vmx-08"
+          },
+          "51": {
+            "name": "n9kv1_1",
+            "datastore": "VM_storage",
+            "file": "n9kv1_1/n9kv1_1.vmx",
+            "guest_os": "otherGuest64",
+            "version": "vmx-10"
+          },
+          "52": {
+            "name": "n9kv2_1",
+            "datastore": "VM_storage",
+            "file": "n9kv2_1/n9kv2_1.vmx",
+            "guest_os": "otherGuest64",
+            "version": "vmx-10"
+          },
+          "9": {
+            "name": "PE1-2",
+            "datastore": "VM_storage",
+            "file": "PE1/PE1.vmx",
+            "guest_os": "other24xLinuxGuest",
+            "version": "vmx-08"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "os": "linux",
+  "command": "qm list",
+  "schema": {
+    "name": "QmListResult",
+    "fields": {
+      "vms": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual machine ID.",
+          "value": {
+            "name": "VirtualMachine",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "memory_mb": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "bootdisk_gb": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Running virtual machine with memory, boot disk, and PID",
+      "input": "\n      VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID       \n       100 Screen-Sun-AAAAAAA   running    1111              11.00 1111111   \n",
+      "expected": {
+        "vms": {
+          "100": {
+            "memory_mb": 1111,
+            "pid": 1111111,
+            "name": "Screen-Sun-AAAAAAA",
+            "status": "running",
+            "bootdisk_gb": 11.0
+          }
+        }
+      }
+    }
+  ]
+}

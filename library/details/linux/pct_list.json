@@ -1,0 +1,60 @@
+{
+  "os": "linux",
+  "command": "pct list",
+  "schema": {
+    "name": "PctListResult",
+    "fields": {
+      "containers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Container VMID.",
+          "value": {
+            "name": "Container",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lock": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Running and stopped containers with blank lock columns",
+      "input": "\nVMID       Status     Lock         Name                \n100        stopped                 netmiko       \n101        stopped                 ntc_templates    \n1001       running                 something",
+      "expected": {
+        "containers": {
+          "100": {
+            "status": "stopped",
+            "name": "netmiko"
+          },
+          "101": {
+            "status": "stopped",
+            "name": "ntc_templates"
+          },
+          "1001": {
+            "status": "running",
+            "name": "something"
+          }
+        }
+      }
+    }
+  ]
+}

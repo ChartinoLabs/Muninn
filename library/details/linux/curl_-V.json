@@ -1,0 +1,166 @@
+{
+  "os": "linux",
+  "command": "curl -V",
+  "schema": {
+    "name": "CurlVersionResult",
+    "fields": {
+      "version": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "platform": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "libraries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Library name from the curl version banner.",
+          "value": "str"
+        },
+        "required": true,
+        "description": null
+      },
+      "backends": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "release_date": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "protocols": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "features": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Linux curl build with OpenSSL and SSH support",
+      "input": "curl 7.85.0 (x86_64-iosxe-linux-gnu) libcurl/7.85.0 OpenSSL/1.1.1u-fips zlib/1.2.13 c-ares/1.18.1 libidn2/2.3.3 libssh2/1.10.0 nghttp2/1.49.0\nRelease-Date: 2022-08-31\nProtocols: file ftp ftps http https scp sftp tftp\nFeatures: alt-svc AsynchDNS HSTS HTTP2 HTTPS-proxy IDN IPv6 Largefile libz NTLM SSL threadsafe TLS-SRP UnixSockets\n",
+      "expected": {
+        "version": "7.85.0",
+        "platform": "x86_64-iosxe-linux-gnu",
+        "libraries": {
+          "libcurl": "7.85.0",
+          "OpenSSL": "1.1.1u-fips",
+          "zlib": "1.2.13",
+          "c-ares": "1.18.1",
+          "libidn2": "2.3.3",
+          "libssh2": "1.10.0",
+          "nghttp2": "1.49.0"
+        },
+        "release_date": "2022-08-31",
+        "protocols": [
+          "file",
+          "ftp",
+          "ftps",
+          "http",
+          "https",
+          "scp",
+          "sftp",
+          "tftp"
+        ],
+        "features": [
+          "alt-svc",
+          "AsynchDNS",
+          "HSTS",
+          "HTTP2",
+          "HTTPS-proxy",
+          "IDN",
+          "IPv6",
+          "Largefile",
+          "libz",
+          "NTLM",
+          "SSL",
+          "threadsafe",
+          "TLS-SRP",
+          "UnixSockets"
+        ]
+      }
+    },
+    {
+      "name": "MultiSSL curl build with SecureTransport and LibreSSL",
+      "input": "curl 8.7.1 (x86_64-apple-darwin24.0) libcurl/8.7.1 (SecureTransport) LibreSSL/3.3.6 zlib/1.2.12 nghttp2/1.64.0\nRelease-Date: 2024-03-27\nProtocols: dict file ftp ftps gopher gophers http https imap imaps ipfs ipns ldap ldaps mqtt pop3 pop3s rtsp smb smbs smtp smtps telnet tftp\nFeatures: alt-svc AsynchDNS GSS-API HSTS HTTP2 HTTPS-proxy IPv6 Kerberos Largefile libz MultiSSL NTLM SPNEGO SSL threadsafe UnixSockets\n",
+      "expected": {
+        "version": "8.7.1",
+        "platform": "x86_64-apple-darwin24.0",
+        "libraries": {
+          "libcurl": "8.7.1",
+          "LibreSSL": "3.3.6",
+          "zlib": "1.2.12",
+          "nghttp2": "1.64.0"
+        },
+        "backends": [
+          "SecureTransport"
+        ],
+        "release_date": "2024-03-27",
+        "protocols": [
+          "dict",
+          "file",
+          "ftp",
+          "ftps",
+          "gopher",
+          "gophers",
+          "http",
+          "https",
+          "imap",
+          "imaps",
+          "ipfs",
+          "ipns",
+          "ldap",
+          "ldaps",
+          "mqtt",
+          "pop3",
+          "pop3s",
+          "rtsp",
+          "smb",
+          "smbs",
+          "smtp",
+          "smtps",
+          "telnet",
+          "tftp"
+        ],
+        "features": [
+          "alt-svc",
+          "AsynchDNS",
+          "GSS-API",
+          "HSTS",
+          "HTTP2",
+          "HTTPS-proxy",
+          "IPv6",
+          "Kerberos",
+          "Largefile",
+          "libz",
+          "MultiSSL",
+          "NTLM",
+          "SPNEGO",
+          "SSL",
+          "threadsafe",
+          "UnixSockets"
+        ]
+      }
+    }
+  ]
+}

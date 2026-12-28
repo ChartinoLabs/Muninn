@@ -1,0 +1,232 @@
+{
+  "os": "linux",
+  "command": "bluetoothctl show",
+  "schema": {
+    "name": "BluetoothctlShowResult",
+    "fields": {
+      "controller": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "address_type": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "manufacturer": {
+        "type": {
+          "name": "Number",
+          "fields": {
+            "hex": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "decimal": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "version": {
+        "type": {
+          "type": "ref",
+          "name": "Number"
+        },
+        "required": false,
+        "description": null
+      },
+      "name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "alias": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "device_class": {
+        "type": {
+          "type": "ref",
+          "name": "Number"
+        },
+        "required": false,
+        "description": null
+      },
+      "powered": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "discoverable": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "discoverable_timeout": {
+        "type": {
+          "type": "ref",
+          "name": "Number"
+        },
+        "required": false,
+        "description": null
+      },
+      "pairable": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "uuids": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Bluetooth service UUID.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "modalias": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "discovering": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "roles": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "advertising_features": {
+        "type": {
+          "name": "AdvertisingFeatures",
+          "fields": {
+            "active_instances": {
+              "type": {
+                "type": "ref",
+                "name": "Number"
+              },
+              "required": false,
+              "description": null
+            },
+            "supported_instances": {
+              "type": {
+                "type": "ref",
+                "name": "Number"
+              },
+              "required": false,
+              "description": null
+            },
+            "supported_includes": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            },
+            "supported_secondary_channels": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Controller with service UUIDs and advertising features",
+      "input": "Controller AA:AA:AA:AA:AA:AA (public)\n        Manufacturer: 0x005d (93)\n        Version: 0x0a (10)\n        Name: ntc-AA-AAAA\n        Alias: ntc-AA-AAAA\n        Class: 0x00000000 (0)\n        Powered: no\n        Discoverable: no\n        DiscoverableTimeout: 0x000000b4 (180)\n        Pairable: yes\n        UUID: Message Notification Se.. (00001133-0000-1000-8000-00805f9b34fb)\n        UUID: A/V Remote Control        (0000110e-0000-1000-8000-00805f9b34fb)\n        UUID: OBEX Object Push          (00001105-0000-1000-8000-00805f9b34fb)\n        UUID: Message Access Server     (00001132-0000-1000-8000-00805f9b34fb)\n        UUID: PnP Information           (00001200-0000-1000-8000-00805f9b34fb)\n        UUID: IrMC Sync                 (00001104-0000-1000-8000-00805f9b34fb)\n        UUID: Vendor specific           (00005005-0000-1000-8000-0002ee000001)\n        UUID: A/V Remote Control Target (0000110c-0000-1000-8000-00805f9b34fb)\n        UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)\n        UUID: Phonebook Access Server   (0000112f-0000-1000-8000-00805f9b34fb)\n        UUID: Audio Sink                (0000110b-0000-1000-8000-00805f9b34fb)\n        UUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)\n        UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)\n        UUID: Handsfree Audio Gateway   (0000111f-0000-1000-8000-00805f9b34fb)\n        UUID: Audio Source              (0000110a-0000-1000-8000-00805f9b34fb)\n        UUID: OBEX File Transfer        (00001106-0000-1000-8000-00805f9b34fb)\n        UUID: Handsfree                 (0000111e-0000-1000-8000-00805f9b34fb)\n        Modalias: usb:v1D6Bp0246d0548\n        Discovering: no\n        Roles: central\n        Roles: peripheral\nAdvertising Features:\n        ActiveInstances: 0x00 (0)\n        SupportedInstances: 0x04 (4)\n        SupportedIncludes: tx-power\n        SupportedIncludes: appearance\n        SupportedIncludes: local-name\n        SupportedSecondaryChannels: 1M\n        SupportedSecondaryChannels: 2M\n        SupportedSecondaryChannels: Coded\n",
+      "expected": {
+        "controller": "AA:AA:AA:AA:AA:AA",
+        "address_type": "public",
+        "manufacturer": {
+          "hex": "0x005d",
+          "decimal": 93
+        },
+        "version": {
+          "hex": "0x0a",
+          "decimal": 10
+        },
+        "name": "ntc-AA-AAAA",
+        "alias": "ntc-AA-AAAA",
+        "device_class": {
+          "hex": "0x00000000",
+          "decimal": 0
+        },
+        "powered": false,
+        "discoverable": false,
+        "discoverable_timeout": {
+          "hex": "0x000000b4",
+          "decimal": 180
+        },
+        "pairable": true,
+        "uuids": {
+          "00001133-0000-1000-8000-00805f9b34fb": "Message Notification Se..",
+          "0000110e-0000-1000-8000-00805f9b34fb": "A/V Remote Control",
+          "00001105-0000-1000-8000-00805f9b34fb": "OBEX Object Push",
+          "00001132-0000-1000-8000-00805f9b34fb": "Message Access Server",
+          "00001200-0000-1000-8000-00805f9b34fb": "PnP Information",
+          "00001104-0000-1000-8000-00805f9b34fb": "IrMC Sync",
+          "00005005-0000-1000-8000-0002ee000001": "Vendor specific",
+          "0000110c-0000-1000-8000-00805f9b34fb": "A/V Remote Control Target",
+          "00001801-0000-1000-8000-00805f9b34fb": "Generic Attribute Profile",
+          "0000112f-0000-1000-8000-00805f9b34fb": "Phonebook Access Server",
+          "0000110b-0000-1000-8000-00805f9b34fb": "Audio Sink",
+          "0000180a-0000-1000-8000-00805f9b34fb": "Device Information",
+          "00001800-0000-1000-8000-00805f9b34fb": "Generic Access Profile",
+          "0000111f-0000-1000-8000-00805f9b34fb": "Handsfree Audio Gateway",
+          "0000110a-0000-1000-8000-00805f9b34fb": "Audio Source",
+          "00001106-0000-1000-8000-00805f9b34fb": "OBEX File Transfer",
+          "0000111e-0000-1000-8000-00805f9b34fb": "Handsfree"
+        },
+        "modalias": "usb:v1D6Bp0246d0548",
+        "discovering": false,
+        "roles": [
+          "central",
+          "peripheral"
+        ],
+        "advertising_features": {
+          "active_instances": {
+            "hex": "0x00",
+            "decimal": 0
+          },
+          "supported_instances": {
+            "hex": "0x04",
+            "decimal": 4
+          },
+          "supported_includes": [
+            "tx-power",
+            "appearance",
+            "local-name"
+          ],
+          "supported_secondary_channels": [
+            "1M",
+            "2M",
+            "Coded"
+          ]
+        }
+      }
+    }
+  ]
+}

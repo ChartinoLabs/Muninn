@@ -1,0 +1,117 @@
+{
+  "os": "linux",
+  "command": "ls -l",
+  "schema": {
+    "name": "LsLongResult",
+    "fields": {
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "files": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "File name, excluding the symlink target.",
+          "value": {
+            "name": "File",
+            "fields": {
+              "permissions": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "links": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "owner": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "group": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "size": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "modified": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "target": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Long directory listing with symbolic links and mixed date formats",
+      "input": "\ntotal 6894908\nlrwxrwxrwx 1 root  root          12 Mar 23 23:36 aci -> /.aci/viewfs\n-rw-r--r-- 1 admin admin 7060381696 Apr  7 01:41 aci-apic-dk9.5.1.2e.iso\nlrwxrwxrwx 1 root  root          13 Mar 23 23:36 debug -> /.aci/debugfs\nlrwxrwxrwx 1 root  root          11 Mar 23 23:36 mit -> /.aci/mitfs\nlrwxrwxrwx 1 root  root          11 Mar 23  2009 nonaci\n",
+      "expected": {
+        "total": 6894908,
+        "files": {
+          "aci": {
+            "permissions": "lrwxrwxrwx",
+            "links": 1,
+            "owner": "root",
+            "group": "root",
+            "size": 12,
+            "modified": "Mar 23 23:36",
+            "target": "/.aci/viewfs"
+          },
+          "aci-apic-dk9.5.1.2e.iso": {
+            "permissions": "-rw-r--r--",
+            "links": 1,
+            "owner": "admin",
+            "group": "admin",
+            "size": 7060381696,
+            "modified": "Apr 7 01:41"
+          },
+          "debug": {
+            "permissions": "lrwxrwxrwx",
+            "links": 1,
+            "owner": "root",
+            "group": "root",
+            "size": 13,
+            "modified": "Mar 23 23:36",
+            "target": "/.aci/debugfs"
+          },
+          "mit": {
+            "permissions": "lrwxrwxrwx",
+            "links": 1,
+            "owner": "root",
+            "group": "root",
+            "size": 11,
+            "modified": "Mar 23 23:36",
+            "target": "/.aci/mitfs"
+          },
+          "nonaci": {
+            "permissions": "lrwxrwxrwx",
+            "links": 1,
+            "owner": "root",
+            "group": "root",
+            "size": 11,
+            "modified": "Mar 23 2009"
+          }
+        }
+      }
+    }
+  ]
+}

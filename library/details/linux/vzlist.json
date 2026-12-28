@@ -1,0 +1,74 @@
+{
+  "os": "linux",
+  "command": "vzlist",
+  "schema": {
+    "name": "VzlistResult",
+    "fields": {
+      "containers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OpenVZ container ID.",
+          "value": {
+            "name": "Container",
+            "fields": {
+              "nproc": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_addr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hostname": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Container process counts with optional addresses",
+      "input": "      CTID      NPROC STATUS    IP_ADDR         HOSTNAME\n      1110          1 running   -               something\n      1111        111 running   192.168.0.1     something-bad\n      1112         11 running   -               something-ugly\n      1113         11 running   -               something-good",
+      "expected": {
+        "containers": {
+          "1110": {
+            "nproc": 1,
+            "status": "running",
+            "hostname": "something"
+          },
+          "1111": {
+            "nproc": 111,
+            "status": "running",
+            "ip_addr": "192.168.0.1",
+            "hostname": "something-bad"
+          },
+          "1112": {
+            "nproc": 11,
+            "status": "running",
+            "hostname": "something-ugly"
+          },
+          "1113": {
+            "nproc": 11,
+            "status": "running",
+            "hostname": "something-good"
+          }
+        }
+      }
+    }
+  ]
+}
