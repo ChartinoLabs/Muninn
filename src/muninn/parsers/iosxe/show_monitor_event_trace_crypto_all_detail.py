@@ -26,6 +26,11 @@ class ShowMonitorEventTraceCryptoAllDetailResult(TypedDict):
     interrupt_context_allocation_count: NotRequired[int]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show monitor event-trace crypto from-boot (?P<lines>\d+)",
+    doc_template="show monitor event-trace crypto from-boot <lines>",
+)
 @register(OS.CISCO_IOSXE, "show monitor event-trace crypto from-boot")
 @register(OS.CISCO_IOSXE, "show monitor event-trace crypto latest detail")
 @register(OS.CISCO_IOSXE, "show monitor event-trace crypto all detail")

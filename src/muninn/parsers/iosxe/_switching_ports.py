@@ -12,6 +12,12 @@ from muninn.patterns import (
 from ._evpn import cells
 
 PORT_ARGUMENT = rf"(?!.*\|){INTERFACE_ARGUMENT}"
+# An interface type separated from its number must not be a command keyword.
+SELECTED_PORT = (
+    r"(?!(?:all|details?|summary|interfaces?|input|output|class|accounting|"
+    r"capabilities|counters?|description|link|mtu|private-vlan|stats?|status|"
+    rf"switchport|transceiver|trunk) ){PORT_ARGUMENT}"
+)
 
 
 def port_lines(lines: list[str], start: int, end: int) -> Iterator[str]:

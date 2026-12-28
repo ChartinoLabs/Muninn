@@ -20,6 +20,14 @@ class ShowArchiveConfigDifferencesResult(TypedDict):
     removed_lines: int
 
 
+_FILE = r"(?!(?:all|detail|summary|vrf|interface|differences)(?: |$))[^\s|]+"
+
+
+@register(
+    OS.CISCO_IOSXE,
+    rf"show archive config differences (?P<file1>{_FILE})(?: (?P<file2>{_FILE}))?",
+    doc_template="show archive config differences <file1> [<file2>]",
+)
 @register(OS.CISCO_IOSXE, "show archive config differences")
 class ShowArchiveConfigDifferencesParser(
     BaseParser[

@@ -20,6 +20,7 @@ class TacacsServerEntryWithNulls(TypedDict):
     failed_connect_attempts: int
     total_packets_sent: int
     total_packets_recv: int
+    expected_replies: int | None
     server_name: str | None
     server_status: str | None
     authc_fail_count: int | None

@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import is_placeholder
+from muninn.parsers.iosxe._switching_ports import SELECTED_PORT
 from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
@@ -57,6 +58,11 @@ class ShowStormControlResult(TypedDict):
     interfaces: dict[InterfaceName, dict[TrafficType, StormFilter]]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show storm-control (?P<interface>{SELECTED_PORT})",
+    doc_template="show storm-control <interface>",
+)
 @register(OS.CISCO_IOSXE, "show storm-control")
 class ShowStormControlParser(
     BaseParser[ShowStormControlResult, "ShowStormControlResultWithNulls"]

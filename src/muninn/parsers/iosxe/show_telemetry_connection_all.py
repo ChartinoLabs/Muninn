@@ -44,6 +44,11 @@ _ROW = re.compile(
 )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show telemetry connection (?P<index>\d+) brief",
+    doc_template="show telemetry connection <index> brief",
+)
 @register(OS.CISCO_IOSXE, "show telemetry connection all")
 class ShowTelemetryConnectionAllParser(
     BaseParser[

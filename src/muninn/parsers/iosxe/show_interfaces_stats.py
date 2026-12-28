@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._fields import CELL, add, cli_lines, counter_value, sparse_row
+from muninn.parsers.iosxe._switching_ports import SELECTED_PORT
 from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
@@ -80,6 +81,11 @@ def _normalize_path_name(raw: str) -> str:
     return " ".join(raw.split()).title()
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show interfaces? (?P<interface>{SELECTED_PORT}) stats",
+    doc_template="show interfaces <interface> stats",
+)
 @register(OS.CISCO_IOSXE, "show interfaces stats")
 class ShowInterfacesStatsParser(
     BaseParser[ShowInterfacesStatsResult, "ShowInterfacesStatsResultWithNulls"]

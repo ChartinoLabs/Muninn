@@ -28,6 +28,7 @@ class TacacsServerEntry(TypedDict):
     failed_connect_attempts: int
     total_packets_sent: int
     total_packets_recv: int
+    expected_replies: NotRequired[int]
     server_name: NotRequired[str]
     server_status: NotRequired[str]
     authc_fail_count: NotRequired[int]
@@ -68,6 +69,11 @@ _FIELD_PATTERNS: tuple[tuple[re.Pattern[str], str, bool], ...] = (
         "total_packets_recv",
         True,
     ),
+    (
+        re.compile(r"^\s*Expected\s+Replies:\s+(?P<val>\d+)\s*$"),
+        "expected_replies",
+        True,
+    ),
     (re.compile(r"^\s*Server\s+Status:\s+(?P<val>\S+)$"), "server_status", False),
     (
         re.compile(r"^\s*Continous\s+Authc\s+fail\s+count:\s+(?P<val>\d+)$"),
@@ -96,7 +102,7 @@ _REQUIRED_INT_KEYS = (
 
 # Optional fields and their types (str or int)
 _OPTIONAL_STR_KEYS = ("server_name", "server_status")
-_OPTIONAL_INT_KEYS = ("authc_fail_count", "authz_fail_count")
+_OPTIONAL_INT_KEYS = ("expected_replies", "authc_fail_count", "authz_fail_count")
 
 
 def _extract_fields(lines: list[str]) -> dict[str, str | int]:

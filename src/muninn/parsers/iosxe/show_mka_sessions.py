@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._switching_ports import SELECTED_PORT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -198,6 +199,11 @@ class _Acc:
         ports[port_id] = entry
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show mka sessions interface (?P<interface>{SELECTED_PORT})",
+    doc_template="show mka sessions interface <interface>",
+)
 @register(OS.CISCO_IOSXE, "show mka sessions")
 class ShowMkaSessionsParser(
     BaseParser[ShowMkaSessionsResult, "ShowMkaSessionsResultWithNulls"]
