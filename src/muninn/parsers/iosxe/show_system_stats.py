@@ -194,6 +194,7 @@ def _status(lines: list[str], result: ShowSystemStatsResult) -> None:
             raise ValueError(f"Unexpected FastPath status: {line}")
 
 
+@register(OS.CISCO_IOSXE, "show platform software infrastructure thread fastpath")
 @register(OS.CISCO_IOSXE, "show platform software infrastructure thread fastpath.")
 @register(OS.CISCO_IOSXE, "show system stats")
 class ShowSystemStatsParser(

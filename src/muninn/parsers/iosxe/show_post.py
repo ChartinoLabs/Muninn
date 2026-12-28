@@ -59,6 +59,11 @@ def _event(line: str) -> PostEvent:
     return event
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show post switch (?P<switch>\d+)",
+    doc_template="show post switch <switch>",
+)
 @register(OS.CISCO_IOSXE, "show diagnostic post")
 @register(OS.CISCO_IOSXE, "show post")
 class ShowPostParser(BaseParser[ShowPostResult, "ShowPostResultWithNulls"]):
@@ -72,7 +77,9 @@ class ShowPostParser(BaseParser[ShowPostResult, "ShowPostResultWithNulls"]):
     def parse(cls, output: str) -> ShowPostResult:
         """Extract the reported values."""
         lines = Lines.from_rows(cli_lines(output))
-        lines.take(r"(?i)(?:\S+[#>]\s*)?sh (?:diagnostic )?post")
+        lines.take(
+            r"(?i)(?:\S+[#>]\s*)?sh\s+(?:diagnostic\s+post|post(?:\s+switch\s+\d+)?)"
+        )
         result = ShowPostResult(switches={}, **timed_header(lines))
         lines.expect("Stored system POST messages:")
         for header, rows in blocks(list(lines.rows), r"Switch (\S+)"):

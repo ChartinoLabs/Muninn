@@ -30,6 +30,7 @@ class ShowIdpromTanSwitchResult(Components):
     switches: NotRequired[dict[SwitchNumber, Assembly]]
 
 
+@register(OS.CISCO_IOSXE, "show idprom tan")
 @register(
     OS.CISCO_IOSXE,
     r"show idprom tan switch (?P<switch>\d+)",

@@ -140,6 +140,7 @@ def _is_skip_line(line: str) -> bool:
     return False
 
 
+@register(OS.CISCO_IOSXE, "show logging onboard rp standby environment detail")
 @register(OS.CISCO_IOSXE, "show logging onboard rp active environment detail")
 class ShowLoggingOnboardRpActiveEnvironmentDetailParser(
     BaseParser[

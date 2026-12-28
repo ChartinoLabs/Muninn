@@ -58,9 +58,9 @@ def test_ipc_status(runtime: Muninn) -> None:
     [
         "bridge-domain fp active 1700 mac-table 0022.bdf8.0002",
         "cef ipv4 vrf * 11.1.6.1 255.255.255.0 feature-all",
-        "cpm switch active bp active counters drop",
-        "cpm switch active bp active counters interface isis",
-        "cpm switch active bp active counters interface lacp",
+        "cpm switch active bp active active counters drop",
+        "cpm switch active bp active active counters interface isis",
+        "cpm switch active bp active active counters interface lacp",
     ],
 )
 def test_uncaptured_form(runtime: Muninn, command: str) -> None:

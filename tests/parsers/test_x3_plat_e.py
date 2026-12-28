@@ -103,14 +103,12 @@ def test_injection_alias_compatibility(runtime: Muninn) -> None:
 
 
 def test_fastpath_spelling(runtime: Muninn) -> None:
-    """Only the requested dotted command aliases system stats."""
+    """Both spellings of the FastPath command alias system stats."""
     command = "show platform software infrastructure thread fastpath"
     output = _capture(command).replace("216 maximum", "215 maximum")
-    assert runtime.parse("iosxe", command + ".", output) == runtime.parse(
-        "iosxe", "show system stats", output
-    )
-    with pytest.raises(ParserNotFoundError):
-        runtime.parse("iosxe", command, output)
+    expected = runtime.parse("iosxe", "show system stats", output)
+    for spelling in (command, command + "."):
+        assert runtime.parse("iosxe", spelling, output) == expected
 
 
 def test_sparse_counters_without_now(runtime: Muninn) -> None:

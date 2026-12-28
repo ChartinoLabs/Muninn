@@ -154,6 +154,12 @@ def _test(lines: Lines, header: re.Match[str]) -> TestResult:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show diagnostic result module (?P<module>\d+) "
+    r"test (?P<test>\d+(?:-\d+)?|Test[\w-]+) detail",
+    doc_template="show diagnostic result module <module> test <test> detail",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show diagnostic result switch (?P<switch>\d+) module (?P<module>\d+) "
     r"test (?P<test>[^\s|]+) detail",
     doc_template=(
@@ -179,7 +185,10 @@ class ShowDiagnosticResultSwitchTestDetailParser(
     def parse(cls, output: str) -> ShowDiagnosticResultSwitchTestDetailResult:
         """Read each test once, joining successive port tables by port number."""
         rows = report_rows(
-            output, r"show diagnostic result switch \d+(?: module \d+)? test \S+ detail"
+            output,
+            r"show\s+diagnostic\s+result\s+"
+            r"(?:switch\s+\d+(?:\s+module\s+\d+)?|module\s+\d+)"
+            r"\s+test\s+\S+\s+detail",
         )
         lines = Lines.from_rows([row.expandtabs().rstrip() for row in rows])
         level = lines.value(r"\s*Current bootup diagnostic level:\s*(.*)")

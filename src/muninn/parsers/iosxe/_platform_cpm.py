@@ -63,12 +63,15 @@ def _counter_row(row: str, header: str) -> str:
     return " ".join(cell or "-" for cell in table_fields(row, header))
 
 
+COUNTER_ECHO = (
+    r"show\s+platform\s+software\s+cpm\s+switch\s+\S+\s+"
+    r"(?:b0|bp\s+active)\s+counters\s+"
+)
+
+
 def counter_lines(output: str, protocol: str) -> Lines:
     """Read the common counter heading for either processor selection."""
-    rows = report_rows(
-        output,
-        rf"show platform software cpm switch \S+ b0 counters interface {protocol}",
-    )
+    rows = report_rows(output, COUNTER_ECHO + rf"interface\s+{protocol}")
     header = rows.popleft().rstrip()
     if not re.fullmatch(r"\s*TX\s+RX\s+TX-DROP\s+RX-DROP", header):
         raise ValueError(f"Invalid CPM counter header: {header}")

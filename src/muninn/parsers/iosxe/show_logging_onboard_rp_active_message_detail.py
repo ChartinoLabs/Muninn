@@ -232,6 +232,7 @@ def _build_result(
     return result
 
 
+@register(OS.CISCO_IOSXE, "show logging onboard rp standby message detail")
 @register(OS.CISCO_IOSXE, "show logging onboard rp active message detail")
 class ShowLoggingOnboardRpActiveMessageDetailParser(
     BaseParser[
