@@ -98,6 +98,13 @@ def _timestamps(lines: Lines, interfaces: dict[str, InterfaceEntry]) -> None:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show platform software cpm switch (?P<switch>active|standby|\d+) "
+    r"bp active counters interface isis",
+    doc_template="show platform software cpm switch <switch> bp active "
+    "counters interface isis",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show platform software cpm switch (?P<switch>\S+) b0 counters interface isis",
     doc_template="show platform software cpm switch <switch> b0 "
     "counters interface isis",

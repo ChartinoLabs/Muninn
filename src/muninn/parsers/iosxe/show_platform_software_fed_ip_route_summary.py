@@ -63,6 +63,11 @@ def _updates(lines: Lines, prefix: str) -> Updates:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show platform software fed (?P<mode>active|standby) ip route summary",
+    doc_template="show platform software fed <mode> ip route summary",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show platform software fed switch (?P<switch>[^\s|]+) ip route summary",
     doc_template="show platform software fed switch <switch> ip route summary",
 )

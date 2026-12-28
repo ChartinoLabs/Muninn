@@ -80,6 +80,13 @@ def _matrix(body: list[str]) -> Matrix:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show platform hardware fed switch (?P<switch>active|standby|\d+) "
+    r"fwd-asic resource tcam table sghash asic_no all",
+    doc_template="show platform hardware fed switch <switch> fwd-asic resource tcam "
+    "table sghash asic_no all",
+)
+@register(
+    OS.CISCO_IOSXE,
     SWITCH + r"fwd-asic resource tcam table sghash all",
     doc_template=(
         "show platform hardware fed switch <switch> fwd-asic resource tcam "

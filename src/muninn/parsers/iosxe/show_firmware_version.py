@@ -156,6 +156,11 @@ def _table(lines: Lines, result: ShowFirmwareVersionResult) -> None:
             _single(entries, data, line, starts[0])
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show firmware version switch (?P<switch>\d+) (?P<component>all|fantray)",
+    doc_template="show firmware version switch <switch> <component>",
+)
 @register(OS.CISCO_IOSXE, "show firmware version all")
 @register(OS.CISCO_IOSXE, "show firmware version fantray")
 class ShowFirmwareVersionParser(

@@ -4,10 +4,11 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import INTERFACE_NAME
+from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS, MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
+from ._dhcp import IPV6
 from ._fed_l2 import MODE, MODE_DOC, SWITCH, SWITCH_DOC
 from ._fed_punt import report
 from ._timing import interface
@@ -27,6 +28,8 @@ class ShowPlatformSoftwareFedEtherchannelLoadBalanceResult(TypedDict):
 _CHANNEL = r"etherchannel (?P<port_channel>\d+) load-balance "
 _DOC = "etherchannel <port-channel> load-balance "
 _MAC = r" (?P<src_mac>[^\s|]+)"
+# A truncated two-MAC command must not match the one-MAC form with a MAC as its IP.
+_SINGLE_MAC = _MAC + rf"(?! {MAC_ADDRESS} )"
 _VLAN = r" (?P<vlan>\d+)"
 _IP = r" (?P<source>[^\s|]+) (?P<destination>[^\s|]+)"
 _V4 = _IP + r" (?P<protocol>[^\s|]+)"
@@ -37,6 +40,95 @@ _V6_DOC = " <source> <destination> <flow-label> <next-header>"
 _PORTS_DOC = " <src-port> <dst-port>"
 
 
+_PAIR_CHANNEL = (
+    r"show platform software fed switch (?P<switch>active|standby|\d+) " + _CHANNEL
+)
+_PAIR_DOC = SWITCH_DOC + _DOC
+_MACS = rf" (?P<src_mac>{MAC_ADDRESS}) (?P<dst_mac>{MAC_ADDRESS})"
+_MACS_DOC = " <src-mac> <dst-mac>"
+_PAIR_V4 = (
+    rf" (?P<source>{IPV4_ADDRESS}) (?P<destination>{IPV4_ADDRESS}) (?P<protocol>\d+)"
+)
+_PAIR_V6 = (
+    rf" (?P<source>{IPV6}) (?P<destination>{IPV6})"
+    r" (?P<flow_label>\d+) (?P<next_header>\d+)"
+)
+_PAIR_PORTS = r" (?P<src_port>\d+) (?P<dst_port>\d+)"
+
+
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL + "mac-ip-protocol-v4" + _MACS + _PAIR_V4,
+    doc_template=_PAIR_DOC + "mac-ip-protocol-v4" + _MACS_DOC + _V4_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL + "mac-ip-protocol-port-v4" + _MACS + _PAIR_V4 + _PAIR_PORTS,
+    doc_template=_PAIR_DOC
+    + "mac-ip-protocol-port-v4"
+    + _MACS_DOC
+    + _V4_DOC
+    + _PORTS_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL + "mac-ip-fl-nh-v6" + _MACS + _PAIR_V6,
+    doc_template=_PAIR_DOC + "mac-ip-fl-nh-v6" + _MACS_DOC + _V6_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL + "mac-ip-fl-nh-port-v6" + _MACS + _PAIR_V6 + _PAIR_PORTS,
+    doc_template=_PAIR_DOC + "mac-ip-fl-nh-port-v6" + _MACS_DOC + _V6_DOC + _PORTS_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL + "mac-vlan-ip-protocol-v4" + _MACS + _VLAN + _PAIR_V4,
+    doc_template=_PAIR_DOC
+    + "mac-vlan-ip-protocol-v4"
+    + _MACS_DOC
+    + " <vlan>"
+    + _V4_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL
+    + "mac-vlan-ip-protocol-port-v4"
+    + _MACS
+    + _VLAN
+    + _PAIR_V4
+    + _PAIR_PORTS,
+    doc_template=_PAIR_DOC
+    + "mac-vlan-ip-protocol-port-v4"
+    + _MACS_DOC
+    + " <vlan>"
+    + _V4_DOC
+    + _PORTS_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL + "mac-vlan-ip-fl-nh-v6" + _MACS + _VLAN + _PAIR_V6,
+    doc_template=_PAIR_DOC + "mac-vlan-ip-fl-nh-v6" + _MACS_DOC + " <vlan>" + _V6_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL
+    + "mac-vlan-ip-fl-nh-port-v6"
+    + _MACS
+    + _VLAN
+    + _PAIR_V6
+    + _PAIR_PORTS,
+    doc_template=_PAIR_DOC
+    + "mac-vlan-ip-fl-nh-port-v6"
+    + _MACS_DOC
+    + " <vlan>"
+    + _V6_DOC
+    + _PORTS_DOC,
+)
+@register(
+    OS.CISCO_IOSXE,
+    _PAIR_CHANNEL + "mac-vlanid" + _MACS + _VLAN,
+    doc_template=_PAIR_DOC + "mac-vlanid" + _MACS_DOC + " <vlan>",
+)
 @register(
     OS.CISCO_IOSXE,
     SWITCH + _CHANNEL + "ip-protocol-v4" + _V4,
@@ -59,12 +151,12 @@ _PORTS_DOC = " <src-port> <dst-port>"
 )
 @register(
     OS.CISCO_IOSXE,
-    SWITCH + _CHANNEL + "mac-ip-protocol-v4" + _MAC + _V4,
+    SWITCH + _CHANNEL + "mac-ip-protocol-v4" + _SINGLE_MAC + _V4,
     doc_template=SWITCH_DOC + _DOC + "mac-ip-protocol-v4 <src-mac>" + _V4_DOC,
 )
 @register(
     OS.CISCO_IOSXE,
-    SWITCH + _CHANNEL + "mac-ip-protocol-port-v4" + _MAC + _V4 + _PORTS,
+    SWITCH + _CHANNEL + "mac-ip-protocol-port-v4" + _SINGLE_MAC + _V4 + _PORTS,
     doc_template=SWITCH_DOC
     + _DOC
     + "mac-ip-protocol-port-v4 <src-mac>"
@@ -73,12 +165,12 @@ _PORTS_DOC = " <src-port> <dst-port>"
 )
 @register(
     OS.CISCO_IOSXE,
-    SWITCH + _CHANNEL + "mac-ip-fl-nh-v6" + _MAC + _V6,
+    SWITCH + _CHANNEL + "mac-ip-fl-nh-v6" + _SINGLE_MAC + _V6,
     doc_template=SWITCH_DOC + _DOC + "mac-ip-fl-nh-v6 <src-mac>" + _V6_DOC,
 )
 @register(
     OS.CISCO_IOSXE,
-    SWITCH + _CHANNEL + "mac-ip-fl-nh-port-v6" + _MAC + _V6 + _PORTS,
+    SWITCH + _CHANNEL + "mac-ip-fl-nh-port-v6" + _SINGLE_MAC + _V6 + _PORTS,
     doc_template=SWITCH_DOC
     + _DOC
     + "mac-ip-fl-nh-port-v6 <src-mac>"

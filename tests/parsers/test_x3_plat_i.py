@@ -90,11 +90,18 @@ def test_sudi_legacy_text(runtime: Muninn) -> None:
     )
 
 
+def test_sudi_chain(runtime: Muninn) -> None:
+    """Only report the signature when the CLI prints one."""
+    signed = _capture(f"{_SUDI} sign nonce 12345")
+    chain = signed.partition("Signature version")[0]
+    expected = runtime.parse("iosxe", f"{_SUDI} sign nonce 12345", signed)
+    assert runtime.parse("iosxe", _SUDI, chain) == {
+        "certificates": expected["certificates"]
+    }
+
+
 def test_unverified_forms(runtime: Muninn) -> None:
     """Keep forms with no source capture out of the registry."""
-    chain = _capture(f"{_SUDI} sign nonce 12345").partition("Signature version")[0]
-    with pytest.raises(ParserNotFoundError):
-        runtime.parse("iosxe", _SUDI, chain)
     detail = _capture(f"{_WIRED} switch active r0 id 0x1dab6a1f")
     with pytest.raises(ParserNotFoundError):
         runtime.parse("iosxe", f"{_WIRED} active r0 id 0x1dab6a1f", detail)

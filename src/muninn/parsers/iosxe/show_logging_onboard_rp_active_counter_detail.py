@@ -161,6 +161,7 @@ def _parse_summary_match(
     summary[key] = entry
 
 
+@register(OS.CISCO_IOSXE, "show logging onboard rp standby counter detail")
 @register(OS.CISCO_IOSXE, "show logging onboard rp active counter detail")
 class ShowLoggingOnboardRpActiveCounterDetailParser(
     BaseParser[

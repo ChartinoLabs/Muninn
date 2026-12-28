@@ -302,6 +302,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_post/002_modules/expected.json",
         "iosxe/show_post/003_mixed/expected.json",
         "iosxe/show_post/004_chassis/expected.json",
+        "iosxe/show_post_switch_2/001_loopback/expected.json",
         "iosxe/show_diagnostic_post/001_load/expected.json",
         "iosxe/show_diagnostic_post/002_switches/expected.json",
         # --- Arista EOS ---

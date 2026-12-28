@@ -111,7 +111,7 @@ def _extended(lines: Lines, module: str) -> ExtendedAttributes:
 
 @register(
     OS.CISCO_IOSXE,
-    r"show hw-module subslot (?P<subslot>\d+/\d+) attribute",
+    r"show hw-module subslot (?P<subslot>\d+(?:/\d+)?) attribute",
     doc_template="show hw-module subslot <subslot> attribute",
 )
 class ShowHwModuleSubslotAttributeParser(

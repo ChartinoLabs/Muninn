@@ -80,6 +80,7 @@ _NO_DATA_RE = re.compile(r"^\s*No\s+(summary|continuous)\s+data", re.IGNORECASE)
 # ---------------------------------------------------------------------------
 
 
+@register(OS.CISCO_IOSXE, "show logging onboard rp standby clilog detail")
 @register(OS.CISCO_IOSXE, "show logging onboard rp active clilog detail")
 class ShowLoggingOnboardRpActiveClilogDetailParser(
     BaseParser[

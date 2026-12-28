@@ -6,6 +6,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._cli import NUMBER
 from muninn.parsers.iosxe._fields import is_placeholder
+from muninn.parsers.iosxe._platform_cpm import COUNTER_ECHO
 from muninn.parsers.iosxe._security import Lines
 from muninn.registry import register
 from muninn.schema import SchemaDoc
@@ -28,6 +29,12 @@ class ShowPlatformSoftwareCpmCountersDropResult(TypedDict):
 
 @register(
     OS.CISCO_IOSXE,
+    r"show platform software cpm switch (?P<switch>active|standby|\d+) "
+    r"bp active counters drop",
+    doc_template="show platform software cpm switch <switch> bp active counters drop",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show platform software cpm switch (?P<switch>\S+) b0 counters drop",
     doc_template="show platform software cpm switch <switch> b0 counters drop",
 )
@@ -44,7 +51,7 @@ class ShowPlatformSoftwareCpmCountersDropParser(
     @classmethod
     def parse(cls, output: str) -> ShowPlatformSoftwareCpmCountersDropResult:
         """Parse CPM drop counters."""
-        lines = Lines(output, r"show platform software cpm switch \S+ b0 counters drop")
+        lines = Lines(output, COUNTER_ECHO + "drop")
         lines.expect(r"Drop Counters\s+Drop Count")
         lines.expect(r"=+\s+=+")
         counts: dict[str, int] = {}

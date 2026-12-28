@@ -17,6 +17,30 @@ from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
 
 REPLIES = [
     (
+        "iosxe",
+        "show logging onboard rp standby clilog detail",
+        EmptyOutputError,
+        ("-" * 80 + "\n")
+        + "CLI LOGGING SUMMARY INFORMATION\n"
+        + "-" * 80
+        + "\nCOUNT COMMAND\n"
+        + "-" * 80
+        + "\nNo summary data to display\n"
+        + ("-" * 80 + "\n") * 2
+        + "CLI LOGGING CONTINUOUS INFORMATION\n"
+        + "-" * 80
+        + "\nMM/DD/YYYY HH:MM:SS COMMAND\n"
+        + "-" * 80
+        + "\n\nNo continuous data\n"
+        + "-" * 80,
+    ),
+    (
+        "iosxe",
+        "show post switch 1",
+        EmptyOutputError,
+        "Stored system POST messages:\n\nSwitch 1\n---------\nNo POST information",
+    ),
+    (
         "vrp",
         "display eth-trunk",
         EmptyOutputError,

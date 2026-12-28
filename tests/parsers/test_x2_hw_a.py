@@ -58,6 +58,14 @@ def test_partial_stack_port(runtime: Muninn) -> None:
 @pytest.mark.parametrize(
     ("case", "command"),
     [
+        (
+            "show_firmware_version_all/001_components",
+            "show firmware version switch 1 all",
+        ),
+        (
+            "show_firmware_version_fantray/001_fantrays",
+            "show firmware version switch 1 fantray",
+        ),
         ("show_install_inactive/003_processors", "show install active"),
         ("show_install_committed/001_processors", "show install uncommitted"),
     ],
@@ -95,19 +103,19 @@ def test_released_layouts(runtime: Muninn, case: str) -> None:
 @pytest.mark.parametrize(
     ("case", "command"),
     [
+        ("show_power_inline_meter/001_meters", "show power inline meter module 1"),
         (
             "show_firmware_version_all/001_components",
-            "show firmware version switch 1 all",
+            "show firmware version switch all",
         ),
         (
             "show_firmware_version_fantray/001_fantrays",
-            "show firmware version switch 1 fantray",
+            "show firmware version switch 1 detail",
         ),
-        ("show_power_inline_meter/001_meters", "show power inline meter module 1"),
     ],
 )
 def test_unproven_forms(runtime: Muninn, case: str, command: str) -> None:
-    """The captures do not establish member selection."""
+    """Reject unsupported selectors and incomplete member selection."""
     with pytest.raises(ParserNotFoundError):
         runtime.parse("iosxe", command, f"sw#{command}\n{_output(case)}")
 

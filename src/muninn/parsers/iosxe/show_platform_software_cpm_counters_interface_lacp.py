@@ -30,6 +30,13 @@ class ShowPlatformSoftwareCpmCountersInterfaceLacpResult(TypedDict):
 
 @register(
     OS.CISCO_IOSXE,
+    r"show platform software cpm switch (?P<switch>active|standby|\d+) "
+    r"bp active counters interface lacp",
+    doc_template="show platform software cpm switch <switch> bp active "
+    "counters interface lacp",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show platform software cpm switch (?P<switch>\S+) b0 counters interface lacp",
     doc_template="show platform software cpm switch <switch> b0 "
     "counters interface lacp",
