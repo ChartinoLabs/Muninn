@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.registry import register
 from muninn.schema import Prefix, SchemaDoc
 from muninn.tags import ParserTag
@@ -138,12 +139,36 @@ def _parse_route_line(line: str) -> RouteEntry | None:
     return route
 
 
+# The filtered commands print the same table with fewer rows.
+_PROTOCOL = (
+    r"(?P<protocol>bgp|connected|eigrp|isis|lisp|local|mobile|nhrp|odr|ospf|rip|static)"
+)
+
+
 @register(OS.CISCO_IOS, r"show ipv6 route vrf (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOSXE, r"show ipv6 route vrf (?P<vrf>[^\s*]+)")
+@register(
+    OS.CISCO_IOS,
+    rf"show ipv6 route vrf (?P<vrf>{VRF_ARGUMENT}) {_PROTOCOL}",
+    doc_template="show ipv6 route vrf <vrf> <protocol>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 route vrf (?P<vrf>{VRF_ARGUMENT}) {_PROTOCOL}",
+    doc_template="show ipv6 route vrf <vrf> <protocol>",
+)
 @register(OS.CISCO_IOS, "show ipv6 route")
 @register(OS.CISCO_IOSXE, "show ipv6 route")
-@register(OS.CISCO_IOSXE, "show ipv6 route bgp")
-@register(OS.CISCO_IOSXE, "show ipv6 route ospf")
+@register(
+    OS.CISCO_IOS,
+    rf"show ipv6 route {_PROTOCOL}",
+    doc_template="show ipv6 route <protocol>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 route {_PROTOCOL}",
+    doc_template="show ipv6 route <protocol>",
+)
 class ShowIpv6RouteParser(
     BaseParser[ShowIpv6RouteResult, "ShowIpv6RouteResultWithNulls"]
 ):
