@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import content_lines, unset
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.schema import SchemaDoc
@@ -72,6 +73,11 @@ def _tunnel(block: str) -> tuple[str, str, str, Tunnel]:
     )
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 pim vrf (?P<vrf>{VRF_ARGUMENT}) tunnel",
+    doc_template="show ipv6 pim vrf <vrf> tunnel",
+)
 @register(OS.CISCO_IOSXE, "show ip pim tunnel")
 @register(OS.CISCO_IOSXE, "show ipv6 pim tunnel")
 class ShowIpPimTunnelParser(

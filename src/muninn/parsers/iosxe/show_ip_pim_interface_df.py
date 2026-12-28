@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import aligned_row, content_lines, unset
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
@@ -92,6 +93,11 @@ def _rows(output: str) -> Iterator[re.Match[str]]:
         raise ValueError(f"Incomplete PIM DF row: {wrapped}")
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip pim vrf (?P<vrf>{VRF_ARGUMENT}) interface df",
+    doc_template="show ip pim vrf <vrf> interface df",
+)
 @register(OS.CISCO_IOSXE, "show ip pim interface df")
 class ShowIpPimInterfaceDfParser(
     BaseParser[ShowIpPimInterfaceDfResult, "ShowIpPimInterfaceDfResultWithNulls"]

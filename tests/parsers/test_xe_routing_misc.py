@@ -293,7 +293,7 @@ def test_missing_numbers(command: str, old: str, new: str, missing: str) -> None
 @pytest.mark.parametrize(
     ("base", "suffix"),
     [
-        ("show ipv6 routers", "vrf blue"),
+        ("show ipv6 routers", "vrf blue detail"),
         ("show ipv6 protocols", "vrf blue"),
         ("show ip route multicast", "vrf blue"),
         ("show ip route multicast", "topology test"),

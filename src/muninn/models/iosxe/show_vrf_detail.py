@@ -41,6 +41,7 @@ class VrfDetailEntryModel(MuninnModel):
     flags: str | None = None
     being_deleted: bool | None = None
     interfaces: list[str] | None = None
+    table: AddressFamilyEntryModel | None = None
     address_families: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],

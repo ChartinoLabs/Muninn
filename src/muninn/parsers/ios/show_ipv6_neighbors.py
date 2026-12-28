@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.patterns import (
     INTERFACE_ARGUMENT,
     INTERFACE_NAME,
@@ -38,6 +39,18 @@ class ShowIpv6NeighborsResult(TypedDict):
 _MISSING_VALUE = "-"
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show ipv6 neighbors vrf (?P<vrf>{VRF_ARGUMENT}) "
+    rf"(?!.*\|)(?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show ipv6 neighbors vrf <vrf> <interface>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 neighbors vrf (?P<vrf>{VRF_ARGUMENT}) "
+    rf"(?!.*\|)(?P<interface>{INTERFACE_ARGUMENT})",
+    doc_template="show ipv6 neighbors vrf <vrf> <interface>",
+)
 @register(OS.CISCO_IOS, r"show ipv6 neighbors vrf (?P<vrf>[^\s*]+)")
 @register(OS.CISCO_IOS, rf"show ipv6 neighbors (?P<interface>{INTERFACE_ARGUMENT})")
 @register(OS.CISCO_IOSXE, r"show ipv6 neighbors vrf (?P<vrf>[^\s*]+)")

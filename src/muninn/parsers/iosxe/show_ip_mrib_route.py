@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._multicast import content_lines, unset
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.parsers.iosxe.show_ip_mfib import GroupRange, SourceAddress
 from muninn.patterns import INTERFACE_NAME, IPV4_ADDRESS
 from muninn.registry import register
@@ -87,6 +88,11 @@ def _interface(route: Route, line: str) -> None:
         entry["next_hop"] = [first, second]
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip mrib vrf (?P<vrf>{VRF_ARGUMENT}) route",
+    doc_template="show ip mrib vrf <vrf> route",
+)
 @register(OS.CISCO_IOSXE, "show ip mrib route")
 class ShowIpMribRouteParser(
     BaseParser[ShowIpMribRouteResult, "ShowIpMribRouteResultWithNulls"]

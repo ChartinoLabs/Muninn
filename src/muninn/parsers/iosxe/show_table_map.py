@@ -80,6 +80,11 @@ def _parse_default(line: str, entry: TableMapEntry) -> bool:
     return True
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show table-map (?P<name>(?!(?:all|summary|detail|vrf|interface)$)[^\s|*]+)",
+    doc_template="show table-map <name>",
+)
 @register(OS.CISCO_IOSXE, "show table-map")
 class ShowTableMapParser(BaseParser[ShowTableMapResult, "ShowTableMapResultWithNulls"]):
     """Parser for 'show table-map' command.

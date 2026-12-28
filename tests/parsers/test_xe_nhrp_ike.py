@@ -122,11 +122,11 @@ def test_session_boundaries(runtime: Muninn, case: str) -> None:
         runtime.parse("iosxe", command, text + "\ngarbage row\nedge-1#")
 
 
-def test_no_ipv6_stats_registration(runtime: Muninn) -> None:
-    """The stats captures prove only unqualified and IPv4 commands."""
+def test_ipv6_stats_detail_not_registered(runtime: Muninn) -> None:
+    """The IPv6 stats captures do not show the detail form."""
     text = _capture("show_ip_nhrp_stats/001_tunnels")
     with pytest.raises(ParserNotFoundError):
-        runtime.parse("iosxe", "show ipv6 nhrp stats", text)
+        runtime.parse("iosxe", "show ipv6 nhrp stats detail", text)
 
 
 def test_sparse_associations(runtime: Muninn) -> None:

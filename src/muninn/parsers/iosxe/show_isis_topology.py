@@ -55,6 +55,7 @@ class ShowIsisTopologyResult(TypedDict):
         InstanceTag, dict[TopologyTable, dict[TopologySystem, IsisTopologySystem]]
     ]
     total_path_count: NotRequired[int]
+    flex_algo: NotRequired[int]
 
 
 # Tag line: "Tag 64512:" or "Tag null:"
@@ -172,6 +173,11 @@ def _process_entry(
 
 @register(
     OS.CISCO_IOSXE,
+    r"show isis topology flex-algo (?P<algorithm>\d+)",
+    doc_template="show isis topology flex-algo <algorithm>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show isis topology (?P<level>level-[12])",
     doc_template="show isis topology <level>",
 )
@@ -251,7 +257,11 @@ class ShowIsisTopologyParser(
                 systems, stripped, line, last_system_id, last_metric
             )
 
-        return cls._build_result(all_tags)
+        result = cls._build_result(all_tags)
+        # The same algorithm heading is repeated for each level.
+        if algorithm := re.search(r"^\s*Flex-algo\s+(\d+)\s*$", output, re.MULTILINE):
+            result["flex_algo"] = int(algorithm[1])
+        return result
 
     @classmethod
     def _build_result(

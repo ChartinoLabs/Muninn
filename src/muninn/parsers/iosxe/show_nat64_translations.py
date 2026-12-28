@@ -140,6 +140,21 @@ def _add_translation(
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show nat64 translations v6 translated (?P<address>{IPV4_ADDRESS})",
+    doc_template="show nat64 translations v6 translated <address>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show nat64 translations v4 original (?P<address>{IPV4_ADDRESS})",
+    doc_template="show nat64 translations v4 original <address>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    r"show nat64 translations protocol (?P<protocol>tcp)",
+    doc_template="show nat64 translations protocol <protocol>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show nat64 translations entry-type bind (?P<bind_type>[^\s|]+)",
     doc_template="show nat64 translations entry-type bind <bind-type>",
 )

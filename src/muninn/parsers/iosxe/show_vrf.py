@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.registry import register
 from muninn.schema import VrfName
 from muninn.tags import ParserTag
@@ -28,6 +29,16 @@ class ShowVrfResult(TypedDict):
     vrfs: dict[VrfName, VrfEntry]
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show vrf (?P<vrf>{VRF_ARGUMENT})",
+    doc_template="show vrf <vrf>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show vrf (?P<vrf>{VRF_ARGUMENT})",
+    doc_template="show vrf <vrf>",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show vrf ipv6 (?P<vrf>[^\s|]+)",

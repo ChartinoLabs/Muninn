@@ -33,6 +33,7 @@ class ShowIpPimVrfInterfaceResult(TypedDict):
     interfaces: dict[InterfaceName, PimInterface]
 
 
+@register(OS.CISCO_IOSXE, "show ip pim interface")
 @register(OS.CISCO_IOSXE, r"show ip pim vrf (?P<vrf>\S+) interface")
 class ShowIpPimVrfInterfaceParser(
     BaseParser[ShowIpPimVrfInterfaceResult, "ShowIpPimVrfInterfaceResultWithNulls"]

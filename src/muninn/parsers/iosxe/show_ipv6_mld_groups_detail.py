@@ -12,6 +12,7 @@ from muninn.parsers.iosxe._ipv6_multicast import (
     rows,
     table_rows,
 )
+from muninn.parsers.iosxe._routing import VRF_ARGUMENT
 from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
 from muninn.schema import GroupAddress, InterfaceName, SourceAddress
@@ -89,6 +90,11 @@ def _sources(table: str) -> dict[str, Source]:
     return sources
 
 
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ipv6 mld vrf (?P<vrf>{VRF_ARGUMENT}) groups detail",
+    doc_template="show ipv6 mld vrf <vrf> groups detail",
+)
 @register(
     OS.CISCO_IOSXE,
     rf"show ipv6 mld groups (?P<group>{ADDRESS}) detail",

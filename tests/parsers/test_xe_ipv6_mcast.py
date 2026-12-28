@@ -76,10 +76,10 @@ def test_duplicate_next_hop(runtime: Muninn) -> None:
 @pytest.mark.parametrize(
     ("command", "unsupported"),
     [
-        ("mld interface", "mld vrf red interface"),
-        ("mld groups detail", "mld vrf red groups detail"),
+        ("mld interface", "mld vrf red interface summary"),
+        ("mld groups detail", "mld vrf red groups detail summary"),
         ("mld groups detail", "mld groups FF05::101 Gi1 detail"),
-        ("pim interface", "pim vrf red interface"),
+        ("pim interface", "pim vrf red interface summary"),
         ("mroute", "mroute verbose"),
         ("mroute", "mroute ff45::1"),
         ("mroute", "mroute vrf red ff45::1"),

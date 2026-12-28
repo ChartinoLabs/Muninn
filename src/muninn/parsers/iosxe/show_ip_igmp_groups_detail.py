@@ -77,6 +77,16 @@ def _sources(table: str) -> dict[str, Source]:
     return sources
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show ip igmp groups (?P<group>{IPV4_ADDRESS}) detail",
+    doc_template="show ip igmp groups <group> detail",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip igmp groups (?P<group>{IPV4_ADDRESS}) detail",
+    doc_template="show ip igmp groups <group> detail",
+)
 @register(OS.CISCO_IOS, "show ip igmp groups detail")
 @register(OS.CISCO_IOS, r"show ip igmp vrf (?P<vrf>\S+) groups detail")
 @register(OS.CISCO_IOSXE, "show ip igmp groups detail")

@@ -255,6 +255,11 @@ def _parse_dns_lookup_cache(output: str) -> ShowDnsLookupCacheResult:
     return cast(ShowDnsLookupCacheResult, out)
 
 
+@register(
+    OS.CISCO_IOSXE,
+    r"show dns-lookup hostname (?P<hostname>[\w.-]+)",
+    doc_template="show dns-lookup hostname <hostname>",
+)
 @register(OS.CISCO_IOSXE, "show dns-lookup cache")
 class ShowDnsLookupCacheParser(
     BaseParser[ShowDnsLookupCacheResult, "ShowDnsLookupCacheResultWithNulls"]
