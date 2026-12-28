@@ -1,0 +1,948 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip bgp l2vpn evpn all",
+  "schema": {
+    "name": "ShowBgpResult",
+    "fields": {
+      "table_version": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "router_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "route_distinguishers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BGP route distinguisher.",
+          "value": {
+            "name": "Distinguisher",
+            "fields": {
+              "default_vrf": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vrf_router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IP prefix or bracketed EVPN route.",
+                  "value": {
+                    "name": "Route",
+                    "fields": {
+                      "paths": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "Path",
+                            "fields": {
+                              "status_codes": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "path_type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "next_hop": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "metric": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "locprf": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "weight": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "as_path": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "origin": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IP prefix or bracketed EVPN route.",
+          "value": {
+            "type": "ref",
+            "name": "Route"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "total_prefixes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "load": {
+        "type": {
+          "name": "CpuLoad",
+          "fields": {
+            "five_seconds_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_seconds_interrupt_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "one_minute_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "five_minutes_percent": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "time_source": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Table",
+            "fields": {
+              "table_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "route_distinguishers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "BGP route distinguisher.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Distinguisher"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "routes": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IP prefix or bracketed EVPN route.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Route"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "total_prefixes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "EVPN MAC and IP routes with alternate IPv6 next hops",
+      "input": "\nshow ip bgp l2vpn evpn all\nBGP table version is 24595, local router ID is 1.1.1.1\nStatus codes: s suppressed, d damped, h history, * valid, > best, i - internal, \n              r RIB-failure, S Stale, m multipath, b backup-path, f RT-Filter, \n              x best-external, a additional-path, c RIB-compressed, \n              t secondary path, L long-lived-stale,\nOrigin codes: i - IGP, e - EGP, ? - incomplete\nRPKI validation codes: V valid, I invalid, N Not found\n\n     Network          Next Hop            Metric LocPrf Weight Path\nRoute Distinguisher: 1.1.1.1:1\n *m   [2][1.1.1.1:1][0][48][000C293B2157][0][*]/20\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][1.1.1.1:1][0][48][000C293B2157][128][2000::22]/36\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *>   [2][1.1.1.1:1][0][48][000C293B22A8][128][2000::21]/36\n                      ::                                 32768 ?\n *>   [2][1.1.1.1:1][0][48][000C293B2F21][0][*]/20\n                      ::                                 32768 ?\n *m   [2][1.1.1.1:1][0][48][000C293B2F22][0][*]/20\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][1.1.1.1:1][0][48][000C29ED4A12][0][*]/20\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][1.1.1.1:1][0][48][000C29ED4A12][32][20.20.20.22]/24\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *>   [2][1.1.1.1:1][0][48][000C29ED4A26][0][*]/20\n                      ::                                 32768 ?\n *>   [2][1.1.1.1:1][0][48][000C29ED4A26][32][20.20.20.21]/24\n                      ::                                 32768 ?\n *m   [2][1.1.1.1:1][0][48][780CF0E11D61][32][20.20.20.1]/24\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][1.1.1.1:1][0][48][780CF0E11D61][128][2000::1]/36\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *>   [2][1.1.1.1:1][0][48][780CF0E11EE1][32][20.20.20.1]/24\n                      ::                                 32768 ?\n *>   [2][1.1.1.1:1][0][48][780CF0E11EE1][128][2000::1]/36\n                      ::                                 32768 ?\n *m   [2][1.1.1.1:1][0][48][7C210DD9D3D1][32][20.20.20.1]/24\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][1.1.1.1:1][0][48][7C210DD9D3D1][128][2000::1]/36\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][1.1.1.1:1][0][48][A03D6E7D2140][0][*]/20\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][1.1.1.1:1][0][48][A03D6E7D2140][32][20.20.20.23]/24\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][1.1.1.1:1][0][48][A03D6E7D2140][128][2000::23]/36\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][1.1.1.1:1][0][48][A03D6E7D2140][128][FE80::A23D:6EFF:FE7D:2140]/36\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\nRoute Distinguisher: 2.2.2.2:1\n *m   [2][2.2.2.2:1][0][48][000C293B2157][0][*]/20\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][2.2.2.2:1][0][48][000C293B2157][128][2000::22]/36\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][2.2.2.2:1][0][48][000C293B2F22][0][*]/20\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][2.2.2.2:1][0][48][000C29ED4A12][0][*]/20\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][2.2.2.2:1][0][48][000C29ED4A12][32][20.20.20.22]/24\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][2.2.2.2:1][0][48][7C210DD9D3D1][32][20.20.20.1]/24\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\n *m   [2][2.2.2.2:1][0][48][7C210DD9D3D1][128][2000::1]/36\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                0             0 1001 ?\nRoute Distinguisher: 3.3.3.3:1\n *m   [2][3.3.3.3:1][0][48][780CF0E11D61][32][20.20.20.1]/24\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][3.3.3.3:1][0][48][780CF0E11D61][128][2000::1]/36\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][3.3.3.3:1][0][48][A03D6E7D2140][0][*]/20\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][3.3.3.3:1][0][48][A03D6E7D2140][32][20.20.20.23]/24\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][3.3.3.3:1][0][48][A03D6E7D2140][128][2000::23]/36\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\n *m   [2][3.3.3.3:1][0][48][A03D6E7D2140][128][FE80::A23D:6EFF:FE7D:2140]/36\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                0             0 1000 ?\nRoute Distinguisher: 1001:1\n *    [5][1001:1][0][24][20.20.20.0]/17\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                              0 1001 ?\n *    [5][1001:1][0][24][100.100.100.0]/17\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                              0 1001 ?\n *    [5][1001:1][0][32][7.7.7.7]/17\n                      2000::3:3                              0 1000 1001 ?\n *>                    2000::2:2                              0 1001 ?\nRoute Distinguisher: 1002:1 (default for vrf red)\n *>   [5][1002:1][0][24][20.20.20.0]/17\n                      0.0.0.0                  0         32768 ?\n *>   [5][1002:1][0][24][100.100.100.0]/17\n                      0.0.0.0                  0         32768 ?\n *>   [5][1002:1][0][32][6.6.6.6]/17\n                      0.0.0.0                  0         32768 ?\nRoute Distinguisher: 1003:1\n *    [5][1003:1][0][24][20.20.20.0]/17\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                              0 1000 ?\n *    [5][1003:1][0][24][100.100.100.0]/17\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                              0 1000 ?\n *    [5][1003:1][0][32][9.9.9.9]/17\n                      2000::2:2                              0 1001 1000 ?\n *>                    2000::3:3                              0 1000 ?\n        \n",
+      "expected": {
+        "table_version": 24595,
+        "router_id": "1.1.1.1",
+        "route_distinguishers": {
+          "1.1.1.1:1": {
+            "routes": {
+              "[2][1.1.1.1:1][0][48][000C293B2157][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C293B2157][128][2000::22]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C293B22A8][128][2000::21]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C293B2F21][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C293B2F22][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C29ED4A12][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C29ED4A12][32][20.20.20.22]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C29ED4A26][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][000C29ED4A26][32][20.20.20.21]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][780CF0E11D61][32][20.20.20.1]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][780CF0E11D61][128][2000::1]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][780CF0E11EE1][32][20.20.20.1]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][780CF0E11EE1][128][2000::1]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "::",
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][7C210DD9D3D1][32][20.20.20.1]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][7C210DD9D3D1][128][2000::1]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][A03D6E7D2140][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][A03D6E7D2140][32][20.20.20.23]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][A03D6E7D2140][128][2000::23]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][1.1.1.1:1][0][48][A03D6E7D2140][128][FE80::A23D:6EFF:FE7D:2140]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              }
+            }
+          },
+          "2.2.2.2:1": {
+            "routes": {
+              "[2][2.2.2.2:1][0][48][000C293B2157][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][2.2.2.2:1][0][48][000C293B2157][128][2000::22]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][2.2.2.2:1][0][48][000C293B2F22][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][2.2.2.2:1][0][48][000C29ED4A12][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][2.2.2.2:1][0][48][000C29ED4A12][32][20.20.20.22]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][2.2.2.2:1][0][48][7C210DD9D3D1][32][20.20.20.1]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][2.2.2.2:1][0][48][7C210DD9D3D1][128][2000::1]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              }
+            }
+          },
+          "3.3.3.3:1": {
+            "routes": {
+              "[2][3.3.3.3:1][0][48][780CF0E11D61][32][20.20.20.1]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][3.3.3.3:1][0][48][780CF0E11D61][128][2000::1]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][3.3.3.3:1][0][48][A03D6E7D2140][0][*]/20": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][3.3.3.3:1][0][48][A03D6E7D2140][32][20.20.20.23]/24": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][3.3.3.3:1][0][48][A03D6E7D2140][128][2000::23]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[2][3.3.3.3:1][0][48][A03D6E7D2140][128][FE80::A23D:6EFF:FE7D:2140]/36": {
+                "paths": [
+                  {
+                    "status_codes": "*m",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "metric": 0,
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              }
+            }
+          },
+          "1001:1": {
+            "routes": {
+              "[5][1001:1][0][24][20.20.20.0]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[5][1001:1][0][24][100.100.100.0]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[5][1001:1][0][32][7.7.7.7]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000 1001",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001",
+                    "origin": "?"
+                  }
+                ]
+              }
+            }
+          },
+          "1002:1": {
+            "routes": {
+              "[5][1002:1][0][24][20.20.20.0]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "0.0.0.0",
+                    "metric": 0,
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[5][1002:1][0][24][100.100.100.0]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "0.0.0.0",
+                    "metric": 0,
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[5][1002:1][0][32][6.6.6.6]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "0.0.0.0",
+                    "metric": 0,
+                    "weight": 32768,
+                    "origin": "?"
+                  }
+                ]
+              }
+            },
+            "default_vrf": "red"
+          },
+          "1003:1": {
+            "routes": {
+              "[5][1003:1][0][24][20.20.20.0]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[5][1003:1][0][24][100.100.100.0]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              },
+              "[5][1003:1][0][32][9.9.9.9]/17": {
+                "paths": [
+                  {
+                    "status_codes": "*",
+                    "next_hop": "2000::2:2",
+                    "weight": 0,
+                    "as_path": "1001 1000",
+                    "origin": "?"
+                  },
+                  {
+                    "status_codes": "*>",
+                    "next_hop": "2000::3:3",
+                    "weight": 0,
+                    "as_path": "1000",
+                    "origin": "?"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

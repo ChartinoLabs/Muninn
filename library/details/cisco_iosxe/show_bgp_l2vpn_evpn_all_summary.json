@@ -1,0 +1,475 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show bgp l2vpn evpn all summary",
+  "schema": {
+    "name": "ShowIpBgpSummaryResult",
+    "fields": {
+      "address_families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "AddressFamilyEntry",
+            "fields": {
+              "router_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local_as": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "table_version": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "main_routing_table_version": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "memory": {
+                "type": {
+                  "name": "MemoryInfo",
+                  "fields": {
+                    "network_entries": {
+                      "type": {
+                        "name": "MemoryNetworkEntries",
+                        "fields": {
+                          "count": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "path_entries": {
+                      "type": {
+                        "name": "MemoryPathEntries",
+                        "fields": {
+                          "count": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "path_attribute_entries": {
+                      "type": {
+                        "name": "MemoryPathAttributeEntries",
+                        "fields": {
+                          "count": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "bestpath_count": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "rrinfo_entries": {
+                      "type": {
+                        "name": "MemoryGenericEntries",
+                        "fields": {
+                          "count": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          },
+                          "bytes": {
+                            "type": "int",
+                            "required": true,
+                            "description": null
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "as_path_entries": {
+                      "type": {
+                        "type": "ref",
+                        "name": "MemoryGenericEntries"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "community_entries": {
+                      "type": {
+                        "type": "ref",
+                        "name": "MemoryGenericEntries"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "extended_community_entries": {
+                      "type": {
+                        "type": "ref",
+                        "name": "MemoryGenericEntries"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "route_map_cache_entries": {
+                      "type": {
+                        "type": "ref",
+                        "name": "MemoryGenericEntries"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "filter_list_cache_entries": {
+                      "type": {
+                        "type": "ref",
+                        "name": "MemoryGenericEntries"
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "total_bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "multipath_network_entries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "multipath_paths": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peak_networks": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "peak_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peak_age": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "activity": {
+                "type": {
+                  "name": "ActivityInfo",
+                  "fields": {
+                    "prefixes_current": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "prefixes_total": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "paths_current": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "paths_total": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "scan_interval_secs": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "NeighborEntry",
+                    "fields": {
+                      "version": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "remote_as": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "msg_rcvd": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "msg_sent": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "tbl_ver": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "in_queue": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "out_queue": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "up_down": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "state_pfxrcd": {
+                        "type": "str",
+                        "required": true,
+                        "description": "BGP session state or number of prefixes received."
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "additional_neighbors": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Remote AS number of another neighbor listed at the same address.",
+                    "value": {
+                      "type": "ref",
+                      "name": "NeighborEntry"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "EVPN summary with dotted AS numbers and a network peak",
+      "input": "show bgp l2vpn evpn all summary\nBGP router identifier 15.1.10.1, local AS number 150\nBGP table version is 136277, main routing table version 136277\n23737 network entries using 9115008 bytes of memory\n23737 path entries using 5506984 bytes of memory\n4020/2844 BGP path/bestpath attribute entries using 1189920 bytes of memory\n2 BGP AS-PATH entries using 48 bytes of memory\n2880 BGP extended community entries using 163200 bytes of memory\n0 BGP route-map cache entries using 0 bytes of memory\n0 BGP filter-list cache entries using 0 bytes of memory\nBGP using 15975160 total bytes of memory\nBGP activity 24134/361 prefixes, 77817/54042 paths, scan interval 60 secs\n23837 networks peaked at 19:52:57 Jul 21 2022 UTC (00:42:02.886 ago)\n\nNeighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n10.1.10.1       4          150   20073   42973   136277    0    0 00:49:59     4458\n10.2.10.1       4          150   11306   42965   136277    0    0 00:49:59     2540\n10.3.10.1       4          150   11849   42979   136277    0    0 00:50:01     2620\n10.4.10.1       4          150   10535   42993   136277    0    0 00:50:05     2580\n10.5.10.1       4          150     736   42690   136277    0    0 00:50:07     1980\n30.1.10.1       4      304.304    6953   38119   136088    0    0 00:50:14     2540\n30.2.10.1       4      304.304    6347   38120   136088    0    0 00:50:13     2580\n30.3.10.1       4      301.301    7722   38113   136088    0    0 00:50:14     4439\n",
+      "expected": {
+        "address_families": {
+          "L2VPN EVPN": {
+            "router_id": "15.1.10.1",
+            "local_as": "150",
+            "table_version": 136277,
+            "main_routing_table_version": 136277,
+            "neighbors": {
+              "10.1.10.1": {
+                "version": 4,
+                "remote_as": "150",
+                "msg_rcvd": 20073,
+                "msg_sent": 42973,
+                "tbl_ver": 136277,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:49:59",
+                "state": "Established",
+                "state_pfxrcd": "4458"
+              },
+              "10.2.10.1": {
+                "version": 4,
+                "remote_as": "150",
+                "msg_rcvd": 11306,
+                "msg_sent": 42965,
+                "tbl_ver": 136277,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:49:59",
+                "state": "Established",
+                "state_pfxrcd": "2540"
+              },
+              "10.3.10.1": {
+                "version": 4,
+                "remote_as": "150",
+                "msg_rcvd": 11849,
+                "msg_sent": 42979,
+                "tbl_ver": 136277,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:50:01",
+                "state": "Established",
+                "state_pfxrcd": "2620"
+              },
+              "10.4.10.1": {
+                "version": 4,
+                "remote_as": "150",
+                "msg_rcvd": 10535,
+                "msg_sent": 42993,
+                "tbl_ver": 136277,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:50:05",
+                "state": "Established",
+                "state_pfxrcd": "2580"
+              },
+              "10.5.10.1": {
+                "version": 4,
+                "remote_as": "150",
+                "msg_rcvd": 736,
+                "msg_sent": 42690,
+                "tbl_ver": 136277,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:50:07",
+                "state": "Established",
+                "state_pfxrcd": "1980"
+              },
+              "30.1.10.1": {
+                "version": 4,
+                "remote_as": "304.304",
+                "msg_rcvd": 6953,
+                "msg_sent": 38119,
+                "tbl_ver": 136088,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:50:14",
+                "state": "Established",
+                "state_pfxrcd": "2540"
+              },
+              "30.2.10.1": {
+                "version": 4,
+                "remote_as": "304.304",
+                "msg_rcvd": 6347,
+                "msg_sent": 38120,
+                "tbl_ver": 136088,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:50:13",
+                "state": "Established",
+                "state_pfxrcd": "2580"
+              },
+              "30.3.10.1": {
+                "version": 4,
+                "remote_as": "301.301",
+                "msg_rcvd": 7722,
+                "msg_sent": 38113,
+                "tbl_ver": 136088,
+                "in_queue": 0,
+                "out_queue": 0,
+                "up_down": "00:50:14",
+                "state": "Established",
+                "state_pfxrcd": "4439"
+              }
+            },
+            "memory": {
+              "network_entries": {
+                "count": 23737,
+                "bytes": 9115008
+              },
+              "path_entries": {
+                "count": 23737,
+                "bytes": 5506984
+              },
+              "path_attribute_entries": {
+                "count": 4020,
+                "bestpath_count": 2844,
+                "bytes": 1189920
+              },
+              "as_path_entries": {
+                "count": 2,
+                "bytes": 48
+              },
+              "extended_community_entries": {
+                "count": 2880,
+                "bytes": 163200
+              },
+              "route_map_cache_entries": {
+                "count": 0,
+                "bytes": 0
+              },
+              "filter_list_cache_entries": {
+                "count": 0,
+                "bytes": 0
+              },
+              "total_bytes": 15975160
+            },
+            "activity": {
+              "prefixes_current": 24134,
+              "prefixes_total": 361,
+              "paths_current": 77817,
+              "paths_total": 54042,
+              "scan_interval_secs": 60
+            },
+            "peak_networks": 23837,
+            "peak_time": "19:52:57 Jul 21 2022 UTC",
+            "peak_age": "00:42:02.886"
+          }
+        }
+      }
+    }
+  ]
+}
