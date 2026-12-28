@@ -1,0 +1,92 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show cts role-based permissions default",
+  "schema": {
+    "name": "ShowCtsRoleBasedPermissionsResult",
+    "fields": {
+      "families": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Address family, such as `IPv4 Unicast`.",
+          "value": {
+            "name": "Family",
+            "fields": {
+              "default": {
+                "type": {
+                  "name": "Permission",
+                  "fields": {
+                    "configured": {
+                      "type": "bool",
+                      "required": false,
+                      "description": null
+                    },
+                    "acls": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "groups": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Source security group tag with an optional name or `Unknown`.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Destination security group tag with an optional name or `Unknown`.",
+                    "value": {
+                      "type": "ref",
+                      "name": "Permission"
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "monitor_dynamic": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "monitor_configured": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Default IPv4 permission and monitoring flags",
+      "input": "IPv4 Role-based permissions default:\n        Permit IP-00\nRBACL Monitor All for Dynamic Policies : FALSE\nRBACL Monitor All for Configured Policies : FALSE\n",
+      "expected": {
+        "families": {
+          "IPv4": {
+            "default": {
+              "acls": [
+                "Permit IP-00"
+              ]
+            }
+          }
+        },
+        "monitor_dynamic": "FALSE",
+        "monitor_configured": "FALSE"
+      }
+    }
+  ]
+}

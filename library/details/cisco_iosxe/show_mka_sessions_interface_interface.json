@@ -1,0 +1,112 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show mka sessions interface <interface>",
+  "schema": {
+    "name": "ShowMkaSessionsResult",
+    "fields": {
+      "total_mka_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "secured_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "pending_sessions": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "sessions": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "union",
+            "options": [
+              {
+                "name": "MkaSessionEntry",
+                "fields": {
+                  "interface": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "local_tx_sci": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "policy_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "inherited": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "key_server": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_id": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "peer_rx_sci": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "macsec_peers": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "status": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "ckn": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              },
+              {
+                "name": "MkaVirtualPorts",
+                "fields": {
+                  "by_port": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Local virtual port ID or an empty string when absent.",
+                      "value": {
+                        "type": "ref",
+                        "name": "MkaSessionEntry"
+                      }
+                    },
+                    "required": true,
+                    "description": null
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}

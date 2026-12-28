@@ -1,0 +1,62 @@
+{
+  "os": "cisco_ios",
+  "command": "show mpls interfaces all",
+  "schema": {
+    "name": "ShowMplsInterfacesAllResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "MplsInterface",
+            "fields": {
+              "ip_enabled": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "ip_protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "operational": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "type": "ref",
+              "name": "MplsInterface"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": []
+}
