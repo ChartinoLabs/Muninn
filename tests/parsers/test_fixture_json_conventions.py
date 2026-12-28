@@ -414,6 +414,16 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_ip_cef_internal/001_vrf_table/expected.json",
         "iosxe/show_ip_cef_vrf_MG501_10.55.50.1_internal/001_binding_sid/expected.json",
         "iosxe/show_ip_cef_vrf_MG501_192.168.1.1_internal/001_label_stack/expected.json",
+        # BGP path order matters and multiple paths can share a next hop.
+        "iosxe/show_bgp_all_detail/003_link_local/expected.json",
+        "iosxe/show_bgp_vrf_VRF1_10.4.1.1/001_cost/expected.json",
+        "iosxe/show_bgp_vpnv4_unicast_vrf_green_1-1-192.1.0.40-24/001_vxlan/expected.json",
+        "iosxe/show_ip_bgp_vpnv4_all_neighbors_10.82.15.252_received-routes/001_compact/expected.json",
+        "iosxe/show_ip_bgp_l2vpn_vpls_all/001_ve_blocks/expected.json",
+        "iosxe/show_ip_bgp_l2vpn_evpn_all/001_multipath/expected.json",
+        "iosxe/show_ip_bgp_vpnv4_rd_65109-10000/001_internal/expected.json",
+        "iosxe/show_ip_bgp_vpnv4_vrf_blue_10.144.0.0/001_additional/expected.json",
+        "iosxe/show_ip_bgp_vpnv4_rd_65000-100_neighbors_172.16.1.1_advertised-routes/001_local/expected.json",
         # Advertised paths for a prefix can share a next hop.
         "iosxe/show_ip_bgp_ipv4_unicast_neighbors_10.169.197.252_advertised-routes/001_wrapped/expected.json",
         "iosxe/show_ip_bgp_neighbors_10.169.197.252_advertised-routes/001_additional/expected.json",

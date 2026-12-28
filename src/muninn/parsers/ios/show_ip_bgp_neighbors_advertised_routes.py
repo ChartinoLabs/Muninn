@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._bgp import RD
 from muninn.parsers.iosxe._mpls import has_value
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
@@ -148,6 +149,18 @@ def _parse_table(
         raise ValueError(msg)
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show ip bgp vpnv4 rd (?P<rd>{RD}) neighbors "
+    rf"(?P<neighbor>{IPV4_ADDRESS}) advertised-routes",
+    doc_template="show ip bgp vpnv4 rd <rd> neighbors <neighbor> advertised-routes",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip bgp vpnv4 rd (?P<rd>{RD}) neighbors "
+    rf"(?P<neighbor>{IPV4_ADDRESS}) advertised-routes",
+    doc_template="show ip bgp vpnv4 rd <rd> neighbors <neighbor> advertised-routes",
+)
 @register(
     OS.CISCO_IOSXE,
     r"show bgp(?: (?P<address_family>ipv4(?: unicast)?|vpnv4 unicast vrf [^\s|]+))?"

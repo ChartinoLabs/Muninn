@@ -31,12 +31,35 @@ class LocalIrbVtepModel(MuninnModel):
     sec_vtep_ip: str | None = None
 
 
+class LocalVtepModel(MuninnModel):
+    """Local VXLAN endpoint of an imported route."""
+
+    vrf: str | None = None
+    vni: int | None = None
+    local_router_mac: str | None = None
+    encap: int | None = None
+    vtep_ip: str | None = None
+    bdi: str | None = None
+
+
+class RemoteVxlanModel(MuninnModel):
+    """Remote VXLAN forwarding information."""
+
+    topoid: str | None = None
+    vrf: str | None = None
+    remote_router_mac: str | None = None
+    encap: int | None = None
+    egress_vni: int | None = None
+    rtep: str | None = None
+
+
 class DetailPathModel(MuninnModel):
     """Path attributes printed in VPN and EVPN route detail."""
 
     as_path: str | None = None
     origin: str | None = None
     next_hop: str
+    link_local_next_hop: str | None = None
     from_peer: str
     router_id: str
     metric: int | None = None
@@ -72,12 +95,12 @@ class DetailPathModel(MuninnModel):
     next_hop_metric: int | None = None
     evpn_label: int | None = None
     updated: str | None = None
+    origin_flags: list[str] | None = None
     received_and_used: bool | None = None
     received_from_rr_client: bool | None = None
     imported_safety_path: bool | None = None
     local: bool | None = None
     multipath_oldest: bool | None = None
-    origin_flags: list[str] | None = None
     evpn_label1: int | None = None
     evpn_label2: int | None = None
     vni_label: int | None = None
@@ -87,6 +110,9 @@ class DetailPathModel(MuninnModel):
     igmp_mld: str | None = None
     pmsi_attribute: PmsiAttributeModel | None = None
     local_irb_vxlan_vtep: LocalIrbVtepModel | None = None
+    local_vxlan_vtep: LocalVtepModel | None = None
+    remote_vxlan: RemoteVxlanModel | None = None
+    recursive_via: str | None = None
     net: str | None = None
     path: str | None = None
     pathext: str | None = None
@@ -117,6 +143,7 @@ class RouteEntryModel(MuninnModel):
     advertised_to_update_groups: list[int] | None = None
     flag: str | None = None
     multipath: str | None = None
+    additional_path: bool | None = None
     paths: list[DetailPathModel] | None = None
 
 

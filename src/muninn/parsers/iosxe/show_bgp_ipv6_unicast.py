@@ -16,6 +16,7 @@ if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_bgp_ipv6_unicast import ShowBgpAllResultWithNulls
 
 
+@register(OS.CISCO_IOSXE, "show bgp ipv6")
 @register(OS.CISCO_IOSXE, "show bgp ipv6 unicast")
 class ShowBgpIpv6UnicastParser(
     BaseParser[ShowBgpAllResult, "ShowBgpAllResultWithNulls"]

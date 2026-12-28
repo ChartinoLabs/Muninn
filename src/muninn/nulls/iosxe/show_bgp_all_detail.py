@@ -14,6 +14,7 @@ class PathEntryWithNulls(TypedDict):
     as_path: str | None
     origin: str | None
     next_hop: str
+    link_local_next_hop: str | None
     from_peer: str
     router_id: str
     metric: int | None
@@ -49,6 +50,7 @@ class PathEntryWithNulls(TypedDict):
     next_hop_metric: int | None
     evpn_label: int | None
     updated: str | None
+    origin_flags: list[str] | None
 
 
 class RouteEntryWithNulls(TypedDict):

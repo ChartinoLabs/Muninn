@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._bgp import IP
 from muninn.parsers.iosxe.show_ip_bgp_neighbors import (
     NeighborSession,
     _parse_neighbor_block,
@@ -32,6 +33,16 @@ class ShowBgpAllNeighborsResult(TypedDict):
     address_family_headings: NotRequired[dict[AddressFamily, list[str]]]
 
 
+@register(
+    OS.CISCO_IOS,
+    rf"show bgp l2vpn vpls all neighbors (?P<neighbor>{IP})",
+    doc_template="show bgp l2vpn vpls all neighbors <neighbor>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show bgp l2vpn vpls all neighbors (?P<neighbor>{IP})",
+    doc_template="show bgp l2vpn vpls all neighbors <neighbor>",
+)
 @register(OS.CISCO_IOSXE, r"show bgp all neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
 @register(OS.CISCO_IOSXE, "show bgp all neighbors")
 @register(OS.CISCO_IOSXE, "show ip bgp all neighbors")

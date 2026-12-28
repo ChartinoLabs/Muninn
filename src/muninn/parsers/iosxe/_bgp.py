@@ -2,6 +2,15 @@
 
 import re
 
+from muninn.patterns import IPV4_ADDRESS
+
+IP = rf"(?:{IPV4_ADDRESS}|[a-fA-F0-9:]*:[a-fA-F0-9:.]*)"
+RD = rf"(?:{IPV4_ADDRESS}|\d+(?:\.\d+)?):\d+"
+VRF = (
+    r"(?!(?:all|detail|interface|neighbors|rd|summary|vrf|ipv[46]|vpnv[46]|"
+    r"l2vpn|evpn|vpls|unicast|routes|advertised-routes|received-routes)\s)[^\s|*]+"
+)
+
 MISSING = r"(?i:--?|n/a|none|unknown|not set)"
 NUMBER = rf"(?:\d+|{MISSING})"
 

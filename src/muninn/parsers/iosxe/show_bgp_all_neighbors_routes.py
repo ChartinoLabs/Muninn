@@ -13,7 +13,7 @@ from typing import (
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._bgp import NUMBER, bgp_lines, present
+from muninn.parsers.iosxe._bgp import IP, NUMBER, RD, bgp_lines, present
 from muninn.parsers.iosxe.show_bgp_all import (
     _AF_HEADER_RE,
     _COLUMN_HEADER_RE,
@@ -22,7 +22,6 @@ from muninn.parsers.iosxe.show_bgp_all import (
     _is_status_legend,
     _parse_origin_and_path,
 )
-from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import AddressFamily, SchemaDoc
 from muninn.tags import ParserTag
@@ -83,9 +82,8 @@ _VERSION = re.compile(
     rf"BGP table version is ({NUMBER}), local router ID is (\S+)", re.I
 )
 _TOTAL = re.compile(rf"Total number of prefixes ({NUMBER})")
-_IP = rf"(?:{IPV4_ADDRESS}|[a-fA-F0-9:]*:[a-fA-F0-9:.]*)"
-_NETWORK = re.compile(rf"(?:{_IP}(?:/\d+)?|\[\S+\]/\d+)")
-_HOP = re.compile(_IP)
+_NETWORK = re.compile(rf"(?:{IP}(?:/\d+)?|\[\S+\]/\d+|{RD}:VEID-\d+:Blk-\d+/\d+)")
+_HOP = re.compile(IP)
 # Numeric columns are right aligned. Edited prefixes shift the entire tail,
 # but the single space before the AS path survives.
 _OPTIONAL_NUMBER = rf"(?:({NUMBER})(?:\s{{2,}}| (?=\d{{6,}}\s{{2,}})))?"
@@ -138,7 +136,9 @@ def _set_as_path(path: str, entry: PathEntry) -> None:
 def _row(line: str, rows: Iterator[str], columns: _Columns) -> tuple[str, PathEntry]:
     # The compact table dedicates its third character to path type, with
     # no space before Network. Other tables separate status and network.
-    if columns.separate_type:
+    # VPNv4 RD tables also attach the internal path marker to the network,
+    # but keep the narrower LocPrf and Weight columns.
+    if columns.separate_type or re.match(r"[A-Za-z*][A-Za-z >]i(?=\d)", line):
         status, kind, data = line[:2].strip(), line[2:3].strip(), line[3:].strip()
     else:
         codes, _, data = line.partition(" ")

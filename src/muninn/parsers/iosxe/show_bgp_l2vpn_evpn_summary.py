@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     )
 
 
+@register(OS.CISCO_IOSXE, "show bgp l2vpn evpn all summary")
+@register(OS.CISCO_IOSXE, "show ip bgp l2vpn evpn all summary")
 @register(OS.CISCO_IOSXE, "show bgp l2vpn evpn summary")
 class ShowBgpL2vpnEvpnSummaryParser(
     BaseParser[ShowIpBgpSummaryResult, "ShowIpBgpSummaryResultWithNulls"]

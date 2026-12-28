@@ -15,6 +15,7 @@ from typing import (
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._bgp import IP
 from muninn.registry import register
 from muninn.schema import AddressFamily, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
@@ -94,6 +95,9 @@ PolicyReason = Annotated[str, SchemaDoc("Local policy denial reason or Total.")]
 class AddressFamilyInfo(TypedDict, total=False):
     """Schema for per-address-family information."""
 
+    diverse_paths_computation: str
+    policy_template: str
+    prefers: str
     translates_address_family: str
     translates_for_vrf: str
     session: str
@@ -258,6 +262,8 @@ class NeighborSession(TypedDict):
     bfd_configured: NotRequired[bool]
     bfd_state: NotRequired[str]
     bfd_fast_fallover: NotRequired[str]
+    bfd_c_bit: NotRequired[str]
+    session_template: NotRequired[str]
     bgp_version: NotRequired[int]
     router_id: NotRequired[str]
     bgp_state: NotRequired[str]
@@ -565,6 +571,9 @@ _AF_NUMBERS = (
     re.compile(r"Refresh-In took (?P<refresh_in_seconds>\S+) seconds"),
 )
 _AF_STRINGS = (
+    re.compile(r"BGP diverse-paths computation is (?P<diverse_paths_computation>.+)"),
+    re.compile(r"Inherits from template (?P<policy_template>\S+)"),
+    re.compile(r"Prefers (?P<prefers>.+)"),
     re.compile(
         r"Translates address family (?P<translates_address_family>.+) "
         r"for VRF (?P<translates_for_vrf>\S+)"
@@ -872,6 +881,9 @@ _SESSION_NUMBERS = (
     ),
 )
 _SESSION_STRINGS = (
+    re.compile(
+        r"Inherits from template (?P<session_template>\S+) for session parameters"
+    ),
     re.compile(r"Description:\s+(?P<description>.+)"),
     re.compile(r"Member of peer-group (?P<peer_group>\S+) for session parameters"),
     re.compile(r"Fall over configured for (?P<fall_over_configured_for>.+)"),
@@ -941,15 +953,27 @@ def _read_session_settings(line: str, fields: dict[str, object]) -> bool:
     return True
 
 
-def _read_transport(line: str, fields: dict[str, object]) -> bool:
+def _read_bfd(line: str, fields: dict[str, object]) -> bool:
     if m := re.fullmatch(
         r"BFD is configured\. BFD peer is (.+)\. "
-        r"Using BFD to detect fast fallover \((.+)\)\.",
+        r"Using BFD to detect fast fallover \((.+)\)(?: with c-bit (.+))?\.",
         line,
     ):
         _insert(fields, "bfd_configured", True, line)
-        fields.update(bfd_state=m[1], bfd_fast_fallover=m[2])
-    elif m := re.fullmatch(
+        if not m[3]:
+            fields.update(bfd_state=m[1], bfd_fast_fallover=m[2])
+            return True
+        for key, value in zip(
+            ("bfd_state", "bfd_fast_fallover", "bfd_c_bit"), m.groups(), strict=True
+        ):
+            if not _missing(value):
+                fields[key] = value
+        return True
+    return False
+
+
+def _read_transport(line: str, fields: dict[str, object]) -> bool:
+    if m := re.fullmatch(
         r"Address tracking is (.+), the RIB does (not )?have a route to (\S+)", line
     ):
         _insert(fields, "address_tracking", m[1], line)
@@ -1053,6 +1077,26 @@ def _neighbor_header(line: str, lines: deque[str]) -> re.Match[str]:
     return header
 
 
+def _template_line(raw: str, lines: deque[str]) -> str:
+    """Rejoin a long name or the session suffix across a terminal wrap."""
+    if not lines or not raw.lstrip().startswith("Inherits from template"):
+        return raw
+    following = lines[0].strip()
+    for joiner in (" ", ""):
+        joined = raw + joiner + following
+        if re.fullmatch(
+            r"\s*Inherits from template \S+ for session parameters", joined
+        ):
+            lines.popleft()
+            return joined
+    if len(following.split()) == 1:
+        if raw.strip() == "Inherits from template":
+            return raw + " " + lines.popleft().strip()
+        if raw.endswith("-") or following.startswith("-"):
+            return raw + lines.popleft().strip()
+    return raw
+
+
 def _parse_neighbor_block(block: list[str]) -> tuple[str, NeighborEntry]:
     """Parse session lines independently of the optional nested family sections."""
     lines = deque(block[1:])
@@ -1073,12 +1117,13 @@ def _parse_neighbor_block(block: list[str]) -> tuple[str, NeighborEntry]:
     tcp: dict[str, object] = {}
     fields = cast(dict[str, object], entry)
     while lines:
-        raw = lines.popleft()
+        raw = _template_line(lines.popleft(), lines)
         line = raw.strip()
         if not (
             _read_sections(address, raw, lines, entry)
             or _read_session(line, fields)
             or _read_session_settings(line, fields)
+            or _read_bfd(line, fields)
             or _read_transport(line, fields)
             or _read_tcp_line(line, lines, tcp)
         ):
@@ -1093,6 +1138,18 @@ def _parse_neighbor_block(block: list[str]) -> tuple[str, NeighborEntry]:
     return address, entry
 
 
+@register(OS.CISCO_IOS, "show ip bgp link-state link-state neighbors")
+@register(OS.CISCO_IOSXE, "show ip bgp link-state link-state neighbors")
+@register(
+    OS.CISCO_IOS,
+    rf"show ip bgp l2vpn evpn neighbors (?P<neighbor>{IP})",
+    doc_template="show ip bgp l2vpn evpn neighbors <neighbor>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip bgp l2vpn evpn neighbors (?P<neighbor>{IP})",
+    doc_template="show ip bgp l2vpn evpn neighbors <neighbor>",
+)
 @register(OS.CISCO_IOS, r"show ip bgp neighbors (?P<neighbor>[\dA-Fa-f:.]+)")
 @register(OS.CISCO_IOS, r"show ip bgp ipv4 unicast neighbors")
 @register(
