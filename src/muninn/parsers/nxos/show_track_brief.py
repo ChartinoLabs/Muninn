@@ -31,6 +31,8 @@ class ShowTrackBriefResult(TypedDict):
     track: dict[TrackId, TrackBriefEntry]
 
 
+@register(OS.CISCO_NXOS, "show track ip route brief")
+@register(OS.CISCO_NXOS, "show track ip sla brief")
 @register(OS.CISCO_NXOS, "show track brief")
 class ShowTrackBriefParser(
     BaseParser[ShowTrackBriefResult, "ShowTrackBriefResultWithNulls"]

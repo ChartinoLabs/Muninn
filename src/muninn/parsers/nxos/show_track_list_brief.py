@@ -33,6 +33,7 @@ class ShowTrackListBriefResult(TypedDict):
     track: dict[TrackId, TrackListEntry]
 
 
+@register(OS.CISCO_NXOS, "show track list boolean and brief")
 @register(
     OS.CISCO_NXOS,
     r"show track list (?P<subtype>[^\s|]+) brief",

@@ -30,6 +30,12 @@ _ROUTE_LINE_RE = route_line_re(IPV4_ADDRESS)
 _ENTRY_RE = entry_re(IPV4_ADDRESS)
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show route vrf "
+    r"(?P<vrf>(?!(?:all|detail|summary|vrf|interface) )[^\s|]+) ipv4 local",
+    doc_template="show route vrf <vrf> ipv4 local",
+)
 @register(OS.CISCO_IOSXR, r"show route ipv4 next-hop (?P<next_hop>\S+)")
 @register(OS.CISCO_IOSXR, "show route ipv4")
 @register(OS.CISCO_IOSXR, r"show route vrf (?P<vrf>\S+) ipv4")

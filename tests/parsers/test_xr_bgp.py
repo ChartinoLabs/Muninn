@@ -213,7 +213,7 @@ def test_prefix_unknown_lines(runtime: Muninn) -> None:
     """Keep parsing header and path data around unmodeled XR details."""
     cmd = "show ip bgp 70.3.3.3/32"
     text = _capture(cmd)
-    extra = text.replace("  Path #1", "  Not advertised to any peer\n  Path #1")
+    extra = text.replace("  Path #1", "  Unfamiliar header detail\n  Path #1")
     extra = extra.replace(
         "      Origin IGP", "      Connector: type: 1\n      Origin IGP"
     )

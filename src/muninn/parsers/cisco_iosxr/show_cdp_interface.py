@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -31,6 +32,12 @@ class ShowCdpInterfaceResult(TypedDict):
     interfaces: dict[InterfaceName, CdpInterface]
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show cdp interface (?P<interface>(?!.*[|])"
+    rf"(?!(?:all|detail|summary|interface) ){INTERFACE_ARGUMENT})",
+    doc_template="show cdp interface <interface>",
+)
 @register(OS.CISCO_IOSXR, "show cdp interface")
 class ShowCdpInterfaceParser(
     BaseParser[ShowCdpInterfaceResult, "ShowCdpInterfaceResultWithNulls"]

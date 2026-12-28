@@ -88,6 +88,11 @@ def _build_entry(
     return entry
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show evpn evi vpn-id (?P<vpn_id>\d+) mac",
+    doc_template="show evpn evi vpn-id <vpn-id> mac",
+)
 @register(OS.CISCO_IOSXR, "show evpn evi mac")
 class ShowEvpnEviMacParser(
     BaseParser[ShowEvpnEviMacResult, "ShowEvpnEviMacResultWithNulls"]

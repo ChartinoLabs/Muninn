@@ -206,6 +206,12 @@ def _family(rows: list[str]) -> BgpFamily:
 
 @register(
     OS.CISCO_NXOS,
+    r"show bgp l2vpn evpn route-type (?P<route_type>\d+) vrf "
+    r"(?P<vrf>(?!(?:all|summary|interface|vrf|detail)$)[^\s|]+)",
+    doc_template="show bgp l2vpn evpn route-type <route-type> vrf <vrf>",
+)
+@register(
+    OS.CISCO_NXOS,
     r"show bgp l2vpn evpn route-type (?P<route_type>\d+)",
     doc_template="show bgp l2vpn evpn route-type <route-type>",
 )

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -43,6 +44,12 @@ _INTF_LINE = re.compile(
 _YES = "yes"
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show mpls interfaces (?P<interface>(?!.*[|])"
+    rf"(?!(?:all|detail|summary|interface) ){INTERFACE_ARGUMENT})",
+    doc_template="show mpls interfaces <interface>",
+)
 @register(OS.CISCO_IOSXR, "show mpls interfaces")
 @register(OS.CISCO_IOSXR, "show mpls interface")
 class ShowMplsInterfacesParser(

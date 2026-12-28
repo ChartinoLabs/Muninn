@@ -68,6 +68,11 @@ _SECTIONS = {
 }
 
 
+@register(
+    OS.CISCO_NXOS,
+    r"show ip dhcp snooping statistics vlan (?P<vlan>\d+)",
+    doc_template="show ip dhcp snooping statistics vlan <vlan>",
+)
 @register(OS.CISCO_NXOS, "show ip dhcp snooping statistics")
 class ShowIpDhcpSnoopingStatisticsParser(
     BaseParser[
@@ -89,7 +94,7 @@ class ShowIpDhcpSnoopingStatisticsParser(
         positions: tuple[int, ...] = ()
         section = ""
         fields: dict[str, object] = {}
-        for line in lines(output, "show ip dhcp snooping statistics"):
+        for line in lines(output, r"show ip dhcp snooping statistics(?: vlan \d+)?"):
             if " ".join(line.split()) == "Message Type Rx Tx Drops":
                 positions = tuple(
                     line.index(word) + len(word) for word in ("Rx", "Tx", "Drops")

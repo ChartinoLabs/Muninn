@@ -82,6 +82,8 @@ class BgpPrefixPathModel(MuninnModel):
     source_afi: str | None = None
     source_vrf: str | None = None
     source_rd: str | None = None
+    connector_type: int | None = None
+    connector_value: str | None = None
     sids: (
         dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], SidModel]
         | None
@@ -121,6 +123,7 @@ class ShowBgpVrfIpv4UnicastPrefixModel(MuninnModel):
         ]
         | None
     ) = None
+    not_advertised: bool | None = None
     prefix: str | None = None
     rd: str | None = None
     brib_version: int | None = None
@@ -252,6 +255,7 @@ class ShowBgpPrefixDetailModel(MuninnModel):
         ]
         | None
     ) = None
+    not_advertised: bool | None = None
     prefix: str | None = None
     rd: str | None = None
     brib_version: int | None = None
@@ -261,6 +265,7 @@ class ShowBgpPrefixDetailModel(MuninnModel):
     best_path: int | None = None
     advertised_address_family: str | None = None
     flags: str | None = None
+    srv6_vpn_sid: str | None = None
     paths: (
         dict[
             Annotated[str, SchemaDoc(text="Path number from the path heading.")],

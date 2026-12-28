@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE
+from muninn.patterns import IPV4_ADDRESS, IPV4_ADDRESS_RE, IPV4_PREFIX
 from muninn.registry import register
 from muninn.schema import NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
@@ -85,6 +85,8 @@ class _PathAttributes(TypedDict):
 class BgpPrefixPath(_PathAttributes):
     """Schema for one path to the prefix."""
 
+    connector_type: NotRequired[int]
+    connector_value: NotRequired[str]
     sids: NotRequired[dict[SegmentId, Sid]]
     additional_next_hops: NotRequired[
         dict[NextHopAddress, dict[NeighborAddress, AdditionalHop]]
@@ -97,6 +99,7 @@ class _PrefixAttributes(TypedDict):
     advertised_update_groups: NotRequired[list[str]]
     advertised_groups: NotRequired[dict[GroupType, list[str]]]
     advertised_peers: NotRequired[dict[PeerType, list[str]]]
+    not_advertised: NotRequired[bool]
     prefix: NotRequired[str]
     rd: NotRequired[str]
     brib_version: NotRequired[int]
@@ -285,8 +288,16 @@ def _continued(previous: str, line: str) -> bool:
     return False
 
 
-def _srv6(path: BgpPrefixPath, line: str) -> None:
-    if m := re.fullmatch(r"Originator: (\S+), Cluster list: (.+)", line):
+def _path_extensions(path: BgpPrefixPath, line: str) -> None:
+    # This parser historically ignored unfamiliar path attributes.
+    if m := re.fullmatch(rf"Connector: type: (\d+|{MISSING}), Value:\s*(\S+)", line):
+        if "connector_type" in path or "connector_value" in path:
+            return
+        if m[1].isdecimal():
+            path["connector_type"] = int(m[1])
+        if not placeholder(m[2]):
+            path["connector_value"] = m[2]
+    elif m := re.fullmatch(r"Originator: (\S+), Cluster list: (.+)", line):
         path.update(originator=m[1], cluster_list=m[2].split(", "))
     elif m := re.fullmatch(r"PSID-Type:(\S+), SubTLV Count:(\d+)", line):
         path.update(psid_type=m[1], sub_tlv_count=int(m[2]))
@@ -306,6 +317,13 @@ def _srv6(path: BgpPrefixPath, line: str) -> None:
             )
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp vpnv4 unicast vrf "
+    r"(?P<vrf>(?!(?:all|detail|summary|vrf|interface) )[^\s|]+) "
+    rf"(?P<prefix>{IPV4_PREFIX})",
+    doc_template="show bgp vpnv4 unicast vrf <vrf> <prefix>",
+)
 @register(
     OS.CISCO_IOSXR,
     rf"show ip bgp (?P<prefix>{IPV4_ADDRESS}(?:/\d+)?)",
@@ -355,7 +373,9 @@ class ShowBgpVrfIpv4UnicastPrefixParser(
     @classmethod
     def _header_line(cls, result: ShowBgpVrfIpv4UnicastPrefixResult, line: str) -> None:
         """Record one line of the entry header, before the first path."""
-        if (match := _ENTRY_RE.match(line)) is not None:
+        if line == "Not advertised to any peer":
+            result["not_advertised"] = True
+        elif (match := _ENTRY_RE.match(line)) is not None:
             result["prefix"] = match["prefix"]
             if match["rd"]:
                 result["rd"] = match["rd"]
@@ -414,7 +434,7 @@ class ShowBgpVrfIpv4UnicastPrefixParser(
                 if _AS_PATH_RE.fullmatch(line) or _NEXT_HOP_RE.match(line):
                     items = None
                 _path_line(path, line)
-                _srv6(path, line)
+                _path_extensions(path, line)
 
         if "prefix" not in result:
             msg = "No BGP routing table entry found in output"
@@ -461,6 +481,7 @@ class DetailResult(_PrefixAttributes):
 
     advertised_address_family: NotRequired[str]
     flags: NotRequired[str]
+    srv6_vpn_sid: NotRequired[str]
     paths: NotRequired[dict[BgpPathNumber, DetailPath]]
 
 
@@ -502,6 +523,9 @@ def _detail_header(result: DetailResult, line: str) -> None:
         result["prefix"] = m["prefix"]
         if m["rd"] and not placeholder(m["rd"]):
             result["rd"] = m["rd"]
+    elif line == "Not advertised to any peer":
+        check_new(result, "not_advertised", line)
+        result["not_advertised"] = True
     elif re.fullmatch(r"Versions:|Process\s+bRIB/RIB\s+SendTblVer", line):
         return
     elif not fields(
@@ -512,6 +536,7 @@ def _detail_header(result: DetailResult, line: str) -> None:
             r"Last Modified: (?P<last_modified>.+)",
             r"Paths: \((?P<n_paths_available>\S+) available"
             r"(?:, best #(?P<n_best_path>\S+))?\)",
+            r"SRv6-VPN SID: (?P<srv6_vpn_sid>\S+)",
             r"Flags: (?P<flags>\S+);",
         ),
     ):
@@ -622,6 +647,17 @@ _AF_PREFIX = (
 )
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp (?P<address_family>ipv[46]) unicast (?P<prefix>[\da-f.:]+/\d+) detail",
+    doc_template="show bgp <address-family> unicast <prefix> detail",
+)
+@register(
+    OS.CISCO_IOSXR,
+    r"show bgp l2vpn evpn rd (?P<rd>[\d.]+:\d+) "
+    r"(?P<prefix>(?:\[[^\s|\]]+\])+/\d+) detail",
+    doc_template="show bgp l2vpn evpn rd <rd> <prefix> detail",
+)
 @register(
     OS.CISCO_IOSXR,
     r"show bgp vrf (?P<vrf>[^\s|]+) " + _AF_PREFIX + r" detail",
