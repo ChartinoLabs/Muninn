@@ -719,14 +719,29 @@ class ShowIpRouteMulticastParser(
         return _parse_routes(rows, multicast=True)
 
 
+# The filtered commands print the same table with fewer rows. IOS-XE has separate
+# parsers for "show ip route ospf" and "show ip route isis".
+_PROTOCOL = "bgp|connected|eigrp|lisp|local|mobile|nhrp|odr|rip|static"
+
+
 @register(
     OS.CISCO_IOS,
-    rf"show ip route vrf (?P<vrf>{VRF_ARGUMENT}) (?P<protocol>static|bgp|connected)",
+    rf"show ip route (?P<protocol>{_PROTOCOL}|isis|ospf)",
+    doc_template="show ip route <protocol>",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show ip route (?P<protocol>{_PROTOCOL})",
+    doc_template="show ip route <protocol>",
+)
+@register(
+    OS.CISCO_IOS,
+    rf"show ip route vrf (?P<vrf>{VRF_ARGUMENT}) (?P<protocol>{_PROTOCOL}|isis|ospf)",
     doc_template="show ip route vrf <vrf> <protocol>",
 )
 @register(
     OS.CISCO_IOSXE,
-    rf"show ip route vrf (?P<vrf>{VRF_ARGUMENT}) (?P<protocol>static|bgp|connected)",
+    rf"show ip route vrf (?P<vrf>{VRF_ARGUMENT}) (?P<protocol>{_PROTOCOL}|isis|ospf)",
     doc_template="show ip route vrf <vrf> <protocol>",
 )
 @register(OS.CISCO_IOS, "show ip route")
