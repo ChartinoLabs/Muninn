@@ -1,0 +1,93 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show ip pim neighbor",
+  "schema": {
+    "name": "ShowIpPimVrfNeighborResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "PimNeighbor",
+              "fields": {
+                "uptime": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "expires": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "version": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "dr_priority": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "capabilities": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "PIM neighbors with and without the designated router flag",
+      "input": "\nPIM Neighbor Table\nMode: B - Bidir Capable, DR - Designated Router, N - Default DR Priority,\n      P - Proxy Capable, S - State Refresh Capable, G - GenID Capable,\n      L - DR Load-balancing Capable\nNeighbor          Interface                Uptime/Expires    Ver   DR\nAddress                                                            Prio/Mode\n192.168.4.1       Port-channel1.100        4w4d/00:01:40     v2    1 / S P G\n192.168.205.2     GigabitEthernet0/2/3.100 4w4d/00:01:19     v2    1 / DR B S P G\n    \n    ",
+      "expected": {
+        "neighbors": {
+          "Port-channel1.100": {
+            "192.168.4.1": {
+              "uptime": "4w4d",
+              "expires": "00:01:40",
+              "version": "v2",
+              "dr_priority": "1",
+              "capabilities": [
+                "S",
+                "P",
+                "G"
+              ]
+            }
+          },
+          "GigabitEthernet0/2/3.100": {
+            "192.168.205.2": {
+              "uptime": "4w4d",
+              "expires": "00:01:19",
+              "version": "v2",
+              "dr_priority": "1",
+              "capabilities": [
+                "B",
+                "S",
+                "P",
+                "G"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
