@@ -77,6 +77,8 @@ class BgpPrefixPathWithNulls(TypedDict):
     source_afi: str | None
     source_vrf: str | None
     source_rd: str | None
+    connector_type: int | None
+    connector_value: str | None
     sids: (
         dict[Annotated[str, SchemaDoc(text="SRv6 segment identifier.")], SidWithNulls]
         | None
@@ -116,6 +118,7 @@ class ShowBgpVrfIpv4UnicastPrefixResultWithNulls(TypedDict):
         ]
         | None
     )
+    not_advertised: bool | None
     prefix: str | None
     rd: str | None
     brib_version: int | None
@@ -245,6 +248,7 @@ class DetailResultWithNulls(TypedDict):
         ]
         | None
     )
+    not_advertised: bool | None
     prefix: str | None
     rd: str | None
     brib_version: int | None
@@ -254,6 +258,7 @@ class DetailResultWithNulls(TypedDict):
     best_path: int | None
     advertised_address_family: str | None
     flags: str | None
+    srv6_vpn_sid: str | None
     paths: (
         dict[
             Annotated[str, SchemaDoc(text="Path number from the path heading.")],

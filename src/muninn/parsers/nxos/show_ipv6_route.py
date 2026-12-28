@@ -162,6 +162,7 @@ def _handle_nexthop_line(state: _ParseState, stripped: str) -> bool:
     return True
 
 
+@register(OS.CISCO_NXOS, "show ipv6 route vrf all")
 @register(OS.CISCO_NXOS, "show ipv6 route")
 class ShowIpv6RouteParser(
     BaseParser[ShowIpv6RouteResult, "ShowIpv6RouteResultWithNulls"]

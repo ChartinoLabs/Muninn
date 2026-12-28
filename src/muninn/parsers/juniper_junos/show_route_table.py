@@ -72,7 +72,7 @@ class RoutingTableEntry(TableCounts):
 
 ShowRouteTableResult = dict[TableName, RoutingTableEntry]
 
-_DESTINATION = r"(?:\S+/\d+|\d+)"
+_DESTINATION = r"(?:\S+/\d+|\d+(?:\(S=\d+\))?)"
 _ROUTE = re.compile(
     rf"(?:(?P<prefix>{_DESTINATION})\s+)?(?P<active>[*+-]?)"
     rf"\[(?P<protocol>[^/\s]+)/(?P<pref>{COUNT})(?:/(?P<pref2>-?\d+|{COUNT}))?\]\s+"
@@ -138,7 +138,7 @@ def _continuation(entry: RouteEntry, line: str) -> None:
             entry["as_path"] = m[1]
         if populated(m[2]):
             entry["validation_state"] = m[2]
-    elif line == "Reject" and "action" not in entry:
+    elif line in {"Reject", "MultiRecv"} and "action" not in entry:
         entry["action"] = line
     else:
         raise ValueError(f"Invalid route continuation: {line}")
@@ -167,6 +167,18 @@ def _routes(rows: list[str]) -> dict[str, PrefixEntry]:
     return prefixes
 
 
+@register(
+    OS.JUNIPER_JUNOS,
+    r"show route protocol ospf"
+    r"(?: table (?P<table>"
+    r"(?!(?:detail|summary|all|vrf|interface|extensive)$)[^\s|]+))?",
+    doc_template="show route protocol ospf [table <table>]",
+)
+@register(
+    OS.JUNIPER_JUNOS,
+    r"show route protocol static (?P<prefix>[\da-f.:]*[.:][\da-f.:]+(?:/\d+)?)",
+    doc_template="show route protocol static <prefix>",
+)
 @register(
     OS.JUNIPER_JUNOS,
     r"show route table (?P<table>[^\s|]+) label-switched-path (?P<name>[^\s|]+)",

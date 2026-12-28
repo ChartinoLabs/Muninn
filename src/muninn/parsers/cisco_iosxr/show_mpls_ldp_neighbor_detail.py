@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import AddressFamily, LdpPeerId, SchemaDoc
 from muninn.tags import ParserTag
@@ -306,6 +307,14 @@ class _Block:
             protection["duration_seconds"] = int(match.group("duration"))
 
 
+@register(
+    OS.CISCO_IOSXR,
+    r"show mpls ldp neighbor vrf "
+    r"(?P<vrf>(?!(?:all|vrf|interface|detail|summary) )[^\s|]+) "
+    r"(?P<interface>(?!.*[|])"
+    rf"(?!(?:all|detail|summary|interface) ){INTERFACE_ARGUMENT}) detail",
+    doc_template="show mpls ldp neighbor vrf <vrf> <interface> detail",
+)
 @register(
     OS.CISCO_IOSXR,
     r"show mpls ldp(?: vrf (?P<vrf>\S+))? neighbor"

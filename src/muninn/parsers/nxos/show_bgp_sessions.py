@@ -193,6 +193,7 @@ def _try_parse_single_neighbor(
     return False
 
 
+@register(OS.CISCO_NXOS, "show bgp sessions vrf all")
 @register(OS.CISCO_NXOS, "show bgp sessions")
 class ShowBgpSessionsParser(
     BaseParser["ShowBgpSessionsResult", "ShowBgpSessionsResultWithNulls"]

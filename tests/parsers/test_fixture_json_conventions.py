@@ -626,6 +626,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "cisco_iosxr/show_evpn_evi_mac_private/004_srv6_history/expected.json",
         # BGP paths can share a network and next hop within one RD, as in
         # the EVPN capture. These tables do not print a unique path ID.
+        # Local SID paths have no identifier and can share a SID.
+        "cisco_iosxr/show_bgp_vrf_SRV6_L3VPN_BE_ipv6_unicast_local-sids/001_wrapped/expected.json",
+        "cisco_iosxr/show_bgp_vrf_SRV6_L3VPN_BE_ipv4_unicast_local-sids/001_ipv4/expected.json",
         "cisco_iosxr/show_bgp_vrf/001_basic/expected.json",
         # BGP paths can share both prefix and next hop. Trigger histories
         # have repeated timestamps and thread IDs and preserve event order.
@@ -671,6 +674,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # Connected hops omit the gateway and recursive hops can omit the
         # interface. Detail paths can include backup descriptors and lack
         # a consistent ID, even when some blocks print an NHID.
+        "cisco_iosxr/show_route_vrf_VRF1_ipv4_local/001_connected/expected.json",
         "cisco_iosxr/show_route_ipv4/001_mixed_protocols_ecmp/expected.json",
         "cisco_iosxr/show_route_ipv4/002_isis_frr_backup/expected.json",
         "cisco_iosxr/show_route_ipv4/003_ospf_external_candidate_default/expected.json",
@@ -805,6 +809,9 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "juniper_junos/traceroute_10.135.0.2_no-resolve/001_hops/expected.json",
         # routes uses list-of-dicts because a prefix can have multiple routes
         # from the same protocol; next_hops has no natural unique key for ECMP.
+        "juniper_junos/show_route_protocol_static_ipv6/001_wrapped/expected.json",
+        "juniper_junos/show_route_protocol_ospf/001_multiple_tables/expected.json",
+        "juniper_junos/show_route_protocol_static_10.169.14.240_32/001_multiple_tables/expected.json",
         "juniper_junos/show_route/001_basic/expected.json",
         # Junos BGP paths can repeat a protocol and next hop. MPLS operations
         # and ECMP hops are ordered, and local routes can lack a hop address.

@@ -334,6 +334,7 @@ def _normalize_interface_name(raw_name: str) -> str:
     return canonical_interface_name(raw_name, os=OS.CISCO_NXOS)
 
 
+@register(OS.CISCO_NXOS, "show ip ospf interface vrf all")
 @register(OS.CISCO_NXOS, "show ip ospf interface")
 class ShowIpOspfInterfaceParser(
     BaseParser[ShowIpOspfInterfaceResult, "ShowIpOspfInterfaceResultWithNulls"]
