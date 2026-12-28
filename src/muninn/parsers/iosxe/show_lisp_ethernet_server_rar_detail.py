@@ -5,11 +5,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._fields import add
-from muninn.patterns import MAC_ADDRESS
 from muninn.registry import register
 from muninn.tags import ParserTag
 
-from ._lisp_reports import ROUTER
+from ._lisp_reports import IID, MAC_EID, ROUTER
 from ._lisp_resolution import (
     HardwareAddress,
     HardwareRegistration,
@@ -39,8 +38,15 @@ class LispReverseAddressResolutionDetailResult(TypedDict):
 
 @register(
     OS.CISCO_IOSXE,
+    rf"show lisp all {IID} ethernet server reverse-address-resolution "
+    rf"(?:detail|(?P<mac>{MAC_EID}))",
+    doc_template="show lisp all instance-id <instance-id> ethernet server "
+    "reverse-address-resolution {detail | <mac>}",
+)
+@register(
+    OS.CISCO_IOSXE,
     rf"{ROUTER} ethernet server reverse-address-resolution"
-    rf" (?:detail|(?P<mac>{MAC_ADDRESS}(?:/\d+)?))",
+    rf" (?:detail|(?P<mac>{MAC_EID}))",
     doc_template=(
         "show lisp [<lisp-id>] instance-id <instance-id>"
         " ethernet server reverse-address-resolution {detail | <mac>}"

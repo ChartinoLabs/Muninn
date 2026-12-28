@@ -575,6 +575,11 @@ def _statistics(rows: list[str], iid: str | None) -> tuple[str | None, Statistic
 )
 @register(
     OS.CISCO_IOSXE,
+    r"show lisp instance-id (?P<instance_id>\d+) ethernet statistics",
+    doc_template="show lisp instance-id <instance-id> ethernet statistics",
+)
+@register(
+    OS.CISCO_IOSXE,
     rf"show lisp (?:locator-table (?P<locator_table>{NAME}) )?"
     r"instance-id (?P<instance_id>\d+|\*) (?P<service>ipv4|ipv6) statistics",
     doc_template="show lisp [locator-table <locator-table>] instance-id "

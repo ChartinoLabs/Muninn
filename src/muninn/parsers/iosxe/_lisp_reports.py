@@ -33,6 +33,8 @@ NAME = (
     r"remote|remote-locator-set|route-import|session|site|site-id|state|"
     r"ipv4|ipv6|ethernet|named-services|\*)(?: |$))[^\s|]+"
 )
+# Keep the older NAME registrations compatible with names such as "interface".
+SCOPE_NAME = rf"(?!(?:interface|default-etrs|any-mac)(?: |$)){NAME}"
 SERVICE = r"(?P<service>ipv4|ipv6|ethernet|named-services)"
 IP_AF = r"(?P<address_family>ipv4|ipv6)"
 AF = r"(?P<address_family>ipv4|ipv6|ethernet)"

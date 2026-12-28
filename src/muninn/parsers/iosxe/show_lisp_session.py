@@ -12,7 +12,7 @@ from muninn.registry import register
 from muninn.schema import VrfName
 from muninn.tags import ParserTag
 
-from ._lisp_reports import NAME, Endpoint
+from ._lisp_reports import NAME, SCOPE_NAME, Endpoint
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_lisp_session import LispResultWithNulls
@@ -95,6 +95,11 @@ def _session(line: str, has_rtt: bool, gaps: tuple[int, ...]) -> tuple[str, Sess
     OS.CISCO_IOSXE,
     rf"show lisp vrf (?P<vrf>{NAME}) session established",
     doc_template="show lisp vrf <vrf> session established",
+)
+@register(
+    OS.CISCO_IOSXE,
+    rf"show lisp vrf (?P<vrf>{SCOPE_NAME}) session",
+    doc_template="show lisp vrf <vrf> session",
 )
 @register(OS.CISCO_IOSXE, "show lisp session")
 class ShowLispSessionParser(BaseParser[LispResult, "LispResultWithNulls"]):

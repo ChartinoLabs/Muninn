@@ -55,6 +55,7 @@ def _router(lines: Lines) -> Router:
     return router
 
 
+@register(OS.CISCO_IOSXE, "show lisp all")
 @register(OS.CISCO_IOSXE, "show lisp")
 @register(
     OS.CISCO_IOSXE,
