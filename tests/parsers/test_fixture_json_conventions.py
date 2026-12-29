@@ -80,6 +80,15 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # FortiOS traffic events have a display order and can repeat a log ID.
+        "fortinet_fortios/execute_log_display/001_traffic/expected.json",
+        # Paths can share an outgoing interface, and connected paths lack a gateway.
+        "fortinet_fortios/get_router_info_routing-table_all/001_multipath/expected.json",
+        # Elections are ordered. Reports lack indexes and can share masked serials.
+        "fortinet_fortios/get_system_ha_status/001_legacy/expected.json",
+        "fortinet_fortios/get_system_ha_status/003_ha_indexes/expected.json",
+        "fortinet_fortios/get_system_ha_status/004_masked/expected.json",
+        "fortinet_fortios/get_system_ha_status/005_warnings/expected.json",
         # Disabled and dynamic entries can share a list name and address.
         "mikrotik_routeros/ip_firewall_address-list_print_terse/001_ipv4/expected.json",
         "mikrotik_routeros/ip_firewall_address-list_print_terse/002_ipv6/expected.json",

@@ -10,6 +10,7 @@ from muninn.os import (
     CiscoISE,
     CiscoNXOS,
     CiscoViptela,
+    FortinetFortiOS,
     HuaweiVRP,
     MikroTikRouterOS,
     OperatingSystem,
@@ -36,6 +37,18 @@ class TestOperatingSystem:
         assert CiscoACI.name == "cisco_aci"
         assert "aci" in CiscoACI.aliases
         assert not set(CiscoACI.aliases) & set(CiscoNXOS.aliases)
+
+    def test_fortinet_fortios(self) -> None:
+        """All FortiOS aliases resolve to the same platform."""
+        assert FortinetFortiOS.name == "fortinet_fortios"
+        assert resolve_os(FortinetFortiOS) is OS.FORTINET_FORTIOS
+        for alias in ("fortinet_fortios", "FortiOS", "Fortinet", "FortiGate"):
+            assert resolve_os(alias) is OS.FORTINET_FORTIOS
+
+    @pytest.mark.parametrize("name", ["port1", "wan1", "internal", "Gi1", "Vl10"])
+    def test_fortios_interfaces(self, name: str) -> None:
+        """FortiOS interface names are literal, including user-defined names."""
+        assert canonical_interface_name(name, os=OS.FORTINET_FORTIOS) == name
 
     def test_huawei_vrp(self) -> None:
         """All VRP aliases resolve to the Huawei platform."""
@@ -117,6 +130,7 @@ class TestDisplayName:
             (OS.CISCO_IOSXR, "Cisco IOS-XR"),
             (OS.CISCO_IOS, "Cisco IOS"),
             (OS.ARISTA_EOS, "Arista EOS"),
+            (OS.FORTINET_FORTIOS, "Fortinet FortiOS"),
             (OS.HUAWEI_VRP, "Huawei VRP"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),

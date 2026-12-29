@@ -96,6 +96,14 @@ class AristaEOS(OperatingSystem):
     aliases = ("arista_eos", "eos", "arista")
 
 
+class FortinetFortiOS(OperatingSystem):
+    """Fortinet FortiOS."""
+
+    name = "fortinet_fortios"
+    display_name = "Fortinet FortiOS"
+    aliases = ("fortinet_fortios", "fortios", "fortinet", "fortigate")
+
+
 class HuaweiVRP(OperatingSystem):
     """Huawei Versatile Routing Platform."""
 
@@ -180,6 +188,7 @@ class OS(Enum):
     CISCO_IOSXR = CiscoIOSXR
     CISCO_IOS = CiscoIOS
     ARISTA_EOS = AristaEOS
+    FORTINET_FORTIOS = FortinetFortiOS
     HUAWEI_VRP = HuaweiVRP
     JUNIPER_JUNOS = JuniperJunos
     PALOALTO_PANOS = PaloAltoPanOS
