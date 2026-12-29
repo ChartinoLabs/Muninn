@@ -66,6 +66,7 @@ _VLAN_PREFIX_PATTERN = re.compile(
 # own naming conventions (e.g. lo0, eth0, ge-0/0/0) that must not be rewritten.
 _NETUTILS_PASSTHROUGH_OSES = frozenset(
     {
+        OS.FORTINET_FORTIOS,
         OS.JUNIPER_JUNOS,
         OS.MIKROTIK_ROUTEROS,
         OS.NOKIA_SROS,
