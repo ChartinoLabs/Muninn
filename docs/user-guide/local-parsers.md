@@ -36,6 +36,12 @@ mn = muninn.Muninn()
 mn.load_local_parsers(paths=["/path/to/my-parsers"])
 ```
 
+Each directory has its own import namespace. Two projects can use the same
+package or module name without sharing parsers. Muninn no longer adds the
+directory to Python's global import path. If a parser used
+`from helpers import parse_row` to load a neighboring `helpers.py`, change it
+to `from .helpers import parse_row`.
+
 ## Writing a Local Parser
 
 Local parsers follow the same structure as built-in parsers. Create a Python file in your local parser directory:

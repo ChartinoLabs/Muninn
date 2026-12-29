@@ -9,9 +9,12 @@ import pkgutil
 import re
 import sys
 import threading
+from importlib.machinery import ModuleSpec
+from importlib.util import module_from_spec
 from pathlib import Path
 from types import ModuleType
 from typing import Any, Protocol, cast
+from uuid import NAMESPACE_URL, uuid5
 
 from muninn.config import Configuration, ExecutionMode
 from muninn.exceptions import (
@@ -1049,6 +1052,18 @@ def _shared_builtin_registry() -> tuple[RuntimeRegistry, tuple[str, ...]]:
         return _builtin_registry
 
 
+def _local_package_prefix(root: Path) -> str:
+    """Give each resolved overlay path its own import namespace."""
+    name = f"_muninn_local_{uuid5(NAMESPACE_URL, root.as_uri()).hex}"
+    if name not in sys.modules:
+        # A namespace package lets Python resolve relative imports normally
+        # without adding the overlay directory to the process-wide sys.path.
+        spec = ModuleSpec(name, loader=None, is_package=True)
+        spec.submodule_search_locations = [str(root)]
+        sys.modules.setdefault(name, module_from_spec(spec))
+    return name + "."
+
+
 def _import_local_parsers(
     registry: RuntimeRegistry,
     paths: list[str | Path] | tuple[str | Path, ...],
@@ -1061,14 +1076,11 @@ def _import_local_parsers(
             msg = f"Parser path does not exist or is not a directory: {resolved_path}"
             raise ValueError(msg)
 
-        path_str = str(resolved_path)
-        if path_str not in sys.path:
-            sys.path.insert(0, path_str)
-
-        for module_info in pkgutil.walk_packages([path_str]):
+        prefix = _local_package_prefix(resolved_path)
+        for module_info in pkgutil.walk_packages([str(resolved_path)], prefix=prefix):
             module = importlib.import_module(module_info.name)
             _register_module_parsers(registry, module, source="local")
-            imported_modules.append(module_info.name)
+            imported_modules.append(module_info.name.removeprefix(prefix))
     return imported_modules
 
 
