@@ -12,6 +12,7 @@ from muninn.os import (
     CiscoNXOS,
     CiscoViptela,
     FortinetFortiOS,
+    HPComware,
     HuaweiVRP,
     MikroTikRouterOS,
     OperatingSystem,
@@ -60,6 +61,36 @@ class TestOperatingSystem:
     def test_fortios_interfaces(self, name: str) -> None:
         """FortiOS interface names are literal, including user-defined names."""
         assert canonical_interface_name(name, os=OS.FORTINET_FORTIOS) == name
+
+    def test_hp_comware(self) -> None:
+        """Resolve Comware class and aliases."""
+        assert HPComware.name == "hp_comware"
+        assert resolve_os(HPComware) is OS.HP_COMWARE
+        for alias in ("hp_comware", "Comware", "HPE_Comware"):
+            assert resolve_os(alias) is OS.HP_COMWARE
+
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("GE0/0.1", "GigabitEthernet0/0.1"),
+            ("M-GE0/0/0", "M-GigabitEthernet0/0/0"),
+            ("XGE1/0/47", "Ten-GigabitEthernet1/0/47"),
+            ("FGE1/0/2", "FortyGigE1/0/2"),
+            ("BAGG10", "Bridge-Aggregation10"),
+            ("RAGG40", "Route-Aggregation40"),
+            ("Vlan1", "Vlan-interface1"),
+            ("Loop0", "LoopBack0"),
+            ("InLoop0", "InLoopBack0"),
+            ("REG0", "Register-Tunnel0"),
+            ("E-Ch2/0:0", "Eth-channel2/0:0"),
+            ("M-E1/0/0/0", "M-E1/0/0/0"),
+            ("Vlan-interface1", "Vlan-interface1"),
+            ("NULL0", "NULL0"),
+        ],
+    )
+    def test_comware_interfaces(self, name: str, expected: str) -> None:
+        """Use Comware spellings and preserve unrecognized types."""
+        assert canonical_interface_name(name, os=OS.HP_COMWARE) == expected
 
     def test_huawei_vrp(self) -> None:
         """All VRP aliases resolve to the Huawei platform."""
@@ -143,6 +174,7 @@ class TestDisplayName:
             (OS.ARISTA_EOS, "Arista EOS"),
             (OS.FORTINET_FORTIOS, "Fortinet FortiOS"),
             (OS.ARUBA_AOSCX, "Aruba AOS-CX"),
+            (OS.HP_COMWARE, "HP Comware"),
             (OS.HUAWEI_VRP, "Huawei VRP"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),

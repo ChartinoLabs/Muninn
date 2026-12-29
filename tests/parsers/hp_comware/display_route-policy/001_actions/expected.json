@@ -1,0 +1,40 @@
+{
+    "route_policies": {
+        "ACTIVE_OUT": {
+            "10": {
+                "action": "Permit",
+                "if_match": [
+                    "ip address prefix-list pl_customer_only"
+                ]
+            }
+        },
+        "BACKUP_ACT_OUT": {
+            "10": {
+                "action": "Permit",
+                "if_match": [
+                    "ip address prefix-list pl_customer_only"
+                ],
+                "apply": [
+                    "community 1111:135"
+                ]
+            },
+            "99": {
+                "action": "Deny"
+            }
+        },
+        "BACKUP_SBY_OUT": {
+            "10": {
+                "action": "Permit",
+                "if_match": [
+                    "ip address prefix-list pl_customer_only"
+                ],
+                "apply": [
+                    "community 1111:130"
+                ]
+            },
+            "99": {
+                "action": "Deny"
+            }
+        }
+    }
+}

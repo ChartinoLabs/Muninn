@@ -112,6 +112,14 @@ class ArubaAOSCX(OperatingSystem):
     aliases = ("aruba_aoscx", "aoscx", "aos-cx", "aos_cx")
 
 
+class HPComware(OperatingSystem):
+    """HP Comware."""
+
+    name = "hp_comware"
+    display_name = "HP Comware"
+    aliases = ("hp_comware", "comware", "hpe_comware")
+
+
 class HuaweiVRP(OperatingSystem):
     """Huawei Versatile Routing Platform."""
 
@@ -198,6 +206,7 @@ class OS(Enum):
     ARISTA_EOS = AristaEOS
     FORTINET_FORTIOS = FortinetFortiOS
     ARUBA_AOSCX = ArubaAOSCX
+    HP_COMWARE = HPComware
     HUAWEI_VRP = HuaweiVRP
     JUNIPER_JUNOS = JuniperJunos
     PALOALTO_PANOS = PaloAltoPanOS

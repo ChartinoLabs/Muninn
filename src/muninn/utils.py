@@ -27,6 +27,25 @@ _IOS_VIRTUAL_PPP_PATTERN = re.compile(
     r"^Vp(?P<suffix>\d.*)$",
 )
 
+# Only expand types with a corresponding Comware long form.
+_COMWARE_PREFIX_MAP = {
+    "ge": "GigabitEthernet",
+    "m-ge": "M-GigabitEthernet",
+    "xge": "Ten-GigabitEthernet",
+    "fge": "FortyGigE",
+    "bagg": "Bridge-Aggregation",
+    "ragg": "Route-Aggregation",
+    "vlan": "Vlan-interface",
+    "loop": "LoopBack",
+    "inloop": "InLoopBack",
+    "reg": "Register-Tunnel",
+    "e-ch": "Eth-channel",
+}
+_COMWARE_PREFIX_PATTERN = re.compile(
+    r"^(?P<prefix>" + "|".join(_COMWARE_PREFIX_MAP) + r")(?P<suffix>\d.*)$",
+    re.IGNORECASE,
+)
+
 # VRP uses its own interface types, including Eth-Trunk, MEth and 40GE.
 _VRP_PREFIX_MAP = {
     "ge": "GigabitEthernet",
@@ -138,6 +157,9 @@ def canonical_interface_name(name: str, *, os: OS) -> str:
     Returns:
         Canonical interface name string.
     """
+    if os is OS.HP_COMWARE:
+        return _apply_prefix_map(name, _COMWARE_PREFIX_PATTERN, _COMWARE_PREFIX_MAP)
+
     if os is OS.HUAWEI_VRP:
         return _apply_prefix_map(name, _VRP_PREFIX_PATTERN, _VRP_PREFIX_MAP)
 

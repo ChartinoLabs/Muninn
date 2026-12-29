@@ -1,0 +1,25 @@
+{
+    "route_policies": {
+        "active_out": {
+            "10": {
+                "action": "Permit",
+                "if_match": [
+                    "ip address prefix-list pl_customer_only"
+                ]
+            }
+        },
+        "test_policy": {
+            "10": {
+                "action": "Permit",
+                "if_match": [
+                    "cost 10",
+                    "ip address prefix-list pl_customer_only"
+                ],
+                "apply": [
+                    "community 1111:100",
+                    "local-preference 200"
+                ]
+            }
+        }
+    }
+}
