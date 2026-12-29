@@ -87,6 +87,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Cisco IOS-XR | `iosxr`, `cisco_iosxr`, `ios-xr` |
 | Arista EOS | `arista_eos`, `eos`, `arista` |
 | Fortinet FortiOS | `fortinet_fortios`, `fortios`, `fortinet`, `fortigate` |
+| Aruba AOS-CX | `aruba_aoscx`, `aoscx`, `aos-cx`, `aos_cx` |
 | Huawei VRP | `huawei_vrp`, `huawei`, `vrp` |
 | Juniper Junos | `juniper_junos`, `junos`, `juniper` |
 | Palo Alto PAN-OS | `paloalto_panos`, `panos`, `paloalto`, `pan-os` |

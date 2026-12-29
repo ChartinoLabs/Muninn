@@ -104,6 +104,14 @@ class FortinetFortiOS(OperatingSystem):
     aliases = ("fortinet_fortios", "fortios", "fortinet", "fortigate")
 
 
+class ArubaAOSCX(OperatingSystem):
+    """Aruba AOS-CX switches."""
+
+    name = "aruba_aoscx"
+    display_name = "Aruba AOS-CX"
+    aliases = ("aruba_aoscx", "aoscx", "aos-cx", "aos_cx")
+
+
 class HuaweiVRP(OperatingSystem):
     """Huawei Versatile Routing Platform."""
 
@@ -189,6 +197,7 @@ class OS(Enum):
     CISCO_IOS = CiscoIOS
     ARISTA_EOS = AristaEOS
     FORTINET_FORTIOS = FortinetFortiOS
+    ARUBA_AOSCX = ArubaAOSCX
     HUAWEI_VRP = HuaweiVRP
     JUNIPER_JUNOS = JuniperJunos
     PALOALTO_PANOS = PaloAltoPanOS
