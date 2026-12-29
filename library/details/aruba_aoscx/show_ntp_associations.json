@@ -1,0 +1,109 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show ntp associations",
+  "schema": {
+    "name": "ShowNtpAssociationsResult",
+    "fields": {
+      "associations": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "NTP association ID.",
+          "value": {
+            "name": "Association",
+            "fields": {
+              "marker": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "remote": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ref_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stratum": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "last": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "poll": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "reach": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "NTP peer markers, polling intervals, and reach registers",
+      "input": "----------------------------------------------------------------------\n ID            NAME          REMOTE          REF-ID ST LAST POLL REACH\n----------------------------------------------------------------------\n* 1  10.0.0.1  10.0.0.1     169.254.0.1  4  580 1024   377\n+ 2 10.0.0.2 10.0.0.2     169.254.0.1  4  113 1024   377\n+ 3   10.0.0.3   10.0.0.3     169.254.0.1  4 1059 1024   377\n----------------------------------------------------------------------",
+      "expected": {
+        "associations": {
+          "1": {
+            "name": "10.0.0.1",
+            "remote": "10.0.0.1",
+            "ref_id": "169.254.0.1",
+            "stratum": 4,
+            "last": 580,
+            "poll": 1024,
+            "reach": "377",
+            "marker": "*"
+          },
+          "2": {
+            "name": "10.0.0.2",
+            "remote": "10.0.0.2",
+            "ref_id": "169.254.0.1",
+            "stratum": 4,
+            "last": 113,
+            "poll": 1024,
+            "reach": "377",
+            "marker": "+"
+          },
+          "3": {
+            "name": "10.0.0.3",
+            "remote": "10.0.0.3",
+            "ref_id": "169.254.0.1",
+            "stratum": 4,
+            "last": 1059,
+            "poll": 1024,
+            "reach": "377",
+            "marker": "+"
+          }
+        }
+      }
+    }
+  ]
+}

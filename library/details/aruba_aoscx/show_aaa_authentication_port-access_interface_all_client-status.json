@@ -1,0 +1,431 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show aaa authentication port-access interface all client-status",
+  "schema": {
+    "name": "ShowAaaAuthenticationPortAccessInterfaceAllClientStatusResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Port access client MAC address.",
+            "value": {
+              "name": "Client",
+              "fields": {
+                "name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "session": {
+                  "type": {
+                    "name": "Session",
+                    "fields": {
+                      "session_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipv4_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "ipv6_address": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "authentication": {
+                  "type": {
+                    "name": "Authentication",
+                    "fields": {
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "auth_precedence": {
+                        "type": {
+                          "type": "list",
+                          "items": "str"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "authorization": {
+                  "type": {
+                    "name": "Authorization",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Port access sessions with authentication precedence and applied roles",
+      "input": "Port Access Client Status Details\n\nClient 90:4c:81:cf:10:30, ap-0148-0125\n============================\n  Session Details\n  ---------------\n    Port         : 2/1/15\n    Session Time : 5340956s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n                                                               \n\nClient 90:4c:81:cf:0e:ec, ap-0148-0114\n============================\n  Session Details\n  ---------------\n    Port         : 1/1/4\n    Session Time : 5340964s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n                                                               \nClient 20:a6:cd:cf:6d:16, ap-0148-0111\n============================\n  Session Details\n  ---------------\n    Port         : 1/1/1\n    Session Time : 5340969s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:1c:98, ap-0148-0123                         \n============================\n  Session Details\n  ---------------\n    Port         : 2/1/13\n    Session Time : 5340966s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:0e:f4, ap-0148-0122\n============================                                   \n  Session Details\n  ---------------\n    Port         : 2/1/12\n    Session Time : 5340964s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:1b:ac, ap-0148-0115\n============================\n  Session Details                                              \n  ---------------\n    Port         : 1/1/5\n    Session Time : 5340962s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:1c:7e, ap-0148-0112\n============================\n  Session Details\n  ---------------                                              \n    Port         : 1/1/2\n    Session Time : 5340965s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:10:9a, ap-0148-0121\n============================\n  Session Details\n  ---------------\n    Port         : 2/1/11                                      \n    Session Time : 5340961s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:0f:8e, ap-0148-0120\n============================\n  Session Details\n  ---------------\n    Port         : 2/1/10\n    Session Time : 5340960s                                    \n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:10:ee, ap-0148-0113\n============================\n  Session Details\n  ---------------\n    Port         : 1/1/3\n    Session Time : 5340966s\n    IPv4 Address :                                             \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 00:20:85:e1:6e:4e, ups-0148-0003\n============================\n  Session Details\n  ---------------\n    Port         : 2/1/48\n    Session Time : 5342401s\n    IPv4 Address : \n    IPv6 Address :                                             \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ups-3128-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:0f:10, ap-0148-0118\n============================\n  Session Details\n  ---------------\n    Port         : 1/1/8\n    Session Time : 5340968s\n    IPv4 Address : \n    IPv6 Address : \n                                                               \n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:0f:5c, ap-0148-0117\n============================\n  Session Details\n  ---------------\n    Port         : 1/1/7\n    Session Time : 5340969s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details                                       \n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:1c:92, ap-0148-0126\n============================\n  Session Details\n  ---------------\n    Port         : 2/1/16\n    Session Time : 5340964s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------                                       \n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:1c:74, ap-0148-0116\n============================\n  Session Details\n  ---------------\n    Port         : 1/1/6\n    Session Time : 5340965s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated                   \n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:0f:e6, ap-0148-0124\n============================\n  Session Details\n  ---------------\n    Port         : 2/1/14\n    Session Time : 5340965s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n\n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied\n\n\nClient 90:4c:81:cf:10:1c, ap-0148-0119\n============================\n  Session Details\n  ---------------\n    Port         : 2/1/9\n    Session Time : 5340964s\n    IPv4 Address : \n    IPv6 Address : \n\n  Authentication Details\n  ----------------------\n    Status          : mac-auth Authenticated\n    Auth Precedence : mac-auth - Authenticated, dot1x - Not attempted\n                                                               \n  Authorization Details\n  ----------------------\n    Role   : dur_cx_ap-3116-4\n    Status : Applied",
+      "expected": {
+        "interfaces": {
+          "2/1/15": {
+            "90:4c:81:cf:10:30": {
+              "name": "ap-0148-0125",
+              "session": {
+                "session_time_seconds": 5340956
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/4": {
+            "90:4c:81:cf:0e:ec": {
+              "name": "ap-0148-0114",
+              "session": {
+                "session_time_seconds": 5340964
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/1": {
+            "20:a6:cd:cf:6d:16": {
+              "name": "ap-0148-0111",
+              "session": {
+                "session_time_seconds": 5340969
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/13": {
+            "90:4c:81:cf:1c:98": {
+              "name": "ap-0148-0123",
+              "session": {
+                "session_time_seconds": 5340966
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/12": {
+            "90:4c:81:cf:0e:f4": {
+              "name": "ap-0148-0122",
+              "session": {
+                "session_time_seconds": 5340964
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/5": {
+            "90:4c:81:cf:1b:ac": {
+              "name": "ap-0148-0115",
+              "session": {
+                "session_time_seconds": 5340962
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/2": {
+            "90:4c:81:cf:1c:7e": {
+              "name": "ap-0148-0112",
+              "session": {
+                "session_time_seconds": 5340965
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/11": {
+            "90:4c:81:cf:10:9a": {
+              "name": "ap-0148-0121",
+              "session": {
+                "session_time_seconds": 5340961
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/10": {
+            "90:4c:81:cf:0f:8e": {
+              "name": "ap-0148-0120",
+              "session": {
+                "session_time_seconds": 5340960
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/3": {
+            "90:4c:81:cf:10:ee": {
+              "name": "ap-0148-0113",
+              "session": {
+                "session_time_seconds": 5340966
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/48": {
+            "00:20:85:e1:6e:4e": {
+              "name": "ups-0148-0003",
+              "session": {
+                "session_time_seconds": 5342401
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ups-3128-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/8": {
+            "90:4c:81:cf:0f:10": {
+              "name": "ap-0148-0118",
+              "session": {
+                "session_time_seconds": 5340968
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/7": {
+            "90:4c:81:cf:0f:5c": {
+              "name": "ap-0148-0117",
+              "session": {
+                "session_time_seconds": 5340969
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/16": {
+            "90:4c:81:cf:1c:92": {
+              "name": "ap-0148-0126",
+              "session": {
+                "session_time_seconds": 5340964
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "1/1/6": {
+            "90:4c:81:cf:1c:74": {
+              "name": "ap-0148-0116",
+              "session": {
+                "session_time_seconds": 5340965
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/14": {
+            "90:4c:81:cf:0f:e6": {
+              "name": "ap-0148-0124",
+              "session": {
+                "session_time_seconds": 5340965
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          },
+          "2/1/9": {
+            "90:4c:81:cf:10:1c": {
+              "name": "ap-0148-0119",
+              "session": {
+                "session_time_seconds": 5340964
+              },
+              "authentication": {
+                "status": "mac-auth Authenticated",
+                "auth_precedence": [
+                  "mac-auth - Authenticated",
+                  "dot1x - Not attempted"
+                ]
+              },
+              "authorization": {
+                "role": "dur_cx_ap-3116-4",
+                "status": "Applied"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

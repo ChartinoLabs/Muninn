@@ -1,0 +1,126 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show bfd all-vrfs",
+  "schema": {
+    "name": "ShowBfdAllVrfsResult",
+    "fields": {
+      "admin_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "echo_source_ip": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "statistics": {
+        "type": {
+          "name": "Statistics",
+          "fields": {
+            "control_packets_transmitted": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "control_packets_received": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "control_packets_dropped": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "BFD session number.",
+            "value": {
+              "name": "Session",
+              "fields": {
+                "interface": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "source_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "destination_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "echo": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "protocol": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BFD control packet counters and two BGP sessions",
+      "input": "Admin status: enabled\nEcho source IP: <none>\nStatistics:\nTotal number of control packets transmitted: 4200050\nTotal number of control packets received: 4540241\nTotal number of control packets dropped: 0\nSession Interface VRF       Source IP                               Destination IP                          Echo     State        Protocol\n------- --------- --------- --------------------------------------- --------------------------------------- -------- ------------ ------------\n1       2/1/28    default   172.25.0.190                            172.25.0.189                            enabled  up           bgp\n2       1/1/28    default   172.25.0.186                            172.25.0.185                            enabled  up           bgp\n",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "1": {
+              "interface": "2/1/28",
+              "source_ip": "172.25.0.190",
+              "destination_ip": "172.25.0.189",
+              "echo": "enabled",
+              "state": "up",
+              "protocol": "bgp"
+            },
+            "2": {
+              "interface": "1/1/28",
+              "source_ip": "172.25.0.186",
+              "destination_ip": "172.25.0.185",
+              "echo": "enabled",
+              "state": "up",
+              "protocol": "bgp"
+            }
+          }
+        },
+        "statistics": {
+          "control_packets_transmitted": 4200050,
+          "control_packets_received": 4540241,
+          "control_packets_dropped": 0
+        },
+        "admin_status": "enabled"
+      }
+    }
+  ]
+}

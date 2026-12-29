@@ -1,0 +1,94 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show mac-address-table",
+  "schema": {
+    "name": "ShowMacAddressTableResult",
+    "fields": {
+      "mac_age_time_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_mac_addresses": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address learned on the VLAN.",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated MAC across VLANs and a port access security entry",
+      "input": "MAC age-time            : 300 seconds\nNumber of MAC addresses : 5\n\nMAC Address          VLAN     Type                      Port\n--------------------------------------------------------------\n88:3a:30:a3:86:80    1        dynamic                   lag100\n90:e2:ba:28:0d:f1    10       dynamic                   lag100\n00:01:2e:82:0f:7b    3560     dynamic                   lag100\n90:e2:ba:28:0d:f0    3590     dynamic                   lag100\n88:3a:30:a3:86:80    3590     dynamic                   lag100\n80:5e:0c:76:ed:bb    2015     port-access-security      1/1/30",
+      "expected": {
+        "vlans": {
+          "1": {
+            "88:3a:30:a3:86:80": {
+              "type": "dynamic",
+              "port": "lag100"
+            }
+          },
+          "10": {
+            "90:e2:ba:28:0d:f1": {
+              "type": "dynamic",
+              "port": "lag100"
+            }
+          },
+          "3560": {
+            "00:01:2e:82:0f:7b": {
+              "type": "dynamic",
+              "port": "lag100"
+            }
+          },
+          "3590": {
+            "90:e2:ba:28:0d:f0": {
+              "type": "dynamic",
+              "port": "lag100"
+            },
+            "88:3a:30:a3:86:80": {
+              "type": "dynamic",
+              "port": "lag100"
+            }
+          },
+          "2015": {
+            "80:5e:0c:76:ed:bb": {
+              "type": "port-access-security",
+              "port": "1/1/30"
+            }
+          }
+        },
+        "mac_age_time_seconds": 300,
+        "number_of_mac_addresses": 5
+      }
+    }
+  ]
+}

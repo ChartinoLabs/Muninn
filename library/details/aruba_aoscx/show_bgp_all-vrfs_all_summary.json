@@ -1,0 +1,174 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show bgp all-vrfs all summary",
+  "schema": {
+    "name": "ShowBgpAllVrfsAllSummaryResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Summary",
+            "fields": {
+              "local_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "router_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "log_neighbor_changes": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "configured_hold_time": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "configured_keep_alive": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address_families": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Address family, such as `IPv4 Unicast`.",
+                  "value": {
+                    "name": "Family",
+                    "fields": {
+                      "neighbors": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Neighbor's IP address.",
+                          "value": {
+                            "name": "Neighbor",
+                            "fields": {
+                              "remote_as": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "messages_received": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "messages_sent": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "up_down_time": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "state": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "admin_status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 and EVPN neighbors with an empty IPv6 address family",
+      "input": "VRF : default\nBGP Summary\n-----------\n Local AS               : 4290020685   BGP Router Identifier  : 192.168.100.1\n Peers                  : 4            Log Neighbor Changes   : No\n Cfg. Hold Time         : 180          Cfg. Keep Alive        : 60\n\nAddress-family : IPv4 Unicast\n-----------------------------\n Neighbor        Remote-AS MsgRcvd MsgSent   Up/Down Time State        AdminStatus\n 10.252.13.2     4290020685  0       0       00h:00m:00s  Idle          Up\n 172.25.0.1      4290000000  116314  133774  02m:02w:06d  Established   Up\n\nAddress-family : IPv6 Unicast\n-----------------------------\n\nAddress-family : L2VPN EVPN\n-----------------------------\n Neighbor        Remote-AS MsgRcvd MsgSent   Up/Down Time State        AdminStatus\n 172.18.174.17   4290000000  116310  133770  02m:02w:06d  Established   Up\n 172.18.174.18   4290000000  116310  133742  02m:02w:06d  Established   Up",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "local_as": "4290020685",
+            "router_id": "192.168.100.1",
+            "peers": 4,
+            "log_neighbor_changes": false,
+            "configured_hold_time": 180,
+            "configured_keep_alive": 60,
+            "address_families": {
+              "IPv4 Unicast": {
+                "neighbors": {
+                  "10.252.13.2": {
+                    "remote_as": "4290020685",
+                    "messages_received": 0,
+                    "messages_sent": 0,
+                    "up_down_time": "00h:00m:00s",
+                    "state": "Idle",
+                    "admin_status": "Up"
+                  },
+                  "172.25.0.1": {
+                    "remote_as": "4290000000",
+                    "messages_received": 116314,
+                    "messages_sent": 133774,
+                    "up_down_time": "02m:02w:06d",
+                    "state": "Established",
+                    "admin_status": "Up"
+                  }
+                }
+              },
+              "IPv6 Unicast": {
+                "neighbors": {}
+              },
+              "L2VPN EVPN": {
+                "neighbors": {
+                  "172.18.174.17": {
+                    "remote_as": "4290000000",
+                    "messages_received": 116310,
+                    "messages_sent": 133770,
+                    "up_down_time": "02m:02w:06d",
+                    "state": "Established",
+                    "admin_status": "Up"
+                  },
+                  "172.18.174.18": {
+                    "remote_as": "4290000000",
+                    "messages_received": 116310,
+                    "messages_sent": 133742,
+                    "up_down_time": "02m:02w:06d",
+                    "state": "Established",
+                    "admin_status": "Up"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

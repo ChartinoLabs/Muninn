@@ -1,0 +1,97 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show interface mgmt",
+  "schema": {
+    "name": "ShowInterfaceMgmtResult",
+    "fields": {
+      "address_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "admin_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "link_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mac_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ipv4_address_subnet_mask": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_gateway_ipv4": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ipv6_address_prefix": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ipv6_link_local_address_prefix": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_gateway_ipv6": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "primary_nameserver": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "secondary_nameserver": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "tertiary_nameserver": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP management interface with only an IPv6 link-local address",
+      "input": "  Address Mode                  : dhcp\n  Admin State                   : up\n  Link State                    : up\n  Mac Address                   : bc:d7:a5:aa:bb:cd\n  IPv4 address/subnet-mask      :\n  Default gateway IPv4          :\n  IPv6 address/prefix           :\n  IPv6 link local address/prefix: fe80::aabb:ccdd:eeff:22/64\n  Default gateway IPv6          :\n  Primary Nameserver            :\n  Secondary Nameserver          :\n  Tertiary Nameserver           :\n",
+      "expected": {
+        "address_mode": "dhcp",
+        "admin_state": "up",
+        "link_state": "up",
+        "mac_address": "bc:d7:a5:aa:bb:cd",
+        "ipv6_link_local_address_prefix": "fe80::aabb:ccdd:eeff:22/64"
+      }
+    },
+    {
+      "name": "Static management addressing with a gateway and two nameservers",
+      "input": "  Address Mode                  : static\n  Admin State                   : up\n  Link State                    : up\n  Mac Address                   : 9c:37:08:aa:bb:cc\n  IPv4 address/subnet-mask      : 192.0.2.1/25\n  Default gateway IPv4          : 192.0.2.126\n  IPv6 address/prefix           :\n  IPv6 link local address/prefix: fe80::aabb:ccdd:eeff:33/64\n  Default gateway IPv6          :\n  Primary Nameserver            : 203.0.113.1\n  Secondary Nameserver          : 203.0.113.2\n  Tertiary Nameserver           :\n",
+      "expected": {
+        "address_mode": "static",
+        "admin_state": "up",
+        "link_state": "up",
+        "mac_address": "9c:37:08:aa:bb:cc",
+        "ipv4_address_subnet_mask": "192.0.2.1/25",
+        "default_gateway_ipv4": "192.0.2.126",
+        "ipv6_link_local_address_prefix": "fe80::aabb:ccdd:eeff:33/64",
+        "primary_nameserver": "203.0.113.1",
+        "secondary_nameserver": "203.0.113.2"
+      }
+    }
+  ]
+}

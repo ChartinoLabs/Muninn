@@ -1,0 +1,163 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show ip route all-vrfs",
+  "schema": {
+    "name": "ShowIpRouteAllVrfsResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Next-hop address or outgoing interface shown after via.",
+              "value": {
+                "name": "RoutePath",
+                "fields": {
+                  "distance": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "metric": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "protocol": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Equal-cost BGP paths alongside connected and local IPv4 routes",
+      "input": "Displaying ipv4 routes selected for forwarding\n\n'[x/y]' denotes [distance/metric]\n\n0.0.0.0/0, vrf default\n\tvia  172.25.0.189,  [20/0],  bgp\n\tvia  172.25.0.185,  [20/0],  bgp\n10.252.14.109/32, vrf default\n\tvia  loopback0,  [0/0],  local\n10.252.22.128/26, vrf default\n\tvia  vlan3564,  [0/0],  connected\n10.252.22.129/32, vrf default\n\tvia  vlan3564,  [0/0],  local\n10.252.34.224/27, vrf default\n\tvia  vlan3560,  [0/0],  connected\n10.252.34.225/32, vrf default\n\tvia  vlan3560,  [0/0],  local\n10.252.71.0/25, vrf default\n\tvia  vlan3561,  [0/0],  connected\n10.252.71.1/32, vrf default\n\tvia  vlan3561,  [0/0],  local\n10.252.151.0/24, vrf default\n\tvia  vlan3590,  [0/0],  connected\n10.252.151.1/32, vrf default\n\tvia  vlan3590,  [0/0],  local\n172.25.0.184/30, vrf default\n\tvia  1/1/28,  [0/0],  connected\n172.25.0.186/32, vrf default\n\tvia  1/1/28,  [0/0],  local\n172.25.0.188/30, vrf default\n\tvia  2/1/28,  [0/0],  connected\n172.25.0.190/32, vrf default\n\tvia  2/1/28,  [0/0],  local",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "0.0.0.0/0": {
+              "172.25.0.189": {
+                "distance": 20,
+                "metric": 0,
+                "protocol": "bgp"
+              },
+              "172.25.0.185": {
+                "distance": 20,
+                "metric": 0,
+                "protocol": "bgp"
+              }
+            },
+            "10.252.14.109/32": {
+              "loopback0": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "local"
+              }
+            },
+            "10.252.22.128/26": {
+              "vlan3564": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "connected"
+              }
+            },
+            "10.252.22.129/32": {
+              "vlan3564": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "local"
+              }
+            },
+            "10.252.34.224/27": {
+              "vlan3560": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "connected"
+              }
+            },
+            "10.252.34.225/32": {
+              "vlan3560": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "local"
+              }
+            },
+            "10.252.71.0/25": {
+              "vlan3561": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "connected"
+              }
+            },
+            "10.252.71.1/32": {
+              "vlan3561": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "local"
+              }
+            },
+            "10.252.151.0/24": {
+              "vlan3590": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "connected"
+              }
+            },
+            "10.252.151.1/32": {
+              "vlan3590": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "local"
+              }
+            },
+            "172.25.0.184/30": {
+              "1/1/28": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "connected"
+              }
+            },
+            "172.25.0.186/32": {
+              "1/1/28": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "local"
+              }
+            },
+            "172.25.0.188/30": {
+              "2/1/28": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "connected"
+              }
+            },
+            "172.25.0.190/32": {
+              "2/1/28": {
+                "distance": 0,
+                "metric": 0,
+                "protocol": "local"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

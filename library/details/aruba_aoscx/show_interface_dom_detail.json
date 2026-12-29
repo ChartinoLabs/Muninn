@@ -1,0 +1,396 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show interface dom detail",
+  "schema": {
+    "name": "ShowInterfaceDomDetailResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Transceiver",
+            "fields": {
+              "tx_bias_ma": {
+                "type": {
+                  "name": "Reading",
+                  "fields": {
+                    "value": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "high_alarm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "low_alarm": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "high_warning": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "low_warning": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "high_alarm_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "low_alarm_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "high_warning_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    },
+                    "low_warning_threshold": {
+                      "type": "float",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "rx_power_mw": {
+                "type": {
+                  "type": "ref",
+                  "name": "Reading"
+                },
+                "required": false,
+                "description": null
+              },
+              "tx_power_mw": {
+                "type": {
+                  "type": "ref",
+                  "name": "Reading"
+                },
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "temperature_c": {
+                "type": {
+                  "type": "ref",
+                  "name": "Reading"
+                },
+                "required": false,
+                "description": null
+              },
+              "voltage_v": {
+                "type": {
+                  "type": "ref",
+                  "name": "Reading"
+                },
+                "required": false,
+                "description": null
+              },
+              "channels": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Optical channel number.",
+                  "value": {
+                    "name": "Channel",
+                    "fields": {
+                      "tx_bias_ma": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Reading"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "rx_power_mw": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Reading"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "tx_power_mw": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Reading"
+                        },
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "dom_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Single-channel and four-channel optics alongside modules without DOM data",
+      "input": "Transceiver in 1/1/34\n Type: SFP+SR\n  Temperature: 23.60C\n  Temperature high alarm: Off\n  Temperature low alarm: Off\n  Temperature high warning: Off\n  Temperature low warning: Off\n  Temperature high alarm threshold: 75.00C\n  Temperature low alarm threshold: -5.00C\n  Temperature high warning threshold: 70.00C\n  Temperature low warning threshold: 0.00C\n  Voltage: 3.25V\n  Voltage high alarm: Off\n  Voltage low alarm: Off\n  Voltage high warning: Off\n  Voltage low warning: Off\n  Voltage high alarm threshold: 3.60V\n  Voltage low alarm threshold: 3.00V\n  Voltage high warning threshold: 3.50V\n  Voltage low warning threshold: 3.10V\n  Tx Bias: 5.64mA\n  Tx Bias high alarm: Off\n  Tx Bias low alarm: Off\n  Tx Bias high warning: Off\n  Tx Bias low warning: Off\n  Tx Bias high alarm threshold: 12.00mA\n  Tx Bias low alarm threshold: 1.00mA\n  Tx Bias high warning threshold: 10.50mA\n  Tx Bias low warning threshold: 2.50mA\n  Rx Power: 0.54mW\n  Rx Power high alarm: Off\n  Rx Power low alarm: Off\n  Rx Power high warning: Off\n  Rx Power low warning: Off\n  Rx Power high alarm threshold: 1.00mW\n  Rx Power low alarm threshold: 0.05mW\n  Rx Power high warning threshold: 0.79mW\n  Rx Power low warning threshold: 0.10mW\n  Tx Power: 0.59mW\n  Tx Power high alarm: Off\n  Tx Power low alarm: Off\n  Tx Power high warning: Off\n  Tx Power low warning: Off\n  Tx Power high alarm threshold: 1.00mW\n  Tx Power low alarm threshold: 0.15mW\n  Tx Power high warning threshold: 0.79mW\n  Tx Power low warning threshold: 0.19mW\n\nTransceiver in 1/1/47\n Type: SFP56CR\n % No DOM information available\n\nTransceiver in 1/1/48\n Type: SFP28DAC0.65\n % No DOM information available\n\nTransceiver in 1/1/56\n Type: QSFP+LR4\n  Temperature: 28.00C\n  Temperature high alarm: Off\n  Temperature low alarm: Off\n  Temperature high warning: Off\n  Temperature low warning: Off\n  Temperature high alarm threshold: 78.00C\n  Temperature low alarm threshold: -5.00C\n  Temperature high warning threshold: 75.00C\n  Temperature low warning threshold: 0.00C\n  Voltage: 3.25V\n  Voltage high alarm threshold: 3.63V\n  Voltage low alarm threshold: 2.97V\n  Voltage high warning threshold: 3.46V\n  Voltage low warning threshold: 3.10V\n\n Channel 1:\n  Tx Bias: 33.10mA\n  Tx Bias high alarm: Off\n  Tx Bias low alarm: Off\n  Tx Bias high warning: Off\n  Tx Bias low warning: Off\n  Tx Bias high alarm threshold: 105.00mA\n  Tx Bias low alarm threshold: 8.00mA\n  Tx Bias high warning threshold: 105.00mA\n  Tx Bias low warning threshold: 10.00mA\n  Rx Power: 0.48mW\n  Rx Power high alarm: Off\n  Rx Power low alarm: Off\n  Rx Power high warning: Off\n  Rx Power low warning: Off\n  Rx Power high alarm threshold: 2.14mW\n  Rx Power low alarm threshold: 0.02mW\n  Rx Power high warning threshold: 1.70mW\n  Rx Power low warning threshold: 0.04mW\n  Tx Power: 1.26mW\n  Tx Power high alarm: Off\n  Tx Power low alarm: Off\n  Tx Power high warning: Off\n  Tx Power low warning: Off\n  Tx Power high alarm threshold: 0.00mW\n  Tx Power low alarm threshold: 0.00mW\n  Tx Power high warning threshold: 0.00mW\n  Tx Power low warning threshold: 0.00mW\n\n Channel 2:\n  Tx Bias: 34.44mA\n  Tx Bias high alarm: Off\n  Tx Bias low alarm: Off\n  Tx Bias high warning: Off\n  Tx Bias low warning: Off\n  Tx Bias high alarm threshold: 105.00mA\n  Tx Bias low alarm threshold: 8.00mA\n  Tx Bias high warning threshold: 105.00mA\n  Tx Bias low warning threshold: 10.00mA\n  Rx Power: 0.55mW\n  Rx Power high alarm: Off\n  Rx Power low alarm: Off\n  Rx Power high warning: Off\n  Rx Power low warning: Off\n  Rx Power high alarm threshold: 2.14mW\n  Rx Power low alarm threshold: 0.02mW\n  Rx Power high warning threshold: 1.70mW\n  Rx Power low warning threshold: 0.04mW\n  Tx Power: 1.21mW\n  Tx Power high alarm: Off\n  Tx Power low alarm: Off\n  Tx Power high warning: Off\n  Tx Power low warning: Off\n  Tx Power high alarm threshold: 0.00mW\n  Tx Power low alarm threshold: 0.00mW\n  Tx Power high warning threshold: 0.00mW\n  Tx Power low warning threshold: 0.00mW\n\n Channel 3:\n  Tx Bias: 36.21mA\n  Tx Bias high alarm: Off\n  Tx Bias low alarm: Off\n  Tx Bias high warning: Off\n  Tx Bias low warning: Off\n  Tx Bias high alarm threshold: 105.00mA\n  Tx Bias low alarm threshold: 8.00mA\n  Tx Bias high warning threshold: 105.00mA\n  Tx Bias low warning threshold: 10.00mA\n  Rx Power: 0.52mW\n  Rx Power high alarm: Off\n  Rx Power low alarm: Off\n  Rx Power high warning: Off\n  Rx Power low warning: Off\n  Rx Power high alarm threshold: 2.14mW\n  Rx Power low alarm threshold: 0.02mW\n  Rx Power high warning threshold: 1.70mW\n  Rx Power low warning threshold: 0.04mW\n  Tx Power: 1.18mW\n  Tx Power high alarm: Off\n  Tx Power low alarm: Off\n  Tx Power high warning: Off\n  Tx Power low warning: Off\n  Tx Power high alarm threshold: 0.00mW\n  Tx Power low alarm threshold: 0.00mW\n  Tx Power high warning threshold: 0.00mW\n  Tx Power low warning threshold: 0.00mW\n\n Channel 4:\n  Tx Bias: 34.26mA\n  Tx Bias high alarm: Off\n  Tx Bias low alarm: Off\n  Tx Bias high warning: Off\n  Tx Bias low warning: Off\n  Tx Bias high alarm threshold: 105.00mA\n  Tx Bias low alarm threshold: 8.00mA\n  Tx Bias high warning threshold: 105.00mA\n  Tx Bias low warning threshold: 10.00mA\n  Rx Power: 0.40mW\n  Rx Power high alarm: Off\n  Rx Power low alarm: Off\n  Rx Power high warning: Off\n  Rx Power low warning: Off\n  Rx Power high alarm threshold: 2.14mW\n  Rx Power low alarm threshold: 0.02mW\n  Rx Power high warning threshold: 1.70mW\n  Rx Power low warning threshold: 0.04mW\n  Tx Power: 1.24mW\n  Tx Power high alarm: Off\n  Tx Power low alarm: Off\n  Tx Power high warning: Off\n  Tx Power low warning: Off\n  Tx Power high alarm threshold: 0.00mW\n  Tx Power low alarm threshold: 0.00mW\n  Tx Power high warning threshold: 0.00mW\n  Tx Power low warning threshold: 0.00mW",
+      "expected": {
+        "interfaces": {
+          "1/1/34": {
+            "type": "SFP+SR",
+            "temperature_c": {
+              "value": 23.6,
+              "high_alarm": "Off",
+              "low_alarm": "Off",
+              "high_warning": "Off",
+              "low_warning": "Off",
+              "high_alarm_threshold": 75.0,
+              "low_alarm_threshold": -5.0,
+              "high_warning_threshold": 70.0,
+              "low_warning_threshold": 0.0
+            },
+            "voltage_v": {
+              "value": 3.25,
+              "high_alarm": "Off",
+              "low_alarm": "Off",
+              "high_warning": "Off",
+              "low_warning": "Off",
+              "high_alarm_threshold": 3.6,
+              "low_alarm_threshold": 3.0,
+              "high_warning_threshold": 3.5,
+              "low_warning_threshold": 3.1
+            },
+            "tx_bias_ma": {
+              "value": 5.64,
+              "high_alarm": "Off",
+              "low_alarm": "Off",
+              "high_warning": "Off",
+              "low_warning": "Off",
+              "high_alarm_threshold": 12.0,
+              "low_alarm_threshold": 1.0,
+              "high_warning_threshold": 10.5,
+              "low_warning_threshold": 2.5
+            },
+            "rx_power_mw": {
+              "value": 0.54,
+              "high_alarm": "Off",
+              "low_alarm": "Off",
+              "high_warning": "Off",
+              "low_warning": "Off",
+              "high_alarm_threshold": 1.0,
+              "low_alarm_threshold": 0.05,
+              "high_warning_threshold": 0.79,
+              "low_warning_threshold": 0.1
+            },
+            "tx_power_mw": {
+              "value": 0.59,
+              "high_alarm": "Off",
+              "low_alarm": "Off",
+              "high_warning": "Off",
+              "low_warning": "Off",
+              "high_alarm_threshold": 1.0,
+              "low_alarm_threshold": 0.15,
+              "high_warning_threshold": 0.79,
+              "low_warning_threshold": 0.19
+            }
+          },
+          "1/1/47": {
+            "type": "SFP56CR",
+            "dom_status": "No DOM information available"
+          },
+          "1/1/48": {
+            "type": "SFP28DAC0.65",
+            "dom_status": "No DOM information available"
+          },
+          "1/1/56": {
+            "type": "QSFP+LR4",
+            "temperature_c": {
+              "value": 28.0,
+              "high_alarm": "Off",
+              "low_alarm": "Off",
+              "high_warning": "Off",
+              "low_warning": "Off",
+              "high_alarm_threshold": 78.0,
+              "low_alarm_threshold": -5.0,
+              "high_warning_threshold": 75.0,
+              "low_warning_threshold": 0.0
+            },
+            "voltage_v": {
+              "value": 3.25,
+              "high_alarm_threshold": 3.63,
+              "low_alarm_threshold": 2.97,
+              "high_warning_threshold": 3.46,
+              "low_warning_threshold": 3.1
+            },
+            "channels": {
+              "1": {
+                "tx_bias_ma": {
+                  "value": 33.1,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 105.0,
+                  "low_alarm_threshold": 8.0,
+                  "high_warning_threshold": 105.0,
+                  "low_warning_threshold": 10.0
+                },
+                "rx_power_mw": {
+                  "value": 0.48,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 2.14,
+                  "low_alarm_threshold": 0.02,
+                  "high_warning_threshold": 1.7,
+                  "low_warning_threshold": 0.04
+                },
+                "tx_power_mw": {
+                  "value": 1.26,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 0.0,
+                  "low_alarm_threshold": 0.0,
+                  "high_warning_threshold": 0.0,
+                  "low_warning_threshold": 0.0
+                }
+              },
+              "2": {
+                "tx_bias_ma": {
+                  "value": 34.44,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 105.0,
+                  "low_alarm_threshold": 8.0,
+                  "high_warning_threshold": 105.0,
+                  "low_warning_threshold": 10.0
+                },
+                "rx_power_mw": {
+                  "value": 0.55,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 2.14,
+                  "low_alarm_threshold": 0.02,
+                  "high_warning_threshold": 1.7,
+                  "low_warning_threshold": 0.04
+                },
+                "tx_power_mw": {
+                  "value": 1.21,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 0.0,
+                  "low_alarm_threshold": 0.0,
+                  "high_warning_threshold": 0.0,
+                  "low_warning_threshold": 0.0
+                }
+              },
+              "3": {
+                "tx_bias_ma": {
+                  "value": 36.21,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 105.0,
+                  "low_alarm_threshold": 8.0,
+                  "high_warning_threshold": 105.0,
+                  "low_warning_threshold": 10.0
+                },
+                "rx_power_mw": {
+                  "value": 0.52,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 2.14,
+                  "low_alarm_threshold": 0.02,
+                  "high_warning_threshold": 1.7,
+                  "low_warning_threshold": 0.04
+                },
+                "tx_power_mw": {
+                  "value": 1.18,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 0.0,
+                  "low_alarm_threshold": 0.0,
+                  "high_warning_threshold": 0.0,
+                  "low_warning_threshold": 0.0
+                }
+              },
+              "4": {
+                "tx_bias_ma": {
+                  "value": 34.26,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 105.0,
+                  "low_alarm_threshold": 8.0,
+                  "high_warning_threshold": 105.0,
+                  "low_warning_threshold": 10.0
+                },
+                "rx_power_mw": {
+                  "value": 0.4,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 2.14,
+                  "low_alarm_threshold": 0.02,
+                  "high_warning_threshold": 1.7,
+                  "low_warning_threshold": 0.04
+                },
+                "tx_power_mw": {
+                  "value": 1.24,
+                  "high_alarm": "Off",
+                  "low_alarm": "Off",
+                  "high_warning": "Off",
+                  "low_warning": "Off",
+                  "high_alarm_threshold": 0.0,
+                  "low_alarm_threshold": 0.0,
+                  "high_warning_threshold": 0.0,
+                  "low_warning_threshold": 0.0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

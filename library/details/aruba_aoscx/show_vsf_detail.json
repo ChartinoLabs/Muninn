@@ -1,0 +1,238 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show vsf detail",
+  "schema": {
+    "name": "ShowVsfDetailResult",
+    "fields": {
+      "mac_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "secondary": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "topology": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "split_detection_method": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "software_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "force_autojoin": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "autojoin_eligibility_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "autojoin_ineligibility_reason": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "contact": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "location": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "members": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "Member",
+            "fields": {
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rom_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cpu_utilization_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_utilization_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "links": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VSF link number on the member.",
+                  "value": {
+                    "name": "Link",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "peer_member": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "peer_link": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two-member chain with peer link information",
+      "input": "VSF Stack\n\tMAC Address              : 88:3a:30:97:d0:40\n\tSecondary                : 2\n\tTopology                 : chain\n\tStatus                   : No Split\n\tSplit Detection Method   : None\n\tSoftware Version         : FL.10.05.0021\n\tName                     : Aruba-VSF-6300\n\tContact                  : email@address.com\n\tLocation                 : ThisIsaRoom Somewhere\nMember ID                        : 1\n\tMAC Address              : 88:3a:30:97:d0:40\n\tType                     : JL658A\n\tModel                    : 6300M 24-port SFP+ and 4-port SFP56 Switch\n\tStatus                   : Master\n\tROM Version              : FL.01.07.0002\n\tSerial Number            : LTRSN123124\n\tUptime                   : 8 weeks, 6 days, 18 hours, 26 minutes\n\tCPU Utilization          : 9%\n\tMemory Utilization       : 18%\n\tVSF Link 1               : Up, connected to peer member 2, link 1\n\tVSF Link 2               :\nMember ID                        : 2\n\tMAC Address              : 88:3a:30:96:4d:c0\n\tType                     : JL658A\n\tModel                    : 6300M 24-port SFP+ and 4-port SFP56 Switch\n\tStatus                   : Standby\n\tROM Version              : FL.01.07.0002\n\tSerial Number            : LTRSN123124\n\tUptime                   : 8 weeks, 6 days, 18 hours, 25 minutes\n\tCPU Utilization          : 1%\n\tMemory Utilization       : 11%\n\tVSF Link 1               : Up, connected to peer member 1, link 1\n\tVSF Link 2\n",
+      "expected": {
+        "mac_address": "88:3a:30:97:d0:40",
+        "secondary": "2",
+        "topology": "chain",
+        "status": "No Split",
+        "software_version": "FL.10.05.0021",
+        "name": "Aruba-VSF-6300",
+        "contact": "email@address.com",
+        "location": "ThisIsaRoom Somewhere",
+        "members": {
+          "1": {
+            "mac_address": "88:3a:30:97:d0:40",
+            "type": "JL658A",
+            "model": "6300M 24-port SFP+ and 4-port SFP56 Switch",
+            "status": "Master",
+            "rom_version": "FL.01.07.0002",
+            "serial_number": "LTRSN123124",
+            "uptime": "8 weeks, 6 days, 18 hours, 26 minutes",
+            "cpu_utilization_percent": 9,
+            "memory_utilization_percent": 18,
+            "links": {
+              "1": {
+                "state": "Up",
+                "peer_member": "2",
+                "peer_link": "1"
+              }
+            }
+          },
+          "2": {
+            "mac_address": "88:3a:30:96:4d:c0",
+            "type": "JL658A",
+            "model": "6300M 24-port SFP+ and 4-port SFP56 Switch",
+            "status": "Standby",
+            "rom_version": "FL.01.07.0002",
+            "serial_number": "LTRSN123124",
+            "uptime": "8 weeks, 6 days, 18 hours, 25 minutes",
+            "cpu_utilization_percent": 1,
+            "memory_utilization_percent": 11,
+            "links": {
+              "1": {
+                "state": "Up",
+                "peer_member": "1",
+                "peer_link": "1"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Standalone conductor with autojoin eligibility details",
+      "input": "VSF Stack\n        MAC Address                  : 89:ab:cd:ef:01:23\n        Secondary                    :\n        Topology                     : standalone\n        Status                       : No Split\n        Split Detection Method       : None\n        Software Version             : FL.10.10.1030\n        Force Autojoin               : Disabled\n        Autojoin Eligibility Status  : Not Eligible\n        Autojoin Ineligibility Reason: Configuration changes detected\n        Name                         : Aruba-VSF-6300\n        Contact                      :\n        Location                     :\n\nMember ID                            : 1\n        MAC Address                  : 89:ab:cd:ef:01:23\n        Type                         : JL659A\n        Model                        : 6300M 48-port HPE Smart Rate 1/2.5/5GbE Class 6 PoE and 4-port SFP56 Switch\n        Status                       : Conductor\n        ROM Version                  : FL.01.11.0001\n        Serial Number                : SG1234ABCD\n        Uptime                       : 4 weeks, 2 hours, 35 minutes\n        CPU Utilization              : 23%\n        Memory Utilization           : 35%\n        VSF Link 1                   :\n        VSF Link 2                   :\n",
+      "expected": {
+        "mac_address": "89:ab:cd:ef:01:23",
+        "topology": "standalone",
+        "status": "No Split",
+        "software_version": "FL.10.10.1030",
+        "force_autojoin": "Disabled",
+        "autojoin_eligibility_status": "Not Eligible",
+        "autojoin_ineligibility_reason": "Configuration changes detected",
+        "name": "Aruba-VSF-6300",
+        "members": {
+          "1": {
+            "mac_address": "89:ab:cd:ef:01:23",
+            "type": "JL659A",
+            "model": "6300M 48-port HPE Smart Rate 1/2.5/5GbE Class 6 PoE and 4-port SFP56 Switch",
+            "status": "Conductor",
+            "rom_version": "FL.01.11.0001",
+            "serial_number": "SG1234ABCD",
+            "uptime": "4 weeks, 2 hours, 35 minutes",
+            "cpu_utilization_percent": 23,
+            "memory_utilization_percent": 35
+          }
+        }
+      }
+    }
+  ]
+}

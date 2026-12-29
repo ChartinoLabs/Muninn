@@ -1,0 +1,78 @@
+{
+  "os": "aruba_aoscx",
+  "command": "show arp all-vrfs",
+  "schema": {
+    "name": "ShowArpAllVrfsResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's IP address.",
+            "value": {
+              "name": "ArpEntry",
+              "fields": {
+                "mac_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "physical_port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Reachable IPv4 neighbors on physical ports in the default VRF",
+      "input": "IPv4 Address     MAC                Port         Physical Port              State      VRF\n------------------------------------------------------------------------------------------------------------------\n172.25.0.185     d4:e8:80:af:05:7f  1/1/28       1/1/28                     reachable  default\n172.25.0.189     d4:e8:80:af:04:7f  2/1/28       2/1/28                     reachable  default\nTotal Number Of ARP Entries Listed- 2.\n------------------------------------------------------------------------------------------------------------------",
+      "expected": {
+        "vrfs": {
+          "default": {
+            "172.25.0.185": {
+              "mac_address": "d4:e8:80:af:05:7f",
+              "port": "1/1/28",
+              "physical_port": "1/1/28",
+              "state": "reachable"
+            },
+            "172.25.0.189": {
+              "mac_address": "d4:e8:80:af:04:7f",
+              "port": "2/1/28",
+              "physical_port": "2/1/28",
+              "state": "reachable"
+            }
+          }
+        },
+        "total_entries": 2
+      }
+    }
+  ]
+}
