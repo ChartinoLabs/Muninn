@@ -1,7 +1,15 @@
 """Parse IOS-XE IKEv2 sessions and child SAs."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    ClassVar,
+    NotRequired,
+    TypedDict,
+    TypeVar,
+    cast,
+)
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -30,6 +38,8 @@ OutboundSpi = Annotated[
     str, SchemaDoc("Outbound ESP security parameter index in hexadecimal.")
 ]
 SessionId = Annotated[str, SchemaDoc("IKEv2 session ID.")]
+LocalAddress = Annotated[str, SchemaDoc("Local IP address without the port.")]
+RemoteAddress = Annotated[str, SchemaDoc("Remote IP address without the port.")]
 
 
 class ChildSa(TypedDict):
@@ -60,9 +70,52 @@ class Session(TypedDict):
     child_sas: NotRequired[dict[InboundSpi, dict[OutboundSpi, ChildSa]]]
 
 
+class IkeSettings(TypedDict):
+    """Negotiated IKE SA settings that stay the same after a rekey."""
+
+    encryption: str
+    key_size: NotRequired[int]
+    prf: str
+    hash: NotRequired[str]
+    dh_group: int
+    auth_sign: str
+    auth_verify: str
+    lifetime_seconds: int
+
+
+class ChildSettings(TypedDict):
+    """Child SA selectors and transforms that stay the same after a rekey."""
+
+    selectors: NotRequired[dict[LocalSelector, list[str]]]
+    local_selectors: NotRequired[list[str]]
+    remote_selectors: NotRequired[list[str]]
+    encryption: NotRequired[str]
+    key_size: NotRequired[int]
+    ah_hmac: NotRequired[str]
+    esp_hmac: NotRequired[str]
+    compression: NotRequired[str]
+    mode: NotRequired[str]
+
+
+class EstablishedPeer(TypedDict):
+    """Distinct values across concurrent sessions and SAs for two addresses."""
+
+    statuses: list[str]
+    ike_sas: list[IkeSettings]
+    child_sas: NotRequired[list[ChildSettings]]
+
+
 class ShowCryptoIkev2SessionResult(TypedDict):
     """Sessions by inside VRF, family and session ID."""
 
+    established_peers: NotRequired[
+        dict[
+            VrfName,
+            dict[
+                AddressFamily, dict[LocalAddress, dict[RemoteAddress, EstablishedPeer]]
+            ],
+        ]
+    ]
     vrfs: dict[VrfName, dict[AddressFamily, dict[SessionId, Session]]]
 
 
@@ -154,6 +207,50 @@ def _session(lines: list[str]) -> tuple[str, str, Session]:
     return vrf, header[1], session
 
 
+_T = TypeVar("_T")
+
+
+def _add_distinct(values: list[_T], value: _T) -> None:
+    if value not in values:
+        values.append(value)
+        # Tunnel IDs and SPIs change after a rekey, and so does the printed order.
+        values.sort(key=repr)
+
+
+def _add_peers(peers: dict[str, dict[str, EstablishedPeer]], session: Session) -> None:
+    for tunnel in session["tunnels"].values():
+        if tunnel["status"] != "READY":
+            continue
+        peer = peers.setdefault(tunnel["local"]["address"], {}).setdefault(
+            tunnel["remote"]["address"], EstablishedPeer(statuses=[], ike_sas=[])
+        )
+        _add_distinct(peer["statuses"], session["status"])
+        ike = {k: v for k, v in tunnel.items() if k in IkeSettings.__annotations__}
+        _add_distinct(peer["ike_sas"], cast(IkeSettings, ike))
+        for outbound in session.get("child_sas", {}).values():
+            for sa in outbound.values():
+                child = {
+                    k: v for k, v in sa.items() if k in ChildSettings.__annotations__
+                }
+                _add_distinct(
+                    peer.setdefault("child_sas", []), cast(ChildSettings, child)
+                )
+
+
+def _established_peers(
+    vrfs: dict[str, dict[str, dict[str, Session]]],
+) -> dict[str, dict[str, dict[str, dict[str, EstablishedPeer]]]]:
+    result: dict[str, dict[str, dict[str, dict[str, EstablishedPeer]]]] = {}
+    for vrf, families in vrfs.items():
+        for family, sessions in families.items():
+            peers: dict[str, dict[str, EstablishedPeer]] = {}
+            for session in sessions.values():
+                _add_peers(peers, session)
+            if peers:
+                result.setdefault(vrf, {})[family] = peers
+    return result
+
+
 @register(OS.CISCO_IOSXE, "show crypto ikev2 session")
 class ShowCryptoIkev2SessionParser(
     BaseParser[ShowCryptoIkev2SessionResult, "ShowCryptoIkev2SessionResultWithNulls"]
@@ -180,4 +277,6 @@ class ShowCryptoIkev2SessionParser(
                 sessions[key] = session
         if not result["vrfs"]:
             raise ValueError("No IKEv2 sessions found")
+        if peers := _established_peers(result["vrfs"]):
+            result["established_peers"] = peers
         return result
