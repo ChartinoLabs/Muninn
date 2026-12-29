@@ -1,0 +1,137 @@
+{
+  "os": "fortinet_fortios",
+  "command": "execute dhcp lease-list",
+  "schema": {
+    "name": "ExecuteDhcpLeaseListResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Leased IP address.",
+            "value": {
+              "name": "Lease",
+              "fields": {
+                "mac_address": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "hostname": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vci": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ssid": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ap": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "expiry": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP leases with spaces in hostnames and blank VCI values",
+      "input": "Staff_Wifi\nIP            MAC-Address             Hostname        VCI             Expiry\n10.0.0.4      cc:cc:cc:cc:cc:cc       MyOtherPhone    MSFT 5.0        Sat Aug 10 04:55:47 2019\n10.0.0.6      ee:ee:ee:ee:ee:ee       Joes Phone                      Fri Aug  9 21:12:36 2019\nGuest_Wifi\nIP            MAC-Address             Hostname        VCI             Expiry\n172.16.31.3   11:11:11:11:11:11       android         android-dhcp    Mon Aug 12 07:47:46 2019\nport15\nIP            MAC-Address             Hostname        VCI             Expiry\n192.168.4.101 08:5b:0e:48:48:48       FortiAP-FP221C                  Sat Aug 10 14:10:44 2019\n",
+      "expected": {
+        "interfaces": {
+          "Staff_Wifi": {
+            "10.0.0.4": {
+              "mac_address": "cc:cc:cc:cc:cc:cc",
+              "hostname": "MyOtherPhone",
+              "vci": "MSFT 5.0",
+              "expiry": "Sat Aug 10 04:55:47 2019"
+            },
+            "10.0.0.6": {
+              "mac_address": "ee:ee:ee:ee:ee:ee",
+              "hostname": "Joes Phone",
+              "expiry": "Fri Aug  9 21:12:36 2019"
+            }
+          },
+          "Guest_Wifi": {
+            "172.16.31.3": {
+              "mac_address": "11:11:11:11:11:11",
+              "hostname": "android",
+              "vci": "android-dhcp",
+              "expiry": "Mon Aug 12 07:47:46 2019"
+            }
+          },
+          "port15": {
+            "192.168.4.101": {
+              "mac_address": "08:5b:0e:48:48:48",
+              "hostname": "FortiAP-FP221C",
+              "expiry": "Sat Aug 10 14:10:44 2019"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wireless columns and a VCI longer than its column",
+      "input": "Vlan1\n  IP            MAC-Address             Hostname            VCI                 SSID                AP                  Expiry\n  10.32.159.11  cc:6b:1e:14:15:e1       NLZ0637-02          MSFT 5.0                                                    Tue Jul 18 19:24:19 2023\n  10.32.159.26  34:db:fd:5d:b6:b5       SPA112                                                                          Tue Jul 18 19:02:45 2023\nVlan2\n  IP            MAC-Address             Hostname            VCI                 SSID                AP                  Expiry\n  10.32.159.162 b8:27:eb:9c:56:f9       YUM-FM_567          dhcpcd-6.7.1:Linux-4.4.21-v7+:armv7l:BCM2709                                        Mon Jul 24 20:00:26 2023\nVlan3\n  IP            MAC-Address             Hostname            VCI                 SSID                AP                  Expiry\n  10.32.159.197 74:ac:b9:96:51:fd       Unifi3BS21ubnt                                                                  Sun Jul 23 21:13:54 2023\n  10.32.159.199 74:ac:b9:96:51:e4       Unifi1BS21ubnt                                                                  Sun Jul 23 21:13:29 2023\n",
+      "expected": {
+        "interfaces": {
+          "Vlan1": {
+            "10.32.159.11": {
+              "mac_address": "cc:6b:1e:14:15:e1",
+              "hostname": "NLZ0637-02",
+              "vci": "MSFT 5.0",
+              "expiry": "Tue Jul 18 19:24:19 2023"
+            },
+            "10.32.159.26": {
+              "mac_address": "34:db:fd:5d:b6:b5",
+              "hostname": "SPA112",
+              "expiry": "Tue Jul 18 19:02:45 2023"
+            }
+          },
+          "Vlan2": {
+            "10.32.159.162": {
+              "mac_address": "b8:27:eb:9c:56:f9",
+              "hostname": "YUM-FM_567",
+              "vci": "dhcpcd-6.7.1:Linux-4.4.21-v7+:armv7l:BCM2709",
+              "expiry": "Mon Jul 24 20:00:26 2023"
+            }
+          },
+          "Vlan3": {
+            "10.32.159.197": {
+              "mac_address": "74:ac:b9:96:51:fd",
+              "hostname": "Unifi3BS21ubnt",
+              "expiry": "Sun Jul 23 21:13:54 2023"
+            },
+            "10.32.159.199": {
+              "mac_address": "74:ac:b9:96:51:e4",
+              "hostname": "Unifi1BS21ubnt",
+              "expiry": "Sun Jul 23 21:13:29 2023"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

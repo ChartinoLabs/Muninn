@@ -1,0 +1,66 @@
+{
+  "os": "fortinet_fortios",
+  "command": "get system arp",
+  "schema": {
+    "name": "GetSystemArpResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IP address in the ARP table.",
+            "value": {
+              "name": "ArpEntry",
+              "fields": {
+                "age_minutes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "hardware_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LAN ARP table with ages in minutes",
+      "input": "Address           Age(min)   Hardware Addr      Interface\n192.168.1.4       0          b0:a8:6e:01:61:81 lan\n192.168.1.110     0          3c:9b:d6:66:52:ab lan\n192.168.1.111     0          18:64:72:c9:02:d2 lan\n192.168.1.114     4          40:cb:c0:ce:81:85 lan\n",
+      "expected": {
+        "interfaces": {
+          "lan": {
+            "192.168.1.4": {
+              "age_minutes": 0,
+              "hardware_address": "b0:a8:6e:01:61:81"
+            },
+            "192.168.1.110": {
+              "age_minutes": 0,
+              "hardware_address": "3c:9b:d6:66:52:ab"
+            },
+            "192.168.1.111": {
+              "age_minutes": 0,
+              "hardware_address": "18:64:72:c9:02:d2"
+            },
+            "192.168.1.114": {
+              "age_minutes": 4,
+              "hardware_address": "40:cb:c0:ce:81:85"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

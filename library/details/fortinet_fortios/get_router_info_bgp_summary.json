@@ -1,0 +1,163 @@
+{
+  "os": "fortinet_fortios",
+  "command": "get router info bgp summary",
+  "schema": {
+    "name": "GetRouterInfoBgpSummaryResult",
+    "fields": {
+      "router_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "local_as": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "table_version": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "as_path_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "community_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "Neighbor",
+            "fields": {
+              "version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "remote_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "messages_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "messages_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "table_version": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "in_queue": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "out_queue": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "up_down": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefixes_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_neighbors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Prefix counts and active and idle peers",
+      "input": "BGP router identifier 85.31.8.8, local AS number 65302\nBGP table version is 13\n1 BGP AS-PATH entries\n0 BGP community entries\n\nNeighbor        V         AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd\n10.204.35.84   4      65302   43173   43182        0    0    0 09w3d01h Active     \n10.205.35.95   4      65302  107081  107168       12    0    0 05:48:47        1\n169.132.250.17  4       4224       0       0        0    0    0    never Idle       \n169.132.250.21  4       4224       0       0        0    0    0    never Idle       \n\nTotal number of neighbors 4\n\n",
+      "expected": {
+        "router_id": "85.31.8.8",
+        "local_as": "65302",
+        "table_version": 13,
+        "as_path_entries": 1,
+        "community_entries": 0,
+        "neighbors": {
+          "10.204.35.84": {
+            "version": 4,
+            "remote_as": "65302",
+            "messages_received": 43173,
+            "messages_sent": 43182,
+            "table_version": 0,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "09w3d01h",
+            "state": "Active"
+          },
+          "10.205.35.95": {
+            "version": 4,
+            "remote_as": "65302",
+            "messages_received": 107081,
+            "messages_sent": 107168,
+            "table_version": 12,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "05:48:47",
+            "prefixes_received": 1
+          },
+          "169.132.250.17": {
+            "version": 4,
+            "remote_as": "4224",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "table_version": 0,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "never",
+            "state": "Idle"
+          },
+          "169.132.250.21": {
+            "version": 4,
+            "remote_as": "4224",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "table_version": 0,
+            "in_queue": 0,
+            "out_queue": 0,
+            "up_down": "never",
+            "state": "Idle"
+          }
+        },
+        "total_neighbors": 4
+      }
+    }
+  ]
+}

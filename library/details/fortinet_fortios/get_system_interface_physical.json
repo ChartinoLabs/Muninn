@@ -1,0 +1,502 @@
+{
+  "os": "fortinet_fortios",
+  "command": "get system interface physical",
+  "schema": {
+    "name": "GetSystemInterfacePhysicalResult",
+    "fields": {
+      "groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface group, such as onboard.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "Port",
+              "fields": {
+                "mode": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "netmask": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ipv6": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "speed_mbps": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "duplex": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "fec": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "fec_cap": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static and DHCP ports with unavailable link speed",
+      "input": "== [onboard]\n        ==[dmz1]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[dmz2]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[mgmt]\n                mode: static\n                ip: 1.2.3.4 255.255.255.248\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[port1]\n                mode: static\n                ip: 2.3.4.5 255.255.255.224\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[port2]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[port3]\n                mode: static\n                ip: 3.4.5.6 255.255.255.248\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[port4]\n                mode: static\n                ip: 192.168.107.1 255.255.255.0\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[port5]\n                mode: static\n                ip: 10.107.128.68 255.255.255.248\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[port6]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port7]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port8]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port9]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port10]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port11]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port12]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port13]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port14]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port15]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port16]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[wan1]\n                mode: dhcp\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[wan2]\n                mode: dhcp\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[modem]\n                mode: pppoe\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n",
+      "expected": {
+        "groups": {
+          "onboard": {
+            "dmz1": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "dmz2": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "mgmt": {
+              "mode": "static",
+              "ip": "1.2.3.4",
+              "netmask": "255.255.255.248",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port1": {
+              "mode": "static",
+              "ip": "2.3.4.5",
+              "netmask": "255.255.255.224",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port2": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port3": {
+              "mode": "static",
+              "ip": "3.4.5.6",
+              "netmask": "255.255.255.248",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port4": {
+              "mode": "static",
+              "ip": "192.168.107.1",
+              "netmask": "255.255.255.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port5": {
+              "mode": "static",
+              "ip": "10.107.128.68",
+              "netmask": "255.255.255.248",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port6": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port7": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port8": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port9": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port10": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port11": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port12": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port13": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port14": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port15": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port16": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "wan1": {
+              "mode": "dhcp",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "wan2": {
+              "mode": "dhcp",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "modem": {
+              "mode": "pppoe",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Virtual links with unavailable duplex and 10 Gbps ports",
+      "input": "== [onboard]\n        ==[ha]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[mgmt]\n                mode: static\n                ip: 1.2.3.4 255.255.255.248\n                ipv6: ::/0\n                status: up\n                speed: 1000Mbps (Duplex: full)\n        ==[npu0_vlink0]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: up\n                speed: n/a (Duplex: n/a)\n        ==[npu0_vlink1]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: up\n                speed: n/a (Duplex: n/a)\n        ==[port1]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port2]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port3]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port4]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port5]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port6]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port7]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port8]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port9]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port10]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port11]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[port12]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[s1]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[s2]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[vw1]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[vw2]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n        ==[x1]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: up\n                speed: 10000Mbps (Duplex: full)\n        ==[x2]\n                mode: static\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: up\n                speed: 10000Mbps (Duplex: full)\n        ==[modem]\n                mode: pppoe\n                ip: 0.0.0.0 0.0.0.0\n                ipv6: ::/0\n                status: down\n                speed: n/a\n",
+      "expected": {
+        "groups": {
+          "onboard": {
+            "ha": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "mgmt": {
+              "mode": "static",
+              "ip": "1.2.3.4",
+              "netmask": "255.255.255.248",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "npu0_vlink0": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up"
+            },
+            "npu0_vlink1": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up"
+            },
+            "port1": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port2": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port3": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port4": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port5": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port6": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port7": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port8": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port9": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port10": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port11": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "port12": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "s1": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "s2": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "vw1": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "vw2": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            },
+            "x1": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 10000,
+              "duplex": "full"
+            },
+            "x2": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 10000,
+              "duplex": "full"
+            },
+            "modem": {
+              "mode": "pppoe",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "down"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Physical ports with FEC fields",
+      "input": "== [onboard]\n    ==[ha]\n        mode: static\n        ip: 0.0.0.0 0.0.0.0\n        ipv6: ::/0\n        status: up\n        speed: 1000Mbps (Duplex: full)\n        FEC: none\n        FEC_cap: none\n    ==[mgmt]\n        mode: static\n        ip: 192.168.1.99 255.255.255.0\n        ipv6: ::/0\n        status: up\n        speed: 1000Mbps (Duplex: full)\n        FEC: none\n        FEC_cap: none\n    ==[port1]\n        mode: static\n        ip: 0.0.0.0 0.0.0.0\n        ipv6: ::/0\n        status: up\n        speed: 1000Mbps (Duplex: full)\n        FEC: none\n        FEC_cap: none\n    ==[port2]\n        mode: static\n        ip: 0.0.0.0 0.0.0.0\n        ipv6: ::/0\n        status: up\n        speed: 1000Mbps (Duplex: full)\n        FEC: none\n        FEC_cap: none\n    ==[port3]\n        mode: static\n        ip: 0.0.0.0 0.0.0.0\n        ipv6: ::/0\n        status: up\n        speed: 1000Mbps (Duplex: full)\n        FEC: none\n        FEC_cap: none\n    ==[port4]\n        mode: static\n        ip: 0.0.0.0 0.0.0.0\n        ipv6: ::/0\n        status: up\n        speed: 1000Mbps (Duplex: full)\n        FEC: none\n        FEC_cap: none",
+      "expected": {
+        "groups": {
+          "onboard": {
+            "ha": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "mgmt": {
+              "mode": "static",
+              "ip": "192.168.1.99",
+              "netmask": "255.255.255.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port1": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port2": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port3": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            },
+            "port4": {
+              "mode": "static",
+              "ip": "0.0.0.0",
+              "netmask": "0.0.0.0",
+              "ipv6": "::/0",
+              "status": "up",
+              "speed_mbps": 1000,
+              "duplex": "full"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

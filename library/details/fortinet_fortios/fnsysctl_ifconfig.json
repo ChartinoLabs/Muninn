@@ -1,0 +1,928 @@
+{
+  "os": "fortinet_fortios",
+  "command": "fnsysctl ifconfig",
+  "schema": {
+    "name": "FnsysctlIfconfigResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "link_encap": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "hwaddr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inet_addr": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "broadcast": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "inet_addr6": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv6 interface address.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "link_local6": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv6 interface address.",
+                  "value": "int"
+                },
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "metric": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_overruns": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_frame": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_overruns": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_carrier": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "collisions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "txqueuelen": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_size": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tx_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_size": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interrupt": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Physical and tunnel interfaces with IPv4 and IPv6 addresses",
+      "input": "nturbo_rx       Link encap:Ethernet\n        UP BROADCAST MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n\nwan     Link encap:Ethernet  HWaddr 12:34:56:78:90:AA\n        inet addr:1.2.3.4  Bcast:1.2.3.5  Mask:255.255.255.252\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:7513822 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:12533342 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:1116754241 (1.0 GB)  TX bytes:2218288063 (2.1 GB)\n\nlan1    Link encap:Ethernet  HWaddr 12:34:56:78:90:AB\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:3336406 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:3382703 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:258477533 (246.5 MB)  TX bytes:365165072 (348.2 MB)\n\nssl.root        Link encap:Unknown\n        UP POINTOPOINT RUNNING NOARP MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:2 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n\nLoopback772     Link encap:Unknown\n        inet addr:127.0.0.1  Bcast:0.0.0.0  Mask:255.0.0.0\n        UP BROADCAST LOOPBACK RUNNING NOARP MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:2 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:0 (0  Bytes)  TX bytes:152 (152  Bytes)\n\nlan     Link encap:Ethernet  HWaddr 12:34:56:78:90:AC\n        inet addr:10.152.1.230  Bcast:10.152.1.231  Mask:255.255.255.252\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:1695331 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:2829487 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:154509025 (147.4 MB)  TX bytes:320990192 (306.1 MB)\n\nTu-Hub01-Main   Link encap:Unknown\n        inet addr:10.149.0.69  Mask:255.255.0.0\n        UP POINTOPOINT RUNNING NOARP MULTICAST  MTU:1438  Metric:1\n        RX packets:2669 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:64643 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:919078 (897.5 KB)  TX bytes:5464602 (5.2 MB)\n\nTu-Rsnnc-Main   Link encap:Unknown  HWaddr 12:34:56:78:90:AD\n        inet addr:192.168.64.10  Mask:255.255.255.252\n        inet addr6: fdae:41a4:643b:9303::2 prefixlen 128\n        link-local6: fe80::200:aaaa:5f4f:54f4 prefixlen 64\n        UP POINTOPOINT RUNNING NOARP MULTICAST  MTU:1476  Metric:1\n        RX packets:121755 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:1 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:8018365 (7.6 MB)  TX bytes:84 (84  Bytes)\n\nVlan1   Link encap:Ethernet  HWaddr 12:34:56:78:90:AE\n        inet addr:10.100.105.1  Bcast:10.100.105.31  Mask:255.255.255.224\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:69882 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:65 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:10988958 (10.5 MB)  TX bytes:3128 (3.1 KB)\n\nport_ha Link encap:Ethernet  HWaddr 12:34:56:78:90:AF\n        UP BROADCAST MULTICAST  MTU:1496  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:1 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n\nvsys_fgfm       Link encap:Local Loopback\n        inet addr:127.0.0.1  Mask:255.0.0.0\n        UP LOOPBACK RUNNING  MTU:16436  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n",
+      "expected": {
+        "interfaces": {
+          "nturbo_rx": {
+            "link_encap": "Ethernet",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes"
+          },
+          "wan": {
+            "link_encap": "Ethernet",
+            "hwaddr": "12:34:56:78:90:AA",
+            "inet_addr": "1.2.3.4",
+            "broadcast": "1.2.3.5",
+            "mask": "255.255.255.252",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 7513822,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 12533342,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 1116754241,
+            "rx_size": "1.0 GB",
+            "tx_bytes": 2218288063,
+            "tx_size": "2.1 GB"
+          },
+          "lan1": {
+            "link_encap": "Ethernet",
+            "hwaddr": "12:34:56:78:90:AB",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 3336406,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 3382703,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 258477533,
+            "rx_size": "246.5 MB",
+            "tx_bytes": 365165072,
+            "tx_size": "348.2 MB"
+          },
+          "ssl.root": {
+            "flags": [
+              "UP",
+              "POINTOPOINT",
+              "RUNNING",
+              "NOARP",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 2,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes"
+          },
+          "Loopback772": {
+            "inet_addr": "127.0.0.1",
+            "broadcast": "0.0.0.0",
+            "mask": "255.0.0.0",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "LOOPBACK",
+              "RUNNING",
+              "NOARP",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 2,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 152,
+            "tx_size": "152  Bytes"
+          },
+          "lan": {
+            "link_encap": "Ethernet",
+            "hwaddr": "12:34:56:78:90:AC",
+            "inet_addr": "10.152.1.230",
+            "broadcast": "10.152.1.231",
+            "mask": "255.255.255.252",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 1695331,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 2829487,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 154509025,
+            "rx_size": "147.4 MB",
+            "tx_bytes": 320990192,
+            "tx_size": "306.1 MB"
+          },
+          "Tu-Hub01-Main": {
+            "inet_addr": "10.149.0.69",
+            "mask": "255.255.0.0",
+            "flags": [
+              "UP",
+              "POINTOPOINT",
+              "RUNNING",
+              "NOARP",
+              "MULTICAST"
+            ],
+            "mtu": 1438,
+            "metric": 1,
+            "rx_packets": 2669,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 64643,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 919078,
+            "rx_size": "897.5 KB",
+            "tx_bytes": 5464602,
+            "tx_size": "5.2 MB"
+          },
+          "Tu-Rsnnc-Main": {
+            "hwaddr": "12:34:56:78:90:AD",
+            "inet_addr": "192.168.64.10",
+            "mask": "255.255.255.252",
+            "inet_addr6": {
+              "fdae:41a4:643b:9303::2": 128
+            },
+            "link_local6": {
+              "fe80::200:aaaa:5f4f:54f4": 64
+            },
+            "flags": [
+              "UP",
+              "POINTOPOINT",
+              "RUNNING",
+              "NOARP",
+              "MULTICAST"
+            ],
+            "mtu": 1476,
+            "metric": 1,
+            "rx_packets": 121755,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 1,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 8018365,
+            "rx_size": "7.6 MB",
+            "tx_bytes": 84,
+            "tx_size": "84  Bytes"
+          },
+          "Vlan1": {
+            "link_encap": "Ethernet",
+            "hwaddr": "12:34:56:78:90:AE",
+            "inet_addr": "10.100.105.1",
+            "broadcast": "10.100.105.31",
+            "mask": "255.255.255.224",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 69882,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 65,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 10988958,
+            "rx_size": "10.5 MB",
+            "tx_bytes": 3128,
+            "tx_size": "3.1 KB"
+          },
+          "port_ha": {
+            "link_encap": "Ethernet",
+            "hwaddr": "12:34:56:78:90:AF",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "MULTICAST"
+            ],
+            "mtu": 1496,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 1,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes"
+          },
+          "vsys_fgfm": {
+            "link_encap": "Local Loopback",
+            "inet_addr": "127.0.0.1",
+            "mask": "255.0.0.0",
+            "flags": [
+              "UP",
+              "LOOPBACK",
+              "RUNNING"
+            ],
+            "mtu": 16436,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes"
+          }
+        }
+      }
+    },
+    {
+      "name": "Interface counters with interrupt numbers and loopbacks",
+      "input": "eth0    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C2\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:160120833 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:229876847 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:532\n        RX bytes:48709238097 (45.4 GB)  TX bytes:230212740340 (214.4 GB)\n        Interrupt:193\n\nwan1    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C3\n        inet addr:192.168.197.63  Bcast:192.168.197.255  Mask:255.255.255.0\n        inet addr6: fdae:41e4:649b:9303::2 prefixlen 128\n        link-local6: fe80::724c:a5ff:feb8:4fc3 prefixlen 64\n        UP BROADCAST RUNNING ALLMULTI MULTICAST  MTU:1500  Metric:1\n        RX packets:273435252 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:136877108 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:532\n        RX bytes:233980902876 (217.9 GB)  TX bytes:42230049962 (39.3 GB)\n        Interrupt:194\n\nwan2    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C4\n        UP BROADCAST ALLMULTI MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:532\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n        Interrupt:195\n\nlan1    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C5\n        inet addr:192.168.251.254  Bcast:192.168.251.255  Mask:255.255.255.0\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:11313810 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:12102318 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:2462897754 (2.3 GB)  TX bytes:7944791506 (7.4 GB)\n        Interrupt:255\n\nlan2    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C6\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n        Interrupt:255\n\nlan3    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C7\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n        Interrupt:255\n\nlan4    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C8\n        UP BROADCAST MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n        Interrupt:255\n\nlan5    Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C9\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n        Interrupt:255\n\nroot    Link encap:Local Loopback\n        inet addr:127.0.0.1  Mask:255.0.0.0\n        UP LOOPBACK RUNNING  MTU:16436  Metric:1\n        RX packets:2060 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:2060 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:346520 (338.4 KB)  TX bytes:346520 (338.4 KB)\n\nssl.root        Link encap:Unknown\n        UP POINTOPOINT RUNNING NOARP MULTICAST  MTU:1500  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:2 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n\nlan     Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C6\n        inet addr:192.168.250.254  Bcast:192.168.250.255  Mask:255.255.255.0\n        UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1\n        RX packets:148807023 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:217774529 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:45285616545 (42.2 GB)  TX bytes:222267948834 (207.0 GB)\n        Interrupt:255\n\nvsys_ha Link encap:Local Loopback\n        inet addr:127.0.0.1  Mask:255.0.0.0\n        UP LOOPBACK RUNNING  MTU:16436  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)\n\nport_ha Link encap:Ethernet  HWaddr 70:4C:A5:C8:7F:C4\n        UP BROADCAST MULTICAST  MTU:1496  Metric:1\n        RX packets:5 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:1 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:1000\n        RX bytes:400 (400  Bytes)  TX bytes:94 (94  Bytes)\n\nvsys_fgfm       Link encap:Local Loopback\n        inet addr:127.0.0.1  Mask:255.0.0.0\n        UP LOOPBACK RUNNING  MTU:16436  Metric:1\n        RX packets:0 errors:0 dropped:0 overruns:0 frame:0\n        TX packets:0 errors:0 dropped:0 overruns:0 carrier:0\n        collisions:0 txqueuelen:0\n        RX bytes:0 (0  Bytes)  TX bytes:0 (0  Bytes)",
+      "expected": {
+        "interfaces": {
+          "eth0": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C2",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 160120833,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 229876847,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 532,
+            "rx_bytes": 48709238097,
+            "rx_size": "45.4 GB",
+            "tx_bytes": 230212740340,
+            "tx_size": "214.4 GB",
+            "interrupt": 193
+          },
+          "wan1": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C3",
+            "inet_addr": "192.168.197.63",
+            "broadcast": "192.168.197.255",
+            "mask": "255.255.255.0",
+            "inet_addr6": {
+              "fdae:41e4:649b:9303::2": 128
+            },
+            "link_local6": {
+              "fe80::724c:a5ff:feb8:4fc3": 64
+            },
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "ALLMULTI",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 273435252,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 136877108,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 532,
+            "rx_bytes": 233980902876,
+            "rx_size": "217.9 GB",
+            "tx_bytes": 42230049962,
+            "tx_size": "39.3 GB",
+            "interrupt": 194
+          },
+          "wan2": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C4",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "ALLMULTI",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 532,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes",
+            "interrupt": 195
+          },
+          "lan1": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C5",
+            "inet_addr": "192.168.251.254",
+            "broadcast": "192.168.251.255",
+            "mask": "255.255.255.0",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 11313810,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 12102318,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 2462897754,
+            "rx_size": "2.3 GB",
+            "tx_bytes": 7944791506,
+            "tx_size": "7.4 GB",
+            "interrupt": 255
+          },
+          "lan2": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C6",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes",
+            "interrupt": 255
+          },
+          "lan3": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C7",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes",
+            "interrupt": 255
+          },
+          "lan4": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C8",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes",
+            "interrupt": 255
+          },
+          "lan5": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C9",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes",
+            "interrupt": 255
+          },
+          "root": {
+            "link_encap": "Local Loopback",
+            "inet_addr": "127.0.0.1",
+            "mask": "255.0.0.0",
+            "flags": [
+              "UP",
+              "LOOPBACK",
+              "RUNNING"
+            ],
+            "mtu": 16436,
+            "metric": 1,
+            "rx_packets": 2060,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 2060,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 346520,
+            "rx_size": "338.4 KB",
+            "tx_bytes": 346520,
+            "tx_size": "338.4 KB"
+          },
+          "ssl.root": {
+            "flags": [
+              "UP",
+              "POINTOPOINT",
+              "RUNNING",
+              "NOARP",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 2,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes"
+          },
+          "lan": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C6",
+            "inet_addr": "192.168.250.254",
+            "broadcast": "192.168.250.255",
+            "mask": "255.255.255.0",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "RUNNING",
+              "MULTICAST"
+            ],
+            "mtu": 1500,
+            "metric": 1,
+            "rx_packets": 148807023,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 217774529,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 45285616545,
+            "rx_size": "42.2 GB",
+            "tx_bytes": 222267948834,
+            "tx_size": "207.0 GB",
+            "interrupt": 255
+          },
+          "vsys_ha": {
+            "link_encap": "Local Loopback",
+            "inet_addr": "127.0.0.1",
+            "mask": "255.0.0.0",
+            "flags": [
+              "UP",
+              "LOOPBACK",
+              "RUNNING"
+            ],
+            "mtu": 16436,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes"
+          },
+          "port_ha": {
+            "link_encap": "Ethernet",
+            "hwaddr": "70:4C:A5:C8:7F:C4",
+            "flags": [
+              "UP",
+              "BROADCAST",
+              "MULTICAST"
+            ],
+            "mtu": 1496,
+            "metric": 1,
+            "rx_packets": 5,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 1,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 1000,
+            "rx_bytes": 400,
+            "rx_size": "400  Bytes",
+            "tx_bytes": 94,
+            "tx_size": "94  Bytes"
+          },
+          "vsys_fgfm": {
+            "link_encap": "Local Loopback",
+            "inet_addr": "127.0.0.1",
+            "mask": "255.0.0.0",
+            "flags": [
+              "UP",
+              "LOOPBACK",
+              "RUNNING"
+            ],
+            "mtu": 16436,
+            "metric": 1,
+            "rx_packets": 0,
+            "rx_errors": 0,
+            "rx_dropped": 0,
+            "rx_overruns": 0,
+            "rx_frame": 0,
+            "tx_packets": 0,
+            "tx_errors": 0,
+            "tx_dropped": 0,
+            "tx_overruns": 0,
+            "tx_carrier": 0,
+            "collisions": 0,
+            "txqueuelen": 0,
+            "rx_bytes": 0,
+            "rx_size": "0  Bytes",
+            "tx_bytes": 0,
+            "tx_size": "0  Bytes"
+          }
+        }
+      }
+    }
+  ]
+}

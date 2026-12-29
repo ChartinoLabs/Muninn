@@ -1,0 +1,175 @@
+{
+  "os": "fortinet_fortios",
+  "command": "execute ping",
+  "schema": {
+    "name": "ExecutePingResult",
+    "fields": {
+      "destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "address": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "data_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "replies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry sequence number.",
+          "value": {
+            "name": "Reply",
+            "fields": {
+              "bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "address": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ttl": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "time_ms": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "errors": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "packets_transmitted": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packets_received": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packet_loss_percent": {
+        "type": "float",
+        "required": true,
+        "description": null
+      },
+      "min_ms": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "avg_ms": {
+        "type": "float",
+        "required": false,
+        "description": null
+      },
+      "max_ms": {
+        "type": "float",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Echo replies and round-trip times",
+      "input": "PING 8.8.8.8 (8.8.8.8): 56 data bytes\n64 bytes from 8.8.8.8: icmp_seq=0 ttl=110 time=25.9 ms\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=110 time=25.8 ms\n64 bytes from 8.8.8.8: icmp_seq=2 ttl=110 time=25.8 ms\n64 bytes from 8.8.8.8: icmp_seq=3 ttl=110 time=25.8 ms\n64 bytes from 8.8.8.8: icmp_seq=4 ttl=110 time=25.8 ms\n\n--- 8.8.8.8 ping statistics ---\n5 packets transmitted, 5 packets received, 0% packet loss\nround-trip min/avg/max = 25.8/25.8/25.9 ms\n",
+      "expected": {
+        "destination": "8.8.8.8",
+        "address": "8.8.8.8",
+        "data_bytes": 56,
+        "packets_transmitted": 5,
+        "packets_received": 5,
+        "packet_loss_percent": 0.0,
+        "min_ms": 25.8,
+        "avg_ms": 25.8,
+        "max_ms": 25.9,
+        "replies": {
+          "0": {
+            "bytes": 64,
+            "address": "8.8.8.8",
+            "ttl": 110,
+            "time_ms": 25.9
+          },
+          "1": {
+            "bytes": 64,
+            "address": "8.8.8.8",
+            "ttl": 110,
+            "time_ms": 25.8
+          },
+          "2": {
+            "bytes": 64,
+            "address": "8.8.8.8",
+            "ttl": 110,
+            "time_ms": 25.8
+          },
+          "3": {
+            "bytes": 64,
+            "address": "8.8.8.8",
+            "ttl": 110,
+            "time_ms": 25.8
+          },
+          "4": {
+            "bytes": 64,
+            "address": "8.8.8.8",
+            "ttl": 110,
+            "time_ms": 25.8
+          }
+        }
+      }
+    },
+    {
+      "name": "Repeated send failures and total loss",
+      "input": "PING 8.8.8.8 (8.8.8.8): 56 data bytes\nsendto failed\nsendto failed\nsendto failed\nsendto failed\n\n--- 8.8.8.8 ping statistics ---\n10 packets transmitted, 0 packets received, 100% packet loss\n",
+      "expected": {
+        "destination": "8.8.8.8",
+        "address": "8.8.8.8",
+        "data_bytes": 56,
+        "packets_transmitted": 10,
+        "packets_received": 0,
+        "packet_loss_percent": 100.0,
+        "errors": [
+          "sendto failed",
+          "sendto failed",
+          "sendto failed",
+          "sendto failed"
+        ]
+      }
+    },
+    {
+      "name": "Total packet loss without error messages",
+      "input": "PING 8.87.8.8 (8.87.8.8): 56 data bytes\n\n--- 8.87.8.8 ping statistics ---\n5 packets transmitted, 0 packets received, 100% packet loss\n",
+      "expected": {
+        "destination": "8.87.8.8",
+        "address": "8.87.8.8",
+        "data_bytes": 56,
+        "packets_transmitted": 5,
+        "packets_received": 0,
+        "packet_loss_percent": 100.0
+      }
+    }
+  ]
+}

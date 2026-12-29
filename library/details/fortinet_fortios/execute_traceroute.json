@@ -1,0 +1,164 @@
+{
+  "os": "fortinet_fortios",
+  "command": "execute traceroute",
+  "schema": {
+    "name": "ExecuteTracerouteResult",
+    "fields": {
+      "destination": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "address": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "max_hops": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "probes_per_hop": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "packet_bytes": {
+        "type": "int",
+        "required": true,
+        "description": null
+      },
+      "hops": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Hop number.",
+          "value": {
+            "name": "Hop",
+            "fields": {
+              "address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "probes_ms": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "type": "union",
+                    "options": [
+                      "float",
+                      "str"
+                    ]
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three probes per hop and consecutive unresponsive hops",
+      "input": "traceroute to 8.8.8.8 (8.8.8.8), 32 hops max, 3 probe packets per hop, 84 byte packets\n 1  1.2.3.4  0.423 ms  2.123 ms  0.274 ms\n 2  5.6.7.8  0.389 ms  0.445 ms  0.178 ms\n 3  * * *\n 4  * * *\n 5  * * *\n 6  8.8.8.8  15.494 ms  15.488 ms  15.469 ms\n",
+      "expected": {
+        "destination": "8.8.8.8",
+        "address": "8.8.8.8",
+        "max_hops": 32,
+        "probes_per_hop": 3,
+        "packet_bytes": 84,
+        "hops": {
+          "1": {
+            "probes_ms": [
+              0.423,
+              2.123,
+              0.274
+            ],
+            "address": "1.2.3.4"
+          },
+          "2": {
+            "probes_ms": [
+              0.389,
+              0.445,
+              0.178
+            ],
+            "address": "5.6.7.8"
+          },
+          "3": {
+            "probes_ms": [
+              "*",
+              "*",
+              "*"
+            ]
+          },
+          "4": {
+            "probes_ms": [
+              "*",
+              "*",
+              "*"
+            ]
+          },
+          "5": {
+            "probes_ms": [
+              "*",
+              "*",
+              "*"
+            ]
+          },
+          "6": {
+            "probes_ms": [
+              15.494,
+              15.488,
+              15.469
+            ],
+            "address": "8.8.8.8"
+          }
+        }
+      }
+    },
+    {
+      "name": "Ten probes per hop and an incomplete final hop",
+      "input": "traceroute to 8.8.8.8 (8.8.8.8), 32 hops max, 10 probe packets per hop, 84 byte packets\n 1  1.2.3.4  0.454 ms  0.503 ms  0.262 ms  0.191 ms  0.187 ms  0.191 ms  0.191 ms  0.192 ms  0.193 ms  0.185 ms\n 2  5.6.7.8  1.225 ms * * *\n",
+      "expected": {
+        "destination": "8.8.8.8",
+        "address": "8.8.8.8",
+        "max_hops": 32,
+        "probes_per_hop": 10,
+        "packet_bytes": 84,
+        "hops": {
+          "1": {
+            "probes_ms": [
+              0.454,
+              0.503,
+              0.262,
+              0.191,
+              0.187,
+              0.191,
+              0.191,
+              0.192,
+              0.193,
+              0.185
+            ],
+            "address": "1.2.3.4"
+          },
+          "2": {
+            "probes_ms": [
+              1.225,
+              "*",
+              "*",
+              "*"
+            ],
+            "address": "5.6.7.8"
+          }
+        }
+      }
+    }
+  ]
+}

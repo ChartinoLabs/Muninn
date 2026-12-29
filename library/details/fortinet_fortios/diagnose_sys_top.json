@@ -1,0 +1,149 @@
+{
+  "os": "fortinet_fortios",
+  "command": "diagnose sys top",
+  "schema": {
+    "name": "DiagnoseSysTopResult",
+    "fields": {
+      "run_time": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "user": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "nice": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "system": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "idle": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "io_wait": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "hardware_interrupt": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "software_interrupt": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "steal": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_memory": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "free_memory": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "processes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Process ID.",
+          "value": {
+            "name": "Process",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cpu_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "memory_percent": {
+                "type": "float",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "CPU and memory summary with a priority marker",
+      "input": "Run Time:  12 days, 3 hours and 4 minutes\n0U, 0N, 0S, 100I, 0WA, 0HI, 0SI, 0ST; 1919T, 1214F\n          newcli    29806      R       0.1     0.5\n            sshd    29800      S       0.1     0.4\n       ipshelper      199      S <     0.0     1.8\n          httpsd      211      S       0.0     1.5\n",
+      "expected": {
+        "run_time": "12 days, 3 hours and 4 minutes",
+        "user": 0,
+        "nice": 0,
+        "system": 0,
+        "idle": 100,
+        "io_wait": 0,
+        "hardware_interrupt": 0,
+        "software_interrupt": 0,
+        "steal": 0,
+        "total_memory": 1919,
+        "free_memory": 1214,
+        "processes": {
+          "29806": {
+            "name": "newcli",
+            "state": "R",
+            "cpu_percent": 0.1,
+            "memory_percent": 0.5
+          },
+          "29800": {
+            "name": "sshd",
+            "state": "S",
+            "cpu_percent": 0.1,
+            "memory_percent": 0.4
+          },
+          "199": {
+            "name": "ipshelper",
+            "state": "S",
+            "cpu_percent": 0.0,
+            "memory_percent": 1.8,
+            "priority": "<"
+          },
+          "211": {
+            "name": "httpsd",
+            "state": "S",
+            "cpu_percent": 0.0,
+            "memory_percent": 1.5
+          }
+        }
+      }
+    }
+  ]
+}

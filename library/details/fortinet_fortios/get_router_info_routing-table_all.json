@@ -1,0 +1,168 @@
+{
+  "os": "fortinet_fortios",
+  "command": "get router info routing-table all",
+  "schema": {
+    "name": "GetRouterInfoRoutingTableAllResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Route code including any qualifiers and default marker.",
+              "value": {
+                "type": "list",
+                "items": {
+                  "name": "Path",
+                  "fields": {
+                    "interface": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "connection": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "distance": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "metric": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "next_hop": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "age": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple connected and static paths and a candidate default",
+      "input": "Codes: K - kernel, C - connected, S - static, R - RIP, B - BGP\n       O - OSPF, IA - OSPF inter area\n       N1 - OSPF NSSA external type 1, N2 - OSPF NSSA external type 2\n       E1 - OSPF external type 1, E2 - OSPF external type 2\n       i - IS-IS, L1 - IS-IS level-1, L2 - IS-IS level-2, ia - IS-IS inter area\n       * - candidate default\n\nRouting table for VRF=0\nO*E2    0.0.0.0/0 [110/10] via 10.149.127.253, Tu-Hub01-Main, 03w2d20h\nS       8.8.8.8/32 [200/0] via 4.3.2.1, wan\nO       10.80.58.224/27 [110/201] via 10.149.127.253, Tu-Hub01-Main, 3d13h31m\nO E2    10.80.130.0/24 [110/20] via 10.149.127.253, Tu-Hub01-Main, 22:00:53\nC       10.100.105.224/27 is directly connected, Vlan40\nC       10.149.0.0/16 is directly connected, Tu-Hub01-Main\n                      is directly connected, Tu-Hub02-Main\nB       10.160.0.0/23 [20/0] via 10.142.0.74, port3, 2d18h02m\nS       1.2.3.4/32 [10/0] via 10.152.1.229, lan\n                   [10/0] via 4.3.2.1, wan\n",
+      "expected": {
+        "vrfs": {
+          "0": {
+            "0.0.0.0/0": {
+              "O*E2": [
+                {
+                  "interface": "Tu-Hub01-Main",
+                  "distance": 110,
+                  "metric": 10,
+                  "next_hop": "10.149.127.253",
+                  "age": "03w2d20h"
+                }
+              ]
+            },
+            "8.8.8.8/32": {
+              "S": [
+                {
+                  "interface": "wan",
+                  "distance": 200,
+                  "metric": 0,
+                  "next_hop": "4.3.2.1"
+                }
+              ]
+            },
+            "10.80.58.224/27": {
+              "O": [
+                {
+                  "interface": "Tu-Hub01-Main",
+                  "distance": 110,
+                  "metric": 201,
+                  "next_hop": "10.149.127.253",
+                  "age": "3d13h31m"
+                }
+              ]
+            },
+            "10.80.130.0/24": {
+              "O E2": [
+                {
+                  "interface": "Tu-Hub01-Main",
+                  "distance": 110,
+                  "metric": 20,
+                  "next_hop": "10.149.127.253",
+                  "age": "22:00:53"
+                }
+              ]
+            },
+            "10.100.105.224/27": {
+              "C": [
+                {
+                  "interface": "Vlan40",
+                  "connection": "directly connected"
+                }
+              ]
+            },
+            "10.149.0.0/16": {
+              "C": [
+                {
+                  "interface": "Tu-Hub01-Main",
+                  "connection": "directly connected"
+                },
+                {
+                  "interface": "Tu-Hub02-Main",
+                  "connection": "directly connected"
+                }
+              ]
+            },
+            "10.160.0.0/23": {
+              "B": [
+                {
+                  "interface": "port3",
+                  "distance": 20,
+                  "metric": 0,
+                  "next_hop": "10.142.0.74",
+                  "age": "2d18h02m"
+                }
+              ]
+            },
+            "1.2.3.4/32": {
+              "S": [
+                {
+                  "interface": "lan",
+                  "distance": 10,
+                  "metric": 0,
+                  "next_hop": "10.152.1.229"
+                },
+                {
+                  "interface": "wan",
+                  "distance": 10,
+                  "metric": 0,
+                  "next_hop": "4.3.2.1"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}
