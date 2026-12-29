@@ -80,6 +80,12 @@ PARSERS_TEST_DIR = Path(__file__).parent
 # the schema instead.
 _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
     {
+        # Settings shared by an IKE peer's SAs. Their only identifiers change on rekey.
+        "iosxe/show_crypto_ikev2_session/001_paired_selectors/expected.json",
+        "iosxe/show_crypto_ikev2_session/002_separate_selectors/expected.json",
+        "iosxe/show_crypto_ikev2_session/003_child_details/expected.json",
+        "iosxe/show_crypto_ikev2_session/004_ipv6_pqc/expected.json",
+        "iosxe/show_crypto_isakmp_sa_detail/001_ipv4/expected.json",
         # FortiOS traffic events have a display order and can repeat a log ID.
         "fortinet_fortios/execute_log_display/001_traffic/expected.json",
         # Paths can share an outgoing interface, and connected paths lack a gateway.
