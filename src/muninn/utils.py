@@ -67,6 +67,7 @@ _VLAN_PREFIX_PATTERN = re.compile(
 _NETUTILS_PASSTHROUGH_OSES = frozenset(
     {
         OS.FORTINET_FORTIOS,
+        OS.ARUBA_AOSCX,
         OS.JUNIPER_JUNOS,
         OS.MIKROTIK_ROUTEROS,
         OS.NOKIA_SROS,

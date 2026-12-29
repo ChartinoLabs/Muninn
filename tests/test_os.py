@@ -4,6 +4,7 @@ import pytest
 
 from muninn.os import (
     OS,
+    ArubaAOSCX,
     CiscoACI,
     CiscoASA,
     CiscoIOSXE,
@@ -21,6 +22,16 @@ from muninn.utils import canonical_interface_name
 
 class TestOperatingSystem:
     """Tests for OperatingSystem classes."""
+
+    def test_aruba_aoscx(self) -> None:
+        """AOS-CX keeps native port names and leaves ArubaOS separate."""
+        assert ArubaAOSCX.name == "aruba_aoscx"
+        assert resolve_os(ArubaAOSCX) is OS.ARUBA_AOSCX
+        assert "aruba" not in ArubaAOSCX.aliases
+        for alias in ("aruba_aoscx", "AOSCX", "AOS-CX", "aos_cx"):
+            assert resolve_os(alias) is OS.ARUBA_AOSCX
+        for name in ("1/1/1", "lag1", "vlan10", "loopback0", "mgmt", "vxlan1"):
+            assert canonical_interface_name(name, os=OS.ARUBA_AOSCX) == name
 
     def test_cisco_nxos_has_name(self) -> None:
         """CiscoNXOS has a canonical name."""
@@ -131,6 +142,7 @@ class TestDisplayName:
             (OS.CISCO_IOS, "Cisco IOS"),
             (OS.ARISTA_EOS, "Arista EOS"),
             (OS.FORTINET_FORTIOS, "Fortinet FortiOS"),
+            (OS.ARUBA_AOSCX, "Aruba AOS-CX"),
             (OS.HUAWEI_VRP, "Huawei VRP"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),
