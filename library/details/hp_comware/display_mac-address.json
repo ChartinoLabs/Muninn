@@ -1,0 +1,85 @@
+{
+  "os": "hp_comware",
+  "command": "display mac-address",
+  "schema": {
+    "name": "DisplayMacAddressResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address in the VLAN.",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_index": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "aging_time_seconds": {
+                  "type": {
+                    "type": "union",
+                    "options": [
+                      "int",
+                      "str"
+                    ]
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Learned addresses with different aging modes",
+      "input": "MAC ADDR       VLAN ID  STATE          PORT INDEX               AGING TIME(s)\n0000-1111-2222 1        Learned        Bridge-Aggregation1      AGING\nfedc-ba09-8765 10       Learned        GigabitEthernet1/0/20    NOAGED\naaaa-bbbb-cccc 10       Learned        GigabitEthernet1/0/41    AGING\ndead-beef-0042 20       Learned        GigabitEthernet1/0/10    AGING\n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "0000-1111-2222": {
+              "state": "Learned",
+              "port_index": "Bridge-Aggregation1",
+              "aging_time_seconds": "AGING"
+            }
+          },
+          "10": {
+            "fedc-ba09-8765": {
+              "state": "Learned",
+              "port_index": "GigabitEthernet1/0/20",
+              "aging_time_seconds": "NOAGED"
+            },
+            "aaaa-bbbb-cccc": {
+              "state": "Learned",
+              "port_index": "GigabitEthernet1/0/41",
+              "aging_time_seconds": "AGING"
+            }
+          },
+          "20": {
+            "dead-beef-0042": {
+              "state": "Learned",
+              "port_index": "GigabitEthernet1/0/10",
+              "aging_time_seconds": "AGING"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

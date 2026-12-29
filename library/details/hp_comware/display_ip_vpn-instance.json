@@ -1,0 +1,64 @@
+{
+  "os": "hp_comware",
+  "command": "display ip vpn-instance",
+  "schema": {
+    "name": "DisplayIpVpnInstanceResult",
+    "fields": {
+      "total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "vpn_instances": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "name": "Instance",
+            "fields": {
+              "rd": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "create_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Instances with and without a route distinguisher",
+      "input": "  Total VPN-Instances configured : 1\n  VPN-Instance Name               RD                     Create time\n  red                             1:1                    2017/05/18 05:48:17\n  green                           2:4                    2017/05/18 05:48:21\n  blue                            5:7                    2017/05/18 05:48:47\n  black                                                  2017/05/18 05:48:53\n",
+      "expected": {
+        "vpn_instances": {
+          "red": {
+            "create_time": "2017/05/18 05:48:17",
+            "rd": "1:1"
+          },
+          "green": {
+            "create_time": "2017/05/18 05:48:21",
+            "rd": "2:4"
+          },
+          "blue": {
+            "create_time": "2017/05/18 05:48:47",
+            "rd": "5:7"
+          },
+          "black": {
+            "create_time": "2017/05/18 05:48:53"
+          }
+        },
+        "total": 1
+      }
+    }
+  ]
+}

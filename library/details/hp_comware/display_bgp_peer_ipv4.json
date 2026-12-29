@@ -1,0 +1,176 @@
+{
+  "os": "hp_comware",
+  "command": "display bgp peer ipv4",
+  "schema": {
+    "name": "DisplayBgpPeerIpv4Result",
+    "fields": {
+      "local_router_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "local_as": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "total_peers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "established_peers": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "name": "Peer",
+            "fields": {
+              "remote_as": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "messages_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "messages_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "out_queue": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prefixes_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "up_down": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Established and connecting peers",
+      "input": "\n BGP local router ID: 1.2.3.4\n Local AS number: 4259844162\n Total number of peers: 5                 Peers in established state: 3\n\n  * - Dynamically created peer\n  Peer                    AS  MsgRcvd  MsgSent OutQ PrefRcv Up/Down  State\n\n  12.123.123.189        100   101225   113460    0       1 0286h47m Established\n  2.114.82.34        100        0        0    0       0 0129h15m Connect\n  2.114.82.38        100        0        0    0       0 0129h15m Connect\n  2.114.82.42        100    45618    50575    0       1 0129h14m Established\n  2.114.82.46        100    45619    56743    0       1 0129h14m Established\n",
+      "expected": {
+        "peers": {
+          "12.123.123.189": {
+            "remote_as": "100",
+            "messages_received": 101225,
+            "messages_sent": 113460,
+            "out_queue": 0,
+            "prefixes_received": 1,
+            "up_down": "0286h47m",
+            "state": "Established"
+          },
+          "2.114.82.34": {
+            "remote_as": "100",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "out_queue": 0,
+            "prefixes_received": 0,
+            "up_down": "0129h15m",
+            "state": "Connect"
+          },
+          "2.114.82.38": {
+            "remote_as": "100",
+            "messages_received": 0,
+            "messages_sent": 0,
+            "out_queue": 0,
+            "prefixes_received": 0,
+            "up_down": "0129h15m",
+            "state": "Connect"
+          },
+          "2.114.82.42": {
+            "remote_as": "100",
+            "messages_received": 45618,
+            "messages_sent": 50575,
+            "out_queue": 0,
+            "prefixes_received": 1,
+            "up_down": "0129h14m",
+            "state": "Established"
+          },
+          "2.114.82.46": {
+            "remote_as": "100",
+            "messages_received": 45619,
+            "messages_sent": 56743,
+            "out_queue": 0,
+            "prefixes_received": 1,
+            "up_down": "0129h14m",
+            "state": "Established"
+          }
+        },
+        "local_router_id": "1.2.3.4",
+        "local_as": "4259844162",
+        "total_peers": 5,
+        "established_peers": 3
+      }
+    },
+    {
+      "name": "Mixed hour and clock uptimes",
+      "input": " BGP local router ID: 1.2.3.74\n Local AS number: 4259844944\n Total number of peers: 3                 Peers in established state: 3\n\n  * - Dynamically created peer\n  Peer                    AS  MsgRcvd  MsgSent OutQ PrefRcv Up/Down  State\n\n  2.2.2.129        100  1058340  1101538    0       1 2998h36m Established\n  2.2.2.133        100  1058338  1124484    0       1 2998h36m Established\n  2.2.2.30         200     1180     1221    0       1 08:30:47 Established",
+      "expected": {
+        "peers": {
+          "2.2.2.129": {
+            "remote_as": "100",
+            "messages_received": 1058340,
+            "messages_sent": 1101538,
+            "out_queue": 0,
+            "prefixes_received": 1,
+            "up_down": "2998h36m",
+            "state": "Established"
+          },
+          "2.2.2.133": {
+            "remote_as": "100",
+            "messages_received": 1058338,
+            "messages_sent": 1124484,
+            "out_queue": 0,
+            "prefixes_received": 1,
+            "up_down": "2998h36m",
+            "state": "Established"
+          },
+          "2.2.2.30": {
+            "remote_as": "200",
+            "messages_received": 1180,
+            "messages_sent": 1221,
+            "out_queue": 0,
+            "prefixes_received": 1,
+            "up_down": "08:30:47",
+            "state": "Established"
+          }
+        },
+        "local_router_id": "1.2.3.74",
+        "local_as": "4259844944",
+        "total_peers": 3,
+        "established_peers": 3
+      }
+    }
+  ]
+}

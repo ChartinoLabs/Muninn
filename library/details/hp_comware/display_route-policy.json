@@ -1,0 +1,124 @@
+{
+  "os": "hp_comware",
+  "command": "display route-policy",
+  "schema": {
+    "name": "DisplayRoutePolicyResult",
+    "fields": {
+      "route_policies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Route policy name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Entry sequence number.",
+            "value": {
+              "name": "Node",
+              "fields": {
+                "action": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "if_match": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "apply": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Permit and deny nodes",
+      "input": "Route-policy: ACTIVE_OUT\n  Permit : 10\n         if-match ip address prefix-list pl_customer_only\n\nRoute-policy: BACKUP_ACT_OUT\n  Permit : 10\n         if-match ip address prefix-list pl_customer_only\n         apply community 1111:135\n  Deny   : 99\n\nRoute-policy: BACKUP_SBY_OUT\n  Permit : 10\n         if-match ip address prefix-list pl_customer_only\n         apply community 1111:130\n  Deny   : 99\n",
+      "expected": {
+        "route_policies": {
+          "ACTIVE_OUT": {
+            "10": {
+              "action": "Permit",
+              "if_match": [
+                "ip address prefix-list pl_customer_only"
+              ]
+            }
+          },
+          "BACKUP_ACT_OUT": {
+            "10": {
+              "action": "Permit",
+              "if_match": [
+                "ip address prefix-list pl_customer_only"
+              ],
+              "apply": [
+                "community 1111:135"
+              ]
+            },
+            "99": {
+              "action": "Deny"
+            }
+          },
+          "BACKUP_SBY_OUT": {
+            "10": {
+              "action": "Permit",
+              "if_match": [
+                "ip address prefix-list pl_customer_only"
+              ],
+              "apply": [
+                "community 1111:130"
+              ]
+            },
+            "99": {
+              "action": "Deny"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple match and apply clauses",
+      "input": "Route-policy: active_out\n  Permit : 10\n         if-match ip address prefix-list pl_customer_only\n\nRoute-policy: test_policy\n  Permit : 10\n         if-match cost 10\n         if-match ip address prefix-list pl_customer_only\n         apply community 1111:100\n         apply local-preference 200\n",
+      "expected": {
+        "route_policies": {
+          "active_out": {
+            "10": {
+              "action": "Permit",
+              "if_match": [
+                "ip address prefix-list pl_customer_only"
+              ]
+            }
+          },
+          "test_policy": {
+            "10": {
+              "action": "Permit",
+              "if_match": [
+                "cost 10",
+                "ip address prefix-list pl_customer_only"
+              ],
+              "apply": [
+                "community 1111:100",
+                "local-preference 200"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

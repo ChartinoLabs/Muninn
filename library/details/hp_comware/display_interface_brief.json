@@ -1,0 +1,352 @@
+{
+  "os": "hp_comware",
+  "command": "display interface brief",
+  "schema": {
+    "name": "DisplayInterfaceBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceBrief",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "link": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "primary_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "speed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duplex": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pvid": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Main IP and bridge tables",
+      "input": "The brief information of interface(s) under route mode:\nLink: ADM - administratively down; Stby - standby\nProtocol: (s) - spoofing\nInterface            Link Protocol Main IP         Description\nAux0                 UP   UP       --\nCellular0/0          DOWN DOWN     --\nGE0/0                UP   UP       192.168.100.1   The interface for connecting RouterA.\nLoop0                UP   UP(s)    --              --\nMP0                  DOWN DOWN     --\nNULL0                UP   UP(s)    --              --\nVlan1                DOWN DOWN     192.168.1.1\n\nThe brief information of interface(s) under bridge mode:\nLink: ADM - administratively down; Stby - standby\nSpeed or Duplex: (a)/A - auto; H - half; F - full\nType: A - access; T - trunk; H - hybrid\nInterface            Link Speed   Duplex Type PVID Description\nGE0/1                DOWN auto    A      A    1\nGE0/2                DOWN auto    A      A    1\nGE0/3                DOWN auto    A      A    1\nGE0/4                DOWN auto    A      A    1\n",
+      "expected": {
+        "interfaces": {
+          "Aux0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP"
+          },
+          "Cellular0/0": {
+            "mode": "route",
+            "link": "DOWN",
+            "protocol": "DOWN"
+          },
+          "GigabitEthernet0/0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "primary_ip": "192.168.100.1",
+            "description": "The interface for connecting RouterA."
+          },
+          "LoopBack0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP(s)"
+          },
+          "MP0": {
+            "mode": "route",
+            "link": "DOWN",
+            "protocol": "DOWN"
+          },
+          "NULL0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP(s)"
+          },
+          "Vlan-interface1": {
+            "mode": "route",
+            "link": "DOWN",
+            "protocol": "DOWN",
+            "primary_ip": "192.168.1.1"
+          },
+          "GigabitEthernet0/1": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet0/2": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet0/3": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet0/4": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Primary IP, channel, and automatic speed",
+      "input": "Brief information on interfaces in route mode:\nLink: ADM - administratively down; Stby - standby\nProtocol: (s) - spoofing\nInterface            Link Protocol Primary IP      Description\nAux0                 UP   --       --\nE-Ch2/0:0            UP   UP       1.2.3.4\nGE0/0                ADM  DOWN     --              ### NOT USED ###\nGE0/1                UP   UP       5.6.7.8  ### WAN ###\nGE0/2                ADM  DOWN     --              ### NOT USED ###\nInLoop0              UP   UP(s)    --\nNULL0                UP   UP(s)    --\nREG0                 UP   --       --\nVlan1                UP   UP       9.10.11.12   ### LAN ###\n\nBrief information on interfaces in bridge mode:\nLink: ADM - administratively down; Stby - standby\nSpeed: (a) - auto\nDuplex: (a)/A - auto; H - half; F - full\nType: A - access; T - trunk; H - hybrid\nInterface            Link Speed     Duplex Type PVID Description\nGE3/0                UP   1G(a)     F(a)   A    1\nGE3/1                DOWN auto      A      A    1\nGE3/2                DOWN auto      A      A    1\nGE3/3                DOWN auto      A      A    1\nGE3/4                DOWN auto      A      A    1\nGE3/5                DOWN auto      A      A    1\nGE3/6                DOWN auto      A      A    1\nGE3/7                DOWN auto      A      A    1\n\n",
+      "expected": {
+        "interfaces": {
+          "Aux0": {
+            "mode": "route",
+            "link": "UP"
+          },
+          "Eth-channel2/0:0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "primary_ip": "1.2.3.4"
+          },
+          "GigabitEthernet0/0": {
+            "mode": "route",
+            "link": "ADM",
+            "protocol": "DOWN",
+            "description": "### NOT USED ###"
+          },
+          "GigabitEthernet0/1": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "primary_ip": "5.6.7.8",
+            "description": "### WAN ###"
+          },
+          "GigabitEthernet0/2": {
+            "mode": "route",
+            "link": "ADM",
+            "protocol": "DOWN",
+            "description": "### NOT USED ###"
+          },
+          "InLoopBack0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP(s)"
+          },
+          "NULL0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP(s)"
+          },
+          "Register-Tunnel0": {
+            "mode": "route",
+            "link": "UP"
+          },
+          "Vlan-interface1": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "primary_ip": "9.10.11.12",
+            "description": "### LAN ###"
+          },
+          "GigabitEthernet3/0": {
+            "mode": "bridge",
+            "link": "UP",
+            "speed": "1G(a)",
+            "duplex": "F(a)",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet3/1": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet3/2": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet3/3": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet3/4": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet3/5": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet3/6": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          },
+          "GigabitEthernet3/7": {
+            "mode": "bridge",
+            "link": "DOWN",
+            "speed": "auto",
+            "duplex": "A",
+            "link_type": "A",
+            "pvid": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Aggregations and VLAN descriptions",
+      "input": "The brief information of interface(s) under route mode:\nLink: ADM - administratively down; Stby - standby\nProtocol: (s) - spoofing\nInterface            Link Protocol Main IP         Description\nM-E1/0/0/0           DOWN DOWN     10.0.0.1\nNULL0                UP   UP(s)    --\nVlan1                UP   UP       10.1.0.1        == VLAN 1 ==\nVlan2                UP   UP       10.2.0.1        == VLAN 2 ==\nVlan9                UP   UP       --              == VLAN 9 ==\nVlan10               UP   UP       10.10.0.1       == VLAN 10==\n\n\nThe brief information of interface(s) under bridge mode:\nLink: ADM - administratively down; Stby - standby\nSpeed or Duplex: (a)/A - auto; H - half; F - full\nType: A - access; T - trunk; H - hybrid\nInterface            Link Speed   Duplex Type PVID Description\nBAGG1                UP   3G(a)   F(a)   T    1    ## BAGG 1 ##\nBAGG2                UP   40G(a)  F(a)   T    2    ## BAGG 2 ##\nBAGG5                UP   20G(a)  F(a)   T    1    ## BAGG 5 ##\nBAGG8                UP   2G(a)   F(a)   T    1    ## BAGG 8 ##\n\n",
+      "expected": {
+        "interfaces": {
+          "M-E1/0/0/0": {
+            "mode": "route",
+            "link": "DOWN",
+            "protocol": "DOWN",
+            "primary_ip": "10.0.0.1"
+          },
+          "NULL0": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP(s)"
+          },
+          "Vlan-interface1": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "primary_ip": "10.1.0.1",
+            "description": "== VLAN 1 =="
+          },
+          "Vlan-interface2": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "primary_ip": "10.2.0.1",
+            "description": "== VLAN 2 =="
+          },
+          "Vlan-interface9": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "description": "== VLAN 9 =="
+          },
+          "Vlan-interface10": {
+            "mode": "route",
+            "link": "UP",
+            "protocol": "UP",
+            "primary_ip": "10.10.0.1",
+            "description": "== VLAN 10=="
+          },
+          "Bridge-Aggregation1": {
+            "mode": "bridge",
+            "link": "UP",
+            "speed": "3G(a)",
+            "duplex": "F(a)",
+            "link_type": "T",
+            "pvid": 1,
+            "description": "## BAGG 1 ##"
+          },
+          "Bridge-Aggregation2": {
+            "mode": "bridge",
+            "link": "UP",
+            "speed": "40G(a)",
+            "duplex": "F(a)",
+            "link_type": "T",
+            "pvid": 2,
+            "description": "## BAGG 2 ##"
+          },
+          "Bridge-Aggregation5": {
+            "mode": "bridge",
+            "link": "UP",
+            "speed": "20G(a)",
+            "duplex": "F(a)",
+            "link_type": "T",
+            "pvid": 1,
+            "description": "## BAGG 5 ##"
+          },
+          "Bridge-Aggregation8": {
+            "mode": "bridge",
+            "link": "UP",
+            "speed": "2G(a)",
+            "duplex": "F(a)",
+            "link_type": "T",
+            "pvid": 1,
+            "description": "## BAGG 8 ##"
+          }
+        }
+      }
+    }
+  ]
+}

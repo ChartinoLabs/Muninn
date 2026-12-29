@@ -1,0 +1,403 @@
+{
+  "os": "hp_comware",
+  "command": "display link-aggregation verbose",
+  "schema": {
+    "name": "DisplayLinkAggregationVerboseResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Aggregate",
+            "fields": {
+              "creation_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "aggregation_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "loadsharing_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "management_vlans": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "system_priority": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "Member",
+                    "fields": {
+                      "annotation": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "status": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "priority": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "index": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "partner": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "oper_key": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "system_priority": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "system_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "flag": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "remote": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "type": "ref",
+                    "name": "Member"
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Local and remote indexes and reference ports",
+      "input": "Loadsharing Type: Shar -- Loadsharing, NonS -- Non-Loadsharing \nPort Status: S -- Selected, U -- Unselected, I -- Individual \nPort: A -- Auto port, M -- Management port, R -- Reference port \nFlags:  A -- LACP_Activity, B -- LACP_Timeout, C -- Aggregation, \n        D -- Synchronization, E -- Collecting, F -- Distributing, \n        G -- Defaulted, H -- Expired \n\nAggregate Interface: Bridge-Aggregation10\nCreation Mode: Manual\nAggregation Mode: Dynamic\nLoadsharing Type: Shar\nManagement VLANs: None\nSystem ID: 0x8000, 7848-5933-6485\nLocal: \n  Port                Status   Priority Index    Oper-Key               Flag\n  XGE1/0/0/1(R)       S        32768    1        1                      {ACDEF}\n  XGE1/0/0/2          S        32768    6        1                      {ACDEF}\n  XGE2/0/0/1          S        32768    11       1                      {ACDEF}\n  XGE2/0/0/2          S        32768    16       1                      {ACDEF}\nRemote: \n  Actor               Priority Index    Oper-Key SystemID               Flag   \n  XGE1/0/0/1          32768    47       9        0x8000, aaaa-bbbb-8be8 {ACDEF}\n  XGE1/0/0/2          32768    252      9        0x8000, aaaa-bbbb-8be8 {ACDEF}\n  XGE2/0/0/1          32768    48       9        0x8000, aaaa-bbbb-8be8 {ACDEF}\n  XGE2/0/0/2          32768    253      9        0x8000, aaaa-bbbb-8be8 {ACDEF}\n\nAggregate Interface: Bridge-Aggregation20\nCreation Mode: Manual\nAggregation Mode: Dynamic\nLoadsharing Type: Shar\nManagement VLANs: None\nSystem ID: 0x8000, 7848-5933-6485\nLocal: \n  Port                Status   Priority Index    Oper-Key               Flag\n  XGE1/0/0/5(R)       S        32768    2        2                      {ACDEF}\n  XGE1/0/0/6          S        32768    7        2                      {ACDEF}\n  XGE2/0/0/5          S        32768    12       2                      {ACDEF}\n  XGE2/0/0/6          S        32768    17       2                      {ACDEF}\nRemote: \n  Actor               Priority Index    Oper-Key SystemID               Flag   \n  XGE1/0/0/5          32768    47       13       0x8000, bcea-fa0d-b0e0 {ACDEF}\n  XGE1/0/0/6          32768    48       13       0x8000, bcea-fa0d-b0e0 {ACDEF}\n  XGE2/0/0/5          32768    252      13       0x8000, bcea-fa0d-b0e0 {ACDEF}\n  XGE2/0/0/6          32768    253      13       0x8000, bcea-fa0d-b0e0 {ACDEF}\n\nAggregate Interface: Bridge-Aggregation30\nCreation Mode: Manual\nAggregation Mode: Dynamic\nLoadsharing Type: Shar\nManagement VLANs: None\nSystem ID: 0x8000, 7848-5933-6485\nLocal: \n  Port                Status   Priority Index    Oper-Key               Flag\n  XGE1/0/0/9(R)       S        32768    3        3                      {ACDEF}\n  XGE1/0/0/10         S        32768    8        3                      {ACDEF}\n  XGE2/0/0/9          S        32768    13       3                      {ACDEF}\n  XGE2/0/0/10         S        32768    18       3                      {ACDEF}\nRemote: \n  Actor               Priority Index    Oper-Key SystemID               Flag   \n  XGE1/0/0/9          32768    252      13       0x8000, bcea-fa0d-c7d8 {ACDEF}\n  XGE1/0/0/10         32768    253      13       0x8000, bcea-fa0d-c7d8 {ACDEF}\n  XGE2/0/0/9          32768    47       13       0x8000, bcea-fa0d-c7d8 {ACDEF}\n  XGE2/0/0/10         32768    48       13       0x8000, bcea-fa0d-c7d8 {ACDEF}\n",
+      "expected": {
+        "interfaces": {
+          "Bridge-Aggregation10": {
+            "creation_mode": "Manual",
+            "aggregation_mode": "Dynamic",
+            "loadsharing_type": "Shar",
+            "management_vlans": [],
+            "system_priority": "0x8000",
+            "system_id": "7848-5933-6485",
+            "local": {
+              "Ten-GigabitEthernet1/0/0/1": {
+                "status": "S",
+                "priority": 32768,
+                "index": 1,
+                "oper_key": 1,
+                "flag": "{ACDEF}",
+                "annotation": "R"
+              },
+              "Ten-GigabitEthernet1/0/0/2": {
+                "status": "S",
+                "priority": 32768,
+                "index": 6,
+                "oper_key": 1,
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/1": {
+                "status": "S",
+                "priority": 32768,
+                "index": 11,
+                "oper_key": 1,
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/2": {
+                "status": "S",
+                "priority": 32768,
+                "index": 16,
+                "oper_key": 1,
+                "flag": "{ACDEF}"
+              }
+            },
+            "remote": {
+              "Ten-GigabitEthernet1/0/0/1": {
+                "priority": 32768,
+                "index": 47,
+                "oper_key": 9,
+                "system_priority": "0x8000",
+                "system_id": "aaaa-bbbb-8be8",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet1/0/0/2": {
+                "priority": 32768,
+                "index": 252,
+                "oper_key": 9,
+                "system_priority": "0x8000",
+                "system_id": "aaaa-bbbb-8be8",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/1": {
+                "priority": 32768,
+                "index": 48,
+                "oper_key": 9,
+                "system_priority": "0x8000",
+                "system_id": "aaaa-bbbb-8be8",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/2": {
+                "priority": 32768,
+                "index": 253,
+                "oper_key": 9,
+                "system_priority": "0x8000",
+                "system_id": "aaaa-bbbb-8be8",
+                "flag": "{ACDEF}"
+              }
+            }
+          },
+          "Bridge-Aggregation20": {
+            "creation_mode": "Manual",
+            "aggregation_mode": "Dynamic",
+            "loadsharing_type": "Shar",
+            "management_vlans": [],
+            "system_priority": "0x8000",
+            "system_id": "7848-5933-6485",
+            "local": {
+              "Ten-GigabitEthernet1/0/0/5": {
+                "status": "S",
+                "priority": 32768,
+                "index": 2,
+                "oper_key": 2,
+                "flag": "{ACDEF}",
+                "annotation": "R"
+              },
+              "Ten-GigabitEthernet1/0/0/6": {
+                "status": "S",
+                "priority": 32768,
+                "index": 7,
+                "oper_key": 2,
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/5": {
+                "status": "S",
+                "priority": 32768,
+                "index": 12,
+                "oper_key": 2,
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/6": {
+                "status": "S",
+                "priority": 32768,
+                "index": 17,
+                "oper_key": 2,
+                "flag": "{ACDEF}"
+              }
+            },
+            "remote": {
+              "Ten-GigabitEthernet1/0/0/5": {
+                "priority": 32768,
+                "index": 47,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-b0e0",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet1/0/0/6": {
+                "priority": 32768,
+                "index": 48,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-b0e0",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/5": {
+                "priority": 32768,
+                "index": 252,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-b0e0",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/6": {
+                "priority": 32768,
+                "index": 253,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-b0e0",
+                "flag": "{ACDEF}"
+              }
+            }
+          },
+          "Bridge-Aggregation30": {
+            "creation_mode": "Manual",
+            "aggregation_mode": "Dynamic",
+            "loadsharing_type": "Shar",
+            "management_vlans": [],
+            "system_priority": "0x8000",
+            "system_id": "7848-5933-6485",
+            "local": {
+              "Ten-GigabitEthernet1/0/0/9": {
+                "status": "S",
+                "priority": 32768,
+                "index": 3,
+                "oper_key": 3,
+                "flag": "{ACDEF}",
+                "annotation": "R"
+              },
+              "Ten-GigabitEthernet1/0/0/10": {
+                "status": "S",
+                "priority": 32768,
+                "index": 8,
+                "oper_key": 3,
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/9": {
+                "status": "S",
+                "priority": 32768,
+                "index": 13,
+                "oper_key": 3,
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/10": {
+                "status": "S",
+                "priority": 32768,
+                "index": 18,
+                "oper_key": 3,
+                "flag": "{ACDEF}"
+              }
+            },
+            "remote": {
+              "Ten-GigabitEthernet1/0/0/9": {
+                "priority": 32768,
+                "index": 252,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-c7d8",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet1/0/0/10": {
+                "priority": 32768,
+                "index": 253,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-c7d8",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/9": {
+                "priority": 32768,
+                "index": 47,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-c7d8",
+                "flag": "{ACDEF}"
+              },
+              "Ten-GigabitEthernet2/0/0/10": {
+                "priority": 32768,
+                "index": 48,
+                "oper_key": 13,
+                "system_priority": "0x8000",
+                "system_id": "bcea-fa0d-c7d8",
+                "flag": "{ACDEF}"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Partner numbers on a routed aggregate",
+      "input": "Loadsharing Type: Shar -- Loadsharing, NonS -- Non-Loadsharing\nPort Status: S -- Selected, U -- Unselected\nFlags:  A -- LACP_Activity, B -- LACP_Timeout, C -- Aggregation,\n        D -- Synchronization, E -- Collecting, F -- Distributing,\n        G -- Defaulted, H -- Expired\n\nAggregation Interface: Route-Aggregation1\nAggregation Mode: Dynamic\nLoadsharing Type: Shar\nSystem ID: 0x8000, aaaa-bbbb-75bc\nLocal:\n  Port             Status  Priority Oper-Key  Flag\n--------------------------------------------------------------------------------\n  GE0/0/0          S       32768    1         {ACDEF}\n  GE0/0/1          S       32768    1         {ACDEF}\nRemote:\n  Actor            Partner Priority Oper-Key  SystemID               Flag\n--------------------------------------------------------------------------------\n  GE0/0/0          21      32768    7         0x8000, aaaa-bbbb-6485 {ACDEF}\n  GE0/0/1          23      32768    7         0x8000, aaaa-bbbb-6485 {ACDEF}\n",
+      "expected": {
+        "interfaces": {
+          "Route-Aggregation1": {
+            "aggregation_mode": "Dynamic",
+            "loadsharing_type": "Shar",
+            "system_priority": "0x8000",
+            "system_id": "aaaa-bbbb-75bc",
+            "local": {
+              "GigabitEthernet0/0/0": {
+                "status": "S",
+                "priority": 32768,
+                "oper_key": 1,
+                "flag": "{ACDEF}"
+              },
+              "GigabitEthernet0/0/1": {
+                "status": "S",
+                "priority": 32768,
+                "oper_key": 1,
+                "flag": "{ACDEF}"
+              }
+            },
+            "remote": {
+              "GigabitEthernet0/0/0": {
+                "partner": 21,
+                "priority": 32768,
+                "oper_key": 7,
+                "system_priority": "0x8000",
+                "system_id": "aaaa-bbbb-6485",
+                "flag": "{ACDEF}"
+              },
+              "GigabitEthernet0/0/1": {
+                "partner": 23,
+                "priority": 32768,
+                "oper_key": 7,
+                "system_priority": "0x8000",
+                "system_id": "aaaa-bbbb-6485",
+                "flag": "{ACDEF}"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

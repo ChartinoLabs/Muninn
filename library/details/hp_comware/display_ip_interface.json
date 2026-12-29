@@ -1,0 +1,644 @@
+{
+  "os": "hp_comware",
+  "command": "display ip interface",
+  "schema": {
+    "name": "DisplayIpInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "current_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "line_protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "internet_addresses": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+                  "value": {
+                    "name": "Address",
+                    "fields": {
+                      "address_assignment": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "broadcast_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "input": {
+                "type": {
+                  "name": "Traffic",
+                  "fields": {
+                    "packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "multicasts": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "output": {
+                "type": {
+                  "type": "ref",
+                  "name": "Traffic"
+                },
+                "required": false,
+                "description": null
+              },
+              "ttl_invalid_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "arp": {
+                "type": {
+                  "name": "PacketInput",
+                  "fields": {
+                    "packets": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "counters": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Packet type as printed under ARP or ICMP.",
+                        "value": "int"
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "icmp": {
+                "type": {
+                  "type": "ref",
+                  "name": "PacketInput"
+                },
+                "required": false,
+                "description": null
+              },
+              "policy_routing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "route_map": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IP traffic and ICMP counters on multiple interfaces",
+      "input": "LoopBack0 current state: UP\nLine protocol current state: UP(spoofing)\nInternet Address is 172.18.255.63/32 Primary\nBroadcast address: 172.18.255.63\nThe Maximum Transmit Unit: 1536 bytes\ninput packets : 0, bytes : 0, multicasts : 0\noutput packets : 0, bytes : 0, multicasts : 0\nTTL invalid packet number:         0\nICMP packet input number:          0\n  Echo reply:                      0\n  Unreachable:                     0\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:                    0\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                     0\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\n\nM-GigabitEthernet0/0/0 current state: Administratively DOWN\nLine protocol current state: DOWN\n\nVlan-interface66 current state: UP\nLine protocol current state: UP\nInternet Address is 172.18.69.101/24 Primary\nBroadcast address: 172.18.69.255\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 65515804, bytes : 1239151236, multicasts : 2635390\noutput packets : 67811020, bytes : 1077354863, multicasts : 6419331\nTTL invalid packet number:         0\nICMP packet input number:    1792875\n  Echo reply:                      5\n  Unreachable:                275831\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:              1517039\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                     0\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\n\nVlan-interface89 current state: UP\nLine protocol current state: UP\nInternet Address is 172.18.89.3/24 Primary\nBroadcast address: 172.18.89.255\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 4039131, bytes : 161730660, multicasts : 3837772\noutput packets : 26662892, bytes : 958605776, multicasts : 26461590\nTTL invalid packet number:         0\nICMP packet input number:          0\n  Echo reply:                      0\n  Unreachable:                     0\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:                    0\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                     0\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\n\nVlan-interface206 current state: UP\nLine protocol current state: UP\nInternet Address is 172.18.41.22/24 Primary\nBroadcast address: 172.18.41.255\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 119165288, bytes : 674934354, multicasts : 115953989\noutput packets : 54858945, bytes : 3307003635, multicasts : 51601052\nTTL invalid packet number:         3\nICMP packet input number:    2744265\n  Echo reply:                     50\n  Unreachable:                    17\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:              2744198\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                     0\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\n",
+      "expected": {
+        "interfaces": {
+          "LoopBack0": {
+            "current_state": "UP",
+            "line_protocol": "UP(spoofing)",
+            "internet_addresses": {
+              "172.18.255.63/32": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "172.18.255.63",
+            "mtu_bytes": 1536,
+            "input": {
+              "packets": 0,
+              "bytes": 0,
+              "multicasts": 0
+            },
+            "output": {
+              "packets": 0,
+              "bytes": 0,
+              "multicasts": 0
+            },
+            "ttl_invalid_packets": 0,
+            "icmp": {
+              "packets": 0,
+              "counters": {
+                "Echo reply": 0,
+                "Unreachable": 0,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 0,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 0,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            }
+          },
+          "M-GigabitEthernet0/0/0": {
+            "current_state": "Administratively DOWN",
+            "line_protocol": "DOWN"
+          },
+          "Vlan-interface66": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "172.18.69.101/24": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "172.18.69.255",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 65515804,
+              "bytes": 1239151236,
+              "multicasts": 2635390
+            },
+            "output": {
+              "packets": 67811020,
+              "bytes": 1077354863,
+              "multicasts": 6419331
+            },
+            "ttl_invalid_packets": 0,
+            "icmp": {
+              "packets": 1792875,
+              "counters": {
+                "Echo reply": 5,
+                "Unreachable": 275831,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 1517039,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 0,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            }
+          },
+          "Vlan-interface89": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "172.18.89.3/24": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "172.18.89.255",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 4039131,
+              "bytes": 161730660,
+              "multicasts": 3837772
+            },
+            "output": {
+              "packets": 26662892,
+              "bytes": 958605776,
+              "multicasts": 26461590
+            },
+            "ttl_invalid_packets": 0,
+            "icmp": {
+              "packets": 0,
+              "counters": {
+                "Echo reply": 0,
+                "Unreachable": 0,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 0,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 0,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            }
+          },
+          "Vlan-interface206": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "172.18.41.22/24": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "172.18.41.255",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 119165288,
+              "bytes": 674934354,
+              "multicasts": 115953989
+            },
+            "output": {
+              "packets": 54858945,
+              "bytes": 3307003635,
+              "multicasts": 51601052
+            },
+            "ttl_invalid_packets": 3,
+            "icmp": {
+              "packets": 2744265,
+              "counters": {
+                "Echo reply": 50,
+                "Unreachable": 17,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 2744198,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 0,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ARP counters and policy routing",
+      "input": "Route-Aggregation1.4 current state :UP\nLine protocol current state :UP\nInternet Address is 10.1.1.1/24 Primary\nBroadcast address : 10.1.1.255\nThe Maximum Transmit Unit : 1500 bytes\ninput packets : 519880114, bytes : 2114446514, multicasts : 1523365\noutput packets : 892477481, bytes : 2635360909, multicasts : 1513360\nARP packet input number:        4648\n  Request packet:                  9\n  Reply packet:                 4639\n  Unknown packet:                  0\nTTL invalid packet number:   1067079\nICMP packet input number:         27\n  Echo reply:                     15\n  Unreachable:                     0\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:                    0\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                    12\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\nPolicy routing is enabled, using route map TO_INTERNET\n",
+      "expected": {
+        "interfaces": {
+          "Route-Aggregation1.4": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "10.1.1.1/24": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "10.1.1.255",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 519880114,
+              "bytes": 2114446514,
+              "multicasts": 1523365
+            },
+            "output": {
+              "packets": 892477481,
+              "bytes": 2635360909,
+              "multicasts": 1513360
+            },
+            "arp": {
+              "packets": 4648,
+              "counters": {
+                "Request packet": 9,
+                "Reply packet": 4639,
+                "Unknown packet": 0
+              }
+            },
+            "ttl_invalid_packets": 1067079,
+            "icmp": {
+              "packets": 27,
+              "counters": {
+                "Echo reply": 15,
+                "Unreachable": 0,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 0,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 12,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            },
+            "policy_routing": "enabled",
+            "route_map": "TO_INTERNET"
+          }
+        }
+      }
+    },
+    {
+      "name": "Cellular allocation without broadcast address",
+      "input": "Aux0 current state: UP\nLine protocol current state: DOWN\n\nEth-channel2/0:0 current state: UP\nLine protocol current state: UP\nInternet Address is 1.2.3.4/32 CELLULAR-Allocated\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 23367835, bytes : 1413874673, multicasts : 0\noutput packets : 34966062, bytes : 2316469473, multicasts : 0\nTTL invalid packet number:         0\nICMP packet input number:     823870\n  Echo reply:                     70\n  Unreachable:                  6335\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:               491210\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                326252\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    3\n\nGigabitEthernet0/0 current state: Administratively DOWN\nLine protocol current state: DOWN\n\nGigabitEthernet0/1 current state: UP\nLine protocol current state: UP\nInternet Address is 5.6.7.10/30 Primary\nBroadcast address: 5.6.7.11\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 4195331629, bytes : 3133177734, multicasts : 0\noutput packets : 918509741, bytes : 2093433955, multicasts : 0\nTTL invalid packet number:      3716\nICMP packet input number:    2449183\n  Echo reply:                    165\n  Unreachable:                 18290\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:              2430380\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                   342\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    6\n\nGigabitEthernet0/2 current state: Administratively DOWN\nLine protocol current state: DOWN\n\nVlan-interface1 current state: UP\nLine protocol current state: UP\nInternet Address is 1.2.3.65/29 Primary\nBroadcast address: 1.2.3.71\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 882770572, bytes : 3680182010, multicasts : 1\noutput packets : 4143569939, bytes : 491084805, multicasts : 0\nTTL invalid packet number:       263\nICMP packet input number:          0\n  Echo reply:                      0\n  Unreachable:                     0\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:                    0\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                     0\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\n\n",
+      "expected": {
+        "interfaces": {
+          "Aux0": {
+            "current_state": "UP",
+            "line_protocol": "DOWN"
+          },
+          "Eth-channel2/0:0": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "1.2.3.4/32": {
+                "address_assignment": "CELLULAR-Allocated"
+              }
+            },
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 23367835,
+              "bytes": 1413874673,
+              "multicasts": 0
+            },
+            "output": {
+              "packets": 34966062,
+              "bytes": 2316469473,
+              "multicasts": 0
+            },
+            "ttl_invalid_packets": 0,
+            "icmp": {
+              "packets": 823870,
+              "counters": {
+                "Echo reply": 70,
+                "Unreachable": 6335,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 491210,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 326252,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 3
+              }
+            }
+          },
+          "GigabitEthernet0/0": {
+            "current_state": "Administratively DOWN",
+            "line_protocol": "DOWN"
+          },
+          "GigabitEthernet0/1": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "5.6.7.10/30": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "5.6.7.11",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 4195331629,
+              "bytes": 3133177734,
+              "multicasts": 0
+            },
+            "output": {
+              "packets": 918509741,
+              "bytes": 2093433955,
+              "multicasts": 0
+            },
+            "ttl_invalid_packets": 3716,
+            "icmp": {
+              "packets": 2449183,
+              "counters": {
+                "Echo reply": 165,
+                "Unreachable": 18290,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 2430380,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 342,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 6
+              }
+            }
+          },
+          "GigabitEthernet0/2": {
+            "current_state": "Administratively DOWN",
+            "line_protocol": "DOWN"
+          },
+          "Vlan-interface1": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "1.2.3.65/29": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "1.2.3.71",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 882770572,
+              "bytes": 3680182010,
+              "multicasts": 1
+            },
+            "output": {
+              "packets": 4143569939,
+              "bytes": 491084805,
+              "multicasts": 0
+            },
+            "ttl_invalid_packets": 263,
+            "icmp": {
+              "packets": 0,
+              "counters": {
+                "Echo reply": 0,
+                "Unreachable": 0,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 0,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 0,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Multiple secondary IP addresses",
+      "input": "Aux0 current state: UP\nLine protocol current state: DOWN\n\nGigabitEthernet0/0 current state: UP\nLine protocol current state: UP\nInternet Address is 1.2.3.218/30 Primary\nBroadcast address: 1.2.3.219\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 3630628677, bytes : 3530327189888, multicasts : 0\noutput packets : 2789163179, bytes : 1952895304430, multicasts : 0\nTTL invalid packet number:      1304\nICMP packet input number:    1112080\n  Echo reply:                     58\n  Unreachable:                  1518\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:              1110479\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                    25\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\n\nGigabitEthernet0/1 current state: Administratively DOWN\nLine protocol current state: DOWN\n\nVlan-interface1 current state: UP\nLine protocol current state: UP\nInternet Address is 5.6.7.194/29 Primary\nInternet Address is 5.6.7.179/29 Sub\nInternet Address is 8.9.10.221/27 Sub\nBroadcast address: 5.6.7.199\nThe Maximum Transmit Unit: 1500 bytes\ninput packets : 2788236164, bytes : 1952740685995, multicasts : 3451747\noutput packets : 3629098304, bytes : 3530157189482, multicasts : 6913848\nTTL invalid packet number:      8280\nICMP packet input number:     197889\n  Echo reply:                      7\n  Unreachable:                   248\n  Source quench:                   0\n  Routing redirect:                0\n  Echo request:               197628\n  Router advert:                   0\n  Router solicit:                  0\n  Time exceed:                     6\n  IP header bad:                   0\n  Timestamp request:               0\n  Timestamp reply:                 0\n  Information request:             0\n  Information reply:               0\n  Netmask request:                 0\n  Netmask reply:                   0\n  Unknown type:                    0\n",
+      "expected": {
+        "interfaces": {
+          "Aux0": {
+            "current_state": "UP",
+            "line_protocol": "DOWN"
+          },
+          "GigabitEthernet0/0": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "1.2.3.218/30": {
+                "address_assignment": "Primary"
+              }
+            },
+            "broadcast_address": "1.2.3.219",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 3630628677,
+              "bytes": 3530327189888,
+              "multicasts": 0
+            },
+            "output": {
+              "packets": 2789163179,
+              "bytes": 1952895304430,
+              "multicasts": 0
+            },
+            "ttl_invalid_packets": 1304,
+            "icmp": {
+              "packets": 1112080,
+              "counters": {
+                "Echo reply": 58,
+                "Unreachable": 1518,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 1110479,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 25,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            }
+          },
+          "GigabitEthernet0/1": {
+            "current_state": "Administratively DOWN",
+            "line_protocol": "DOWN"
+          },
+          "Vlan-interface1": {
+            "current_state": "UP",
+            "line_protocol": "UP",
+            "internet_addresses": {
+              "5.6.7.194/29": {
+                "address_assignment": "Primary"
+              },
+              "5.6.7.179/29": {
+                "address_assignment": "Sub"
+              },
+              "8.9.10.221/27": {
+                "address_assignment": "Sub"
+              }
+            },
+            "broadcast_address": "5.6.7.199",
+            "mtu_bytes": 1500,
+            "input": {
+              "packets": 2788236164,
+              "bytes": 1952740685995,
+              "multicasts": 3451747
+            },
+            "output": {
+              "packets": 3629098304,
+              "bytes": 3530157189482,
+              "multicasts": 6913848
+            },
+            "ttl_invalid_packets": 8280,
+            "icmp": {
+              "packets": 197889,
+              "counters": {
+                "Echo reply": 7,
+                "Unreachable": 248,
+                "Source quench": 0,
+                "Routing redirect": 0,
+                "Echo request": 197628,
+                "Router advert": 0,
+                "Router solicit": 0,
+                "Time exceed": 6,
+                "IP header bad": 0,
+                "Timestamp request": 0,
+                "Timestamp reply": 0,
+                "Information request": 0,
+                "Information reply": 0,
+                "Netmask request": 0,
+                "Netmask reply": 0,
+                "Unknown type": 0
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

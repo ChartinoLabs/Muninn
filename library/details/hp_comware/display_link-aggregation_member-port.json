@@ -1,0 +1,210 @@
+{
+  "os": "hp_comware",
+  "command": "display link-aggregation member-port",
+  "schema": {
+    "name": "DisplayLinkAggregationMemberPortResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Member",
+            "fields": {
+              "port_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "port_priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "oper_key": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flag": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_priority": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "system_id": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "aggregate_interface": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "local": {
+                "type": {
+                  "name": "LacpPort",
+                  "fields": {
+                    "port_number": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "port_priority": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "oper_key": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "flag": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "system_priority": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "system_id": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "remote": {
+                "type": {
+                  "type": "ref",
+                  "name": "LacpPort"
+                },
+                "required": false,
+                "description": null
+              },
+              "received_lacp_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "illegal_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "sent_lacp_packets": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Aggregation interface and LACP parameters",
+      "input": "Flags: A -- LACP_Activity, B -- LACP_Timeout, C -- Aggregation,\n       D -- Synchronization, E -- Collecting, F -- Distributing,\n       G -- Defaulted, H -- Expired\n\nGigabitEthernet4/0/36:\nAggregation Interface: Bridge-Aggregation123\nLocal:\n    Port Number: 74\n    Port Priority: 32768\n    Oper-Key: 1\n    Flag: {ACG}\nRemote:\n    System ID: 0x8000, 0000-0000-0000\n    Port Number: 0\n    Port Priority: 32768\n    Oper-Key: 0\n    Flag: {EF}\nReceived LACP Packets: 0 packet(s)\nIllegal: 0 packet(s)\nSent LACP Packets: 0 packet(s)\n\nGigabitEthernet7/0/1:\nAggregation Interface: Bridge-Aggregation123\nLocal:          \n    Port Number: 76\n    Port Priority: 32768\n    Oper-Key: 1\n    Flag: {ACG}\nRemote:\n    System ID: 0x8000, 0000-0000-0000\n    Port Number: 0\n    Port Priority: 32768\n    Oper-Key: 0\n    Flag: {EF}\nReceived LACP Packets: 0 packet(s)\nIllegal: 0 packet(s)\nSent LACP Packets: 0 packet(s)",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet4/0/36": {
+            "aggregate_interface": "Bridge-Aggregation123",
+            "local": {
+              "port_number": 74,
+              "port_priority": 32768,
+              "oper_key": 1,
+              "flag": "{ACG}"
+            },
+            "remote": {
+              "system_priority": "0x8000",
+              "system_id": "0000-0000-0000",
+              "port_number": 0,
+              "port_priority": 32768,
+              "oper_key": 0,
+              "flag": "{EF}"
+            },
+            "received_lacp_packets": 0,
+            "illegal_packets": 0,
+            "sent_lacp_packets": 0
+          },
+          "GigabitEthernet7/0/1": {
+            "aggregate_interface": "Bridge-Aggregation123",
+            "local": {
+              "port_number": 76,
+              "port_priority": 32768,
+              "oper_key": 1,
+              "flag": "{ACG}"
+            },
+            "remote": {
+              "system_priority": "0x8000",
+              "system_id": "0000-0000-0000",
+              "port_number": 0,
+              "port_priority": 32768,
+              "oper_key": 0,
+              "flag": "{EF}"
+            },
+            "received_lacp_packets": 0,
+            "illegal_packets": 0,
+            "sent_lacp_packets": 0
+          }
+        }
+      }
+    },
+    {
+      "name": "Members with and without LACP sections",
+      "input": "Flags: A -- LACP_Activity, B -- LACP_Timeout, C -- Aggregation, \n       D -- Synchronization, E -- Collecting, F -- Distributing, \n       G -- Defaulted, H -- Expired\n       \nFortyGigE1/0/10: \nAggregate Interface: Bridge-Aggregation11\nLocal:         \n    Port Number: 37 \n    Port Priority: 32768 \n    Oper-Key: 2 \n    Flag: {ACDEF}\nRemote:        \n    System ID: 0x8000, 5c8a-3849-a0a0 \n    Port Number: 256 \n    Port Priority: 32768 \n    Oper-Key: 1 \n    Flag: {ACDEF}\nReceived LACP Packets: 272834 packet(s) \nIllegal: 0 packet(s) \nSent LACP Packets: 136456 packet(s)\n\nFortyGigE1/0/25: \nAggregate Interface: Bridge-Aggregation25\nPort Number: 97 \nPort Priority: 32768\nOper-Key: 3\n\nFortyGigE1/0/26: \nAggregate Interface: Bridge-Aggregation25\nPort Number: 101 \nPort Priority: 32768\nOper-Key: 3",
+      "expected": {
+        "interfaces": {
+          "FortyGigE1/0/10": {
+            "aggregate_interface": "Bridge-Aggregation11",
+            "local": {
+              "port_number": 37,
+              "port_priority": 32768,
+              "oper_key": 2,
+              "flag": "{ACDEF}"
+            },
+            "remote": {
+              "system_priority": "0x8000",
+              "system_id": "5c8a-3849-a0a0",
+              "port_number": 256,
+              "port_priority": 32768,
+              "oper_key": 1,
+              "flag": "{ACDEF}"
+            },
+            "received_lacp_packets": 272834,
+            "illegal_packets": 0,
+            "sent_lacp_packets": 136456
+          },
+          "FortyGigE1/0/25": {
+            "aggregate_interface": "Bridge-Aggregation25",
+            "port_number": 97,
+            "port_priority": 32768,
+            "oper_key": 3
+          },
+          "FortyGigE1/0/26": {
+            "aggregate_interface": "Bridge-Aggregation25",
+            "port_number": 101,
+            "port_priority": 32768,
+            "oper_key": 3
+          }
+        }
+      }
+    }
+  ]
+}

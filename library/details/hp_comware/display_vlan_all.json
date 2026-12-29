@@ -1,0 +1,283 @@
+{
+  "os": "hp_comware",
+  "command": "display vlan all",
+  "schema": {
+    "name": "DisplayVlanAllResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "Vlan",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "route_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipv4_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipv4_subnet_mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tagged_ports": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              },
+              "untagged_ports": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IPv4 addresses and tagged and untagged ports",
+      "input": " VLAN ID: 1\n VLAN type: Static\n Route interface: Not configured\n Description: VLAN 0001\n Name: VLAN 0001\n Tagged ports:   None\n Untagged ports: \n    Bridge-Aggregation1           Bridge-Aggregation2           \n    Bridge-Aggregation3           Bridge-Aggregation4           \n    Ten-GigabitEthernet1/0/1      \n    Ten-GigabitEthernet1/0/2      \n\n VLAN ID: 100\n VLAN type: Static\n Route interface: Configured\n IPv4 address: 10.9.0.1\n IPv4 subnet mask: 255.255.255.0\n Description: User VLAN\n Name: VLAN_100\n Tagged ports:   \n    Bridge-Aggregation5           Bridge-Aggregation6           \n    Ten-GigabitEthernet1/0/1      \n    Ten-GigabitEthernet1/0/3      \n Untagged ports: None\n\n VLAN ID: 101\n VLAN type: Static\n Route interface: Configured\n IPv4 address: 10.9.1.1\n IPv4 subnet mask: 255.255.255.0\n Description: VLAN 101\n Name: VLAN_101\n Tagged ports:   \n    Bridge-Aggregation7           Bridge-Aggregation8           \n    Ten-GigabitEthernet2/0/35     \n    Ten-GigabitEthernet2/0/37     \n Untagged ports:\n    Ten-GigabitEthernet1/0/46     \n",
+      "expected": {
+        "vlans": {
+          "1": {
+            "type": "Static",
+            "route_interface": "Not configured",
+            "description": "VLAN 0001",
+            "name": "VLAN 0001",
+            "tagged_ports": [],
+            "untagged_ports": [
+              "Bridge-Aggregation1",
+              "Bridge-Aggregation2",
+              "Bridge-Aggregation3",
+              "Bridge-Aggregation4",
+              "Ten-GigabitEthernet1/0/1",
+              "Ten-GigabitEthernet1/0/2"
+            ]
+          },
+          "100": {
+            "type": "Static",
+            "route_interface": "Configured",
+            "ipv4_address": "10.9.0.1",
+            "ipv4_subnet_mask": "255.255.255.0",
+            "description": "User VLAN",
+            "name": "VLAN_100",
+            "tagged_ports": [
+              "Bridge-Aggregation5",
+              "Bridge-Aggregation6",
+              "Ten-GigabitEthernet1/0/1",
+              "Ten-GigabitEthernet1/0/3"
+            ],
+            "untagged_ports": []
+          },
+          "101": {
+            "type": "Static",
+            "route_interface": "Configured",
+            "ipv4_address": "10.9.1.1",
+            "ipv4_subnet_mask": "255.255.255.0",
+            "description": "VLAN 101",
+            "name": "VLAN_101",
+            "tagged_ports": [
+              "Bridge-Aggregation7",
+              "Bridge-Aggregation8",
+              "Ten-GigabitEthernet2/0/35",
+              "Ten-GigabitEthernet2/0/37"
+            ],
+            "untagged_ports": [
+              "Ten-GigabitEthernet1/0/46"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "IP address and subnet mask fields and empty memberships",
+      "input": " VLAN ID: 1\n VLAN Type: static\n Route Interface: not configured\n Description: VLAN 0001\n Name: VLAN 0001\n Tagged   Ports: none\n Untagged Ports:\n    Bridge-Aggregation1      Bridge-Aggregation40\n    GigabitEthernet2/0/2     GigabitEthernet2/0/3     GigabitEthernet2/0/4\n    GigabitEthernet2/0/5     GigabitEthernet2/0/6     GigabitEthernet2/0/7\n    GigabitEthernet2/0/8     GigabitEthernet2/0/9     GigabitEthernet2/0/11\n    GigabitEthernet2/0/12    GigabitEthernet2/0/13    GigabitEthernet2/0/14\n    GigabitEthernet2/0/15    GigabitEthernet2/0/16    GigabitEthernet2/0/17\n    GigabitEthernet2/0/18    GigabitEthernet2/0/19    GigabitEthernet2/0/20\n    GigabitEthernet2/0/21    GigabitEthernet2/0/22    GigabitEthernet2/0/23\n    GigabitEthernet2/0/24    GigabitEthernet2/0/25    GigabitEthernet2/0/26\n    GigabitEthernet2/0/27    GigabitEthernet2/0/28    GigabitEthernet2/0/29\n    GigabitEthernet2/0/30    GigabitEthernet2/0/31    GigabitEthernet2/0/32\n    GigabitEthernet2/0/33    GigabitEthernet2/0/34    GigabitEthernet2/0/35\n    GigabitEthernet2/0/36    GigabitEthernet2/0/38    GigabitEthernet2/0/39\n    GigabitEthernet2/0/40    GigabitEthernet2/0/41    GigabitEthernet2/0/42\n    GigabitEthernet2/0/43    GigabitEthernet2/0/44    GigabitEthernet2/0/45\n    GigabitEthernet2/0/46    GigabitEthernet3/0/1     GigabitEthernet3/0/2\n    GigabitEthernet3/0/11    GigabitEthernet3/0/12    GigabitEthernet3/0/14\n    GigabitEthernet3/0/47    GigabitEthernet3/0/48    GigabitEthernet8/0/3\n    GigabitEthernet8/0/4     GigabitEthernet8/0/5     GigabitEthernet8/0/6\n    GigabitEthernet8/0/7     GigabitEthernet8/0/8     GigabitEthernet8/0/9\n    GigabitEthernet8/0/10    GigabitEthernet8/0/11    GigabitEthernet8/0/12\n\n VLAN ID: 250\n VLAN Type: static\n Route Interface: configured\n IP Address: 10.11.12.13\n Subnet Mask: 255.255.255.128\n Description: \"TESTING\"\n Name: VLAN 0250\n Tagged   Ports: none\n Untagged Ports:\n    GigabitEthernet2/0/47\n\n VLAN ID: 400\n VLAN Type: static\n Route Interface: not configured\n Description: Mgmt VLAN-10.20.30.0/25\n Name: VLAN 0400\n Tagged   Ports:\n    GigabitEthernet8/0/1     GigabitEthernet8/0/2\n Untagged Ports:\n    GigabitEthernet2/0/1\n\n VLAN ID: 443\n VLAN Type: static\n Route Interface: configured\n IP Address: 10.20.40.51\n Subnet Mask: 255.255.255.240\n Description: VLAN 0443\n Name: global vlan 443\n Tagged   Ports: none\n Untagged Ports: none\n\n VLAN ID: 444\n VLAN Type: static\n Route Interface: configured\n IP Address: 10.100.200.100\n Subnet Mask: 255.255.255.240\n Description: VLAN 0444\n Name: global vlan 444\n Tagged   Ports: none\n Untagged Ports: none\n                \n VLAN ID: 904\n VLAN Type: static\n Route Interface: configured\n IP Address: 10.15.20.25\n Subnet Mask: 255.255.255.252\n Description: IRL to Device\n Name: VLAN 0904\n Tagged   Ports:\n    GigabitEthernet2/0/1     GigabitEthernet8/0/1\n Untagged Ports: none\n\n VLAN ID: 905\n VLAN Type: static\n Route Interface: configured\n IP Address: 10.9.8.7\n Subnet Mask: 255.255.255.252\n Description: IRL to HP Device\n Name: VLAN 0905\n Tagged   Ports:\n    GigabitEthernet8/0/2\n Untagged Ports: none\n\n VLAN ID: 999   \n VLAN Type: static\n Route Interface: not configured\n Description: VLAN 0999\n Name: dot1x_failed\n Tagged   Ports: none\n Untagged Ports: none",
+      "expected": {
+        "vlans": {
+          "1": {
+            "type": "static",
+            "route_interface": "not configured",
+            "description": "VLAN 0001",
+            "name": "VLAN 0001",
+            "tagged_ports": [],
+            "untagged_ports": [
+              "Bridge-Aggregation1",
+              "Bridge-Aggregation40",
+              "GigabitEthernet2/0/2",
+              "GigabitEthernet2/0/3",
+              "GigabitEthernet2/0/4",
+              "GigabitEthernet2/0/5",
+              "GigabitEthernet2/0/6",
+              "GigabitEthernet2/0/7",
+              "GigabitEthernet2/0/8",
+              "GigabitEthernet2/0/9",
+              "GigabitEthernet2/0/11",
+              "GigabitEthernet2/0/12",
+              "GigabitEthernet2/0/13",
+              "GigabitEthernet2/0/14",
+              "GigabitEthernet2/0/15",
+              "GigabitEthernet2/0/16",
+              "GigabitEthernet2/0/17",
+              "GigabitEthernet2/0/18",
+              "GigabitEthernet2/0/19",
+              "GigabitEthernet2/0/20",
+              "GigabitEthernet2/0/21",
+              "GigabitEthernet2/0/22",
+              "GigabitEthernet2/0/23",
+              "GigabitEthernet2/0/24",
+              "GigabitEthernet2/0/25",
+              "GigabitEthernet2/0/26",
+              "GigabitEthernet2/0/27",
+              "GigabitEthernet2/0/28",
+              "GigabitEthernet2/0/29",
+              "GigabitEthernet2/0/30",
+              "GigabitEthernet2/0/31",
+              "GigabitEthernet2/0/32",
+              "GigabitEthernet2/0/33",
+              "GigabitEthernet2/0/34",
+              "GigabitEthernet2/0/35",
+              "GigabitEthernet2/0/36",
+              "GigabitEthernet2/0/38",
+              "GigabitEthernet2/0/39",
+              "GigabitEthernet2/0/40",
+              "GigabitEthernet2/0/41",
+              "GigabitEthernet2/0/42",
+              "GigabitEthernet2/0/43",
+              "GigabitEthernet2/0/44",
+              "GigabitEthernet2/0/45",
+              "GigabitEthernet2/0/46",
+              "GigabitEthernet3/0/1",
+              "GigabitEthernet3/0/2",
+              "GigabitEthernet3/0/11",
+              "GigabitEthernet3/0/12",
+              "GigabitEthernet3/0/14",
+              "GigabitEthernet3/0/47",
+              "GigabitEthernet3/0/48",
+              "GigabitEthernet8/0/3",
+              "GigabitEthernet8/0/4",
+              "GigabitEthernet8/0/5",
+              "GigabitEthernet8/0/6",
+              "GigabitEthernet8/0/7",
+              "GigabitEthernet8/0/8",
+              "GigabitEthernet8/0/9",
+              "GigabitEthernet8/0/10",
+              "GigabitEthernet8/0/11",
+              "GigabitEthernet8/0/12"
+            ]
+          },
+          "250": {
+            "type": "static",
+            "route_interface": "configured",
+            "ipv4_address": "10.11.12.13",
+            "ipv4_subnet_mask": "255.255.255.128",
+            "description": "\"TESTING\"",
+            "name": "VLAN 0250",
+            "tagged_ports": [],
+            "untagged_ports": [
+              "GigabitEthernet2/0/47"
+            ]
+          },
+          "400": {
+            "type": "static",
+            "route_interface": "not configured",
+            "description": "Mgmt VLAN-10.20.30.0/25",
+            "name": "VLAN 0400",
+            "tagged_ports": [
+              "GigabitEthernet8/0/1",
+              "GigabitEthernet8/0/2"
+            ],
+            "untagged_ports": [
+              "GigabitEthernet2/0/1"
+            ]
+          },
+          "443": {
+            "type": "static",
+            "route_interface": "configured",
+            "ipv4_address": "10.20.40.51",
+            "ipv4_subnet_mask": "255.255.255.240",
+            "description": "VLAN 0443",
+            "name": "global vlan 443",
+            "tagged_ports": [],
+            "untagged_ports": []
+          },
+          "444": {
+            "type": "static",
+            "route_interface": "configured",
+            "ipv4_address": "10.100.200.100",
+            "ipv4_subnet_mask": "255.255.255.240",
+            "description": "VLAN 0444",
+            "name": "global vlan 444",
+            "tagged_ports": [],
+            "untagged_ports": []
+          },
+          "904": {
+            "type": "static",
+            "route_interface": "configured",
+            "ipv4_address": "10.15.20.25",
+            "ipv4_subnet_mask": "255.255.255.252",
+            "description": "IRL to Device",
+            "name": "VLAN 0904",
+            "tagged_ports": [
+              "GigabitEthernet2/0/1",
+              "GigabitEthernet8/0/1"
+            ],
+            "untagged_ports": []
+          },
+          "905": {
+            "type": "static",
+            "route_interface": "configured",
+            "ipv4_address": "10.9.8.7",
+            "ipv4_subnet_mask": "255.255.255.252",
+            "description": "IRL to HP Device",
+            "name": "VLAN 0905",
+            "tagged_ports": [
+              "GigabitEthernet8/0/2"
+            ],
+            "untagged_ports": []
+          },
+          "999": {
+            "type": "static",
+            "route_interface": "not configured",
+            "description": "VLAN 0999",
+            "name": "dot1x_failed",
+            "tagged_ports": [],
+            "untagged_ports": []
+          }
+        }
+      }
+    }
+  ]
+}

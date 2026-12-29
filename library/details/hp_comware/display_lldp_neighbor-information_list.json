@@ -1,0 +1,140 @@
+{
+  "os": "hp_comware",
+  "command": "display lldp neighbor-information list",
+  "schema": {
+    "name": "DisplayLldpNeighborInformationListResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Advertised chassis ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "port_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "system_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "System names in the first column",
+      "input": "Chassis ID : * -- -- Nearest nontpmr bridge neighbor\n             # -- -- Nearest customer bridge neighbor\n             Default -- -- Nearest bridge neighbor\nSystem Name          Local Interface Chassis ID      Port ID\nSW-TEST-001          XGE1/0/1        bcea-fa00-0001  Ten-GigabitEthernet1/0/30  \nSW-TEST-002          XGE1/0/17       5c8a-3800-0002  Ten-GigabitEthernet1/0/29  \nSW-TEST-003          XGE1/0/19       bcea-fa00-0003  Ten-GigabitEthernet1/0/54  \nSW-TEST-004          XGE1/0/21       bcea-fa00-0004  Ten-GigabitEthernet1/0/32  \n",
+      "expected": {
+        "neighbors": {
+          "Ten-GigabitEthernet1/0/1": {
+            "bcea-fa00-0001": {
+              "Ten-GigabitEthernet1/0/30": {
+                "port_id": "Ten-GigabitEthernet1/0/30",
+                "system_name": "SW-TEST-001"
+              }
+            }
+          },
+          "Ten-GigabitEthernet1/0/17": {
+            "5c8a-3800-0002": {
+              "Ten-GigabitEthernet1/0/29": {
+                "port_id": "Ten-GigabitEthernet1/0/29",
+                "system_name": "SW-TEST-002"
+              }
+            }
+          },
+          "Ten-GigabitEthernet1/0/19": {
+            "bcea-fa00-0003": {
+              "Ten-GigabitEthernet1/0/54": {
+                "port_id": "Ten-GigabitEthernet1/0/54",
+                "system_name": "SW-TEST-003"
+              }
+            }
+          },
+          "Ten-GigabitEthernet1/0/21": {
+            "bcea-fa00-0004": {
+              "Ten-GigabitEthernet1/0/32": {
+                "port_id": "Ten-GigabitEthernet1/0/32",
+                "system_name": "SW-TEST-004"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local interfaces in the first column",
+      "input": "Chassis ID : * -- -- Nearest nontpmr bridge neighbor\n             # -- -- Nearest customer bridge neighbor\n             Default -- -- Nearest bridge neighbor\nLocal Interface Chassis ID      Port ID                    System Name          \nXGE1/0/0/1      bcea-fa00-0033  Ten-GigabitEthernet1/0/47  SWITCH01\nXGE1/0/0/2      bcea-fa00-0033  Ten-GigabitEthernet2/0/47  SWITCH01\n",
+      "expected": {
+        "neighbors": {
+          "Ten-GigabitEthernet1/0/0/1": {
+            "bcea-fa00-0033": {
+              "Ten-GigabitEthernet1/0/47": {
+                "port_id": "Ten-GigabitEthernet1/0/47",
+                "system_name": "SWITCH01"
+              }
+            }
+          },
+          "Ten-GigabitEthernet1/0/0/2": {
+            "bcea-fa00-0033": {
+              "Ten-GigabitEthernet2/0/47": {
+                "port_id": "Ten-GigabitEthernet2/0/47",
+                "system_name": "SWITCH01"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Wrapped system name and port ID with spaces",
+      "input": "System Name          Local Interface Chassis ID      Port ID\nSEP0000000000A0.exam GE1/0/24        10.1.2.3        AABBCCDDEEFF:P1\nple.com\nSWITCH01             XGE1/0/29       bcea-fa00-0033  Ten-GigabitEthernet1/0/17\n-                    GE2/0/45        SEP0000000000A0 Port 1\n",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet1/0/24": {
+            "10.1.2.3": {
+              "AABBCCDDEEFF:P1": {
+                "port_id": "AABBCCDDEEFF:P1",
+                "system_name": "SEP0000000000A0.example.com"
+              }
+            }
+          },
+          "Ten-GigabitEthernet1/0/29": {
+            "bcea-fa00-0033": {
+              "Ten-GigabitEthernet1/0/17": {
+                "port_id": "Ten-GigabitEthernet1/0/17",
+                "system_name": "SWITCH01"
+              }
+            }
+          },
+          "GigabitEthernet2/0/45": {
+            "SEP0000000000A0": {
+              "Port 1": {
+                "port_id": "Port 1"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

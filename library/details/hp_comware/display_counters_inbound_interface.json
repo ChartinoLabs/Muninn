@@ -1,0 +1,125 @@
+{
+  "os": "hp_comware",
+  "command": "display counters inbound interface",
+  "schema": {
+    "name": "DisplayCountersBoundInterfaceResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Counters",
+            "fields": {
+              "total_packets": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "broadcast_packets": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "multicast_packets": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "error_packets": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Broadcast, multicast, and error counters",
+      "input": "Interface         Total (pkts)   Broadcast (pkts)   Multicast (pkts)  Err (pkts)\nGE1/0/1                 573422               2580               8560           0\nGE1/0/2                 975121               7513              34906          30\nGE6/0/47                     0                  0                  0           0\nGE6/0/48             429854186              16658              86584           0\nXGE1/0/49          17495987683           12706052        16927885391           0\nXGE1/0/50          53840866263           13138308        21011041401          19\nXGE6/0/51                    0                  0                  0           0\nXGE6/0/52                46490              16009               7582           0\n\n Overflow: More than 14 digits (7 digits for column \"Err\").\n       --: Not supported.\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/0/1": {
+            "total_packets": 573422,
+            "broadcast_packets": 2580,
+            "multicast_packets": 8560,
+            "error_packets": 0
+          },
+          "GigabitEthernet1/0/2": {
+            "total_packets": 975121,
+            "broadcast_packets": 7513,
+            "multicast_packets": 34906,
+            "error_packets": 30
+          },
+          "GigabitEthernet6/0/47": {
+            "total_packets": 0,
+            "broadcast_packets": 0,
+            "multicast_packets": 0,
+            "error_packets": 0
+          },
+          "GigabitEthernet6/0/48": {
+            "total_packets": 429854186,
+            "broadcast_packets": 16658,
+            "multicast_packets": 86584,
+            "error_packets": 0
+          },
+          "Ten-GigabitEthernet1/0/49": {
+            "total_packets": 17495987683,
+            "broadcast_packets": 12706052,
+            "multicast_packets": 16927885391,
+            "error_packets": 0
+          },
+          "Ten-GigabitEthernet1/0/50": {
+            "total_packets": 53840866263,
+            "broadcast_packets": 13138308,
+            "multicast_packets": 21011041401,
+            "error_packets": 19
+          },
+          "Ten-GigabitEthernet6/0/51": {
+            "total_packets": 0,
+            "broadcast_packets": 0,
+            "multicast_packets": 0,
+            "error_packets": 0
+          },
+          "Ten-GigabitEthernet6/0/52": {
+            "total_packets": 46490,
+            "broadcast_packets": 16009,
+            "multicast_packets": 7582,
+            "error_packets": 0
+          }
+        }
+      }
+    }
+  ]
+}
