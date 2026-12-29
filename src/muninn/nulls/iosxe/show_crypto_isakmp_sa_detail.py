@@ -8,6 +8,63 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class EstablishedAssociationWithNulls(TypedDict):
+    """Negotiated settings that stay the same after a rekey."""
+
+    status: str | None
+    encryption: str
+    hash: str | None
+    auth: str
+    dh_group: int
+    capabilities: str | None
+
+
+class EstablishedPeerWithNulls(TypedDict):
+    """Distinct settings across concurrent SAs for two endpoints."""
+
+    associations: list[EstablishedAssociationWithNulls]
+
+
+class EstablishedPeersWithNulls(TypedDict):
+    """Peers with a blank I-VRF column and peers in named VRFs."""
+
+    peers: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="First peer IP address in lexicographic order.")
+            ],
+            dict[
+                Annotated[
+                    str,
+                    SchemaDoc(text="Second peer IP address in lexicographic order."),
+                ],
+                EstablishedPeerWithNulls,
+            ],
+        ]
+        | None
+    )
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="First peer IP address in lexicographic order.")
+                ],
+                dict[
+                    Annotated[
+                        str,
+                        SchemaDoc(
+                            text="Second peer IP address in lexicographic order."
+                        ),
+                    ],
+                    EstablishedPeerWithNulls,
+                ],
+            ],
+        ]
+        | None
+    )
+
+
 class AssociationWithNulls(TypedDict):
     """One ISAKMP security association."""
 
@@ -43,5 +100,6 @@ class FamilyWithNulls(TypedDict):
 class ShowCryptoIsakmpSaDetailResultWithNulls(TypedDict):
     """ISAKMP details by address family, inside VRF, and C-id."""
 
+    established_peers: EstablishedPeersWithNulls | None
     ipv4_sa: FamilyWithNulls | None
     ipv6_sa: FamilyWithNulls | None

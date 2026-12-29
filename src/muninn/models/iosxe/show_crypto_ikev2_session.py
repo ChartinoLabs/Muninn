@@ -10,6 +10,52 @@ from muninn.parsers.iosxe.show_crypto_ikev2_session import ShowCryptoIkev2Sessio
 from muninn.schema import SchemaDoc
 
 
+class IkeSettingsModel(MuninnModel):
+    """Negotiated IKE SA settings that stay the same after a rekey."""
+
+    encryption: str
+    key_size: int | None = None
+    prf: str
+    hash: str | None = None
+    dh_group: int
+    auth_sign: str
+    auth_verify: str
+    lifetime_seconds: int
+
+
+class ChildSettingsModel(MuninnModel):
+    """Child SA selectors and transforms that stay the same after a rekey."""
+
+    selectors: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Local traffic selector as a range of address and port pairs."
+                ),
+            ],
+            list[str],
+        ]
+        | None
+    ) = None
+    local_selectors: list[str] | None = None
+    remote_selectors: list[str] | None = None
+    encryption: str | None = None
+    key_size: int | None = None
+    ah_hmac: str | None = None
+    esp_hmac: str | None = None
+    compression: str | None = None
+    mode: str | None = None
+
+
+class EstablishedPeerModel(MuninnModel):
+    """Distinct values across concurrent sessions and SAs for two addresses."""
+
+    statuses: list[str]
+    ike_sas: list[IkeSettingsModel]
+    child_sas: list[ChildSettingsModel] | None = None
+
+
 class EndpointModel(MuninnModel):
     """One side of an IKE exchange."""
 
@@ -127,6 +173,28 @@ class SessionModel(MuninnModel):
 class ShowCryptoIkev2SessionModel(MuninnModel):
     """Sessions by inside VRF, family and session ID."""
 
+    established_peers: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")
+                ],
+                dict[
+                    Annotated[
+                        str, SchemaDoc(text="Local IP address without the port.")
+                    ],
+                    dict[
+                        Annotated[
+                            str, SchemaDoc(text="Remote IP address without the port.")
+                        ],
+                        EstablishedPeerModel,
+                    ],
+                ],
+            ],
+        ]
+        | None
+    ) = None
     vrfs: dict[
         Annotated[str, SchemaDoc(text="VRF name.")],
         dict[

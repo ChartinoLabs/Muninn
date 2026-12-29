@@ -7,6 +7,7 @@ from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._cli import UNSET, command_body
 from muninn.parsers.iosxe._security import Lines
+from muninn.parsers.iosxe.show_crypto_isakmp_sa import FirstEndpoint, SecondEndpoint
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc, VrfName
@@ -44,9 +45,36 @@ class Family(TypedDict):
     vrfs: NotRequired[dict[VrfName, dict[ConnectionId, Association]]]
 
 
+class EstablishedAssociation(TypedDict):
+    """Negotiated settings that stay the same after a rekey."""
+
+    status: NotRequired[str]
+    encryption: str
+    hash: NotRequired[str]
+    auth: str
+    dh_group: int
+    capabilities: NotRequired[str]
+
+
+class EstablishedPeer(TypedDict):
+    """Distinct settings across concurrent SAs for two endpoints."""
+
+    associations: list[EstablishedAssociation]
+
+
+class EstablishedPeers(TypedDict):
+    """Peers with a blank I-VRF column and peers in named VRFs."""
+
+    peers: NotRequired[dict[FirstEndpoint, dict[SecondEndpoint, EstablishedPeer]]]
+    vrfs: NotRequired[
+        dict[VrfName, dict[FirstEndpoint, dict[SecondEndpoint, EstablishedPeer]]]
+    ]
+
+
 class ShowCryptoIsakmpSaDetailResult(TypedDict):
     """ISAKMP details by address family, inside VRF, and C-id."""
 
+    established_peers: NotRequired[EstablishedPeers]
     ipv4_sa: NotRequired[Family]
     ipv6_sa: NotRequired[Family]
 
@@ -173,6 +201,44 @@ def _family(lines: Lines) -> Family:
     return family
 
 
+_STABLE_FIELDS = ("status", "encryption", "hash", "auth", "dh_group", "capabilities")
+
+
+def _add_peers(
+    peers: dict[str, dict[str, EstablishedPeer]], entries: dict[str, Association]
+) -> None:
+    for entry in entries.values():
+        # The output has no state column. An SA without these settings has not
+        # finished negotiating.
+        if not {"encryption", "auth", "dh_group"} <= entry.keys():
+            continue
+        settings = cast(
+            EstablishedAssociation,
+            {key: entry[key] for key in _STABLE_FIELDS if key in entry},
+        )
+        first, second = sorted((entry["local"], entry["remote"]))
+        peer = peers.setdefault(first, {}).setdefault(second, {"associations": []})
+        if settings not in peer["associations"]:
+            peer["associations"].append(settings)
+            # C-id order changes after a rekey.
+            peer["associations"].sort(key=repr)
+
+
+def _established_peers(families: list[Family]) -> EstablishedPeers:
+    peers: dict[str, dict[str, EstablishedPeer]] = {}
+    vrfs: dict[str, dict[str, dict[str, EstablishedPeer]]] = {}
+    for family in families:
+        _add_peers(peers, family.get("connections", {}))
+        for vrf, entries in family.get("vrfs", {}).items():
+            _add_peers(vrfs.setdefault(vrf, {}), entries)
+    result = EstablishedPeers()
+    if peers:
+        result["peers"] = peers
+    if named := {vrf: found for vrf, found in vrfs.items() if found}:
+        result["vrfs"] = named
+    return result
+
+
 @register(OS.CISCO_IOSXE, "show crypto isakmp sa detail")
 class ShowCryptoIsakmpSaDetailParser(
     BaseParser[
@@ -197,4 +263,7 @@ class ShowCryptoIsakmpSaDetailParser(
         lines.finish()
         if not any(result.values()):
             raise ValueError("No ISAKMP associations found")
+        families = [result[key] for key in ("ipv4_sa", "ipv6_sa") if key in result]
+        if peers := _established_peers(families):
+            result["established_peers"] = peers
         return result

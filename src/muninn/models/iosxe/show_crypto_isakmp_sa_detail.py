@@ -12,6 +12,63 @@ from muninn.parsers.iosxe.show_crypto_isakmp_sa_detail import (
 from muninn.schema import SchemaDoc
 
 
+class EstablishedAssociationModel(MuninnModel):
+    """Negotiated settings that stay the same after a rekey."""
+
+    status: str | None = None
+    encryption: str
+    hash: str | None = None
+    auth: str
+    dh_group: int
+    capabilities: str | None = None
+
+
+class EstablishedPeerModel(MuninnModel):
+    """Distinct settings across concurrent SAs for two endpoints."""
+
+    associations: list[EstablishedAssociationModel]
+
+
+class EstablishedPeersModel(MuninnModel):
+    """Peers with a blank I-VRF column and peers in named VRFs."""
+
+    peers: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="First peer IP address in lexicographic order.")
+            ],
+            dict[
+                Annotated[
+                    str,
+                    SchemaDoc(text="Second peer IP address in lexicographic order."),
+                ],
+                EstablishedPeerModel,
+            ],
+        ]
+        | None
+    ) = None
+    vrfs: (
+        dict[
+            Annotated[str, SchemaDoc(text="VRF name.")],
+            dict[
+                Annotated[
+                    str, SchemaDoc(text="First peer IP address in lexicographic order.")
+                ],
+                dict[
+                    Annotated[
+                        str,
+                        SchemaDoc(
+                            text="Second peer IP address in lexicographic order."
+                        ),
+                    ],
+                    EstablishedPeerModel,
+                ],
+            ],
+        ]
+        | None
+    ) = None
+
+
 class AssociationModel(MuninnModel):
     """One ISAKMP security association."""
 
@@ -46,6 +103,7 @@ class FamilyModel(MuninnModel):
 class ShowCryptoIsakmpSaDetailModel(MuninnModel):
     """ISAKMP details by address family, inside VRF, and C-id."""
 
+    established_peers: EstablishedPeersModel | None = None
     ipv4_sa: FamilyModel | None = None
     ipv6_sa: FamilyModel | None = None
 
