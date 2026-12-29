@@ -4,6 +4,99 @@
   "schema": {
     "name": "ShowCryptoIsakmpSaDetailResult",
     "fields": {
+      "established_peers": {
+        "type": {
+          "name": "EstablishedPeers",
+          "fields": {
+            "peers": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "First peer IP address in lexicographic order.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Second peer IP address in lexicographic order.",
+                  "value": {
+                    "name": "EstablishedPeer",
+                    "fields": {
+                      "associations": {
+                        "type": {
+                          "type": "list",
+                          "items": {
+                            "name": "EstablishedAssociation",
+                            "fields": {
+                              "status": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "encryption": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "hash": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "auth": {
+                                "type": "str",
+                                "required": true,
+                                "description": null
+                              },
+                              "dh_group": {
+                                "type": "int",
+                                "required": true,
+                                "description": null
+                              },
+                              "capabilities": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              }
+                            }
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      }
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            },
+            "vrfs": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "VRF name.",
+                "value": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "First peer IP address in lexicographic order.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Second peer IP address in lexicographic order.",
+                    "value": {
+                      "type": "ref",
+                      "name": "EstablishedPeer"
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "ipv4_sa": {
         "type": {
           "name": "Family",
@@ -119,8 +212,6 @@
           "vrfs": {
             "RED": {
               "29609": {
-                "local": "100.0.10.2",
-                "remote": "100.13.220.2",
                 "status": "ACTIVE",
                 "encryption": "aes",
                 "hash": "sha",
@@ -128,6 +219,8 @@
                 "dh_group": 16,
                 "lifetime": "00:01:47",
                 "capabilities": "D",
+                "local": "100.0.10.2",
+                "remote": "100.13.220.2",
                 "engine_id": "SW",
                 "conn_id": 12609
               }
@@ -135,8 +228,6 @@
           },
           "connections": {
             "29493": {
-              "local": "100.0.10.2",
-              "remote": "100.12.134.2",
               "status": "ACTIVE",
               "encryption": "aes",
               "hash": "sha",
@@ -144,12 +235,50 @@
               "dh_group": 16,
               "lifetime": "00:01:12",
               "capabilities": "D",
+              "local": "100.0.10.2",
+              "remote": "100.12.134.2",
               "engine_id": "SW",
               "conn_id": 12493
             }
           }
         },
-        "ipv6_sa": {}
+        "ipv6_sa": {},
+        "established_peers": {
+          "peers": {
+            "100.0.10.2": {
+              "100.12.134.2": {
+                "associations": [
+                  {
+                    "status": "ACTIVE",
+                    "encryption": "aes",
+                    "hash": "sha",
+                    "auth": "psk",
+                    "dh_group": 16,
+                    "capabilities": "D"
+                  }
+                ]
+              }
+            }
+          },
+          "vrfs": {
+            "RED": {
+              "100.0.10.2": {
+                "100.13.220.2": {
+                  "associations": [
+                    {
+                      "status": "ACTIVE",
+                      "encryption": "aes",
+                      "hash": "sha",
+                      "auth": "psk",
+                      "dh_group": 16,
+                      "capabilities": "D"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]

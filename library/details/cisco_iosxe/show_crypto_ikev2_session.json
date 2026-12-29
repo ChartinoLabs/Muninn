@@ -4,6 +4,166 @@
   "schema": {
     "name": "ShowCryptoIkev2SessionResult",
     "fields": {
+      "established_peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Address family, such as `IPv4 Unicast`.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Local IP address without the port.",
+              "value": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Remote IP address without the port.",
+                "value": {
+                  "name": "EstablishedPeer",
+                  "fields": {
+                    "statuses": {
+                      "type": {
+                        "type": "list",
+                        "items": "str"
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "ike_sas": {
+                      "type": {
+                        "type": "list",
+                        "items": {
+                          "name": "IkeSettings",
+                          "fields": {
+                            "encryption": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "key_size": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "prf": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "hash": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "dh_group": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "auth_sign": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "auth_verify": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "lifetime_seconds": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "child_sas": {
+                      "type": {
+                        "type": "list",
+                        "items": {
+                          "name": "ChildSettings",
+                          "fields": {
+                            "selectors": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Local traffic selector as a range of address and port pairs.",
+                                "value": {
+                                  "type": "list",
+                                  "items": "str"
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "local_selectors": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "remote_selectors": {
+                              "type": {
+                                "type": "list",
+                                "items": "str"
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "encryption": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "key_size": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "ah_hmac": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "esp_hmac": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "compression": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "mode": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "vrfs": {
         "type": {
           "type": "dict",
@@ -396,13 +556,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA256",
                     "dh_group": 14,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 38157,
+                    "key_size": 256,
                     "hash": "SHA256"
                   }
                 },
@@ -440,13 +600,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA256",
                     "dh_group": 14,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 38157,
+                    "key_size": 256,
                     "hash": "SHA256"
                   }
                 },
@@ -466,6 +626,80 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        },
+        "established_peers": {
+          "default": {
+            "IPv4": {
+              "1.1.1.1": {
+                "1.1.1.2": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA256",
+                      "hash": "SHA256",
+                      "dh_group": 14,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "selectors": {
+                        "30.10.10.0/0 - 50.10.10.255/65535": [
+                          "172.17.2.0/0 - 172.17.2.255/65535"
+                        ],
+                        "20.10.10.0/0 - 40.10.10.255/65535": [
+                          "172.17.2.0/0 - 172.17.3.255/65535",
+                          "50.20.20.0/0 - 60.20.20.255/65535"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "IPv6": {
+              "1.1.1::1": {
+                "1.1.1::2": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA256",
+                      "hash": "SHA256",
+                      "dh_group": 14,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "selectors": {
+                        "30.10.10::0/0 - 50.10.10::255/65535": [
+                          "172.17.2::0/0 - 172.17.2::255/65535",
+                          "172.17.2::0/0 - 172.17.2::255/65535"
+                        ],
+                        "20.10.10::0/0 - 40.10.10::255/65535": [
+                          "172.17.2::0/0 - 172.17.3::255/65535",
+                          "172.17.2::0/0 - 172.17.3::255/65535",
+                          "50.20.20::0/0 - 60.20.20::255/65535"
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -496,13 +730,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA256",
                     "dh_group": 14,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 38157,
+                    "key_size": 256,
                     "hash": "SHA256"
                   }
                 },
@@ -541,13 +775,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA256",
                     "dh_group": 14,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 38157,
+                    "key_size": 256,
                     "hash": "SHA256"
                   }
                 },
@@ -566,6 +800,80 @@
                       ]
                     }
                   }
+                }
+              }
+            }
+          }
+        },
+        "established_peers": {
+          "default": {
+            "IPv4": {
+              "1.1.1.1": {
+                "1.1.1.2": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA256",
+                      "hash": "SHA256",
+                      "dh_group": 14,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "local_selectors": [
+                        "30.10.10.0/0 - 50.10.10.255/65535",
+                        "20.10.10.0/0 - 40.10.10.255/65535",
+                        "20.10.10.0/0 - 40.10.10.255/65535"
+                      ],
+                      "remote_selectors": [
+                        "172.17.2.0/0 - 172.17.2.255/65535",
+                        "172.17.2.0/0 - 172.17.3.255/65535",
+                        "50.20.20.0/0 - 60.20.20.255/65535"
+                      ]
+                    }
+                  ]
+                }
+              }
+            },
+            "IPv6": {
+              "1.1.1::1": {
+                "1.1.1::2": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA256",
+                      "hash": "SHA256",
+                      "dh_group": 14,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "local_selectors": [
+                        "30.10.10::0/0 - 50.10.10::255/65535",
+                        "20.10.10::0/0 - 40.10.10::255/65535",
+                        "20.10.10::0/0 - 40.10.10::255/65535"
+                      ],
+                      "remote_selectors": [
+                        "172.17.2::0/0 - 172.17.2::255/65535",
+                        "172.17.2::0/0 - 172.17.3::255/65535",
+                        "50.20.20::0/0 - 60.20.20::255/65535"
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -608,13 +916,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA256",
                     "dh_group": 14,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 38157,
+                    "key_size": 256,
                     "hash": "SHA256",
                     "ce_id": 1008,
                     "session_id": 3,
@@ -689,13 +997,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA256",
                     "dh_group": 14,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 38157,
+                    "key_size": 256,
                     "hash": "SHA256",
                     "ce_id": 1008,
                     "session_id": 3,
@@ -739,6 +1047,95 @@
               }
             }
           }
+        },
+        "established_peers": {
+          "default": {
+            "IPv4": {
+              "1.1.1.1": {
+                "1.1.1.2": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA256",
+                      "hash": "SHA256",
+                      "dh_group": 14,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "selectors": {
+                        "8001::/0 - 8001::FFFF:FFFF:FFFF:FFFF/65535": [
+                          "9001::/0 - 9001::FFFF:FFFF:FFFF:FFFF/65535"
+                        ],
+                        "89.89.89.0/0 - 89.89.89.255/65535": [
+                          "99.99.99.0/0 - 99.99.99.255/65535"
+                        ],
+                        "3001::/0 - 3001::FFFF:FFFF:FFFF:FFFF/65535": [
+                          "3101::/0 - 3101::FFFF:FFFF:FFFF:FFFF/65535"
+                        ],
+                        "30.30.30.0/0 - 30.30.30.255/65535": [
+                          "31.31.31.0/0 - 31.31.31.255/65535"
+                        ]
+                      },
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "esp_hmac": "SHA256",
+                      "compression": "IPCOMP_NONE",
+                      "mode": "tunnel"
+                    }
+                  ]
+                }
+              }
+            },
+            "IPv6": {
+              "1.1.1::1": {
+                "1.1.1::2": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA256",
+                      "hash": "SHA256",
+                      "dh_group": 14,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "selectors": {
+                        "2001::/0 - 2001::FFFF:FFFF:FFFF:FFFF/65535": [
+                          "2101::/0 - 2101::FFFF:FFFF:FFFF:FFFF/65535"
+                        ],
+                        "20.20.20.0/0 - 20.20.20.255/65535": [
+                          "21.21.21.0/0 - 21.21.21.255/65535"
+                        ],
+                        "10.10.10.0/0 - 10.10.10.255/65535": [
+                          "11.11.11.0/0 - 11.11.11.255/65535"
+                        ]
+                      },
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "esp_hmac": "SHA256",
+                      "compression": "IPCOMP_NONE",
+                      "mode": "tunnel"
+                    }
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -767,13 +1164,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA512",
                     "dh_group": 21,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 223,
+                    "key_size": 256,
                     "hash": "SHA512",
                     "pqc_key_exchange": "ML-KEM-1024",
                     "ce_id": 0,
@@ -810,13 +1207,13 @@
                     },
                     "status": "READY",
                     "encryption": "AES-CBC",
-                    "key_size": 256,
                     "prf": "SHA512",
                     "dh_group": 21,
                     "auth_sign": "PSK",
                     "auth_verify": "PSK",
                     "lifetime_seconds": 86400,
                     "active_seconds": 212,
+                    "key_size": 256,
                     "hash": "SHA512",
                     "pqc_key_exchange": "ML-KEM-1024",
                     "ce_id": 0,
@@ -833,6 +1230,66 @@
                       }
                     }
                   }
+                }
+              }
+            }
+          }
+        },
+        "established_peers": {
+          "default": {
+            "IPv6": {
+              "2001:DB8:1101::131": {
+                "2001:DB8:1201::122": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA512",
+                      "hash": "SHA512",
+                      "dh_group": 21,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "selectors": {
+                        "2001:DB8:1101::131/0 - 2001:DB8:1101::131/65535": [
+                          "2001:DB8:1201::122/0 - 2001:DB8:1201::122/65535"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "2001:DB8:1202::123": {
+                  "statuses": [
+                    "UP-ACTIVE"
+                  ],
+                  "ike_sas": [
+                    {
+                      "encryption": "AES-CBC",
+                      "key_size": 256,
+                      "prf": "SHA512",
+                      "hash": "SHA512",
+                      "dh_group": 21,
+                      "auth_sign": "PSK",
+                      "auth_verify": "PSK",
+                      "lifetime_seconds": 86400
+                    }
+                  ],
+                  "child_sas": [
+                    {
+                      "selectors": {
+                        "2001:DB8:1101::131/0 - 2001:DB8:1101::131/65535": [
+                          "2001:DB8:1202::123/0 - 2001:DB8:1202::123/65535"
+                        ]
+                      }
+                    }
+                  ]
                 }
               }
             }
