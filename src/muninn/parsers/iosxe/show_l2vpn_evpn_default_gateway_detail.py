@@ -17,6 +17,7 @@ from muninn.parsers.iosxe._evpn import (
 )
 from muninn.parsers.iosxe.show_l2vpn_evpn_default_gateway import (
     GatewayAddress,
+    GatewaySource,
     MacAddress,
 )
 from muninn.patterns import INTERFACE_NAME_RE, MAC_ADDRESS_RE
@@ -36,22 +37,26 @@ class GatewayDetail(TypedDict):
     valid: NotRequired[str]
     vlan: NotRequired[int]
     ethernet_tag_id: NotRequired[int]
-    source: NotRequired[str]
+    label: NotRequired[str]
 
 
 class ShowL2vpnEvpnDefaultGatewayDetailResult(TypedDict):
-    """Default gateway details by EVI, IP address, and MAC address."""
+    """Default gateway details by EVI, IP address, MAC address, and source."""
 
-    evis: dict[Evi, dict[GatewayAddress, dict[MacAddress, GatewayDetail]]]
+    evis: dict[
+        Evi,
+        dict[GatewayAddress, dict[MacAddress, dict[GatewaySource, GatewayDetail]]],
+    ]
 
 
-def _source(value: str) -> str:
+def _source(value: str) -> tuple[str, str]:
+    """Separate the label or VNI from the interface or address after it."""
     label, address = value.split()
     if INTERFACE_NAME_RE.fullmatch(address):
         address = interface(address)
     else:
         ip_address(address)
-    return f"{label} {address}"
+    return label, address
 
 
 _FIELDS: Fields = {
@@ -59,7 +64,7 @@ _FIELDS: Fields = {
     "Vlan": ("vlan", int),
     "MAC Address": ("mac", str),
     "Ethernet Tag ID": ("ethernet_tag_id", int),
-    "Source": ("source", _source),
+    "Source": ("source", str),
 }
 
 
@@ -104,9 +109,15 @@ class ShowL2vpnEvpnDefaultGatewayDetailParser(
             mac = identifier(values, "mac", body)
             if not evi.isdecimal() or not MAC_ADDRESS_RE.fullmatch(mac):
                 raise ValueError(f"Invalid gateway identifiers: {body}")
+            try:
+                label, source = _source(str(values.pop("source", "")))
+            except ValueError as exc:
+                raise ValueError(f"Invalid gateway source: {body}") from exc
+            if present(label):
+                values["label"] = label
             entry = cast(GatewayDetail, values)
             if match[2] and present(match[2]):
                 entry["valid"] = match[2]
-            bindings = result["evis"].setdefault(evi, {}).setdefault(match[1], {})
-            add(bindings, mac, entry, header)
+            macs = result["evis"].setdefault(evi, {}).setdefault(match[1], {})
+            add(macs.setdefault(mac, {}), source, entry, header)
         return result

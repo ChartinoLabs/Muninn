@@ -15,6 +15,7 @@ class PolicyModel(MuninnModel):
 
     match_fvrf: str | None = None
     match_address_local: str | None = None
+    match_application_type: str | None = None
     proposals: list[str] | None = None
 
 

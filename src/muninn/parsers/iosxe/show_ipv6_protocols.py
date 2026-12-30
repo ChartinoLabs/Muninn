@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._evpn import cells
 from muninn.parsers.iosxe._ipv6_routing import (
     Redistribution,
     interfaces,
@@ -16,7 +17,7 @@ from muninn.parsers.iosxe._routing import NUMBER, add, blocks, lines, present
 from muninn.parsers.iosxe.show_ip_protocols import RoutingProtocol
 from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
-from muninn.schema import AreaId, SchemaDoc
+from muninn.schema import AreaId, NeighborAddress, SchemaDoc
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -48,6 +49,16 @@ class AreaCounts(TypedDict):
     nssa: NotRequired[int]
 
 
+class NeighborPolicy(TypedDict):
+    """Filters, weight and route maps applied to one BGP neighbor."""
+
+    filter_in: NotRequired[str]
+    filter_out: NotRequired[str]
+    weight: NotRequired[int]
+    route_map_in: NotRequired[str]
+    route_map_out: NotRequired[str]
+
+
 class ProtocolEntry(TypedDict):
     """One IPv6 routing protocol and its optional settings."""
 
@@ -63,6 +74,7 @@ class ProtocolEntry(TypedDict):
     redistribution: NotRequired[dict[RoutingProtocol, Redistribution]]
     igp_synchronization: NotRequired[str]
     neighbors: NotRequired[list[str]]
+    neighbor_policies: NotRequired[dict[NeighborAddress, NeighborPolicy]]
     virtual_router: NotRequired[str]
     autonomous_system: NotRequired[str]
     metric_weights: NotRequired[dict[MetricWeight, int]]
@@ -132,16 +144,40 @@ def _weights(line: str) -> dict[str, int]:
     return weights
 
 
-def _neighbors(rows: list[str]) -> list[str]:
+def _policy(values: list[str], row: str) -> NeighborPolicy:
+    filter_in, filter_out, weight, map_in, map_out = values
+    if any(" " in value for value in values):
+        raise ValueError(f"Invalid neighbor: {row}")
+    policy = NeighborPolicy()
+    if present(filter_in):
+        policy["filter_in"] = filter_in
+    if present(filter_out):
+        policy["filter_out"] = filter_out
+    if present(weight):
+        policy["weight"] = int(weight)
+    if present(map_in):
+        policy["route_map_in"] = map_in
+    if present(map_out):
+        policy["route_map_out"] = map_out
+    return policy
+
+
+def _neighbors(rows: list[str]) -> tuple[list[str], dict[str, NeighborPolicy]]:
+    """Place each value under its heading, since any column can be blank."""
     heading = "Address FiltIn FiltOut Weight RoutemapIn RoutemapOut"
     if not rows or " ".join(rows[0].split()) != heading:
         raise ValueError(f"Invalid neighbor heading: {rows[:1]}")
+    starts = [match.start() for match in re.finditer(r"\S+", rows[0])]
     neighbors: list[str] = []
+    policies: dict[str, NeighborPolicy] = {}
     for row in rows[1:]:
-        if not re.fullmatch(rf"{IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:]+", row):
+        address, *values = cells(row, starts)
+        if not re.fullmatch(rf"{IPV4_ADDRESS}|[\da-fA-F]*:[\da-fA-F:]+", address):
             raise ValueError(f"Invalid neighbor: {row}")
-        neighbors.append(row)
-    return neighbors
+        neighbors.append(address)
+        if policy := _policy(values, row):
+            add(policies, address, policy, row)
+    return neighbors, policies
 
 
 def _section(line: str, rows: list[str], fields: dict[str, object]) -> None:
@@ -153,7 +189,10 @@ def _section(line: str, rows: list[str], fields: dict[str, object]) -> None:
     elif line == "Redistribution:":
         add(fields, "redistribution", redistribution(rows), line)
     elif line == "Neighbor(s):":
-        add(fields, "neighbors", _neighbors(rows), line)
+        neighbors, policies = _neighbors(rows)
+        add(fields, "neighbors", neighbors, line)
+        if policies:
+            add(fields, "neighbor_policies", policies, line)
     elif line != "Distance:" or rows:
         raise ValueError(f"Invalid protocol section: {line} {rows}")
 

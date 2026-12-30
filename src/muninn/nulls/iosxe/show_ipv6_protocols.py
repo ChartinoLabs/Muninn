@@ -27,6 +27,16 @@ class RedistributionWithNulls(TypedDict):
     include_connected: bool | None
 
 
+class NeighborPolicyWithNulls(TypedDict):
+    """Filters, weight and route maps applied to one BGP neighbor."""
+
+    filter_in: str | None
+    filter_out: str | None
+    weight: int | None
+    route_map_in: str | None
+    route_map_out: str | None
+
+
 class TopologyWithNulls(TypedDict):
     """EIGRP topology settings and route counters."""
 
@@ -75,6 +85,13 @@ class ProtocolEntryWithNulls(TypedDict):
     )
     igp_synchronization: str | None
     neighbors: list[str] | None
+    neighbor_policies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+            NeighborPolicyWithNulls,
+        ]
+        | None
+    )
     virtual_router: str | None
     autonomous_system: str | None
     metric_weights: (

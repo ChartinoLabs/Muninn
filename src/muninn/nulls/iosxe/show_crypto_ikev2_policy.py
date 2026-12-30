@@ -13,6 +13,7 @@ class PolicyWithNulls(TypedDict):
 
     match_fvrf: str | None
     match_address_local: str | None
+    match_application_type: str | None
     proposals: list[str] | None
 
 
