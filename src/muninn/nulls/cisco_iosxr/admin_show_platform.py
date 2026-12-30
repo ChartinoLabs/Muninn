@@ -12,9 +12,11 @@ class AdminShowPlatformEntryWithNulls(TypedDict):
     """Schema for a single node entry in 'admin show platform' output."""
 
     type: str
-    hw_state: str
+    plim: str | None
+    state: str | None
+    hw_state: str | None
     sw_state: str | None
-    config_state: str
+    config_state: str | None
 
 
 AdminShowPlatformResultWithNulls = dict[

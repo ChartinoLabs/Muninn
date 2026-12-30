@@ -12,6 +12,7 @@ class ShowPlatformNodeEntryWithNulls(TypedDict):
     """Schema for a single node entry in 'show platform' output."""
 
     type: str
+    plim: str | None
     state: str
     config_state: str | None
 

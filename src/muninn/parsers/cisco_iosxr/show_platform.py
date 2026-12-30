@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.patterns import SEPARATOR_DASH_RE
+from muninn.parsers.cisco_iosxr._cli_lines import placeholder
+from muninn.parsers.cisco_iosxr._system_tables import platform_rows
 from muninn.registry import register
 from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
@@ -18,6 +19,7 @@ class ShowPlatformNodeEntry(TypedDict):
     """Schema for a single node entry in 'show platform' output."""
 
     type: str
+    plim: NotRequired[str]
     state: str
     config_state: NotRequired[str]
 
@@ -50,6 +52,18 @@ class ShowPlatformParser(BaseParser[ShowPlatformResult, "ShowPlatformResultWithN
         r"(?:\s{2,}(?P<config_state>\S+.*))?$"
     )
 
+    @staticmethod
+    def _build_entry(match: dict[str, str]) -> ShowPlatformNodeEntry:
+        entry = ShowPlatformNodeEntry(type=match["type"], state=match["state"].strip())
+        if (config := match["config_state"]) and (
+            "plim" not in match or not placeholder(config)
+        ):
+            entry["config_state"] = config.strip()
+        plim = match.get("plim")
+        if plim and not placeholder(plim):
+            entry["plim"] = plim
+        return entry
+
     @classmethod
     def parse(cls, output: str) -> ShowPlatformResult:
         """Parse 'show platform' output on Cisco IOS-XR.
@@ -64,32 +78,8 @@ class ShowPlatformParser(BaseParser[ShowPlatformResult, "ShowPlatformResultWithN
             ValueError: If no platform entries are found.
         """
         result: ShowPlatformResult = {}
-        past_header = False
-
-        for line in output.splitlines():
-            stripped = line.strip()
-            if not stripped:
-                continue
-
-            # Skip until we pass the separator line
-            if SEPARATOR_DASH_RE.match(stripped):
-                past_header = True
-                continue
-
-            if not past_header:
-                continue
-
-            match = cls._NODE_LINE.match(stripped)
-            if match:
-                node = match.group("node")
-                config_state = match.group("config_state")
-                entry = ShowPlatformNodeEntry(
-                    type=match.group("type"),
-                    state=match.group("state").strip(),
-                )
-                if config_state and config_state.strip():
-                    entry["config_state"] = config_state.strip()
-                result[node] = entry
+        for match in platform_rows(output, cls._NODE_LINE):
+            result[match["node"]] = cls._build_entry(match)
 
         if not result:
             msg = "No platform entries found in output"

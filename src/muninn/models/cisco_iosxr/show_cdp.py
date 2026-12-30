@@ -12,8 +12,8 @@ from muninn.parsers.cisco_iosxr.show_cdp import ShowCdpParser
 class ShowCdpModel(MuninnModel):
     """Global advertisement settings in seconds."""
 
-    interval: int
-    hold_time: int
+    interval: int | None = None
+    hold_time: int | None = None
     version_2: bool
 
     @classmethod

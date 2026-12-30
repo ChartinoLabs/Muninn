@@ -34,6 +34,7 @@ class EvpnEviDetailEntryModel(MuninnModel):
     control_word: str | None = None
     e_tree: str | None = None
     route_policy_export: str | None = None
+    table_policy_name: str | None = None
     forward_class: int | None = None
     advertise_macs: str | None = None
     advertise_bvi_macs: str | None = None

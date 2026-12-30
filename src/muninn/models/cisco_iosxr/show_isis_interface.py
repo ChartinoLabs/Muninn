@@ -10,10 +10,21 @@ from muninn.parsers.cisco_iosxr.show_isis_interface import ShowIsisInterfacePars
 from muninn.schema import SchemaDoc
 
 
+class InterfaceFamilyModel(MuninnModel):
+    """Address family status and addresses on one interface."""
+
+    state: str
+    protocol_state: str | None = None
+    forwarding_addresses: str | None = None
+    global_prefixes: str | None = None
+    global_prefixes_reason: str | None = None
+
+
 class IsisTopologyEntryModel(MuninnModel):
     """Schema for a per-topology section within an IS-IS interface."""
 
-    enabled: bool
+    enabled: bool | None = None
+    state: str | None = None
     adjacency_formation: str | None = None
     prefix_advertisement: str | None = None
     metric_l1: int | None = None
@@ -22,6 +33,18 @@ class IsisTopologyEntryModel(MuninnModel):
     weight_l2: int | None = None
     ldp_sync_l1: str | None = None
     ldp_sync_l2: str | None = None
+    mpls_max_label_stack: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="MPLS label stack type, such as PRI or BKP.")
+            ],
+            int,
+        ]
+        | None
+    ) = None
+    ldpv4_sync_status: str | None = None
+    frr_type_l1: str | None = None
+    frr_type_l2: str | None = None
     frr_l1: str | None = None
     frr_l2: str | None = None
 
@@ -42,14 +65,43 @@ class IsisInterfaceEntryModel(MuninnModel):
     ipv6_bfd: str | None = None
     bfd_min_interval: int | None = None
     bfd_multiplier: int | None = None
+    level2_lan_id: str | None = None
+    level2_priority_local: int | None = None
+    level2_priority_dis: int | None = None
+    level2_priority_dis_reason: str | None = None
+    level2_next_lan_iih_seconds: int | None = None
+    level2_lsp_pacing_interval_ms: int | None = None
+    level2_psnp_entry_queue_size: int | None = None
     level2_adjacency_count: int | None = None
     level2_hello_interval: str | None = None
     level2_hello_multiplier: int | None = None
+    level1_lan_id: str | None = None
+    level1_priority_local: int | None = None
+    level1_priority_dis: int | None = None
+    level1_priority_dis_reason: str | None = None
+    level1_next_lan_iih_seconds: int | None = None
+    level1_lsp_pacing_interval_ms: int | None = None
+    level1_psnp_entry_queue_size: int | None = None
     level1_adjacency_count: int | None = None
     level1_hello_interval: str | None = None
     level1_hello_multiplier: int | None = None
     clns_protocol_state: str | None = None
     clns_mtu: int | None = None
+    clns_mtu_status: str | None = None
+    all_level_1_iss: bool | None = None
+    all_level_2_iss: bool | None = None
+    rsi_srlg: str | None = None
+    address_families: (
+        dict[
+            Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],
+            InterfaceFamilyModel,
+        ]
+        | None
+    ) = None
+    lsp_transmit_timer_ms: int | None = None
+    lsp_transmission: str | None = None
+    back_to_back_lsps: int | None = None
+    back_to_back_interval_ms: int | None = None
     clns_snpa: str | None = None
     topologies: (
         dict[

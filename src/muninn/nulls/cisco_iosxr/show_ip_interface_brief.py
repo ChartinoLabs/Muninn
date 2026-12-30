@@ -11,10 +11,10 @@ from muninn.schema import SchemaDoc
 class IpInterfaceBriefEntryWithNulls(TypedDict):
     """Schema for a single interface entry in 'show ip interface brief' output."""
 
-    ip_address: str
-    interface_status: str
-    protocol_status: str
-    vrf_name: str
+    ip_address: str | None
+    interface_status: str | None
+    protocol_status: str | None
+    vrf_name: str | None
 
 
 class ShowIpInterfaceBriefResultWithNulls(TypedDict):

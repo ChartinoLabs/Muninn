@@ -12,6 +12,9 @@ class NodeInfoWithNulls(TypedDict):
     """Schema for a single node's install information."""
 
     node_type: str
+    sdr: str | None
+    boot_device: str | None
+    boot_image: str | None
     boot_partition: str | None
     active_packages: list[str] | None
 
@@ -25,5 +28,6 @@ class ShowInstallActiveResultWithNulls(TypedDict):
             node details including type, boot partition, and active packages.
     """
 
+    secure_domain_router: str | None
     label: str | None
     nodes: dict[Annotated[str, SchemaDoc(text="Node location.")], NodeInfoWithNulls]

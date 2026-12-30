@@ -14,6 +14,9 @@ class NodeInfoModel(MuninnModel):
     """Schema for a single node's install information."""
 
     node_type: str
+    sdr: str | None = None
+    boot_device: str | None = None
+    boot_image: str | None = None
     boot_partition: str | None = None
     active_packages: list[str] | None = None
 
@@ -27,6 +30,7 @@ class ShowInstallActiveModel(MuninnModel):
             node details including type, boot partition, and active packages.
     """
 
+    secure_domain_router: str | None = None
     label: str | None = None
     nodes: dict[Annotated[str, SchemaDoc(text="Node location.")], NodeInfoModel]
 

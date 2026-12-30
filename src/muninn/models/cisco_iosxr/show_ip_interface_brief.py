@@ -15,10 +15,10 @@ from muninn.schema import SchemaDoc
 class IpInterfaceBriefEntryModel(MuninnModel):
     """Schema for a single interface entry in 'show ip interface brief' output."""
 
-    ip_address: str
-    interface_status: str
-    protocol_status: str
-    vrf_name: str
+    ip_address: str | None = None
+    interface_status: str | None = None
+    protocol_status: str | None = None
+    vrf_name: str | None = None
 
 
 class ShowIpInterfaceBriefModel(MuninnModel):

@@ -9,6 +9,6 @@ from typing import TypedDict
 class ShowCdpResultWithNulls(TypedDict):
     """Global advertisement settings in seconds."""
 
-    interval: int
-    hold_time: int
+    interval: int | None
+    hold_time: int | None
     version_2: bool

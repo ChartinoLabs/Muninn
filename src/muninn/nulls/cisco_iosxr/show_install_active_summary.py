@@ -8,8 +8,28 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class DefaultProfileWithNulls(TypedDict):
+    """SDRs and packages in the default profile."""
+
+    sdrs: list[str] | None
+    active_packages: list[str] | None
+
+
+class ActivePackageWithNulls(TypedDict):
+    """Details printed after a package name."""
+
+    version: str | None
+    boot_image: bool | None
+
+
 class ActiveSummaryWithNulls(TypedDict):
     """Software release and optional package versions."""
 
-    label: str
-    packages: dict[Annotated[str, SchemaDoc(text="Package name.")], str]
+    default_profile: DefaultProfileWithNulls | None
+    package_count: int | None
+    active_packages: (
+        dict[Annotated[str, SchemaDoc(text="Package name.")], ActivePackageWithNulls]
+        | None
+    )
+    label: str | None
+    packages: dict[Annotated[str, SchemaDoc(text="Package name.")], str] | None

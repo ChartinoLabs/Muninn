@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import check_new, without_prompt
+from muninn.parsers.cisco_iosxr._igp_lines import MISSING
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -15,15 +17,15 @@ if TYPE_CHECKING:
 FileName = Annotated[str, SchemaDoc("File or directory name.")]
 
 
-_KBYTES_PER_BYTE = 1024
+_BYTES_PER_KBYTE = 1024
 
 
 class FileEntry(TypedDict):
     """Schema for a single file or directory entry."""
 
     permissions: str
-    links: int
-    size_bytes: int
+    links: NotRequired[int]
+    size_bytes: NotRequired[int]
     date: str
     name: str
     inode: int
@@ -37,8 +39,8 @@ class DirResult(TypedDict):
 
     directory: str
     files: dict[FileName, FileEntry]
-    total_bytes: int
-    free_bytes: int
+    total_bytes: NotRequired[int]
+    free_bytes: NotRequired[int]
 
 
 _DIRECTORY_HEADER = re.compile(r"^Directory\s+of\s+(?P<directory>\S+)\s*$")
@@ -60,8 +62,16 @@ _FILE_ENTRY = re.compile(
     r"(?P<name>\S+)(?:\s+->\s+(?P<symlink_target>\S+))?\s*$"
 )
 
-# IOS-XR reports filesystem totals in kbytes; we normalize to bytes for
-# parity with the IOS-XE sibling parser.
+_BYTE_ENTRY = re.compile(
+    r"(?P<inode>\d+)\s+(?P<permissions>[dlrwxsStT-]+\.?)\s+"
+    rf"(?P<size>\d+|{MISSING})\s+"
+    r"(?P<date>\w{3}\s+\w{3}\s+\d{1,2}\s+[\d:]+\s+\d{4})\s+"
+    r"(?P<name>\S+)"
+)
+_BYTE_SUMMARY = re.compile(
+    rf"(?P<total>\d+|{MISSING})\s+bytes\s+total\s+"
+    rf"\((?P<free>\d+|{MISSING})\s+bytes\s+free\)"
+)
 _SUMMARY = re.compile(
     r"^(?P<total>\d+)\s+kbytes\s+total\s+"
     r"\((?P<free>\d+)\s+kbytes\s+free\)\s*$"
@@ -116,8 +126,11 @@ class DirParser(BaseParser[DirResult, "DirResultWithNulls"]):
             ValueError: If the output cannot be parsed.
         """
         directory = _extract_directory(output)
+        summary = _extract_summary(output)
+        if summary is None:
+            return _byte_listing(output, directory)
+        total_bytes, free_bytes = summary
         files = _extract_files(output)
-        total_bytes, free_bytes = _extract_summary(output)
 
         return DirResult(
             directory=directory,
@@ -148,13 +161,45 @@ def _extract_files(output: str) -> dict[str, FileEntry]:
     return files
 
 
-def _extract_summary(output: str) -> tuple[int, int]:
+def _extract_summary(output: str) -> tuple[int, int] | None:
     """Extract total and free space, converting from kbytes to bytes."""
     for line in output.splitlines():
         match = _SUMMARY.match(line.strip())
         if match:
-            total_bytes = int(match.group("total")) * _KBYTES_PER_BYTE
-            free_bytes = int(match.group("free")) * _KBYTES_PER_BYTE
+            total_bytes = int(match.group("total")) * _BYTES_PER_KBYTE
+            free_bytes = int(match.group("free")) * _BYTES_PER_KBYTE
             return total_bytes, free_bytes
-    msg = "No summary line found in output"
-    raise ValueError(msg)
+    return None
+
+
+def _byte_listing(output: str, directory: str) -> DirResult:
+    files: dict[str, FileEntry] = {}
+    result = DirResult(directory=directory, files=files)
+    rows = iter(without_prompt(output).splitlines())
+    next(raw for raw in rows if _DIRECTORY_HEADER.match(raw.strip()))
+    summary = None
+    for line in map(str.strip, rows):
+        if not line:
+            continue
+        if summary:
+            raise ValueError(line)
+        if summary := _BYTE_SUMMARY.fullmatch(line):
+            if summary["total"].isdecimal():
+                result["total_bytes"] = int(summary["total"])
+            if summary["free"].isdecimal():
+                result["free_bytes"] = int(summary["free"])
+            continue
+        if not (row := _BYTE_ENTRY.fullmatch(line)):
+            raise ValueError(line)
+        check_new(files, row["name"], line)
+        entry = files[row["name"]] = FileEntry(
+            name=row["name"],
+            inode=int(row["inode"]),
+            date=row["date"],
+            permissions=row["permissions"],
+        )
+        if row["size"].isdecimal():
+            entry["size_bytes"] = int(row["size"])
+    if not summary:
+        raise ValueError("No summary line found in output")
+    return result

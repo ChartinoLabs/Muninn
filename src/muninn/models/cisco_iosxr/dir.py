@@ -14,8 +14,8 @@ class FileEntryModel(MuninnModel):
     """Schema for a single file or directory entry."""
 
     permissions: str
-    links: int
-    size_bytes: int
+    links: int | None = None
+    size_bytes: int | None = None
     date: str
     name: str
     inode: int
@@ -31,8 +31,8 @@ class DirModel(MuninnModel):
     files: dict[
         Annotated[str, SchemaDoc(text="File or directory name.")], FileEntryModel
     ]
-    total_bytes: int
-    free_bytes: int
+    total_bytes: int | None = None
+    free_bytes: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

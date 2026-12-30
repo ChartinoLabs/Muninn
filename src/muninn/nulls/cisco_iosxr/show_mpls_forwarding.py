@@ -8,9 +8,26 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class SegmentRoutingEntryWithNulls(TypedDict):
+    """Forwarding columns for a segment routing label."""
+
+    outgoing_label: str | None
+    prefix_or_id: str
+    outgoing_interface: str | None
+    next_hop: str | None
+    bytes_switched: int | None
+
+
 class ForwardingResultWithNulls(TypedDict):
     """Next hops by prefix and egress, plus per-VRF aggregate dispositions."""
 
+    segment_routing: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local MPLS label.")],
+            SegmentRoutingEntryWithNulls,
+        ]
+        | None
+    )
     prefixes: (
         dict[
             Annotated[
