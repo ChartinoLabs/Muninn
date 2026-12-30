@@ -40,6 +40,8 @@ Each directory has its own import namespace. Two projects can use the same
 package or module name without sharing parsers. Muninn no longer adds the
 directory to Python's global import path. If a parser used
 `from helpers import parse_row` to load a neighboring `helpers.py`, change it
+to `from .helpers import parse_row`. The same applies inside a package: in
+`my_package/show_version.py`, change `from my_package.helpers import parse_row`
 to `from .helpers import parse_row`.
 
 ## Writing a Local Parser
