@@ -87,6 +87,8 @@ def test_isakmp_headings(runtime: Muninn, command: str) -> None:
     ("command", "output"),
     [
         ("show ip route 0.0.0.0", "% Network not in table"),
+        ("show sdwan policy from-vsmart", "% No entries found."),
+        ("show sdwan bfd sessions", "% No entries found."),
         ("show memory", "Head    Total(b) Used(b) Free(b) Lowest(b) Largest(b)"),
         ("show crypto gdoi rekey sa", "dst   src   conn-id   status"),
         ("show crypto gdoi gm pubkey", "GDOI Group: test"),

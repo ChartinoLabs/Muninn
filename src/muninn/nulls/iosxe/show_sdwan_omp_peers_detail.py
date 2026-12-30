@@ -64,6 +64,12 @@ class OmpPeerDetailWithNulls(TypedDict):
     mcast_routes_received: int | None
     mcast_routes_installed: int | None
     mcast_routes_sent: int | None
+    l2_services_received: int | None
+    l2_services_installed: int | None
+    l2_services_sent: int | None
+    l2_routes_received: int | None
+    l2_routes_installed: int | None
+    l2_routes_sent: int | None
 
 
 class ShowSdwanOmpPeersDetailResultWithNulls(TypedDict):
