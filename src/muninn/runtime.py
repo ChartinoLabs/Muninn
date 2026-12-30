@@ -388,6 +388,7 @@ _NOTHING_TO_REPORT = {
         r"|Note: No SPAN configuration is present in the system for session \d+"
         r"|Note: There are no sessions configured"
         r"|ERROR: Peer-link not present"
+        r"|Note:\s+-+::Going through port database\. Please be patient\.::-+"
         r"|(?:Units for Config:[^\n]*\n\s*Allowed, Dropped & Total:[^\n]*\n\s*)?"
         r"(?:(?:Module:\s*\S+\s+)?R-L Class\s+Config\s+Allowed\s+Dropped\s+Total"
         r"(?:\s+[-+]+)?\s*)+"

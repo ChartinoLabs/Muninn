@@ -19,6 +19,11 @@ _FIXTURES = Path(__file__).parent / "nxos"
         ),
         ("show monitor session all", "Note: There are no sessions configured"),
         ("show vpc orphan-ports", "ERROR: Peer-link not present"),
+        (
+            "show vpc orphan-ports",
+            "Note: \n--------::Going through port database. "
+            "Please be patient.::--------",
+        ),
     ],
 )
 def test_nothing_reported(runtime: Muninn, command: str, output: str) -> None:
