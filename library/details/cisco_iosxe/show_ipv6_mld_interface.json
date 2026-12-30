@@ -56,6 +56,11 @@
                 "required": false,
                 "description": null
               },
+              "query_robustness": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
               "query_interval_seconds": {
                 "type": "int",
                 "required": false,
@@ -177,6 +182,126 @@
         "global_state_limit": {
           "active": 0,
           "maximum": 64000
+        }
+      }
+    },
+    {
+      "name": "Interfaces with a query robustness value",
+      "input": "GigabitEthernet1 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nGigabitEthernet2 is up, line protocol is up\n  Internet address is FE80::5054:FF:FED6:282/10\n  MLD is enabled on interface\n  Current MLD version is 2\n  MLD query robustness value is 2\n  MLD query interval is 125 seconds\n  MLD querier timeout is 255 seconds\n  MLD max query response time is 10 seconds\n  Last member query response interval is 1 seconds\n  MLD activity: 5 joins, 0 leaves\n  MLD querying router is FE80::5054:FF:FE60:DCAD \nGigabitEthernet3 is up, line protocol is up\n  Internet address is FE80::5054:FF:FE9B:6FE5/10\n  MLD is enabled on interface\n  Current MLD version is 2\n  MLD query robustness value is 2\n  MLD query interval is 125 seconds\n  MLD querier timeout is 255 seconds\n  MLD max query response time is 10 seconds\n  Last member query response interval is 1 seconds\n  MLD activity: 9 joins, 0 leaves\n  MLD querying router is FE80::5054:FF:FE78:6E41 \nGigabitEthernet4 is administratively down, line protocol is down\n  Internet address is ::/0\n  MLD is disabled on interface\nLoopback1 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nTunnel21 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nTunnel2 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nNull0 is up, line protocol is up\n  Internet address is FE80::1/10\n  MLD is disabled on interface\nVoIP-Null0 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nLIIN0 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nLoopback0 is up, line protocol is up\n  Internet address is FE80::21E:BDFF:FE8E:800/10\n  MLD is enabled on interface\n  Current MLD version is 2\n  MLD query robustness value is 2\n  MLD query interval is 125 seconds\n  MLD querier timeout is 255 seconds\n  MLD max query response time is 10 seconds\n  Last member query response interval is 1 seconds\n  MLD activity: 5 joins, 0 leaves\n  MLD querying router is FE80::21E:BDFF:FE8E:800 (this system)\nTunnel0 is up, line protocol is up\n  Internet address is FE80::21E:BDFF:FE8E:800/10\n  MLD is disabled on interface\nTunnel20 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\nTunnel1 is up, line protocol is up\n  Internet address is ::/0\n  MLD is disabled on interface\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "GigabitEthernet2": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::5054:FF:FED6:282/10",
+            "mld": "enabled",
+            "version": 2,
+            "query_robustness": 2,
+            "query_interval_seconds": 125,
+            "querier_timeout_seconds": 255,
+            "max_query_response_time_seconds": 10,
+            "last_member_query_response_interval_seconds": 1,
+            "joins": 5,
+            "leaves": 0,
+            "querying_router": "FE80::5054:FF:FE60:DCAD"
+          },
+          "GigabitEthernet3": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::5054:FF:FE9B:6FE5/10",
+            "mld": "enabled",
+            "version": 2,
+            "query_robustness": 2,
+            "query_interval_seconds": 125,
+            "querier_timeout_seconds": 255,
+            "max_query_response_time_seconds": 10,
+            "last_member_query_response_interval_seconds": 1,
+            "joins": 9,
+            "leaves": 0,
+            "querying_router": "FE80::5054:FF:FE78:6E41"
+          },
+          "GigabitEthernet4": {
+            "status": "administratively down",
+            "line_protocol": "down",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Loopback1": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Tunnel21": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Tunnel2": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Null0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::1/10",
+            "mld": "disabled"
+          },
+          "VoIP-Null0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "LIIN0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Loopback0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::21E:BDFF:FE8E:800/10",
+            "mld": "enabled",
+            "version": 2,
+            "query_robustness": 2,
+            "query_interval_seconds": 125,
+            "querier_timeout_seconds": 255,
+            "max_query_response_time_seconds": 10,
+            "last_member_query_response_interval_seconds": 1,
+            "joins": 5,
+            "leaves": 0,
+            "querying_router": "FE80::21E:BDFF:FE8E:800",
+            "querying_router_local": true
+          },
+          "Tunnel0": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "FE80::21E:BDFF:FE8E:800/10",
+            "mld": "disabled"
+          },
+          "Tunnel20": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          },
+          "Tunnel1": {
+            "status": "up",
+            "line_protocol": "up",
+            "internet_address": "::/0",
+            "mld": "disabled"
+          }
         }
       }
     }

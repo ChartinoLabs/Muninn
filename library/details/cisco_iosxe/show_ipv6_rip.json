@@ -4,11 +4,11 @@
   "schema": {
     "name": "ShowIpv6RipResult",
     "fields": {
-      "vrfs": {
+      "processes": {
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "VRF name.",
+          "key_description": "IPv6 RIP process name.",
           "value": {
             "name": "RipProcess",
             "fields": {
@@ -156,7 +156,20 @@
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "ref",
+            "name": "RipProcess"
+          }
+        },
+        "required": false,
         "description": null
       }
     }
@@ -194,6 +207,36 @@
                 "metric": 3
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "name": "RIP process heading instead of a VRF heading",
+      "input": "RIP process \"R5\", port 521, multicast-group FF02::9, pid 768\n     Administrative distance is 120. Maximum paths is 16\n     Updates every 30 seconds, expire after 180\n     Holddown lasts 0 seconds, garbage collect after 120\n     Split horizon is on; poison reverse is off\n     Default routes are not generated\n     Periodic updates 7, trigger updates 0\n     Full Advertisement 1, Delayed Events 0\n  Interfaces:\n    GigabitEthernet3\n  Redistribution:\n    None\n",
+      "expected": {
+        "processes": {
+          "R5": {
+            "port": 521,
+            "multicast_group": "FF02::9",
+            "pid": 768,
+            "administrative_distance": 120,
+            "maximum_paths": 16,
+            "updates_every_seconds": 30,
+            "expire_after_seconds": 180,
+            "holddown_seconds": 0,
+            "garbage_collect_after_seconds": 120,
+            "split_horizon": "on",
+            "poison_reverse": "off",
+            "default_routes": "not generated",
+            "periodic_updates": 7,
+            "trigger_updates": 0,
+            "full_advertisement": 1,
+            "delayed_events": 0,
+            "interfaces": [
+              "GigabitEthernet3"
+            ],
+            "redistribution": {}
           }
         }
       }

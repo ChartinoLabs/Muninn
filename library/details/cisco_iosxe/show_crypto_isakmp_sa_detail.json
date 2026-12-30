@@ -280,6 +280,62 @@
           }
         }
       }
+    },
+    {
+      "name": "Two concurrent SAs for one peer in an inside VRF",
+      "input": "Codes: C - IKE configuration mode, D - Dead Peer Detection\n       K - Keepalives, N - NAT-traversal\n       T - cTCP encapsulation, X - IKE Extended Authentication\n       psk - Preshared key, rsig - RSA signature\n       renc - RSA encryption\nIPv4 Crypto ISAKMP SA\n\nC-id  Local           Remote          I-VRF  Status Encr Hash   Auth DH Lifetime Cap.\n\n1003  10.0.1.31       10.0.1.32       IKE1                             ACTIVE aes  sha256 psk  14 00:08:39     \n       Engine-id:Conn-id =  SW:3\n\n1004  10.0.1.31       10.0.1.32       IKE1                             ACTIVE aes  sha256 psk  14 00:08:40     \n       Engine-id:Conn-id =  SW:4\n\nIPv6 Crypto ISAKMP SA\n",
+      "expected": {
+        "ipv4_sa": {
+          "vrfs": {
+            "IKE1": {
+              "1003": {
+                "status": "ACTIVE",
+                "encryption": "aes",
+                "hash": "sha256",
+                "auth": "psk",
+                "dh_group": 14,
+                "lifetime": "00:08:39",
+                "local": "10.0.1.31",
+                "remote": "10.0.1.32",
+                "engine_id": "SW",
+                "conn_id": 3
+              },
+              "1004": {
+                "status": "ACTIVE",
+                "encryption": "aes",
+                "hash": "sha256",
+                "auth": "psk",
+                "dh_group": 14,
+                "lifetime": "00:08:40",
+                "local": "10.0.1.31",
+                "remote": "10.0.1.32",
+                "engine_id": "SW",
+                "conn_id": 4
+              }
+            }
+          }
+        },
+        "ipv6_sa": {},
+        "established_peers": {
+          "vrfs": {
+            "IKE1": {
+              "10.0.1.31": {
+                "10.0.1.32": {
+                  "associations": [
+                    {
+                      "status": "ACTIVE",
+                      "encryption": "aes",
+                      "hash": "sha256",
+                      "auth": "psk",
+                      "dh_group": 14
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

@@ -27,6 +27,11 @@
                 "required": false,
                 "description": null
               },
+              "lsp_mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
               "manual_area_addresses": {
                 "type": {
                   "type": "list",
@@ -90,6 +95,21 @@
                 "description": null
               },
               "accept_wide_metrics": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "parallel_flooding": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "lsp_fast_flooding": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "adjacency_stagger": {
                 "type": "str",
                 "required": false,
                 "description": null
@@ -191,6 +211,53 @@
             "distance_l2_clns": 110,
             "generate_wide_metrics": "level-1-2",
             "accept_wide_metrics": "level-1-2"
+          }
+        }
+      }
+    },
+    {
+      "name": "IS-IS router with an LSP MTU and flooding settings",
+      "input": "IS-IS Router: CORE (0x10000)\n  System Id: 0000.0000.0031.00  IS-Type: level-2  lsp-mtu: 1492\n  Manual area address(es): \n\t49.0001\n  Routing for area address(es): \n\t49.0001\n  Interfaces supported by IS-IS:\n\tLoopback1 - IP\n\tLoopback0 - IP - IPv6\n\tGigabitEthernet3 - IP - IPv6\n\tGigabitEthernet2 - IP - IPv6\n  Redistribute(CLNS):\n    static (on by default)\n  Distance for L2 CLNS routes: 110\n  RRR level: level-2\n  Generate narrow metrics: none\n  Accept narrow metrics:   none\n  Generate wide metrics:   level-1-2\n  Accept wide metrics:     level-1-2\n  Parallel flooding:       suppressed\n  LSP fast flooding:       disabled\n  Adjacency stagger:       disabled\n",
+      "expected": {
+        "tags": {
+          "CORE": {
+            "process_id": "0x10000",
+            "system_id": "0000.0000.0031.00",
+            "is_type": "level-2",
+            "lsp_mtu": 1492,
+            "manual_area_addresses": [
+              "49.0001"
+            ],
+            "routing_area_addresses": [
+              "49.0001"
+            ],
+            "interfaces": {
+              "Loopback1": [
+                "IP"
+              ],
+              "Loopback0": [
+                "IP",
+                "IPv6"
+              ],
+              "GigabitEthernet3": [
+                "IP",
+                "IPv6"
+              ],
+              "GigabitEthernet2": [
+                "IP",
+                "IPv6"
+              ]
+            },
+            "redistribute": [
+              "static (on by default)"
+            ],
+            "distance_l2_clns": 110,
+            "rrr_level": "level-2",
+            "generate_wide_metrics": "level-1-2",
+            "accept_wide_metrics": "level-1-2",
+            "parallel_flooding": "suppressed",
+            "lsp_fast_flooding": "disabled",
+            "adjacency_stagger": "disabled"
           }
         }
       }

@@ -94,7 +94,7 @@
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       }
     }
@@ -147,6 +147,22 @@
                 "frr_label": "20"
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "name": "Protected head end with empty LSP sections",
+      "input": "P2P Headend FRR information:\nProtected tunnel               In-label Out intf/label   FRR intf/label   Status\n---------------------------    -------- --------------   --------------   ------\nTunnel1                        Tun hd   Gi2:implicit-nul Tu2:implicit-nul ready \n\nP2P LSP midpoint frr information:\nLSP identifier                 In-label Out intf/label   FRR intf/label   Status\n---------------------------    -------- --------------   --------------   ------\n\nP2MP Sub-LSP FRR information:\n*Sub-LSP identifier\nsrc_lspid[subid]->dst_tunid    In-label Out intf/label   FRR intf/label   Status\n---------------------------    -------- --------------   --------------   ------\n\n* Sub-LSP identifier format: <TunSrc>_<LSP_ID>[SubgroupID]-><TunDst>_<Tun_ID>\n  Note: Sub-LSP identifier may be truncated.\n  Use 'detail' display for the complete key.\n",
+      "expected": {
+        "tunnel_head_ends": {
+          "Tunnel1": {
+            "out_interface": "GigabitEthernet2",
+            "out_label": "implicit-nul",
+            "frr_interface": "Tunnel2",
+            "frr_label": "implicit-nul",
+            "status": "ready",
+            "in_label": "Tun hd"
           }
         }
       }

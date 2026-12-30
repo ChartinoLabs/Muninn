@@ -18,7 +18,7 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Autoroute destination address.",
+          "key_description": "Autoroute destination address or IS-IS system ID.",
           "value": {
             "type": "dict",
             "key": "str",
@@ -26,7 +26,7 @@
             "value": {
               "type": "dict",
               "key": "str",
-              "key_description": "IGP process name or number.",
+              "key_description": "IGP process, or `null` when an IS-IS destination prints none.",
               "value": {
                 "type": "dict",
                 "key": "str",
@@ -118,6 +118,31 @@
       "expected": {
         "autorouting": "disabled",
         "reason": "Tunnels not being announced to routing protocols."
+      }
+    },
+    {
+      "name": "Tunnel announced to an IS-IS destination",
+      "input": "MPLS TE autorouting enabled\n  destination 0000.0000.0032.00, area isis  level-2, has 1 tunnels\n    Tunnel1     (load balancing metric 0, nexthop 10.0.0.32)\n                (flags: Announce)\n",
+      "expected": {
+        "autorouting": "enabled",
+        "destinations": {
+          "0000.0000.0032.00": {
+            "isis": {
+              "null": {
+                "level-2": {
+                  "tunnel_count": 1,
+                  "tunnels": {
+                    "Tunnel1": {
+                      "load_balancing_metric": 0,
+                      "next_hop": "10.0.0.32",
+                      "flags": "Announce"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   ]
