@@ -51,3 +51,5 @@ class ShowPlatformIntegrityResultWithNulls(TypedDict):
         ]
         | None
     )
+    signature_version: int | None
+    signature: str | None

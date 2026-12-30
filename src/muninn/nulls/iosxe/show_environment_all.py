@@ -45,7 +45,9 @@ class TemperatureEntryWithNulls(TypedDict):
 class PowerSupplyEntryWithNulls(TypedDict):
     """Schema for a power supply entry."""
 
-    status: str
+    status: str | None
+    type: str | None
+    voltage_volts: int | None
     pid: str | None
     serial_number: str | None
     system_power: str | None
@@ -78,6 +80,7 @@ class SwitchEntryWithNulls(TypedDict):
     rps_status: str | None
     temperature: TemperatureEntryWithNulls | None
     inlet_temperature: TemperatureEntryWithNulls | None
+    asic_temperature: TemperatureEntryWithNulls | None
     outlet_temperature: TemperatureEntryWithNulls | None
     hotspot_temperature: TemperatureEntryWithNulls | None
     power_supplies: (
@@ -89,13 +92,52 @@ class SwitchEntryWithNulls(TypedDict):
     )
 
 
+class AlarmContactWithNulls(TypedDict):
+    """Settings and state of an external contact."""
+
+    status: str | None
+    description: str | None
+    severity: str | None
+    trigger: str | None
+
+
+class SupervisorTemperatureEntryWithNulls(TypedDict):
+    """Supervisor reading and any thresholds printed on industrial switches."""
+
+    temperature_value: int | None
+    temperature_state: str | None
+    yellow_threshold: int | None
+    red_threshold: int | None
+    critical_threshold: int | None
+
+
 class ShowEnvironmentAllResultWithNulls(TypedDict):
     """Schema for 'show environment all' parsed output."""
 
-    switches: dict[
-        Annotated[
-            str,
-            SchemaDoc(text="Switch number or sensor location, such as `P7` or `6/4`."),
-        ],
-        SwitchEntryWithNulls,
-    ]
+    switches: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Switch number or sensor location, such as `P7` or `6/4`."
+                ),
+            ],
+            SwitchEntryWithNulls,
+        ]
+        | None
+    )
+    contacts: (
+        dict[
+            Annotated[str, SchemaDoc(text="External alarm contact number.")],
+            AlarmContactWithNulls,
+        ]
+        | None
+    )
+    supervisor: SupervisorTemperatureEntryWithNulls | None
+    power_supplies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power supply slot letter.")],
+            PowerSupplyEntryWithNulls,
+        ]
+        | None
+    )

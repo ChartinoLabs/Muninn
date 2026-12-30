@@ -47,7 +47,9 @@ class TemperatureEntryModel(MuninnModel):
 class PowerSupplyEntryModel(MuninnModel):
     """Schema for a power supply entry."""
 
-    status: str
+    status: str | None = None
+    type: str | None = None
+    voltage_volts: int | None = None
     pid: str | None = None
     serial_number: str | None = None
     system_power: str | None = None
@@ -79,6 +81,7 @@ class SwitchEntryModel(MuninnModel):
     rps_status: str | None = None
     temperature: TemperatureEntryModel | None = None
     inlet_temperature: TemperatureEntryModel | None = None
+    asic_temperature: TemperatureEntryModel | None = None
     outlet_temperature: TemperatureEntryModel | None = None
     hotspot_temperature: TemperatureEntryModel | None = None
     power_supplies: (
@@ -90,16 +93,55 @@ class SwitchEntryModel(MuninnModel):
     ) = None
 
 
+class AlarmContactModel(MuninnModel):
+    """Settings and state of an external contact."""
+
+    status: str | None = None
+    description: str | None = None
+    severity: str | None = None
+    trigger: str | None = None
+
+
+class SupervisorTemperatureEntryModel(MuninnModel):
+    """Supervisor reading and any thresholds printed on industrial switches."""
+
+    temperature_value: int | None = None
+    temperature_state: str | None = None
+    yellow_threshold: int | None = None
+    red_threshold: int | None = None
+    critical_threshold: int | None = None
+
+
 class ShowEnvironmentAllModel(MuninnModel):
     """Schema for 'show environment all' parsed output."""
 
-    switches: dict[
-        Annotated[
-            str,
-            SchemaDoc(text="Switch number or sensor location, such as `P7` or `6/4`."),
-        ],
-        SwitchEntryModel,
-    ]
+    switches: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Switch number or sensor location, such as `P7` or `6/4`."
+                ),
+            ],
+            SwitchEntryModel,
+        ]
+        | None
+    ) = None
+    contacts: (
+        dict[
+            Annotated[str, SchemaDoc(text="External alarm contact number.")],
+            AlarmContactModel,
+        ]
+        | None
+    ) = None
+    supervisor: SupervisorTemperatureEntryModel | None = None
+    power_supplies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power supply slot letter.")],
+            PowerSupplyEntryModel,
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

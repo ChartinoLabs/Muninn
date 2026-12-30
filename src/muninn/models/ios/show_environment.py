@@ -23,21 +23,80 @@ class SensorEntryModel(MuninnModel):
     """Schema for a single sensor reading."""
 
     state: str | None = None
-    reading: int
+    reading: int | None = None
     unit: str
     thresholds: ThresholdEntryModel | None = None
+
+
+class PowerSupplyModel(MuninnModel):
+    """Voltage and state of one monitored rail."""
+
+    voltage_volts: float | None = None
+    status: str
+
+
+class FanModel(MuninnModel):
+    """Operation and reported fan speed."""
+
+    operation: str
+    speed_percent: int | None = None
+
+
+class TemperatureAlertModel(MuninnModel):
+    """Warning configuration for one temperature sensor."""
+
+    temperature_warning: str
+    high_threshold_celsius: int | None = None
+    low_threshold_celsius: int | None = None
+
+
+class MonitorEventModel(MuninnModel):
+    """An entry in the environmental monitor event log."""
+
+    event: str
+    state: str
+    time: str
 
 
 class ShowEnvironmentModel(MuninnModel):
     """Schema for 'show environment' parsed output."""
 
-    critical_alarms: int
+    critical_alarms: int | None = None
     major_alarms: int | None = None
     minor_alarms: int | None = None
-    sensors: dict[
-        Annotated[str, SchemaDoc(text="Slot identifier, such as `0` or `R0`.")],
-        dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryModel],
-    ]
+    sensors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Slot identifier, such as `0` or `R0`.")],
+            dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryModel],
+        ]
+        | None
+    ) = None
+    power_supplies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power rail label, such as 12AV.")],
+            PowerSupplyModel,
+        ]
+        | None
+    ) = None
+    fans: dict[Annotated[str, SchemaDoc(text="Fan number.")], FanModel] | None = None
+    alert_settings: (
+        dict[Annotated[str, SchemaDoc(text="Sensor name.")], TemperatureAlertModel]
+        | None
+    ) = None
+    board_temperature: str | None = None
+    temperatures: (
+        dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryModel] | None
+    ) = None
+    events: (
+        dict[
+            Annotated[str, SchemaDoc(text="Entry sequence number.")], MonitorEventModel
+        ]
+        | None
+    ) = None
+    alarm_contacts: (
+        dict[Annotated[str, SchemaDoc(text="External alarm contact number.")], str]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

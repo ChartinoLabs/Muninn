@@ -23,6 +23,8 @@ class SwitchPowerDetailWithNulls(TypedDict):
     neighbor_on_port: (
         dict[Annotated[str, SchemaDoc(text="StackPower port number.")], str] | None
     )
+    auto_off: str | None
+    capacity: int | None
 
 
 class PowerStackDetailEntryWithNulls(TypedDict):
@@ -38,6 +40,8 @@ class PowerStackDetailEntryWithNulls(TypedDict):
     num_power_supplies: int
     stack_mode: str | None
     stack_topology: str | None
+    stack_total_input_power: int | None
+    power_supply_auto_off: str | None
     switch: SwitchPowerDetailWithNulls
 
 

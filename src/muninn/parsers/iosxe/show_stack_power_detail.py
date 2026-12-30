@@ -6,6 +6,9 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import NUMBER, is_unset
+from muninn.parsers.iosxe._fields import add
+from muninn.parsers.iosxe._security import Lines
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -30,6 +33,8 @@ class SwitchPowerDetail(TypedDict):
     switch_priority_value: int
     port_status: NotRequired[dict[PowerPort, str]]
     neighbor_on_port: NotRequired[dict[PowerPort, str]]
+    auto_off: NotRequired[str]
+    capacity: NotRequired[int]
 
 
 class PowerStackDetailEntry(TypedDict):
@@ -45,6 +50,8 @@ class PowerStackDetailEntry(TypedDict):
     num_power_supplies: int
     stack_mode: NotRequired[str]
     stack_topology: NotRequired[str]
+    stack_total_input_power: NotRequired[int]
+    power_supply_auto_off: NotRequired[str]
     switch: SwitchPowerDetail
 
 
@@ -55,7 +62,7 @@ class ShowStackPowerDetailResult(TypedDict):
 
 
 _SUMMARY_ROW = re.compile(
-    r"^\s+(?P<name>Powerstack-\d+)\s+"
+    r"^\s*(?P<name>\S+)\s+"
     r"(?P<mode>\S+)\s+"
     r"(?P<topo>\S+)\s+"
     r"(?P<total>\d+)\s+"
@@ -66,6 +73,7 @@ _SUMMARY_ROW = re.compile(
     r"(?P<num_ps>\d+)\s*$",
 )
 
+_LEGACY_NAME = re.compile(r"^\s+Powerstack-\d+\s")
 _STACK_NAME = re.compile(r"^Power stack name:\s*(?P<name>\S+)", re.IGNORECASE)
 _SWITCH_HDR = re.compile(r"^Switch\s+(?P<num>\d+):\s*$", re.IGNORECASE)
 _INT_FIELD = re.compile(
@@ -193,7 +201,7 @@ def _process_detail_line(state: _DetailParseState, line: str) -> None:
     if not stripped:
         return
 
-    if m := _SUMMARY_ROW.match(line):
+    if _LEGACY_NAME.match(line) and (m := _SUMMARY_ROW.match(line)):
         _add_summary_row(m, state.power_stacks)
         return
 
@@ -230,9 +238,66 @@ def _process_detail_line(state: _DetailParseState, line: str) -> None:
         _apply_switch_block_line(state, stripped)
 
 
+def _switch_details(lines: Lines) -> SwitchPowerDetail:
+    switch = SwitchPowerDetail(
+        switch_number=int(lines.expect(_SWITCH_HDR.pattern)[1]),
+        power_budget=int(lines.expect(r"Power budget:\s+(\d+)")[1]),
+        power_allocated=int(lines.expect(r"Power allocated:\s+(\d+)")[1]),
+        low_port_priority_value=int(
+            lines.expect(r"Low port priority value:\s+(\d+)")[1]
+        ),
+        high_port_priority_value=int(
+            lines.expect(r"High port priority value:\s+(\d+)")[1]
+        ),
+        switch_priority_value=int(lines.expect(r"Switch priority value:\s+(\d+)")[1]),
+    )
+    while row := lines.take(_PORT_STATUS.pattern):
+        add(switch.setdefault("port_status", {}), row[1], row[2], row[0])
+    while row := lines.take(_NEIGHBOR.pattern):
+        if not is_unset(row[2]):
+            add(switch.setdefault("neighbor_on_port", {}), row[1], row[2], row[0])
+    if row := lines.take(rf"Auto off: (.+), capacity:\s+({NUMBER})"):
+        switch["auto_off"] = row[1]
+        if not is_unset(row[2]):
+            switch["capacity"] = int(row[2])
+    return switch
+
+
+def _named_stacks(output: str) -> dict[str, PowerStackDetailEntry]:
+    """Match each named stack to its detailed switch and optional auto-off data."""
+    lines = Lines(output, r"show stack-power detail(?: switch \d+)?")
+    lines.expect(
+        r"Power Stack\s+Stack\s+Stack\s+Total\s+Rsvd\s+Alloc\s+Sw_Avail\s+Num\s+Num"
+    )
+    lines.expect(r"Name\s+Mode\s+Topolgy\s+(?:Pwr\(W\)\s+){4}SW\s+PS")
+    lines.expect(r"[- ]+")
+    stacks: dict[str, PowerStackDetailEntry] = {}
+    while row := lines.take(_SUMMARY_ROW.pattern):
+        if row["name"] in stacks:
+            raise ValueError(f"Duplicate power stack: {row[0]}")
+        _add_summary_row(row, stacks)
+    while lines.rows:
+        row = lines.expect(_STACK_NAME.pattern)
+        stack = stacks.get(row[1])
+        if not stack or stack["switch"]["switch_number"]:
+            raise ValueError(f"Unmatched power stack: {row[0]}")
+        if mode := lines.value("Stack mode: (.+)"):
+            stack["stack_mode"] = mode
+        if topology := lines.value("Stack topology: (.+)"):
+            stack["stack_topology"] = topology
+        if (power := lines.number(r"Stack total input power: (.+)")) is not None:
+            stack["stack_total_input_power"] = power
+        if auto := lines.value("Power Supply auto-off: (.+)"):
+            stack["power_supply_auto_off"] = auto
+        stack["switch"] = _switch_details(lines)
+    return stacks
+
+
 def _parse_stack_power_detail_lines(
     lines: list[str],
 ) -> dict[str, PowerStackDetailEntry]:
+    if not any(_LEGACY_NAME.match(line) and _SUMMARY_ROW.match(line) for line in lines):
+        return _named_stacks("\n".join(lines))
     state = _DetailParseState()
     for raw in lines:
         _process_detail_line(state, raw.rstrip())

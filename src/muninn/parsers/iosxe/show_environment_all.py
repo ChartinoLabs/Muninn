@@ -7,6 +7,13 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._columns import MISSING, NUMBER, is_unset, output_lines
+from muninn.parsers.iosxe._fields import add, sparse_row
+from muninn.parsers.iosxe._security import Lines
+from muninn.parsers.iosxe.show_environment_alarm_contact import (
+    AlarmContact,
+    ContactNumber,
+    ShowEnvironmentAlarmContactParser,
+)
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SensorName
@@ -52,7 +59,9 @@ class TemperatureEntry(TypedDict, total=False):
 class PowerSupplyEntry(TypedDict):
     """Schema for a power supply entry."""
 
-    status: str
+    status: NotRequired[str]
+    type: NotRequired[str]
+    voltage_volts: NotRequired[int]
     pid: NotRequired[str]
     serial_number: NotRequired[str]
     system_power: NotRequired[str]
@@ -85,15 +94,29 @@ class SwitchEntry(TypedDict):
     rps_status: NotRequired[str]
     temperature: NotRequired[TemperatureEntry]
     inlet_temperature: NotRequired[TemperatureEntry]
+    asic_temperature: NotRequired[TemperatureEntry]
     outlet_temperature: NotRequired[TemperatureEntry]
     hotspot_temperature: NotRequired[TemperatureEntry]
     power_supplies: NotRequired[dict[SupplySlot, PowerSupplyEntry]]
 
 
+class SupervisorTemperatureEntry(TypedDict, total=False):
+    """Supervisor reading and any thresholds printed on industrial switches."""
+
+    temperature_value: int
+    temperature_state: str
+    yellow_threshold: int
+    red_threshold: int
+    critical_threshold: int
+
+
 class ShowEnvironmentAllResult(TypedDict):
     """Schema for 'show environment all' parsed output."""
 
-    switches: dict[SwitchLocation, SwitchEntry]
+    switches: NotRequired[dict[SwitchLocation, SwitchEntry]]
+    contacts: NotRequired[dict[ContactNumber, AlarmContact]]
+    supervisor: NotRequired[SupervisorTemperatureEntry]
+    power_supplies: NotRequired[dict[SupplySlot, PowerSupplyEntry]]
 
 
 # Within a field only single spaces join words. Leave column padding untouched.
@@ -134,7 +157,7 @@ _RPS_STATUS = re.compile(r"(\d+)\s+(.+?)\s+<>")
 
 # Temperature value: "Inlet Temperature Value: 29 Degree Celsius"
 _TEMP_VALUE = re.compile(
-    r"^(?:(?P<sensor>Inlet|Outlet|Hotspot|System)\s+)?Temperature\s+Value:\s+"
+    r"^(?:(?P<sensor>Inlet|Outlet|Hotspot|System|ASIC)\s+)?Temperature\s+Value:\s+"
     rf"(?P<value>-?\d+|{MISSING})(?:\s+Degree\s+Celsius)?$",
     re.IGNORECASE,
 )
@@ -212,6 +235,18 @@ def _apply_sensor(match: re.Match[str], switches: dict[str, SwitchEntry]) -> Non
     sensors[name] = entry
 
 
+def _fan_direction(line: str, switches: dict[str, SwitchEntry]) -> str | None:
+    if not (row := re.fullmatch(r"Switch (\d+) FAN (\d+) direction is (.+)", line)):
+        return None
+    switch = switches.setdefault(row[1], SwitchEntry())
+    fan = switch.setdefault("fans", {}).setdefault(row[2], FanEntry())
+    if "airflow" in fan:
+        raise ValueError(f"Unmatched fan direction: {line}")
+    if not is_unset(row[3]):
+        fan["airflow"] = row[3].lower()
+    return row[1]
+
+
 def _add_fan(
     line: str, switches: dict[str, SwitchEntry], *, strict: bool
 ) -> str | None:
@@ -226,7 +261,7 @@ def _add_fan(
         if airflow and not is_unset(airflow):
             entry["airflow"] = airflow.lower()
     else:
-        return None
+        return _fan_direction(line, switches)
     if not strict or not is_unset(state):
         entry["state"] = state.lower()
     fans = switches.setdefault(number, SwitchEntry()).setdefault("fans", {})
@@ -257,7 +292,9 @@ def _apply_ps_row(
     slot = match.group("slot")
     if strict and slot in sw["power_supplies"]:
         raise ValueError(f"Duplicate power supply: {match[0]}")
-    entry = PowerSupplyEntry(status=match["status"].lower())
+    entry = PowerSupplyEntry()
+    if "asic_temperature" not in sw or not is_unset(match["status"]):
+        entry["status"] = match["status"].lower()
     if not strict or not is_unset(match["sys_pwr"]):
         entry["system_power"] = match["sys_pwr"].lower()
     # An unpowered slot can report status without any hardware identification.
@@ -287,6 +324,79 @@ def _apply_ps_not_present(
     if strict and slot in sw["power_supplies"]:
         raise ValueError(f"Duplicate power supply: {match[0]}")
     sw["power_supplies"][slot] = PowerSupplyEntry(status="not present")
+
+
+def _supervisor(lines: Lines) -> SupervisorTemperatureEntry:
+    entry = SupervisorTemperatureEntry()
+    reading = rf"(?:(-?\d+) C|{MISSING}(?: C)?)"
+    if value := lines.take(rf"Supervisor Temperature Value: {reading}"):
+        if value[1]:
+            entry["temperature_value"] = int(value[1])
+    if state := lines.value(r"Temperature State: (.+)"):
+        entry["temperature_state"] = state
+    if lines.take("System Temperature thresholds"):
+        lines.expect("-+")
+        for label, color, key in (
+            ("Minor", r" \(Yellow\)", "yellow_threshold"),
+            ("Major", r" \(Red\)", "red_threshold"),
+            ("Critical", "", "critical_threshold"),
+        ):
+            row = lines.take(rf"{label} Threshold\s*:\s*{reading}{color}")
+            if row and row[1]:
+                cast(dict, entry)[key] = int(row[1])
+    return entry
+
+
+def _industrial_supplies(lines: Lines) -> dict[str, PowerSupplyEntry]:
+    lines.expect("-+")
+    supplies: dict[str, PowerSupplyEntry] = {}
+    while lines.rows:
+        line = lines.rows.popleft()
+        # Preserve the gaps before Type, Status, and Voltage.
+        row = re.fullmatch(
+            rf"POWER SUPPLY-([A-Z])\s+(\S+)\s+({_WORDS}?)"
+            rf"(?:\s+(?:(\d+)V|{MISSING}V?))?",
+            sparse_row(line, (18, 27, 35)),
+        )
+        if not row:
+            raise ValueError(f"Invalid industrial supply: {line}")
+        entry = PowerSupplyEntry()
+        if not is_unset(row[2]):
+            entry["type"] = row[2]
+        if not is_unset(row[3]):
+            entry["status"] = row[3].lower()
+        if row[4]:
+            entry["voltage_volts"] = int(row[4])
+        add(supplies, row[1], entry, line)
+    return supplies
+
+
+def _industrial(rows: list[str]) -> ShowEnvironmentAllResult:
+    """Industrial switches label supplies directly, without a switch ID."""
+    lines = Lines("\n".join(rows))
+    result = ShowEnvironmentAllResult()
+    if lines.next_line.startswith("ALARM CONTACT "):
+        contacts = []
+        while lines.rows and not lines.next_line.startswith(
+            (
+                "Supervisor Temperature",
+                "Temperature State:",
+                "System Temperature",
+                "Pwr Supply",
+            )
+        ):
+            contacts.append(lines.rows.popleft())
+        result["contacts"] = ShowEnvironmentAlarmContactParser.parse(
+            "\n".join(contacts)
+        )["contacts"]
+    if supervisor := _supervisor(lines):
+        result["supervisor"] = supervisor
+    if lines.take(r"Pwr Supply\s+Type\s+Status\s+Voltage"):
+        result["power_supplies"] = _industrial_supplies(lines)
+    lines.finish()
+    if not result:
+        raise ValueError("Missing environment data")
+    return result
 
 
 @register(OS.CISCO_IOSXE, "show env stack")
@@ -362,6 +472,10 @@ class ShowEnvironmentAllParser(
                     line, switches, number, temperature, strict=strict
                 )
         if not switches:
+            if lines and lines[0].strip().startswith(
+                ("ALARM CONTACT ", "Supervisor Temperature Value:", "Pwr Supply ")
+            ):
+                return _industrial(lines)
             raise ValueError("Missing environment data")
         return ShowEnvironmentAllResult(switches=switches)
 
@@ -381,14 +495,14 @@ def _finish_temperature(
     return not strict and "red_threshold" in entry
 
 
-def _supply_columns(line: str, starts: list[int]) -> str:
+def _supply_columns(line: str, starts: list[int], *, asic: bool) -> str:
     """Keep empty PID, serial, or power columns from shifting later fields."""
     if any(line[i - 1 : i].strip() for i in starts[1:]):
         return line
     cells = [
         line[i:j].strip() for i, j in zip(starts, [*starts[1:], len(line)], strict=True)
     ]
-    if not cells[3] or all(cells):
+    if all(cells) or (not cells[3] and (not asic or not any(cells[4:]))):
         return line
     padded = "  ".join(cell or "--" for cell in cells)
     return padded if _ENV_PS_ROW.fullmatch(padded) else line
@@ -399,6 +513,7 @@ def _rows(lines: list[str], *, strict: bool) -> Iterator[str]:
         yield from map(str.strip, lines)
         return
     columns = []
+    asic = any(line.strip().startswith("ASIC Temperature Value:") for line in lines)
     for line in _sensor_rows(lines):
         if " ".join(line.split()) == "SW PID Serial# Status Sys Pwr PoE Pwr Watts":
             columns = [
@@ -406,7 +521,7 @@ def _rows(lines: list[str], *, strict: bool) -> Iterator[str]:
                 for label in ("SW", "PID", "Serial#", "Status", "Sys", "PoE", "Watts")
             ]
         elif columns and re.match(r"\d+[A-Z]\s", line):
-            line = _supply_columns(line, columns)
+            line = _supply_columns(line, columns, asic=asic)
         yield line
 
 
@@ -481,7 +596,9 @@ def _member_line(
     if match := _FAN_PS.fullmatch(line):
         switch = switches.setdefault(number, SwitchEntry())
         _supply_fan(match, switch, strict=strict)
-    elif match := _TEMP_VALUE.fullmatch(line):
+    elif (match := _TEMP_VALUE.fullmatch(line)) and (
+        strict or (match["sensor"] or "").lower() != "asic"
+    ):
         temperature = _start_temperature(
             match, switches.get(number, SwitchEntry()), strict=strict
         )

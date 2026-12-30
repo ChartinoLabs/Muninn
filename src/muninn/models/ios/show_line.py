@@ -16,10 +16,10 @@ class LineEntryModel(MuninnModel):
     tty: int
     type: str
     active: bool
-    uses: int
-    noise: int
-    hardware_overruns: int
-    software_overruns: int
+    uses: int | None = None
+    noise: int | None = None
+    hardware_overruns: int | None = None
+    software_overruns: int | None = None
     line: Annotated[
         int | None,
         SchemaDoc(text="Line number from the separate Line column on IOS-XE."),

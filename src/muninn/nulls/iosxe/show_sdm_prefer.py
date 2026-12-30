@@ -17,6 +17,7 @@ class ScaleWithNulls(TypedDict):
     stats: int | None
     resource_programmed: str | None
     marker: str | None
+    reserved_scale_marker: str | None
 
 
 class ShowSdmPreferResultWithNulls(TypedDict):

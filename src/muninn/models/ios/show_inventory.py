@@ -17,7 +17,7 @@ from muninn.schema import SchemaDoc
 class InventoryItemModel(MuninnModel):
     """Schema for a single inventory item."""
 
-    name: str
+    name: str | None = None
     description: str | None = None
     pid: str | None = None
     vid: str | None = None
@@ -29,11 +29,22 @@ class ShowInventoryModel(MuninnModel):
     """Schema for 'show inventory' parsed output."""
 
     inventory: dict[
-        Annotated[str, SchemaDoc(text="Inventory component name.")], InventoryItemModel
+        Annotated[
+            str,
+            SchemaDoc(
+                text="Inventory component name, or serial number when NAME is empty."
+            ),
+        ],
+        InventoryItemModel,
     ]
     additional_inventory: (
         dict[
-            Annotated[str, SchemaDoc(text="Inventory component name.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Inventory component name, or serial number when NAME is empty."
+                ),
+            ],
             dict[
                 Annotated[
                     str,
@@ -57,11 +68,22 @@ class ShowAciInventoryModel(MuninnModel):
     """Schema for 'show inventory' parsed output."""
 
     inventory: dict[
-        Annotated[str, SchemaDoc(text="Inventory component name.")], InventoryItemModel
+        Annotated[
+            str,
+            SchemaDoc(
+                text="Inventory component name, or serial number when NAME is empty."
+            ),
+        ],
+        InventoryItemModel,
     ]
     additional_inventory: (
         dict[
-            Annotated[str, SchemaDoc(text="Inventory component name.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Inventory component name, or serial number when NAME is empty."
+                ),
+            ],
             dict[
                 Annotated[
                     str,
@@ -85,11 +107,22 @@ class ShowInventorySelectionModel(MuninnModel):
     """Schema for 'show inventory' parsed output."""
 
     inventory: dict[
-        Annotated[str, SchemaDoc(text="Inventory component name.")], InventoryItemModel
+        Annotated[
+            str,
+            SchemaDoc(
+                text="Inventory component name, or serial number when NAME is empty."
+            ),
+        ],
+        InventoryItemModel,
     ]
     additional_inventory: (
         dict[
-            Annotated[str, SchemaDoc(text="Inventory component name.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Inventory component name, or serial number when NAME is empty."
+                ),
+            ],
             dict[
                 Annotated[
                     str,

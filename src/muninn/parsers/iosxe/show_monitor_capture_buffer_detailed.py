@@ -9,6 +9,7 @@ from muninn.patterns import MAC_ADDRESS_COLON
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 from ._cli import NUMBER
 from ._fields import add, cli_lines
@@ -45,6 +46,7 @@ class Ethernet(TypedDict):
     source: MacEndpoint
     destination: MacEndpoint
     type: str
+    trailer: NotRequired[str]
 
 
 class CiscoMetadata(TypedDict):
@@ -83,6 +85,7 @@ class Udp(TypedDict):
     source_port: int
     destination_port: int
     length: int
+    payload_bytes: NotRequired[int]
     checksum: str
     checksum_status: NotRequired[str]
     stream_index: NotRequired[str]
@@ -148,6 +151,125 @@ class Payload(TypedDict):
     data: str
 
 
+OptionCode = Annotated[str, SchemaDoc("DHCP option number.")]
+FlowSetNumber = Annotated[str, SchemaDoc("FlowSet number in the packet.")]
+FlowNumber = Annotated[str, SchemaDoc("Flow number within the data FlowSet.")]
+FieldNumber = Annotated[str, SchemaDoc("Field number within the template.")]
+TlvType = Annotated[str, SchemaDoc("LLDP TLV type number.")]
+TlvField = Annotated[str, SchemaDoc("LLDP field label within the TLV.")]
+
+
+class DhcpOption(TypedDict):
+    """Option heading, length, and decoded contents."""
+
+    name: str
+    length: NotRequired[int]
+    value: NotRequired[str]
+    seconds: NotRequired[int]
+    option_end: NotRequired[int]
+
+
+class Dhcp(TypedDict):
+    """DHCP message and BOOTP fields."""
+
+    message: str
+    message_type: str
+    hardware_type: str
+    hardware_address_length: int
+    hops: int
+    transaction_id: str
+    seconds_elapsed: int
+    bootp_flags: str
+    bits: dict[BitField, Bits]
+    client_ip_address: str
+    your_client_ip_address: str
+    next_server_ip_address: str
+    relay_agent_ip_address: str
+    client_mac_address: str
+    client_hardware_address_padding: str
+    magic_cookie: str
+    options: dict[OptionCode, DhcpOption]
+    padding: NotRequired[str]
+
+
+class TemplateField(TypedDict):
+    """One field of a NetFlow template."""
+
+    name: str
+    type: int
+    length: int
+
+
+class FlowTemplate(TypedDict):
+    """Template definition and its numbered fields."""
+
+    template_id: str
+    field_count: int
+    fields: dict[FieldNumber, TemplateField]
+
+
+class Flow(TypedDict):
+    """One flow decoded using the displayed template."""
+
+    src_addr: str
+    dst_addr: str
+    dst_port: int
+    tcp_flags: str
+    bits: dict[BitField, Bits]
+    octets: int
+    packets: int
+    ip_version: int
+    ip_tos: str
+    protocol: str
+
+
+class FlowSet(TypedDict):
+    """Template or data FlowSet."""
+
+    id: str
+    flow_set_id: str
+    flow_set_length: int
+    template: NotRequired[FlowTemplate]
+    flow_count: NotRequired[int]
+    template_frame: NotRequired[str]
+    flows: NotRequired[dict[FlowNumber, Flow]]
+    padding: NotRequired[str]
+
+
+class NetFlow(TypedDict):
+    """Cisco NetFlow/IPFIX header and FlowSets."""
+
+    version: int
+    count: int
+    sys_uptime_seconds: str
+    timestamp: str
+    current_secs: int
+    flow_sequence: int
+    source_id: str
+    flow_sets: dict[FlowSetNumber, FlowSet]
+
+
+class Capabilities(TypedDict):
+    """Hexadecimal capability mask and decoded flags."""
+
+    value: str
+    bits: dict[BitField, Bits]
+
+
+class LldpTlv(TypedDict):
+    """An LLDP TLV, including the displayed bit patterns and decoded values."""
+
+    heading: str
+    bits: dict[BitField, Bits]
+    length: int
+    fields: NotRequired[dict[TlvField, str | int]]
+    capabilities: NotRequired[Capabilities]
+    enabled_capabilities: NotRequired[Capabilities]
+    auto_negotiation_support_status: NotRequired[Capabilities]
+    pmd_auto_negotiation_advertised_capability: NotRequired[Capabilities]
+    inverse_bitorder: NotRequired[dict[BitField, Bits]]
+
+
 class Frame(TypedDict):
     """Frame metadata and decoded protocol layers."""
 
@@ -175,6 +297,9 @@ class Frame(TypedDict):
     ipv4: NotRequired[Ipv4]
     udp: NotRequired[Udp]
     radius: NotRequired[Radius]
+    dhcp: NotRequired[Dhcp]
+    netflow: NotRequired[NetFlow]
+    lldp: NotRequired[dict[TlvType, LldpTlv]]
     icmp: NotRequired[Icmp]
     data: NotRequired[Payload]
 
@@ -182,6 +307,7 @@ class Frame(TypedDict):
 class ShowMonitorCaptureBufferDetailedResult(TypedDict):
     """Decoded frames by packet number."""
 
+    capture_point: NotRequired[str]
     frames: dict[PacketNumber, Frame]
 
 
@@ -246,7 +372,7 @@ def _metadata(lines: Lines, header: re.Match[str]) -> Frame:
 def _bits(lines: Lines, labels: tuple[str, ...]) -> dict[str, Bits]:
     fields: dict[str, Bits] = {}
     for label in labels:
-        row = lines.expect(rf"{_BIT_PATTERN}{label}: (.+)")
+        row = lines.expect(rf"{_BIT_PATTERN}{re.escape(label)}: (.+)")
         value = row[2]
         # These are explicit bit states, including the cleared ("Not set") state.
         fields[label] = Bits(
@@ -269,9 +395,13 @@ def _ethernet(lines: Lines) -> Ethernet:
     row = lines.expect(r"Ethernet II, Src: (.+), Dst: (.+)")
     destination = _endpoint(lines, "Destination", row[2])
     source = _endpoint(lines, "Source", row[1])
-    return Ethernet(
+    ethernet = Ethernet(
         source=source, destination=destination, type=lines.expect(r"Type: (.+)")[1]
     )
+
+    if trailer := lines.value(r"Trailer: (\S+)"):
+        ethernet["trailer"] = trailer
+    return ethernet
 
 
 def _metadata_tag(lines: Lines) -> CiscoMetadata:
@@ -358,6 +488,8 @@ def _udp(lines: Lines) -> Udp:
         udp["time_since_previous_frame_seconds"] = _timestamp(
             lines, "Time since previous frame"
         )
+    if size := lines.take(r"UDP payload \((\d+) bytes\)"):
+        udp["payload_bytes"] = int(size[1])
     return udp
 
 
@@ -430,16 +562,274 @@ def _payload(lines: Lines, length: str) -> Payload:
     return Payload(length_bytes=int(length), dump=dump, data=data)
 
 
+def _option(lines: Lines, row: re.Match[str]) -> DhcpOption:
+    code, name, summary = row.groups()
+    option = DhcpOption(name=name)
+    if name == "End":
+        option["option_end"] = int(lines.expect(rf"Option End: ({code})")[1])
+        return option
+    option["length"] = int(lines.expect(r"Length: (\d+)")[1])
+    label = "DHCP" if name == "DHCP Message Type" else name
+    value = lines.expect(rf"{re.escape(label)}: (.+)")[1]
+    if summary and value != summary and not value.startswith(summary + " ("):
+        raise ValueError(f"Inconsistent option: {row[0]}: {value}")
+    if time := re.fullmatch(r"\((\d+)s\) (.+)", value):
+        option["seconds"] = int(time[1])
+        value = time[2]
+    option["value"] = value
+    return option
+
+
+def _magic_cookie(lines: Lines) -> str:
+    lines.take("Server host name not given")
+    lines.take("Boot file name not given")
+    return lines.expect("Magic cookie: (.+)")[1]
+
+
+def _dhcp(lines: Lines, message: str) -> Dhcp:
+    result = Dhcp(
+        message=message,
+        message_type=lines.expect(r"Message type: (.+)")[1],
+        hardware_type=lines.expect(r"Hardware type: (.+)")[1],
+        hardware_address_length=int(lines.expect(r"Hardware address length: (\d+)")[1]),
+        hops=int(lines.expect(r"Hops: (\d+)")[1]),
+        transaction_id=lines.expect(r"Transaction ID: (\S+)")[1],
+        seconds_elapsed=int(lines.expect(r"Seconds elapsed: (\d+)")[1]),
+        bootp_flags=lines.expect(r"Bootp flags: (.+)")[1],
+        bits=_bits(lines, ("Broadcast flag", "Reserved flags")),
+        client_ip_address=lines.expect(r"Client IP address: (\S+)")[1],
+        your_client_ip_address=lines.expect(r"Your \(client\) IP address: (\S+)")[1],
+        next_server_ip_address=lines.expect(r"Next server IP address: (\S+)")[1],
+        relay_agent_ip_address=lines.expect(r"Relay agent IP address: (\S+)")[1],
+        client_mac_address=lines.expect(r"Client MAC address: (.+)")[1],
+        client_hardware_address_padding=lines.expect(
+            r"Client hardware address padding: (\S+)"
+        )[1],
+        magic_cookie=_magic_cookie(lines),
+        options={},
+    )
+    while row := lines.take(r"Option: \((\d+)\) (.+?)(?: \(([^()]+)\))?"):
+        add(result["options"], row[1], _option(lines, row), row[0])
+    if padding := lines.value(r"Padding: (\S+)"):
+        result["padding"] = padding
+    return result
+
+
+def _flow_template(lines: Lines, template_id: str) -> FlowTemplate:
+    count = lines.expect(rf"Template \(Id = {template_id}, Count = (\d+)\)")[1]
+    lines.expect(f"Template Id: {template_id}")
+    lines.expect(f"Field Count: {count}")
+    fields: dict[str, TemplateField] = {}
+    while row := lines.take(rf"Field \((\d+)/{count}\): (\S+)"):
+        kind = lines.expect(rf"Type: {re.escape(row[2])} \((\d+)\)")[1]
+        length = lines.expect(r"Length: (\d+)")[1]
+        field = TemplateField(name=row[2], type=int(kind), length=int(length))
+        add(fields, row[1], field, row[0])
+    if len(fields) != int(count):
+        raise ValueError(f"Incomplete template {template_id} before: {lines.next_line}")
+    return FlowTemplate(template_id=template_id, field_count=int(count), fields=fields)
+
+
+def _flow(lines: Lines) -> Flow:
+    return Flow(
+        src_addr=lines.expect(r"SrcAddr: (\S+)")[1],
+        dst_addr=lines.expect(r"DstAddr: (\S+)")[1],
+        dst_port=int(lines.expect(r"DstPort: (\d+)")[1]),
+        tcp_flags=lines.expect(r"TCP Flags: (\S+)")[1],
+        bits=_bits(lines, ("Reserved", "URG", "ACK", "PSH", "RST", "SYN", "FIN")),
+        octets=int(lines.expect(r"Octets: (\d+)")[1]),
+        packets=int(lines.expect(r"Packets: (\d+)")[1]),
+        ip_version=int(lines.expect(r"IPVersion: (\d+)")[1]),
+        ip_tos=lines.expect(r"IP ToS: (\S+)")[1],
+        protocol=lines.expect(r"Protocol: (.+)")[1],
+    )
+
+
+def _flow_set(lines: Lines, row: re.Match[str]) -> FlowSet:
+    entry = FlowSet(
+        id=row[2],
+        flow_set_id=lines.expect(rf"FlowSet Id: (.+ \({row[2]}\))")[1],
+        flow_set_length=int(lines.expect(r"FlowSet Length: (\d+)")[1]),
+    )
+    if row[3]:
+        entry["template"] = _flow_template(lines, row[3])
+    else:
+        entry["flow_count"] = int(row[4])
+        entry["template_frame"] = lines.expect(r"\[Template Frame: (\d+)\]")[1]
+        flows: dict[str, Flow] = {}
+        while header := lines.take(r"Flow (\d+)"):
+            add(flows, header[1], _flow(lines), header[0])
+        if len(flows) != entry["flow_count"]:
+            raise ValueError(f"Incomplete {row[0]} before: {lines.next_line}")
+        entry["flows"] = flows
+        if padding := lines.value(r"Padding: (\S+)"):
+            entry["padding"] = padding
+    return entry
+
+
+def _netflow(lines: Lines) -> NetFlow:
+    result = NetFlow(
+        version=int(lines.expect(r"Version: (\d+)")[1]),
+        count=int(lines.expect(r"Count: (\d+)")[1]),
+        sys_uptime_seconds=lines.expect(rf"SysUptime: {_TIME}")[1],
+        timestamp=lines.expect(r"Timestamp: (.+)")[1],
+        current_secs=int(lines.expect(r"CurrentSecs: (\d+)")[1]),
+        flow_sequence=int(lines.expect(r"FlowSequence: (\d+)")[1]),
+        source_id=lines.expect(r"SourceId: (\d+)")[1],
+        flow_sets={},
+    )
+    while row := lines.take(
+        r"FlowSet (\d+) \[id=(\d+)\] (?:\(Data Template\): (\d+)|\((\d+) flows\))"
+    ):
+        add(result["flow_sets"], row[1], _flow_set(lines, row), row[0])
+    return result
+
+
+_SYSTEM_CAPABILITIES = (
+    "Other",
+    "Repeater",
+    "Bridge",
+    "WLAN access point",
+    "Router",
+    "Telephone",
+    "DOCSIS cable device",
+    "Station only",
+)
+_PMD_CAPABILITIES = (
+    "1000BASE-T (full duplex mode)",
+    "1000BASE-T (half duplex mode)",
+    "1000BASE-X (-LX, -SX, -CX full duplex mode)",
+    "1000BASE-X (-LX, -SX, -CX half duplex mode)",
+    "Asymmetric and Symmetric PAUSE (for full-duplex links)",
+    "Symmetric PAUSE (for full-duplex links)",
+    "Asymmetric PAUSE (for full-duplex links)",
+    "PAUSE (for full-duplex links)",
+    "100BASE-T2 (full duplex mode)",
+    "100BASE-T2 (half duplex mode)",
+    "100BASE-TX (full duplex mode)",
+    "100BASE-TX (half duplex mode)",
+    "100BASE-T4",
+    "10BASE-T (full duplex mode)",
+    "10BASE-T (half duplex mode)",
+    "Other or unknown",
+)
+_TLV_FIELDS = {
+    "Chassis Id": ("Chassis Id Subtype", "Chassis Id"),
+    "Port Id": ("Port Id Subtype", "Port Id"),
+    "Time to Live": ("Seconds",),
+    "System Name": ("System Name",),
+    "System Description": ("System Description [truncated]",),
+    "Port Description": ("Port Description",),
+    "Management Address": (
+        "Address String Length",
+        "Address Subtype",
+        "Management Address",
+        "Interface Subtype",
+        "Interface Number",
+        "OID String Length",
+    ),
+    "Organization Specific": ("Organization Unique Code", "IEEE 802.3 Subtype"),
+}
+_TLV_HEADING = (
+    r"(?:Chassis|Port) Subtype = .+, Id: .+|Time To Live = \d+ sec|"
+    r"(?:System Name|\[truncated\]System Description|Port Description) = .+|"
+    r"Capabilities|Management Address|Unknown - MAC/PHY Configuration/Status|"
+    r"End of LLDPDU"
+)
+
+
+def _capabilities(lines: Lines, label: str, flags: tuple[str, ...]) -> Capabilities:
+    return Capabilities(
+        value=lines.expect(rf"{label}: (\S+)")[1], bits=_bits(lines, flags)
+    )
+
+
+def _mac_phy(lines: Lines, tlv: LldpTlv) -> None:
+    status = lines.expect(r"Auto-Negotiation Support/Status: (\S+)")[1]
+    # The CLI labels both bits Auto-Negotiation, in support/status order.
+    flags = {}
+    for label in ("Support", "Status"):
+        row = lines.expect(rf"{_BIT_PATTERN}Auto-Negotiation: (.+)")
+        flags[label] = Bits(pattern=row[1], value=row[2])
+    tlv["auto_negotiation_support_status"] = Capabilities(value=status, bits=flags)
+    tlv["pmd_auto_negotiation_advertised_capability"] = _capabilities(
+        lines, "PMD Auto-Negotiation Advertised Capability", _PMD_CAPABILITIES
+    )
+    lines.expect(r"Same in inverse \(wrong\) bitorder")
+    tlv["inverse_bitorder"] = _bits(lines, _PMD_CAPABILITIES)
+    tlv["fields"]["Operational MAU Type"] = lines.expect("Operational MAU Type: (.+)")[
+        1
+    ]
+
+
+def _tlv_details(lines: Lines, tlv: LldpTlv, name: str) -> None:
+    if name == "System Capabilities":
+        tlv["capabilities"] = _capabilities(lines, "Capabilities", _SYSTEM_CAPABILITIES)
+        tlv["enabled_capabilities"] = _capabilities(
+            lines, "Enabled Capabilities", _SYSTEM_CAPABILITIES
+        )
+        return
+    if name == "End of LLDPDU":
+        return
+    if name not in _TLV_FIELDS:
+        raise ValueError(f"Unknown TLV: {name}")
+    fields: dict[str, str | int] = {}
+    for label in _TLV_FIELDS[name]:
+        value = lines.expect(rf"{re.escape(label)}: (.+)")[1]
+        if label == "Port Id" and fields["Port Id Subtype"] == "Interface name (5)":
+            value = canonical_interface_name(value, os=OS.CISCO_IOSXE)
+        if label in {
+            "Seconds",
+            "Address String Length",
+            "OID String Length",
+            "Interface Number",
+        }:
+            if not value.isdecimal():
+                raise ValueError(f"Invalid {label}: {value}")
+            fields[label] = int(value)
+        else:
+            fields[label] = value
+    tlv["fields"] = fields
+    if name == "Organization Specific":
+        _mac_phy(lines, tlv)
+
+
+def _lldp(lines: Lines) -> dict[str, LldpTlv]:
+    tlvs: dict[str, LldpTlv] = {}
+    while heading := lines.take(_TLV_HEADING):
+        bits = _bits(lines, ("TLV Type", "TLV Length"))
+        kind = re.fullmatch(r"(.+) \((\d+)\)", str(bits["TLV Type"]["value"]))
+        length = str(bits["TLV Length"]["value"])
+        if not kind or not length.isdecimal():
+            raise ValueError(f"Invalid TLV header: {bits}")
+        tlv = LldpTlv(heading=heading[0], bits=bits, length=int(length))
+        _tlv_details(lines, tlv, kind[1])
+        add(tlvs, kind[2], tlv, heading[0])
+        if kind[1] == "End of LLDPDU":
+            return tlvs
+    raise ValueError(f"Expected LLDP TLV, got: {lines.next_line}")
+
+
+def _udp_payload(lines: Lines, frame: Frame) -> None:
+    if lines.take("Cisco NetFlow/IPFIX"):
+        frame["netflow"] = _netflow(lines)
+    elif message := lines.take(r"Dynamic Host Configuration Protocol \((.+)\)"):
+        frame["dhcp"] = _dhcp(lines, message[1])
+
+
 def _frame(lines: Lines, header: re.Match[str]) -> Frame:
     frame = _metadata(lines, header)
     if lines.next_line.startswith("Ethernet II,"):
         frame["ethernet"] = _ethernet(lines)
+    if lines.take("Link Layer Discovery Protocol"):
+        frame["lldp"] = _lldp(lines)
     if lines.take("Cisco MetaData"):
         frame["cisco_metadata"] = _metadata_tag(lines)
     if lines.next_line.startswith("Internet Protocol Version "):
         frame["ipv4"] = _ipv4(lines)
     if lines.next_line.startswith("User Datagram Protocol,"):
         frame["udp"] = _udp(lines)
+        _udp_payload(lines, frame)
     if lines.take("RADIUS Protocol"):
         frame["radius"] = _radius(lines)
     if lines.take("Internet Control Message Protocol"):
@@ -482,6 +872,12 @@ class ShowMonitorCaptureBufferDetailedParser(
     def parse(cls, output: str) -> ShowMonitorCaptureBufferDetailedResult:
         """Check repeated lengths and addresses against each layer's heading."""
         lines = Lines("\n".join(cli_lines(output)))
+        point = lines.value(r"Export completed for capture point (\S+)")
+        if point:
+            lines.take(
+                r"(?i)(?:[\w.-]+[#>]\s*)?show monitor capture file "
+                r"\S+ packet-number \d+ detailed"
+            )
         lines.take(r"Starting the packet display \.+ Press Ctrl \+ Shift \+ 6 to exit")
         frames: dict[str, Frame] = {}
         while lines.rows:
@@ -489,4 +885,7 @@ class ShowMonitorCaptureBufferDetailedParser(
             add(frames, header[1], _frame(lines, header), header[0])
         if not frames:
             raise ValueError("Missing capture frames")
-        return ShowMonitorCaptureBufferDetailedResult(frames=frames)
+        result = ShowMonitorCaptureBufferDetailedResult(frames=frames)
+        if point:
+            result["capture_point"] = point
+        return result
