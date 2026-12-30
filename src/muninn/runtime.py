@@ -538,7 +538,6 @@ _NOTHING_TO_REPORT = {
         rf"|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|No table maps configured\."
         r"|No interfaces found\."
-        r"|No sessions currently exist"
         r"|ESI\s+Port\s+Redundancy Mode\s+DF Time\s+SH Label(?:\s+-+){5}"
         r"|Interface\s+PAE\s+Client\s+Status\s+-+"
         r"|Prefix-list with the last deletion/insertion NOT present"
