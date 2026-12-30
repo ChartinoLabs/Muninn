@@ -6,6 +6,10 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import check_new, fields
+from muninn.parsers.cisco_iosxr._igp_lines import MISSING, Lines
+from muninn.parsers.cisco_iosxr._system_tables import table_row
+from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import Evi
 from muninn.tags import ParserTag
@@ -40,6 +44,7 @@ class EvpnEviDetailEntry(TypedDict):
     control_word: NotRequired[str]
     e_tree: NotRequired[str]
     route_policy_export: NotRequired[str]
+    table_policy_name: NotRequired[str]
     forward_class: NotRequired[int]
     advertise_macs: NotRequired[str]
     advertise_bvi_macs: NotRequired[str]
@@ -194,7 +199,7 @@ def _parse_multicast_lines(lines: list[str], start: int) -> MulticastSettings:
 
 
 def _parse_route_targets(
-    lines: list[str], start: int
+    lines: list[str], start: int, *, classic: bool
 ) -> tuple[list[str], list[str], list[str]]:
     """Parse route target entries from the RT section.
 
@@ -205,10 +210,16 @@ def _parse_route_targets(
     export_rts: list[str] = []
     es_import_rts: list[str] = []
 
+    seen: set[tuple[str, str]] = set()
     for line in lines[start:]:
-        m = _RT_ENTRY_RE.match(line)
+        m = _RT_ENTRY_RE.match(" " + line if classic else line)
         if not m:
+            if classic and not SEPARATOR_DASH_SPACE_RE.fullmatch(line):
+                raise ValueError(line)
             continue
+        if classic and (m[1], m[2]) in seen:
+            raise ValueError(f"Duplicate route target in {line}")
+        seen.add((m[1], m[2]))
         rt_value = m.group(1)
         rt_type = m.group(2)
         if rt_type == "Import":
@@ -228,14 +239,13 @@ def _apply_route_targets(
     idx: int,
     detail_lines: list[str],
     entry: EvpnEviDetailEntry,
+    *,
+    classic: bool = False,
 ) -> None:
     """Parse and apply route targets from the RT section to the entry."""
-    rt_start = idx + 1
-    for rt_idx in range(rt_start, len(detail_lines)):
-        if not detail_lines[rt_idx].strip().startswith("---"):
-            rt_start = rt_idx
-            break
-    import_rts, export_rts, es_import_rts = _parse_route_targets(detail_lines, rt_start)
+    import_rts, export_rts, es_import_rts = _parse_route_targets(
+        detail_lines, idx + 1, classic=classic
+    )
     if import_rts:
         entry["import_route_targets"] = import_rts
     if export_rts:
@@ -376,7 +386,44 @@ class ShowEvpnEviDetailParser(
             evi_entries[vpn_id] = _parse_evi_block(header_match, detail_lines)
 
         if not evi_entries:
-            msg = "No EVPN EVI entries found in output"
-            raise ValueError(msg)
+            return _classic_evis(Lines(output))
 
         return {"evi_entries": evi_entries}
+
+
+_CLASSIC_FIELDS = (
+    r"Unicast Label\s*:\s+(?P<n_unicast_label>.+)",
+    r"Multicast Label\s*:\s+(?P<n_multicast_label>.+)",
+    rf"Flow Label:\s+(?P<flow_label>[YN]|{MISSING})",
+    r"Table-policy Name:\s+(?P<table_policy_name>.+)",
+    r"Forward-class:\s+(?P<n_forward_class>.+)",
+    r"RD Config\s*:\s+(?P<rd_config>.+)",
+    r"RD Auto\s*:\s+(?P<rd_auto>.+)",
+    r"RT Auto\s*:\s+(?P<rt_auto>.+)",
+)
+_CLASSIC_ROW = r"(\d+)\s+(\S+)\s+(\S+)"
+
+
+def _classic_evis(lines: Lines) -> ShowEvpnEviDetailResult:
+    """Read the three-column table and its unindented details."""
+    lines.require(r"EVI\s+Bridge Domain\s+Type")
+    lines.require(SEPARATOR_DASH_SPACE_RE.pattern)
+    entries: dict[str, EvpnEviDetailEntry] = {}
+    while lines.line:
+        line = table_row(lines, r"\d+\s+\S+")
+        if not (row := re.fullmatch(_CLASSIC_ROW, line)):
+            raise ValueError(line)
+        check_new(entries, row[1], row[0])
+        entry = entries[row[1]] = EvpnEviDetailEntry(
+            bridge_domain=row[2], evi_type=row[3]
+        )
+        while fields(entry, lines.line, _CLASSIC_FIELDS):
+            lines.require(".+")
+        if header := lines.take(r"Route Targets in Use\s+Type"):
+            targets = [header[0]]
+            while lines.line and not re.match(r"\d+\s+", lines.line):
+                targets.append(lines.require(".+")[0])
+            _apply_route_targets(0, targets, entry, classic=True)
+    if not entries:
+        raise ValueError("No EVPN EVI entries found in output")
+    return {"evi_entries": entries}

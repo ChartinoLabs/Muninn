@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import check_new, placeholder
+from muninn.parsers.cisco_iosxr._igp_lines import Lines
 from muninn.registry import register
 from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
@@ -19,6 +21,9 @@ class NodeInfo(TypedDict):
     """Schema for a single node's install information."""
 
     node_type: str
+    sdr: NotRequired[str]
+    boot_device: NotRequired[str]
+    boot_image: NotRequired[str]
     boot_partition: NotRequired[str]
     active_packages: NotRequired[list[str]]
 
@@ -32,8 +37,39 @@ class ShowInstallActiveResult(TypedDict):
             node details including type, boot partition, and active packages.
     """
 
+    secure_domain_router: NotRequired[str]
     label: NotRequired[str]
     nodes: dict[NodeLocation, NodeInfo]
+
+
+def read_disk_packages(lines: Lines) -> list[str]:
+    """Read the uncounted, filesystem-qualified package list."""
+    lines.require("Active Packages:")
+    packages: list[str] = []
+    while row := lines.take(r"\S+:\S+"):
+        if row[0] in packages:
+            raise ValueError(f"Duplicate package {row[0]}")
+        packages.append(row[0])
+    return packages
+
+
+def _parse_sdr(lines: Lines, sdr: str) -> ShowInstallActiveResult:
+    nodes: dict[str, NodeInfo] = {}
+    while lines.line:
+        node = lines.require(r"Node (\S+) \[([^\]]+)\] \[SDR: (\S+)\]")
+        check_new(nodes, node[1], node[0])
+        entry = nodes[node[1]] = NodeInfo(node_type=node[2], sdr=node[3])
+        if (device := lines.take(r"Boot Device:\s+(\S+)")) and not placeholder(
+            device[1]
+        ):
+            entry["boot_device"] = device[1]
+        if (image := lines.take(r"Boot Image:\s+(\S+)")) and not placeholder(image[1]):
+            entry["boot_image"] = image[1]
+        if lines.line == "Active Packages:":
+            entry["active_packages"] = read_disk_packages(lines)
+    if not nodes:
+        raise ValueError("Missing SDR nodes")
+    return {"secure_domain_router": sdr, "nodes": nodes}
 
 
 @register(OS.CISCO_IOSXR, "show install active")
@@ -125,6 +161,9 @@ class ShowInstallActiveParser(
             )
 
         if not nodes:
+            lines = Lines(output)
+            if sdr := lines.take(r"Secure Domain Router:\s+(\S+)"):
+                return _parse_sdr(lines, sdr[1])
             msg = "No node information found in output"
             raise ValueError(msg)
 

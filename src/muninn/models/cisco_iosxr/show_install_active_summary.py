@@ -12,11 +12,30 @@ from muninn.parsers.cisco_iosxr.show_install_active_summary import (
 from muninn.schema import SchemaDoc
 
 
+class DefaultProfileModel(MuninnModel):
+    """SDRs and packages in the default profile."""
+
+    sdrs: list[str] | None = None
+    active_packages: list[str] | None = None
+
+
+class ActivePackageModel(MuninnModel):
+    """Details printed after a package name."""
+
+    version: str | None = None
+    boot_image: bool | None = None
+
+
 class ShowInstallActiveSummaryModel(MuninnModel):
     """Software release and optional package versions."""
 
-    label: str
-    packages: dict[Annotated[str, SchemaDoc(text="Package name.")], str]
+    default_profile: DefaultProfileModel | None = None
+    package_count: int | None = None
+    active_packages: (
+        dict[Annotated[str, SchemaDoc(text="Package name.")], ActivePackageModel] | None
+    ) = None
+    label: str | None = None
+    packages: dict[Annotated[str, SchemaDoc(text="Package name.")], str] | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

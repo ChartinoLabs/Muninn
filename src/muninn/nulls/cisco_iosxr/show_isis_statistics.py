@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class AverageTimeWithNulls(TypedDict):
+    """PDU time in the units printed alongside its rate."""
+
+    seconds: int | None
+    ns: int | None
+    us: int | None
+    rate_per_second: int | None
+
+
 class PduCounterWithNulls(TypedDict):
     """Counters for a single PDU type (Hello, CSNP, PSNP, LSP)."""
 
@@ -20,8 +29,8 @@ class PduCounterWithNulls(TypedDict):
 class QueueStatsWithNulls(TypedDict):
     """Statistics for IS-IS Update or Input queue."""
 
-    current: int
-    maximum: int
+    current: int | None
+    maximum: int | None
     high_water_mark: int | None
     total_traffic: int | None
     drops: int | None
@@ -30,7 +39,8 @@ class QueueStatsWithNulls(TypedDict):
 class RouteCalculationStatsWithNulls(TypedDict):
     """Route calculation statistics for a single address family."""
 
-    total: int
+    total: int | None
+    ispf_calculations: int | None
     full_spf: int | None
     periodic: int | None
     partial_route_calc: int | None
@@ -49,6 +59,8 @@ class LevelStatsWithNulls(TypedDict):
 class InterfaceLevelStatsWithNulls(TypedDict):
     """Per-level per-interface PDU counters."""
 
+    lsp_flooding_duplicates: int | None
+    lsps_arrival_time_throttled: int | None
     hellos_sent: int | None
     hellos_rcvd: int | None
     dr_elections: int | None
@@ -63,6 +75,8 @@ class InterfaceLevelStatsWithNulls(TypedDict):
 class InterfaceStatsWithNulls(TypedDict):
     """Per-interface IS-IS statistics."""
 
+    lsp_peak_rate_out: int | None
+    lsp_peak_rate_in: int | None
     passive: bool | None
     ptp_hellos_sent: int | None
     ptp_hellos_rcvd: int | None
@@ -79,6 +93,33 @@ class InterfaceStatsWithNulls(TypedDict):
 class IsisInstanceStatisticsWithNulls(TypedDict):
     """Statistics for one IS-IS instance."""
 
+    fast_psnp_cache_hits: int | None
+    fast_psnp_cache_tries: int | None
+    fast_csnp_cache_hits: int | None
+    fast_csnp_cache_tries: int | None
+    fast_csnp_cache_updates: int | None
+    lsp_dropped: int | None
+    snp_dropped: int | None
+    average_transmit: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(text="PDU type, either `hello`, `csnp`, `psnp` or `lsp`."),
+            ],
+            AverageTimeWithNulls,
+        ]
+        | None
+    )
+    average_process: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(text="PDU type, either `hello`, `csnp`, `psnp` or `lsp`."),
+            ],
+            AverageTimeWithNulls,
+        ]
+        | None
+    )
     pdu_counters: (
         dict[
             Annotated[

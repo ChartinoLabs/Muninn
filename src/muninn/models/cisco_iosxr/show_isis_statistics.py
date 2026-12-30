@@ -10,6 +10,15 @@ from muninn.parsers.cisco_iosxr.show_isis_statistics import ShowIsisStatisticsPa
 from muninn.schema import SchemaDoc
 
 
+class AverageTimeModel(MuninnModel):
+    """PDU time in the units printed alongside its rate."""
+
+    seconds: int | None = None
+    ns: int | None = None
+    us: int | None = None
+    rate_per_second: int | None = None
+
+
 class PduCounterModel(MuninnModel):
     """Counters for a single PDU type (Hello, CSNP, PSNP, LSP)."""
 
@@ -22,8 +31,8 @@ class PduCounterModel(MuninnModel):
 class QueueStatsModel(MuninnModel):
     """Statistics for IS-IS Update or Input queue."""
 
-    current: int
-    maximum: int
+    current: int | None = None
+    maximum: int | None = None
     high_water_mark: int | None = None
     total_traffic: int | None = None
     drops: int | None = None
@@ -32,7 +41,8 @@ class QueueStatsModel(MuninnModel):
 class RouteCalculationStatsModel(MuninnModel):
     """Route calculation statistics for a single address family."""
 
-    total: int
+    total: int | None = None
+    ispf_calculations: int | None = None
     full_spf: int | None = None
     periodic: int | None = None
     partial_route_calc: int | None = None
@@ -51,6 +61,8 @@ class LevelStatsModel(MuninnModel):
 class InterfaceLevelStatsModel(MuninnModel):
     """Per-level per-interface PDU counters."""
 
+    lsp_flooding_duplicates: int | None = None
+    lsps_arrival_time_throttled: int | None = None
     hellos_sent: int | None = None
     hellos_rcvd: int | None = None
     dr_elections: int | None = None
@@ -65,6 +77,8 @@ class InterfaceLevelStatsModel(MuninnModel):
 class InterfaceStatsModel(MuninnModel):
     """Per-interface IS-IS statistics."""
 
+    lsp_peak_rate_out: int | None = None
+    lsp_peak_rate_in: int | None = None
     passive: bool | None = None
     ptp_hellos_sent: int | None = None
     ptp_hellos_rcvd: int | None = None
@@ -81,6 +95,33 @@ class InterfaceStatsModel(MuninnModel):
 class IsisInstanceStatisticsModel(MuninnModel):
     """Statistics for one IS-IS instance."""
 
+    fast_psnp_cache_hits: int | None = None
+    fast_psnp_cache_tries: int | None = None
+    fast_csnp_cache_hits: int | None = None
+    fast_csnp_cache_tries: int | None = None
+    fast_csnp_cache_updates: int | None = None
+    lsp_dropped: int | None = None
+    snp_dropped: int | None = None
+    average_transmit: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(text="PDU type, either `hello`, `csnp`, `psnp` or `lsp`."),
+            ],
+            AverageTimeModel,
+        ]
+        | None
+    ) = None
+    average_process: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(text="PDU type, either `hello`, `csnp`, `psnp` or `lsp`."),
+            ],
+            AverageTimeModel,
+        ]
+        | None
+    ) = None
     pdu_counters: (
         dict[
             Annotated[

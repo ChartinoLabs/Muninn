@@ -32,6 +32,7 @@ class EvpnEviDetailEntryWithNulls(TypedDict):
     control_word: str | None
     e_tree: str | None
     route_policy_export: str | None
+    table_policy_name: str | None
     forward_class: int | None
     advertise_macs: str | None
     advertise_bvi_macs: str | None

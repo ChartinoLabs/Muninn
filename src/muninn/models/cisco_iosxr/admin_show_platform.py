@@ -16,9 +16,11 @@ class AdminShowPlatformEntryModel(MuninnModel):
     """Schema for a single node entry in 'admin show platform' output."""
 
     type: str
-    hw_state: str
+    plim: str | None = None
+    state: str | None = None
+    hw_state: str | None = None
     sw_state: str | None = None
-    config_state: str
+    config_state: str | None = None
 
 
 class AdminShowPlatformModel(

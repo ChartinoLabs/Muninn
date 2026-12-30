@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.cisco_iosxr._cli_lines import check_new, fields
+from muninn.parsers.cisco_iosxr._igp_lines import NUMBER, Lines, numbers
 from muninn.registry import register
 from muninn.schema import InterfaceName, IsisInstance, SchemaDoc
 from muninn.tags import ParserTag
@@ -33,8 +35,8 @@ class PduCounter(TypedDict):
 class QueueStats(TypedDict):
     """Statistics for IS-IS Update or Input queue."""
 
-    current: int
-    maximum: int
+    current: NotRequired[int]
+    maximum: NotRequired[int]
     high_water_mark: NotRequired[int]
     total_traffic: NotRequired[int]
     drops: NotRequired[int]
@@ -43,7 +45,8 @@ class QueueStats(TypedDict):
 class RouteCalculationStats(TypedDict):
     """Route calculation statistics for a single address family."""
 
-    total: int
+    total: NotRequired[int]
+    ispf_calculations: NotRequired[int]
     full_spf: NotRequired[int]
     periodic: NotRequired[int]
     partial_route_calc: NotRequired[int]
@@ -62,6 +65,8 @@ class LevelStats(TypedDict):
 class InterfaceLevelStats(TypedDict):
     """Per-level per-interface PDU counters."""
 
+    lsp_flooding_duplicates: NotRequired[int]
+    lsps_arrival_time_throttled: NotRequired[int]
     hellos_sent: NotRequired[int]
     hellos_rcvd: NotRequired[int]
     dr_elections: NotRequired[int]
@@ -76,6 +81,8 @@ class InterfaceLevelStats(TypedDict):
 class InterfaceStats(TypedDict):
     """Per-interface IS-IS statistics."""
 
+    lsp_peak_rate_out: NotRequired[int]
+    lsp_peak_rate_in: NotRequired[int]
     passive: NotRequired[bool]
     ptp_hellos_sent: NotRequired[int]
     ptp_hellos_rcvd: NotRequired[int]
@@ -83,9 +90,27 @@ class InterfaceStats(TypedDict):
     levels: NotRequired[dict[IsisLevel, InterfaceLevelStats]]
 
 
+class AverageTime(TypedDict):
+    """PDU time in the units printed alongside its rate."""
+
+    seconds: NotRequired[int]
+    ns: NotRequired[int]
+    us: NotRequired[int]
+    rate_per_second: NotRequired[int]
+
+
 class IsisInstanceStatistics(TypedDict):
     """Statistics for one IS-IS instance."""
 
+    fast_psnp_cache_hits: NotRequired[int]
+    fast_psnp_cache_tries: NotRequired[int]
+    fast_csnp_cache_hits: NotRequired[int]
+    fast_csnp_cache_tries: NotRequired[int]
+    fast_csnp_cache_updates: NotRequired[int]
+    lsp_dropped: NotRequired[int]
+    snp_dropped: NotRequired[int]
+    average_transmit: NotRequired[dict[PduType, AverageTime]]
+    average_process: NotRequired[dict[PduType, AverageTime]]
     pdu_counters: NotRequired[dict[PduType, PduCounter]]
     lsp_retransmissions: NotRequired[int]
     lsp_checksum_errors: NotRequired[int]
@@ -310,6 +335,132 @@ def _try_intf_level_field(line: str, level_stats: InterfaceLevelStats) -> bool:
     return False
 
 
+_CACHE_FIELDS = (
+    rf"Fast PSNP cache \(hits/tries\):\s+(?P<n_fast_psnp_cache_hits>{NUMBER})/"
+    rf"(?P<n_fast_psnp_cache_tries>{NUMBER})",
+    rf"Fast CSNP cache \(hits/tries\):\s+(?P<n_fast_csnp_cache_hits>{NUMBER})/"
+    rf"(?P<n_fast_csnp_cache_tries>{NUMBER})",
+    rf"Fast CSNP cache updates:\s+(?P<n_fast_csnp_cache_updates>{NUMBER})",
+    rf"LSP checksum errors received:\s+(?P<n_lsp_checksum_errors>{NUMBER})",
+    rf"LSP Dropped:\s+(?P<n_lsp_dropped>{NUMBER})",
+    rf"SNP Dropped:\s+(?P<n_snp_dropped>{NUMBER})",
+)
+_CALCULATIONS = (
+    r"Total SPF calculations\s*:\s+(?P<n_total>.+)",
+    rf"Full SPF calculations\s*:\s+(?P<n_full_spf>{NUMBER})",
+    rf"ISPF calculations\s*:\s+(?P<n_ispf_calculations>{NUMBER})",
+    rf"Next Hop Calculations\s*:\s+(?P<n_next_hop_calculations>{NUMBER})",
+    rf"Partial Route Calculations\s*:\s+(?P<n_partial_route_calc>{NUMBER})",
+    rf"Periodic SPF calculations\s*:\s+(?P<n_periodic>{NUMBER})",
+)
+_INTERFACE_FIELDS = (
+    rf"PTP Hellos \(sent/rcvd\)\s*:\s+(?P<n_ptp_hellos_sent>{NUMBER})/"
+    rf"(?P<n_ptp_hellos_rcvd>{NUMBER})",
+    rf"LSP Retransmissions\s*:\s+(?P<n_lsp_retransmissions>{NUMBER})",
+    rf"LSP Peak Rate \(out/in\)\s*:\s+(?P<n_lsp_peak_rate_out>{NUMBER})/"
+    rf"(?P<n_lsp_peak_rate_in>{NUMBER})",
+)
+_LEVEL_FIELDS = (
+    rf"Hellos \(sent/rcvd\)\s*:\s+(?P<n_hellos_sent>{NUMBER})/"
+    rf"(?P<n_hellos_rcvd>{NUMBER})",
+    rf"DR Elections\s*:\s+(?P<n_dr_elections>{NUMBER})",
+    rf"LSPs \(sent/rcvd\)\s*:\s+(?P<n_lsps_sent>{NUMBER})/"
+    rf"(?P<n_lsps_rcvd>{NUMBER})",
+    rf"CSNPs \(sent/rcvd\)\s*:\s+(?P<n_csnps_sent>{NUMBER})/"
+    rf"(?P<n_csnps_rcvd>{NUMBER})",
+    rf"PSNPs \(sent/rcvd\)\s*:\s+(?P<n_psnps_sent>{NUMBER})/"
+    rf"(?P<n_psnps_rcvd>{NUMBER})",
+    rf"LSP Flooding Duplicates\s*:\s+(?P<n_lsp_flooding_duplicates>{NUMBER})",
+    rf"LSPs Arrival Time Throttled\s*:\s+(?P<n_lsps_arrival_time_throttled>{NUMBER})",
+)
+
+
+def _averages(lines: Lines) -> dict[PduType, AverageTime]:
+    averages: dict[PduType, AverageTime] = {}
+    while row := lines.take(
+        rf"(\S+):\s+(?:{NUMBER} s,\s+{NUMBER} ns,|{NUMBER} us)\s+{NUMBER}/s"
+    ):
+        name = row[1].lower()
+        check_new(averages, name, row[0])
+        averages[name] = cast(
+            AverageTime,
+            numbers(seconds=row[2], ns=row[3], us=row[4], rate_per_second=row[5]),
+        )
+    return averages
+
+
+def _classic_level(lines: Lines) -> LevelStats:
+    level: LevelStats = {}
+    if sourced := lines.take(rf"LSPs sourced \(new/refresh\):\s+{NUMBER}/{NUMBER}"):
+        level = cast(
+            LevelStats,
+            numbers(lsps_sourced_new=sourced[1], lsps_sourced_refresh=sourced[2]),
+        )
+    while family := lines.take(r"(IPv[46]) Unicast"):
+        stats: RouteCalculationStats = {}
+        while fields(stats, lines.line, _CALCULATIONS):
+            lines.require(".+")
+        key = family[1].lower() + "_unicast"
+        check_new(level, key, family[0])
+        cast(dict[str, object], level)[key] = stats
+    return level
+
+
+def _classic_interface(lines: Lines) -> InterfaceStats:
+    stats: InterfaceStats = {}
+    while fields(stats, lines.line, _INTERFACE_FIELDS):
+        lines.require(".+")
+    while row := lines.take(r"Level-([12]) (.+)"):
+        level = stats.setdefault("levels", {}).setdefault(row[1], {})
+        if not fields(level, row[2], _LEVEL_FIELDS):
+            raise ValueError(row[0])
+    return stats
+
+
+def _classic_instance(lines: Lines) -> IsisInstanceStatistics:
+    stats: IsisInstanceStatistics = {}
+    while fields(stats, lines.line, _CACHE_FIELDS):
+        lines.require(".+")
+    queue: QueueStats = {}
+    while fields(
+        queue,
+        lines.line,
+        (
+            r"UPD Max Queue size:\s+(?P<n_maximum>.+)",
+            r"UPD Queue size:\s+(?P<n_current>.+)",
+        ),
+    ):
+        lines.require(".+")
+    if queue:
+        stats["update_queue"] = queue
+    if lines.take("Average transmit times and rates?:"):
+        stats["average_transmit"] = _averages(lines)
+    if lines.take("Average process times and rates?:"):
+        stats["average_process"] = _averages(lines)
+    while level := lines.take(r"Level-([12]):"):
+        levels = stats.setdefault("levels", {})
+        check_new(levels, level[1], level[0])
+        levels[level[1]] = _classic_level(lines)
+    while interface := lines.take(r"Interface (\S+):"):
+        name = canonical_interface_name(interface[1], os=OS.CISCO_IOSXR)
+        interfaces = stats.setdefault("interfaces", {})
+        check_new(interfaces, name, interface[0])
+        interfaces[name] = _classic_interface(lines)
+    return stats
+
+
+_CLASSIC_HEADER = r"IS-IS (\S+) statistics:"
+
+
+def _classic_statistics(lines: Lines) -> ShowIsisStatisticsResult:
+    instances: dict[str, IsisInstanceStatistics] = {}
+    while lines.line:
+        header = lines.require(_CLASSIC_HEADER)
+        check_new(instances, header[1], header[0])
+        instances[header[1]] = _classic_instance(lines)
+    return {"instances": instances}
+
+
 @register(OS.CISCO_IOSXR, "show isis statistics")
 class ShowIsisStatisticsParser(
     BaseParser["ShowIsisStatisticsResult", "ShowIsisStatisticsResultWithNulls"]
@@ -342,6 +493,10 @@ class ShowIsisStatisticsParser(
         Raises:
             ValueError: If no IS-IS statistics header found in output.
         """
+        reply = Lines(output)
+        if re.fullmatch(_CLASSIC_HEADER, reply.line):
+            return _classic_statistics(reply)
+
         sections: dict[str, list[str]] = {}
         current: list[str] | None = None
         for line in output.splitlines():

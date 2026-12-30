@@ -95,7 +95,19 @@ class ModuleWithNulls(TypedDict):
     main_board_type: str | None
     serial_number: str | None
     top_assy_number: str | None
+    main_part_number: str | None
+    main_revision: str | None
+    dev: str | None
     pca: str | None
+    pca_revision: str | None
+    vid: str | None
+    fpd_software_revision: (
+        dict[
+            Annotated[str, SchemaDoc(text="Board hardware component or partition.")],
+            str,
+        ]
+        | None
+    )
     pid: str | None
     hwrev_udi_vid: str | None
     chip_hwrev: str | None

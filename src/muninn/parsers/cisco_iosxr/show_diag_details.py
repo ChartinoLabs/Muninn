@@ -14,7 +14,7 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._cli_lines import check_new, fields, placeholder
-from ._igp_lines import Lines
+from ._igp_lines import NUMBER, Lines
 
 if TYPE_CHECKING:
     from muninn.nulls.cisco_iosxr.show_diag_details import ResultWithNulls
@@ -90,7 +90,13 @@ class Module(TypedDict, total=False):
     main_board_type: str
     serial_number: str
     top_assy_number: str
+    main_part_number: str
+    main_revision: str
+    dev: str
     pca: str
+    pca_revision: str
+    vid: str
+    fpd_software_revision: dict[Component, str]
     pid: str
     hwrev_udi_vid: str
     chip_hwrev: str
@@ -281,7 +287,7 @@ def _idprom(lines: Lines, description: str) -> Idprom:
     prom: Idprom = {}
     if not placeholder(description):
         prom["description"] = description
-    lines.require("Info:?")
+    lines.take("Info:?")
     info: Info = {}
     while lines.indent:
         row = lines.require(r"([^:]+?)\s*:\s*(.*)")
@@ -299,14 +305,17 @@ def _idprom(lines: Lines, description: str) -> Idprom:
 
 _MODULE_FIELDS = (
     r"MAIN:\s+board type (?P<main_board_type>\S+)",
-    r"S/N:\s+(?P<serial_number>\S+)",
+    r"(?P<main_part_number>\d+-\d+-\d+) rev (?P<main_revision>\S+)",
+    rf"dev (?P<dev>{NUMBER})",
+    r"S/N:?\s+(?P<serial_number>\S+)",
     r"Top Assy\. Number:\s+(?P<top_assy_number>\S+)",
-    r"PCA:\s+(?P<pca>\S+)",
+    r"PCA:\s+(?P<pca>\S+)(?: rev (?P<pca_revision>\S+))?",
+    r"VID:\s+(?P<vid>\S+)",
     r"PID:\s+(?P<pid>\S+)",
     r"HwRev \(UDI_VID\):\s+(?P<hwrev_udi_vid>\S+)",
     r"Chip HwRev:\s+(?P<chip_hwrev>.+)",
     r"New Deviation Number:\s+(?P<new_deviation_number>\S+)",
-    r"CLEI:\s+(?P<clei>\S+)",
+    r"CLEI:\s*(?P<clei>\S*)",
     r"Board State\s*:\s+(?P<board_state>.+)",
     r"PLD:\s+Motherboard: (?P<motherboard>\S+), Processor version: "
     r"(?P<processor_version>\S+) \(rev: (?P<processor_revision>[^)]+)\), "
@@ -333,6 +342,8 @@ def _module(lines: Lines, description: str) -> Module:
             revisions = entry.setdefault("hardware_revisions", {})
             check_new(revisions, m[1], m[0])
             revisions[m[1]] = m[2]
+    if lines.take("FPD Software Revision:"):
+        entry["fpd_software_revision"] = {}
     return entry
 
 
@@ -350,12 +361,15 @@ class ShowDiagDetailsParser(BaseParser[Result, "ResultWithNulls"]):
         lines = Lines(output)
         result: Result = {}
         while lines.line:
-            if module := lines.take(r"NODE module (\S+)\s+(.+)"):
+            if module := (
+                lines.take(r"NODE module (\S+)\s+(.+)")
+                or lines.take(r"MPA (\S+)\s+: (.+)")
+            ):
                 modules = result.setdefault("modules", {})
                 check_new(modules, module[1], module[0])
                 modules[module[1]] = _module(lines, module[2])
             else:
-                m = lines.require(r"(Rack \d+|[\w/]+)-((?:.+?[ -])?IDPROM) - (.+)")
+                m = lines.require(r"(Rack \d+|[\w/]+)-((?:.+?[ -])?IDPROM\d*) - (.+)")
                 location = m[1]
                 if re.match(r"[A-Za-z]+\d", location):
                     location = canonical_interface_name(location, os=OS.CISCO_IOSXR)

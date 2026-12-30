@@ -10,9 +10,26 @@ from muninn.parsers.cisco_iosxr.show_mpls_forwarding import ShowMplsForwardingPa
 from muninn.schema import SchemaDoc
 
 
+class SegmentRoutingEntryModel(MuninnModel):
+    """Forwarding columns for a segment routing label."""
+
+    outgoing_label: str | None = None
+    prefix_or_id: str
+    outgoing_interface: str | None = None
+    next_hop: str | None = None
+    bytes_switched: int | None = None
+
+
 class ShowMplsForwardingModel(MuninnModel):
     """Next hops by prefix and egress, plus per-VRF aggregate dispositions."""
 
+    segment_routing: (
+        dict[
+            Annotated[str, SchemaDoc(text="Local MPLS label.")],
+            SegmentRoutingEntryModel,
+        ]
+        | None
+    ) = None
     prefixes: (
         dict[
             Annotated[

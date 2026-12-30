@@ -96,7 +96,19 @@ class ModuleModel(MuninnModel):
     main_board_type: str | None = None
     serial_number: str | None = None
     top_assy_number: str | None = None
+    main_part_number: str | None = None
+    main_revision: str | None = None
+    dev: str | None = None
     pca: str | None = None
+    pca_revision: str | None = None
+    vid: str | None = None
+    fpd_software_revision: (
+        dict[
+            Annotated[str, SchemaDoc(text="Board hardware component or partition.")],
+            str,
+        ]
+        | None
+    ) = None
     pid: str | None = None
     hwrev_udi_vid: str | None = None
     chip_hwrev: str | None = None
