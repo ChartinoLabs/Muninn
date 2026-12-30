@@ -87,6 +87,15 @@ class AccessListWithNulls(TypedDict):
         Annotated[str, SchemaDoc(text="Entry sequence number.")],
         AccessListEntryWithNulls,
     ]
+    downloaded: bool | None
+    per_user: bool | None
+
+
+class MacAccessListWithNulls(TypedDict):
+    """MAC rules have no sequence numbers and retain their evaluation order."""
+
+    type: str
+    entries: list[str]
 
 
 class ShowAccessListsResultWithNulls(TypedDict):
@@ -96,3 +105,10 @@ class ShowAccessListsResultWithNulls(TypedDict):
         Annotated[str, SchemaDoc(text="Access list name or number.")],
         AccessListWithNulls,
     ]
+    mac_access_lists: (
+        dict[
+            Annotated[str, SchemaDoc(text="Access list name or number.")],
+            MacAccessListWithNulls,
+        ]
+        | None
+    )

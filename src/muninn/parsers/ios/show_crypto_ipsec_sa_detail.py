@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 CounterName = Annotated[str, SchemaDoc("IPsec packet or error counter name.")]
 Spi = Annotated[
     str,
-    SchemaDoc("Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable."),
+    SchemaDoc("Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."),
 ]
 LocalIdentity = Annotated[
     str, SchemaDoc("Local traffic selector in address/mask/protocol/port order.")
@@ -31,7 +31,7 @@ RemoteIdentity = Annotated[
 
 
 class EspAssociation(TypedDict):
-    """An ESP association keyed by SPI or connection ID."""
+    """An ESP or AH association keyed by SPI or connection ID."""
 
     spi_decimal: NotRequired[int]
     transform: NotRequired[str]
@@ -72,6 +72,8 @@ class Selector(TypedDict):
     pfs: NotRequired[str]
     dh_group: NotRequired[str]
     pqc_key_exchange: NotRequired[str]
+    inbound_ah_sas: NotRequired[dict[Spi, EspAssociation]]
+    outbound_ah_sas: NotRequired[dict[Spi, EspAssociation]]
     inbound_esp_sas: NotRequired[dict[Spi, EspAssociation]]
     outbound_esp_sas: NotRequired[dict[Spi, EspAssociation]]
 
@@ -84,6 +86,7 @@ class InterfaceEntry(TypedDict):
 
     crypto_map: NotRequired[str]
     local_address: NotRequired[str]
+    ipsecv6_policy_name: NotRequired[str]
     selectors: NotRequired[SelectorTable]
 
 
@@ -120,7 +123,7 @@ _IPV6_CONNECTION = re.compile(
 )
 _SPI = rf"spi: (?:(0x[\da-fA-F]+)\((\d+)\)|\[Not Available\]|{PLACEHOLDER})"
 _IDENTITY = r"ident \(addr/mask/prot/port\): (\([^/\s]+/[^/\s]+/[^/\s]+/[^/\s]+\))"
-_IPV6_COUNTER = re.compile(rf"(#+pkts [^,:]+?):?\s+{NUMBER}")
+_IPV6_COUNTER = re.compile(rf"(#+pkts [^,:]+?|#send errors|#recv errors):?\s+{NUMBER}")
 _IPV6_MTU = re.compile(
     rf"plaintext mtu {NUMBER}, path mtu {NUMBER}, ipv6 mtu {NUMBER}, ipv6 mtu idb (\S+)"
 )
@@ -309,10 +312,12 @@ def _ipv6_esp_field(line: str, sa: EspAssociation) -> None:
         if is_reported(match[1]):
             sa["replay_detection_support"] = match[1]
     else:
-        raise ValueError(f"Unexpected ESP association row: {line}")
+        raise ValueError(f"Unexpected IPsec association row: {line}")
 
 
-def _esp_associations(lines: Lines, table: dict[str, EspAssociation]) -> None:
+def _ipv6_associations(
+    lines: Lines, table: dict[str, EspAssociation], protocol: str
+) -> None:
     """Wait for the connection ID before indexing an SA with a hidden SPI."""
     while spi := lines.take(_SPI):
         sa = EspAssociation()
@@ -325,13 +330,13 @@ def _esp_associations(lines: Lines, table: dict[str, EspAssociation]) -> None:
             fields = EspAssociation()
             _esp_field(line, fields, ipv6=True)
             if fields.keys() & sa.keys():
-                raise ValueError(f"Duplicate ESP field: {line}")
+                raise ValueError(f"Duplicate IPsec field: {line}")
             sa.update(fields)
         if not spi[1] and "conn_id" not in sa:
             raise ValueError(f"Missing connection ID for {spi[0]}")
         key = spi[1] or str(sa.pop("conn_id"))
         if key in table:
-            raise ValueError(f"Duplicate ESP association {key}: {spi[0]}")
+            raise ValueError(f"Duplicate {protocol} association {key}: {spi[0]}")
         table[key] = sa
 
 
@@ -340,7 +345,7 @@ def _counters(line: str, selector: Selector) -> None:
         match = _IPV6_COUNTER.fullmatch(part.strip())
         if not match:
             raise ValueError(f"Invalid IPsec counter: {line}")
-        key = match[1]
+        key = _ERROR_KEYS.get(match[1], match[1])
         if key in selector.get("counters", {}):
             raise ValueError(f"Duplicate IPsec counter: {line}")
         if match[2]:
@@ -393,14 +398,13 @@ def _ipv6_crypto_parameters(line: str, selector: Selector) -> None:
 def _association_section(
     lines: Lines, selector: Selector, section: re.Match[str]
 ) -> None:
-    # AH and PCP headings have no rows in these reports.
-    if section[2] != "esp" or not lines.next_line.startswith("spi:"):
+    if section[2] == "pcp" or not lines.next_line.startswith("spi:"):
         return
-    if section[1] == "inbound":
-        sas = selector.setdefault("inbound_esp_sas", {})
+    if section[2] == "ah":
+        key = "inbound_ah_sas" if section[1] == "inbound" else "outbound_ah_sas"
     else:
-        sas = selector.setdefault("outbound_esp_sas", {})
-    _esp_associations(lines, sas)
+        key = "inbound_esp_sas" if section[1] == "inbound" else "outbound_esp_sas"
+    _ipv6_associations(lines, selector.setdefault(key, {}), section[2].upper())
 
 
 def _parse_ipv6_selector(lines: Lines, table: SelectorTable) -> None:
@@ -439,6 +443,10 @@ def _parse_ipv6_interface(lines: Lines, entry: InterfaceEntry) -> None:
             if entry.get("local_address", match[2]) != match[2]:
                 raise ValueError(f"Conflicting IPsec local address: {match[0]}")
             entry["local_address"] = match[2]
+    if policy := lines.value(r"IPsecv6 policy name: (\S+)"):
+        if entry.get("ipsecv6_policy_name", policy) != policy:
+            raise ValueError(f"Conflicting IPsecv6 policy name: {policy}")
+        entry["ipsecv6_policy_name"] = policy
     while lines.rows:
         _parse_ipv6_selector(lines, entry.setdefault("selectors", {}))
 

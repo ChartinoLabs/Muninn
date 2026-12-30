@@ -1,0 +1,74 @@
+{
+    "load": {
+        "five_seconds_percent": 4,
+        "five_seconds_interrupt_percent": 0,
+        "one_minute_percent": 3,
+        "five_minutes_percent": 2
+    },
+    "time_source": "NTP",
+    "time": "18:05:52.025 EST Tue Apr 9 2019",
+    "interfaces": {
+        "GigabitEthernet0/0/1": {
+            "service_policies": {
+                "TEST": {
+                    "direction": "input"
+                },
+                "TEST2": {
+                    "direction": "output"
+                }
+            }
+        },
+        "TenGigabitEthernet0/3/0.41": {
+            "service_policies": {
+                "VLAN51_QoS": {
+                    "direction": "output",
+                    "classes": {
+                        "VLAN51_QoS": {
+                            "match_type": "match-all",
+                            "packets": 0,
+                            "bytes": 0,
+                            "interval_minutes": 5,
+                            "offered_rate_bps": 0,
+                            "drop_rate_bps": 0,
+                            "match": [
+                                "access-group name VLAN51_QoS"
+                            ],
+                            "queueing": {
+                                "queue_limit_packets": 64,
+                                "queue_depth": 0,
+                                "total_drops": 0,
+                                "no_buffer_drops": 0,
+                                "pkts_output": 0,
+                                "bytes_output": 0
+                            },
+                            "shape": {
+                                "type": "average",
+                                "cir": 80000,
+                                "bc": 320,
+                                "be": 0,
+                                "target_rate": 80000
+                            },
+                            "police": {
+                                "cir_bps": 8000000,
+                                "bc_bytes": 4000,
+                                "be_bytes": 1000,
+                                "conformed_packets": 0,
+                                "conformed_bytes": 0,
+                                "conformed_action": "transmit",
+                                "exceeded_packets": 0,
+                                "exceeded_bytes": 0,
+                                "exceeded_action": "transmit",
+                                "violated_packets": 0,
+                                "violated_bytes": 0,
+                                "violated_action": "drop",
+                                "conformed_bps": 0,
+                                "exceeded_bps": 0,
+                                "violated_bps": 0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -20,6 +20,7 @@ class PoliceEntryWithNulls(TypedDict):
     be_bytes: int | None
     be_ms: int | None
     rate_bps: int | None
+    rate_pps: int | None
     rate_percent: int | None
     conform_actions: list[str] | None
     exceed_actions: list[str] | None
@@ -30,6 +31,7 @@ class ShapeEntryWithNulls(TypedDict):
     """Schema for a traffic shaping action."""
 
     type: str
+    cir_percent: int | None
     cir_bps: int | None
     bc_bits: int | None
     be_bits: int | None
@@ -39,6 +41,7 @@ class PriorityEntryWithNulls(TypedDict):
     """Schema for a priority action (bare ``priority`` sets only ``enabled``)."""
 
     enabled: bool
+    level: int | None
     kbps: int | None
     percent: int | None
 
@@ -48,6 +51,7 @@ class BandwidthEntryWithNulls(TypedDict):
 
     kbps: int | None
     remaining_percent: int | None
+    remaining_ratio: int | None
 
 
 class QueueLimitEntryWithNulls(TypedDict):

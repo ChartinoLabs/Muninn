@@ -23,6 +23,8 @@ class MkaSessionEntryModel(MuninnModel):
     macsec_peers: str | None = None
     status: str | None = None
     ckn: str | None = None
+    probe_count: int | None = None
+    ca_type: str | None = None
 
 
 class MkaVirtualPortsModel(MuninnModel):

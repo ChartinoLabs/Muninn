@@ -1,7 +1,7 @@
 """Parser for 'show access-lists' command on IOS-XE."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, Literal, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -11,6 +11,9 @@ from muninn.parsers.ios._acl_common import (
     parse_extended_ace_body,
     parse_standard_ace_body,
 )
+from muninn.parsers.iosxe._cli import PLACEHOLDER
+from muninn.parsers.iosxe._command_output import command_body
+from muninn.parsers.iosxe._fields import add
 from muninn.registry import register
 from muninn.schema import SchemaDoc, SequenceNumber
 from muninn.tags import ParserTag
@@ -36,22 +39,43 @@ class AccessList(TypedDict):
 
     type: str
     entries: dict[SequenceNumber, AccessListEntry]
+    downloaded: NotRequired[bool]
+    per_user: NotRequired[bool]
+
+
+class MacAccessList(TypedDict):
+    """MAC rules have no sequence numbers and retain their evaluation order."""
+
+    type: str
+    entries: list[str]
 
 
 class ShowAccessListsResult(TypedDict):
     """Schema for 'show access-lists' parsed output."""
 
     access_lists: dict[AccessListName, AccessList]
+    mac_access_lists: NotRequired[dict[AccessListName, MacAccessList]]
 
 
-# Extended/Standard IP ACL header
-_IPV4_HEADER_RE = re.compile(
-    r"^(?P<type>(?:Extended|Standard)\s+IP\s+access\s+list)"
-    r"\s+(?P<name>\S+)$"
+_HEADER = re.compile(
+    r"(?P<type>(?:(?:Extended|Standard|Role-based)\s+IP|IPv6(?:\s+FQDN)?|Extended MAC)"
+    r"\s+access\s+list)\s+(?P<name>\S+)(?:\s+\((?P<flag>per-user|downloaded)\))?"
+)
+_MAC_RULE = re.compile(
+    r"(?:permit|deny)\s+(?:any|host \S+)\s+(?:any|host \S+)(?:\s+.+)?"
 )
 
-# IPv6 ACL header
-_IPV6_HEADER_RE = re.compile(r"^(?P<type>IPv6\s+access\s+list)\s+(?P<name>\S+)$")
+
+def _role_based(body: str) -> AclParsedFields:
+    protocol, _, modifier = " ".join(body.split()).partition(" ")
+    fields = AclParsedFields(protocol=protocol)
+    if modifier:
+        if protocol == "icmp":
+            fields["icmp_message"] = modifier.strip()
+        else:
+            fields["extra"] = modifier.split()
+    return fields
+
 
 # Extended IP ACE: <seq> <action> <rest>
 _IPV4_ACE_RE = re.compile(
@@ -67,7 +91,60 @@ _IPV6_ACE_RE = re.compile(
 _MATCH_COUNT_RE = re.compile(r"\((\d+)\s+match(?:es)?\)")
 
 
-def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
+_MISSING_MATCH_COUNT = re.compile(rf"\s+\({PLACEHOLDER}\s+match(?:es)?\)")
+
+
+def _expanded_body(body: str, version: Literal[4, 6]) -> AclParsedFields:
+    """Read extra address and port forms in the mixed and FQDN reports."""
+    body = " ".join(body.split())
+    if version == 6:
+        if dynamic := re.fullmatch(r"(\S+) any host dynamic (\S+)", body):
+            return {
+                "protocol": dynamic[1],
+                "source": {"kind": "any"},
+                "destination": {"kind": "host dynamic", "value": dynamic[2]},
+            }
+        if masks := re.fullmatch(
+            r"(\S+) " + r"(\S*:\S*) " * 3 + r"(\S*:\S*)(.*)", body
+        ):
+            parsed = parse_extended_ace_body(
+                f"{masks[1]} {masks[2]} {masks[4]}{masks[6]}", ip_version=6
+            )
+            parsed["source"] = {
+                "kind": "network",
+                "value": masks[2],
+                "wildcard": masks[3],
+            }
+            parsed["destination"] = {
+                "kind": "network",
+                "value": masks[4],
+                "wildcard": masks[5],
+            }
+            return parsed
+
+    # A source eq list ends at the next address keyword.
+    if ports := re.search(r"\beq ((?:\S+ )+?)(?=any\b|host\b)", body):
+        parsed = parse_extended_ace_body(
+            body[: ports.start()] + body[ports.end() :], ip_version=version
+        )
+        parsed["source_port"] = {"operator": "eq", "ports": ports[1].split()}
+        return parsed
+    parsed = parse_extended_ace_body(body, ip_version=version)
+    if (
+        version == 6
+        and parsed.get("protocol") == "icmp"
+        and (extra := parsed.get("extra"))
+        and extra[0] in {"nd-ns", "nd-na", "router-solicitation", "redirect"}
+    ):
+        parsed["icmp_message"] = extra.pop(0)
+        if not extra:
+            del parsed["extra"]
+    return parsed
+
+
+def _parse_ipv4_ace(
+    line: str, acl_type: str, *, expanded: bool
+) -> AccessListEntry | None:
     """Parse a single IPv4 ACE line."""
     match = _IPV4_ACE_RE.match(line)
     if not match:
@@ -92,6 +169,10 @@ def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
     body = full_line.split(None, 1)[1] if " " in full_line else ""
     if acl_type.startswith("Standard"):
         parsed = parse_standard_ace_body(body)
+    elif acl_type.startswith("Role-based"):
+        parsed = _role_based(body)
+    elif expanded:
+        parsed = _expanded_body(body, 4)
     else:
         parsed = parse_extended_ace_body(body, ip_version=4)
 
@@ -106,7 +187,7 @@ def _parse_ipv4_ace(line: str, acl_type: str) -> AccessListEntry | None:
     return entry
 
 
-def _parse_ipv6_ace(line: str) -> AccessListEntry | None:
+def _parse_ipv6_ace(line: str, *, expanded: bool) -> AccessListEntry | None:
     """Parse a single IPv6 ACE line."""
     match = _IPV6_ACE_RE.match(line)
     if not match:
@@ -126,7 +207,11 @@ def _parse_ipv6_ace(line: str) -> AccessListEntry | None:
 
     full_line = f"{action} {rest}"
     # rest already includes the protocol as first token (e.g. "ipv6 any any")
-    parsed = parse_extended_ace_body(rest, ip_version=6)
+    parsed = (
+        _expanded_body(rest, 6)
+        if expanded
+        else parse_extended_ace_body(rest, ip_version=6)
+    )
 
     entry: AccessListEntry = {
         "sequence": sequence,
@@ -139,23 +224,43 @@ def _parse_ipv6_ace(line: str) -> AccessListEntry | None:
     return entry
 
 
-def _try_header(
-    stripped: str,
-) -> tuple[str, str, bool] | None:
-    """Try to match an ACL header line.
+def _read_acl(
+    result: ShowAccessListsResult,
+    header: re.Match[str],
+    rows: list[str],
+    *,
+    strict: bool,
+) -> None:
+    name, acl_type = header["name"], header["type"]
+    if acl_type.startswith("Extended MAC"):
+        for row in rows:
+            if not _MAC_RULE.fullmatch(row):
+                raise ValueError(f"Invalid MAC rule: {row}")
+        add(
+            result.setdefault("mac_access_lists", {}),
+            name,
+            MacAccessList(type=acl_type, entries=rows),
+            header[0],
+        )
+        return
 
-    Returns:
-        Tuple of (name, type, is_ipv6) if a header was matched, else None.
-    """
-    header_match = _IPV4_HEADER_RE.match(stripped)
-    if header_match:
-        return header_match.group("name"), header_match.group("type"), False
-
-    header_match = _IPV6_HEADER_RE.match(stripped)
-    if header_match:
-        return header_match.group("name"), header_match.group("type"), True
-
-    return None
+    acl = AccessList(type=acl_type, entries={})
+    add(result["access_lists"], name, acl, header[0])
+    if header["flag"] == "per-user":
+        acl["per_user"] = True
+    elif header["flag"] == "downloaded":
+        acl["downloaded"] = True
+    for row in rows:
+        rule = _MISSING_MATCH_COUNT.sub("", row) if strict else row
+        entry = (
+            _parse_ipv6_ace(rule, expanded=strict)
+            if acl_type.startswith("IPv6")
+            else _parse_ipv4_ace(rule, acl_type, expanded=strict)
+        )
+        if entry:
+            add(acl["entries"], str(entry["sequence"]), entry, row)
+        elif strict:
+            raise ValueError(f"Invalid ACL entry: {row}")
 
 
 @register(OS.CISCO_IOSXE, r"show ip access-list (?P<acl>[^\s|]+)")
@@ -169,8 +274,7 @@ class ShowAccessListsParser(
 ):
     """Parser for 'show access-lists' on IOS-XE.
 
-    Handles both Extended/Standard IP access lists and IPv6 access lists
-    in a single unified output.
+    Read numbered IP rules and ordered MAC rules in the same report.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
@@ -190,44 +294,23 @@ class ShowAccessListsParser(
         Raises:
             ValueError: If no access lists found in output.
         """
-        access_lists: dict[str, AccessList] = {}
-        current_name: str | None = None
-        current_type: str | None = None
-        is_ipv6 = False
-
-        for line in output.splitlines():
-            stripped = line.strip()
-            if not stripped:
-                continue
-
-            header = _try_header(stripped)
-            if header:
-                current_name, current_type, is_ipv6 = header
-                if current_name in access_lists:
-                    raise ValueError(f"Ambiguous ACL name: {current_name}")
-                access_lists[current_name] = {
-                    "type": current_type,
-                    "entries": {},
-                }
-                continue
-
-            if current_name is None or current_type is None:
-                continue
-
-            if is_ipv6:
-                entry = _parse_ipv6_ace(stripped)
-            else:
-                entry = _parse_ipv4_ace(stripped, current_type)
-
-            if entry:
-                seq_key = str(entry["sequence"])
-                entries = access_lists[current_name]["entries"]
-                if seq_key in entries:
-                    raise ValueError(f"Duplicate sequence {seq_key} in {current_name}")
-                entries[seq_key] = entry
-
-        if not access_lists:
-            msg = "No access lists found in output"
-            raise ValueError(msg)
-
-        return {"access_lists": access_lists}
+        body = command_body(output, r"show (?:ip )?access-lists?(?: \S+)?")
+        lines = [line.strip() for line in body.splitlines() if line.strip()]
+        headers = [
+            (i, m) for i, line in enumerate(lines) if (m := _HEADER.fullmatch(line))
+        ]
+        if not headers:
+            raise ValueError("No access lists found in output")
+        # Legacy IP-only reports allow unrelated diagnostic lines.
+        strict = any(
+            m["flag"]
+            or m["type"].startswith(("IPv6 FQDN", "Role-based", "Extended MAC"))
+            for _, m in headers
+        )
+        if strict and headers[0][0]:
+            raise ValueError(f"Unexpected row before ACL: {lines[0]}")
+        result = ShowAccessListsResult(access_lists={})
+        ends = [i for i, _ in headers[1:]] + [len(lines)]
+        for (start, header), end in zip(headers, ends, strict=True):
+            _read_acl(result, header, lines[start + 1 : end], strict=strict)
+        return result

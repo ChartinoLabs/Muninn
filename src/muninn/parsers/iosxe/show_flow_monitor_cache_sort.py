@@ -14,7 +14,7 @@ from muninn.utils import canonical_interface_name
 
 from ._command_output import command_body
 from ._fields import CELL, counter_value, is_placeholder, read_fields
-from .show_flow_monitor_cache import TableCounters, _table_cells
+from .show_flow_monitor_cache import _CONNECTION_LABELS, TableCounters, _table_cells
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_flow_monitor_cache_sort import (
@@ -98,23 +98,7 @@ _LABELS = {
     "COUNTER BYTES LAYER2 LONG": "layer2_long_bytes",
     "TIMESTAMP ABS FIRST": "timestamp_abs_first",
     "TIMESTAMP ABS LAST": "timestamp_abs_last",
-    **{
-        label: label.lower().replace(" ", "_")
-        for label in (
-            "CONNECTION IPV4 INITIATOR ADDRESS",
-            "CONNECTION IPV4 RESPONDER ADDRESS",
-            "CONNECTION RESPONDER PORT",
-            "FLOW OBSPOINT ID",
-            "APPLICATION NAME",
-            "CONNECTION INITIATOR",
-            "CONNECTION COUNT NEW",
-            "CONNECTION SERVER PACKETS COUNTER",
-            "CONNECTION CLIENT PACKETS COUNTER",
-            "CONNECTION INITIATOR PORT",
-            "CONNECTION SERVER NETWORK BYTES COUNTER",
-            "CONNECTION CLIENT NETWORK BYTES COUNTER",
-        )
-    },
+    **_CONNECTION_LABELS,
     "FLOW DIRECTION": "direction",
     "FLOW CTS SOURCE GROUP TAG": "cts_source_group_tag",
 }

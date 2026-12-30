@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 MethodName = Annotated[str, SchemaDoc("Runnable method name.")]
 
 _HEADER = (
-    r"Interface\s+(?P<mac>MAC Address)\s+Method\s+"
+    r"Interface\s+(?P<mac>MAC Address|Identifier)\s+Method\s+"
     r"(?P<domain>Domain)\s+(?P<status>Status)\s+(?P<fg>Fg)\s+(?P<id>Session ID)"
 )
 _ROW = rf"({INTERFACE_NAME})\s*({MAC_ADDRESS}|\(unknown\))(?:\s+.*)?"

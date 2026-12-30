@@ -100,7 +100,7 @@ def uplink_fields(
     return read_fields(lines, labels, counters, strict=True)
 
 
-_PAIR = rf"(?:\(\s*({NUMBER})\s+({NUMBER})\s*\)|{PLACEHOLDER})"
+_PAIR = rf"(?:\(\s*({NUMBER})(?:\s*,\s*|\s+)({NUMBER})\s*\)|{PLACEHOLDER})"
 _PAIR_NAMES = ("ip_assign", "ip_state", "route", "static", "score", "allowed")
 
 
@@ -110,7 +110,10 @@ def _active_row(row: re.Match[str], *, extended: bool) -> ActiveEntry:
         if value is None or is_placeholder(value):
             continue
         if key in {"created", "svi", "initialized"}:
-            data[key] = flag(value)
+            setting = flag(value)
+            if "," in row[0] and isinstance(setting, str):
+                raise ValueError(f"Invalid {key} flag: {row[0]}")
+            data[key] = setting
         elif key == "state" and value.isdecimal():
             data[key] = int(value)
         else:
@@ -164,7 +167,7 @@ def active_table(lines: list[str], *, ports: bool) -> dict[str, ActiveEntry]:
     )
     entries: dict[str, ActiveEntry] = {}
     starts = [m.start() for m in re.finditer(r"\S+", lines[0])]
-    if ports:
+    if ports and "," not in lines[1]:
         starts[1] -= 1  # Four-digit UIDs begin one space before the label.
     rows = port_lines(lines[1:], 0, starts[1]) if ports else lines[1:]
     for line in rows:

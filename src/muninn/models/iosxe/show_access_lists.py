@@ -88,6 +88,15 @@ class AccessListModel(MuninnModel):
     entries: dict[
         Annotated[str, SchemaDoc(text="Entry sequence number.")], AccessListEntryModel
     ]
+    downloaded: bool | None = None
+    per_user: bool | None = None
+
+
+class MacAccessListModel(MuninnModel):
+    """MAC rules have no sequence numbers and retain their evaluation order."""
+
+    type: str
+    entries: list[str]
 
 
 class ShowAccessListsModel(MuninnModel):
@@ -96,6 +105,13 @@ class ShowAccessListsModel(MuninnModel):
     access_lists: dict[
         Annotated[str, SchemaDoc(text="Access list name or number.")], AccessListModel
     ]
+    mac_access_lists: (
+        dict[
+            Annotated[str, SchemaDoc(text="Access list name or number.")],
+            MacAccessListModel,
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

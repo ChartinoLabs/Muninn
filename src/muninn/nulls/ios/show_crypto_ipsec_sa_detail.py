@@ -9,7 +9,7 @@ from muninn.schema import SchemaDoc
 
 
 class EspAssociationWithNulls(TypedDict):
-    """An ESP association keyed by SPI or connection ID."""
+    """An ESP or AH association keyed by SPI or connection ID."""
 
     spi_decimal: int | None
     transform: str | None
@@ -53,12 +53,36 @@ class SelectorWithNulls(TypedDict):
     pfs: str | None
     dh_group: str | None
     pqc_key_exchange: str | None
+    inbound_ah_sas: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
+                ),
+            ],
+            EspAssociationWithNulls,
+        ]
+        | None
+    )
+    outbound_ah_sas: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
+                ),
+            ],
+            EspAssociationWithNulls,
+        ]
+        | None
+    )
     inbound_esp_sas: (
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable."
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
                 ),
             ],
             EspAssociationWithNulls,
@@ -70,7 +94,7 @@ class SelectorWithNulls(TypedDict):
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable."
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
                 ),
             ],
             EspAssociationWithNulls,
@@ -84,6 +108,7 @@ class InterfaceEntryWithNulls(TypedDict):
 
     crypto_map: str | None
     local_address: str | None
+    ipsecv6_policy_name: str | None
     selectors: (
         dict[
             Annotated[
