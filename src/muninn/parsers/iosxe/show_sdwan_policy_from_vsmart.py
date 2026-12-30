@@ -143,6 +143,7 @@ class VpnPolicy(TypedDict):
 
     sequences: NotRequired[dict[SequenceNumber, PolicySequence]]
     default_action: NotRequired[str]
+    default_action_sla_class: NotRequired[str]
 
 
 class Policy(TypedDict):
@@ -316,6 +317,7 @@ _FIELDS = {
     },
     "VpnPolicy": {
         "default-action": "str",
+        "default-action sla-class": "str",
     },
     "Policy": {
         "direction": "str",
