@@ -537,6 +537,7 @@ _NOTHING_TO_REPORT = {
         r"|No interfaces found\."
         r"|Prefix-list with the last deletion/insertion NOT present"
         r"|LABEL-MIN\s+LABEL_MAX\s+STATE\s+DEFAULT"
+        r"|% No entries found\."
         r"|(?:Flags: I -- IGMP snooping[^\n]*(?:\n[ \t]+E -- EVPN sync)?\s+)?"
         r"Vlan\s+Group(?:/source)?\s+Type\s+Version\s+Port List\s+-+"
         r"|VLAN\s+SVI_MTU\s+MinMTU\(port\)\s+MaxMTU\(port\)\s+MTU_Mismatch(?:\s+-+){5}"

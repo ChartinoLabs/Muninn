@@ -68,6 +68,12 @@ class OmpPeerDetailModel(MuninnModel):
     mcast_routes_received: int | None = None
     mcast_routes_installed: int | None = None
     mcast_routes_sent: int | None = None
+    l2_services_received: int | None = None
+    l2_services_installed: int | None = None
+    l2_services_sent: int | None = None
+    l2_routes_received: int | None = None
+    l2_routes_installed: int | None = None
+    l2_routes_sent: int | None = None
 
 
 class ShowSdwanOmpPeersDetailModel(MuninnModel):

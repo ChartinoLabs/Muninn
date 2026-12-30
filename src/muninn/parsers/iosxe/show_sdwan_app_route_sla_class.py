@@ -92,6 +92,9 @@ class ShowSdwanAppRouteSlaClassParser(
         rows = read_rows(output, r"sdwan app-route sla-class(?: name \S+)?")
         result = ShowSdwanAppRouteSlaClassResult(sla_classes={})
         heading = ""
+        # Some releases print the APP PROBE CLASS ID heading on two lines.
+        if rows and rows[0] == "APP PROBE":
+            rows.popleft()
         if rows and rows[0].startswith("INDEX"):
             heading = read_heading(
                 rows,

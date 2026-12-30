@@ -76,6 +76,12 @@ class OmpPeerDetail(TypedDict):
     mcast_routes_received: NotRequired[int]
     mcast_routes_installed: NotRequired[int]
     mcast_routes_sent: NotRequired[int]
+    l2_services_received: NotRequired[int]
+    l2_services_installed: NotRequired[int]
+    l2_services_sent: NotRequired[int]
+    l2_routes_received: NotRequired[int]
+    l2_routes_installed: NotRequired[int]
+    l2_routes_sent: NotRequired[int]
 
 
 class ShowSdwanOmpPeersDetailResult(TypedDict):
@@ -138,6 +144,12 @@ _FIELDS = {
     "mcast-routes-received": "number",
     "mcast-routes-installed": "number",
     "mcast-routes-sent": "number",
+    "l2-services-received": "number",
+    "l2-services-installed": "number",
+    "l2-services-sent": "number",
+    "l2-routes-received": "number",
+    "l2-routes-installed": "number",
+    "l2-routes-sent": "number",
 }
 
 
