@@ -48,6 +48,20 @@ class AddressCountsModel(MuninnModel):
     duplicate: int | None = None
 
 
+class DelayTimerModel(MuninnModel):
+    """Multihoming delay timer length and state."""
+
+    seconds: int
+    state: str
+
+
+class BringupRateModel(MuninnModel):
+    """Number of interfaces brought up in each interval."""
+
+    interfaces: int
+    seconds: int
+
+
 class LearningTimersModel(MuninnModel):
     """IP local learning timers."""
 
@@ -69,6 +83,8 @@ class ShowL2vpnEvpnSummaryModel(MuninnModel):
     global_replication_type: str | None = None
     arp_nd_flooding_suppression: str | None = None
     connectivity_to_core: str | None = None
+    bgp_core_status: str | None = None
+    core_link_status: str | None = None
     mac_duplication: DuplicationModel | None = None
     mac_addresses: AddressCountsModel | None = None
     ip_duplication: DuplicationModel | None = None
@@ -77,6 +93,14 @@ class ShowL2vpnEvpnSummaryModel(MuninnModel):
     default_gateway_addresses: AddressCountsModel | None = None
     max_route_targets_per_ead_es_route: int | None = None
     multi_home_aliasing: str | None = None
+    multi_home_send_proxy_mac_ip: str | None = None
+    multi_home_device_id: str | None = None
+    multi_home_peering_adjacent: str | None = None
+    multihoming_irb_delay_timer: DelayTimerModel | None = None
+    multihoming_irb_bringup_rate: BringupRateModel | None = None
+    multihoming_l2_access_delay_timer: DelayTimerModel | None = None
+    multihoming_l2_access_bringup_rate: BringupRateModel | None = None
+    ip_local_learning_tracking: str | None = None
     global_ip_local_learn: str | None = None
     ip_local_learning_limits_per_mac: (
         dict[
@@ -88,6 +112,8 @@ class ShowL2vpnEvpnSummaryModel(MuninnModel):
     ip_local_learning_timers: LearningTimersModel | None = None
     auto_route_target: str | None = None
     advertise_multicast: str | None = None
+    global_anycast_gateway_mac: str | None = None
+    mac_only_advertisement: str | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

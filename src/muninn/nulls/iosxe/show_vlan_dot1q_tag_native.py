@@ -18,6 +18,11 @@ class NativeVlanTaggingWithNulls(TypedDict):
 class ShowVlanDot1qTagNativeResultWithNulls(TypedDict):
     """Parsed 'show vlan dot1q tag native' output."""
 
-    interfaces: dict[
-        Annotated[str, SchemaDoc(text="Interface name.")], NativeVlanTaggingWithNulls
-    ]
+    native_vlan_tagging: str | None
+    interfaces: (
+        dict[
+            Annotated[str, SchemaDoc(text="Interface name.")],
+            NativeVlanTaggingWithNulls,
+        ]
+        | None
+    )

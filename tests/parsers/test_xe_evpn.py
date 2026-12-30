@@ -102,19 +102,18 @@ def test_prompts(runtime: Muninn) -> None:
 
 
 def test_gateway_columns(runtime: Muninn) -> None:
-    """Keep an empty status, VLAN, and source separate from the identifying fields."""
+    """Keep an empty status and VLAN separate from the identifying fields."""
     command = "show l2vpn evpn default-gateway"
     output = (
-        _capture(command)
-        .replace("  Y   ", "      ")
-        .replace("201   a0", "      a0")
-        .replace("Vl201", "")
+        _capture(command).replace("  Y   ", "      ").replace("201   a0", "      a0")
     )
     ip = "2001:db8:abcd:abcd:abcd:abcd:abcd:1234"
     output = output.replace("2001:DB8:201::201         ", ip + "\n" + " " * 32)
     entries = runtime.parse("iosxe", command, output)["evis"]["1"]
-    assert entries["192.168.1.201"]["a0f8.4910.bccc"] == {}
-    assert entries[ip]["380e.4d9b.6a48"] == {"vlan": 201, "source": "10.2.2.20"}
+    assert entries["192.168.1.201"]["a0f8.4910.bccc"] == {"VLAN201": {}}
+    assert entries[ip]["380e.4d9b.6a48"] == {"10.2.2.20": {"vlan": 201}}
+    with pytest.raises(ParseError):
+        runtime.parse("iosxe", command, output.replace("Vl201", ""))
 
 
 def test_segment_columns(runtime: Muninn) -> None:

@@ -20,21 +20,28 @@ GatewayAddress = Annotated[str, SchemaDoc("Default gateway IP address.")]
 MacAddress = Annotated[str, SchemaDoc("Default gateway MAC address.")]
 
 
+GatewaySource = Annotated[
+    str, SchemaDoc("Local interface or remote address advertising the gateway.")
+]
+
+
 class GatewayEntry(TypedDict):
-    """Validity and source of a default gateway advertisement."""
+    """Validity and VLAN of a default gateway advertisement."""
 
     valid: NotRequired[str]
     vlan: NotRequired[int]
-    source: NotRequired[str]
 
 
 class ShowL2vpnEvpnDefaultGatewayResult(TypedDict):
-    """Gateway advertisements by EVI, IP address, and MAC address."""
+    """Gateway advertisements by EVI, IP address, MAC address, and source."""
 
-    evis: dict[Evi, dict[GatewayAddress, dict[MacAddress, GatewayEntry]]]
+    evis: dict[
+        Evi,
+        dict[GatewayAddress, dict[MacAddress, dict[GatewaySource, GatewayEntry]]],
+    ]
 
 
-def _gateway(line: str, starts: list[int]) -> tuple[str, str, str, GatewayEntry]:
+def _gateway(line: str, starts: list[int]) -> tuple[str, str, str, str, GatewayEntry]:
     try:
         tokens = line.split()
         valid, address, evi, vlan, mac, source = (
@@ -45,6 +52,7 @@ def _gateway(line: str, starts: list[int]) -> tuple[str, str, str, GatewayEntry]
             not evi.isdecimal()
             or not MAC_ADDRESS_RE.fullmatch(mac)
             or len(valid.split()) > 1
+            or not present(source)
             or len(source.split()) > 1
         ):
             raise ValueError
@@ -53,13 +61,11 @@ def _gateway(line: str, starts: list[int]) -> tuple[str, str, str, GatewayEntry]
             entry["valid"] = valid
         if present(vlan):
             entry["vlan"] = int(vlan)
-        if present(source):
-            entry["source"] = (
-                interface(source) if INTERFACE_NAME_RE.fullmatch(source) else source
-            )
+        if INTERFACE_NAME_RE.fullmatch(source):
+            source = interface(source)
     except ValueError as exc:
         raise ValueError(f"Invalid default gateway: {line}") from exc
-    return evi, address, mac, entry
+    return evi, address, mac, source, entry
 
 
 @register(OS.CISCO_IOSXE, "show l2vpn evpn default-gateway")
@@ -74,7 +80,7 @@ class ShowL2vpnEvpnDefaultGatewayParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowL2vpnEvpnDefaultGatewayResult:
-        """Keep each MAC advertising the same default gateway address."""
+        """Keep each source advertising the same default gateway address."""
         rows = lines(output, aligned=True)
         header = next(rows, "")
         if (
@@ -88,9 +94,9 @@ class ShowL2vpnEvpnDefaultGatewayParser(
             for key in ("Valid", "Default", "EVI", "VLAN", "MAC", "Source")
         ]
         for line in table_rows(rows, starts[2]):
-            evi, address, mac, entry = _gateway(line, starts)
-            bindings = result["evis"].setdefault(evi, {}).setdefault(address, {})
-            add(bindings, mac, entry, line)
+            evi, address, mac, source, entry = _gateway(line, starts)
+            macs = result["evis"].setdefault(evi, {}).setdefault(address, {})
+            add(macs.setdefault(mac, {}), source, entry, line)
         if not result["evis"]:
             raise ValueError("No EVPN default gateways")
         return result

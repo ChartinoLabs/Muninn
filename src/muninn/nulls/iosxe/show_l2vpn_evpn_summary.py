@@ -46,6 +46,20 @@ class AddressCountsWithNulls(TypedDict):
     duplicate: int | None
 
 
+class DelayTimerWithNulls(TypedDict):
+    """Multihoming delay timer length and state."""
+
+    seconds: int
+    state: str
+
+
+class BringupRateWithNulls(TypedDict):
+    """Number of interfaces brought up in each interval."""
+
+    interfaces: int
+    seconds: int
+
+
 class LearningTimersWithNulls(TypedDict):
     """IP local learning timers."""
 
@@ -67,6 +81,8 @@ class ShowL2vpnEvpnSummaryResultWithNulls(TypedDict):
     global_replication_type: str | None
     arp_nd_flooding_suppression: str | None
     connectivity_to_core: str | None
+    bgp_core_status: str | None
+    core_link_status: str | None
     mac_duplication: DuplicationWithNulls | None
     mac_addresses: AddressCountsWithNulls | None
     ip_duplication: DuplicationWithNulls | None
@@ -75,6 +91,14 @@ class ShowL2vpnEvpnSummaryResultWithNulls(TypedDict):
     default_gateway_addresses: AddressCountsWithNulls | None
     max_route_targets_per_ead_es_route: int | None
     multi_home_aliasing: str | None
+    multi_home_send_proxy_mac_ip: str | None
+    multi_home_device_id: str | None
+    multi_home_peering_adjacent: str | None
+    multihoming_irb_delay_timer: DelayTimerWithNulls | None
+    multihoming_irb_bringup_rate: BringupRateWithNulls | None
+    multihoming_l2_access_delay_timer: DelayTimerWithNulls | None
+    multihoming_l2_access_bringup_rate: BringupRateWithNulls | None
+    ip_local_learning_tracking: str | None
     global_ip_local_learn: str | None
     ip_local_learning_limits_per_mac: (
         dict[
@@ -86,3 +110,5 @@ class ShowL2vpnEvpnSummaryResultWithNulls(TypedDict):
     ip_local_learning_timers: LearningTimersWithNulls | None
     auto_route_target: str | None
     advertise_multicast: str | None
+    global_anycast_gateway_mac: str | None
+    mac_only_advertisement: str | None

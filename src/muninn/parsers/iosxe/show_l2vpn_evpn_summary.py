@@ -48,6 +48,20 @@ class AddressCounts(TypedDict):
     duplicate: NotRequired[int]
 
 
+class DelayTimer(TypedDict):
+    """Multihoming delay timer length and state."""
+
+    seconds: int
+    state: str
+
+
+class BringupRate(TypedDict):
+    """Number of interfaces brought up in each interval."""
+
+    interfaces: int
+    seconds: int
+
+
 class LearningTimers(TypedDict):
     """IP local learning timers."""
 
@@ -69,6 +83,8 @@ class ShowL2vpnEvpnSummaryResult(TypedDict):
     global_replication_type: NotRequired[str]
     arp_nd_flooding_suppression: NotRequired[str]
     connectivity_to_core: NotRequired[str]
+    bgp_core_status: NotRequired[str]
+    core_link_status: NotRequired[str]
     mac_duplication: NotRequired[Duplication]
     mac_addresses: NotRequired[AddressCounts]
     ip_duplication: NotRequired[Duplication]
@@ -77,11 +93,21 @@ class ShowL2vpnEvpnSummaryResult(TypedDict):
     default_gateway_addresses: NotRequired[AddressCounts]
     max_route_targets_per_ead_es_route: NotRequired[int]
     multi_home_aliasing: NotRequired[str]
+    multi_home_send_proxy_mac_ip: NotRequired[str]
+    multi_home_device_id: NotRequired[str]
+    multi_home_peering_adjacent: NotRequired[str]
+    multihoming_irb_delay_timer: NotRequired[DelayTimer]
+    multihoming_irb_bringup_rate: NotRequired[BringupRate]
+    multihoming_l2_access_delay_timer: NotRequired[DelayTimer]
+    multihoming_l2_access_bringup_rate: NotRequired[BringupRate]
+    ip_local_learning_tracking: NotRequired[str]
     global_ip_local_learn: NotRequired[str]
     ip_local_learning_limits_per_mac: NotRequired[dict[AddressFamily, int]]
     ip_local_learning_timers: NotRequired[LearningTimers]
     auto_route_target: NotRequired[str]
     advertise_multicast: NotRequired[str]
+    global_anycast_gateway_mac: NotRequired[str]
+    mac_only_advertisement: NotRequired[str]
 
 
 def _bgp(value: str) -> Bgp:
@@ -108,6 +134,16 @@ def _duplication(value: str) -> Duplication:
     return settings
 
 
+def _bringup_rate(value: str) -> BringupRate:
+    match = re.fullmatch(r"(\d+) interfaces? every (\d+) seconds?", value)
+    if not match:
+        raise ValueError("Invalid bringup rate")
+    return BringupRate(interfaces=int(match[1]), seconds=int(match[2]))
+
+
+_DELAY_TIMER = re.compile(
+    r"Multihoming (IRB|L2 access) interface delay timer \((\d+) seconds\) (.+)"
+)
 _FIELDS: Fields = {
     "Vlans": ("vlans", int),
     "Bridge Domains": ("bridge_domains", int),
@@ -117,6 +153,8 @@ _FIELDS: Fields = {
     "Global Replication Type": ("global_replication_type", str),
     "ARP/ND Flooding Suppression": ("arp_nd_flooding_suppression", str),
     "Connectivity to Core": ("connectivity_to_core", str),
+    "BGP core status": ("bgp_core_status", str),
+    "Core link status": ("core_link_status", str),
     "MAC Duplication": ("mac_duplication", _duplication),
     "IP Duplication": ("ip_duplication", _duplication),
     "Advertise Default Gateway": ("advertise_default_gateway", str),
@@ -125,9 +163,23 @@ _FIELDS: Fields = {
         int,
     ),
     "Multi-home aliasing": ("multi_home_aliasing", str),
+    "Multi-home send proxy MAC/IP": ("multi_home_send_proxy_mac_ip", str),
+    "Multi-home device ID": ("multi_home_device_id", str),
+    "Multi-home peering adjacent": ("multi_home_peering_adjacent", str),
+    "Multihoming IRB interface bringup rate": (
+        "multihoming_irb_bringup_rate",
+        _bringup_rate,
+    ),
+    "Multihoming L2 access interface bringup rate": (
+        "multihoming_l2_access_bringup_rate",
+        _bringup_rate,
+    ),
+    "IP local learning tracking": ("ip_local_learning_tracking", str),
     "Global IP Local Learn": ("global_ip_local_learn", str),
     "Auto route-target": ("auto_route_target", str),
     "Advertise Multicast": ("advertise_multicast", str),
+    "Global Anycast Gateway MAC": ("global_anycast_gateway_mac", str),
+    "MAC Only Advertisement": ("mac_only_advertisement", str),
 }
 
 
@@ -196,6 +248,10 @@ class ShowL2vpnEvpnSummaryParser(
                 if sep:
                     read_field(section, {label: ("total", int)}, line)
                 add(result, key, section, line)
+            elif match := _DELAY_TIMER.fullmatch(line):
+                key = match[1].lower().replace(" ", "_")
+                timer = DelayTimer(seconds=int(match[2]), state=match[3])
+                add(result, f"multihoming_{key}_delay_timer", timer, line)
             elif label in fields:
                 read_field(section, fields, line)
             else:

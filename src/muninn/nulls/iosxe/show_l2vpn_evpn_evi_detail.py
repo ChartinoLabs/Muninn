@@ -22,6 +22,9 @@ class RouteCountsWithNulls(TypedDict):
     mac_ip: int | None
     imet: int | None
     ead: int | None
+    smet: int | None
+    join_sync: int | None
+    leave_sync: int | None
 
 
 class PortDetailWithNulls(TypedDict):
@@ -71,6 +74,7 @@ class DomainWithNulls(TypedDict):
     l3_vni: int | None
     vtep_ip: str | None
     secondary_vtep_ip: str | None
+    originating_router: str | None
     mcast_ip: str | None
     vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], IrbWithNulls] | None
     pseudoports: (
@@ -97,11 +101,13 @@ class InstanceWithNulls(TypedDict):
     state: str | None
     replication_type: str | None
     encapsulation: str | None
+    multihoming_aliasing: str | None
     ip_local_learn: str | None
     advertise_default_gateway: str | None
     re_originate_rt5: str | None
     advertise_multicast: str | None
     ar_flood_suppress: str | None
+    advertise_mac_only: str | None
     vlans: dict[Annotated[str, SchemaDoc(text="VLAN ID.")], DomainWithNulls] | None
     bridge_domains: (
         dict[Annotated[str, SchemaDoc(text="Bridge domain ID.")], DomainWithNulls]
