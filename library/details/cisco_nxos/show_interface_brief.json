@@ -89,6 +89,21 @@
           }
         },
         {
+          "name": "LoopbackEntry",
+          "fields": {
+            "status": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "description": {
+              "type": "str",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        {
           "name": "ManagementEntry",
           "fields": {
             "status": {
@@ -98,12 +113,12 @@
             },
             "speed": {
               "type": "int",
-              "required": true,
+              "required": false,
               "description": null
             },
             "mtu": {
               "type": "int",
-              "required": true,
+              "required": false,
               "description": null
             },
             "vrf": {
@@ -112,21 +127,6 @@
               "description": null
             },
             "ip_address": {
-              "type": "str",
-              "required": false,
-              "description": null
-            }
-          }
-        },
-        {
-          "name": "LoopbackEntry",
-          "fields": {
-            "status": {
-              "type": "str",
-              "required": true,
-              "description": null
-            },
-            "description": {
               "type": "str",
               "required": false,
               "description": null
@@ -288,6 +288,17 @@
         "Vlan200": {
           "status": "up",
           "secondary_vlan": "100(community)"
+        }
+      }
+    },
+    {
+      "name": "Down management interface without a reported speed",
+      "input": "--------------------------------------------------------------------------------\nPort   VRF          Status IP Address                              Speed    MTU\n--------------------------------------------------------------------------------\nmgmt0  --           down   10.2.14.39                              --       1500\n--------------------------------------------------------------------------------",
+      "expected": {
+        "mgmt0": {
+          "status": "down",
+          "mtu": 1500,
+          "ip_address": "10.2.14.39"
         }
       }
     }

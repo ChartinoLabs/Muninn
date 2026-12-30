@@ -4,6 +4,11 @@
   "schema": {
     "name": "ShowLicenseUsageResult",
     "fields": {
+      "license_authorization_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "licenses": {
         "type": {
           "type": "dict",
@@ -14,12 +19,32 @@
             "fields": {
               "installed": {
                 "type": "bool",
-                "required": true,
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "enforcement_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "license_type": {
+                "type": "str",
+                "required": false,
                 "description": null
               },
               "status": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "license_count": {
@@ -76,6 +101,23 @@
             "status": "in use"
           }
         }
+      }
+    },
+    {
+      "name": "License authorization and per-package usage details",
+      "input": "\nLicense Authorization:\n  Status: Not Applicable\n\n(LAN_ENTERPRISE_SERVICES_PKG):\n  Description: LAN license for Nexus 9300-XF\n  Count: 1\n  Version: 1.0\n  Status: IN USE\n  Enforcement Type: NOT ENFORCED\n  License Type: Generic",
+      "expected": {
+        "licenses": {
+          "LAN_ENTERPRISE_SERVICES_PKG": {
+            "description": "LAN license for Nexus 9300-XF",
+            "license_count": 1,
+            "version": "1.0",
+            "status": "IN USE",
+            "enforcement_type": "NOT ENFORCED",
+            "license_type": "Generic"
+          }
+        },
+        "license_authorization_status": "Not Applicable"
       }
     }
   ]

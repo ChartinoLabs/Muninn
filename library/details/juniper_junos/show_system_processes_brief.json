@@ -4,34 +4,219 @@
   "schema": {
     "name": "ShowSystemProcessesBriefResult",
     "fields": {
+      "nodes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Node location.",
+          "value": {
+            "name": "NodeSummary",
+            "fields": {
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "users": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "load_avg_1min": {
+                "type": "float",
+                "required": true,
+                "description": null
+              },
+              "load_avg_5min": {
+                "type": "float",
+                "required": true,
+                "description": null
+              },
+              "load_avg_15min": {
+                "type": "float",
+                "required": true,
+                "description": null
+              },
+              "processes": {
+                "type": {
+                  "name": "TasksSummary",
+                  "fields": {
+                    "total": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "running": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "sleeping": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "stopped": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "zombie": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "cpu": {
+                "type": {
+                  "name": "CpuSummary",
+                  "fields": {
+                    "user": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "system": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "nice": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "idle": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "io_wait": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "hardware_irq": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "software_irq": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "steal": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "memory_mib": {
+                "type": {
+                  "name": "MemorySummary",
+                  "fields": {
+                    "total": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "used": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "buff_cache": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "swap_mib": {
+                "type": {
+                  "name": "SwapSummary",
+                  "fields": {
+                    "total": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "used": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    },
+                    "avail_mem": {
+                      "type": "float",
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "last_pid": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       },
       "load_avg_1min": {
         "type": "float",
-        "required": true,
+        "required": false,
         "description": null
       },
       "load_avg_5min": {
         "type": "float",
-        "required": true,
+        "required": false,
         "description": null
       },
       "load_avg_15min": {
         "type": "float",
-        "required": true,
+        "required": false,
         "description": null
       },
       "uptime": {
         "type": "str",
-        "required": true,
+        "required": false,
         "description": null
       },
       "time": {
         "type": "str",
-        "required": true,
+        "required": false,
         "description": null
       },
       "processes": {
@@ -65,7 +250,7 @@
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       },
       "cpu": {
@@ -99,7 +284,7 @@
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       },
       "memory": {
@@ -133,7 +318,7 @@
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       },
       "swap": {
@@ -152,7 +337,7 @@
             }
           }
         },
-        "required": true,
+        "required": false,
         "description": null
       }
     }
@@ -192,6 +377,125 @@
         "swap": {
           "total_mb": 12288,
           "free_mb": 12288
+        }
+      }
+    },
+    {
+      "name": "Junos Evolved top summaries for the FPC and routing engines",
+      "input": "-------------------------------\nnode: fpc0\n-------------------------------\ntop - 00:49:18 up 149 days,  5:29,  0 users,  load average: 0.85, 1.08, 0.99\nTasks: 271 total,   1 running, 270 sleeping,   0 stopped,   0 zombie\n%Cpu(s):  2.0 us,  0.8 sy,  0.0 ni, 97.3 id,  0.0 wa,  0.0 hi,  0.0 si,  0.0 st\nMiB Mem :  31554.4 total,  17292.4 free,  10600.3 used,   3661.7 buff/cache\nMiB Swap:    100.0 total,    100.0 free,      0.0 used.  19854.3 avail Mem\n-------------------------------\nnode: re0\n-------------------------------\ntop - 00:49:18 up 149 days,  5:32,  1 user,  load average: 1.01, 0.97, 0.93\nTasks: 536 total,   1 running, 533 sleeping,   0 stopped,   2 zombie\n%Cpu(s):  1.5 us,  0.3 sy,  0.0 ni, 97.6 id,  0.0 wa,  0.3 hi,  0.3 si,  0.0 st\nMiB Mem : 128191.6 total,  65543.4 free,  17551.4 used,  45096.8 buff/cache\nMiB Swap:   8192.0 total,   8192.0 free,      0.0 used. 108490.7 avail Mem\n-------------------------------\nnode: re1\n-------------------------------\ntop - 00:49:18 up 149 days,  5:32,  0 users,  load average: 0.30, 0.29, 0.27\nTasks: 407 total,   1 running, 406 sleeping,   0 stopped,   0 zombie\n%Cpu(s):  2.1 us,  2.7 sy,  0.0 ni, 94.6 id,  0.0 wa,  0.3 hi,  0.3 si,  0.0 st\nMiB Mem : 128191.6 total,  93230.9 free,   6286.2 used,  28674.5 buff/cache\nMiB Swap:   4096.0 total,   1131.7 free,   2964.2 used. 119812.1 avail Mem\n\n{master}\n",
+      "expected": {
+        "nodes": {
+          "fpc0": {
+            "time": "00:49:18",
+            "uptime": "149 days,  5:29",
+            "users": 0,
+            "load_avg_1min": 0.85,
+            "load_avg_5min": 1.08,
+            "load_avg_15min": 0.99,
+            "processes": {
+              "total": 271,
+              "running": 1,
+              "sleeping": 270,
+              "stopped": 0,
+              "zombie": 0
+            },
+            "cpu": {
+              "user": 2.0,
+              "system": 0.8,
+              "nice": 0.0,
+              "idle": 97.3,
+              "io_wait": 0.0,
+              "hardware_irq": 0.0,
+              "software_irq": 0.0,
+              "steal": 0.0
+            },
+            "memory_mib": {
+              "total": 31554.4,
+              "free": 17292.4,
+              "used": 10600.3,
+              "buff_cache": 3661.7
+            },
+            "swap_mib": {
+              "total": 100.0,
+              "free": 100.0,
+              "used": 0.0,
+              "avail_mem": 19854.3
+            }
+          },
+          "re0": {
+            "time": "00:49:18",
+            "uptime": "149 days,  5:32",
+            "users": 1,
+            "load_avg_1min": 1.01,
+            "load_avg_5min": 0.97,
+            "load_avg_15min": 0.93,
+            "processes": {
+              "total": 536,
+              "running": 1,
+              "sleeping": 533,
+              "stopped": 0,
+              "zombie": 2
+            },
+            "cpu": {
+              "user": 1.5,
+              "system": 0.3,
+              "nice": 0.0,
+              "idle": 97.6,
+              "io_wait": 0.0,
+              "hardware_irq": 0.3,
+              "software_irq": 0.3,
+              "steal": 0.0
+            },
+            "memory_mib": {
+              "total": 128191.6,
+              "free": 65543.4,
+              "used": 17551.4,
+              "buff_cache": 45096.8
+            },
+            "swap_mib": {
+              "total": 8192.0,
+              "free": 8192.0,
+              "used": 0.0,
+              "avail_mem": 108490.7
+            }
+          },
+          "re1": {
+            "time": "00:49:18",
+            "uptime": "149 days,  5:32",
+            "users": 0,
+            "load_avg_1min": 0.3,
+            "load_avg_5min": 0.29,
+            "load_avg_15min": 0.27,
+            "processes": {
+              "total": 407,
+              "running": 1,
+              "sleeping": 406,
+              "stopped": 0,
+              "zombie": 0
+            },
+            "cpu": {
+              "user": 2.1,
+              "system": 2.7,
+              "nice": 0.0,
+              "idle": 94.6,
+              "io_wait": 0.0,
+              "hardware_irq": 0.3,
+              "software_irq": 0.3,
+              "steal": 0.0
+            },
+            "memory_mib": {
+              "total": 128191.6,
+              "free": 93230.9,
+              "used": 6286.2,
+              "buff_cache": 28674.5
+            },
+            "swap_mib": {
+              "total": 4096.0,
+              "free": 1131.7,
+              "used": 2964.2,
+              "avail_mem": 119812.1
+            }
+          }
         }
       }
     }

@@ -24,12 +24,12 @@
               },
               "size": {
                 "type": "int",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "date": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "type": {
@@ -43,14 +43,32 @@
         "required": true,
         "description": null
       },
+      "subdirectories": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Directory path including the filesystem.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "File or directory name.",
+            "value": {
+              "type": "ref",
+              "name": "FileEntry"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "total_bytes": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       },
       "free_bytes": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       }
     }
@@ -131,6 +149,314 @@
         },
         "total_bytes": 3519041536,
         "free_bytes": 1725112320
+      }
+    },
+    {
+      "name": "Recursive flash listing with nested and empty directories",
+      "input": "Directory of flash:/\n\n       -rw-        1465           Feb 28 07:12  .CloudInitLogs\n       -rw-           0           Sep 19  2022  .assetTags\n       -r--   509379353           Sep 19  2022  .boot-image.swi\n       -rw-         250           Feb 28 07:13  .veos-config-internal\n       -rw-         250           Feb 28 06:56  .veos-config-internal.save\n       -rw-        1155           Feb 28 07:11  AsuFastPktTransmit.log\n       -rw-         710           Feb 28 07:11  SsuRestore.log\n       -rw-         710           Feb 28 07:11  SsuRestoreLegacy.log\n       -rw-        1186           Sep 19  2022  arista5-default.txt\n       -rw-          24           Apr 13  2022  boot-config\n       -rw-        1251           Jul 21 04:15  rollback-0\n       -rw-        1418           Jul 21 04:15  startup-config\n       -rw-   509379353           Apr 13  2022  vEOS-lab.swi\n       -rw-          13           Sep 19  2022  zerotouch-config\n\nDirectory of flash:/.checkpoints\n\n       -rw-        1486           Jul 13 08:02  ckp-20240713-5\n       -rw-        1416           Jul 15 10:17  ckp-20240715-0\n       -rw-        1438           Jul 15 13:04  ckp-20240715-1\n       -rw-        1508           Jul 15 13:05  ckp-20240715-2\n       -rw-        1507           Jul 16 04:15  ckp-20240716-0\n       -rw-        1416           Jul 17 08:52  ckp-20240717-0\n       -rw-        1248           Jul 17 16:36  ckp-20240717-1\n       -rw-        1275           Jul 17 16:36  ckp-20240717-2\n       -rw-        1302           Jul 17 16:36  ckp-20240717-3\n       -rw-        1329           Jul 17 16:36  ckp-20240717-4\n       -rw-        1356           Jul 17 16:39  ckp-20240717-5\n       -rw-        1248           Jul 17 17:33  ckp-20240717-6\n       -rw-        1590           Jul 17 17:34  ckp-20240717-7\n       -rw-        1248           Jul 17 21:34  ckp-20240717-8\n       -rw-        1589           Jul 18 04:15  ckp-20240718-0\n       -rw-        1416           Jul 20 06:32  ckp-20240720-0\n       -rw-        1590           Jul 20 06:33  ckp-20240720-1\n       -rw-        1248           Jul 20 06:36  ckp-20240720-2\n       -rw-        1590           Jul 20 06:38  ckp-20240720-3\n       -rw-        1247           Jul 21 04:15  ckp-20240721-0\n\nDirectory of flash:/.extensions\n\nNo files in directory\n\nDirectory of flash:/.managed-config\n\nNo files in directory\n\nDirectory of flash:/Fossil\n\nNo files in directory\n\nDirectory of flash:/debug\n\n       -rw-     3600958           Jan 12  2023  pre_reload_logs.tgz\n       -rw-          89           Feb 28 07:13  reload_history\n\nDirectory of flash:/debug/proc\n\n       -r--        1885           Feb 28 07:11  modules\n\nDirectory of flash:/fastpkttx.backup\n\nNo files in directory\n\nDirectory of flash:/lost+found\n\nNo files in directory\n\nDirectory of flash:/persist\n\n       -rw-         288           Feb 28 07:11  AsuEvent.log\n       -rw-        5120           Jul 23 02:15  local\n       -rw-           0           Jul 22 10:15  messages\n       -rw-       30720           Feb 28 07:13  secure\n       -rw-        5120           Jul 23 04:30  sys\n\nDirectory of flash:/persist/persistentRestartLog\n\nNo files in directory\n\nDirectory of flash:/schedule\n\nDirectory of flash:/schedule/tech-support\n\n       -rw-       71734           Jul 19 00:47  arista5_tech-support_2024-07-19.0047.log.gz\n       -rw-       71774           Jul 19 01:47  arista5_tech-support_2024-07-19.0147.log.gz\n                                                                                                         \n4093313024 bytes total (3029774336 bytes free)\n",
+      "expected": {
+        "directory": "flash:/",
+        "files": {
+          ".CloudInitLogs": {
+            "permissions": "-rw-",
+            "size": 1465,
+            "type": "file",
+            "date": "Feb 28 07:12"
+          },
+          ".assetTags": {
+            "permissions": "-rw-",
+            "size": 0,
+            "type": "file",
+            "date": "Sep 19  2022"
+          },
+          ".boot-image.swi": {
+            "permissions": "-r--",
+            "size": 509379353,
+            "type": "file",
+            "date": "Sep 19  2022"
+          },
+          ".veos-config-internal": {
+            "permissions": "-rw-",
+            "size": 250,
+            "type": "file",
+            "date": "Feb 28 07:13"
+          },
+          ".veos-config-internal.save": {
+            "permissions": "-rw-",
+            "size": 250,
+            "type": "file",
+            "date": "Feb 28 06:56"
+          },
+          "AsuFastPktTransmit.log": {
+            "permissions": "-rw-",
+            "size": 1155,
+            "type": "file",
+            "date": "Feb 28 07:11"
+          },
+          "SsuRestore.log": {
+            "permissions": "-rw-",
+            "size": 710,
+            "type": "file",
+            "date": "Feb 28 07:11"
+          },
+          "SsuRestoreLegacy.log": {
+            "permissions": "-rw-",
+            "size": 710,
+            "type": "file",
+            "date": "Feb 28 07:11"
+          },
+          "arista5-default.txt": {
+            "permissions": "-rw-",
+            "size": 1186,
+            "type": "file",
+            "date": "Sep 19  2022"
+          },
+          "boot-config": {
+            "permissions": "-rw-",
+            "size": 24,
+            "type": "file",
+            "date": "Apr 13  2022"
+          },
+          "rollback-0": {
+            "permissions": "-rw-",
+            "size": 1251,
+            "type": "file",
+            "date": "Jul 21 04:15"
+          },
+          "startup-config": {
+            "permissions": "-rw-",
+            "size": 1418,
+            "type": "file",
+            "date": "Jul 21 04:15"
+          },
+          "vEOS-lab.swi": {
+            "permissions": "-rw-",
+            "size": 509379353,
+            "type": "file",
+            "date": "Apr 13  2022"
+          },
+          "zerotouch-config": {
+            "permissions": "-rw-",
+            "size": 13,
+            "type": "file",
+            "date": "Sep 19  2022"
+          }
+        },
+        "subdirectories": {
+          "flash:/.checkpoints": {
+            "ckp-20240713-5": {
+              "permissions": "-rw-",
+              "size": 1486,
+              "type": "file",
+              "date": "Jul 13 08:02"
+            },
+            "ckp-20240715-0": {
+              "permissions": "-rw-",
+              "size": 1416,
+              "type": "file",
+              "date": "Jul 15 10:17"
+            },
+            "ckp-20240715-1": {
+              "permissions": "-rw-",
+              "size": 1438,
+              "type": "file",
+              "date": "Jul 15 13:04"
+            },
+            "ckp-20240715-2": {
+              "permissions": "-rw-",
+              "size": 1508,
+              "type": "file",
+              "date": "Jul 15 13:05"
+            },
+            "ckp-20240716-0": {
+              "permissions": "-rw-",
+              "size": 1507,
+              "type": "file",
+              "date": "Jul 16 04:15"
+            },
+            "ckp-20240717-0": {
+              "permissions": "-rw-",
+              "size": 1416,
+              "type": "file",
+              "date": "Jul 17 08:52"
+            },
+            "ckp-20240717-1": {
+              "permissions": "-rw-",
+              "size": 1248,
+              "type": "file",
+              "date": "Jul 17 16:36"
+            },
+            "ckp-20240717-2": {
+              "permissions": "-rw-",
+              "size": 1275,
+              "type": "file",
+              "date": "Jul 17 16:36"
+            },
+            "ckp-20240717-3": {
+              "permissions": "-rw-",
+              "size": 1302,
+              "type": "file",
+              "date": "Jul 17 16:36"
+            },
+            "ckp-20240717-4": {
+              "permissions": "-rw-",
+              "size": 1329,
+              "type": "file",
+              "date": "Jul 17 16:36"
+            },
+            "ckp-20240717-5": {
+              "permissions": "-rw-",
+              "size": 1356,
+              "type": "file",
+              "date": "Jul 17 16:39"
+            },
+            "ckp-20240717-6": {
+              "permissions": "-rw-",
+              "size": 1248,
+              "type": "file",
+              "date": "Jul 17 17:33"
+            },
+            "ckp-20240717-7": {
+              "permissions": "-rw-",
+              "size": 1590,
+              "type": "file",
+              "date": "Jul 17 17:34"
+            },
+            "ckp-20240717-8": {
+              "permissions": "-rw-",
+              "size": 1248,
+              "type": "file",
+              "date": "Jul 17 21:34"
+            },
+            "ckp-20240718-0": {
+              "permissions": "-rw-",
+              "size": 1589,
+              "type": "file",
+              "date": "Jul 18 04:15"
+            },
+            "ckp-20240720-0": {
+              "permissions": "-rw-",
+              "size": 1416,
+              "type": "file",
+              "date": "Jul 20 06:32"
+            },
+            "ckp-20240720-1": {
+              "permissions": "-rw-",
+              "size": 1590,
+              "type": "file",
+              "date": "Jul 20 06:33"
+            },
+            "ckp-20240720-2": {
+              "permissions": "-rw-",
+              "size": 1248,
+              "type": "file",
+              "date": "Jul 20 06:36"
+            },
+            "ckp-20240720-3": {
+              "permissions": "-rw-",
+              "size": 1590,
+              "type": "file",
+              "date": "Jul 20 06:38"
+            },
+            "ckp-20240721-0": {
+              "permissions": "-rw-",
+              "size": 1247,
+              "type": "file",
+              "date": "Jul 21 04:15"
+            }
+          },
+          "flash:/.extensions": {},
+          "flash:/.managed-config": {},
+          "flash:/Fossil": {},
+          "flash:/debug": {
+            "pre_reload_logs.tgz": {
+              "permissions": "-rw-",
+              "size": 3600958,
+              "type": "file",
+              "date": "Jan 12  2023"
+            },
+            "reload_history": {
+              "permissions": "-rw-",
+              "size": 89,
+              "type": "file",
+              "date": "Feb 28 07:13"
+            }
+          },
+          "flash:/debug/proc": {
+            "modules": {
+              "permissions": "-r--",
+              "size": 1885,
+              "type": "file",
+              "date": "Feb 28 07:11"
+            }
+          },
+          "flash:/fastpkttx.backup": {},
+          "flash:/lost+found": {},
+          "flash:/persist": {
+            "AsuEvent.log": {
+              "permissions": "-rw-",
+              "size": 288,
+              "type": "file",
+              "date": "Feb 28 07:11"
+            },
+            "local": {
+              "permissions": "-rw-",
+              "size": 5120,
+              "type": "file",
+              "date": "Jul 23 02:15"
+            },
+            "messages": {
+              "permissions": "-rw-",
+              "size": 0,
+              "type": "file",
+              "date": "Jul 22 10:15"
+            },
+            "secure": {
+              "permissions": "-rw-",
+              "size": 30720,
+              "type": "file",
+              "date": "Feb 28 07:13"
+            },
+            "sys": {
+              "permissions": "-rw-",
+              "size": 5120,
+              "type": "file",
+              "date": "Jul 23 04:30"
+            }
+          },
+          "flash:/persist/persistentRestartLog": {},
+          "flash:/schedule": {},
+          "flash:/schedule/tech-support": {
+            "arista5_tech-support_2024-07-19.0047.log.gz": {
+              "permissions": "-rw-",
+              "size": 71734,
+              "type": "file",
+              "date": "Jul 19 00:47"
+            },
+            "arista5_tech-support_2024-07-19.0147.log.gz": {
+              "permissions": "-rw-",
+              "size": 71774,
+              "type": "file",
+              "date": "Jul 19 01:47"
+            }
+          }
+        },
+        "total_bytes": 4093313024,
+        "free_bytes": 3029774336
+      }
+    },
+    {
+      "name": "Running configuration with no date or space information",
+      "input": "Directory of system:/\n\n       -rw-        1349              <no date>  running-config\n\nNo space information available\n",
+      "expected": {
+        "directory": "system:/",
+        "files": {
+          "running-config": {
+            "permissions": "-rw-",
+            "size": 1349,
+            "type": "file"
+          }
+        }
       }
     }
   ]

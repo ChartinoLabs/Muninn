@@ -8,6 +8,11 @@
         "type": {
           "name": "SystemInfo",
           "fields": {
+            "model": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
             "description": {
               "type": "str",
               "required": true,
@@ -24,6 +29,11 @@
               "description": null
             },
             "manufacturing_date": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "epoch": {
               "type": "str",
               "required": false,
               "description": null
@@ -56,6 +66,11 @@
               "type": "int",
               "required": false,
               "description": null
+            },
+            "storage_devices": {
+              "type": "int",
+              "required": false,
+              "description": null
             }
           }
         },
@@ -72,7 +87,7 @@
             "fields": {
               "model": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "serial_number": {
@@ -96,12 +111,12 @@
             "fields": {
               "num_fans": {
                 "type": "int",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "model": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "serial_number": {
@@ -125,7 +140,46 @@
             "fields": {
               "count": {
                 "type": "int",
-                "required": true,
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "storage_devices": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Storage mount path.",
+          "value": {
+            "name": "StorageDevice",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "revision": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "size_gb": {
+                "type": "int",
+                "required": false,
                 "description": null
               }
             }
@@ -142,14 +196,19 @@
           "value": {
             "name": "TransceiverEntry",
             "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "manufacturer": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "model": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "serial_number": {
@@ -248,6 +307,118 @@
             "serial_number": "XCW1225FD753",
             "revision": "0002"
           }
+        }
+      }
+    },
+    {
+      "name": "Labeled hardware information with epoch, switched transceivers, and storage",
+      "input": "System information\n  Model                   \n  ------------------------\n  DCS-7280CR3-32D4        \n\n  Description                                             \n  --------------------------------------------------------\n  32x100GbE (QSFP100) & 4x400GbE (QSFP-DD) Ethernet Switch\n\n  HW Version  Serial Number  Mfg Date   Epoch\n  ----------- -------------- ---------- -----\n  12.26       TAL01749952    2021-09-02 01.00\n\nSystem has 2 power supply slots\n  Slot Model            Serial Number   \n  ---- ---------------- ----------------\n  1    PWR-1011-AC-BLUE 8A743707338310H \n  2    PWR-1011-AC-BLUE 9E13780768199DU \n\nSystem has 3 fan modules\n  Module  Number of Fans  Model            Serial Number   \n  ------- --------------- ---------------- ----------------\n  1       2               FAN-7011H-R      N/A             \n  2       2               FAN-7011H-R      N/A             \n  3       2               FAN-7011H-R      N/A             \n\nSystem has 129 ports\n  Type               Count\n  ------------------ ----\n  Management         1   \n  Switched           124 \n  SwitchedBootstrap  4   \n\nSystem has 36 switched transceiver slots\n  Port Manufacturer     Model            Serial Number    Rev \n  ---- ---------------- ---------------- ---------------- ----\n  1    Arista Networks  CAB-Q-Q-100G-5M  MZM2081503XM     02  \n  5    Arista Networks  AOC-Q-Q-100G-20M TLN8862170HW     20  \n  6    Arista Networks  CAB-Q-Q-100G-3M  HHL27071719W     20  \n  8    Arista Networks  QSFP28-BLR4-100G T8906502786      01  \n  15   Arista Networks  QSFP28-LR4-100G  E0659725058      01  \n  16   Arista Networks  QSFP-LR4-100G    U7511938457      01  \n  32   Arista Networks  CAB-Q-Q-100G-5M  IGB5071267YS     02  \n  36   Not Present                                            \n\nSystem has 1 storage device\n  Mount      Type Model          Serial Number Rev Size (GB)\n  ---------- ---- -------------- ------------- --- ---------\n  /mnt/flash eMMC Toshiba 016GB0 v0769pq4      0.0 8        \n",
+      "expected": {
+        "system": {
+          "description": "32x100GbE (QSFP100) & 4x400GbE (QSFP-DD) Ethernet Switch",
+          "hardware_version": "12.26",
+          "serial_number": "TAL01749952",
+          "model": "DCS-7280CR3-32D4",
+          "epoch": "01.00",
+          "manufacturing_date": "2021-09-02"
+        },
+        "power_supplies": {
+          "1": {
+            "model": "PWR-1011-AC-BLUE",
+            "serial_number": "8A743707338310H"
+          },
+          "2": {
+            "model": "PWR-1011-AC-BLUE",
+            "serial_number": "9E13780768199DU"
+          }
+        },
+        "fan_modules": {
+          "1": {
+            "num_fans": 2,
+            "model": "FAN-7011H-R"
+          },
+          "2": {
+            "num_fans": 2,
+            "model": "FAN-7011H-R"
+          },
+          "3": {
+            "num_fans": 2,
+            "model": "FAN-7011H-R"
+          }
+        },
+        "ports": {
+          "Management": {
+            "count": 1
+          },
+          "Switched": {
+            "count": 124
+          },
+          "SwitchedBootstrap": {
+            "count": 4
+          }
+        },
+        "transceivers": {
+          "1": {
+            "manufacturer": "Arista Networks",
+            "model": "CAB-Q-Q-100G-5M",
+            "serial_number": "MZM2081503XM",
+            "revision": "02"
+          },
+          "5": {
+            "manufacturer": "Arista Networks",
+            "model": "AOC-Q-Q-100G-20M",
+            "serial_number": "TLN8862170HW",
+            "revision": "20"
+          },
+          "6": {
+            "manufacturer": "Arista Networks",
+            "model": "CAB-Q-Q-100G-3M",
+            "serial_number": "HHL27071719W",
+            "revision": "20"
+          },
+          "8": {
+            "manufacturer": "Arista Networks",
+            "model": "QSFP28-BLR4-100G",
+            "serial_number": "T8906502786",
+            "revision": "01"
+          },
+          "15": {
+            "manufacturer": "Arista Networks",
+            "model": "QSFP28-LR4-100G",
+            "serial_number": "E0659725058",
+            "revision": "01"
+          },
+          "16": {
+            "manufacturer": "Arista Networks",
+            "model": "QSFP-LR4-100G",
+            "serial_number": "U7511938457",
+            "revision": "01"
+          },
+          "32": {
+            "manufacturer": "Arista Networks",
+            "model": "CAB-Q-Q-100G-5M",
+            "serial_number": "IGB5071267YS",
+            "revision": "02"
+          },
+          "36": {
+            "status": "Not Present"
+          }
+        },
+        "storage_devices": {
+          "/mnt/flash": {
+            "type": "eMMC",
+            "model": "Toshiba 016GB0",
+            "serial_number": "v0769pq4",
+            "revision": "0.0",
+            "size_gb": 8
+          }
+        },
+        "totals": {
+          "power_supply_slots": 2,
+          "fan_modules": 3,
+          "ports": 129,
+          "transceiver_slots": 36,
+          "storage_devices": 1
         }
       }
     }

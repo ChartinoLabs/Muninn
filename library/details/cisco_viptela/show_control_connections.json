@@ -85,7 +85,91 @@
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "peers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Peer type.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Peer system IP address.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Local transport color.",
+              "value": {
+                "name": "EdgeConnection",
+                "fields": {
+                  "protocol": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "site_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "domain_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "private_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "private_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "public_ip": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "public_port": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "organization": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "proxy": {
+                    "type": "bool",
+                    "required": false,
+                    "description": null
+                  },
+                  "state": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "uptime": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "controller_group_id": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": false,
         "description": null
       }
     }
@@ -333,6 +417,274 @@
                 "remote_color": "default",
                 "state": "up",
                 "uptime": "0:00:56:55"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "vEdge connections by local color with organization and proxy state",
+      "input": "\n        vEdge# show control connections\n                                                                                               PEER                                          PEER                                          CONTROLLER\n        PEER    PEER PEER            SITE       DOMAIN PEER                                    PRIV  PEER                                    PUB                                           GROUP\n        TYPE    PROT SYSTEM IP       ID         ID     PRIVATE IP                              PORT  PUBLIC IP                               PORT  ORGANIZATION            LOCAL COLOR     PROXY STATE UPTIME      ID\n        ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n        vsmart  dtls 1.1.1.3         4294937295 1      10.0.2.162                              12646 100.0.0.3                               12646 Cisco                   blue            No    up     14:12:19:13 0\n        vsmart  dtls 1.1.1.3         4294937295 1      10.0.2.162                              12646 100.0.0.3                               12646 Cisco                   green           No    up     14:12:19:02 0\n        vsmart  dtls 1.1.1.6         4294937298 1      10.0.5.51                               12646 100.0.0.6                               12646 Cisco                   blue            No    up     14:12:19:15 0\n        vsmart  dtls 1.1.1.6         4294937298 1      10.0.5.51                               12646 100.0.0.6                               12646 Cisco                   green           No    up     14:12:19:06 0\n        vmanage dtls 1.1.1.4         4294937296 0      10.0.2.25                               13046 100.0.0.1                               13046 Cisco                   green           No    up     14:12:18:59 0",
+      "expected": {
+        "peers": {
+          "vsmart": {
+            "1.1.1.3": {
+              "blue": {
+                "protocol": "dtls",
+                "site_id": 4294937295,
+                "domain_id": 1,
+                "private_ip": "10.0.2.162",
+                "private_port": 12646,
+                "public_ip": "100.0.0.3",
+                "public_port": 12646,
+                "state": "up",
+                "uptime": "14:12:19:13",
+                "controller_group_id": 0,
+                "proxy": false,
+                "organization": "Cisco"
+              },
+              "green": {
+                "protocol": "dtls",
+                "site_id": 4294937295,
+                "domain_id": 1,
+                "private_ip": "10.0.2.162",
+                "private_port": 12646,
+                "public_ip": "100.0.0.3",
+                "public_port": 12646,
+                "state": "up",
+                "uptime": "14:12:19:02",
+                "controller_group_id": 0,
+                "proxy": false,
+                "organization": "Cisco"
+              }
+            },
+            "1.1.1.6": {
+              "blue": {
+                "protocol": "dtls",
+                "site_id": 4294937298,
+                "domain_id": 1,
+                "private_ip": "10.0.5.51",
+                "private_port": 12646,
+                "public_ip": "100.0.0.6",
+                "public_port": 12646,
+                "state": "up",
+                "uptime": "14:12:19:15",
+                "controller_group_id": 0,
+                "proxy": false,
+                "organization": "Cisco"
+              },
+              "green": {
+                "protocol": "dtls",
+                "site_id": 4294937298,
+                "domain_id": 1,
+                "private_ip": "10.0.5.51",
+                "private_port": 12646,
+                "public_ip": "100.0.0.6",
+                "public_port": 12646,
+                "state": "up",
+                "uptime": "14:12:19:06",
+                "controller_group_id": 0,
+                "proxy": false,
+                "organization": "Cisco"
+              }
+            }
+          },
+          "vmanage": {
+            "1.1.1.4": {
+              "green": {
+                "protocol": "dtls",
+                "site_id": 4294937296,
+                "domain_id": 0,
+                "private_ip": "10.0.2.25",
+                "private_port": 13046,
+                "public_ip": "100.0.0.1",
+                "public_port": 13046,
+                "state": "up",
+                "uptime": "14:12:18:59",
+                "controller_group_id": 0,
+                "proxy": false,
+                "organization": "Cisco"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "vEdge uptime adjacent to the controller group ID",
+      "input": "\n        vEdge# show control connections\n                                                                                               PEER                                          PEER                                          CONTROLLER \n        PEER    PEER PEER            SITE       DOMAIN PEER                                    PRIV  PEER                                    PUB                                           GROUP      \n        TYPE    PROT SYSTEM IP       ID         ID     PRIVATE IP                              PORT  PUBLIC IP                               PORT  ORGANIZATION            LOCAL COLOR     PROXY STATE UPTIME      ID         \n        ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n        vsmart  dtls 10.8.1.82       1001       1      10.0.111.82                             12346 10.0.111.82                             12346 Cisco-SDWAN               public-internet No    up     90:19:42:0410          \n        vsmart  dtls 10.8.1.82       1001       1      10.0.111.82                             12346 10.0.111.82                             12346 Cisco-SDWAN               biz-internet    No    up     90:19:41:4310          \n        vsmart  dtls 10.8.1.82       1001       1      10.0.111.82                             12346 10.0.111.82                             12346 Cisco-SDWAN               private1        No    up     90:19:42:2010          \n        vsmart  dtls 10.8.1.82       1001       1      10.0.111.82                             12346 10.0.111.82                             12346 Cisco-SDWAN               private2        No    up     90:19:42:2210          \n        vsmart  dtls 10.8.1.82       1001       1      10.0.111.82                             12346 10.0.111.82                             12346 Cisco-SDWAN               blue            No    up     90:19:42:1610          \n        vsmart  dtls 10.8.1.82       1001       1      10.0.111.82                             12346 10.0.111.82                             12346 Cisco-SDWAN               green           No    up     90:19:42:1410          \n        vmanage dtls 10.8.1.85       1001       0      10.0.111.85                             12346 10.0.111.85                             12346 Cisco-SDWAN               private1        No    up     90:19:42:180",
+      "expected": {
+        "peers": {
+          "vsmart": {
+            "10.8.1.82": {
+              "public-internet": {
+                "protocol": "dtls",
+                "site_id": 1001,
+                "domain_id": 1,
+                "private_ip": "10.0.111.82",
+                "private_port": 12346,
+                "public_ip": "10.0.111.82",
+                "public_port": 12346,
+                "state": "up",
+                "uptime": "90:19:42:04",
+                "controller_group_id": 10,
+                "proxy": false,
+                "organization": "Cisco-SDWAN"
+              },
+              "biz-internet": {
+                "protocol": "dtls",
+                "site_id": 1001,
+                "domain_id": 1,
+                "private_ip": "10.0.111.82",
+                "private_port": 12346,
+                "public_ip": "10.0.111.82",
+                "public_port": 12346,
+                "state": "up",
+                "uptime": "90:19:41:43",
+                "controller_group_id": 10,
+                "proxy": false,
+                "organization": "Cisco-SDWAN"
+              },
+              "private1": {
+                "protocol": "dtls",
+                "site_id": 1001,
+                "domain_id": 1,
+                "private_ip": "10.0.111.82",
+                "private_port": 12346,
+                "public_ip": "10.0.111.82",
+                "public_port": 12346,
+                "state": "up",
+                "uptime": "90:19:42:20",
+                "controller_group_id": 10,
+                "proxy": false,
+                "organization": "Cisco-SDWAN"
+              },
+              "private2": {
+                "protocol": "dtls",
+                "site_id": 1001,
+                "domain_id": 1,
+                "private_ip": "10.0.111.82",
+                "private_port": 12346,
+                "public_ip": "10.0.111.82",
+                "public_port": 12346,
+                "state": "up",
+                "uptime": "90:19:42:22",
+                "controller_group_id": 10,
+                "proxy": false,
+                "organization": "Cisco-SDWAN"
+              },
+              "blue": {
+                "protocol": "dtls",
+                "site_id": 1001,
+                "domain_id": 1,
+                "private_ip": "10.0.111.82",
+                "private_port": 12346,
+                "public_ip": "10.0.111.82",
+                "public_port": 12346,
+                "state": "up",
+                "uptime": "90:19:42:16",
+                "controller_group_id": 10,
+                "proxy": false,
+                "organization": "Cisco-SDWAN"
+              },
+              "green": {
+                "protocol": "dtls",
+                "site_id": 1001,
+                "domain_id": 1,
+                "private_ip": "10.0.111.82",
+                "private_port": 12346,
+                "public_ip": "10.0.111.82",
+                "public_port": 12346,
+                "state": "up",
+                "uptime": "90:19:42:14",
+                "controller_group_id": 10,
+                "proxy": false,
+                "organization": "Cisco-SDWAN"
+              }
+            }
+          },
+          "vmanage": {
+            "10.8.1.85": {
+              "private1": {
+                "protocol": "dtls",
+                "site_id": 1001,
+                "domain_id": 0,
+                "private_ip": "10.0.111.85",
+                "private_port": 12346,
+                "public_ip": "10.0.111.85",
+                "public_port": 12346,
+                "state": "up",
+                "uptime": "90:19:42:18",
+                "controller_group_id": 0,
+                "proxy": false,
+                "organization": "Cisco-SDWAN"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "vEdge connections with and without a proxy and no organization column",
+      "input": "\n        vEdge# show control connections\n                                                                                               PEER                                          PEER                                          CONTROLLER \n        PEER    PEER PEER            SITE       DOMAIN PEER                                    PRIV  PEER                                    PUB                                           GROUP      \n        TYPE    PROT SYSTEM IP       ID         ID     PRIVATE IP                              PORT  PUBLIC IP                               PORT  LOCAL COLOR     PROXY STATE UPTIME      ID         \n        ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n        vsmart  tls  172.16.255.20   200        1      10.0.12.20                              23556 10.0.12.20                              23556 mpls            No    up     0:00:16:30  0           \n        vsmart  tls  172.16.255.20   200        1      10.0.12.20                              23556 10.0.37.20                              23556 lte             Yes   up     0:00:16:22  0           \n        vsmart  tls  172.16.255.19   300        1      10.0.12.19                              23556 10.0.12.19                              23556 mpls            No    up     0:00:16:30  0           \n        vsmart  tls  172.16.255.19   300        1      10.0.12.19                              23556 10.0.37.19                              23556 lte             Yes   up     0:00:16:22  0        \n    ",
+      "expected": {
+        "peers": {
+          "vsmart": {
+            "172.16.255.20": {
+              "mpls": {
+                "protocol": "tls",
+                "site_id": 200,
+                "domain_id": 1,
+                "private_ip": "10.0.12.20",
+                "private_port": 23556,
+                "public_ip": "10.0.12.20",
+                "public_port": 23556,
+                "state": "up",
+                "uptime": "0:00:16:30",
+                "controller_group_id": 0,
+                "proxy": false
+              },
+              "lte": {
+                "protocol": "tls",
+                "site_id": 200,
+                "domain_id": 1,
+                "private_ip": "10.0.12.20",
+                "private_port": 23556,
+                "public_ip": "10.0.37.20",
+                "public_port": 23556,
+                "state": "up",
+                "uptime": "0:00:16:22",
+                "controller_group_id": 0,
+                "proxy": true
+              }
+            },
+            "172.16.255.19": {
+              "mpls": {
+                "protocol": "tls",
+                "site_id": 300,
+                "domain_id": 1,
+                "private_ip": "10.0.12.19",
+                "private_port": 23556,
+                "public_ip": "10.0.12.19",
+                "public_port": 23556,
+                "state": "up",
+                "uptime": "0:00:16:30",
+                "controller_group_id": 0,
+                "proxy": false
+              },
+              "lte": {
+                "protocol": "tls",
+                "site_id": 300,
+                "domain_id": 1,
+                "private_ip": "10.0.12.19",
+                "private_port": 23556,
+                "public_ip": "10.0.37.19",
+                "public_port": 23556,
+                "state": "up",
+                "uptime": "0:00:16:22",
+                "controller_group_id": 0,
+                "proxy": true
               }
             }
           }

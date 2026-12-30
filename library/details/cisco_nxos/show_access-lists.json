@@ -88,6 +88,24 @@
                                 "required": false,
                                 "description": null
                               },
+                              "tcp_flags": {
+                                "type": {
+                                  "type": "list",
+                                  "items": "str"
+                                },
+                                "required": false,
+                                "description": null
+                              },
+                              "icmp_type": {
+                                "type": "str",
+                                "required": false,
+                                "description": null
+                              },
+                              "cos": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
                               "established": {
                                 "type": "bool",
                                 "required": false,
@@ -369,6 +387,387 @@
                     "protocol": "ip",
                     "source": "172.16.154.23/32",
                     "destination": "any"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Port comparisons, address groups, TCP flags, ICMP types, and MAC CoS",
+      "input": "IP access list acl-test\n        10 permit ip 1.1.1.1/32 any\n        20 permit ip 1.1.1.1/24 any ttl 200\n        30 permit tcp any neq finger any ack psh rst fin\n        40 permit tcp 1.1.1.1/32 range time bgp any\n        50 permit tcp 1.1.1.1/32 addrgroup TEST\n        60 permit tcp addrgroup TEST-START addrgroup TEST_FINISH\nIP access list copp-system-p-acl-eigrp\n        10 permit eigrp any any\nIP access list copp-system-p-acl-hsrp\n        10 permit udp any 224.0.0.0/24 eq 1985\nIPv6 access list copp-system-p-acl-hsrp6\n        10 permit udp any ff02::66/128 eq 2029\nIPv6 access list copp-system-p-acl-icmp6-msgs\n        10 permit icmp any any router-advertisement\n        20 permit icmp any any router-solicitation\nMAC access list copp-system-p-acl-mac-cdp-udld-vtp\n        10 permit any 0100.0ccc.cccc 0000.0000.0000\nMAC access list copp-system-p-acl-mac-cfsoe\n        10 permit any 0180.c200.000e 0000.0000.0000 0x8843\nMAC access list copp-system-p-acl-mac-l2-tunnel\n        10 permit any any 0x8840\nMAC access list copp-system-p-acl-mac-l3-isis\n        10 permit any 0180.c200.0015 0000.0000.0000\n        20 permit any 0180.c200.0014 0000.0000.0000\nMAC access list copp-system-p-acl-mac-lacp\n        10 permit any 0180.c200.0002 0000.0000.0000 0x8809\nMAC access list copp-system-p-acl-mac-lldp\n        10 permit any 0180.c200.000e 0000.0000.0000 0x88cc\nMAC access list copp-system-p-acl-mac-sdp-srp\n        10 permit any 0180.c200.000e 0000.0000.0000 0x3401\nIPv6 access list copp-system-p-acl-pim6\n        10 permit pim any ff02::d/128\n        20 permit udp any any eq pim-auto-rp\nIPv6 access list copp-system-p-acl-pim6-reg\n        10 permit pim any any\nIP access list copp-system-p-acl-ptp\n        10 permit udp any 224.0.1.129/32 eq 319\n        20 permit udp any 224.0.1.129/32 eq 320\nIP access list copp-system-p-acl-radius\n        10 permit udp any any eq 1812\nIPv6 access list copp-system-p-acl-rip6\n        10 permit udp any ff02::9/64 eq 521\nIP access list copp-system-p-acl-traceroute\n        10 permit icmp any any ttl-exceeded\nIPv6 access list copp-system-p-acl-vrrp6\n        10 permit ipv6 any ff02::12/128\nMAC access list mac_acl_test\n        10 permit 000e.000e.000e 000e.000e.000e 00aa.00aa.00aa 00aa.00ae.00ac aarp cos 0\n\n",
+      "expected": {
+        "access_lists": {
+          "IP": {
+            "acl-test": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit ip 1.1.1.1/32 any",
+                  "parsed": {
+                    "protocol": "ip",
+                    "source": "1.1.1.1/32",
+                    "destination": "any"
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit ip 1.1.1.1/24 any ttl 200",
+                  "parsed": {
+                    "protocol": "ip",
+                    "source": "1.1.1.1/24",
+                    "destination": "any",
+                    "ttl": 200
+                  }
+                },
+                "30": {
+                  "action": "permit",
+                  "line": "permit tcp any neq finger any ack psh rst fin",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "any",
+                    "source_port": "neq finger",
+                    "destination": "any",
+                    "tcp_flags": [
+                      "ack",
+                      "psh",
+                      "rst",
+                      "fin"
+                    ]
+                  }
+                },
+                "40": {
+                  "action": "permit",
+                  "line": "permit tcp 1.1.1.1/32 range time bgp any",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "1.1.1.1/32",
+                    "source_port": "range time bgp",
+                    "destination": "any"
+                  }
+                },
+                "50": {
+                  "action": "permit",
+                  "line": "permit tcp 1.1.1.1/32 addrgroup TEST",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "1.1.1.1/32",
+                    "destination": "addrgroup TEST"
+                  }
+                },
+                "60": {
+                  "action": "permit",
+                  "line": "permit tcp addrgroup TEST-START addrgroup TEST_FINISH",
+                  "parsed": {
+                    "protocol": "tcp",
+                    "source": "addrgroup TEST-START",
+                    "destination": "addrgroup TEST_FINISH"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-eigrp": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit eigrp any any",
+                  "parsed": {
+                    "protocol": "eigrp",
+                    "source": "any",
+                    "destination": "any"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-hsrp": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit udp any 224.0.0.0/24 eq 1985",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "224.0.0.0/24",
+                    "destination_port": "eq 1985"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-ptp": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit udp any 224.0.1.129/32 eq 319",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "224.0.1.129/32",
+                    "destination_port": "eq 319"
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit udp any 224.0.1.129/32 eq 320",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "224.0.1.129/32",
+                    "destination_port": "eq 320"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-radius": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit udp any any eq 1812",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "any",
+                    "destination_port": "eq 1812"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-traceroute": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit icmp any any ttl-exceeded",
+                  "parsed": {
+                    "protocol": "icmp",
+                    "source": "any",
+                    "destination": "any",
+                    "icmp_type": "ttl-exceeded"
+                  }
+                }
+              }
+            }
+          },
+          "IPv6": {
+            "copp-system-p-acl-hsrp6": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit udp any ff02::66/128 eq 2029",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "ff02::66/128",
+                    "destination_port": "eq 2029"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-icmp6-msgs": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit icmp any any router-advertisement",
+                  "parsed": {
+                    "protocol": "icmp",
+                    "source": "any",
+                    "destination": "any",
+                    "icmp_type": "router-advertisement"
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit icmp any any router-solicitation",
+                  "parsed": {
+                    "protocol": "icmp",
+                    "source": "any",
+                    "destination": "any",
+                    "icmp_type": "router-solicitation"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-pim6": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit pim any ff02::d/128",
+                  "parsed": {
+                    "protocol": "pim",
+                    "source": "any",
+                    "destination": "ff02::d/128"
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit udp any any eq pim-auto-rp",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "any",
+                    "destination_port": "eq pim-auto-rp"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-pim6-reg": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit pim any any",
+                  "parsed": {
+                    "protocol": "pim",
+                    "source": "any",
+                    "destination": "any"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-rip6": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit udp any ff02::9/64 eq 521",
+                  "parsed": {
+                    "protocol": "udp",
+                    "source": "any",
+                    "destination": "ff02::9/64",
+                    "destination_port": "eq 521"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-vrrp6": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit ipv6 any ff02::12/128",
+                  "parsed": {
+                    "protocol": "ipv6",
+                    "source": "any",
+                    "destination": "ff02::12/128"
+                  }
+                }
+              }
+            }
+          },
+          "MAC": {
+            "copp-system-p-acl-mac-cdp-udld-vtp": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit any 0100.0ccc.cccc 0000.0000.0000",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "0100.0ccc.cccc",
+                    "destination_wildcard": "0000.0000.0000"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-mac-cfsoe": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit any 0180.c200.000e 0000.0000.0000 0x8843",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "0180.c200.000e",
+                    "destination_wildcard": "0000.0000.0000",
+                    "ether_type": "0x8843"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-mac-l2-tunnel": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit any any 0x8840",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "any",
+                    "ether_type": "0x8840"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-mac-l3-isis": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit any 0180.c200.0015 0000.0000.0000",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "0180.c200.0015",
+                    "destination_wildcard": "0000.0000.0000"
+                  }
+                },
+                "20": {
+                  "action": "permit",
+                  "line": "permit any 0180.c200.0014 0000.0000.0000",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "0180.c200.0014",
+                    "destination_wildcard": "0000.0000.0000"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-mac-lacp": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit any 0180.c200.0002 0000.0000.0000 0x8809",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "0180.c200.0002",
+                    "destination_wildcard": "0000.0000.0000",
+                    "ether_type": "0x8809"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-mac-lldp": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit any 0180.c200.000e 0000.0000.0000 0x88cc",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "0180.c200.000e",
+                    "destination_wildcard": "0000.0000.0000",
+                    "ether_type": "0x88cc"
+                  }
+                }
+              }
+            },
+            "copp-system-p-acl-mac-sdp-srp": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit any 0180.c200.000e 0000.0000.0000 0x3401",
+                  "parsed": {
+                    "source": "any",
+                    "destination": "0180.c200.000e",
+                    "destination_wildcard": "0000.0000.0000",
+                    "ether_type": "0x3401"
+                  }
+                }
+              }
+            },
+            "mac_acl_test": {
+              "entries": {
+                "10": {
+                  "action": "permit",
+                  "line": "permit 000e.000e.000e 000e.000e.000e 00aa.00aa.00aa 00aa.00ae.00ac aarp cos 0",
+                  "parsed": {
+                    "source": "000e.000e.000e",
+                    "source_wildcard": "000e.000e.000e",
+                    "destination": "00aa.00aa.00aa",
+                    "destination_wildcard": "00aa.00ae.00ac",
+                    "ether_type": "aarp",
+                    "cos": 0
                   }
                 }
               }
