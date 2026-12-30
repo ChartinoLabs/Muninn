@@ -39,6 +39,7 @@ class PacketsModel(MuninnModel):
     conflicting_addresses: int | None = None
     received_with_zero_priority: int | None = None
     sent_with_zero_priority: int | None = None
+    mcast_packet_in_ucast_mode: int | None = None
 
 
 class ShowVrrpStatisticsModel(MuninnModel):

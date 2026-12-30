@@ -36,6 +36,7 @@ class PacketsWithNulls(TypedDict):
     conflicting_addresses: int | None
     received_with_zero_priority: int | None
     sent_with_zero_priority: int | None
+    mcast_packet_in_ucast_mode: int | None
 
 
 class ShowVrrpStatisticsResultWithNulls(TypedDict):

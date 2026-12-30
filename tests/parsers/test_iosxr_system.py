@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from muninn import Muninn, ParseError
+from muninn.exceptions import EmptyOutputError
 
 _ROOT = Path(__file__).parent / "cisco_iosxr"
 
@@ -283,6 +284,16 @@ def test_leases(runtime: Muninn) -> None:
     assert leases["172.16.2.2"]["lease_remaining"] == "Infinite"
     with pytest.raises(ParseError):
         runtime.parse("ios-xr", cmd, text + "\n" + text.splitlines()[-1])
+
+
+def test_no_leases(runtime: Muninn) -> None:
+    """Only a table without rows is empty; an unknown row is an error."""
+    cmd = "show dhcp ipv4 server binding"
+    text = "\n".join(_capture(cmd).splitlines()[1:-1])
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("ios-xr", cmd, text)
+    with pytest.raises(ParseError):
+        runtime.parse("ios-xr", cmd, text + "\nunknown row")
 
 
 def test_ptp(runtime: Muninn) -> None:
