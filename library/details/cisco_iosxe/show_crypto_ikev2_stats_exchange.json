@@ -31,6 +31,26 @@
                 "type": "int",
                 "required": false,
                 "description": null
+              },
+              "rtx_req": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rtx_res": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rrx_req": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rrx_res": {
+                "type": "int",
+                "required": false,
+                "description": null
               }
             }
           }
@@ -81,6 +101,16 @@
                 "type": "int",
                 "required": false,
                 "description": null
+              },
+              "rtx": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rrx": {
+                "type": "int",
+                "required": false,
+                "description": null
               }
             }
           }
@@ -89,6 +119,16 @@
         "description": null
       },
       "other_counters": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Other IKEv2 counter name.",
+          "value": "int"
+        },
+        "required": false,
+        "description": null
+      },
+      "other_counters_rtx": {
         "type": {
           "type": "dict",
           "key": "str",
@@ -221,6 +261,141 @@
         },
         "other_counters": {
           "NO_NAT": 19426
+        }
+      }
+    },
+    {
+      "name": "IKEv2 exchange and payload retransmissions with no error notifications",
+      "input": "show crypto ikev2 stats exchange\n----------------------------------------------------------------------------------------------------------------------\nEXCHANGE/NOTIFY                   TX(REQ)    TX(RES)    RX(REQ)    RX(RES)   RTX(REQ)   RTX(RES)   RRX(REQ)   RRX(RES)\n\nEXCHANGES\n\nIKE_SA_INIT                             8         11         11          8          0          0          0          0\nIKE_AUTH                                8         11         11          8          0          0          0          0\nINFORMATIONAL                          26         12         12          2        138          0         47          0\n\nERROR NOTIFY\n\n\nOTHER NOTIFY\n\nINITIAL_CONTACT                         8          0          8          0          0          0          0          0\nSET_WINDOW_SIZE                         8         11         11          8          0          0          0          0\nNAT_DETECTION_SOURCE_IP                 8         11         11          8          0          0          0          0\nNAT_DETECTION_DESTINATION_IP            8         11         11          8          0          0          0          0\nUSE_TRANSPORT_MODE                      8         11         11          8          0          0          0          0\nHTTP_CERT_LOOKUP_SUPPORTED              0         11          0          8          0          0          0          0\nDELETE_REASON                          12          0          4          0          0          0          0          0\nSIGNATURE_HASH_ALGORITHMS_NOTI          0         11          0          8          0          0          0          0\n\n\nCONFIG PAYLOAD TYPE                    TX         RX        RTX        RRX\n\nCFG_REQUEST                             8         11          0          0\n\n\nOTHER COUNTERS                         TX        RTX\n\nNO_NAT                                 19          0\n----------------------------------------------------------------------------------------------------------------------",
+      "expected": {
+        "exchanges": {
+          "IKE_SA_INIT": {
+            "tx_req": 8,
+            "tx_res": 11,
+            "rx_req": 11,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "IKE_AUTH": {
+            "tx_req": 8,
+            "tx_res": 11,
+            "rx_req": 11,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "INFORMATIONAL": {
+            "tx_req": 26,
+            "tx_res": 12,
+            "rx_req": 12,
+            "rx_res": 2,
+            "rtx_req": 138,
+            "rtx_res": 0,
+            "rrx_req": 47,
+            "rrx_res": 0
+          }
+        },
+        "error_notify": {},
+        "other_notify": {
+          "INITIAL_CONTACT": {
+            "tx_req": 8,
+            "tx_res": 0,
+            "rx_req": 8,
+            "rx_res": 0,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "SET_WINDOW_SIZE": {
+            "tx_req": 8,
+            "tx_res": 11,
+            "rx_req": 11,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "NAT_DETECTION_SOURCE_IP": {
+            "tx_req": 8,
+            "tx_res": 11,
+            "rx_req": 11,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "NAT_DETECTION_DESTINATION_IP": {
+            "tx_req": 8,
+            "tx_res": 11,
+            "rx_req": 11,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "USE_TRANSPORT_MODE": {
+            "tx_req": 8,
+            "tx_res": 11,
+            "rx_req": 11,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "HTTP_CERT_LOOKUP_SUPPORTED": {
+            "tx_req": 0,
+            "tx_res": 11,
+            "rx_req": 0,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "DELETE_REASON": {
+            "tx_req": 12,
+            "tx_res": 0,
+            "rx_req": 4,
+            "rx_res": 0,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          },
+          "SIGNATURE_HASH_ALGORITHMS_NOTI": {
+            "tx_req": 0,
+            "tx_res": 11,
+            "rx_req": 0,
+            "rx_res": 8,
+            "rtx_req": 0,
+            "rtx_res": 0,
+            "rrx_req": 0,
+            "rrx_res": 0
+          }
+        },
+        "config_payload_type": {
+          "CFG_REQUEST": {
+            "tx": 8,
+            "rx": 11,
+            "rtx": 0,
+            "rrx": 0
+          }
+        },
+        "other_counters": {
+          "NO_NAT": 19
+        },
+        "other_counters_rtx": {
+          "NO_NAT": 0
         }
       }
     }

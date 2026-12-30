@@ -69,6 +69,11 @@
                               "required": false,
                               "description": null
                             },
+                            "rate_pps": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
                             "rate_percent": {
                               "type": "int",
                               "required": false,
@@ -112,6 +117,11 @@
                               "required": true,
                               "description": null
                             },
+                            "cir_percent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
                             "cir_bps": {
                               "type": "int",
                               "required": false,
@@ -141,6 +151,11 @@
                               "required": true,
                               "description": null
                             },
+                            "level": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
                             "kbps": {
                               "type": "int",
                               "required": false,
@@ -166,6 +181,11 @@
                               "description": null
                             },
                             "remaining_percent": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "remaining_ratio": {
                               "type": "int",
                               "required": false,
                               "description": null
@@ -373,6 +393,44 @@
                 "priority": {
                   "enabled": true,
                   "percent": 9
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Packet rate policing and bit rate shaping",
+      "input": "\n        show policy-map\n\n        Policy Map policy_4-6-3~6\n            Class class_4-6-3\n            Average Rate Traffic Shaping\n            cir 100000000 (bps) bc 80000000 (bits)\n            Class class_4-6-4~6\n            Average Rate Traffic Shaping\n            cir 100000000 (bps) bc 80000000 (bits) be 60000000 (bits)\n            Class system-cpp-police-sys-data\n            police rate 100 pps\n            conform-action transmit\n            exceed-action drop\n    ",
+      "expected": {
+        "policy_maps": {
+          "policy_4-6-3~6": {
+            "classes": {
+              "class_4-6-3": {
+                "shape": {
+                  "type": "average",
+                  "cir_bps": 100000000,
+                  "bc_bits": 80000000
+                }
+              },
+              "class_4-6-4~6": {
+                "shape": {
+                  "type": "average",
+                  "cir_bps": 100000000,
+                  "bc_bits": 80000000,
+                  "be_bits": 60000000
+                }
+              },
+              "system-cpp-police-sys-data": {
+                "police": {
+                  "rate_pps": 100,
+                  "conform_actions": [
+                    "transmit"
+                  ],
+                  "exceed_actions": [
+                    "drop"
+                  ]
                 }
               }
             }

@@ -17,6 +17,16 @@
               "type": "bool",
               "required": false,
               "description": null
+            },
+            "interfaces": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Interface name.",
+                "value": "str"
+              },
+              "required": false,
+              "description": null
             }
           }
         },
@@ -41,6 +51,20 @@
       "expected": {
         "cisp": {
           "enabled": false
+        }
+      }
+    },
+    {
+      "name": "CISP roles on running interfaces",
+      "input": "CISP is running on the following interface(s):\n----------------------------------------------\n   Gi1/0/4 (Authenticator)\n   Gi1/0/3 (Supplicant)",
+      "expected": {
+        "cisp": {
+          "enabled": true,
+          "running": true,
+          "interfaces": {
+            "GigabitEthernet1/0/4": "Authenticator",
+            "GigabitEthernet1/0/3": "Supplicant"
+          }
         }
       }
     }

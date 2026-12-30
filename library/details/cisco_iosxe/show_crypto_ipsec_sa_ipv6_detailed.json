@@ -22,6 +22,11 @@
                 "required": false,
                 "description": null
               },
+              "ipsecv6_policy_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "selectors": {
                 "type": {
                   "type": "dict",
@@ -134,11 +139,11 @@
                           "required": false,
                           "description": null
                         },
-                        "inbound_esp_sas": {
+                        "inbound_ah_sas": {
                           "type": {
                             "type": "dict",
                             "key": "str",
-                            "key_description": "Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable.",
+                            "key_description": "Hexadecimal SA SPI or decimal connection ID if SPI is unavailable.",
                             "value": {
                               "name": "EspAssociation",
                               "fields": {
@@ -223,11 +228,37 @@
                           "required": false,
                           "description": null
                         },
+                        "outbound_ah_sas": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Hexadecimal SA SPI or decimal connection ID if SPI is unavailable.",
+                            "value": {
+                              "type": "ref",
+                              "name": "EspAssociation"
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "inbound_esp_sas": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "Hexadecimal SA SPI or decimal connection ID if SPI is unavailable.",
+                            "value": {
+                              "type": "ref",
+                              "name": "EspAssociation"
+                            }
+                          },
+                          "required": false,
+                          "description": null
+                        },
                         "outbound_esp_sas": {
                           "type": {
                             "type": "dict",
                             "key": "str",
-                            "key_description": "Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable.",
+                            "key_description": "Hexadecimal SA SPI or decimal connection ID if SPI is unavailable.",
                             "value": {
                               "type": "ref",
                               "name": "EspAssociation"

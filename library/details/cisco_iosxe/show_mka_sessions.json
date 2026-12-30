@@ -79,6 +79,16 @@
                     "type": "str",
                     "required": false,
                     "description": null
+                  },
+                  "probe_count": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "ca_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
                   }
                 }
               },
@@ -173,6 +183,30 @@
             "macsec_peers": "1",
             "status": "Secured",
             "ckn": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "Secured MKA session with Probe Count and CA-Type columns",
+      "input": "show mka sessions\n\nTotal MKA Sessions....... 1\n      Secured Sessions... 1\n      Pending Sessions... 0\n\n=======================================================================================================================\nInterface       Local-TxSCI          Policy-Name       Inherited          Key-Server       Probe Count\nPort-ID         Peer-RxSCI           MACsec-Peers      Status             CKN              CA-Type\n=======================================================================================================================\nFif1/0/5        ecdd.240f.d805/0002  mka_128           NO                 NO               -\n2               7885.170e.b405/0002  1                 Secured            9A40C0B6419FB1F7 Previously-Secured\n\n",
+      "expected": {
+        "total_mka_sessions": 1,
+        "secured_sessions": 1,
+        "pending_sessions": 0,
+        "sessions": {
+          "FiftyGigabitEthernet1/0/5": {
+            "local_tx_sci": "ecdd.240f.d805/0002",
+            "policy_name": "mka_128",
+            "inherited": "NO",
+            "key_server": "NO",
+            "port_id": "2",
+            "peer_rx_sci": "7885.170e.b405/0002",
+            "macsec_peers": "1",
+            "status": "Secured",
+            "ckn": "9A40C0B6419FB1F7",
+            "ca_type": "Previously-Secured",
+            "interface": "FiftyGigabitEthernet1/0/5"
           }
         }
       }
