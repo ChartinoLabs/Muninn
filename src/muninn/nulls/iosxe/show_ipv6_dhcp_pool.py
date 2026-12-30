@@ -8,6 +8,14 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class PrefixPoolWithNulls(TypedDict):
+    """Prefix delegation pool and its lifetimes."""
+
+    name: str
+    preferred_lifetime: int | str | None
+    valid_lifetime: int | str | None
+
+
 class AllocationPrefixWithNulls(TypedDict):
     """Address allocation lifetimes and usage."""
 
@@ -20,6 +28,7 @@ class AllocationPrefixWithNulls(TypedDict):
 class PoolWithNulls(TypedDict):
     """DHCPv6 pool configuration and client count."""
 
+    prefix_pool: PrefixPoolWithNulls | None
     address_allocation_prefixes: (
         dict[
             Annotated[

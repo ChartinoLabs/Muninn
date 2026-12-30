@@ -12,6 +12,14 @@ from muninn.parsers.iosxe.show_ipv6_dhcp_pool import ShowIpv6DhcpPoolParser
 from muninn.schema import SchemaDoc
 
 
+class PrefixPoolModel(MuninnModel):
+    """Prefix delegation pool and its lifetimes."""
+
+    name: str
+    preferred_lifetime: int | str | None = None
+    valid_lifetime: int | str | None = None
+
+
 class AllocationPrefixModel(MuninnModel):
     """Address allocation lifetimes and usage."""
 
@@ -24,6 +32,7 @@ class AllocationPrefixModel(MuninnModel):
 class PoolModel(MuninnModel):
     """DHCPv6 pool configuration and client count."""
 
+    prefix_pool: PrefixPoolModel | None = None
     address_allocation_prefixes: (
         dict[
             Annotated[

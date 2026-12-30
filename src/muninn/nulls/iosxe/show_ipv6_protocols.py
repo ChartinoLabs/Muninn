@@ -47,6 +47,7 @@ class ProtocolEntryWithNulls(TypedDict):
     protocol: str
     instance: str | None
     router_id: str | None
+    area_border_router: bool | None
     as_boundary_router: bool | None
     number_of_areas: AreaCountsWithNulls | None
     area_interfaces: (
@@ -84,6 +85,9 @@ class ProtocolEntryWithNulls(TypedDict):
     metric_version: str | None
     soft_sia: str | None
     nsf_aware_route_hold_timer: int | None
+    nsf: str | None
+    nsf_signal_timer_seconds: int | None
+    nsf_converge_timer_seconds: int | None
     topologies: (
         dict[Annotated[str, SchemaDoc(text="EIGRP topology ID.")], TopologyWithNulls]
         | None
