@@ -437,6 +437,11 @@
                         "type": "str",
                         "required": false,
                         "description": null
+                      },
+                      "default_action_sla_class": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
                       }
                     }
                   }
@@ -1582,6 +1587,86 @@
               "tertiary_preference": {
                 "color_preference": "custom1"
               }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "App-route policy whose default action names an SLA class",
+      "input": "from-vsmart sla-class SLA-R5-DATA\n loss    5\n latency 300\n jitter  100\nfrom-vsmart sla-class SLA-R5-VOICE\n loss    1\n latency 150\n jitter  30\nfrom-vsmart data-policy DP-R5\n direction from-service\n vpn-list VPN-R5\n  sequence 10\n   match\n    source-ip      172.16.1.0/24\n    destination-ip 172.16.2.0/24\n    app-list       APP-R5\n   action accept\n    count DP-R5-SEQ10\n  default-action accept\nfrom-vsmart app-route-policy ARP-R5\n vpn-list VPN-R5\n  sequence 10\n   match\n    source-ip 172.16.1.0/24\n    app-list  APP-R5\n   action\n    sla-class       SLA-R5-VOICE\n    sla-class strict\n    sla-class preferred-color default\n  default-action sla-class SLA-R5-DATA\nfrom-vsmart lists vpn-list VPN-R5\n vpn 1\nfrom-vsmart lists app-list APP-R5\n app http\n app ssh\n",
+      "expected": {
+        "sla_classes": {
+          "SLA-R5-DATA": {
+            "loss": 5,
+            "latency": 300,
+            "jitter": 100
+          },
+          "SLA-R5-VOICE": {
+            "loss": 1,
+            "latency": 150,
+            "jitter": 30
+          }
+        },
+        "data_policies": {
+          "DP-R5": {
+            "direction": "from-service",
+            "vpn_lists": {
+              "VPN-R5": {
+                "sequences": {
+                  "10": {
+                    "match": {
+                      "source_ip": "172.16.1.0/24",
+                      "destination_ip": "172.16.2.0/24",
+                      "app_list": "APP-R5"
+                    },
+                    "action": {
+                      "count": "DP-R5-SEQ10",
+                      "disposition": "accept"
+                    }
+                  }
+                },
+                "default_action": "accept"
+              }
+            }
+          }
+        },
+        "app_route_policies": {
+          "ARP-R5": {
+            "vpn_lists": {
+              "VPN-R5": {
+                "sequences": {
+                  "10": {
+                    "match": {
+                      "source_ip": "172.16.1.0/24",
+                      "app_list": "APP-R5"
+                    },
+                    "action": {
+                      "sla_class": "SLA-R5-VOICE",
+                      "sla_class_strict": true,
+                      "sla_class_preferred_color": [
+                        "default"
+                      ]
+                    }
+                  }
+                },
+                "default_action_sla_class": "SLA-R5-DATA"
+              }
+            }
+          }
+        },
+        "lists": {
+          "vpn_lists": {
+            "VPN-R5": [
+              1
+            ]
+          },
+          "app_lists": {
+            "APP-R5": {
+              "app": [
+                "http",
+                "ssh"
+              ]
             }
           }
         }

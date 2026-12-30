@@ -8,6 +8,42 @@
     "value": {
       "name": "Pool",
       "fields": {
+        "prefix_pool": {
+          "type": {
+            "name": "PrefixPool",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "preferred_lifetime": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "valid_lifetime": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          },
+          "required": false,
+          "description": null
+        },
         "address_allocation_prefixes": {
           "type": {
             "type": "dict",
@@ -122,6 +158,34 @@
             "lab.local"
           ],
           "active_clients": 0
+        }
+      }
+    },
+    {
+      "name": "Pool with a prefix delegation pool",
+      "input": "DHCPv6 pool: POOL-R5\n  Prefix pool: PD-R5\n  Address allocation prefix: 2001:DB8:35::/64 valid 3600 preferred 1800 (1 in use, 0 conflicts)\n               preferred lifetime 1800, valid lifetime 3600\n  DNS server: 2001:DB8:FF::31\n  Domain name: lab.local\n  Active clients: 1\n",
+      "expected": {
+        "POOL-R5": {
+          "prefix_pool": {
+            "name": "PD-R5",
+            "preferred_lifetime": 1800,
+            "valid_lifetime": 3600
+          },
+          "address_allocation_prefixes": {
+            "2001:DB8:35::/64": {
+              "in_use": 1,
+              "conflicts": 0,
+              "valid_lifetime": 3600,
+              "preferred_lifetime": 1800
+            }
+          },
+          "dns_servers": [
+            "2001:DB8:FF::31"
+          ],
+          "domain_names": [
+            "lab.local"
+          ],
+          "active_clients": 1
         }
       }
     }
