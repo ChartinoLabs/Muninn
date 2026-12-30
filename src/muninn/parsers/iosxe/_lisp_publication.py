@@ -7,22 +7,35 @@ from typing import TypedDict, cast
 from ._cli import NUMBER, PLACEHOLDER
 from ._evpn import cells
 from ._fields import add, blocks
-from ._lisp_reports import fields, match_row, present
+from ._lisp_reports import match_row, present, values
 from ._security import IP_ADDRESS
+
+
+def _separate_priority(raw: str, boundary: int) -> str:
+    """A full-width locator can touch the priority/weight pair."""
+    if re.fullmatch(IP_ADDRESS, raw[:boundary].lstrip()) and re.match(
+        rf"{NUMBER}/{NUMBER}\s", raw[boundary:]
+    ):
+        return raw[:boundary] + " " + raw[boundary:]
+    return raw
 
 
 def detail_rows(lines: list[str]) -> Iterator[str]:
     """Restore missing locator columns before folding whitespace in detail lines."""
     offsets: list[int] = []
     width = 0
+    metrics = False
     pending = iter(lines)
     for raw in pending:
         if offsets and re.fullmatch(rf"{IP_ADDRESS}\*?", raw.strip()):
             # A long IPv6 locator can occupy a line of its own.
             raw += " " + next(pending, "").strip()
+        elif metrics:
+            raw = _separate_priority(raw, offsets[1])
         line = " ".join(raw.split())
         if line.startswith(("Locator ", "PETR ")) and "Pri/Wgt" in line:
             offsets = [m.start() for m in re.finditer(r"Registering ETR|\S+", raw)]
+            metrics = line.endswith(" Domain-ID/MH-ID Metric")
             # The Scope column contains two words, e.g. "IPv4 none".
             width = len(offsets) + int("Scope" in line)
         elif 1 < len(line.split()) < width and re.fullmatch(
@@ -44,6 +57,9 @@ class PublishedLocator(TypedDict, total=False):
     state: str
     encap_iid: str
     rdp: str
+    domain_id: str
+    multihoming_id: str
+    metric: int
     affinity_ids: list[str]
 
 
@@ -62,18 +78,23 @@ PRIORITY_WEIGHT = rf"(?:(?P<priority>{NUMBER})/(?P<weight>{NUMBER})|{PLACEHOLDER
 
 def published_locators(rows: list[str]) -> dict[str, PublishedLocator]:
     """Parse a publisher's locator table and optional affinity lines."""
-    match_row(r"Locator Pri/Wgt State Encap-IID(?: RDP)?", rows[0])
+    match_row(
+        r"Locator Pri/Wgt State Encap-IID(?: RDP| Domain-ID/MH-ID Metric)?", rows[0]
+    )
     pattern = (
         rf"({IP_ADDRESS}) {PRIORITY_WEIGHT} (?P<state>\S+)"
         rf"(?: (?P<encap_iid>{NUMBER}))?"
     )
     if rows[0].endswith(" RDP"):
         pattern += r"(?: \[(?P<rdp>[^\]]+)\])?"
+    elif rows[0].endswith(" Metric"):
+        pair = rf"(?P<domain_id>{NUMBER})/(?P<multihoming_id>{NUMBER})"
+        pattern += rf"(?: (?:{pair}|{PLACEHOLDER})(?: (?P<metric>{NUMBER}))?)?"
     locators: dict[str, PublishedLocator] = {}
     for row, details in blocks(rows[1:], pattern):
         entry = cast(
             PublishedLocator,
-            fields([row[0]], (pattern,), numbers=("priority", "weight")),
+            values(row, numbers=("priority", "weight", "metric")),
         )
         if ids := locator_affinities(details):
             entry["affinity_ids"] = ids

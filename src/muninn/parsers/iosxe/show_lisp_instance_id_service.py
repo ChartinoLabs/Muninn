@@ -1,16 +1,19 @@
 """Parse IOS-XE LISP instance service output."""
 
 import re
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
-from muninn.schema import AddressFamily, SchemaDoc, VlanId, VrfName
+from muninn.schema import AddressFamily, InterfaceName, SchemaDoc, VlanId, VrfName
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 from ._fields import add, read_fields
-from ._lisp_reports import NAME, SERVICE
+from ._lisp_reports import NAME, SERVICE, match_row
 from ._lisp_tables import InstanceId, MapServer, RouterId, lisp_lines, router_banner
 from ._security import IP_ADDRESS, NUMBER, PLACEHOLDER, Lines, has_value
 
@@ -21,20 +24,29 @@ if TYPE_CHECKING:
 
 
 Resolver = Annotated[str, SchemaDoc("ITR map-resolver address.")]
+PublisherAddress = Annotated[str, SchemaDoc("Publisher address.")]
 DatabaseType = Annotated[str, SchemaDoc("Database mapping type.")]
 
 
 class Server(TypedDict):
-    """Time of the last map registration and its transport."""
+    """Map-server domain and last registration."""
 
+    domain_id: NotRequired[str]
     last_map_reg_sent: NotRequired[str]
     transport: NotRequired[str]
 
 
 class ResolverState(TypedDict):
-    """Reachability warning printed next to a resolver."""
+    """Prefix list and reachability warning printed next to a resolver."""
 
+    prefix_list: NotRequired[str]
     reachable: NotRequired[bool]
+
+
+class SourceLocator(TypedDict):
+    """Address, when shown, of a global top source interface."""
+
+    address: NotRequired[str]
 
 
 class LocatorStatus(TypedDict):
@@ -104,6 +116,7 @@ class Service(TypedDict):
     map_server: NotRequired[str]
     map_resolver: NotRequired[str]
     mr_use_petr: NotRequired[str]
+    mr_use_petr_locator_set_name: NotRequired[str]
     first_packet_petr: NotRequired[str]
     multiple_ip_per_mac_support: NotRequired[str]
     ddt: NotRequired[str]
@@ -111,10 +124,12 @@ class Service(TypedDict):
     publication_subscription: NotRequired[str]
     publication_subscription_eid: NotRequired[str]
     publishers: NotRequired[list[str]]
+    publisher_warnings: NotRequired[dict[PublisherAddress, str]]
     preserve_priority: NotRequired[str]
     affinity_id_default_etr: NotRequired[str]
     affinity_id_dc_other: NotRequired[str]
     site_registration_limit: NotRequired[int]
+    sgt: NotRequired[str]
     map_request_source: NotRequired[str]
     itr_map_resolvers: NotRequired[dict[Resolver, ResolverState]]
     etr_map_servers: NotRequired[dict[MapServer, Server]]
@@ -130,6 +145,7 @@ class Service(TypedDict):
     etr_map_cache_ttl: NotRequired[str]
     locator_status_algorithms: NotRequired[LocatorStatus]
     map_cache: NotRequired[MapCache]
+    global_top_source_locators: NotRequired[dict[InterfaceName, SourceLocator]]
     database: NotRequired[Database]
     publication_exports: NotRequired[Exports]
     site_registration_exports: NotRequired[Exports]
@@ -163,6 +179,7 @@ _ROLES = {
     "Map Server (MS)": "map_server",
     "Map Resolver (MR)": "map_resolver",
     "Mr-use-petr": "mr_use_petr",
+    "Mr-use-petr locator set name": "mr_use_petr_locator_set_name",
     "First-Packet pETR": "first_packet_petr",
     "Multiple IP per MAC support": "multiple_ip_per_mac_support",
     "Delegated Database Tree (DDT)": "ddt",
@@ -181,50 +198,94 @@ def _roles(lines: Lines) -> Service:
         service["pitr"], rlocs = service["pitr"].split(" RLOCs:", 1)
         service["pitr_rlocs"] = rlocs.strip().split(", ")
     if publishers := lines.value(r"Publisher\(s\):\s+(.+)"):
-        service["publishers"] = (
-            [] if publishers == "*** NOT FOUND ***" else publishers.split(", ")
-        )
+        _publishers(lines, service, publishers)
     if priority := lines.value(r"Preserve-Priority\s+(.+)"):
         service["preserve_priority"] = priority
     return service
 
 
+def _publishers(lines: Lines, service: Service, first: str) -> None:
+    if first == "*** NOT FOUND ***":
+        service["publishers"] = []
+        return
+    pattern = rf"({IP_ADDRESS})(?:\s+\*\*\* (.+) \*\*\*)?"
+    if not re.fullmatch(pattern, lines.next_line):
+        service["publishers"] = first.split(", ")
+        return
+    addresses: list[str] = []
+    row = match_row(pattern, first)
+    while row:
+        if row[1] in addresses:
+            raise ValueError(f"Duplicate publisher: {row[0]}")
+        addresses.append(row[1])
+        if row[2]:
+            service.setdefault("publisher_warnings", {})[row[1]] = row[2]
+        row = lines.take(pattern)
+    service["publishers"] = addresses
+
+
+def _peer_rows(lines: Lines, heading: str, pattern: str) -> Iterator[re.Match[str]]:
+    """Keep wrapped attributes with the resolver or server they follow."""
+    current = heading + pattern
+    row = lines.expect(current)
+    while row:
+        if lines.next_line.startswith(("prefix-list ", "domain-id ", "*** ", "(")):
+            row = match_row(current, f"{row[0]} {lines.next_line}")
+            lines.rows.popleft()
+        yield row
+        current = pattern
+        row = lines.take(current)
+
+
 def _resolvers(lines: Lines) -> dict[str, ResolverState]:
     entries: dict[str, ResolverState] = {}
-    pattern = rf"({IP_ADDRESS})( \*\*\* not reachable \*\*\*)?"
-    row = lines.expect(r"ITR Map-Resolver\(s\):\s+" + pattern)
-    while row:
+    pattern = (
+        rf"({IP_ADDRESS})(?:\s+prefix-list\s+({PLACEHOLDER}|\S+))?"
+        r"(\s+\*\*\* not reachable \*\*\*)?"
+    )
+    for row in _peer_rows(lines, r"ITR Map-Resolver\(s\):\s+", pattern):
         entry: ResolverState = {}
-        if row[2]:
+        if has_value(row[2]):
+            entry["prefix_list"] = row[2]
+        if row[3]:
             entry["reachable"] = False
         add(entries, row[1], entry, row[0])
-        row = lines.take(pattern)
     return entries
 
 
 def _servers(lines: Lines) -> dict[str, Server]:
     entries: dict[str, Server] = {}
-    pattern = rf"({IP_ADDRESS})(?:\s+\(([^,()]+)(?:, (\S+))?\))?"
-    row = lines.expect(r"ETR Map-Server\(s\)(?: \(last map-reg sent\))?:\s+" + pattern)
-    while row:
+    pattern = (
+        rf"({IP_ADDRESS})(?:\s+domain-id(?:\s+({PLACEHOLDER}|[^\s()]+))?)?"
+        r"(?:\s+\(([^,()]+)(?:, (\S+))?\))?"
+    )
+    heading = r"ETR Map-Server\(s\)(?: \(last map-reg sent\))?:\s+"
+    for row in _peer_rows(lines, heading, pattern):
         server: Server = {}
         if has_value(row[2]):
-            server["last_map_reg_sent"] = row[2]
+            server["domain_id"] = row[2]
         if has_value(row[3]):
-            server["transport"] = row[3]
+            server["last_map_reg_sent"] = row[3]
+        if has_value(row[4]):
+            server["transport"] = row[4]
         add(entries, row[1], server, row[0])
-        row = lines.take(pattern)
     return entries
 
 
-def _registration(lines: Lines, service: Service) -> None:
+def _affinity(lines: Lines, service: Service) -> None:
     if lines.take("Affinity-ID:"):
         if (default := lines.value(r"Default-etr:\s+(.+)")) and default != "UNSPEC":
             service["affinity_id_default_etr"] = default
         if (other := lines.value(r"DC / Other:\s+(.+)")) and other != "UNSPEC":
             service["affinity_id_dc_other"] = other
+
+
+def _registration(lines: Lines, service: Service) -> None:
+    _affinity(lines, service)
     if (limit := lines.number(r"Site Registration Limit:\s+(.+)")) is not None:
         service["site_registration_limit"] = limit
+    if sgt := lines.value(r"SGT:\s+(.+)"):
+        service["sgt"] = sgt
     if source := lines.value(r"Map-Request source:\s+(.+)"):
         service["map_request_source"] = source
     if lines.next_line.startswith("ITR Map-Resolver"):
@@ -327,6 +388,20 @@ def _cache(lines: Lines) -> MapCache:
     return cache
 
 
+def _source_locators(lines: Lines) -> dict[str, SourceLocator]:
+    locators: dict[str, SourceLocator] = {}
+    pattern = rf"({INTERFACE_NAME})(?:\s+\(({IP_ADDRESS}|{PLACEHOLDER})\))?"
+    while row := lines.client(pattern):
+        interface = canonical_interface_name(row[1], os=OS.CISCO_IOSXE)
+        entry: SourceLocator = {}
+        if has_value(row[2]):
+            entry["address"] = row[2]
+        add(locators, interface, entry, row[0])
+    if not locators:
+        raise ValueError(f"Expected source locator, got: {lines.next_line}")
+    return locators
+
+
 def _database(lines: Lines) -> Database:
     db: Database = {}
     if (total := lines.number(r"Total database mapping size:\s+(.+)")) is not None:
@@ -382,6 +457,8 @@ def _service(lines: Lines) -> Service:
         service["locator_status_algorithms"] = _status(lines)
     if lines.take("Map-cache:"):
         service["map_cache"] = _cache(lines)
+    if lines.take("Global Top Source locator configuration:"):
+        service["global_top_source_locators"] = _source_locators(lines)
     if lines.take("Database:"):
         service["database"] = _database(lines)
     if lines.take("Publication entries exported to:"):

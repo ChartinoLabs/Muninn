@@ -43,6 +43,7 @@ from ._lisp_reports import (
     present,
     sections,
     split_at,
+    values,
 )
 from ._lisp_tables import Eid, InstanceId, Locator, RouterId
 from ._security import IP_ADDRESS
@@ -99,6 +100,7 @@ class MergedLocator(TypedDict, total=False):
     state: str
     encap_iid: str
     rdp_length: int
+    rdp_length_text: str
     selected: bool
 
 
@@ -170,15 +172,14 @@ def _merged(rows: list[str]) -> dict[str, dict[str, MergedLocator]]:
     paths: dict[str, dict[str, MergedLocator]] = {}
     pattern = (
         rf"({IP_ADDRESS})(\*?) {PRIORITY_WEIGHT} (?P<state>\S+) (?P<encap_iid>\S+) "
-        rf"(?P<rdp_length>{NUMBER}) (?P<source>{IP_ADDRESS})"
+        rf"(?:(?P<rdp_length>{NUMBER})|(?P<rdp_length_text>\S+)) "
+        rf"(?P<source>{IP_ADDRESS})"
     )
     for line in rows[2:]:
         row = match_row(pattern, line)
-        values = fields(
-            [line], (pattern,), numbers=("priority", "weight", "rdp_length")
-        )
-        source = str(values.pop("source"))
-        entry = cast(MergedLocator, values)
+        attributes = values(row, numbers=("priority", "weight", "rdp_length"))
+        source = str(attributes.pop("source"))
+        entry = cast(MergedLocator, attributes)
         if row[2]:
             entry["selected"] = True
         add(paths.setdefault(row[1], {}), source, entry, line)

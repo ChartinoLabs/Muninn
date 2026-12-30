@@ -16,6 +16,9 @@ class PublishedLocatorWithNulls(TypedDict):
     state: str | None
     encap_iid: str | None
     rdp: str | None
+    domain_id: str | None
+    multihoming_id: str | None
+    metric: int | None
     affinity_ids: list[str] | None
 
 
@@ -56,6 +59,7 @@ class MergedLocatorWithNulls(TypedDict):
     state: str | None
     encap_iid: str | None
     rdp_length: int | None
+    rdp_length_text: str | None
     selected: bool | None
 
 
