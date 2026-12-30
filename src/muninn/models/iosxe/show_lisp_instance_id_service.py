@@ -13,14 +13,16 @@ from muninn.schema import SchemaDoc
 
 
 class ResolverStateModel(MuninnModel):
-    """Reachability warning printed next to a resolver."""
+    """Prefix list and reachability warning printed next to a resolver."""
 
+    prefix_list: str | None = None
     reachable: bool | None = None
 
 
 class ServerModel(MuninnModel):
-    """Time of the last map registration and its transport."""
+    """Map-server domain and last registration."""
 
+    domain_id: str | None = None
     last_map_reg_sent: str | None = None
     transport: str | None = None
 
@@ -56,6 +58,12 @@ class MapCacheModel(MuninnModel):
     fib_updates: str | None = None
     persistent: str | None = None
     activity_tracking: str | None = None
+
+
+class SourceLocatorModel(MuninnModel):
+    """Address, when shown, of a global top source interface."""
+
+    address: str | None = None
 
 
 class UsageModel(MuninnModel):
@@ -101,6 +109,7 @@ class ServiceModel(MuninnModel):
     map_server: str | None = None
     map_resolver: str | None = None
     mr_use_petr: str | None = None
+    mr_use_petr_locator_set_name: str | None = None
     first_packet_petr: str | None = None
     multiple_ip_per_mac_support: str | None = None
     ddt: str | None = None
@@ -108,10 +117,14 @@ class ServiceModel(MuninnModel):
     publication_subscription: str | None = None
     publication_subscription_eid: str | None = None
     publishers: list[str] | None = None
+    publisher_warnings: (
+        dict[Annotated[str, SchemaDoc(text="Publisher address.")], str] | None
+    ) = None
     preserve_priority: str | None = None
     affinity_id_default_etr: str | None = None
     affinity_id_dc_other: str | None = None
     site_registration_limit: int | None = None
+    sgt: str | None = None
     map_request_source: str | None = None
     itr_map_resolvers: (
         dict[
@@ -135,6 +148,10 @@ class ServiceModel(MuninnModel):
     etr_map_cache_ttl: str | None = None
     locator_status_algorithms: LocatorStatusModel | None = None
     map_cache: MapCacheModel | None = None
+    global_top_source_locators: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], SourceLocatorModel]
+        | None
+    ) = None
     database: DatabaseModel | None = None
     publication_exports: ExportsModel | None = None
     site_registration_exports: ExportsModel | None = None

@@ -20,6 +20,9 @@ class PublishedLocatorModel(MuninnModel):
     state: str | None = None
     encap_iid: str | None = None
     rdp: str | None = None
+    domain_id: str | None = None
+    multihoming_id: str | None = None
+    metric: int | None = None
     affinity_ids: list[str] | None = None
 
 

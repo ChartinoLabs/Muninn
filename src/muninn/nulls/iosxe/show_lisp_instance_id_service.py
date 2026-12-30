@@ -9,14 +9,16 @@ from muninn.schema import SchemaDoc
 
 
 class ResolverStateWithNulls(TypedDict):
-    """Reachability warning printed next to a resolver."""
+    """Prefix list and reachability warning printed next to a resolver."""
 
+    prefix_list: str | None
     reachable: bool | None
 
 
 class ServerWithNulls(TypedDict):
-    """Time of the last map registration and its transport."""
+    """Map-server domain and last registration."""
 
+    domain_id: str | None
     last_map_reg_sent: str | None
     transport: str | None
 
@@ -52,6 +54,12 @@ class MapCacheWithNulls(TypedDict):
     fib_updates: str | None
     persistent: str | None
     activity_tracking: str | None
+
+
+class SourceLocatorWithNulls(TypedDict):
+    """Address, when shown, of a global top source interface."""
+
+    address: str | None
 
 
 class UsageWithNulls(TypedDict):
@@ -97,6 +105,7 @@ class ServiceWithNulls(TypedDict):
     map_server: str | None
     map_resolver: str | None
     mr_use_petr: str | None
+    mr_use_petr_locator_set_name: str | None
     first_packet_petr: str | None
     multiple_ip_per_mac_support: str | None
     ddt: str | None
@@ -104,10 +113,14 @@ class ServiceWithNulls(TypedDict):
     publication_subscription: str | None
     publication_subscription_eid: str | None
     publishers: list[str] | None
+    publisher_warnings: (
+        dict[Annotated[str, SchemaDoc(text="Publisher address.")], str] | None
+    )
     preserve_priority: str | None
     affinity_id_default_etr: str | None
     affinity_id_dc_other: str | None
     site_registration_limit: int | None
+    sgt: str | None
     map_request_source: str | None
     itr_map_resolvers: (
         dict[
@@ -132,6 +145,10 @@ class ServiceWithNulls(TypedDict):
     etr_map_cache_ttl: str | None
     locator_status_algorithms: LocatorStatusWithNulls | None
     map_cache: MapCacheWithNulls | None
+    global_top_source_locators: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], SourceLocatorWithNulls]
+        | None
+    )
     database: DatabaseWithNulls | None
     publication_exports: ExportsWithNulls | None
     site_registration_exports: ExportsWithNulls | None
