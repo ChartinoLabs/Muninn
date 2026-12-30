@@ -55,6 +55,9 @@ class MonitorSessionModel(MuninnModel):
     source_ip: str | None = None
     source_interfaces: SourcesModel | None = None
     source_vlans: SourcesModel | None = None
+    source_vsans: SourcesModel | None = None
+    source_fwd_drops: str | None = None
+    pfc_on_interfaces: list[str] | None = None
     source_exception: str | None = None
     src_intf_all: str | None = None
     filter_vlans: list[str] | None = None

@@ -28,6 +28,7 @@ class Traffic(TypedDict, total=False):
 
     sent: int
     received: int
+    early: int
 
 
 class InterfaceStatus(TypedDict, total=False):
@@ -99,7 +100,7 @@ _STATUS = re.compile(
     rf"({INTERFACE_NAME}), Interface status: protocol-([^/]+)/link-([^/]+)/admin-(.+)"
 )
 _ADDRESS = re.compile(r"([a-fA-F0-9:]+/\d+)\s+\[(.+)\]")
-_GENERAL = re.compile(rf"([^:,]+?)\s*:\s*({COUNT})/({COUNT})")
+_GENERAL = re.compile(rf"([^:,]+?)\s*:\s*({COUNT})/({COUNT})(?: \(early: ({COUNT})\))?")
 _ERROR = re.compile(rf"([^:]+):\s*({COUNT})")
 _PAIRED_ERROR = re.compile(rf"([^:]+): ({COUNT})/({COUNT})")
 _ERROR_KINDS = {
@@ -172,6 +173,8 @@ def _traffic(pair: str, line: str) -> tuple[str, Traffic]:
         traffic["sent"] = number(m[2], line)
     if present(m[3]):
         traffic["received"] = number(m[3], line)
+    if present(m[4]):
+        traffic["early"] = number(m[4], line)
     return m[1], traffic
 
 

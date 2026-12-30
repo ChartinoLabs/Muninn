@@ -15,6 +15,7 @@ class TrafficModel(MuninnModel):
 
     sent: int | None = None
     received: int | None = None
+    early: int | None = None
 
 
 class StatisticsModel(MuninnModel):

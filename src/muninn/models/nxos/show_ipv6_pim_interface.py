@@ -15,6 +15,7 @@ class TrafficModel(MuninnModel):
 
     sent: int | None = None
     received: int | None = None
+    early: int | None = None
 
 
 class StatisticsModel(MuninnModel):
@@ -68,12 +69,17 @@ class PimInterfaceModel(MuninnModel):
     next_hello_sent_in: str | None = None
     neighbor_holdtime_seconds: int | None = None
     configured_dr_priority: int | None = None
+    configured_dr_delay_seconds: int | None = None
     border_interface: str | None = None
+    border_router_interface: str | None = None
     gen_id: str | None = None
     hello_md5_ah_authentication: str | None = None
     neighbor_policy: str | None = None
     join_prune_inbound_policy: str | None = None
     join_prune_outbound_policy: str | None = None
+    join_prune_interval_minutes: int | None = None
+    join_prune_next_sending_minutes: int | None = None
+    vpc_svi: str | None = None
     passive_interface: str | None = None
     auto_enabled: str | None = None
     bfd_enabled: str | None = None

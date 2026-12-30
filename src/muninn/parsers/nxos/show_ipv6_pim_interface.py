@@ -36,12 +36,17 @@ class PimInterface(InterfaceStatus, Ipv6Addresses, total=False):
     next_hello_sent_in: str
     neighbor_holdtime_seconds: int
     configured_dr_priority: int
+    configured_dr_delay_seconds: int
     border_interface: str
+    border_router_interface: str
     gen_id: str
     hello_md5_ah_authentication: str
     neighbor_policy: str
     join_prune_inbound_policy: str
     join_prune_outbound_policy: str
+    join_prune_interval_minutes: int
+    join_prune_next_sending_minutes: int
+    vpc_svi: str
     passive_interface: str
     auto_enabled: str
     bfd_enabled: str
@@ -62,27 +67,39 @@ class ShowIpv6PimInterfaceResult(TypedDict):
 
 
 _DETAILS = (
-    re.compile(r"PIM6 DR: (?P<dr>\S+), DR's priority: (?P<dr_priority>\S+)"),
-    re.compile(r"PIM6 neighbor count: (?P<neighbor_count>\S+)"),
+    re.compile(r"PIM6? DR: (?P<dr>\S+), DR's priority: (?P<dr_priority>\S+)"),
+    re.compile(r"PIM6? neighbor count: (?P<neighbor_count>\S+)"),
     re.compile(
-        r"PIM6 hello interval: (?P<hello_interval_seconds>\S+) secs"
+        r"PIM6? hello interval: (?P<hello_interval_seconds>\S+) secs"
         r"(?: \(configured (?P<configured_hello_interval_ms>\S+) ms\))?, "
         r"next hello sent in: (?P<next_hello_sent_in>\S+)"
     ),
-    re.compile(r"PIM6 neighbor holdtime: (?P<neighbor_holdtime_seconds>\S+) secs"),
-    re.compile(r"PIM6 configured DR priority: (?P<configured_dr_priority>\S+)"),
-    re.compile(r"PIM6 border interface: (?P<border_interface>\S+)"),
-    re.compile(r"PIM6 GenID sent in Hellos: (?P<gen_id>\S+)"),
+    re.compile(r"PIM6? neighbor holdtime: (?P<neighbor_holdtime_seconds>\S+) secs"),
+    re.compile(r"PIM6? configured DR priority: (?P<configured_dr_priority>\S+)"),
+    re.compile(r"PIM6? configured DR delay: (?P<configured_dr_delay_seconds>\S+) secs"),
+    re.compile(r"PIM6? border-router interface: (?P<border_router_interface>\S+)"),
     re.compile(
-        r"PIM6 Hello MD5-AH Authentication: (?P<hello_md5_ah_authentication>.+)"
+        r"PIM6? Join-Prune interval: (?P<join_prune_interval_minutes>\S+) minutes"
     ),
-    re.compile(r"PIM6 Neighbor policy: (?P<neighbor_policy>.+)"),
-    re.compile(r"PIM6 Join-Prune inbound policy: (?P<join_prune_inbound_policy>.+)"),
-    re.compile(r"PIM6 Join-Prune outbound policy: (?P<join_prune_outbound_policy>.+)"),
-    re.compile(r"PIM passive interface: (?P<passive_interface>\S+)"),
-    re.compile(r"PIM Auto Enabled: (?P<auto_enabled>\S+)"),
-    re.compile(r"PIM6 BFD enabled: (?P<bfd_enabled>\S+)"),
-    re.compile(r"PIM6 Interface Statistics, last reset: (?P<statistics_last_reset>.+)"),
+    re.compile(
+        r"PIM6? Join-Prune next sending: "
+        r"(?P<join_prune_next_sending_minutes>\S+) minutes"
+    ),
+    re.compile(r"PIM6? VPC SVI: (?P<vpc_svi>\S+)"),
+    re.compile(r"PIM6? border interface: (?P<border_interface>\S+)"),
+    re.compile(r"PIM6? GenID sent in Hellos: (?P<gen_id>\S+)"),
+    re.compile(
+        r"PIM6? Hello MD5-AH Authentication: (?P<hello_md5_ah_authentication>.+)"
+    ),
+    re.compile(r"PIM6? Neighbor policy: (?P<neighbor_policy>.+)"),
+    re.compile(r"PIM6? Join-Prune inbound policy: (?P<join_prune_inbound_policy>.+)"),
+    re.compile(r"PIM6? Join-Prune outbound policy: (?P<join_prune_outbound_policy>.+)"),
+    re.compile(r"PIM6? passive interface: (?P<passive_interface>\S+)"),
+    re.compile(r"PIM6? Auto Enabled: (?P<auto_enabled>\S+)"),
+    re.compile(r"PIM6? BFD enabled: (?P<bfd_enabled>\S+)"),
+    re.compile(
+        r"PIM6? Interface Statistics, last reset: (?P<statistics_last_reset>.+)"
+    ),
 )
 _NUMBERS = {name for name, hint in PimInterface.__annotations__.items() if hint is int}
 
@@ -118,7 +135,7 @@ class ShowIpv6PimInterfaceParser(
     def parse(cls, output: str) -> ShowIpv6PimInterfaceResult:
         """Parse 'show ipv6 pim interface' output."""
         vrfs: dict[str, PimVrf] = {}
-        for vrf, rows in vrf_blocks(output, "PIM6 Interface Status"):
+        for vrf, rows in vrf_blocks(output, "PIM6? Interface Status"):
             items: dict[str, PimInterface] = {}
             insert(vrfs, vrf, PimVrf(interfaces=items), vrf)
             for name, entry, body in interfaces(rows):
