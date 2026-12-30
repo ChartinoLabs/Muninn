@@ -19,6 +19,10 @@ class MessageCountsModel(MuninnModel):
     tx_res: int | None = None
     rx_req: int | None = None
     rx_res: int | None = None
+    rtx_req: int | None = None
+    rtx_res: int | None = None
+    rrx_req: int | None = None
+    rrx_res: int | None = None
 
 
 class PayloadCountsModel(MuninnModel):
@@ -26,6 +30,8 @@ class PayloadCountsModel(MuninnModel):
 
     tx: int | None = None
     rx: int | None = None
+    rtx: int | None = None
+    rrx: int | None = None
 
 
 class ShowCryptoIkev2StatsExchangeModel(MuninnModel):
@@ -60,6 +66,9 @@ class ShowCryptoIkev2StatsExchangeModel(MuninnModel):
         | None
     ) = None
     other_counters: (
+        dict[Annotated[str, SchemaDoc(text="Other IKEv2 counter name.")], int] | None
+    ) = None
+    other_counters_rtx: (
         dict[Annotated[str, SchemaDoc(text="Other IKEv2 counter name.")], int] | None
     ) = None
 

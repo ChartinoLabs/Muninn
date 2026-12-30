@@ -15,6 +15,10 @@ class MessageCountsWithNulls(TypedDict):
     tx_res: int | None
     rx_req: int | None
     rx_res: int | None
+    rtx_req: int | None
+    rtx_res: int | None
+    rrx_req: int | None
+    rrx_res: int | None
 
 
 class PayloadCountsWithNulls(TypedDict):
@@ -22,6 +26,8 @@ class PayloadCountsWithNulls(TypedDict):
 
     tx: int | None
     rx: int | None
+    rtx: int | None
+    rrx: int | None
 
 
 class ShowCryptoIkev2StatsExchangeResultWithNulls(TypedDict):
@@ -56,5 +62,8 @@ class ShowCryptoIkev2StatsExchangeResultWithNulls(TypedDict):
         | None
     )
     other_counters: (
+        dict[Annotated[str, SchemaDoc(text="Other IKEv2 counter name.")], int] | None
+    )
+    other_counters_rtx: (
         dict[Annotated[str, SchemaDoc(text="Other IKEv2 counter name.")], int] | None
     )

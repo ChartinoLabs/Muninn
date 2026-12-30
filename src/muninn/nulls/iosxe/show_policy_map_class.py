@@ -8,6 +8,15 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadWithNulls(TypedDict):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None
+    five_seconds_interrupt_percent: int | None
+    one_minute_percent: int | None
+    five_minutes_percent: int | None
+
+
 class PriorityWithNulls(TypedDict):
     """Priority level and percentage allocation."""
 
@@ -21,9 +30,93 @@ class ClassEntryWithNulls(TypedDict):
     priority: PriorityWithNulls
 
 
-class ShowPolicyMapClassResultWithNulls(TypedDict):
-    """Classes keyed by the printed class name."""
+class QueueingWithNulls(TypedDict):
+    """Queue limits, counters, and bandwidth allocation."""
 
-    classes: dict[
-        Annotated[str, SchemaDoc(text="Class map name.")], ClassEntryWithNulls
+    queue_limit_packets: int | None
+    queue_depth: int | None
+    total_drops: int | None
+    no_buffer_drops: int | None
+    pkts_output: int | None
+    bytes_output: int | None
+    bandwidth_remaining_ratio: int | None
+
+
+class ShapeWithNulls(TypedDict):
+    """Shaping parameters in the units printed by the interface report."""
+
+    type: str
+    cir: int | None
+    bc: int | None
+    be: int | None
+    target_rate: int | None
+
+
+class PoliceEntryWithNulls(TypedDict):
+    """Policer settings and counters printed by the class filter."""
+
+    cir_bps: int | None
+    bc_bytes: int | None
+    be_bytes: int | None
+    conformed_packets: int | None
+    conformed_bytes: int | None
+    conformed_action: str | None
+    conformed_bps: int | None
+    exceeded_packets: int | None
+    exceeded_bytes: int | None
+    exceeded_action: str | None
+    exceeded_bps: int | None
+    violated_packets: int | None
+    violated_bytes: int | None
+    violated_action: str | None
+    violated_bps: int | None
+
+
+class SelectedClassWithNulls(TypedDict):
+    """A selected class can have incomplete queue and police counters."""
+
+    match_type: str
+    packets: int | None
+    bytes: int | None
+    interval_minutes: int | None
+    offered_rate_bps: int | None
+    drop_rate_bps: int | None
+    match: list[str] | None
+    queueing: QueueingWithNulls | None
+    shape: ShapeWithNulls | None
+    police: PoliceEntryWithNulls | None
+
+
+class ServicePolicyEntryWithNulls(TypedDict):
+    """An attached policy, with statistics only when the class matches."""
+
+    direction: str
+    classes: (
+        dict[Annotated[str, SchemaDoc(text="Class map name.")], SelectedClassWithNulls]
+        | None
+    )
+
+
+class InterfaceEntryWithNulls(TypedDict):
+    """Service policies attached to the interface."""
+
+    service_policies: dict[
+        Annotated[str, SchemaDoc(text="Service policy name.")],
+        ServicePolicyEntryWithNulls,
     ]
+
+
+class ShowPolicyMapClassResultWithNulls(TypedDict):
+    """Configured classes or service policies on the reported interfaces."""
+
+    load: CpuLoadWithNulls | None
+    time_source: str | None
+    time: str | None
+    classes: (
+        dict[Annotated[str, SchemaDoc(text="Class map name.")], ClassEntryWithNulls]
+        | None
+    )
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], InterfaceEntryWithNulls]
+        | None
+    )

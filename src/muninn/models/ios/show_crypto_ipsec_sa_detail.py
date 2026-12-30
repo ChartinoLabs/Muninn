@@ -11,7 +11,7 @@ from muninn.schema import SchemaDoc
 
 
 class EspAssociationModel(MuninnModel):
-    """An ESP association keyed by SPI or connection ID."""
+    """An ESP or AH association keyed by SPI or connection ID."""
 
     spi_decimal: int | None = None
     transform: str | None = None
@@ -55,12 +55,36 @@ class SelectorModel(MuninnModel):
     pfs: str | None = None
     dh_group: str | None = None
     pqc_key_exchange: str | None = None
+    inbound_ah_sas: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
+                ),
+            ],
+            EspAssociationModel,
+        ]
+        | None
+    ) = None
+    outbound_ah_sas: (
+        dict[
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
+                ),
+            ],
+            EspAssociationModel,
+        ]
+        | None
+    ) = None
     inbound_esp_sas: (
         dict[
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable."
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
                 ),
             ],
             EspAssociationModel,
@@ -72,7 +96,7 @@ class SelectorModel(MuninnModel):
             Annotated[
                 str,
                 SchemaDoc(
-                    text="Hexadecimal ESP SPI or decimal connection ID if SPI is unavailable."
+                    text="Hexadecimal SA SPI or decimal connection ID if SPI is unavailable."
                 ),
             ],
             EspAssociationModel,
@@ -86,6 +110,7 @@ class InterfaceEntryModel(MuninnModel):
 
     crypto_map: str | None = None
     local_address: str | None = None
+    ipsecv6_policy_name: str | None = None
     selectors: (
         dict[
             Annotated[

@@ -38,6 +38,72 @@ class VrfWithNulls(TypedDict):
     ]
 
 
+class MacFlowWithNulls(TypedDict):
+    """Input MAC pair with optional datalink and IP fields."""
+
+    long_bytes: int | None
+    long_packets: int | None
+    timestamp_abs_first: str | None
+    timestamp_abs_last: str | None
+    layer2_long_bytes: int | None
+    ethertype: str | None
+    vlan_input: int | None
+    source_address: str | None
+    destination_address: str | None
+    interface_input: str | None
+    ip_protocol: int | None
+
+
+class ConnectionFlowWithNulls(TypedDict):
+    """Connection statistics keyed by initiator, responder, ports and protocol."""
+
+    long_bytes: int | None
+    long_packets: int | None
+    timestamp_abs_first: str | None
+    timestamp_abs_last: str | None
+    layer2_long_bytes: int | None
+    source_port: int | None
+    destination_port: int | None
+    flow_obspoint_id: int | None
+    ip_version: int | None
+    application_name: str | None
+    interface_input: str | None
+    direction: str | None
+    cts_source_group_tag: int | None
+    connection_initiator: str | None
+    connection_count_new: int | None
+    connection_server_packets_counter: int | None
+    connection_client_packets_counter: int | None
+    connection_server_network_bytes_counter: int | None
+    connection_client_network_bytes_counter: int | None
+
+
+class IPv6FlowWithNulls(TypedDict):
+    """Forwarding details for an IPv6 address pair."""
+
+    long_bytes: int | None
+    long_packets: int | None
+    timestamp_abs_first: str | None
+    timestamp_abs_last: str | None
+    layer2_long_bytes: int | None
+    interface_output: str | None
+    ip_version: int | None
+    ip_tos: str | None
+
+
+class MplsFlowWithNulls(TypedDict):
+    """MPLS label attributes and forwarding counters."""
+
+    mpls_label_1_ttl: int | None
+    mpls_label_1_experimental_bits: int | None
+    mpls_label_1_type: int | None
+    ipv4_pw_dest_address: str | None
+    source_address: str | None
+    interface_input: str | None
+    interface_output: str | None
+    packets: int | None
+
+
 class TableCountersWithNulls(TypedDict):
     """Collected counters and timestamps in a cache table."""
 
@@ -90,7 +156,7 @@ class FlowWithNulls(TypedDict):
 
 
 class ShowFlowMonitorCacheResultWithNulls(TypedDict):
-    """Cache counters, IPv4 flows, and input MAC flows."""
+    """Cache counters and flows grouped by the reported endpoints."""
 
     load: CpuLoadWithNulls | None
     time_source: str | None
@@ -114,8 +180,57 @@ class ShowFlowMonitorCacheResultWithNulls(TypedDict):
         dict[
             Annotated[str, SchemaDoc(text="Input MAC address.")],
             dict[
-                Annotated[str, SchemaDoc(text="Input MAC address.")],
-                TableCountersWithNulls,
+                Annotated[str, SchemaDoc(text="Input MAC address.")], MacFlowWithNulls
+            ],
+        ]
+        | None
+    )
+    connection_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Connection initiator IPv4 address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Connection responder IPv4 address.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Connection initiator port.")],
+                    dict[
+                        Annotated[str, SchemaDoc(text="Connection responder port.")],
+                        dict[
+                            Annotated[str, SchemaDoc(text="IP protocol number.")],
+                            ConnectionFlowWithNulls,
+                        ],
+                    ],
+                ],
+            ],
+        ]
+        | None
+    )
+    ipv6_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Source IP address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Destination IPv6 address.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Interface name.")],
+                    dict[
+                        Annotated[str, SchemaDoc(text="IP protocol number.")],
+                        IPv6FlowWithNulls,
+                    ],
+                ],
+            ],
+        ]
+        | None
+    )
+    mpls_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="TCP flags in hexadecimal.")],
+                dict[
+                    Annotated[
+                        str, SchemaDoc(text="First MPLS label with its printed suffix.")
+                    ],
+                    MplsFlowWithNulls,
+                ],
             ],
         ]
         | None

@@ -21,6 +21,8 @@ class MkaSessionEntryWithNulls(TypedDict):
     macsec_peers: str | None
     status: str | None
     ckn: str | None
+    probe_count: int | None
+    ca_type: str | None
 
 
 class MkaVirtualPortsWithNulls(TypedDict):

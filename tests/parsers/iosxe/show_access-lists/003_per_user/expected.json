@@ -1,0 +1,378 @@
+{
+    "access_lists": {
+        "acl_name": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit ip any any",
+                    "parsed": {
+                        "protocol": "ip",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    },
+                    "matches": 10031
+                }
+            }
+        },
+        "ipv4_acl": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit tcp any any eq www",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "www"
+                            ]
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit tcp any any eq 22",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "22"
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "test1": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit pim any any dscp default option 222 log",
+                    "parsed": {
+                        "protocol": "pim",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "dscp": "default",
+                        "log": true,
+                        "extra": [
+                            "option",
+                            "222"
+                        ]
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit icmp 0.1.1.1 255.0.0.0 any 10 66",
+                    "parsed": {
+                        "protocol": "icmp",
+                        "source": {
+                            "kind": "network",
+                            "value": "0.1.1.1",
+                            "wildcard": "255.0.0.0"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "extra": [
+                            "10",
+                            "66"
+                        ]
+                    }
+                }
+            }
+        },
+        "test22": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit tcp 192.168.1.0 0.0.0.255 host 10.4.1.1 established log",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "network",
+                            "value": "192.168.1.0",
+                            "wildcard": "0.0.0.255"
+                        },
+                        "destination": {
+                            "kind": "host",
+                            "value": "10.4.1.1"
+                        },
+                        "tcp_flags": {
+                            "flags": {
+                                "established": "include"
+                            }
+                        },
+                        "log": true
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit tcp host 10.16.2.2 eq www telnet 443 any precedence network ttl eq 255",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "host",
+                            "value": "10.16.2.2"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "precedence": "network",
+                        "ttl": {
+                            "operator": "eq",
+                            "value": 255
+                        },
+                        "source_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "www",
+                                "telnet",
+                                "443"
+                            ]
+                        }
+                    }
+                },
+                "30": {
+                    "sequence": 30,
+                    "action": "deny",
+                    "line": "deny ip any any",
+                    "parsed": {
+                        "protocol": "ip",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                },
+                "40": {
+                    "sequence": 40,
+                    "action": "permit",
+                    "line": "permit tcp any range ftp-data bgp any",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "source_port": {
+                            "operator": "range",
+                            "ports": [
+                                "ftp-data",
+                                "bgp"
+                            ]
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                }
+            }
+        },
+        "test33": {
+            "type": "Extended IP access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit icmp any 10.120.194.64 0.0.0.63",
+                    "parsed": {
+                        "protocol": "icmp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "network",
+                            "value": "10.120.194.64",
+                            "wildcard": "0.0.0.63"
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit tcp any eq 443 10.120.194.64 0.0.0.63",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "source_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "443"
+                            ]
+                        },
+                        "destination": {
+                            "kind": "network",
+                            "value": "10.120.194.64",
+                            "wildcard": "0.0.0.63"
+                        }
+                    }
+                }
+            }
+        },
+        "ipv6_acl": {
+            "type": "IPv6 access list",
+            "entries": {
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit ipv6 host 2001::1 host 2001:1::2",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "host",
+                            "value": "2001::1"
+                        },
+                        "destination": {
+                            "kind": "host",
+                            "value": "2001:1::2"
+                        }
+                    }
+                },
+                "30": {
+                    "sequence": 30,
+                    "action": "permit",
+                    "line": "permit tcp any eq www 8443 host 2001:2::2",
+                    "parsed": {
+                        "protocol": "tcp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "host",
+                            "value": "2001:2::2"
+                        },
+                        "source_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "www",
+                                "8443"
+                            ]
+                        }
+                    }
+                },
+                "80": {
+                    "sequence": 80,
+                    "action": "permit",
+                    "line": "permit ipv6 2001:db8:9:9::3 2001:db8:10:10::4 2001:db8:1:1::1 2001:db8:24:24::6 log",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "network",
+                            "value": "2001:db8:9:9::3",
+                            "wildcard": "2001:db8:10:10::4"
+                        },
+                        "destination": {
+                            "kind": "network",
+                            "value": "2001:db8:1:1::1",
+                            "wildcard": "2001:db8:24:24::6"
+                        },
+                        "log": true
+                    }
+                }
+            }
+        },
+        "preauth_v6": {
+            "type": "IPv6 access list",
+            "entries": {
+                "10": {
+                    "sequence": 10,
+                    "action": "permit",
+                    "line": "permit udp any any eq domain",
+                    "parsed": {
+                        "protocol": "udp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "destination_port": {
+                            "operator": "eq",
+                            "ports": [
+                                "domain"
+                            ]
+                        }
+                    }
+                },
+                "20": {
+                    "sequence": 20,
+                    "action": "permit",
+                    "line": "permit esp any any dscp cs7 log",
+                    "parsed": {
+                        "protocol": "esp",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        },
+                        "dscp": "cs7",
+                        "log": true
+                    }
+                },
+                "30": {
+                    "sequence": 30,
+                    "action": "deny",
+                    "line": "deny ipv6 any any",
+                    "parsed": {
+                        "protocol": "ipv6",
+                        "source": {
+                            "kind": "any"
+                        },
+                        "destination": {
+                            "kind": "any"
+                        }
+                    }
+                }
+            },
+            "per_user": true
+        }
+    },
+    "mac_access_lists": {
+        "mac_acl": {
+            "type": "Extended MAC access list",
+            "entries": [
+                "permit any any",
+                "deny   any any msdos",
+                "deny   any any vlan 10",
+                "permit host 0001.00ff.0235 host 0003.00ff.0306 lsap 0x1 0xD8FE",
+                "permit any any aarp cos 4 vlan 20"
+            ]
+        }
+    }
+}

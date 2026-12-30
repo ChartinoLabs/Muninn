@@ -10,6 +10,15 @@ from muninn.parsers.iosxe.show_policy_map_class import ShowPolicyMapClassParser
 from muninn.schema import SchemaDoc
 
 
+class CpuLoadModel(MuninnModel):
+    """Reported CPU percentages, excluding unavailable readings."""
+
+    five_seconds_percent: int | None = None
+    five_seconds_interrupt_percent: int | None = None
+    one_minute_percent: int | None = None
+    five_minutes_percent: int | None = None
+
+
 class PriorityModel(MuninnModel):
     """Priority level and percentage allocation."""
 
@@ -23,10 +32,94 @@ class ClassEntryModel(MuninnModel):
     priority: PriorityModel
 
 
-class ShowPolicyMapClassModel(MuninnModel):
-    """Classes keyed by the printed class name."""
+class QueueingModel(MuninnModel):
+    """Queue limits, counters, and bandwidth allocation."""
 
-    classes: dict[Annotated[str, SchemaDoc(text="Class map name.")], ClassEntryModel]
+    queue_limit_packets: int | None = None
+    queue_depth: int | None = None
+    total_drops: int | None = None
+    no_buffer_drops: int | None = None
+    pkts_output: int | None = None
+    bytes_output: int | None = None
+    bandwidth_remaining_ratio: int | None = None
+
+
+class ShapeModel(MuninnModel):
+    """Shaping parameters in the units printed by the interface report."""
+
+    type: str
+    cir: int | None = None
+    bc: int | None = None
+    be: int | None = None
+    target_rate: int | None = None
+
+
+class PoliceEntryModel(MuninnModel):
+    """Policer settings and counters printed by the class filter."""
+
+    cir_bps: int | None = None
+    bc_bytes: int | None = None
+    be_bytes: int | None = None
+    conformed_packets: int | None = None
+    conformed_bytes: int | None = None
+    conformed_action: str | None = None
+    conformed_bps: int | None = None
+    exceeded_packets: int | None = None
+    exceeded_bytes: int | None = None
+    exceeded_action: str | None = None
+    exceeded_bps: int | None = None
+    violated_packets: int | None = None
+    violated_bytes: int | None = None
+    violated_action: str | None = None
+    violated_bps: int | None = None
+
+
+class SelectedClassModel(MuninnModel):
+    """A selected class can have incomplete queue and police counters."""
+
+    match_type: str
+    packets: int | None = None
+    bytes: int | None = None
+    interval_minutes: int | None = None
+    offered_rate_bps: int | None = None
+    drop_rate_bps: int | None = None
+    match: list[str] | None = None
+    queueing: QueueingModel | None = None
+    shape: ShapeModel | None = None
+    police: PoliceEntryModel | None = None
+
+
+class ServicePolicyEntryModel(MuninnModel):
+    """An attached policy, with statistics only when the class matches."""
+
+    direction: str
+    classes: (
+        dict[Annotated[str, SchemaDoc(text="Class map name.")], SelectedClassModel]
+        | None
+    ) = None
+
+
+class InterfaceEntryModel(MuninnModel):
+    """Service policies attached to the interface."""
+
+    service_policies: dict[
+        Annotated[str, SchemaDoc(text="Service policy name.")], ServicePolicyEntryModel
+    ]
+
+
+class ShowPolicyMapClassModel(MuninnModel):
+    """Configured classes or service policies on the reported interfaces."""
+
+    load: CpuLoadModel | None = None
+    time_source: str | None = None
+    time: str | None = None
+    classes: (
+        dict[Annotated[str, SchemaDoc(text="Class map name.")], ClassEntryModel] | None
+    ) = None
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], InterfaceEntryModel]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

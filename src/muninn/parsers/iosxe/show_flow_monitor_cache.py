@@ -1,6 +1,7 @@
 """Parse IOS-XE flow monitor statistics, cache tables, and cache records."""
 
 import re
+from ipaddress import IPv6Address
 from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
@@ -12,7 +13,15 @@ from muninn.tags import ParserTag
 from muninn.utils import canonical_interface_name
 
 from ._command_output import command_body
-from ._fields import CELL, CpuLoad, counter_value, cpu_load, is_placeholder, read_fields
+from ._fields import (
+    CELL,
+    CpuLoad,
+    add,
+    counter_value,
+    cpu_load,
+    is_placeholder,
+    read_fields,
+)
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_flow_monitor_cache import (
@@ -25,6 +34,13 @@ ProtocolNumber = Annotated[str, SchemaDoc("IP protocol number.")]
 DestinationIPv4 = Annotated[str, SchemaDoc("Destination IPv4 address.")]
 MacAddress = Annotated[str, SchemaDoc("Input MAC address.")]
 IpTos = Annotated[str, SchemaDoc("IP type of service.")]
+InitiatorAddress = Annotated[str, SchemaDoc("Connection initiator IPv4 address.")]
+ResponderAddress = Annotated[str, SchemaDoc("Connection responder IPv4 address.")]
+InitiatorPort = Annotated[str, SchemaDoc("Connection initiator port.")]
+ResponderPort = Annotated[str, SchemaDoc("Connection responder port.")]
+DestinationIPv6 = Annotated[str, SchemaDoc("Destination IPv6 address.")]
+TcpFlags = Annotated[str, SchemaDoc("TCP flags in hexadecimal.")]
+MplsLabel = Annotated[str, SchemaDoc("First MPLS label with its printed suffix.")]
 
 
 class TableCounters(TypedDict):
@@ -35,6 +51,57 @@ class TableCounters(TypedDict):
     timestamp_abs_first: NotRequired[str]
     timestamp_abs_last: NotRequired[str]
     layer2_long_bytes: NotRequired[int]
+
+
+class ConnectionFlow(TableCounters, total=False):
+    """Connection statistics keyed by initiator, responder, ports and protocol."""
+
+    source_port: int
+    destination_port: int
+    flow_obspoint_id: int
+    ip_version: int
+    application_name: str
+    interface_input: str
+    direction: str
+    cts_source_group_tag: int
+    connection_initiator: str
+    connection_count_new: int
+    connection_server_packets_counter: int
+    connection_client_packets_counter: int
+    connection_server_network_bytes_counter: int
+    connection_client_network_bytes_counter: int
+
+
+class MacFlow(TableCounters, total=False):
+    """Input MAC pair with optional datalink and IP fields."""
+
+    ethertype: str
+    vlan_input: int
+    source_address: str
+    destination_address: str
+    interface_input: str
+    ip_protocol: int
+
+
+class IPv6Flow(TableCounters, total=False):
+    """Forwarding details for an IPv6 address pair."""
+
+    interface_output: str
+    ip_version: int
+    ip_tos: str
+
+
+class MplsFlow(TypedDict, total=False):
+    """MPLS label attributes and forwarding counters."""
+
+    mpls_label_1_ttl: int
+    mpls_label_1_experimental_bits: int
+    mpls_label_1_type: int
+    ipv4_pw_dest_address: str
+    source_address: str
+    interface_input: str
+    interface_output: str
+    packets: int
 
 
 class Flow(TypedDict):
@@ -110,11 +177,24 @@ class CacheSummary(TypedDict):
     updates_sent: NotRequired[int]
 
 
+ConnectionPorts = dict[
+    InitiatorPort, dict[ResponderPort, dict[ProtocolNumber, ConnectionFlow]]
+]
+IPv6Inputs = dict[InterfaceName, dict[ProtocolNumber, IPv6Flow]]
+
+
 class ShowFlowMonitorCacheResult(CacheSummary):
-    """Cache counters, IPv4 flows, and input MAC flows."""
+    """Cache counters and flows grouped by the reported endpoints."""
 
     vrfs: NotRequired[dict[VrfName, Vrf]]
-    mac_flows: NotRequired[dict[MacAddress, dict[MacAddress, TableCounters]]]
+    mac_flows: NotRequired[dict[MacAddress, dict[MacAddress, MacFlow]]]
+    connection_flows: NotRequired[
+        dict[InitiatorAddress, dict[ResponderAddress, ConnectionPorts]]
+    ]
+    ipv6_flows: NotRequired[dict[SourceAddress, dict[DestinationIPv6, IPv6Inputs]]]
+    mpls_flows: NotRequired[
+        dict[DestinationIPv4, dict[TcpFlags, dict[MplsLabel, MplsFlow]]]
+    ]
     flows: NotRequired[dict[SourceAddress, dict[DestinationIPv4, PortPairs]]]
 
 
@@ -166,6 +246,96 @@ _RECORD = {
     "DATALINK MAC SOURCE ADDRESS INPUT": "mac_source_input",
     "DATALINK MAC DESTINATION ADDRESS OUTPUT": "mac_destination_output",
 }
+_CONNECTION_LABELS = {
+    label: label.lower().replace(" ", "_")
+    for label in (
+        "CONNECTION IPV4 INITIATOR ADDRESS",
+        "CONNECTION IPV4 RESPONDER ADDRESS",
+        "CONNECTION RESPONDER PORT",
+        "FLOW OBSPOINT ID",
+        "APPLICATION NAME",
+        "CONNECTION INITIATOR",
+        "CONNECTION COUNT NEW",
+        "CONNECTION SERVER PACKETS COUNTER",
+        "CONNECTION CLIENT PACKETS COUNTER",
+        "CONNECTION INITIATOR PORT",
+        "CONNECTION SERVER NETWORK BYTES COUNTER",
+        "CONNECTION CLIENT NETWORK BYTES COUNTER",
+    )
+}
+
+# The same counter and interface labels occur under several different flow keys.
+_COMMON = {
+    "INTERFACE INPUT": "interface_input",
+    "IP PROTOCOL": "ip_protocol",
+    "TIMESTAMP ABS FIRST": "timestamp_abs_first",
+    "TIMESTAMP ABS LAST": "timestamp_abs_last",
+}
+_CONNECTION = {
+    **_COMMON,
+    **_CONNECTION_LABELS,
+    "TRNS SOURCE PORT": "source_port",
+    "TRNS DESTINATION PORT": "destination_port",
+    "IP VERSION": "ip_version",
+    "FLOW DIRECTION": "direction",
+    "FLOW CTS SOURCE GROUP TAG": "cts_source_group_tag",
+    "COUNTER BYTES LONG": "long_bytes",
+}
+_DATALINK = {
+    **_COMMON,
+    "DATALINK ETHERTYPE": "ethertype",
+    "DATALINK VLAN INPUT": "vlan_input",
+    "DATALINK MAC SOURCE ADDRESS INPUT": "mac_source_input",
+    "DATALINK MAC DESTINATION ADDRESS INPUT": "mac_destination_input",
+    "IPV4 SOURCE ADDRESS": "source_address",
+    "IPV4 DESTINATION ADDRESS": "destination_address",
+    "COUNTER BYTES LONG": "long_bytes",
+    "COUNTER PACKETS LONG": "long_packets",
+}
+_IPV6 = {
+    **_COMMON,
+    "IPV6 SOURCE ADDRESS": "source_address",
+    "IPV6 DESTINATION ADDRESS": "destination_address",
+    "IP VERSION": "ip_version",
+    "IP TOS": "ip_tos",
+    "INTERFACE OUTPUT": "interface_output",
+    "COUNTER PACKETS LONG": "long_packets",
+    "COUNTER BYTES LAYER2 LONG": "layer2_long_bytes",
+}
+_MPLS = {
+    "IPV4 DESTINATION ADDRESS": "destination_address",
+    "TCP FLAGS": "tcp_flags",
+    "MPLS LABEL 1 TTL": "mpls_label_1_ttl",
+    "MPLS LABEL 1 EXPERIMENTAL-BITS": "mpls_label_1_experimental_bits",
+    "MPLS LABEL 1 TYPE": "mpls_label_1_type",
+    "MPLS LABEL 1": "mpls_label_1",
+    "IPV4 PW DEST ADDRESS": "ipv4_pw_dest_address",
+    "IPV4 SOURCE ADDRESS": "source_address",
+    "INTERFACE INPUT": "interface_input",
+    "INTERFACE OUTPUT": "interface_output",
+    "COUNTER PACKETS": "packets",
+}
+_TEXT_FIELDS = {
+    "interface_input",
+    "interface_output",
+    "source_address",
+    "destination_address",
+    "timestamp_abs_first",
+    "timestamp_abs_last",
+    "direction",
+    "ip_tos",
+    "ethertype",
+    "mac_source_input",
+    "mac_destination_input",
+    "tcp_flags",
+    "mpls_label_1",
+    "ipv4_pw_dest_address",
+    "connection_ipv4_initiator_address",
+    "connection_ipv4_responder_address",
+    "application_name",
+    "connection_initiator",
+}
+
 _TIMEOUT = re.compile(
     r"(?:- )?(Active timeout|Inactive timeout|Updates sent)\s+\(\s*(\d+) secs\)\s+(\d+)"
 )
@@ -185,6 +355,118 @@ def _protocols(
         raise ValueError(f"Invalid flow key: {row}")
     ports = result.setdefault("flows", {}).setdefault(src, {}).setdefault(dst, {})
     return ports.setdefault(sport, {}).setdefault(dport, {})
+
+
+def _flow_fields(lines: list[str], labels: dict[str, str]) -> dict[str, str | int]:
+    rows = []
+    for line in lines:
+        label, sep, value = line.partition(":")
+        if not sep or label.upper() not in labels:
+            raise ValueError(f"Unknown flow field: {line}")
+        rows.append(label.upper() + sep + value)
+    fields = read_fields(
+        rows,
+        labels,
+        set(labels.values()) - _TEXT_FIELDS,
+        strict=True,
+        unique_labels=True,
+    )
+    for key in ("interface_input", "interface_output"):
+        if key in fields:
+            fields[key] = canonical_interface_name(str(fields[key]), os=OS.CISCO_IOSXE)
+    return fields
+
+
+def _connection(result: ShowFlowMonitorCacheResult, lines: list[str]) -> None:
+    fields = _flow_fields(lines, _CONNECTION)
+    src = str(fields.pop("connection_ipv4_initiator_address"))
+    dst = str(fields.pop("connection_ipv4_responder_address"))
+    if not all(IPV4_ADDRESS_RE.fullmatch(ip) for ip in (src, dst)):
+        raise ValueError(f"Invalid connection address: {lines}")
+    ports = (
+        result.setdefault("connection_flows", {})
+        .setdefault(src, {})
+        .setdefault(dst, {})
+    )
+    responders = ports.setdefault(str(fields.pop("connection_initiator_port")), {})
+    protocols = responders.setdefault(str(fields.pop("connection_responder_port")), {})
+    add(
+        protocols,
+        str(fields.pop("ip_protocol")),
+        cast(ConnectionFlow, fields),
+        lines[0],
+    )
+
+
+def _datalink(result: ShowFlowMonitorCacheResult, lines: list[str]) -> None:
+    fields = _flow_fields(lines, _DATALINK)
+    src = str(fields.pop("mac_source_input"))
+    dst = str(fields.pop("mac_destination_input"))
+    if not all(MAC_ADDRESS_RE.fullmatch(mac) for mac in (src, dst)):
+        raise ValueError(f"Invalid MAC flow: {lines}")
+    destinations = result.setdefault("mac_flows", {}).setdefault(src, {})
+    add(destinations, dst, cast(MacFlow, fields), lines[0])
+
+
+def _ipv6(result: ShowFlowMonitorCacheResult, lines: list[str]) -> None:
+    fields = _flow_fields(lines, _IPV6)
+    src, dst = str(fields.pop("source_address")), str(fields.pop("destination_address"))
+    try:
+        IPv6Address(src)
+        IPv6Address(dst)
+    except ValueError as exc:
+        raise ValueError(f"Invalid IPv6 flow: {lines}") from exc
+    inputs = result.setdefault("ipv6_flows", {}).setdefault(src, {}).setdefault(dst, {})
+    protocols = inputs.setdefault(str(fields.pop("interface_input")), {})
+    add(protocols, str(fields.pop("ip_protocol")), cast(IPv6Flow, fields), lines[0])
+
+
+def _mpls(result: ShowFlowMonitorCacheResult, lines: list[str]) -> None:
+    fields = _flow_fields(lines, _MPLS)
+    dst = str(fields.pop("destination_address"))
+    if not IPV4_ADDRESS_RE.fullmatch(dst):
+        raise ValueError(f"Invalid MPLS destination: {lines}")
+    flags = result.setdefault("mpls_flows", {}).setdefault(dst, {})
+    labels = flags.setdefault(str(fields.pop("tcp_flags")), {})
+    add(labels, str(fields.pop("mpls_label_1")), cast(MplsFlow, fields), lines[0])
+
+
+_LAYOUTS = {
+    "CONNECTION IPV4 INITIATOR ADDRESS": _connection,
+    "DATALINK MAC DESTINATION ADDRESS INPUT": _datalink,
+    "IPV6 SOURCE ADDRESS": _ipv6,
+    "MPLS LABEL 1": _mpls,
+}
+
+
+def _other_flows(lines: list[str]) -> ShowFlowMonitorCacheResult | None:
+    # A conventional five-tuple takes precedence even if extra labels occur.
+    labels = {line.partition(":")[0].upper() for line in lines}
+    if _KEYS.keys() <= labels or any(
+        line.startswith("IPV4 SRC ADDR") for line in lines
+    ):
+        return None
+    parse = next(
+        (handler for label, handler in _LAYOUTS.items() if label in labels), None
+    )
+    if parse is None:
+        return None
+    starts = _RECORD.keys() | _LAYOUTS.keys() | {"DATALINK ETHERTYPE"}
+    start = next(
+        i for i, line in enumerate(lines) if line.partition(":")[0].upper() in starts
+    )
+    result = _summary(lines[:start], strict=True)
+    record: list[str] = []
+    for line in [*lines[start:], ""]:
+        if line:
+            record.append(line)
+        elif record:
+            try:
+                parse(result, record)
+            except KeyError as exc:
+                raise ValueError(f"Missing flow key {exc}: {record}") from exc
+            record = []
+    return result
 
 
 def _record(
@@ -307,7 +589,7 @@ def _table_row(
         if not all(MAC_ADDRESS_RE.fullmatch(v) for v in (src, dst)):
             raise ValueError(f"Invalid MAC flow: {line}")
         destinations = result.setdefault("mac_flows", {}).setdefault(src, {})
-        _insert(destinations, dst, counters, line)
+        add(destinations, dst, cast(MacFlow, counters), line)
         return
     protocol = values["protocol"]
     protocols = _protocols(result, [*cells[:4], protocol], line)
@@ -503,6 +785,8 @@ class ShowFlowMonitorCacheParser(
             result = _summary(lines[:index], strict=True)
             _formatted_flows(lines[index:], result)
             return result
+        if other := _other_flows(lines):
+            return other
         if formatted:
             start = next(
                 (

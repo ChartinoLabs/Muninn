@@ -22,6 +22,7 @@ class PoliceEntryModel(MuninnModel):
     be_bytes: int | None = None
     be_ms: int | None = None
     rate_bps: int | None = None
+    rate_pps: int | None = None
     rate_percent: int | None = None
     conform_actions: list[str] | None = None
     exceed_actions: list[str] | None = None
@@ -32,6 +33,7 @@ class ShapeEntryModel(MuninnModel):
     """Schema for a traffic shaping action."""
 
     type: str
+    cir_percent: int | None = None
     cir_bps: int | None = None
     bc_bits: int | None = None
     be_bits: int | None = None
@@ -41,6 +43,7 @@ class PriorityEntryModel(MuninnModel):
     """Schema for a priority action (bare ``priority`` sets only ``enabled``)."""
 
     enabled: bool
+    level: int | None = None
     kbps: int | None = None
     percent: int | None = None
 
@@ -50,6 +53,7 @@ class BandwidthEntryModel(MuninnModel):
 
     kbps: int | None = None
     remaining_percent: int | None = None
+    remaining_ratio: int | None = None
 
 
 class QueueLimitEntryModel(MuninnModel):

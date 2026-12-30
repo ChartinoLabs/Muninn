@@ -37,6 +37,72 @@ class VrfModel(MuninnModel):
     ]
 
 
+class MacFlowModel(MuninnModel):
+    """Input MAC pair with optional datalink and IP fields."""
+
+    long_bytes: int | None = None
+    long_packets: int | None = None
+    timestamp_abs_first: str | None = None
+    timestamp_abs_last: str | None = None
+    layer2_long_bytes: int | None = None
+    ethertype: str | None = None
+    vlan_input: int | None = None
+    source_address: str | None = None
+    destination_address: str | None = None
+    interface_input: str | None = None
+    ip_protocol: int | None = None
+
+
+class ConnectionFlowModel(MuninnModel):
+    """Connection statistics keyed by initiator, responder, ports and protocol."""
+
+    long_bytes: int | None = None
+    long_packets: int | None = None
+    timestamp_abs_first: str | None = None
+    timestamp_abs_last: str | None = None
+    layer2_long_bytes: int | None = None
+    source_port: int | None = None
+    destination_port: int | None = None
+    flow_obspoint_id: int | None = None
+    ip_version: int | None = None
+    application_name: str | None = None
+    interface_input: str | None = None
+    direction: str | None = None
+    cts_source_group_tag: int | None = None
+    connection_initiator: str | None = None
+    connection_count_new: int | None = None
+    connection_server_packets_counter: int | None = None
+    connection_client_packets_counter: int | None = None
+    connection_server_network_bytes_counter: int | None = None
+    connection_client_network_bytes_counter: int | None = None
+
+
+class IPv6FlowModel(MuninnModel):
+    """Forwarding details for an IPv6 address pair."""
+
+    long_bytes: int | None = None
+    long_packets: int | None = None
+    timestamp_abs_first: str | None = None
+    timestamp_abs_last: str | None = None
+    layer2_long_bytes: int | None = None
+    interface_output: str | None = None
+    ip_version: int | None = None
+    ip_tos: str | None = None
+
+
+class MplsFlowModel(MuninnModel):
+    """MPLS label attributes and forwarding counters."""
+
+    mpls_label_1_ttl: int | None = None
+    mpls_label_1_experimental_bits: int | None = None
+    mpls_label_1_type: int | None = None
+    ipv4_pw_dest_address: str | None = None
+    source_address: str | None = None
+    interface_input: str | None = None
+    interface_output: str | None = None
+    packets: int | None = None
+
+
 class TableCountersModel(MuninnModel):
     """Collected counters and timestamps in a cache table."""
 
@@ -86,7 +152,7 @@ class FlowModel(MuninnModel):
 
 
 class ShowFlowMonitorCacheModel(MuninnModel):
-    """Cache counters, IPv4 flows, and input MAC flows."""
+    """Cache counters and flows grouped by the reported endpoints."""
 
     load: CpuLoadModel | None = None
     time_source: str | None = None
@@ -109,8 +175,56 @@ class ShowFlowMonitorCacheModel(MuninnModel):
     mac_flows: (
         dict[
             Annotated[str, SchemaDoc(text="Input MAC address.")],
+            dict[Annotated[str, SchemaDoc(text="Input MAC address.")], MacFlowModel],
+        ]
+        | None
+    ) = None
+    connection_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Connection initiator IPv4 address.")],
             dict[
-                Annotated[str, SchemaDoc(text="Input MAC address.")], TableCountersModel
+                Annotated[str, SchemaDoc(text="Connection responder IPv4 address.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Connection initiator port.")],
+                    dict[
+                        Annotated[str, SchemaDoc(text="Connection responder port.")],
+                        dict[
+                            Annotated[str, SchemaDoc(text="IP protocol number.")],
+                            ConnectionFlowModel,
+                        ],
+                    ],
+                ],
+            ],
+        ]
+        | None
+    ) = None
+    ipv6_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Source IP address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Destination IPv6 address.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Interface name.")],
+                    dict[
+                        Annotated[str, SchemaDoc(text="IP protocol number.")],
+                        IPv6FlowModel,
+                    ],
+                ],
+            ],
+        ]
+        | None
+    ) = None
+    mpls_flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Destination IPv4 address.")],
+            dict[
+                Annotated[str, SchemaDoc(text="TCP flags in hexadecimal.")],
+                dict[
+                    Annotated[
+                        str, SchemaDoc(text="First MPLS label with its printed suffix.")
+                    ],
+                    MplsFlowModel,
+                ],
             ],
         ]
         | None

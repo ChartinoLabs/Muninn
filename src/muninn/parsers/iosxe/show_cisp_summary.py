@@ -5,8 +5,13 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._fields import add
+from muninn.parsers.iosxe._security import Lines
+from muninn.patterns import INTERFACE_NAME
 from muninn.registry import register
+from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
+from muninn.utils import canonical_interface_name
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_cisp_summary import ShowCispSummaryResultWithNulls
@@ -17,6 +22,7 @@ class CispStatus(TypedDict):
 
     enabled: bool
     running: NotRequired[bool]
+    interfaces: NotRequired[dict[InterfaceName, str]]
 
 
 class ShowCispSummaryResult(TypedDict):
@@ -48,13 +54,17 @@ class ShowCispSummaryParser(
         Raises:
             ValueError: If the output cannot be parsed.
         """
-        for line in output.splitlines():
-            line = line.strip()
-            if not line:
-                continue
+        lines = Lines(output, "show cisp summary")
+        if any(cls._NOT_ENABLED_PATTERN.fullmatch(line) for line in lines.rows):
+            return ShowCispSummaryResult(cisp={"enabled": False})
 
-            if cls._NOT_ENABLED_PATTERN.match(line):
-                return ShowCispSummaryResult(cisp={"enabled": False})
-
-        msg = "No CISP summary line found"
-        raise ValueError(msg)
+        lines.expect(r"CISP is running on the following interface\(s\):")
+        lines.expect("-+")
+        interfaces: dict[str, str] = {}
+        while lines.rows:
+            row = lines.expect(rf"({INTERFACE_NAME})\s+\(([^()]+)\)")
+            name = canonical_interface_name(row[1], os=OS.CISCO_IOSXE)
+            add(interfaces, name, row[2], row[0])
+        if not interfaces:
+            raise ValueError("Missing running CISP interfaces")
+        return {"cisp": {"enabled": True, "running": True, "interfaces": interfaces}}

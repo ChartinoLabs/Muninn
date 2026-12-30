@@ -5,7 +5,16 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._switching_ports import SELECTED_PORT
+from muninn.parsers.iosxe._cli import NUMBER
+from muninn.parsers.iosxe._columns import output_lines
+from muninn.parsers.iosxe._fields import (
+    add,
+    counter_value,
+    is_placeholder,
+    report_cells,
+)
+from muninn.parsers.iosxe._switching_ports import SELECTED_PORT, port_lines
+from muninn.patterns import INTERFACE_NAME_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -33,6 +42,8 @@ class MkaSessionEntry(TypedDict):
     macsec_peers: NotRequired[str]
     status: NotRequired[str]
     ckn: NotRequired[str]
+    probe_count: NotRequired[int]
+    ca_type: NotRequired[str]
 
 
 class MkaVirtualPorts(TypedDict):
@@ -56,18 +67,19 @@ class ShowMkaSessionsResult(TypedDict):
     sessions: dict[InterfaceName, MkaSessionEntry | MkaVirtualPorts]
 
 
-_TOTAL_RE = re.compile(r"^Total\s+MKA\s+Sessions\.+\s*(?P<value>\d+)\s*$", re.I)
-_SECURED_RE = re.compile(r"^Secured\s+Sessions\.+\s*(?P<value>\d+)\s*$", re.I)
-_PENDING_RE = re.compile(r"^Pending\s+Sessions\.+\s*(?P<value>\d+)\s*$", re.I)
+_TOTAL_RE = re.compile(rf"^Total\s+MKA\s+Sessions\.+\s*(?P<value>{NUMBER})\s*$", re.I)
+_SECURED_RE = re.compile(rf"^Secured\s+Sessions\.+\s*(?P<value>{NUMBER})\s*$", re.I)
+_PENDING_RE = re.compile(rf"^Pending\s+Sessions\.+\s*(?P<value>{NUMBER})\s*$", re.I)
 
 # Row 1 header: ``Interface  Local-TxSCI  Policy-Name  Inherited  Key-Server``
 # Row 2 header: ``Port-ID    Peer-RxSCI   MACsec-Peers Status     CKN``
 _HEADER_TOP_RE = re.compile(
-    r"^\s*Interface\s+Local-TxSCI\s+Policy-Name\s+Inherited\s+Key-Server\s*$",
+    r"^\s*Interface\s+Local-TxSCI\s+Policy-Name\s+Inherited\s+Key-Server"
+    r"(?:\s+Probe\s+Count)?\s*$",
     re.I,
 )
 _HEADER_BOTTOM_RE = re.compile(
-    r"^\s*Port-ID\s+Peer-RxSCI\s+MACsec-Peers\s+Status\s+CKN\s*$",
+    r"^\s*Port-ID\s+Peer-RxSCI\s+MACsec-Peers\s+Status\s+CKN(?:\s+CA-Type)?\s*$",
     re.I,
 )
 _SEP_RE = re.compile(r"^=+\s*$")
@@ -82,19 +94,22 @@ class _Columns(TypedDict):
 
 def _column_slices(header: str) -> _Columns:
     """Return (column_start, column_name) for each whitespace-separated header."""
-    starts: list[int] = []
-    names: list[str] = []
-    i = 0
-    while i < len(header):
-        if header[i].isspace():
-            i += 1
-            continue
-        start = i
-        while i < len(header) and not header[i].isspace():
-            i += 1
-        starts.append(start)
-        names.append(header[start:i])
-    return {"starts": starts, "names": names}
+    columns = list(re.finditer(r"Probe\s+Count|\S+", header, re.I))
+    if len(columns) == 6:
+        names = (
+            [
+                "Interface",
+                "Local-TxSCI",
+                "Policy-Name",
+                "Inherited",
+                "Key-Server",
+                "Probe Count",
+            ]
+            if header.lstrip().lower().startswith("interface")
+            else ["Port-ID", "Peer-RxSCI", "MACsec-Peers", "Status", "CKN", "CA-Type"]
+        )
+        return {"starts": [m.start() for m in columns], "names": names}
+    return {"starts": [m.start() for m in columns], "names": [m[0] for m in columns]}
 
 
 def _slice_row(row: str, cols: _Columns) -> dict[str, str]:
@@ -104,6 +119,8 @@ def _slice_row(row: str, cols: _Columns) -> dict[str, str]:
     end of the line for the last column). Whitespace surrounding the value is
     stripped.
     """
+    if len(cols["names"]) == 6:
+        return _extended_row(row, cols)
     out: dict[str, str] = {}
     starts = cols["starts"]
     names = cols["names"]
@@ -114,10 +131,28 @@ def _slice_row(row: str, cols: _Columns) -> dict[str, str]:
     return out
 
 
+def _extended_row(row: str, cols: _Columns) -> dict[str, str]:
+    """Allow wide names to push the next column right without splitting them."""
+    values = report_cells(row, cols["starts"])
+    out = dict(zip(cols["names"], values, strict=True))
+    if "Probe Count" in out:
+        if not INTERFACE_NAME_RE.fullmatch(out["Interface"]):
+            raise ValueError(f"Invalid MKA interface row: {row}")
+        for name in ("Inherited", "Key-Server"):
+            if not is_placeholder(out[name]) and out[name].lower() not in {"yes", "no"}:
+                raise ValueError(f"Invalid MKA {name}: {row}")
+        counter_value(out["Probe Count"], row)
+    else:
+        counter_value(out["Port-ID"], row)
+        counter_value(out["MACsec-Peers"], row)
+    return {k: v for k, v in out.items() if not is_placeholder(v)}
+
+
 class _Acc:
     """Stream-state accumulator for ``show mka sessions`` output."""
 
     __slots__ = (
+        "extended",
         "top_cols",
         "bottom_cols",
         "pending_top",
@@ -125,7 +160,8 @@ class _Acc:
         "sessions",
     )
 
-    def __init__(self) -> None:
+    def __init__(self, *, extended: bool) -> None:
+        self.extended = extended
         self.top_cols: _Columns | None = None
         self.bottom_cols: _Columns | None = None
         # Row 1 of a pending session, awaiting its row 2 (Port-ID line).
@@ -144,6 +180,8 @@ class _Acc:
         if not raw.strip():
             return
         if self.top_cols is None or self.bottom_cols is None:
+            if self.extended:
+                raise ValueError(f"Unexpected MKA row: {raw}")
             return
         if self.pending_top is None:
             self.pending_top = _slice_row(raw, self.top_cols)
@@ -161,7 +199,12 @@ class _Acc:
         ):
             m = pat.match(line)
             if m:
-                self.totals[key] = int(m.group("value"))
+                if not m["value"].isdecimal():
+                    return self.extended
+                if self.extended:
+                    add(self.totals, key, int(m["value"]), raw)
+                else:
+                    self.totals[key] = int(m["value"])
                 return True
         return False
 
@@ -189,8 +232,11 @@ class _Acc:
             "macsec_peers": bottom.get("MACsec-Peers"),
             "status": bottom.get("Status"),
             "ckn": bottom.get("CKN"),
+            "ca_type": bottom.get("CA-Type"),
         }
         entry = cast(MkaSessionEntry, {k: v for k, v in fields.items() if v})
+        if "Probe Count" in top:
+            entry["probe_count"] = int(top["Probe Count"])
         entry["interface"] = canonical
         port_id = entry.get("port_id", "")
         ports = self.sessions.setdefault(canonical, {})
@@ -227,13 +273,25 @@ class ShowMkaSessionsParser(
             ValueError: If the output contains neither a recognized header
                 block nor any parseable session rows.
         """
-        acc = _Acc()
-        for raw in output.splitlines():
+        rows = output.splitlines()
+        header = next(
+            (
+                row
+                for row in rows
+                if _HEADER_TOP_RE.match(row) and "probe" in row.lower()
+            ),
+            None,
+        )
+        acc = _Acc(extended=header is not None)
+        if header:
+            rows = output_lines(output, r"mka sessions(?: interface .+)?")
+            rows = list(port_lines(rows, 0, _column_slices(header)["starts"][1]))
+        for raw in rows:
             acc.feed(raw)
 
-        if acc.pending_top or (
-            not acc.sessions and acc.totals.get("total_mka_sessions") != 0
-        ):
+        if acc.pending_top:
+            raise ValueError(f"Incomplete MKA session: {acc.pending_top}")
+        if not acc.sessions and acc.totals.get("total_mka_sessions") != 0:
             msg = "Output does not look like 'show mka sessions'"
             raise ValueError(msg)
 

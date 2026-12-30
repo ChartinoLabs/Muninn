@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, Any, ClassVar, NotRequired, TypedDi
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._cli import NUMBER
+from muninn.parsers.iosxe._command_output import command_body
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -30,6 +32,7 @@ class PoliceEntry(TypedDict):
     be_bytes: NotRequired[int]
     be_ms: NotRequired[int]
     rate_bps: NotRequired[int]
+    rate_pps: NotRequired[int]
     rate_percent: NotRequired[int]
     conform_actions: NotRequired[list[str]]
     exceed_actions: NotRequired[list[str]]
@@ -40,6 +43,7 @@ class ShapeEntry(TypedDict):
     """Schema for a traffic shaping action."""
 
     type: str
+    cir_percent: NotRequired[int]
     cir_bps: NotRequired[int]
     bc_bits: NotRequired[int]
     be_bits: NotRequired[int]
@@ -49,6 +53,7 @@ class PriorityEntry(TypedDict):
     """Schema for a priority action (bare ``priority`` sets only ``enabled``)."""
 
     enabled: bool
+    level: NotRequired[int]
     kbps: NotRequired[int]
     percent: NotRequired[int]
 
@@ -58,6 +63,7 @@ class BandwidthEntry(TypedDict):
 
     kbps: NotRequired[int]
     remaining_percent: NotRequired[int]
+    remaining_ratio: NotRequired[int]
 
 
 class QueueLimitEntry(TypedDict):
@@ -116,7 +122,12 @@ _POLICE_CIR_RE = re.compile(
     r" be (?P<be>\d+)(?P<be_ms> ms)?$"
 )
 _POLICE_RATE_RE = re.compile(
-    r"^rate (?:percent (?P<rate_percent>\d+)|(?P<rate_bps>\d+))$"
+    r"^rate (?:percent (?P<rate_percent>\d+)|(?P<rate_bps>\d+)|"
+    rf"(?P<rate_pps>{NUMBER}) pps)$"
+)
+_POLICE_PERCENT_RE = re.compile(
+    rf"^percent (?P<cir_percent>{NUMBER}) "
+    rf"(?P<bc_ms>{NUMBER}) ms (?P<be_ms>{NUMBER}) ms$"
 )
 _POLICE_POSITIONAL_RE = re.compile(
     r"^(?P<cir_bps>\d+) (?P<bc_bytes>\d+) (?P<be_bytes>\d+)$"
@@ -132,11 +143,12 @@ _SHAPE_CIR_RE = re.compile(
 )
 _PRIORITY_RE = re.compile(
     r"^\s*priority"
-    r"(?: (?P<value>\d+) \((?P<unit>kbps|%)\))?\s*$"
+    rf"(?: level (?P<level>{NUMBER})| (?P<value>\d+) \((?P<unit>kbps|%)\))?\s*$"
 )
 _BANDWIDTH_RE = re.compile(
     r"^\s*bandwidth "
-    r"(?:(?P<kbps>\d+) \(kbps\)|remaining (?P<remaining_percent>\d+) \(%\))\s*$"
+    r"(?:(?P<kbps>\d+) \(kbps\)|remaining (?P<remaining_percent>\d+) \(%\)"
+    rf"|remaining ratio (?P<remaining_ratio>{NUMBER}))\s*$"
 )
 _QUEUE_LIMIT_RE = re.compile(r"^\s*queue-limit (?P<packets>\d+) packets\s*$")
 _SERVICE_POLICY_RE = re.compile(r"^\s*service-policy (?P<name>\S+)\s*$")
@@ -177,28 +189,44 @@ def _parse_police_spec(spec: str) -> PoliceEntry:
     """
     if m := _POLICE_CIR_RE.match(spec):
         return cast(PoliceEntry, _police_cir(m))
-    if (m := _POLICE_RATE_RE.match(spec)) or (m := _POLICE_POSITIONAL_RE.match(spec)):
-        return cast(PoliceEntry, {k: int(v) for k, v in m.groupdict().items() if v})
+    for pattern in (_POLICE_RATE_RE, _POLICE_POSITIONAL_RE, _POLICE_PERCENT_RE):
+        if m := pattern.fullmatch(spec):
+            return cast(
+                PoliceEntry,
+                {k: int(v) for k, v in m.groupdict().items() if v and v.isdecimal()},
+            )
     msg = f"Unrecognised police line: 'police {spec}'"
     raise ValueError(msg)
 
 
+def _police_action(line: str, entry: dict[str, Any]) -> bool:
+    if "police" not in entry or not (match := _POLICE_ACTION_RE.match(line)):
+        return False
+    key = f"{match['kind']}_actions"
+    entry["police"].setdefault(key, []).append(match["action"])
+    return True
+
+
 def _try_police(line: str, entry: dict[str, Any]) -> bool:
     """Handle 'police ...' and its indented action lines."""
-    if m := _POLICE_RE.match(line):
-        entry["police"] = _parse_police_spec(m.group("spec"))
-        return True
-    if "police" in entry and (m := _POLICE_ACTION_RE.match(line)):
-        key = f"{m.group('kind')}_actions"
-        entry["police"].setdefault(key, []).append(m.group("action"))
-        return True
-    return False
+    if not (m := _POLICE_RE.match(line)):
+        return _police_action(line, entry)
+    spec, *actions = re.split(r"\s+(?=(?:conform|exceed|violate)-action )", m["spec"])
+    entry["police"] = _parse_police_spec(spec)
+    for action in actions:
+        if not _police_action(action, entry):
+            raise ValueError(f"Invalid police action: {line}")
+    return True
 
 
 def _try_shape(line: str, entry: dict[str, Any]) -> bool:
     """Handle '<Type> Rate Traffic Shaping' and its 'cir' line."""
     if m := _SHAPE_RE.match(line):
         entry["shape"] = {"type": m.group("type").lower()}
+        return True
+    if "shape" in entry and (m := re.fullmatch(rf"\s*cir ({NUMBER})%\s*", line)):
+        if m[1].isdecimal():
+            entry["shape"]["cir_percent"] = int(m[1])
         return True
     if "shape" in entry and (m := _SHAPE_CIR_RE.match(line)):
         entry["shape"]["cir_bps"] = int(m.group("cir"))
@@ -233,6 +261,8 @@ def _try_priority(line: str, entry: dict[str, Any]) -> bool:
     if not m:
         return False
     priority: dict[str, Any] = {"enabled": True}
+    if m["level"] and m["level"].isdecimal():
+        priority["level"] = int(m["level"])
     if m.group("value"):
         unit = "kbps" if m.group("unit") == "kbps" else "percent"
         priority[unit] = int(m.group("value"))
@@ -243,7 +273,9 @@ def _try_priority(line: str, entry: dict[str, Any]) -> bool:
 def _try_simple(line: str, entry: dict[str, Any]) -> bool:
     """Handle bandwidth, queue-limit, and service-policy lines."""
     if m := _BANDWIDTH_RE.match(line):
-        entry["bandwidth"] = {k: int(v) for k, v in m.groupdict().items() if v}
+        entry["bandwidth"] = {
+            k: int(v) for k, v in m.groupdict().items() if v and v.isdecimal()
+        }
         return True
     if m := _QUEUE_LIMIT_RE.match(line):
         entry["queue_limit"] = {"packets": int(m.group("packets"))}
@@ -254,20 +286,53 @@ def _try_simple(line: str, entry: dict[str, Any]) -> bool:
     return False
 
 
-def _reject_unhandled_action(line: str, entry: dict[str, Any]) -> None:
+def _reject_unhandled_action(line: str, entry: dict[str, Any], *, strict: bool) -> None:
     """Raise if an unhandled class-body line is an action keyword or WRED row.
 
     Raises:
         ValueError: If the line is a known action in an unhandled form.
     """
-    if _ACTION_KEYWORD_RE.search(line) or (
-        "wred" in entry and _WRED_ROW_LIKE_RE.match(line)
+    if "wred" in entry and re.fullmatch(
+        r"class\s+min-threshold\s+max-threshold\s+mark-probablity|-+", line.strip()
+    ):
+        return
+    if (
+        strict
+        or _ACTION_KEYWORD_RE.search(line)
+        or ("wred" in entry and _WRED_ROW_LIKE_RE.match(line))
     ):
         msg = f"Unrecognised policy-map action line: '{line.strip()}'"
         raise ValueError(msg)
 
 
 _CLASS_HANDLERS = (_try_police, _try_shape, _try_wred, _try_priority, _try_simple)
+
+
+def _section(
+    entries: dict[str, Any], header: re.Match[str], *, strict: bool
+) -> dict[str, Any]:
+    if strict and header["name"] in entries:
+        raise ValueError(f"Duplicate policy-map heading: {header[0]}")
+    return entries.setdefault(header["name"], {})
+
+
+def _class_line(line: str, entry: dict[str, Any], *, strict: bool) -> None:
+    if strict:
+        for field, pattern in (
+            ("police", _POLICE_RE),
+            ("priority", _PRIORITY_RE),
+            ("bandwidth", _BANDWIDTH_RE),
+            ("shape", _SHAPE_RE),
+            ("queue_limit", _QUEUE_LIMIT_RE),
+            ("service_policy", _SERVICE_POLICY_RE),
+            ("wred", _WRED_RE),
+        ):
+            if field in entry and pattern.match(line):
+                raise ValueError(f"Duplicate policy-map action: {line}")
+        if line.strip().startswith("cir ") and len(entry.get("shape", {})) > 1:
+            raise ValueError(f"Duplicate shaping rate: {line}")
+    if not any(handler(line, entry) for handler in _CLASS_HANDLERS):
+        _reject_unhandled_action(line, entry, strict=strict)
 
 
 @register(OS.CISCO_IOSXE, "show policy-map")
@@ -313,16 +378,29 @@ class ShowPolicyMapParser(
         policy: dict[str, Any] | None = None
         entry: dict[str, Any] | None = None
 
+        # Older reports may include diagnostics. Require complete action rows
+        # in the priority-level and packets-per-second layouts.
+        extended = bool(
+            re.search(
+                r"(?m)^[ \t]*(?:priority level |police (?:percent |rate .+ pps)|"
+                r"bandwidth remaining ratio |cir \S+%)",
+                output,
+            )
+        )
+        if extended:
+            output = command_body(output, r"show policy-map(?: \S+)?")
         for line in output.splitlines():
+            if not line.strip():
+                continue
             if m := _POLICY_MAP_RE.match(line):
-                policy = policy_maps.setdefault(m.group("name"), {})
+                policy = _section(policy_maps, m, strict=extended)
                 entry = None
             elif policy is not None and (m := _CLASS_RE.match(line)):
-                entry = policy.setdefault("classes", {}).setdefault(m.group("name"), {})
-            elif entry is not None and not any(
-                handler(line, entry) for handler in _CLASS_HANDLERS
-            ):
-                _reject_unhandled_action(line, entry)
+                entry = _section(policy.setdefault("classes", {}), m, strict=extended)
+            elif entry is not None:
+                _class_line(line, entry, strict=extended)
+            elif extended:
+                raise ValueError(f"Expected policy-map heading, got: {line}")
 
         if not policy_maps:
             msg = "No policy-map entries found in output"
