@@ -34,6 +34,7 @@ class Interface(TypedDict, total=False):
     internet_address: str
     mld: str
     version: int
+    query_robustness: int
     query_interval_seconds: int
     querier_timeout_seconds: int
     max_query_response_time_seconds: int
@@ -63,6 +64,7 @@ _PARAMETERS = (
     re.compile(r"Internet address is (?P<internet_address>\S+)"),
     re.compile(r"MLD is (?P<mld>.+) on interface"),
     re.compile(r"Current MLD version is (?P<version>\S+)"),
+    re.compile(r"MLD query robustness value is (?P<query_robustness>\S+)"),
     re.compile(r"MLD query interval is (?P<query_interval_seconds>\S+) seconds"),
     re.compile(r"MLD querier timeout is (?P<querier_timeout_seconds>\S+) seconds"),
     re.compile(
@@ -85,6 +87,7 @@ def _detail(entry: dict[str, object], line: str) -> None:
         line,
         _PARAMETERS,
         "version",
+        "query_robustness",
         "query_interval_seconds",
         "querier_timeout_seconds",
         "max_query_response_time_seconds",

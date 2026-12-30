@@ -43,10 +43,13 @@ class ShowMplsTrafficEngFastRerouteDatabaseResult(TypedDict):
     """Fast reroute protection by tunnel and prefix."""
 
     tunnel_head_ends: dict[InterfaceName, TunnelProtection]
-    prefixes: dict[Prefix, dict[InterfaceName, dict[IncomingLabel, Protection]]]
+    prefixes: NotRequired[
+        dict[Prefix, dict[InterfaceName, dict[IncomingLabel, Protection]]]
+    ]
 
 
 _COLUMNS = r"\s+In-label\s+Out\s+intf/label\s+FRR intf/label\s+Status"
+_RULE = r"-+(?:\s+-+)+"
 _HEAD = rf"({INTERFACE_NAME})\s+([^\s:]+(?: [^\s:]+)?)"
 _PREFIX = rf"({IPV4_PREFIX})\s+({INTERFACE_NAME})\s+(\d+)"
 _FORWARDING = (
@@ -82,8 +85,9 @@ def _rows(
     lines: MplsLines, heading: str, pattern: str
 ) -> Iterator[tuple[re.Match[str], Protection]]:
     header = lines.take(heading + _COLUMNS)[0]
+    lines.accept(_RULE)
     start, backup, end = (header.index(key) for key in ("Out ", "FRR ", "Status"))
-    while lines.line and not lines.line.endswith("item frr information:"):
+    while lines.line and not lines.line.casefold().endswith("frr information:"):
         row = lines.take(r".+")[0]
         # Complete rows can overflow column widths. For a missing interface
         # use the column headings to tell which of the two pairs is present.
@@ -104,6 +108,21 @@ def _rows(
             )
 
 
+def _empty_lsp_sections(lines: MplsLines) -> None:
+    """Read the LSP sections, for which no capture shows any rows."""
+    lines.take("P2P LSP midpoint frr information:")
+    lines.take("LSP identifier" + _COLUMNS)
+    lines.take(_RULE)
+    lines.take("P2MP Sub-LSP FRR information:")
+    lines.take(r"\*Sub-LSP identifier")
+    lines.take(r"src_lspid\[subid\]->dst_tunid" + _COLUMNS)
+    lines.take(_RULE)
+    lines.take(r"\* Sub-LSP identifier format: .+")
+    lines.take(r"Note: Sub-LSP identifier may be truncated\.")
+    lines.take(r"Use 'detail' display for the complete key\.")
+    lines.finish()
+
+
 @register(OS.CISCO_IOSXE, "show mpls traffic-eng fast-reroute database")
 class ShowMplsTrafficEngFastRerouteDatabaseParser(
     BaseParser[
@@ -119,10 +138,10 @@ class ShowMplsTrafficEngFastRerouteDatabaseParser(
     def parse(cls, output: str) -> ShowMplsTrafficEngFastRerouteDatabaseResult:
         """Read fast reroute protection for MPLS TE tunnels and prefixes."""
         lines = MplsLines(output)
-        lines.take("Tunnel head end item frr information:")
-        result = ShowMplsTrafficEngFastRerouteDatabaseResult(
-            tunnel_head_ends={}, prefixes={}
-        )
+        sectioned = lines.accept("P2P Headend FRR information:")
+        if not sectioned:
+            lines.take("Tunnel head end item frr information:")
+        result = ShowMplsTrafficEngFastRerouteDatabaseResult(tunnel_head_ends={})
         for head, protection in _rows(lines, "Protected tunnel", _HEAD):
             name = canonical_interface_name(head[1], os=OS.CISCO_IOSXE)
             if name in result["tunnel_head_ends"]:
@@ -131,10 +150,14 @@ class ShowMplsTrafficEngFastRerouteDatabaseParser(
             if has_value(head[2]):
                 entry["in_label"] = head[2]
             result["tunnel_head_ends"][name] = entry
+        if sectioned:
+            _empty_lsp_sections(lines)
+            return result
+        prefixes = result["prefixes"] = {}
         lines.take("Prefix item frr information:")
         for row, protection in _rows(lines, r"Prefix\s+Tunnel", _PREFIX):
             name = canonical_interface_name(row[2], os=OS.CISCO_IOSXE)
-            labels = result["prefixes"].setdefault(row[1], {}).setdefault(name, {})
+            labels = prefixes.setdefault(row[1], {}).setdefault(name, {})
             if row[3] in labels:
                 raise ValueError(f"Duplicate protected prefix label: {row[0]}")
             labels[row[3]] = protection

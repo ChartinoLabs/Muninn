@@ -107,6 +107,10 @@ _IOSXE_EMPTY_HEADERS = {
     ),
     "show crypto isakmp sa": r"(?:IPv[46] Crypto ISAKMP SA\s*(?:"
     r"dst\s+src\s+state\s+conn-id\s+status\s*)?)+",
+    "show crypto isakmp sa detail": r"(?:Codes: C - IKE configuration mode,[^\n]*\n"
+    r"(?:[ \t]+\w+ - [^\n]*\n)+)?(?:IPv[46] Crypto ISAKMP SA\s*(?:"
+    r"C-id\s+Local\s+Remote\s+I-VRF\s+Status\s+Encr\s+Hash\s+Auth\s+DH\s+"
+    r"Lifetime\s+Cap\.\s*)?)+",
     "show crypto isakmp key": r"Keyring\s+Hostname/Address\s+Preshared Key",
     "show crypto gdoi rekey sa": r"dst\s+src\s+conn-id\s+status",
     "show crypto gdoi ipsec sa": r"(?:SA created for group \S+:\s*(?:\S+\d:\s*)?)+",
@@ -530,6 +534,9 @@ _NOTHING_TO_REPORT = {
         r"Active Multicast Sources - sending >= \d+ kbps\s+Default(?:\s+\S+[#>])?"
         rf"|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|No table maps configured\."
+        r"|No interfaces found\."
+        r"|Prefix-list with the last deletion/insertion NOT present"
+        r"|LABEL-MIN\s+LABEL_MAX\s+STATE\s+DEFAULT"
         r"|% No entries found\."
         r"|(?:Flags: I -- IGMP snooping[^\n]*(?:\n[ \t]+E -- EVPN sync)?\s+)?"
         r"Vlan\s+Group(?:/source)?\s+Type\s+Version\s+Port List\s+-+"

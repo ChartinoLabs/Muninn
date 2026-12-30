@@ -30,11 +30,18 @@ class ShowMplsTrafficEngAutorouteResultWithNulls(TypedDict):
     reason: str | None
     destinations: (
         dict[
-            Annotated[str, SchemaDoc(text="Autoroute destination address.")],
+            Annotated[
+                str, SchemaDoc(text="Autoroute destination address or IS-IS system ID.")
+            ],
             dict[
                 Annotated[str, SchemaDoc(text="IGP protocol name.")],
                 dict[
-                    Annotated[str, SchemaDoc(text="IGP process name or number.")],
+                    Annotated[
+                        str,
+                        SchemaDoc(
+                            text="IGP process, or `null` when an IS-IS destination prints none."
+                        ),
+                    ],
                     dict[
                         Annotated[
                             str,

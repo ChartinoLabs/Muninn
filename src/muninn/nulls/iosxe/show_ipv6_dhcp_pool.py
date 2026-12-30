@@ -29,6 +29,7 @@ class PoolWithNulls(TypedDict):
         ]
         | None
     )
+    dns_servers: list[str] | None
     domain_names: list[str] | None
     active_clients: int | None
 

@@ -14,6 +14,7 @@ class ClnsRouterWithNulls(TypedDict):
     process_id: str | None
     system_id: str | None
     is_type: str | None
+    lsp_mtu: int | None
     manual_area_addresses: list[str] | None
     routing_area_addresses: list[str] | None
     interfaces: (
@@ -26,6 +27,9 @@ class ClnsRouterWithNulls(TypedDict):
     accept_narrow_metrics: str | None
     generate_wide_metrics: str | None
     accept_wide_metrics: str | None
+    parallel_flooding: str | None
+    lsp_fast_flooding: str | None
+    adjacency_stagger: str | None
 
 
 class ShowClnsProtocolResultWithNulls(TypedDict):

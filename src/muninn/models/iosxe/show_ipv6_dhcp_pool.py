@@ -33,6 +33,7 @@ class PoolModel(MuninnModel):
         ]
         | None
     ) = None
+    dns_servers: list[str] | None = None
     domain_names: list[str] | None = None
     active_clients: int | None = None
 

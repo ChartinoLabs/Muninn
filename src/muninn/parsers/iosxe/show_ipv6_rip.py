@@ -1,7 +1,7 @@
 """Parse IOS-XE 'show ipv6 rip' output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -15,15 +15,18 @@ from muninn.parsers.iosxe._ipv6_routing import (
 from muninn.parsers.iosxe._routing import NUMBER, add, blocks, lines, present
 from muninn.parsers.iosxe.show_ip_protocols import RoutingProtocol
 from muninn.registry import register
-from muninn.schema import VrfName
+from muninn.schema import SchemaDoc, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
     from muninn.nulls.iosxe.show_ipv6_rip import ShowIpv6RipResultWithNulls
 
 
+ProcessName = Annotated[str, SchemaDoc("IPv6 RIP process name.")]
+
+
 class RipProcess(TypedDict):
-    """RIP settings, counters, interfaces and redistribution in one VRF."""
+    """RIP settings, counters, interfaces and redistribution in one process or VRF."""
 
     port: NotRequired[int]
     multicast_group: NotRequired[str]
@@ -46,13 +49,15 @@ class RipProcess(TypedDict):
 
 
 class ShowIpv6RipResult(TypedDict):
-    """IPv6 RIP status by VRF."""
+    """IPv6 RIP status by process name or VRF, depending on the printed heading."""
 
-    vrfs: dict[VrfName, RipProcess]
+    processes: NotRequired[dict[ProcessName, RipProcess]]
+    vrfs: NotRequired[dict[VrfName, RipProcess]]
 
 
 _HEADER = re.compile(
-    rf'RIP VRF "([^"]+)", port ({NUMBER}), multicast-group (\S+), pid ({NUMBER})'
+    rf'RIP (process|VRF) "([^"]+)", port ({NUMBER}), '
+    rf"multicast-group (\S+), pid ({NUMBER})"
 )
 _FIELDS = (
     re.compile(
@@ -109,10 +114,10 @@ class ShowIpv6RipParser(BaseParser[ShowIpv6RipResult, "ShowIpv6RipResultWithNull
 
     @classmethod
     def parse(cls, output: str) -> ShowIpv6RipResult:
-        """Collect each VRF independently."""
-        vrfs: dict[str, RipProcess] = {}
+        """Collect each process or VRF independently."""
+        result = ShowIpv6RipResult()
         for header, body in blocks(lines(output), _HEADER):
-            vrf, port, group, pid = header.groups()
+            kind, name, port, group, pid = header.groups()
             fields: dict[str, object] = {}
             if present(port):
                 fields["port"] = int(port)
@@ -123,5 +128,9 @@ class ShowIpv6RipParser(BaseParser[ShowIpv6RipResult, "ShowIpv6RipResultWithNull
             for row, values in sections(body):
                 for key, value in _fields(row, values).items():
                     add(fields, key, value, row)
-            add(vrfs, vrf, cast(RipProcess, fields), header[0])
-        return {"vrfs": vrfs}
+            if kind == "VRF":
+                entries = result.setdefault("vrfs", {})
+            else:
+                entries = result.setdefault("processes", {})
+            add(entries, name, cast(RipProcess, fields), header[0])
+        return result

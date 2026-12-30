@@ -16,6 +16,7 @@ class ClnsRouterModel(MuninnModel):
     process_id: str | None = None
     system_id: str | None = None
     is_type: str | None = None
+    lsp_mtu: int | None = None
     manual_area_addresses: list[str] | None = None
     routing_area_addresses: list[str] | None = None
     interfaces: (
@@ -28,6 +29,9 @@ class ClnsRouterModel(MuninnModel):
     accept_narrow_metrics: str | None = None
     generate_wide_metrics: str | None = None
     accept_wide_metrics: str | None = None
+    parallel_flooding: str | None = None
+    lsp_fast_flooding: str | None = None
+    adjacency_stagger: str | None = None
 
 
 class ShowClnsProtocolModel(MuninnModel):

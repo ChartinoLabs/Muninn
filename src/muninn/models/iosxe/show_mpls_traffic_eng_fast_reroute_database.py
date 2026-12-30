@@ -39,15 +39,21 @@ class ShowMplsTrafficEngFastRerouteDatabaseModel(MuninnModel):
     tunnel_head_ends: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], TunnelProtectionModel
     ]
-    prefixes: dict[
-        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+    prefixes: (
         dict[
-            Annotated[str, SchemaDoc(text="Interface name.")],
-            dict[
-                Annotated[str, SchemaDoc(text="Incoming MPLS label.")], ProtectionModel
+            Annotated[
+                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
             ],
-        ],
-    ]
+            dict[
+                Annotated[str, SchemaDoc(text="Interface name.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Incoming MPLS label.")],
+                    ProtectionModel,
+                ],
+            ],
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
