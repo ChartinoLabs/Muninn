@@ -180,7 +180,7 @@ def test_sparse_mfib_oif(runtime: Muninn, missing: str) -> None:
     route = runtime.parse("iosxe", _PREFIX + command, text)["mvrfs"]["0"]["232.1.1.1"]
     item = route["119.1.1.2"]["oif_details"]["0xf8005441"]
     expected = {
-        "interface": "VLAN109",
+        "interface": "Vlan109",
         "flags": ["F", "NS"],
         "intf_type": "SVI_IF",
         "msg_type": "NORMAL",

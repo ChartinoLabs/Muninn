@@ -67,7 +67,7 @@ def test_another_vlan_and_query_type(runtime: Muninn) -> None:
     text = _capture("show mdns-sd statistics vlan 1101")
     text = text.replace("Vl1101", "Vl271").replace("ANY", "OTHER").replace("3804", "-")
     result = runtime.parse("iosxe", "show mdns-sd statistics vlan 271", text)
-    counts = result["interfaces"]["VLAN271"]["query_types"]
+    counts = result["interfaces"]["Vlan271"]["query_types"]
     assert counts["OTHER"] == 0
     assert "PTR" not in counts
 
@@ -219,7 +219,7 @@ def test_ptr_heading_without_query_types(runtime: Muninn) -> None:
     command = "show mdns-sd statistics vlan 1101"
     text = _capture(command)
     text = text[: text.index("Query Type")] + text[text.index("PTR Name") :]
-    stats = runtime.parse("iosxe", command, text)["interfaces"]["VLAN1101"]
+    stats = runtime.parse("iosxe", command, text)["interfaces"]["Vlan1101"]
     assert "query_types" not in stats and stats["ptr_names"] == {}
 
 

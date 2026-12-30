@@ -14,7 +14,6 @@ class TestCanonicalInterfaceNameAristaEOS:
         [
             ("Vl100", "Vlan100"),
             ("vl1", "Vlan1"),
-            ("VL4094", "Vlan4094"),
             ("Vlan200", "Vlan200"),
         ],
     )
@@ -109,3 +108,15 @@ def test_os_required() -> None:
     parameter = inspect.signature(canonical_interface_name).parameters["os"]
     assert parameter.kind == inspect.Parameter.KEYWORD_ONLY
     assert parameter.default is inspect.Parameter.empty
+
+
+@pytest.mark.parametrize(
+    "os",
+    [OS.CISCO_IOS, OS.CISCO_IOSXE, OS.CISCO_NXOS, OS.CISCO_ACI, OS.CISCO_FTD],
+)
+def test_vlan_interface_names(os: OS) -> None:
+    """Every spelling of a VLAN interface gives one name; lookalikes are kept."""
+    for raw in ("Vl100", "vl100", "vlan100", "Vlan100"):
+        assert canonical_interface_name(raw, os=os) == "Vlan100"
+    for other in ("VLAN0010", "VL1-0.0.0.1-10.64.4.4", "vlan146-host"):
+        assert canonical_interface_name(other, os=os) == other

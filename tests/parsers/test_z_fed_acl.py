@@ -31,7 +31,7 @@ def test_binding_status(runtime: Muninn) -> None:
         "cg_id": "10",
         "status": "Pending allocation",
     }
-    assert ports["VLAN50"]["Egress"]["Racl"]["IPv6"] == {"cg_id": "43"}
+    assert ports["Vlan50"]["Egress"]["Racl"]["IPv6"] == {"cg_id": "43"}
 
 
 @pytest.mark.parametrize(

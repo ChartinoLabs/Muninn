@@ -257,7 +257,7 @@ def test_missing_vlan_values() -> None:
         "show interfaces private-vlan mapping",
         output.replace("community", "", 1),
     )
-    assert data["interfaces"]["VLAN70"]["71"] == {}
+    assert data["interfaces"]["Vlan70"]["71"] == {}
     usage = _capture("show_vlan_internal_usage/001_routed")
     data = runtime.parse(
         "iosxe", "show vlan internal usage", usage.replace("GigabitEthernet0/0", "")

@@ -199,7 +199,7 @@ def test_smart_port_columns(runtime: Muninn) -> None:
         "TRUE              None        No Macro Applied", "Idle              CDP", 1
     )
     ports = runtime.parse("iosxe", "show macro auto interface", output)["interfaces"]
-    assert ports["VLAN1"] == {
+    assert ports["Vlan1"] == {
         "auto_smart_port": True,
         "macro_description": "No Macro Applied",
     }

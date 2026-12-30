@@ -176,7 +176,7 @@ def test_sparse_glbp(runtime: Muninn) -> None:
     text = text.replace("local           122", "                122", 1)
     text = text.replace("local           -", "local", 1)
     data = runtime.parse("iosxe", "show glbp brief", text)
-    group = data["interfaces"]["VLAN220"]["1"]
+    group = data["interfaces"]["Vlan220"]["1"]
     assert group["gateway"]["standby_router"] == "122.1.1.2"
     assert "active_router" not in group["gateway"]
     assert group["forwarders"]["1"]["active_router"] == "local"
