@@ -85,6 +85,7 @@ class ShowL2vpnEvpnSummaryResult(TypedDict):
     connectivity_to_core: NotRequired[str]
     bgp_core_status: NotRequired[str]
     core_link_status: NotRequired[str]
+    nve_status: NotRequired[str]
     mac_duplication: NotRequired[Duplication]
     mac_addresses: NotRequired[AddressCounts]
     ip_duplication: NotRequired[Duplication]
@@ -155,6 +156,7 @@ _FIELDS: Fields = {
     "Connectivity to Core": ("connectivity_to_core", str),
     "BGP core status": ("bgp_core_status", str),
     "Core link status": ("core_link_status", str),
+    "NVE status": ("nve_status", str),
     "MAC Duplication": ("mac_duplication", _duplication),
     "IP Duplication": ("ip_duplication", _duplication),
     "Advertise Default Gateway": ("advertise_default_gateway", str),

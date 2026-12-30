@@ -83,6 +83,7 @@ class ShowL2vpnEvpnSummaryResultWithNulls(TypedDict):
     connectivity_to_core: str | None
     bgp_core_status: str | None
     core_link_status: str | None
+    nve_status: str | None
     mac_duplication: DuplicationWithNulls | None
     mac_addresses: AddressCountsWithNulls | None
     ip_duplication: DuplicationWithNulls | None

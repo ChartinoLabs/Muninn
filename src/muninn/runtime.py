@@ -794,7 +794,7 @@ _REJECTED = re.compile(
 )
 _FEATURE_OFF = re.compile(
     _BEFORE_REPLY + r"(?P<reply>(?:% ?)?(?P<feature>[\w-]+)(?: [\w-]+)?(?: is)?"
-    r" not (?:active|running|enabled)\.?)" + _AFTER_REPLY,
+    r" (?:not (?:active|running|enabled)|turned off)\.?)" + _AFTER_REPLY,
     re.I,
 )
 # Within a reply already known to be empty, these words mean a feature is off.

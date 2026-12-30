@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from muninn import Muninn
-from muninn.exceptions import EmptyOutputError, ParseError
+from muninn.exceptions import EmptyOutputError, FeatureNotEnabledError, ParseError
 
 _FIXTURES = Path(__file__).parent / "iosxe"
 _ISAKMP = "show crypto isakmp sa detail"
@@ -148,3 +148,22 @@ def test_ikev2_application_match(runtime: Muninn, before: str) -> None:
         "match_application_type": "any",
         "proposals": ["default"],
     }
+
+
+@pytest.mark.parametrize("command", ["show crypto isakmp sa", _ISAKMP])
+def test_isakmp_turned_off(runtime: Muninn, command: str) -> None:
+    """A disabled feature is reported as such, but not by another command."""
+    with pytest.raises(FeatureNotEnabledError):
+        runtime.parse("iosxe", command, "ISAKMP is turned off")
+    with pytest.raises(ParseError):
+        runtime.parse("iosxe", "show version", "ISAKMP is turned off")
+
+
+def test_evpn_nve_status(runtime: Muninn) -> None:
+    """Routers print the NVE status next to the core status."""
+    text = _capture("show_l2vpn_evpn_summary/003_multihoming").replace(
+        "  MAC Duplication", "  NVE status: UP\n  MAC Duplication", 1
+    )
+    result = runtime.parse("iosxe", "show l2vpn evpn summary", text)
+    assert result["nve_status"] == "UP"
+    assert result["bgp_core_status"] == "UP"

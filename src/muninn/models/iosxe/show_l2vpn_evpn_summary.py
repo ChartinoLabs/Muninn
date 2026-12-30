@@ -85,6 +85,7 @@ class ShowL2vpnEvpnSummaryModel(MuninnModel):
     connectivity_to_core: str | None = None
     bgp_core_status: str | None = None
     core_link_status: str | None = None
+    nve_status: str | None = None
     mac_duplication: DuplicationModel | None = None
     mac_addresses: AddressCountsModel | None = None
     ip_duplication: DuplicationModel | None = None
