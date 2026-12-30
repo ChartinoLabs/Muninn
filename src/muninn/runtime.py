@@ -530,6 +530,7 @@ _NOTHING_TO_REPORT = {
         r"Active Multicast Sources - sending >= \d+ kbps\s+Default(?:\s+\S+[#>])?"
         rf"|{_NO_MULTICAST_ROUTES}|{_NO_ROUTE}"
         r"|No table maps configured\."
+        r"|% No entries found\."
         r"|(?:Flags: I -- IGMP snooping[^\n]*(?:\n[ \t]+E -- EVPN sync)?\s+)?"
         r"Vlan\s+Group(?:/source)?\s+Type\s+Version\s+Port List\s+-+"
         r"|VLAN\s+SVI_MTU\s+MinMTU\(port\)\s+MaxMTU\(port\)\s+MTU_Mismatch(?:\s+-+){5}"
