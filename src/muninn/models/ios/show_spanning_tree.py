@@ -46,10 +46,10 @@ class InterfaceEntryModel(MuninnModel):
     name: str
     role: str
     status: str
-    cost: int
-    priority: int
-    port_number: int
-    type: str
+    cost: int | None = None
+    priority: int | None = None
+    port_number: int | None = None
+    type: str | None = None
 
 
 class InstanceEntryModel(MuninnModel):

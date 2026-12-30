@@ -17,10 +17,8 @@ from ._switching_ports import port_lines
 ProtocolName = Annotated[str, SchemaDoc("Tunneled protocol name.")]
 
 
-def tunnel_table(
-    output: str, heading: tuple[str, str]
-) -> tuple[str | None, list[str], Iterator[tuple[str, list[str]]]]:
-    """Separate encapsulation settings and legend from the two-line heading."""
+def tunnel_lines(output: str) -> tuple[str | None, list[str]]:
+    """Read the encapsulation COS before either table format."""
     lines = cli_lines(output, aligned=True)
     if not lines or not (
         cos := re.fullmatch(
@@ -28,6 +26,13 @@ def tunnel_table(
         )
     ):
         raise ValueError(f"Missing encapsulation COS: {lines[:1]}")
+    return cos[1], lines[1:]
+
+
+def tunnel_table(
+    lines: list[str], heading: tuple[str, str]
+) -> tuple[list[str], Iterator[tuple[str, list[str]]]]:
+    """Separate encapsulation settings and legend from the two-line heading."""
     for i, line in enumerate(lines):
         if " ".join(line.split()) == heading[0]:
             if (
@@ -40,8 +45,7 @@ def tunnel_table(
             if len(starts) != len(heading[0].split()):
                 raise ValueError(f"Invalid tunnel divider: {lines[i + 2]}")
             return (
-                cos[1],
-                [item.strip() for item in lines[1:i]],
+                [item.strip() for item in lines[:i]],
                 _rows(lines[i + 3 :], starts),
             )
     raise ValueError("Missing tunnel table heading")

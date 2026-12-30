@@ -5,6 +5,9 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._command_output import command_body
+from muninn.parsers.iosxe._mpls import NUMBER
+from muninn.patterns import IPV4_ADDRESS
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -13,6 +16,20 @@ if TYPE_CHECKING:
     from muninn.nulls.ios.ping import PingResultWithNulls
 
 PacketNumber = Annotated[str, SchemaDoc("Packet number in send order, starting at 1.")]
+RequestId = Annotated[str, SchemaDoc("Request number printed in a broadcast reply.")]
+
+
+class Reply(TypedDict):
+    """One broadcast reply in arrival order."""
+
+    address: str
+    rtt_ms: NotRequired[int]
+
+
+class Request(TypedDict):
+    """Replies to a single echo request, including repeated responders."""
+
+    replies: list[Reply]
 
 
 class PingPacketData(TypedDict):
@@ -24,12 +41,18 @@ class PingPacketData(TypedDict):
 class PingResult(TypedDict):
     """Schema for 'ping' parsed output.
 
-    RTT fields are only present when at least one reply was received.
+    Directed broadcasts report individual replies without a success summary.
     """
 
-    packets_sent: int
-    packets_received: int
-    success_rate_percent: int
+    echo_count: NotRequired[int]
+    packet_size_bytes: NotRequired[int]
+    protocol: NotRequired[str]
+    destination: NotRequired[str]
+    timeout_seconds: NotRequired[int]
+    requests: NotRequired[dict[RequestId, Request]]
+    packets_sent: NotRequired[int]
+    packets_received: NotRequired[int]
+    success_rate_percent: NotRequired[int]
     packet_data: NotRequired[dict[PacketNumber, PingPacketData]]
     rtt_min_ms: NotRequired[int]
     rtt_avg_ms: NotRequired[int]
@@ -62,6 +85,46 @@ _PACKET_RESULT_MAP = {
 }
 
 
+def _broadcast(output: str) -> PingResult:
+    """Read the requested count separately from the replies it produced."""
+    output = command_body(output, r"ping(?: \S+)?")
+    lines = [line.strip() for line in output.splitlines() if line.strip()]
+    if lines and lines[0] == "Type escape sequence to abort.":
+        lines.pop(0)
+    if not lines or not (
+        header := re.fullmatch(
+            rf"Sending {NUMBER}, {NUMBER}-byte (\S+) Echos to ({IPV4_ADDRESS}), "
+            rf"timeout is {NUMBER} seconds:",
+            lines[0],
+        )
+    ):
+        raise ValueError(
+            f"Missing ping summary or invalid broadcast header: {lines[:1]}"
+        )
+    requests: dict[str, Request] = {}
+    for line in lines[1:]:
+        reply = re.fullmatch(
+            rf"Reply to request (\d+) from ({IPV4_ADDRESS}), {NUMBER} ms", line
+        )
+        if not reply:
+            raise ValueError(f"Invalid broadcast reply: {line}")
+        request = requests.setdefault(reply[1], Request(replies=[]))
+        entry = Reply(address=reply[2])
+        if reply[3]:
+            entry["rtt_ms"] = int(reply[3])
+        request["replies"].append(entry)
+    if not requests:
+        raise ValueError("No success rate or broadcast replies found in ping output")
+    result = PingResult(protocol=header[3], destination=header[4], requests=requests)
+    if header[1]:
+        result["echo_count"] = int(header[1])
+    if header[2]:
+        result["packet_size_bytes"] = int(header[2])
+    if header[5]:
+        result["timeout_seconds"] = int(header[5])
+    return result
+
+
 @register(OS.CISCO_IOSXE, r"ping (?P<destination>\S+)")
 @register(OS.CISCO_IOSXE, "ping")
 @register(OS.CISCO_IOS, r"ping (?P<destination>\S+)")
@@ -86,11 +149,10 @@ class PingParser(BaseParser["PingResult", "PingResultWithNulls"]):
             output: Raw CLI output from 'ping' command.
 
         Returns:
-            Parsed ping result with success rate, packet counts,
-            and optional RTT statistics.
+            Ping statistics or the replies to each broadcast request.
 
         Raises:
-            ValueError: If no success rate line is found in the output.
+            ValueError: If neither a summary nor broadcast replies are present.
         """
         packet_symbols: list[str] = []
 
@@ -118,5 +180,4 @@ class PingParser(BaseParser["PingResult", "PingResultWithNulls"]):
             if _PACKET_LINE_RE.fullmatch(stripped):
                 packet_symbols.extend(stripped)
 
-        msg = "No success rate line found in ping output"
-        raise ValueError(msg)
+        return _broadcast(output)

@@ -15,6 +15,7 @@ from typing import (
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.ios._lldp_common import normalize_remote_port
+from muninn.parsers.iosxe._columns import NUMBER
 from muninn.patterns import (
     INTERFACE_ARGUMENT,
     MAC_ADDRESS,
@@ -49,6 +50,9 @@ _OPTIONAL_FIELD_PREFIXES = (
     "System Capabilities",
     "Enabled Capabilities",
     "Management Addresses",
+    "Physical media capabilities",
+    "Media Attachment Unit type",
+    "Vlan ID",
 )
 
 
@@ -88,10 +92,10 @@ class LldpMedInventory(TypedDict):
 class LldpMedNetworkPolicy(TypedDict):
     """A single LLDP-MED network policy (e.g. Voice)."""
 
-    vlan: int
+    vlan: NotRequired[int | Literal["data"]]
     tagging: str
-    layer2_priority: int
-    dscp: int
+    layer2_priority: NotRequired[int]
+    dscp: NotRequired[int]
 
 
 class LldpMedPower(TypedDict):
@@ -168,8 +172,9 @@ _MED_INVENTORY_KEYS = {
 _MED_CAPS_RE = re.compile(r"^Capabilities:(?:\s+(?P<v>.+))?$")
 _MED_DEVICE_TYPE_RE = re.compile(r"^Device type:\s+(?P<v>.+)$")
 _MED_POLICY_RE = re.compile(
-    r"^Network Policy\((?P<app>[^)]+)\): VLAN (?P<vlan>\d+), (?P<tagging>[^,]+), "
-    r"Layer-2 priority: (?P<l2>\d+), DSCP: (?P<dscp>\d+)$"
+    rf"^Network Policy\((?P<app>[^)]+)\): VLAN (?P<vlan>{NUMBER}|data), "
+    r"(?P<tagging>[^,]+), "
+    rf"Layer-2 priority: (?P<l2>{NUMBER}), DSCP: (?P<dscp>{NUMBER})$"
 )
 _MED_POWER_RE = re.compile(
     r"^(?P<type>\S+) device, Power source: (?P<source>[^,]+), "
@@ -186,6 +191,28 @@ def _med_block_lines(lines: list[str], start: int) -> tuple[list[str], int]:
             items.append(stripped)
         idx += 1
     return items, idx
+
+
+def _network_policy(match: re.Match[str]) -> LldpMedNetworkPolicy:
+    policy = LldpMedNetworkPolicy(tagging=match["tagging"])
+    if match["vlan"] == "data":
+        policy["vlan"] = "data"
+    elif match["vlan"].isdecimal():
+        policy["vlan"] = int(match["vlan"])
+    if match["l2"].isdecimal():
+        policy["layer2_priority"] = int(match["l2"])
+    if match["dscp"].isdecimal():
+        policy["dscp"] = int(match["dscp"])
+    return policy
+
+
+def _extended_policy(policy: LldpMedNetworkPolicy) -> bool:
+    """Numeric policies retain the released parser's duplicate handling."""
+    return (
+        not isinstance(policy.get("vlan"), int)
+        or "layer2_priority" not in policy
+        or "dscp" not in policy
+    )
 
 
 def _apply_med_line(
@@ -205,12 +232,13 @@ def _apply_med_line(
     elif m := _MED_DEVICE_TYPE_RE.match(line):
         med["device_type"] = m.group("v")
     elif m := _MED_POLICY_RE.match(line):
-        policies[m.group("app").lower().replace(" ", "_")] = {
-            "vlan": int(m.group("vlan")),
-            "tagging": m.group("tagging"),
-            "layer2_priority": int(m.group("l2")),
-            "dscp": int(m.group("dscp")),
-        }
+        app = m.group("app").lower().replace(" ", "_")
+        policy = _network_policy(m)
+        if app in policies and (
+            _extended_policy(policy) or _extended_policy(policies[app])
+        ):
+            raise ValueError(f"Duplicate LLDP-MED network policy: {line}")
+        policies[app] = policy
     elif m := _MED_POWER_RE.match(line):
         med["power"] = {
             "device_type": m.group("type"),
@@ -431,7 +459,7 @@ class ShowLldpNeighborsDetailParser(
 
     @classmethod
     def _collect_mgmt_addresses(
-        cls, lines: list[str], start: int, oids: dict[str, str]
+        cls, lines: list[str], start: int, oids: dict[str, str], *, data_vlan: bool
     ) -> tuple[list[str], int]:
         """Associate each management OID with its preceding address."""
         addrs: list[str] = []
@@ -447,6 +475,8 @@ class ShowLldpNeighborsDetailParser(
                 if re.fullmatch(r"(?:\d+\.)+", oid):
                     oids[addrs[-1]] = oid
                     idx += 1
+            elif data_vlan and raw.strip():
+                raise ValueError(f"Invalid LLDP management address: {raw}")
             idx += 1
         return addrs, idx
 
@@ -549,6 +579,8 @@ class ShowLldpNeighborsDetailParser(
         lines: list[str],
         idx: int,
         fields: dict[str, str | int | list[str] | None],
+        *,
+        data_vlan: bool,
     ) -> int:
         """Advance one line in a neighbor block. Returns the next line index."""
         stripped = lines[idx].strip()
@@ -576,6 +608,12 @@ class ShowLldpNeighborsDetailParser(
             fields["system_description"] = desc
             return next_idx
 
+        if (
+            data_vlan
+            and not cls._TOTAL.match(stripped)
+            and not re.fullmatch(r"\S+[#>]", stripped)
+        ):
+            raise ValueError(f"Invalid LLDP neighbor field: {stripped}")
         return idx + 1
 
     @classmethod
@@ -596,11 +634,17 @@ class ShowLldpNeighborsDetailParser(
         power: dict[str, str | int] = {}
         oids: dict[str, str] = {}
         idx = 0
+        data_vlan = any(
+            (policy := _MED_POLICY_RE.match(line.strip())) and policy["vlan"] == "data"
+            for line in lines
+        )
 
         while idx < len(lines):
             stripped = lines[idx].strip()
             if cls._MGMT_HDR.match(stripped):
-                addrs, idx = cls._collect_mgmt_addresses(lines, idx + 1, oids)
+                addrs, idx = cls._collect_mgmt_addresses(
+                    lines, idx + 1, oids, data_vlan=data_vlan
+                )
                 if addrs:
                     fields["management_addresses"] = addrs
                 continue
@@ -610,7 +654,7 @@ class ShowLldpNeighborsDetailParser(
             if _MED_HDR_RE.match(stripped):
                 med, idx = _parse_med(lines, idx + 1)
                 continue
-            idx = cls._parse_block_line(lines, idx, fields)
+            idx = cls._parse_block_line(lines, idx, fields, data_vlan=data_vlan)
 
         port_id_raw = fields.get("port_id")
         local_intf = fields.pop("local_intf", None)
@@ -695,7 +739,16 @@ class ShowLldpNeighborsDetailParser(
             if not chassis:
                 continue
             port = entry["port_id"]
-            neighbors.setdefault(outer, {}).setdefault(chassis, {})[port] = entry
+            ports = neighbors.setdefault(outer, {}).setdefault(chassis, {})
+            if port in ports and any(
+                _extended_policy(policy)
+                for neighbor in (entry, ports[port])
+                for policy in neighbor.get("med", {})
+                .get("network_policies", {})
+                .values()
+            ):
+                raise ValueError(f"Duplicate LLDP port: {outer} {chassis} {port}")
+            ports[port] = entry
 
         if not neighbors:
             msg = "No LLDP neighbor details found in output"

@@ -10,7 +10,7 @@ from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
 
 from ._fields import add
-from ._l2protocol_tunnel import ProtocolName, counters, tunnel_table
+from ._l2protocol_tunnel import ProtocolName, counters, tunnel_lines, tunnel_table
 from ._lag import interface, present
 from ._switching_ports import PORT_ARGUMENT
 
@@ -76,7 +76,8 @@ class ShowL2ProtocolTunnelInterfaceParser(
     @classmethod
     def parse(cls, output: str) -> ShowL2ProtocolTunnelInterfaceResult:
         """Read counters for the named port and its continuation rows."""
-        cos, extra, lines = tunnel_table(output, _HEADER)
+        cos, rows = tunnel_lines(output)
+        extra, lines = tunnel_table(rows, _HEADER)
         if extra:
             raise ValueError(f"Unexpected tunnel settings: {extra}")
         interfaces: dict[str, TunnelPort] = {}

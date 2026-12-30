@@ -187,7 +187,8 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         # FED NAT ACEs have no sequence ID and their order matters.
         "iosxe/show_platform_software_fed_active_nat_acl/001_global/expected.json",
         "iosxe/show_platform_software_fed_switch_active_nat_acl/001_asic/expected.json",
-        # A multicast request can receive identical replies from the same address.
+        # Broadcast and multicast requests can receive repeated replies in order.
+        "ios/ping/003_directed_broadcast/expected.json",
         "iosxe/ping_ipv6_FF08__10_GigabitEthernet1_0_1/001_multicast/expected.json",
         # Trace messages are ordered and can share timestamps.
         "iosxe/show_access-session_event-logging_mac_001b.0c18.918d/001_session/expected.json",

@@ -38,6 +38,7 @@ class NeighborCapabilitiesWithNulls(TypedDict):
 class MessageStatsWithNulls(TypedDict):
     """Schema for BGP message statistics."""
 
+    state: str | None
     inq_depth: int | None
     outq_depth: int | None
     opens_sent: int | None

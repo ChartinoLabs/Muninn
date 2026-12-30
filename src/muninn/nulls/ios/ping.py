@@ -8,6 +8,19 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class ReplyWithNulls(TypedDict):
+    """One broadcast reply in arrival order."""
+
+    address: str
+    rtt_ms: int | None
+
+
+class RequestWithNulls(TypedDict):
+    """Replies to a single echo request, including repeated responders."""
+
+    replies: list[ReplyWithNulls]
+
+
 class PingPacketDataWithNulls(TypedDict):
     """Per-packet ping result."""
 
@@ -17,12 +30,26 @@ class PingPacketDataWithNulls(TypedDict):
 class PingResultWithNulls(TypedDict):
     """Schema for 'ping' parsed output.
 
-    RTT fields are only present when at least one reply was received.
+    Directed broadcasts report individual replies without a success summary.
     """
 
-    packets_sent: int
-    packets_received: int
-    success_rate_percent: int
+    echo_count: int | None
+    packet_size_bytes: int | None
+    protocol: str | None
+    destination: str | None
+    timeout_seconds: int | None
+    requests: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Request number printed in a broadcast reply.")
+            ],
+            RequestWithNulls,
+        ]
+        | None
+    )
+    packets_sent: int | None
+    packets_received: int | None
+    success_rate_percent: int | None
     packet_data: (
         dict[
             Annotated[

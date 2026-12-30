@@ -11,6 +11,7 @@ from muninn.schema import SchemaDoc
 class TunnelProtocolWithNulls(TypedDict):
     """Action and configured thresholds for one protocol."""
 
+    protocol: str | None
     action: str | None
     shutdown_threshold: int | None
     drop_threshold: int | None

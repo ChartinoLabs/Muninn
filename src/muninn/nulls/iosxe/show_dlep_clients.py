@@ -14,6 +14,16 @@ class DlepClientEntryWithNulls(TypedDict):
     client_ip: Annotated[
         str, SchemaDoc(text="Client IP address and port separated by a colon.")
     ]
+    tcp_socket_fd: int | None
+    peer_id: str | None
+    virtual_template: int | None
+    description: str | None
+    heartbeat_ms: int | None
+    dead_interval_ms: int | None
+    terminate_ack_ms: int | None
+    client_up_time_ms: int | None
+    activity_timeout_seconds: int | None
+    neighbor_down_ack_seconds: int | None
     fields: (
         dict[Annotated[str, SchemaDoc(text="Client field or link metric label.")], str]
         | None
@@ -24,6 +34,7 @@ class DlepClientBlockWithNulls(TypedDict):
     """DLEP clients for one interface."""
 
     interface: str
+    socket: int | None
     server_ip: Annotated[
         str | None, SchemaDoc(text="Server IP address and port separated by a colon.")
     ]
