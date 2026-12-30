@@ -79,6 +79,7 @@ class AssociationWithNulls(TypedDict):
     capabilities: str | None
     engine_id: str | None
     conn_id: int | None
+    deleted: bool | None
 
 
 class FamilyWithNulls(TypedDict):

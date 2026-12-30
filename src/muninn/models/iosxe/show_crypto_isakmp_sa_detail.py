@@ -83,6 +83,7 @@ class AssociationModel(MuninnModel):
     capabilities: str | None = None
     engine_id: str | None = None
     conn_id: int | None = None
+    deleted: bool | None = None
 
 
 class FamilyModel(MuninnModel):
