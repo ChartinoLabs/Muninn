@@ -14,11 +14,11 @@ class GatewayDetailWithNulls(TypedDict):
     valid: str | None
     vlan: int | None
     ethernet_tag_id: int | None
-    source: str | None
+    label: str | None
 
 
 class ShowL2vpnEvpnDefaultGatewayDetailResultWithNulls(TypedDict):
-    """Default gateway details by EVI, IP address, and MAC address."""
+    """Default gateway details by EVI, IP address, MAC address, and source."""
 
     evis: dict[
         Annotated[str, SchemaDoc(text="EVPN instance number.")],
@@ -26,7 +26,15 @@ class ShowL2vpnEvpnDefaultGatewayDetailResultWithNulls(TypedDict):
             Annotated[str, SchemaDoc(text="Default gateway IP address.")],
             dict[
                 Annotated[str, SchemaDoc(text="Default gateway MAC address.")],
-                GatewayDetailWithNulls,
+                dict[
+                    Annotated[
+                        str,
+                        SchemaDoc(
+                            text="Local interface or remote address advertising the gateway."
+                        ),
+                    ],
+                    GatewayDetailWithNulls,
+                ],
             ],
         ],
     ]

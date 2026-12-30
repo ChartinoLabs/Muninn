@@ -29,6 +29,16 @@ class RedistributionModel(MuninnModel):
     include_connected: bool | None = None
 
 
+class NeighborPolicyModel(MuninnModel):
+    """Filters, weight and route maps applied to one BGP neighbor."""
+
+    filter_in: str | None = None
+    filter_out: str | None = None
+    weight: int | None = None
+    route_map_in: str | None = None
+    route_map_out: str | None = None
+
+
 class TopologyModel(MuninnModel):
     """EIGRP topology settings and route counters."""
 
@@ -77,6 +87,13 @@ class ProtocolEntryModel(MuninnModel):
     ) = None
     igp_synchronization: str | None = None
     neighbors: list[str] | None = None
+    neighbor_policies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Neighbor's IP address.")],
+            NeighborPolicyModel,
+        ]
+        | None
+    ) = None
     virtual_router: str | None = None
     autonomous_system: str | None = None
     metric_weights: (

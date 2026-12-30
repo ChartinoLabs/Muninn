@@ -105,3 +105,46 @@ def test_nothing_reported(runtime: Muninn, command: str, output: str) -> None:
     """Replies without entries are empty rather than unreadable."""
     with pytest.raises(EmptyOutputError):
         runtime.parse("iosxe", command, output)
+
+
+@pytest.mark.parametrize(
+    ("heading", "value", "expected"),
+    [
+        ("FiltIn", "10", {"filter_in": "10"}),
+        ("FiltOut", "20", {"filter_out": "20"}),
+        ("Weight", "100", {"weight": 100}),
+        ("RoutemapIn", "RM-IN", {"route_map_in": "RM-IN"}),
+        ("RoutemapOut", "RM-OUT", {"route_map_out": "RM-OUT"}),
+    ],
+)
+@pytest.mark.parametrize(
+    "address", ["2001:DB8:33::2", "2001:DB8:1111:2222:3333:4444::2"]
+)
+def test_ipv6_neighbor_columns(
+    runtime: Muninn, address: str, heading: str, value: str, expected: dict[str, object]
+) -> None:
+    """A value belongs to the heading above it, or shifts with a long address."""
+    text = _capture("show_ipv6_protocols/003_router_roles")
+    rows = text.splitlines()
+    index = next(i for i, row in enumerate(rows) if "RoutemapIn" in row)
+    column = rows[index].index(heading) - rows[index].index("FiltIn")
+    width = rows[index].index("FiltIn") - 4
+    rows[index + 1] = f"    {address:<{width - 1}} " + " " * column + value
+    result = runtime.parse("iosxe", "show ipv6 protocols", "\n".join(rows))
+    bgp = result["protocols"]["bgp 65000"]
+    assert bgp["neighbors"] == [address]
+    assert bgp["neighbor_policies"] == {address: expected}
+
+
+@pytest.mark.parametrize("before", ["Match fvrf : any", "Match address local : any"])
+def test_ikev2_application_match(runtime: Muninn, before: str) -> None:
+    """The application match is read wherever it is printed."""
+    text = _capture("show_crypto_ikev2_policy/001_policies")
+    text = text.replace(before, f"Match application type : any\n      {before}", 1)
+    result = runtime.parse("iosxe", "show crypto ikev2 policy", text)
+    assert result["policies"]["default"] == {
+        "match_fvrf": "any",
+        "match_address_local": "any",
+        "match_application_type": "any",
+        "proposals": ["default"],
+    }

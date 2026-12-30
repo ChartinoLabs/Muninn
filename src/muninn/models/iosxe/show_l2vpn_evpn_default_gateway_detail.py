@@ -18,11 +18,11 @@ class GatewayDetailModel(MuninnModel):
     valid: str | None = None
     vlan: int | None = None
     ethernet_tag_id: int | None = None
-    source: str | None = None
+    label: str | None = None
 
 
 class ShowL2vpnEvpnDefaultGatewayDetailModel(MuninnModel):
-    """Default gateway details by EVI, IP address, and MAC address."""
+    """Default gateway details by EVI, IP address, MAC address, and source."""
 
     evis: dict[
         Annotated[str, SchemaDoc(text="EVPN instance number.")],
@@ -30,7 +30,15 @@ class ShowL2vpnEvpnDefaultGatewayDetailModel(MuninnModel):
             Annotated[str, SchemaDoc(text="Default gateway IP address.")],
             dict[
                 Annotated[str, SchemaDoc(text="Default gateway MAC address.")],
-                GatewayDetailModel,
+                dict[
+                    Annotated[
+                        str,
+                        SchemaDoc(
+                            text="Local interface or remote address advertising the gateway."
+                        ),
+                    ],
+                    GatewayDetailModel,
+                ],
             ],
         ],
     ]

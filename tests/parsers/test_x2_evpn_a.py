@@ -228,8 +228,8 @@ def test_gateway_marker(runtime: Muninn) -> None:
     command = "show l2vpn evpn default-gateway detail"
     body = _capture(command).replace("(invalid)", "(pending)")
     bindings = runtime.parse("iosxe", command, body)["evis"]["103"]["2000::11"]
-    assert bindings["0000.1111.2222"]["valid"] == "pending"
-    assert "valid" not in bindings["549f.c6f4.53bf"]
+    assert bindings["0000.1111.2222"]["20.0.101.1"]["valid"] == "pending"
+    assert "valid" not in bindings["549f.c6f4.53bf"]["Vlan103"]
 
 
 def test_vpws_placeholders(runtime: Muninn) -> None:
