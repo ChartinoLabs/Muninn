@@ -4,6 +4,45 @@
   "schema": {
     "name": "ForwardingResult",
     "fields": {
+      "segment_routing": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local MPLS label.",
+          "value": {
+            "name": "SegmentRoutingEntry",
+            "fields": {
+              "outgoing_label": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "prefix_or_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "outgoing_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_hop": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bytes_switched": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "prefixes": {
         "type": {
           "type": "dict",
@@ -81,6 +120,98 @@
             "GigabitEthernet0/0/0/1": [
               "10.0.1.2"
             ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Segment routing prefix and adjacency IDs by local label",
+      "input": "\nRP/0/RP0/CPU0:R3#show mpls forwarding \nThu Aug 29 15:29:39.411 UTC\nLocal  Outgoing    Prefix             Outgoing     Next Hop        Bytes       \nLabel  Label       or ID              Interface                    Switched    \n------ ----------- ------------------ ------------ --------------- ------------\n16001  Pop         SR Pfx (idx 1)     Gi0/0/0/0    10.1.3.1        0           \n16002  16002       SR Pfx (idx 2)     Gi0/0/0/0    10.1.3.1        0           \n16004  Pop         SR Pfx (idx 4)     Gi0/0/0/1    10.3.4.4        0           \n16005  16005       SR Pfx (idx 5)     Gi0/0/0/0    10.1.3.1        0           \n24000  Pop         SR Adj (idx 0)     Gi0/0/0/0    10.1.3.1        0           \n24001  Pop         SR Adj (idx 2)     Gi0/0/0/0    10.1.3.1        0           \n24002  Pop         SR Adj (idx 1)     Gi0/0/0/0    10.1.3.1        0           \n24003  Pop         SR Adj (idx 3)     Gi0/0/0/0    10.1.3.1        0           \n24004  Pop         SR Adj (idx 0)     Gi0/0/0/1    10.3.4.4        0           \n24005  Pop         SR Adj (idx 2)     Gi0/0/0/1    10.3.4.4        0           \n24006  Pop         SR Adj (idx 1)     Gi0/0/0/1    10.3.4.4        0           \n24007  Pop         SR Adj (idx 3)     Gi0/0/0/1    10.3.4.4        0\n",
+      "expected": {
+        "segment_routing": {
+          "16001": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Pfx (idx 1)",
+            "outgoing_interface": "GigabitEthernet0/0/0/0",
+            "next_hop": "10.1.3.1",
+            "bytes_switched": 0
+          },
+          "16002": {
+            "outgoing_label": "16002",
+            "prefix_or_id": "SR Pfx (idx 2)",
+            "outgoing_interface": "GigabitEthernet0/0/0/0",
+            "next_hop": "10.1.3.1",
+            "bytes_switched": 0
+          },
+          "16004": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Pfx (idx 4)",
+            "outgoing_interface": "GigabitEthernet0/0/0/1",
+            "next_hop": "10.3.4.4",
+            "bytes_switched": 0
+          },
+          "16005": {
+            "outgoing_label": "16005",
+            "prefix_or_id": "SR Pfx (idx 5)",
+            "outgoing_interface": "GigabitEthernet0/0/0/0",
+            "next_hop": "10.1.3.1",
+            "bytes_switched": 0
+          },
+          "24000": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 0)",
+            "outgoing_interface": "GigabitEthernet0/0/0/0",
+            "next_hop": "10.1.3.1",
+            "bytes_switched": 0
+          },
+          "24001": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 2)",
+            "outgoing_interface": "GigabitEthernet0/0/0/0",
+            "next_hop": "10.1.3.1",
+            "bytes_switched": 0
+          },
+          "24002": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 1)",
+            "outgoing_interface": "GigabitEthernet0/0/0/0",
+            "next_hop": "10.1.3.1",
+            "bytes_switched": 0
+          },
+          "24003": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 3)",
+            "outgoing_interface": "GigabitEthernet0/0/0/0",
+            "next_hop": "10.1.3.1",
+            "bytes_switched": 0
+          },
+          "24004": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 0)",
+            "outgoing_interface": "GigabitEthernet0/0/0/1",
+            "next_hop": "10.3.4.4",
+            "bytes_switched": 0
+          },
+          "24005": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 2)",
+            "outgoing_interface": "GigabitEthernet0/0/0/1",
+            "next_hop": "10.3.4.4",
+            "bytes_switched": 0
+          },
+          "24006": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 1)",
+            "outgoing_interface": "GigabitEthernet0/0/0/1",
+            "next_hop": "10.3.4.4",
+            "bytes_switched": 0
+          },
+          "24007": {
+            "outgoing_label": "Pop",
+            "prefix_or_id": "SR Adj (idx 3)",
+            "outgoing_interface": "GigabitEthernet0/0/0/1",
+            "next_hop": "10.3.4.4",
+            "bytes_switched": 0
           }
         }
       }

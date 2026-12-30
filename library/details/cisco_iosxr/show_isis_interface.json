@@ -81,6 +81,41 @@
                   "required": false,
                   "description": null
                 },
+                "level2_lan_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "level2_priority_local": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level2_priority_dis": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level2_priority_dis_reason": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "level2_next_lan_iih_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level2_lsp_pacing_interval_ms": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level2_psnp_entry_queue_size": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
                 "level2_adjacency_count": {
                   "type": "int",
                   "required": false,
@@ -92,6 +127,41 @@
                   "description": null
                 },
                 "level2_hello_multiplier": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level1_lan_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "level1_priority_local": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level1_priority_dis": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level1_priority_dis_reason": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "level1_next_lan_iih_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level1_lsp_pacing_interval_ms": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "level1_psnp_entry_queue_size": {
                   "type": "int",
                   "required": false,
                   "description": null
@@ -121,6 +191,85 @@
                   "required": false,
                   "description": null
                 },
+                "clns_mtu_status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "all_level_1_iss": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "all_level_2_iss": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "rsi_srlg": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "address_families": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Address family, such as `IPv4 Unicast`.",
+                    "value": {
+                      "name": "InterfaceFamily",
+                      "fields": {
+                        "state": {
+                          "type": "str",
+                          "required": true,
+                          "description": null
+                        },
+                        "protocol_state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "forwarding_addresses": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "global_prefixes": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "global_prefixes_reason": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "lsp_transmit_timer_ms": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "lsp_transmission": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "back_to_back_lsps": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "back_to_back_interval_ms": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
                 "clns_snpa": {
                   "type": "str",
                   "required": false,
@@ -136,7 +285,12 @@
                       "fields": {
                         "enabled": {
                           "type": "bool",
-                          "required": true,
+                          "required": false,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
                           "description": null
                         },
                         "adjacency_formation": {
@@ -175,6 +329,31 @@
                           "description": null
                         },
                         "ldp_sync_l2": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "mpls_max_label_stack": {
+                          "type": {
+                            "type": "dict",
+                            "key": "str",
+                            "key_description": "MPLS label stack type, such as PRI or BKP.",
+                            "value": "int"
+                          },
+                          "required": false,
+                          "description": null
+                        },
+                        "ldpv4_sync_status": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "frr_type_l1": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "frr_type_l2": {
                           "type": "str",
                           "required": false,
                           "description": null
@@ -331,6 +510,512 @@
             },
             "TenGigabitEthernet0/0/0/20": {
               "state": "Disabled (No topologies cfg on the intf)"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Dual-level LAN interfaces and a tunnel reporting an invalid MTU",
+      "input": "\nIS-IS test Interfaces\nLoopback0                   Enabled\n  Adjacency Formation:      Enabled\n  Prefix Advertisement:     Enabled\n  IPv4 BFD:                 Disabled\n  IPv6 BFD:                 Disabled\n  BFD Min Interval:         150\n  BFD Multiplier:           3\n  Bandwidth:                0\n\n  Circuit Type:             level-1-2\n  Media Type:               Loop\n  Circuit Number:           0\n\n  Level-1\n    Adjacency Count:        0\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n  Level-2\n    Adjacency Count:        0\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n\n  CLNS I/O\n    Protocol State:         Up\n    MTU:                    1500\n\n  IPv4 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n  IPv6 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n\n  IPv4 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): 0.0.0.0\n    Global Prefix(es):      10.36.3.0/24\n  IPv6 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): ::\n    Global Prefix(es):      2001:db8:3:3:3::3/128\n\n  LSP transmit timer expires in 0 ms\n  LSP transmission is idle\n  Can send up to 10 back-to-back LSPs in the next 0 ms\n\nGigabitEthernet0/0/0/0      Enabled\n  Adjacency Formation:      Enabled\n  Prefix Advertisement:     Enabled\n  IPv4 BFD:                 Disabled\n  IPv6 BFD:                 Disabled\n  BFD Min Interval:         150\n  BFD Multiplier:           3\n  Bandwidth:                1000000\n\n  Circuit Type:             level-1-2\n  Media Type:               LAN\n  Circuit Number:           7\n\n  Level-1\n    Adjacency Count:        0\n    LAN ID:                 R3.07\n    Priority (Local/DIS):   64/none (no DIS elected)\n    Next LAN IIH in:        5 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n  Level-2\n    Adjacency Count:        1\n    LAN ID:                 R3.07\n    Priority (Local/DIS):   64/64\n    Next LAN IIH in:        3 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n\n  CLNS I/O\n    Protocol State:         Up\n    MTU:                    1497\n    SNPA:                   fa16.3eff.52be\n    Layer-2 MCast Groups Membership:\n      All Level-1 ISs:      Yes\n      All Level-2 ISs:      Yes\n\n  IPv4 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n  IPv6 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n\n  IPv4 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): 10.2.3.3\n    Global Prefix(es):      10.2.3.0/24\n  IPv6 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): fe80::f816:3eff:feff:52be\n    Global Prefix(es):      2001:db8:10:2::/64\n\n  LSP transmit timer expires in 0 ms\n  LSP transmission is idle\n  Can send up to 9 back-to-back LSPs in the next 0 ms\n\nGigabitEthernet0/0/0/1      Enabled\n  Adjacency Formation:      Enabled\n  Prefix Advertisement:     Enabled\n  IPv4 BFD:                 Disabled\n  IPv6 BFD:                 Disabled\n  BFD Min Interval:         150\n  BFD Multiplier:           3\n  Bandwidth:                1000000\n\n  Circuit Type:             level-1-2\n  Media Type:               LAN\n  Circuit Number:           5\n\n  Level-1\n    Adjacency Count:        1\n    LAN ID:                 R3.05\n    Priority (Local/DIS):   64/64\n    Next LAN IIH in:        2 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n  Level-2\n    Adjacency Count:        0\n    LAN ID:                 R3.05\n    Priority (Local/DIS):   64/none (no DIS elected)\n    Next LAN IIH in:        6 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n\n  CLNS I/O\n    Protocol State:         Up\n    MTU:                    1497\n    SNPA:                   fa16.3eff.86bf\n    Layer-2 MCast Groups Membership:\n      All Level-1 ISs:      Yes\n      All Level-2 ISs:      Yes\n\n  IPv4 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n  IPv6 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n\n  IPv4 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): 10.3.6.3\n    Global Prefix(es):      10.3.6.0/24\n  IPv6 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): fe80::f816:3eff:feff:86bf\n    Global Prefix(es):      2001:db8:10:3::/64\n\n  LSP transmit timer expires in 0 ms\n  LSP transmission is idle\n  Can send up to 9 back-to-back LSPs in the next 0 ms\n\nGigabitEthernet0/0/0/2      Enabled\n  Adjacency Formation:      Enabled\n  Prefix Advertisement:     Enabled\n  IPv4 BFD:                 Disabled\n  IPv6 BFD:                 Disabled\n  BFD Min Interval:         150\n  BFD Multiplier:           3\n  Bandwidth:                1000000\n\n  Circuit Type:             level-1-2\n  Media Type:               LAN\n  Circuit Number:           3\n\n  Level-1\n    Adjacency Count:        1\n    LAN ID:                 R3.03\n    Priority (Local/DIS):   64/64\n    Next LAN IIH in:        1 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n  Level-2\n    Adjacency Count:        0\n    LAN ID:                 R3.03\n    Priority (Local/DIS):   64/none (no DIS elected)\n    Next LAN IIH in:        6 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n\n  CLNS I/O\n    Protocol State:         Up\n    MTU:                    1497\n    SNPA:                   fa16.3eff.d6b3\n    Layer-2 MCast Groups Membership:\n      All Level-1 ISs:      Yes\n      All Level-2 ISs:      Yes\n\n  IPv4 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n  IPv6 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n\n  IPv4 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): 10.3.4.3\n    Global Prefix(es):      10.3.4.0/24\n  IPv6 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): fe80::f816:3eff:feff:d6b3\n    Global Prefix(es):      None (No global addresses are configured)\n\n  LSP transmit timer expires in 0 ms\n  LSP transmission is idle\n  Can send up to 9 back-to-back LSPs in the next 0 ms\n\nGigabitEthernet0/0/0/3      Enabled\n  Adjacency Formation:      Enabled\n  Prefix Advertisement:     Enabled\n  IPv4 BFD:                 Disabled\n  IPv6 BFD:                 Disabled\n  BFD Min Interval:         150\n  BFD Multiplier:           3\n  Bandwidth:                1000000\n\n  Circuit Type:             level-1-2\n  Media Type:               LAN\n  Circuit Number:           1\n\n  Level-1\n    Adjacency Count:        1\n    LAN ID:                 R5.01\n    Priority (Local/DIS):   64/64\n    Next LAN IIH in:        3 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n  Level-2\n    Adjacency Count:        1\n    LAN ID:                 R5.01\n    Priority (Local/DIS):   64/64\n    Next LAN IIH in:        2 s\n    LSP Pacing Interval:    33 ms\n    PSNP Entry Queue Size:  0\n    Hello Interval:         10 s\n    Hello Multiplier:       3\n\n  CLNS I/O\n    Protocol State:         Up\n    MTU:                    1497\n    SNPA:                   fa16.3eff.f442\n    Layer-2 MCast Groups Membership:\n      All Level-1 ISs:      Yes\n      All Level-2 ISs:      Yes\n\n  IPv4 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n  IPv6 Unicast Topology:    Enabled\n    Adjacency Formation:    Running\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/3/10 (PRI/BKP/SRTE)\n    MPLS LDP Sync (L1/L2):  Disabled/Disabled\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled\n      FRR Type:             None               None\n\n  IPv4 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): 10.3.5.3\n    Global Prefix(es):      10.3.5.0/24\n  IPv6 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): fe80::f816:3eff:feff:f442\n    Global Prefix(es):      None (No global addresses are configured)\n\n  LSP transmit timer expires in 0 ms\n  LSP transmission is idle\n  Can send up to 9 back-to-back LSPs in the next 0 ms\n  \ntunnel-te105                Enabled\n  Adjacency Formation:      Disabled (CLNS I/O unavailable/down on the intf)\n  Prefix Advertisement:     Enabled\n  IPv4 BFD:                 Disabled\n  IPv6 BFD:                 Disabled\n  BFD Min Interval:         150\n  BFD Multiplier:           3\n  RSI SRLG:                 Registered\n  Bandwidth:                0\n  \n  Circuit Type:             level-2-only (Interface circuit type is level-1-2)\n  Media Type:               P2P\n  Circuit Number:           0\n  CLNS I/O\n    Protocol State:         Down (IMD did not notify that node exists)\n    MTU:                    Invalid (MTU invalid or too small)\n  \n  IPv4 Unicast Topology:    Enabled\n    Adjacency Formation:    Disabled (CLNS I/O service unavailable on intf)\n    Prefix Advertisement:   Running\n    Metric (L1/L2):         10/10\n    Weight (L1/L2):         0/0\n    MPLS Max Label Stack:   1/1/10/10 (PRI/BKP/SRTE/SRAT)\n    MPLS LDP Sync (L1/L2):  Enabled/Enabled\n      LDPv4 Sync Status:    Achieved\n    FRR (L1/L2):            L1 Not Enabled     L2 Not Enabled \n      FRR Type:             None               None           \n  \n  IPv4 Address Family:      Enabled\n    Protocol State:         Up\n    Forwarding Address(es): 10.3.5.3\n    Global Prefix(es):      None (Interface is unnumbered)\n",
+      "expected": {
+        "instances": {
+          "test": {
+            "Loopback0": {
+              "state": "Enabled",
+              "adjacency_formation": "Enabled",
+              "prefix_advertisement": "Enabled",
+              "ipv4_bfd": "Disabled",
+              "ipv6_bfd": "Disabled",
+              "bfd_min_interval": 150,
+              "bfd_multiplier": 3,
+              "bandwidth": 0,
+              "circuit_type": "level-1-2",
+              "media_type": "Loop",
+              "circuit_number": 0,
+              "level1_adjacency_count": 0,
+              "level1_lsp_pacing_interval_ms": 33,
+              "level1_psnp_entry_queue_size": 0,
+              "level1_hello_interval": "10 s",
+              "level1_hello_multiplier": 3,
+              "level2_adjacency_count": 0,
+              "level2_lsp_pacing_interval_ms": 33,
+              "level2_psnp_entry_queue_size": 0,
+              "level2_hello_interval": "10 s",
+              "level2_hello_multiplier": 3,
+              "clns_protocol_state": "Up",
+              "clns_mtu": 1500,
+              "topologies": {
+                "IPv4 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                },
+                "IPv6 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                }
+              },
+              "address_families": {
+                "IPv4": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "0.0.0.0",
+                  "global_prefixes": "10.36.3.0/24"
+                },
+                "IPv6": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "::",
+                  "global_prefixes": "2001:db8:3:3:3::3/128"
+                }
+              },
+              "lsp_transmit_timer_ms": 0,
+              "lsp_transmission": "idle",
+              "back_to_back_lsps": 10,
+              "back_to_back_interval_ms": 0
+            },
+            "GigabitEthernet0/0/0/0": {
+              "state": "Enabled",
+              "adjacency_formation": "Enabled",
+              "prefix_advertisement": "Enabled",
+              "ipv4_bfd": "Disabled",
+              "ipv6_bfd": "Disabled",
+              "bfd_min_interval": 150,
+              "bfd_multiplier": 3,
+              "bandwidth": 1000000,
+              "circuit_type": "level-1-2",
+              "media_type": "LAN",
+              "circuit_number": 7,
+              "level1_adjacency_count": 0,
+              "level1_lan_id": "R3.07",
+              "level1_priority_local": 64,
+              "level1_priority_dis_reason": "no DIS elected",
+              "level1_next_lan_iih_seconds": 5,
+              "level1_lsp_pacing_interval_ms": 33,
+              "level1_psnp_entry_queue_size": 0,
+              "level1_hello_interval": "10 s",
+              "level1_hello_multiplier": 3,
+              "level2_adjacency_count": 1,
+              "level2_lan_id": "R3.07",
+              "level2_priority_local": 64,
+              "level2_priority_dis": 64,
+              "level2_next_lan_iih_seconds": 3,
+              "level2_lsp_pacing_interval_ms": 33,
+              "level2_psnp_entry_queue_size": 0,
+              "level2_hello_interval": "10 s",
+              "level2_hello_multiplier": 3,
+              "clns_protocol_state": "Up",
+              "clns_mtu": 1497,
+              "clns_snpa": "fa16.3eff.52be",
+              "all_level_1_iss": true,
+              "all_level_2_iss": true,
+              "topologies": {
+                "IPv4 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                },
+                "IPv6 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                }
+              },
+              "address_families": {
+                "IPv4": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "10.2.3.3",
+                  "global_prefixes": "10.2.3.0/24"
+                },
+                "IPv6": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "fe80::f816:3eff:feff:52be",
+                  "global_prefixes": "2001:db8:10:2::/64"
+                }
+              },
+              "lsp_transmit_timer_ms": 0,
+              "lsp_transmission": "idle",
+              "back_to_back_lsps": 9,
+              "back_to_back_interval_ms": 0
+            },
+            "GigabitEthernet0/0/0/1": {
+              "state": "Enabled",
+              "adjacency_formation": "Enabled",
+              "prefix_advertisement": "Enabled",
+              "ipv4_bfd": "Disabled",
+              "ipv6_bfd": "Disabled",
+              "bfd_min_interval": 150,
+              "bfd_multiplier": 3,
+              "bandwidth": 1000000,
+              "circuit_type": "level-1-2",
+              "media_type": "LAN",
+              "circuit_number": 5,
+              "level1_adjacency_count": 1,
+              "level1_lan_id": "R3.05",
+              "level1_priority_local": 64,
+              "level1_priority_dis": 64,
+              "level1_next_lan_iih_seconds": 2,
+              "level1_lsp_pacing_interval_ms": 33,
+              "level1_psnp_entry_queue_size": 0,
+              "level1_hello_interval": "10 s",
+              "level1_hello_multiplier": 3,
+              "level2_adjacency_count": 0,
+              "level2_lan_id": "R3.05",
+              "level2_priority_local": 64,
+              "level2_priority_dis_reason": "no DIS elected",
+              "level2_next_lan_iih_seconds": 6,
+              "level2_lsp_pacing_interval_ms": 33,
+              "level2_psnp_entry_queue_size": 0,
+              "level2_hello_interval": "10 s",
+              "level2_hello_multiplier": 3,
+              "clns_protocol_state": "Up",
+              "clns_mtu": 1497,
+              "clns_snpa": "fa16.3eff.86bf",
+              "all_level_1_iss": true,
+              "all_level_2_iss": true,
+              "topologies": {
+                "IPv4 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                },
+                "IPv6 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                }
+              },
+              "address_families": {
+                "IPv4": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "10.3.6.3",
+                  "global_prefixes": "10.3.6.0/24"
+                },
+                "IPv6": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "fe80::f816:3eff:feff:86bf",
+                  "global_prefixes": "2001:db8:10:3::/64"
+                }
+              },
+              "lsp_transmit_timer_ms": 0,
+              "lsp_transmission": "idle",
+              "back_to_back_lsps": 9,
+              "back_to_back_interval_ms": 0
+            },
+            "GigabitEthernet0/0/0/2": {
+              "state": "Enabled",
+              "adjacency_formation": "Enabled",
+              "prefix_advertisement": "Enabled",
+              "ipv4_bfd": "Disabled",
+              "ipv6_bfd": "Disabled",
+              "bfd_min_interval": 150,
+              "bfd_multiplier": 3,
+              "bandwidth": 1000000,
+              "circuit_type": "level-1-2",
+              "media_type": "LAN",
+              "circuit_number": 3,
+              "level1_adjacency_count": 1,
+              "level1_lan_id": "R3.03",
+              "level1_priority_local": 64,
+              "level1_priority_dis": 64,
+              "level1_next_lan_iih_seconds": 1,
+              "level1_lsp_pacing_interval_ms": 33,
+              "level1_psnp_entry_queue_size": 0,
+              "level1_hello_interval": "10 s",
+              "level1_hello_multiplier": 3,
+              "level2_adjacency_count": 0,
+              "level2_lan_id": "R3.03",
+              "level2_priority_local": 64,
+              "level2_priority_dis_reason": "no DIS elected",
+              "level2_next_lan_iih_seconds": 6,
+              "level2_lsp_pacing_interval_ms": 33,
+              "level2_psnp_entry_queue_size": 0,
+              "level2_hello_interval": "10 s",
+              "level2_hello_multiplier": 3,
+              "clns_protocol_state": "Up",
+              "clns_mtu": 1497,
+              "clns_snpa": "fa16.3eff.d6b3",
+              "all_level_1_iss": true,
+              "all_level_2_iss": true,
+              "topologies": {
+                "IPv4 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                },
+                "IPv6 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                }
+              },
+              "address_families": {
+                "IPv4": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "10.3.4.3",
+                  "global_prefixes": "10.3.4.0/24"
+                },
+                "IPv6": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "fe80::f816:3eff:feff:d6b3",
+                  "global_prefixes_reason": "No global addresses are configured"
+                }
+              },
+              "lsp_transmit_timer_ms": 0,
+              "lsp_transmission": "idle",
+              "back_to_back_lsps": 9,
+              "back_to_back_interval_ms": 0
+            },
+            "GigabitEthernet0/0/0/3": {
+              "state": "Enabled",
+              "adjacency_formation": "Enabled",
+              "prefix_advertisement": "Enabled",
+              "ipv4_bfd": "Disabled",
+              "ipv6_bfd": "Disabled",
+              "bfd_min_interval": 150,
+              "bfd_multiplier": 3,
+              "bandwidth": 1000000,
+              "circuit_type": "level-1-2",
+              "media_type": "LAN",
+              "circuit_number": 1,
+              "level1_adjacency_count": 1,
+              "level1_lan_id": "R5.01",
+              "level1_priority_local": 64,
+              "level1_priority_dis": 64,
+              "level1_next_lan_iih_seconds": 3,
+              "level1_lsp_pacing_interval_ms": 33,
+              "level1_psnp_entry_queue_size": 0,
+              "level1_hello_interval": "10 s",
+              "level1_hello_multiplier": 3,
+              "level2_adjacency_count": 1,
+              "level2_lan_id": "R5.01",
+              "level2_priority_local": 64,
+              "level2_priority_dis": 64,
+              "level2_next_lan_iih_seconds": 2,
+              "level2_lsp_pacing_interval_ms": 33,
+              "level2_psnp_entry_queue_size": 0,
+              "level2_hello_interval": "10 s",
+              "level2_hello_multiplier": 3,
+              "clns_protocol_state": "Up",
+              "clns_mtu": 1497,
+              "clns_snpa": "fa16.3eff.f442",
+              "all_level_1_iss": true,
+              "all_level_2_iss": true,
+              "topologies": {
+                "IPv4 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                },
+                "IPv6 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Running",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 3,
+                    "SRTE": 10
+                  },
+                  "ldp_sync_l1": "Disabled",
+                  "ldp_sync_l2": "Disabled",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                }
+              },
+              "address_families": {
+                "IPv4": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "10.3.5.3",
+                  "global_prefixes": "10.3.5.0/24"
+                },
+                "IPv6": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "fe80::f816:3eff:feff:f442",
+                  "global_prefixes_reason": "No global addresses are configured"
+                }
+              },
+              "lsp_transmit_timer_ms": 0,
+              "lsp_transmission": "idle",
+              "back_to_back_lsps": 9,
+              "back_to_back_interval_ms": 0
+            },
+            "tunnel-te105": {
+              "state": "Enabled",
+              "adjacency_formation": "Disabled (CLNS I/O unavailable/down on the intf)",
+              "prefix_advertisement": "Enabled",
+              "ipv4_bfd": "Disabled",
+              "ipv6_bfd": "Disabled",
+              "bfd_min_interval": 150,
+              "bfd_multiplier": 3,
+              "rsi_srlg": "Registered",
+              "bandwidth": 0,
+              "circuit_type": "level-2-only",
+              "circuit_type_configured": "level-1-2",
+              "media_type": "P2P",
+              "circuit_number": 0,
+              "clns_protocol_state": "Down (IMD did not notify that node exists)",
+              "clns_mtu_status": "Invalid (MTU invalid or too small)",
+              "topologies": {
+                "IPv4 Unicast": {
+                  "enabled": true,
+                  "adjacency_formation": "Disabled (CLNS I/O service unavailable on intf)",
+                  "prefix_advertisement": "Running",
+                  "metric_l1": 10,
+                  "metric_l2": 10,
+                  "weight_l1": 0,
+                  "weight_l2": 0,
+                  "mpls_max_label_stack": {
+                    "PRI": 1,
+                    "BKP": 1,
+                    "SRTE": 10,
+                    "SRAT": 10
+                  },
+                  "ldp_sync_l1": "Enabled",
+                  "ldp_sync_l2": "Enabled",
+                  "ldpv4_sync_status": "Achieved",
+                  "frr_l1": "Not Enabled",
+                  "frr_l2": "Not Enabled"
+                }
+              },
+              "address_families": {
+                "IPv4": {
+                  "state": "Enabled",
+                  "protocol_state": "Up",
+                  "forwarding_addresses": "10.3.5.3",
+                  "global_prefixes_reason": "Interface is unnumbered"
+                }
+              }
             }
           }
         }

@@ -14,22 +14,22 @@
             "fields": {
               "ip_address": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "interface_status": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "protocol_status": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "vrf_name": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               }
             }
@@ -113,6 +113,39 @@
             "interface_status": "Up",
             "protocol_status": "Up",
             "vrf_name": "BLUE"
+          }
+        }
+      }
+    },
+    {
+      "name": "Management and loopback interfaces without the VRF column",
+      "input": "Interface                      IP-Address      Status                Protocol\nLoopback0                      200.0.7.1       Up                    Up      \nMgmtEth0/RSP0/CPU0/0           5.25.27.1       Up                    Up      \nMgmtEth0/RSP0/CPU0/1           unassigned      Shutdown              Down    \nMgmtEth0/RSP1/CPU0/0           5.25.27.2       Up                    Up      \nMgmtEth0/RSP1/CPU0/1           unassigned      Shutdown              Down    ",
+      "expected": {
+        "interfaces": {
+          "Loopback0": {
+            "ip_address": "200.0.7.1",
+            "interface_status": "Up",
+            "protocol_status": "Up"
+          },
+          "MgmtEth0/RSP0/CPU0/0": {
+            "ip_address": "5.25.27.1",
+            "interface_status": "Up",
+            "protocol_status": "Up"
+          },
+          "MgmtEth0/RSP0/CPU0/1": {
+            "ip_address": "unassigned",
+            "interface_status": "Shutdown",
+            "protocol_status": "Down"
+          },
+          "MgmtEth0/RSP1/CPU0/0": {
+            "ip_address": "5.25.27.2",
+            "interface_status": "Up",
+            "protocol_status": "Up"
+          },
+          "MgmtEth0/RSP1/CPU0/1": {
+            "ip_address": "unassigned",
+            "interface_status": "Shutdown",
+            "protocol_status": "Down"
           }
         }
       }

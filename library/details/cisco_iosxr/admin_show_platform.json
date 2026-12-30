@@ -13,9 +13,19 @@
           "required": true,
           "description": null
         },
+        "plim": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
+        "state": {
+          "type": "str",
+          "required": false,
+          "description": null
+        },
         "hw_state": {
           "type": "str",
-          "required": true,
+          "required": false,
           "description": null
         },
         "sw_state": {
@@ -25,7 +35,7 @@
         },
         "config_state": {
           "type": "str",
-          "required": true,
+          "required": false,
           "description": null
         }
       }
@@ -46,6 +56,17 @@
           "hw_state": "OPERATIONAL",
           "sw_state": "OPERATIONAL",
           "config_state": "NSHUT"
+        }
+      }
+    },
+    {
+      "name": "Route processor with a PLIM column and a single state",
+      "input": "Sat Jul 27 15:34:24.296 UTC\nNode            Type            PLIM            State           Config State\n-----------------------------------------------------------------------------\n0/0/CPU0        RP(Active)      N/A             IOS XR RUN      PWR,NSHUT,MON\n",
+      "expected": {
+        "0/0/CPU0": {
+          "type": "RP(Active)",
+          "config_state": "PWR,NSHUT,MON",
+          "state": "IOS XR RUN"
         }
       }
     }

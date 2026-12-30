@@ -12,6 +12,88 @@
           "value": {
             "name": "IsisInstanceStatistics",
             "fields": {
+              "fast_psnp_cache_hits": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fast_psnp_cache_tries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fast_csnp_cache_hits": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fast_csnp_cache_tries": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "fast_csnp_cache_updates": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "lsp_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "snp_dropped": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "average_transmit": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "PDU type, either `hello`, `csnp`, `psnp` or `lsp`.",
+                  "value": {
+                    "name": "AverageTime",
+                    "fields": {
+                      "seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "ns": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "us": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "rate_per_second": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "average_process": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "PDU type, either `hello`, `csnp`, `psnp` or `lsp`.",
+                  "value": {
+                    "type": "ref",
+                    "name": "AverageTime"
+                  }
+                },
+                "required": false,
+                "description": null
+              },
               "pdu_counters": {
                 "type": {
                   "type": "dict",
@@ -62,12 +144,12 @@
                   "fields": {
                     "current": {
                       "type": "int",
-                      "required": true,
+                      "required": false,
                       "description": null
                     },
                     "maximum": {
                       "type": "int",
-                      "required": true,
+                      "required": false,
                       "description": null
                     },
                     "high_water_mark": {
@@ -122,7 +204,12 @@
                           "fields": {
                             "total": {
                               "type": "int",
-                              "required": true,
+                              "required": false,
+                              "description": null
+                            },
+                            "ispf_calculations": {
+                              "type": "int",
+                              "required": false,
                               "description": null
                             },
                             "full_spf": {
@@ -172,6 +259,16 @@
                   "value": {
                     "name": "InterfaceStats",
                     "fields": {
+                      "lsp_peak_rate_out": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "lsp_peak_rate_in": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
                       "passive": {
                         "type": "bool",
                         "required": false,
@@ -200,6 +297,16 @@
                           "value": {
                             "name": "InterfaceLevelStats",
                             "fields": {
+                              "lsp_flooding_duplicates": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
+                              "lsps_arrival_time_throttled": {
+                                "type": "int",
+                                "required": false,
+                                "description": null
+                              },
                               "hellos_sent": {
                                 "type": "int",
                                 "required": false,
@@ -537,6 +644,650 @@
                   "periodic": 0,
                   "partial_route_calc": 0,
                   "next_hop_calculations": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Nanosecond timings and LAN counters for both levels",
+      "input": "\nIS-IS test statistics:\n    Fast PSNP cache (hits/tries): 21/118\n    Fast CSNP cache (hits/tries): 1398/1501\n    Fast CSNP cache updates: 204\n    LSP checksum errors received: 0\n    LSP Dropped: 0\n    SNP Dropped: 0\n    UPD Max Queue size: 3\n    UPD Queue size: 0\n    Average transmit times and rate:\n      Hello:          0 s,      66473 ns,         15/s\n      CSNP:           0 s,      45979 ns,          2/s\n      PSNP:           0 s,       4113 ns,          0/s\n      LSP:            0 s,      14392 ns,          0/s\n    Average process times and rate:\n      Hello:          0 s,      51163 ns,          9/s\n      CSNP:           0 s,      26914 ns,          1/s\n      PSNP:           0 s,      39758 ns,          0/s\n      LSP:            0 s,      52706 ns,          0/s\n    Level-1:\n      LSPs sourced (new/refresh): 11/15\n      IPv4 Unicast\n\tTotal SPF calculations     : 18\n\tFull SPF calculations      : 16\n\tISPF calculations          : 0\n\tNext Hop Calculations      : 0\n\tPartial Route Calculations : 2\n\tPeriodic SPF calculations  : 3\n      IPv6 Unicast\n\tTotal SPF calculations     : 19\n\tFull SPF calculations      : 17\n\tISPF calculations          : 0\n\tNext Hop Calculations      : 0\n\tPartial Route Calculations : 2\n\tPeriodic SPF calculations  : 3\n    Level-2:\n      LSPs sourced (new/refresh): 13/11\n      IPv4 Unicast\n\tTotal SPF calculations     : 23\n\tFull SPF calculations      : 15\n\tISPF calculations          : 0\n\tNext Hop Calculations      : 0\n\tPartial Route Calculations : 8\n\tPeriodic SPF calculations  : 4\n      IPv6 Unicast\n\tTotal SPF calculations     : 22\n\tFull SPF calculations      : 14\n\tISPF calculations          : 0\n\tNext Hop Calculations      : 0\n\tPartial Route Calculations : 8\n\tPeriodic SPF calculations  : 4\n  Interface Loopback0:\n    Level-1 LSPs (sent/rcvd)  : 0/0\n    Level-1 CSNPs (sent/rcvd) : 0/0\n    Level-1 PSNPs (sent/rcvd) : 0/0\n    Level-1 LSP Flooding Duplicates     : 51\n    Level-1 LSPs Arrival Time Throttled : 0\n    Level-2 LSPs (sent/rcvd)  : 0/0\n    Level-2 CSNPs (sent/rcvd) : 0/0\n    Level-2 PSNPs (sent/rcvd) : 0/0\n    Level-2 LSP Flooding Duplicates     : 46\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface GigabitEthernet0/0/0/0:\n    Level-1 Hellos (sent/rcvd): 594/593\n    Level-1 DR Elections      : 1\n    Level-1 LSPs (sent/rcvd)  : 0/0\n    Level-1 CSNPs (sent/rcvd) : 0/0\n    Level-1 PSNPs (sent/rcvd) : 0/0\n    Level-1 LSP Flooding Duplicates     : 51\n    Level-1 LSPs Arrival Time Throttled : 0\n    Level-2 Hellos (sent/rcvd): 1779/594\n    Level-2 DR Elections      : 1\n    Level-2 LSPs (sent/rcvd)  : 63/7\n    Level-2 CSNPs (sent/rcvd) : 595/0\n    Level-2 PSNPs (sent/rcvd) : 0/0\n    Level-2 LSP Flooding Duplicates     : 0\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface GigabitEthernet0/0/0/1:\n    Level-1 Hellos (sent/rcvd): 1294/604\n    Level-1 DR Elections      : 5\n    Level-1 LSPs (sent/rcvd)  : 47/15\n    Level-1 CSNPs (sent/rcvd) : 339/0\n    Level-1 PSNPs (sent/rcvd) : 0/1\n    Level-1 LSP Flooding Duplicates     : 8\n    Level-1 LSPs Arrival Time Throttled : 0\n    Level-2 Hellos (sent/rcvd): 724/281\n    Level-2 DR Elections      : 5\n    Level-2 LSPs (sent/rcvd)  : 0/0\n    Level-2 CSNPs (sent/rcvd) : 0/0\n    Level-2 PSNPs (sent/rcvd) : 0/0\n    Level-2 LSP Flooding Duplicates     : 42\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface GigabitEthernet0/0/0/2:\n    Level-1 Hellos (sent/rcvd): 1739/572\n    Level-1 DR Elections      : 3\n    Level-1 LSPs (sent/rcvd)  : 51/31\n    Level-1 CSNPs (sent/rcvd) : 567/0\n    Level-1 PSNPs (sent/rcvd) : 0/0\n    Level-1 LSP Flooding Duplicates     : 0\n    Level-1 LSPs Arrival Time Throttled : 0\n    Level-2 Hellos (sent/rcvd): 597/0\n    Level-2 DR Elections      : 1\n    Level-2 LSPs (sent/rcvd)  : 0/0\n    Level-2 CSNPs (sent/rcvd) : 0/0\n    Level-2 PSNPs (sent/rcvd) : 0/0\n    Level-2 LSP Flooding Duplicates     : 46\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface GigabitEthernet0/0/0/3:\n    Level-1 Hellos (sent/rcvd): 598/1115\n    Level-1 DR Elections      : 3\n    Level-1 LSPs (sent/rcvd)  : 38/26\n    Level-1 CSNPs (sent/rcvd) : 0/370\n    Level-1 PSNPs (sent/rcvd) : 0/0\n    Level-1 LSP Flooding Duplicates     : 5\n    Level-1 LSPs Arrival Time Throttled : 0\n    Level-2 Hellos (sent/rcvd): 596/1113\n    Level-2 DR Elections      : 3\n    Level-2 LSPs (sent/rcvd)  : 18/39\n    Level-2 CSNPs (sent/rcvd) : 0/370\n    Level-2 PSNPs (sent/rcvd) : 0/0\n    Level-2 LSP Flooding Duplicates     : 3\n    Level-2 LSPs Arrival Time Throttled : 0\n",
+      "expected": {
+        "instances": {
+          "test": {
+            "fast_psnp_cache_hits": 21,
+            "fast_psnp_cache_tries": 118,
+            "fast_csnp_cache_hits": 1398,
+            "fast_csnp_cache_tries": 1501,
+            "fast_csnp_cache_updates": 204,
+            "lsp_checksum_errors": 0,
+            "lsp_dropped": 0,
+            "snp_dropped": 0,
+            "update_queue": {
+              "maximum": 3,
+              "current": 0
+            },
+            "average_transmit": {
+              "hello": {
+                "rate_per_second": 15,
+                "seconds": 0,
+                "ns": 66473
+              },
+              "csnp": {
+                "rate_per_second": 2,
+                "seconds": 0,
+                "ns": 45979
+              },
+              "psnp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 4113
+              },
+              "lsp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 14392
+              }
+            },
+            "average_process": {
+              "hello": {
+                "rate_per_second": 9,
+                "seconds": 0,
+                "ns": 51163
+              },
+              "csnp": {
+                "rate_per_second": 1,
+                "seconds": 0,
+                "ns": 26914
+              },
+              "psnp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 39758
+              },
+              "lsp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 52706
+              }
+            },
+            "levels": {
+              "1": {
+                "lsps_sourced_new": 11,
+                "lsps_sourced_refresh": 15,
+                "ipv4_unicast": {
+                  "total": 18,
+                  "full_spf": 16,
+                  "ispf_calculations": 0,
+                  "next_hop_calculations": 0,
+                  "partial_route_calc": 2,
+                  "periodic": 3
+                },
+                "ipv6_unicast": {
+                  "total": 19,
+                  "full_spf": 17,
+                  "ispf_calculations": 0,
+                  "next_hop_calculations": 0,
+                  "partial_route_calc": 2,
+                  "periodic": 3
+                }
+              },
+              "2": {
+                "lsps_sourced_new": 13,
+                "lsps_sourced_refresh": 11,
+                "ipv4_unicast": {
+                  "total": 23,
+                  "full_spf": 15,
+                  "ispf_calculations": 0,
+                  "next_hop_calculations": 0,
+                  "partial_route_calc": 8,
+                  "periodic": 4
+                },
+                "ipv6_unicast": {
+                  "total": 22,
+                  "full_spf": 14,
+                  "ispf_calculations": 0,
+                  "next_hop_calculations": 0,
+                  "partial_route_calc": 8,
+                  "periodic": 4
+                }
+              }
+            },
+            "interfaces": {
+              "Loopback0": {
+                "levels": {
+                  "1": {
+                    "lsps_sent": 0,
+                    "lsps_rcvd": 0,
+                    "csnps_sent": 0,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 51,
+                    "lsps_arrival_time_throttled": 0
+                  },
+                  "2": {
+                    "lsps_sent": 0,
+                    "lsps_rcvd": 0,
+                    "csnps_sent": 0,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 46,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "GigabitEthernet0/0/0/0": {
+                "levels": {
+                  "1": {
+                    "hellos_sent": 594,
+                    "hellos_rcvd": 593,
+                    "dr_elections": 1,
+                    "lsps_sent": 0,
+                    "lsps_rcvd": 0,
+                    "csnps_sent": 0,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 51,
+                    "lsps_arrival_time_throttled": 0
+                  },
+                  "2": {
+                    "hellos_sent": 1779,
+                    "hellos_rcvd": 594,
+                    "dr_elections": 1,
+                    "lsps_sent": 63,
+                    "lsps_rcvd": 7,
+                    "csnps_sent": 595,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 0,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "GigabitEthernet0/0/0/1": {
+                "levels": {
+                  "1": {
+                    "hellos_sent": 1294,
+                    "hellos_rcvd": 604,
+                    "dr_elections": 5,
+                    "lsps_sent": 47,
+                    "lsps_rcvd": 15,
+                    "csnps_sent": 339,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 1,
+                    "lsp_flooding_duplicates": 8,
+                    "lsps_arrival_time_throttled": 0
+                  },
+                  "2": {
+                    "hellos_sent": 724,
+                    "hellos_rcvd": 281,
+                    "dr_elections": 5,
+                    "lsps_sent": 0,
+                    "lsps_rcvd": 0,
+                    "csnps_sent": 0,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 42,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "GigabitEthernet0/0/0/2": {
+                "levels": {
+                  "1": {
+                    "hellos_sent": 1739,
+                    "hellos_rcvd": 572,
+                    "dr_elections": 3,
+                    "lsps_sent": 51,
+                    "lsps_rcvd": 31,
+                    "csnps_sent": 567,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 0,
+                    "lsps_arrival_time_throttled": 0
+                  },
+                  "2": {
+                    "hellos_sent": 597,
+                    "hellos_rcvd": 0,
+                    "dr_elections": 1,
+                    "lsps_sent": 0,
+                    "lsps_rcvd": 0,
+                    "csnps_sent": 0,
+                    "csnps_rcvd": 0,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 46,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "GigabitEthernet0/0/0/3": {
+                "levels": {
+                  "1": {
+                    "hellos_sent": 598,
+                    "hellos_rcvd": 1115,
+                    "dr_elections": 3,
+                    "lsps_sent": 38,
+                    "lsps_rcvd": 26,
+                    "csnps_sent": 0,
+                    "csnps_rcvd": 370,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 5,
+                    "lsps_arrival_time_throttled": 0
+                  },
+                  "2": {
+                    "hellos_sent": 596,
+                    "hellos_rcvd": 1113,
+                    "dr_elections": 3,
+                    "lsps_sent": 18,
+                    "lsps_rcvd": 39,
+                    "csnps_sent": 0,
+                    "csnps_rcvd": 370,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 3,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Bundle counters with no current queue size and two empty loopbacks",
+      "input": "\nRP/0/RSP0/CPU0:XXXX#sh isis stat\nFri Sep 25 18:17:07.477 FRANCE\n\nIS-IS COEUR statistics:\n    Fast PSNP cache (hits/tries): 57508538/115477425\n    Fast CSNP cache (hits/tries): 0/49\n    Fast CSNP cache updates: 66\n    LSP checksum errors received: 0\n    LSP Dropped: 0\n    SNP Dropped: 0\n    UPD Max Queue size: 20\n    Average transmit times and rate:\n      Hello:          0 s,     999840 ns,          0/s\n      CSNP:           0 s,          0 ns,          0/s\n      PSNP:           0 s,     999836 ns,          0/s\n      LSP:            0 s,     999840 ns,          0/s\n    Average process times and rate:\n      Hello:          0 s,     999833 ns,          0/s\n      CSNP:           0 s,    1249805 ns,          0/s\n      PSNP:           0 s,     999835 ns,          0/s\n      LSP:            0 s,     999840 ns,          0/s\n    Level-1:\n      LSPs sourced (new/refresh): 9140/117187\n      IPv4 Unicast\n\tTotal SPF calculations     : 1222317\n\tFull SPF calculations      : 331056\n\tISPF calculations          : 0\n\tNext Hop Calculations      : 4\n\tPartial Route Calculations : 891257\n\tPeriodic SPF calculations  : 39298\n      IPv6 Unicast\n\tTotal SPF calculations     : 234715\n\tFull SPF calculations      : 177541\n\tISPF calculations          : 0\n\tNext Hop Calculations      : 4\n\tPartial Route Calculations : 57170\n\tPeriodic SPF calculations  : 43596\n  Interface Bundle-Ether10:\n    PTP Hellos (sent/rcvd)    : 26609054/5327323\n    LSP Retransmissions       : 11\n    Level-1 LSPs (sent/rcvd)  : 2218410/57776373\n  Level-1 CSNPs (sent/rcvd) : 24/24\n    Level-1 PSNPs (sent/rcvd) : 33297781/1576294\n    Level-1 LSP Flooding Duplicates     : 162\n    Level-1 LSPs Arrival Time Throttled : 0\n  Interface Bundle-Ether11:\n    PTP Hellos (sent/rcvd)    : 26608031/5327345\n    LSP Retransmissions       : 15\n    Level-1 LSPs (sent/rcvd)  : 2724240/57701052\n    Level-1 CSNPs (sent/rcvd) : 25/36\n    Level-1 PSNPs (sent/rcvd) : 33274400/1761310\n    Level-1 LSP Flooding Duplicates     : 15\n    Level-1 LSPs Arrival Time Throttled : 0\n  Interface Loopback0:\n  Interface Loopback6:\nRP/0/RSP0/CPU0:XXXX#\n",
+      "expected": {
+        "instances": {
+          "COEUR": {
+            "fast_psnp_cache_hits": 57508538,
+            "fast_psnp_cache_tries": 115477425,
+            "fast_csnp_cache_hits": 0,
+            "fast_csnp_cache_tries": 49,
+            "fast_csnp_cache_updates": 66,
+            "lsp_checksum_errors": 0,
+            "lsp_dropped": 0,
+            "snp_dropped": 0,
+            "update_queue": {
+              "maximum": 20
+            },
+            "average_transmit": {
+              "hello": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 999840
+              },
+              "csnp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 0
+              },
+              "psnp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 999836
+              },
+              "lsp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 999840
+              }
+            },
+            "average_process": {
+              "hello": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 999833
+              },
+              "csnp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 1249805
+              },
+              "psnp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 999835
+              },
+              "lsp": {
+                "rate_per_second": 0,
+                "seconds": 0,
+                "ns": 999840
+              }
+            },
+            "levels": {
+              "1": {
+                "lsps_sourced_new": 9140,
+                "lsps_sourced_refresh": 117187,
+                "ipv4_unicast": {
+                  "total": 1222317,
+                  "full_spf": 331056,
+                  "ispf_calculations": 0,
+                  "next_hop_calculations": 4,
+                  "partial_route_calc": 891257,
+                  "periodic": 39298
+                },
+                "ipv6_unicast": {
+                  "total": 234715,
+                  "full_spf": 177541,
+                  "ispf_calculations": 0,
+                  "next_hop_calculations": 4,
+                  "partial_route_calc": 57170,
+                  "periodic": 43596
+                }
+              }
+            },
+            "interfaces": {
+              "Bundle-Ether10": {
+                "ptp_hellos_sent": 26609054,
+                "ptp_hellos_rcvd": 5327323,
+                "lsp_retransmissions": 11,
+                "levels": {
+                  "1": {
+                    "lsps_sent": 2218410,
+                    "lsps_rcvd": 57776373,
+                    "csnps_sent": 24,
+                    "csnps_rcvd": 24,
+                    "psnps_sent": 33297781,
+                    "psnps_rcvd": 1576294,
+                    "lsp_flooding_duplicates": 162,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "Bundle-Ether11": {
+                "ptp_hellos_sent": 26608031,
+                "ptp_hellos_rcvd": 5327345,
+                "lsp_retransmissions": 15,
+                "levels": {
+                  "1": {
+                    "lsps_sent": 2724240,
+                    "lsps_rcvd": 57701052,
+                    "csnps_sent": 25,
+                    "csnps_rcvd": 36,
+                    "psnps_sent": 33274400,
+                    "psnps_rcvd": 1761310,
+                    "lsp_flooding_duplicates": 15,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "Loopback0": {},
+              "Loopback6": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Microsecond timings and point-to-point LSP peak rates",
+      "input": "IS-IS 64512 statistics:\n    Fast PSNP cache (hits/tries): 91099/146551\n    Fast CSNP cache (hits/tries): 5/30\n    Fast CSNP cache updates: 50\n    LSP checksum errors received: 0\n    LSP Dropped: 0\n    SNP Dropped: 0\n    UPD Max Queue size: 8\n    UPD Queue size: 0\n    Average transmit times and rates:\n      Hello:          0 us          2/s\n      CSNP:           0 us          0/s\n      PSNP:           0 us          0/s\n      LSP:            0 us          0/s\n    Average process times and rates:\n      Hello:          0 us          2/s\n      CSNP:           0 us          0/s\n      PSNP:           0 us          0/s\n      LSP:            0 us          0/s\n    Level-2:\n      LSPs sourced (new/refresh): 50/16892\n      IPv4 Unicast\n        Total SPF calculations     : 7526\n        Full SPF calculations      : 7508\n        ISPF calculations          : 0\n        Next Hop Calculations      : 11\n        Partial Route Calculations : 7\n        Periodic SPF calculations  : 7382\n  Interface Loopback0:\n  Interface TenGigE0/0/0/0.10:\n    PTP Hellos (sent/rcvd)    : 760149/760205\n    LSP Retransmissions       : 0\n    LSP Peak Rate (out/in)    : 2/3\n    Level-2 LSPs (sent/rcvd)  : 49222/53198\n    Level-2 CSNPs (sent/rcvd) : 1/1\n    Level-2 PSNPs (sent/rcvd) : 52991/49049\n    Level-2 LSP Flooding Duplicates     : 7\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/0.20:\n    PTP Hellos (sent/rcvd)    : 760305/760270\n    LSP Retransmissions       : 1\n    LSP Peak Rate (out/in)    : 1/8\n    Level-2 LSPs (sent/rcvd)  : 4/12\n    Level-2 CSNPs (sent/rcvd) : 1/1\n    Level-2 PSNPs (sent/rcvd) : 4/3\n    Level-2 LSP Flooding Duplicates     : 22912\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/1.10:\n    PTP Hellos (sent/rcvd)    : 760320/760317\n    LSP Retransmissions       : 0\n    LSP Peak Rate (out/in)    : 0/0\n    Level-2 LSPs (sent/rcvd)  : 0/0\n    Level-2 CSNPs (sent/rcvd) : 1/1\n    Level-2 PSNPs (sent/rcvd) : 0/0\n    Level-2 LSP Flooding Duplicates     : 22919\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/1.20:\n    PTP Hellos (sent/rcvd)    : 760370/760306\n    LSP Retransmissions       : 0\n    LSP Peak Rate (out/in)    : 7/0\n    Level-2 LSPs (sent/rcvd)  : 8/0\n    Level-2 CSNPs (sent/rcvd) : 1/1\n    Level-2 PSNPs (sent/rcvd) : 0/1\n    Level-2 LSP Flooding Duplicates     : 22918\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/2.10:\n    PTP Hellos (sent/rcvd)    : 760223/760096\n    LSP Retransmissions       : 4\n    LSP Peak Rate (out/in)    : 6/2\n    Level-2 LSPs (sent/rcvd)  : 42506/52552\n    Level-2 CSNPs (sent/rcvd) : 4/4\n    Level-2 PSNPs (sent/rcvd) : 52362/42363\n    Level-2 LSP Flooding Duplicates     : 63\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/2.20:\n    PTP Hellos (sent/rcvd)    : 760363/760234\n    LSP Retransmissions       : 2\n    LSP Peak Rate (out/in)    : 6/0\n    Level-2 LSPs (sent/rcvd)  : 13/7\n    Level-2 CSNPs (sent/rcvd) : 4/4\n    Level-2 PSNPs (sent/rcvd) : 6/1\n    Level-2 LSP Flooding Duplicates     : 29708\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/3.10:\n    PTP Hellos (sent/rcvd)    : 760286/760231\n    LSP Retransmissions       : 0\n    LSP Peak Rate (out/in)    : 5/1\n    Level-2 LSPs (sent/rcvd)  : 14/9\n    Level-2 CSNPs (sent/rcvd) : 4/4\n    Level-2 PSNPs (sent/rcvd) : 5/2\n    Level-2 LSP Flooding Duplicates     : 29701\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/3.20:\n    PTP Hellos (sent/rcvd)    : 760121/760359\n    LSP Retransmissions       : 9\n    LSP Peak Rate (out/in)    : 1/0\n    Level-2 LSPs (sent/rcvd)  : 22/6\n    Level-2 CSNPs (sent/rcvd) : 4/4\n    Level-2 PSNPs (sent/rcvd) : 5/1\n    Level-2 LSP Flooding Duplicates     : 29696\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/4.10:\n    PTP Hellos (sent/rcvd)    : 414984/406274\n    LSP Retransmissions       : 2\n    LSP Peak Rate (out/in)    : 9/3\n    Level-2 LSPs (sent/rcvd)  : 37830/10\n    Level-2 CSNPs (sent/rcvd) : 5/5\n    Level-2 PSNPs (sent/rcvd) : 0/37798\n    Level-2 LSP Flooding Duplicates     : 3636\n    Level-2 LSPs Arrival Time Throttled : 0\n  Interface TenGigE0/0/0/4.20:\n    PTP Hellos (sent/rcvd)    : 414927/406182\n    LSP Retransmissions       : 0\n    LSP Peak Rate (out/in)    : 8/4\n    Level-2 LSPs (sent/rcvd)  : 11/40757\n    Level-2 CSNPs (sent/rcvd) : 5/5\n    Level-2 PSNPs (sent/rcvd) : 40495/3\n    Level-2 LSP Flooding Duplicates     : 710\n    Level-2 LSPs Arrival Time Throttled : 0",
+      "expected": {
+        "instances": {
+          "64512": {
+            "fast_psnp_cache_hits": 91099,
+            "fast_psnp_cache_tries": 146551,
+            "fast_csnp_cache_hits": 5,
+            "fast_csnp_cache_tries": 30,
+            "fast_csnp_cache_updates": 50,
+            "lsp_checksum_errors": 0,
+            "lsp_dropped": 0,
+            "snp_dropped": 0,
+            "update_queue": {
+              "maximum": 8,
+              "current": 0
+            },
+            "average_transmit": {
+              "hello": {
+                "rate_per_second": 2,
+                "us": 0
+              },
+              "csnp": {
+                "rate_per_second": 0,
+                "us": 0
+              },
+              "psnp": {
+                "rate_per_second": 0,
+                "us": 0
+              },
+              "lsp": {
+                "rate_per_second": 0,
+                "us": 0
+              }
+            },
+            "average_process": {
+              "hello": {
+                "rate_per_second": 2,
+                "us": 0
+              },
+              "csnp": {
+                "rate_per_second": 0,
+                "us": 0
+              },
+              "psnp": {
+                "rate_per_second": 0,
+                "us": 0
+              },
+              "lsp": {
+                "rate_per_second": 0,
+                "us": 0
+              }
+            },
+            "levels": {
+              "2": {
+                "lsps_sourced_new": 50,
+                "lsps_sourced_refresh": 16892,
+                "ipv4_unicast": {
+                  "total": 7526,
+                  "full_spf": 7508,
+                  "ispf_calculations": 0,
+                  "next_hop_calculations": 11,
+                  "partial_route_calc": 7,
+                  "periodic": 7382
+                }
+              }
+            },
+            "interfaces": {
+              "Loopback0": {},
+              "TenGigabitEthernet0/0/0/0.10": {
+                "ptp_hellos_sent": 760149,
+                "ptp_hellos_rcvd": 760205,
+                "lsp_retransmissions": 0,
+                "lsp_peak_rate_out": 2,
+                "lsp_peak_rate_in": 3,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 49222,
+                    "lsps_rcvd": 53198,
+                    "csnps_sent": 1,
+                    "csnps_rcvd": 1,
+                    "psnps_sent": 52991,
+                    "psnps_rcvd": 49049,
+                    "lsp_flooding_duplicates": 7,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/0.20": {
+                "ptp_hellos_sent": 760305,
+                "ptp_hellos_rcvd": 760270,
+                "lsp_retransmissions": 1,
+                "lsp_peak_rate_out": 1,
+                "lsp_peak_rate_in": 8,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 4,
+                    "lsps_rcvd": 12,
+                    "csnps_sent": 1,
+                    "csnps_rcvd": 1,
+                    "psnps_sent": 4,
+                    "psnps_rcvd": 3,
+                    "lsp_flooding_duplicates": 22912,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/1.10": {
+                "ptp_hellos_sent": 760320,
+                "ptp_hellos_rcvd": 760317,
+                "lsp_retransmissions": 0,
+                "lsp_peak_rate_out": 0,
+                "lsp_peak_rate_in": 0,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 0,
+                    "lsps_rcvd": 0,
+                    "csnps_sent": 1,
+                    "csnps_rcvd": 1,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 0,
+                    "lsp_flooding_duplicates": 22919,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/1.20": {
+                "ptp_hellos_sent": 760370,
+                "ptp_hellos_rcvd": 760306,
+                "lsp_retransmissions": 0,
+                "lsp_peak_rate_out": 7,
+                "lsp_peak_rate_in": 0,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 8,
+                    "lsps_rcvd": 0,
+                    "csnps_sent": 1,
+                    "csnps_rcvd": 1,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 1,
+                    "lsp_flooding_duplicates": 22918,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/2.10": {
+                "ptp_hellos_sent": 760223,
+                "ptp_hellos_rcvd": 760096,
+                "lsp_retransmissions": 4,
+                "lsp_peak_rate_out": 6,
+                "lsp_peak_rate_in": 2,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 42506,
+                    "lsps_rcvd": 52552,
+                    "csnps_sent": 4,
+                    "csnps_rcvd": 4,
+                    "psnps_sent": 52362,
+                    "psnps_rcvd": 42363,
+                    "lsp_flooding_duplicates": 63,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/2.20": {
+                "ptp_hellos_sent": 760363,
+                "ptp_hellos_rcvd": 760234,
+                "lsp_retransmissions": 2,
+                "lsp_peak_rate_out": 6,
+                "lsp_peak_rate_in": 0,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 13,
+                    "lsps_rcvd": 7,
+                    "csnps_sent": 4,
+                    "csnps_rcvd": 4,
+                    "psnps_sent": 6,
+                    "psnps_rcvd": 1,
+                    "lsp_flooding_duplicates": 29708,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/3.10": {
+                "ptp_hellos_sent": 760286,
+                "ptp_hellos_rcvd": 760231,
+                "lsp_retransmissions": 0,
+                "lsp_peak_rate_out": 5,
+                "lsp_peak_rate_in": 1,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 14,
+                    "lsps_rcvd": 9,
+                    "csnps_sent": 4,
+                    "csnps_rcvd": 4,
+                    "psnps_sent": 5,
+                    "psnps_rcvd": 2,
+                    "lsp_flooding_duplicates": 29701,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/3.20": {
+                "ptp_hellos_sent": 760121,
+                "ptp_hellos_rcvd": 760359,
+                "lsp_retransmissions": 9,
+                "lsp_peak_rate_out": 1,
+                "lsp_peak_rate_in": 0,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 22,
+                    "lsps_rcvd": 6,
+                    "csnps_sent": 4,
+                    "csnps_rcvd": 4,
+                    "psnps_sent": 5,
+                    "psnps_rcvd": 1,
+                    "lsp_flooding_duplicates": 29696,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/4.10": {
+                "ptp_hellos_sent": 414984,
+                "ptp_hellos_rcvd": 406274,
+                "lsp_retransmissions": 2,
+                "lsp_peak_rate_out": 9,
+                "lsp_peak_rate_in": 3,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 37830,
+                    "lsps_rcvd": 10,
+                    "csnps_sent": 5,
+                    "csnps_rcvd": 5,
+                    "psnps_sent": 0,
+                    "psnps_rcvd": 37798,
+                    "lsp_flooding_duplicates": 3636,
+                    "lsps_arrival_time_throttled": 0
+                  }
+                }
+              },
+              "TenGigabitEthernet0/0/0/4.20": {
+                "ptp_hellos_sent": 414927,
+                "ptp_hellos_rcvd": 406182,
+                "lsp_retransmissions": 0,
+                "lsp_peak_rate_out": 8,
+                "lsp_peak_rate_in": 4,
+                "levels": {
+                  "2": {
+                    "lsps_sent": 11,
+                    "lsps_rcvd": 40757,
+                    "csnps_sent": 5,
+                    "csnps_rcvd": 5,
+                    "psnps_sent": 40495,
+                    "psnps_rcvd": 3,
+                    "lsp_flooding_duplicates": 710,
+                    "lsps_arrival_time_throttled": 0
+                  }
                 }
               }
             }
