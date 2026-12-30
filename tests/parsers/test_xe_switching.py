@@ -220,6 +220,19 @@ def test_blank_native_tagging_columns() -> None:
     assert ports["GigabitEthernet3/0/24"] == {"operational_mode": "trunk"}
 
 
+def test_global_native_tagging() -> None:
+    """The global setting can precede the port table, with or without rows."""
+    command = "show vlan dot1q tag native"
+    table = _capture("show_vlan_dot1q_tag_native/001_trunks")
+    ports = Muninn().parse("iosxe", command, table)["interfaces"]
+    output = "dot1q native vlan tagging is disabled globally\n\n" + table
+    expected = {"native_vlan_tagging": "disabled", "interfaces": ports}
+    assert Muninn().parse("iosxe", command, output) == expected
+    headings = output[: output.index("Tw1/0/4")]
+    expected = {"native_vlan_tagging": "disabled"}
+    assert Muninn().parse("iosxe", command, headings) == expected
+
+
 def test_vlan_mapping_blanks() -> None:
     """Keep each interface's own columns without inferring a total."""
     output = _capture("show_vlan_mapping/001_translation")

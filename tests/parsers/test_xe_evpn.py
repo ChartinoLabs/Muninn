@@ -123,6 +123,8 @@ def test_segment_columns(runtime: Muninn) -> None:
         _capture(command).replace("3       16", "        16").replace("3       17", "3")
     )
     segments = runtime.parse("iosxe", command, output)["ethernet_segments"]
+    older = output.replace("Redundancy", "Redundency")
+    assert runtime.parse("iosxe", command, older)["ethernet_segments"] == segments
     first, second = segments.values()
     assert first["sh_label"] == 16 and "df_time" not in first
     assert second["df_time"] == 3 and "sh_label" not in second

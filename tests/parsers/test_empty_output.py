@@ -95,6 +95,34 @@ def test_isakmp_headings(runtime: Muninn, command: str) -> None:
             "Interface       PAE     Client          Status\n" + "-" * 66,
         ),
         (
+            "show device-tracking policies",
+            "Target      Type  Policy      Feature         Target range",
+        ),
+        (
+            "show etherchannel protocol",
+            "\t\tChannel-group listing:\n\t\t----------------------",
+        ),
+        (
+            "show l2vpn evpn default-gateway",
+            "Valid Default Gateway Address   EVI   VLAN  MAC Address    Source\n"
+            "----- ------------------------- ----- ----- -------------- ------",
+        ),
+        (
+            "show l2vpn evpn default-gateway",
+            "Valid Default Gateway Address   EVI   BD    MAC Address    Source\n"
+            "----- ------------------------- ----- ----- -------------- ------",
+        ),
+        (
+            "show l2route evpn imet",
+            "  EVI       ETAG   Prod  Router IP Addr  Type    Label  Tunnel ID\n"
+            "----- ---------- ------ --------------- ----- -------- ----------",
+        ),
+        (
+            "show l2vpn evpn ethernet-segment",
+            "ESI   Port       Redundency Mode DF Time SH Label\n"
+            "----- ---------- --------------- ------- --------",
+        ),
+        (
             "show l2vpn evpn ethernet-segment",
             "ESI   Port       Redundancy Mode DF Time SH Label\n"
             "----- ---------- --------------- ------- --------",

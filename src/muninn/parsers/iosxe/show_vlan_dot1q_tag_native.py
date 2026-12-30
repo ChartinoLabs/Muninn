@@ -22,7 +22,9 @@ _HEADINGS = (
     "Port Operational Native VLAN",
     "Mode Tagging State",
 )
-_GLOBAL = re.compile(r"dot1q native vlan tagging is (\S+)", re.I)
+_GLOBAL = re.compile(
+    r"^\s*dot1q native vlan tagging is (\S+)(?: globally)?[ \t\r]*$", re.I | re.M
+)
 _ROW = re.compile(rf"({INTERFACE_NAME})(?:\s+(\S+))?(?:\s+(\S+))?")
 
 
@@ -52,9 +54,11 @@ class ShowVlanDot1qTagNativeParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowVlanDot1qTagNativeResult:
-        """Read the global setting or the per-port native VLAN tagging states."""
-        if match := _GLOBAL.fullmatch(output.strip()):
-            return {"native_vlan_tagging": match[1]}
+        """Read the global setting and the per-port native VLAN tagging states."""
+        result = ShowVlanDot1qTagNativeResult()
+        if match := _GLOBAL.search(output):
+            result["native_vlan_tagging"] = match[1]
+            output = output[: match.start()] + output[match.end() :]
         interfaces: dict[str, NativeVlanTagging] = {}
         for match in table_rows(output, _HEADINGS, _ROW):
             name = interface_key(match, interfaces)
@@ -67,6 +71,8 @@ class ShowVlanDot1qTagNativeParser(
             if reported(state):
                 entry["tagging_state"] = state
             interfaces[name] = entry
-        if not interfaces:
+        if interfaces:
+            result["interfaces"] = interfaces
+        if not result:
             raise ValueError("No native VLAN tagging states found")
-        return {"interfaces": interfaces}
+        return result
