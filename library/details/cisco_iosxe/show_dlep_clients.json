@@ -17,6 +17,11 @@
                 "required": true,
                 "description": null
               },
+              "socket": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
               "server_ip": {
                 "type": "str",
                 "required": false,
@@ -34,6 +39,56 @@
                         "type": "str",
                         "required": true,
                         "description": "Client IP address and port separated by a colon."
+                      },
+                      "tcp_socket_fd": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "peer_id": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "virtual_template": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "description": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "heartbeat_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "dead_interval_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "terminate_ack_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "client_up_time_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "activity_timeout_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "neighbor_down_ack_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
                       },
                       "fields": {
                         "type": {
@@ -91,6 +146,112 @@
             "clients": {
               "8.8.8.12:856": {
                 "client_ip": "8.8.8.12:856",
+                "fields": {
+                  "RLQ RX Metric": "100",
+                  "RLQ TX Metric": "100",
+                  "Resources Metric": "100",
+                  "MTU Metric": "100",
+                  "Latency Metric": "250 microseconds",
+                  "CDR RX Metric": "100000000 bps",
+                  "CDR TX Metric": "100000000 bps",
+                  "MDR RX Metric": "100000000 bps",
+                  "MDR TX Metric": "100000000 bps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local radio endpoint with peer and neighbor timers",
+      "input": "DLEP Clients for all interfaces:\n\nDLEP Clients for Interface GigabitEthernet0/0/0\nDLEP Local IP=9.9.9.11:11111 Sock=0\n\nDLEP Local Radio IP=9.9.9.12:859 TCP Socket fd=1\n\tPeer ID=5, Virtual template=1\n\tDescription: radio_1\n\tPeer Timers (all values in milliseconds):\n\t\tHeartbeat=5000, Dead Interval=10000, Terminate ACK=20000\n\tNeighbor Timers (all values in seconds):\n\t\tActivity timeout=0, Neighbor Down ACK=10\n\n\tSupported Metrics:\n\t\tLink RLQ RX Metric : 100\n\t\tLink RLQ TX Metric : 100\n\t\tLink Resources Metric : 100\n\t\tLink MTU Metric : 100\n\t\tLink Latency Metric : 250 microseconds\n\t\tLink CDR RX Metric : 100000000 bps\n\t\tLink CDR TX Metric : 100000000 bps\n\t\tLink MDR RX Metric : 100000000 bps\n\t\tLink MDR TX Metric : 100000000 bps",
+      "expected": {
+        "blocks": {
+          "GigabitEthernet0/0/0": {
+            "interface": "GigabitEthernet0/0/0",
+            "server_ip": "9.9.9.11:11111",
+            "socket": 0,
+            "clients": {
+              "9.9.9.12:859": {
+                "peer_id": "5",
+                "virtual_template": 1,
+                "description": "radio_1",
+                "heartbeat_ms": 5000,
+                "dead_interval_ms": 10000,
+                "terminate_ack_ms": 20000,
+                "activity_timeout_seconds": 0,
+                "neighbor_down_ack_seconds": 10,
+                "client_ip": "9.9.9.12:859",
+                "tcp_socket_fd": 1,
+                "fields": {
+                  "RLQ RX Metric": "100",
+                  "RLQ TX Metric": "100",
+                  "Resources Metric": "100",
+                  "MTU Metric": "100",
+                  "Latency Metric": "250 microseconds",
+                  "CDR RX Metric": "100000000 bps",
+                  "CDR TX Metric": "100000000 bps",
+                  "MDR RX Metric": "100000000 bps",
+                  "MDR TX Metric": "100000000 bps"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Local radio clients on two interfaces with uptime and a single neighbor timer",
+      "input": "DLEP Clients for all interfaces:\n\n\n\nDLEP Clients for Interface TenGigabitEthernet0/0/1\nDLEP Local IP=19.19.19.151:55113 Sock=0\n\n\nDLEP Local Radio IP=19.19.19.121:9121 TCP Socket fd=1\n Peer ID=1, Virtual template=1\n Description: radio_9\n Peer Timers (all values in milliseconds):\n  Heartbeat=5000, Dead Interval=10000, Terminate ACK=20000\n Client UP time 56583  milliseconds\n Neighbor Timer (all values in seconds):\n Neighbor Down ACK=10\n\n Supported Metrics:\n  Link RLQ RX Metric : 100\n  Link RLQ TX Metric : 100\n  Link Resources Metric : 100\n  Link MTU Metric : 100\n  Link Latency Metric : 250 microseconds\n  Link CDR RX Metric : 100000000 bps\n  Link CDR TX Metric : 100000000 bps\n  Link MDR RX Metric : 100000000 bps\n  Link MDR TX Metric : 100000000 bps\n\nDLEP Clients for Interface TenGigabitEthernet0/0/2.200\nDLEP Local IP=18.18.18.111:21115 Sock=2\n\n\nDLEP Local Radio IP=18.18.18.112:8111 TCP Socket fd=3\n Peer ID=2, Virtual template=2\n Description: radio_7_8nw\n Peer Timers (all values in milliseconds):\n  Heartbeat=5000, Dead Interval=10000, Terminate ACK=20000\n Client UP time 56083  milliseconds\n Neighbor Timer (all values in seconds):\n Neighbor Down ACK=10\n\n Supported Metrics:\n  Link RLQ RX Metric : 100\n  Link RLQ TX Metric : 100\n  Link Resources Metric : 100\n  Link MTU Metric : 100\n  Link Latency Metric : 250 microseconds\n  Link CDR RX Metric : 100000000 bps\n  Link CDR TX Metric : 100000000 bps\n  Link MDR RX Metric : 100000000 bps\n  Link MDR TX Metric : 100000000 bps\n",
+      "expected": {
+        "blocks": {
+          "TenGigabitEthernet0/0/1": {
+            "interface": "TenGigabitEthernet0/0/1",
+            "server_ip": "19.19.19.151:55113",
+            "socket": 0,
+            "clients": {
+              "19.19.19.121:9121": {
+                "peer_id": "1",
+                "virtual_template": 1,
+                "description": "radio_9",
+                "heartbeat_ms": 5000,
+                "dead_interval_ms": 10000,
+                "terminate_ack_ms": 20000,
+                "client_up_time_ms": 56583,
+                "neighbor_down_ack_seconds": 10,
+                "client_ip": "19.19.19.121:9121",
+                "tcp_socket_fd": 1,
+                "fields": {
+                  "RLQ RX Metric": "100",
+                  "RLQ TX Metric": "100",
+                  "Resources Metric": "100",
+                  "MTU Metric": "100",
+                  "Latency Metric": "250 microseconds",
+                  "CDR RX Metric": "100000000 bps",
+                  "CDR TX Metric": "100000000 bps",
+                  "MDR RX Metric": "100000000 bps",
+                  "MDR TX Metric": "100000000 bps"
+                }
+              }
+            }
+          },
+          "TenGigabitEthernet0/0/2.200": {
+            "interface": "TenGigabitEthernet0/0/2.200",
+            "server_ip": "18.18.18.111:21115",
+            "socket": 2,
+            "clients": {
+              "18.18.18.112:8111": {
+                "peer_id": "2",
+                "virtual_template": 2,
+                "description": "radio_7_8nw",
+                "heartbeat_ms": 5000,
+                "dead_interval_ms": 10000,
+                "terminate_ack_ms": 20000,
+                "client_up_time_ms": 56083,
+                "neighbor_down_ack_seconds": 10,
+                "client_ip": "18.18.18.112:8111",
+                "tcp_socket_fd": 3,
                 "fields": {
                   "RLQ RX Metric": "100",
                   "RLQ TX Metric": "100",

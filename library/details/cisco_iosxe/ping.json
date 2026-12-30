@@ -4,19 +4,80 @@
   "schema": {
     "name": "PingResult",
     "fields": {
+      "echo_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packet_size_bytes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "protocol": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "destination": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "timeout_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "requests": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Request number printed in a broadcast reply.",
+          "value": {
+            "name": "Request",
+            "fields": {
+              "replies": {
+                "type": {
+                  "type": "list",
+                  "items": {
+                    "name": "Reply",
+                    "fields": {
+                      "address": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "rtt_ms": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
       "packets_sent": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       },
       "packets_received": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       },
       "success_rate_percent": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       },
       "packet_data": {

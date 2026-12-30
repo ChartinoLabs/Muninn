@@ -35,6 +35,11 @@
                   "value": {
                     "name": "TunnelProtocol",
                     "fields": {
+                      "protocol": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "action": {
                         "type": "str",
                         "required": false,
@@ -108,6 +113,107 @@
         "cos": 5,
         "drop_threshold": 0,
         "interfaces": {}
+      }
+    },
+    {
+      "name": "Two groups of threshold columns with some protocols omitted",
+      "input": "COS for Encapsulated Packets: 5\nDrop Threshold for Encapsulated Packets: 0\n\nPort                Protocol           Shutdown              Drop                  Status\n                                       Threshold             Threshold\n                   (cdp/lldp/stp/vtp)(cdp/lldp/stp/vtp)    (cdp/lldp/stp/vtp)\n                   (pagp/lacp/udld)  (pagp/lacp/udld)      (pagp/lacp/udld)\n------------------- ----------------  --------------------- --------------------- -----------\nGi1/0/17            cdp lldp stp vtp    40/----/  40/  40     30/  20/  20/  20   up\n                    pagp lacp udld    ----/----/----        ----/----/----\nGi1/0/18            cdp lldp stp vtp    40/----/  40/  40     30/  20/  20/  20   up\n                    pagp lacp udld    ----/----/----        ----/----/----\nGi1/0/19            cdp lldp --- vtp  ----/----/  40/  40     30/  20/  20/  20   up\n                    ---- ---- udld    ----/----/----        ----/----/----\n",
+      "expected": {
+        "interfaces": {
+          "GigabitEthernet1/0/17": {
+            "protocols": {
+              "cdp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 30,
+                "protocol": "cdp"
+              },
+              "lldp": {
+                "drop_threshold": 20,
+                "protocol": "lldp"
+              },
+              "stp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 20,
+                "protocol": "stp"
+              },
+              "vtp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 20,
+                "protocol": "vtp"
+              },
+              "pagp": {
+                "protocol": "pagp"
+              },
+              "lacp": {
+                "protocol": "lacp"
+              },
+              "udld": {
+                "protocol": "udld"
+              }
+            },
+            "status": "up"
+          },
+          "GigabitEthernet1/0/18": {
+            "protocols": {
+              "cdp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 30,
+                "protocol": "cdp"
+              },
+              "lldp": {
+                "drop_threshold": 20,
+                "protocol": "lldp"
+              },
+              "stp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 20,
+                "protocol": "stp"
+              },
+              "vtp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 20,
+                "protocol": "vtp"
+              },
+              "pagp": {
+                "protocol": "pagp"
+              },
+              "lacp": {
+                "protocol": "lacp"
+              },
+              "udld": {
+                "protocol": "udld"
+              }
+            },
+            "status": "up"
+          },
+          "GigabitEthernet1/0/19": {
+            "protocols": {
+              "cdp": {
+                "drop_threshold": 30,
+                "protocol": "cdp"
+              },
+              "lldp": {
+                "drop_threshold": 20,
+                "protocol": "lldp"
+              },
+              "stp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 20
+              },
+              "vtp": {
+                "shutdown_threshold": 40,
+                "drop_threshold": 20,
+                "protocol": "vtp"
+              },
+              "udld": {
+                "protocol": "udld"
+              }
+            },
+            "status": "up"
+          }
+        },
+        "cos": 5,
+        "drop_threshold": 0
       }
     }
   ]

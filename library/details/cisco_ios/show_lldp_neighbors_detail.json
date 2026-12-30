@@ -202,8 +202,19 @@
                               "name": "LldpMedNetworkPolicy",
                               "fields": {
                                 "vlan": {
-                                  "type": "int",
-                                  "required": true,
+                                  "type": {
+                                    "type": "union",
+                                    "options": [
+                                      "int",
+                                      {
+                                        "type": "literal",
+                                        "values": [
+                                          "data"
+                                        ]
+                                      }
+                                    ]
+                                  },
+                                  "required": false,
                                   "description": null
                                 },
                                 "tagging": {
@@ -213,12 +224,12 @@
                                 },
                                 "layer2_priority": {
                                   "type": "int",
-                                  "required": true,
+                                  "required": false,
                                   "description": null
                                 },
                                 "dscp": {
                                   "type": "int",
-                                  "required": true,
+                                  "required": false,
                                   "description": null
                                 }
                               }
@@ -734,6 +745,79 @@
                   "Other/unknown"
                 ],
                 "media_attachment_unit_type": 29
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "IP phone advertising untagged data VLAN policies for voice and voice signaling",
+      "input": "------------------------------------------------\nLocal Intf: Gi1/0/22\nChassis id: ::\nPort id: aabbccddeeff:P1\nPort Description: SW PORT\nSystem Name: SEPaabbccddeeff.phones.company.domain\n\nSystem Description:\nCisco IP Phone 6901,SCCP6901.9-3-1-SR2-2\n\nTime remaining: 44 seconds\nSystem Capabilities: T\nEnabled Capabilities: T\nManagement Addresses:\n    IP: 10.20.30.40\n    IPV6: ::\nAuto Negotiation - supported, enabled\nPhysical media capabilities:\n    100base-TX(FD)\n    100base-TX(HD)\n    10base-T(FD)\n    10base-T(HD)\nMedia Attachment Unit type: 16\nVlan ID: 999\nPeer Source MAC: aabb.ccdd.eeff\n\nMED Information:\n\n    MED Codes:\n          (NP) Network Policy, (LI) Location Identification\n          (PS) Power Source Entity, (PD) Power Device\n          (IN) Inventory\n\n    H/W revision: 1.0\n    F/W revision: 6901.0-0-0-01-05\n    S/W revision: SCCP6901.9-3-1-SR2-2\n    Serial number: FCH12345GVM\n    Manufacturer: Cisco Systems, Inc.\n    Model: CP-6901\n    Capabilities: NP, PD, IN\n    Device type: Endpoint Class III\n    Network Policy(Voice): VLAN data, untagged, Layer-2 priority: 5, DSCP: 46\n    Network Policy(Voice Signal): VLAN data, untagged, Layer-2 priority: 3, DSCP: 46\n    PD device, Power source: Unknown, Power Priority: Unknown, Wattage: 2.6\n    Location - not advertised\n",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet1/0/22": {
+            "::": {
+              "aabbccddeeff:P1": {
+                "port_id": "aabbccddeeff:P1",
+                "time_remaining": 44,
+                "chassis_id": "::",
+                "port_description": "SW PORT",
+                "system_name": "SEPaabbccddeeff.phones.company.domain",
+                "system_description": "Cisco IP Phone 6901,SCCP6901.9-3-1-SR2-2",
+                "system_capabilities": "T",
+                "enabled_capabilities": "T",
+                "management_addresses": [
+                  "10.20.30.40",
+                  "::"
+                ],
+                "peer_source_mac": "aabb.ccdd.eeff",
+                "auto_negotiation_supported": true,
+                "auto_negotiation_enabled": true,
+                "physical_media_capabilities": [
+                  "100base-TX(FD)",
+                  "100base-TX(HD)",
+                  "10base-T(FD)",
+                  "10base-T(HD)"
+                ],
+                "media_attachment_unit_type": 16,
+                "vlan_id": 999,
+                "med": {
+                  "capabilities": [
+                    "NP",
+                    "PD",
+                    "IN"
+                  ],
+                  "device_type": "Endpoint Class III",
+                  "inventory": {
+                    "hardware_revision": "1.0",
+                    "firmware_revision": "6901.0-0-0-01-05",
+                    "software_revision": "SCCP6901.9-3-1-SR2-2",
+                    "serial_number": "FCH12345GVM",
+                    "manufacturer": "Cisco Systems, Inc.",
+                    "model": "CP-6901"
+                  },
+                  "network_policies": {
+                    "voice": {
+                      "vlan": "data",
+                      "tagging": "untagged",
+                      "layer2_priority": 5,
+                      "dscp": 46
+                    },
+                    "voice_signal": {
+                      "vlan": "data",
+                      "tagging": "untagged",
+                      "layer2_priority": 3,
+                      "dscp": 46
+                    }
+                  },
+                  "power": {
+                    "device_type": "PD",
+                    "source": "Unknown",
+                    "priority": "Unknown",
+                    "wattage": 2.6
+                  }
+                }
               }
             }
           }
