@@ -58,6 +58,11 @@
                 "required": false,
                 "description": null
               },
+              "multihoming_aliasing": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "ip_local_learn": {
                 "type": "str",
                 "required": false,
@@ -79,6 +84,11 @@
                 "description": null
               },
               "ar_flood_suppress": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "advertise_mac_only": {
                 "type": "str",
                 "required": false,
                 "description": null
@@ -181,6 +191,11 @@
                         "required": false,
                         "description": null
                       },
+                      "originating_router": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
                       "mcast_ip": {
                         "type": "str",
                         "required": false,
@@ -243,6 +258,21 @@
                                       "description": null
                                     },
                                     "ead": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "smet": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "join_sync": {
+                                      "type": "int",
+                                      "required": false,
+                                      "description": null
+                                    },
+                                    "leave_sync": {
                                       "type": "int",
                                       "required": false,
                                       "description": null
@@ -939,6 +969,80 @@
                     "mac_ip": 7,
                     "imet": 1,
                     "ead": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN-based instance with a remote peer",
+      "input": "EVPN instance:          100 (VLAN Based)\n  RD:                   10.0.0.41:100 (auto)\n  Import-RTs:           65100:100 \n  Export-RTs:           65100:100 \n  Per-EVI Label:        none\n  State:                Established\n  Replication Type:     Ingress (global)\n  Encapsulation:        vxlan\n  Multihoming Aliasing: Enabled (global)\n  IP Local Learn:       Enabled (global)\n  Adv. Def. Gateway:    Enabled (global)\n  Re-originate RT5:     Disabled (global)\n  Adv. Multicast:       Disabled (global)\n  AR Flood Suppress:    Enabled (global)\n  Adv. MAC Only:        Enabled (global)\n  Vlan:                 100\n    Protected:          False\n    Ethernet-Tag:       0\n    State:              Established\n    Flood Suppress:     Attached\n    Core If:            Vlan900\n    Access If:          Vlan100\n    NVE If:             nve1\n    RMAC:               5254.00c4.789e\n    Core Vlan:          900\n    L2 VNI:             10100\n    L3 VNI:             50900\n    VTEP IP:            10.0.0.41\n    Originating Router: 10.0.0.41\n    VRF:                GREEN\n    IPv4 IRB:           Enabled\n    IPv6 IRB:           Disabled\n    Pseudoports:\n      GigabitEthernet1/0/5 service instance 100\n        Routes: 0 MAC, 0 MAC/IP\n    Peers:\n      10.0.0.42\n        Routes: 1 MAC, 1 MAC/IP, 1 IMET, 0 EAD, 0 SMET, 0 JOIN-SYNC, 0 LEAVE-SYNC\n",
+      "expected": {
+        "evis": {
+          "100": {
+            "type": "VLAN Based",
+            "rd": "10.0.0.41:100 (auto)",
+            "import_rts": [
+              "65100:100"
+            ],
+            "export_rts": [
+              "65100:100"
+            ],
+            "state": "Established",
+            "replication_type": "Ingress (global)",
+            "encapsulation": "vxlan",
+            "multihoming_aliasing": "Enabled (global)",
+            "ip_local_learn": "Enabled (global)",
+            "advertise_default_gateway": "Enabled (global)",
+            "re_originate_rt5": "Disabled (global)",
+            "advertise_multicast": "Disabled (global)",
+            "ar_flood_suppress": "Enabled (global)",
+            "advertise_mac_only": "Enabled (global)",
+            "vlans": {
+              "100": {
+                "protected": "False",
+                "ether_tag": 0,
+                "state": "Established",
+                "flood_suppress": "Attached",
+                "core_interface": "Vlan900",
+                "access_interface": "Vlan100",
+                "nve_interface": "nve1",
+                "rmac": "5254.00c4.789e",
+                "core_vlan": 900,
+                "l2_vni": 10100,
+                "l3_vni": 50900,
+                "vtep_ip": "10.0.0.41",
+                "originating_router": "10.0.0.41",
+                "vrfs": {
+                  "GREEN": {
+                    "ipv4_irb": "Enabled",
+                    "ipv6_irb": "Disabled"
+                  }
+                },
+                "pseudoports": {
+                  "GigabitEthernet1/0/5": {
+                    "service_instances": {
+                      "100": {
+                        "routes": {
+                          "mac": 0,
+                          "mac_ip": 0
+                        }
+                      }
+                    }
+                  }
+                },
+                "peers": {
+                  "10.0.0.42": {
+                    "mac": 1,
+                    "mac_ip": 1,
+                    "imet": 1,
+                    "ead": 0,
+                    "smet": 0,
+                    "join_sync": 0,
+                    "leave_sync": 0
                   }
                 }
               }

@@ -18,22 +18,22 @@
               "key": "str",
               "key_description": "Default gateway MAC address.",
               "value": {
-                "name": "GatewayEntry",
-                "fields": {
-                  "valid": {
-                    "type": "str",
-                    "required": false,
-                    "description": null
-                  },
-                  "vlan": {
-                    "type": "int",
-                    "required": false,
-                    "description": null
-                  },
-                  "source": {
-                    "type": "str",
-                    "required": false,
-                    "description": null
+                "type": "dict",
+                "key": "str",
+                "key_description": "Local interface or remote address advertising the gateway.",
+                "value": {
+                  "name": "GatewayEntry",
+                  "fields": {
+                    "valid": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "vlan": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
                   }
                 }
               }
@@ -54,52 +54,82 @@
           "1": {
             "192.168.1.201": {
               "a0f8.4910.bccc": {
-                "valid": "Y",
-                "vlan": 201,
-                "source": "VLAN201"
+                "VLAN201": {
+                  "valid": "Y",
+                  "vlan": 201
+                }
               },
               "380e.4d9b.6a48": {
-                "valid": "Y",
-                "vlan": 201,
-                "source": "10.2.2.20"
+                "10.2.2.20": {
+                  "valid": "Y",
+                  "vlan": 201
+                }
               }
             },
             "2001:DB8:201::201": {
               "a0f8.4910.bccc": {
-                "valid": "Y",
-                "vlan": 201,
-                "source": "VLAN201"
+                "VLAN201": {
+                  "valid": "Y",
+                  "vlan": 201
+                }
               },
               "380e.4d9b.6a48": {
-                "valid": "Y",
-                "vlan": 201,
-                "source": "10.2.2.20"
+                "10.2.2.20": {
+                  "valid": "Y",
+                  "vlan": 201
+                }
               }
             }
           },
           "2": {
             "192.168.2.202": {
               "a0f8.4910.bcc2": {
-                "valid": "Y",
-                "vlan": 202,
-                "source": "VLAN202"
+                "VLAN202": {
+                  "valid": "Y",
+                  "vlan": 202
+                }
               },
               "380e.4d9b.6a42": {
-                "valid": "Y",
-                "vlan": 202,
-                "source": "10.2.2.20"
+                "10.2.2.20": {
+                  "valid": "Y",
+                  "vlan": 202
+                }
               }
             },
             "2001:DB8:202::202": {
               "a0f8.4910.bcc2": {
-                "valid": "Y",
-                "vlan": 202,
-                "source": "VLAN202"
+                "VLAN202": {
+                  "valid": "Y",
+                  "vlan": 202
+                }
               },
               "380e.4d9b.6a42": {
-                "valid": "Y",
-                "vlan": 202,
-                "source": "10.2.2.20"
+                "10.2.2.20": {
+                  "valid": "Y",
+                  "vlan": 202
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Anycast gateway advertised by two switches",
+      "input": "Valid Default Gateway Address                 EVI   VLAN  MAC Address    Source\n----- --------------------------------------- ----- ----- -------------- -----------\n  Y   172.30.100.1                            100   100   0000.5e00.5100 Vl100\n  Y   172.30.100.1                            100   100   0000.5e00.5100 10.0.0.42\n",
+      "expected": {
+        "evis": {
+          "100": {
+            "172.30.100.1": {
+              "0000.5e00.5100": {
+                "VLAN100": {
+                  "valid": "Y",
+                  "vlan": 100
+                },
+                "10.0.0.42": {
+                  "valid": "Y",
+                  "vlan": 100
+                }
               }
             }
           }

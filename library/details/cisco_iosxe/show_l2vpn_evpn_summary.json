@@ -92,6 +92,16 @@
         "required": false,
         "description": null
       },
+      "bgp_core_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "core_link_status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "mac_duplication": {
         "type": {
           "name": "Duplication",
@@ -179,6 +189,80 @@
         "required": false,
         "description": null
       },
+      "multi_home_send_proxy_mac_ip": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "multi_home_device_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "multi_home_peering_adjacent": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "multihoming_irb_delay_timer": {
+        "type": {
+          "name": "DelayTimer",
+          "fields": {
+            "seconds": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "state": {
+              "type": "str",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "multihoming_irb_bringup_rate": {
+        "type": {
+          "name": "BringupRate",
+          "fields": {
+            "interfaces": {
+              "type": "int",
+              "required": true,
+              "description": null
+            },
+            "seconds": {
+              "type": "int",
+              "required": true,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "multihoming_l2_access_delay_timer": {
+        "type": {
+          "type": "ref",
+          "name": "DelayTimer"
+        },
+        "required": false,
+        "description": null
+      },
+      "multihoming_l2_access_bringup_rate": {
+        "type": {
+          "type": "ref",
+          "name": "BringupRate"
+        },
+        "required": false,
+        "description": null
+      },
+      "ip_local_learning_tracking": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "global_ip_local_learn": {
         "type": "str",
         "required": false,
@@ -229,6 +313,16 @@
         "description": null
       },
       "advertise_multicast": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_anycast_gateway_mac": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mac_only_advertisement": {
         "type": "str",
         "required": false,
         "description": null
@@ -361,6 +455,91 @@
         },
         "auto_route_target": "evi-id based",
         "advertise_multicast": "No"
+      }
+    },
+    {
+      "name": "Summary with multihoming timers and core status",
+      "input": "L2VPN EVPN\n  EVPN Instances (excluding point-to-point): 1\n    VLAN Based:   1\n  Vlans: 1\n  BGP: ASN 65100, address-family l2vpn evpn configured\n  Router ID: 10.0.0.41\n  Global Replication Type: Ingress\n  ARP/ND Flooding Suppression: Enabled\n  Connectivity to Core: UP\n  BGP core status: UP\n  Core link status: N/A\n  MAC Duplication: seconds 180 limit 5\n  MAC Addresses: 0\n    Local:     0\n    Remote:    0\n    Duplicate: 0\n  IP Duplication: seconds 180 limit 5\n  IP Addresses: 0\n    Local:     0\n    Remote:    0\n    Duplicate: 0\n  Advertise Default Gateway: Yes\n  Default Gateway Addresses: 2\n   Local:      1\n   Remote:     1\n  Maximum number of Route Targets per EAD-ES route: 200\n  Multi-home aliasing: Enabled\n  Multi-home send proxy MAC/IP: Enabled\n  Multi-home device ID: 0000.5e00.0101\n  Multi-home peering adjacent: Disabled\n  Multihoming IRB interface delay timer (30 seconds) not running\n  Multihoming IRB interface bringup rate: 5 interfaces every 1 second\n  Multihoming L2 access interface delay timer (30 seconds) not running\n  Multihoming L2 access interface bringup rate: 1 interface every 5 seconds\n  IP local learning tracking: Disabled\n  Global IP Local Learn: Enabled\n  IP local learning limits\n    IPv4: 4 addresses per-MAC\n    IPv6: 12 addresses per-MAC\n  IP local learning timers\n    Down:      10 minutes\n    Poll:      1 minutes\n    Reachable: 5 minutes\n    Stale:     30 minutes\n  Auto route-target: evi-id based\n  Advertise Multicast: No\n  Global Anycast Gateway MAC: No\n  MAC Only Advertisement: Enabled\n",
+      "expected": {
+        "evpn_instances": {
+          "total": 1,
+          "vlan_based": 1
+        },
+        "vlans": 1,
+        "bgp": {
+          "asn": "65100",
+          "address_families": {
+            "l2vpn evpn": "configured"
+          }
+        },
+        "router_id": "10.0.0.41",
+        "global_replication_type": "Ingress",
+        "arp_nd_flooding_suppression": "Enabled",
+        "connectivity_to_core": "UP",
+        "bgp_core_status": "UP",
+        "mac_duplication": {
+          "seconds": 180,
+          "limit": 5
+        },
+        "mac_addresses": {
+          "total": 0,
+          "local": 0,
+          "remote": 0,
+          "duplicate": 0
+        },
+        "ip_duplication": {
+          "seconds": 180,
+          "limit": 5
+        },
+        "ip_addresses": {
+          "total": 0,
+          "local": 0,
+          "remote": 0,
+          "duplicate": 0
+        },
+        "advertise_default_gateway": "Yes",
+        "default_gateway_addresses": {
+          "total": 2,
+          "local": 1,
+          "remote": 1
+        },
+        "max_route_targets_per_ead_es_route": 200,
+        "multi_home_aliasing": "Enabled",
+        "multi_home_send_proxy_mac_ip": "Enabled",
+        "multi_home_device_id": "0000.5e00.0101",
+        "multi_home_peering_adjacent": "Disabled",
+        "multihoming_irb_delay_timer": {
+          "seconds": 30,
+          "state": "not running"
+        },
+        "multihoming_irb_bringup_rate": {
+          "interfaces": 5,
+          "seconds": 1
+        },
+        "multihoming_l2_access_delay_timer": {
+          "seconds": 30,
+          "state": "not running"
+        },
+        "multihoming_l2_access_bringup_rate": {
+          "interfaces": 1,
+          "seconds": 5
+        },
+        "ip_local_learning_tracking": "Disabled",
+        "global_ip_local_learn": "Enabled",
+        "ip_local_learning_limits_per_mac": {
+          "IPv4": 4,
+          "IPv6": 12
+        },
+        "ip_local_learning_timers": {
+          "down_minutes": 10,
+          "poll_minutes": 1,
+          "reachable_minutes": 5,
+          "stale_minutes": 30
+        },
+        "auto_route_target": "evi-id based",
+        "advertise_multicast": "No",
+        "global_anycast_gateway_mac": "No",
+        "mac_only_advertisement": "Enabled"
       }
     }
   ]
