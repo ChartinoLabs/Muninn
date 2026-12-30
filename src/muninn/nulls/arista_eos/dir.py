@@ -12,8 +12,8 @@ class FileEntryWithNulls(TypedDict):
     """Schema for a single file or directory entry."""
 
     permissions: str
-    size: int
-    date: str
+    size: int | None
+    date: str | None
     type: str
 
 
@@ -24,5 +24,15 @@ class DirResultWithNulls(TypedDict):
     files: dict[
         Annotated[str, SchemaDoc(text="File or directory name.")], FileEntryWithNulls
     ]
-    total_bytes: int
-    free_bytes: int
+    subdirectories: (
+        dict[
+            Annotated[str, SchemaDoc(text="Directory path including the filesystem.")],
+            dict[
+                Annotated[str, SchemaDoc(text="File or directory name.")],
+                FileEntryWithNulls,
+            ],
+        ]
+        | None
+    )
+    total_bytes: int | None
+    free_bytes: int | None

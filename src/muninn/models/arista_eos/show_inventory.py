@@ -13,10 +13,12 @@ from muninn.schema import SchemaDoc
 class SystemInfoModel(MuninnModel):
     """Schema for the system information block."""
 
+    model: str | None = None
     description: str
     hardware_version: str
     serial_number: str
     manufacturing_date: str | None = None
+    epoch: str | None = None
 
 
 class InventoryTotalsModel(MuninnModel):
@@ -31,34 +33,46 @@ class InventoryTotalsModel(MuninnModel):
     fan_modules: int | None = None
     ports: int | None = None
     transceiver_slots: int | None = None
+    storage_devices: int | None = None
 
 
 class PowerSupplyEntryModel(MuninnModel):
     """Schema for a single power supply entry."""
 
-    model: str
+    model: str | None = None
     serial_number: str | None = None
 
 
 class FanModuleEntryModel(MuninnModel):
     """Schema for a single fan module entry."""
 
-    num_fans: int
-    model: str
+    num_fans: int | None = None
+    model: str | None = None
     serial_number: str | None = None
 
 
 class PortSummaryEntryModel(MuninnModel):
     """Schema for a port type summary entry."""
 
-    count: int
+    count: int | None = None
+
+
+class StorageDeviceModel(MuninnModel):
+    """Storage mounted on the system."""
+
+    type: str | None = None
+    model: str | None = None
+    serial_number: str | None = None
+    revision: str | None = None
+    size_gb: int | None = None
 
 
 class TransceiverEntryModel(MuninnModel):
     """Schema for a single transceiver entry."""
 
-    manufacturer: str
-    model: str
+    status: str | None = None
+    manufacturer: str | None = None
+    model: str | None = None
     serial_number: str | None = None
     revision: str | None = None
 
@@ -86,6 +100,10 @@ class ShowInventoryModel(MuninnModel):
             ],
             PortSummaryEntryModel,
         ]
+        | None
+    ) = None
+    storage_devices: (
+        dict[Annotated[str, SchemaDoc(text="Storage mount path.")], StorageDeviceModel]
         | None
     ) = None
     transceivers: (

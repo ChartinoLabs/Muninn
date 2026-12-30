@@ -36,21 +36,21 @@ class PortChannelEntryModel(MuninnModel):
     vlan: str | None = None
 
 
-class ManagementEntryModel(MuninnModel):
-    """Schema for a management interface entry."""
-
-    status: str
-    speed: int
-    mtu: int
-    vrf: str | None = None
-    ip_address: str | None = None
-
-
 class LoopbackEntryModel(MuninnModel):
     """Schema for a Loopback interface entry."""
 
     status: str
     description: str | None = None
+
+
+class ManagementEntryModel(MuninnModel):
+    """Schema for a management interface entry."""
+
+    status: str
+    speed: int | None = None
+    mtu: int | None = None
+    vrf: str | None = None
+    ip_address: str | None = None
 
 
 class VlanEntryModel(MuninnModel):

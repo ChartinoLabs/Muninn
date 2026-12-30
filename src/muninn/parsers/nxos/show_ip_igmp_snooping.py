@@ -43,6 +43,7 @@ class GlobalSettings(Settings, total=False):
 class VlanSettings(Settings, total=False):
     """Per-VLAN querier, router port, and forwarding settings."""
 
+    igmp_source_ip_proxy: str
     lookup_mode: str
     querier: str
     querier_address: str
@@ -94,6 +95,7 @@ _GLOBAL = (
 )
 _VLAN = (
     *_SETTINGS,
+    re.compile(r"IGMP source IP proxy (?P<igmp_source_ip_proxy>\S+)"),
     re.compile(r"Lookup mode: (?P<lookup_mode>\S+)"),
     re.compile(
         r"IGMP querier (?P<querier>[^,]+)(?:, address: (?P<querier_address>\S+), "

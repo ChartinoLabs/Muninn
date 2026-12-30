@@ -22,6 +22,9 @@ class MatchFieldsModel(MuninnModel):
     destination_port: str | None = None
     ether_type: str | None = None
     vlan: str | None = None
+    tcp_flags: list[str] | None = None
+    icmp_type: str | None = None
+    cos: int | None = None
     established: bool | None = None
     log: bool | None = None
     precedence: str | None = None

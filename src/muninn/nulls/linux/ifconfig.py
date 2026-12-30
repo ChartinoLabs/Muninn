@@ -29,12 +29,14 @@ class CountersWithNulls(TypedDict):
 
     rx_packets: int | None
     rx_bytes: int | None
+    rx_bytes_display: str | None
     rx_errors: int | None
     rx_dropped: int | None
     rx_overruns: int | None
     rx_frame: int | None
     tx_packets: int | None
     tx_bytes: int | None
+    tx_bytes_display: str | None
     tx_errors: int | None
     tx_dropped: int | None
     tx_overruns: int | None
@@ -47,6 +49,7 @@ class InterfaceEntryWithNulls(TypedDict):
 
     flags: str
     mtu: int
+    metric: int | None
     mac_address: str | None
     link_encap: str | None
     tx_queue_length: int | None

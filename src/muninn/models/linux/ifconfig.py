@@ -33,12 +33,14 @@ class CountersModel(MuninnModel):
 
     rx_packets: int | None = None
     rx_bytes: int | None = None
+    rx_bytes_display: str | None = None
     rx_errors: int | None = None
     rx_dropped: int | None = None
     rx_overruns: int | None = None
     rx_frame: int | None = None
     tx_packets: int | None = None
     tx_bytes: int | None = None
+    tx_bytes_display: str | None = None
     tx_errors: int | None = None
     tx_dropped: int | None = None
     tx_overruns: int | None = None
@@ -51,6 +53,7 @@ class InterfaceEntryModel(MuninnModel):
 
     flags: str
     mtu: int
+    metric: int | None = None
     mac_address: str | None = None
     link_encap: str | None = None
     tx_queue_length: int | None = None

@@ -13,17 +13,17 @@ class ShowDdosProtectionStatisticsResultWithNulls(TypedDict):
     flow detection configuration, and violation/flow counters.
     """
 
-    policing_on_routing_engine: bool
-    policing_on_fpc: bool
-    flow_detection: bool
-    logging: bool
-    policer_violation_report_rate: int
-    flow_report_rate: int
-    default_flow_detection_mode: str
-    default_flow_level_detection_mode: str
-    default_flow_level_control_mode: str
-    currently_violated_packet_types: int
-    packet_types_have_seen_violations: int
-    total_violation_counts: int
-    currently_tracked_flows: int
-    total_detected_flows: int
+    policing_on_routing_engine: bool | None
+    policing_on_fpc: bool | None
+    flow_detection: bool | None
+    logging: bool | None
+    policer_violation_report_rate: int | None
+    flow_report_rate: int | None
+    default_flow_detection_mode: str | None
+    default_flow_level_detection_mode: str | None
+    default_flow_level_control_mode: str | None
+    currently_violated_packet_types: int | None
+    packet_types_have_seen_violations: int | None
+    total_violation_counts: int | None
+    currently_tracked_flows: int | None
+    total_detected_flows: int | None

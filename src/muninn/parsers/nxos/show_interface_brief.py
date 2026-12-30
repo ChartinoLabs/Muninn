@@ -1,10 +1,12 @@
 """Parser for 'show interface brief' command on NX-OS."""
 
 import re
+from collections.abc import Iterator
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypeAlias, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.nxos._cli import aligned_cells, counts, insert, lines, placeholder
 from muninn.registry import register
 from muninn.schema import InterfaceName
 from muninn.tags import ParserTag
@@ -42,8 +44,8 @@ class ManagementEntry(TypedDict):
     """Schema for a management interface entry."""
 
     status: str
-    speed: int
-    mtu: int
+    speed: NotRequired[int]
+    mtu: NotRequired[int]
     vrf: NotRequired[str]
     ip_address: NotRequired[str]
 
@@ -75,8 +77,8 @@ class TunnelEntry(TypedDict):
 ShowInterfaceBriefEntry: TypeAlias = (
     EthernetEntry
     | PortChannelEntry
-    | ManagementEntry
     | LoopbackEntry
+    | ManagementEntry
     | VlanEntry
     | TunnelEntry
 )
@@ -303,6 +305,60 @@ class ShowInterfaceBriefParser(
 
         return interface, entry
 
+    @staticmethod
+    def _management_row(
+        raw: str, rows: Iterator[str], positions: tuple[int, ...]
+    ) -> str:
+        """Separate a full-width or wrapped VRF name from the status."""
+        row = raw.strip()
+        _, vrf, status, ip, *_ = positions
+        if len(row.split()) == 2 and len(row) >= status:
+            continuation = next(rows, "")
+            if not continuation.startswith(" "):
+                raise ValueError(f"Incomplete management row: {row}")
+            return f"{row} {continuation.strip()}"
+        if (
+            len(row.split()) < len(positions)
+            and row[vrf:status].strip()
+            and " " not in row[vrf : status + 1]
+            and row[ip - 1 : ip] == " "
+        ):
+            return row[:status] + " " + row[status:]
+        return row
+
+    @classmethod
+    def _management_only(cls, output: str) -> ShowInterfaceBriefResult:
+        """Read a standalone management table when speed or MTU is absent."""
+        rows = lines(output, "show interface brief", keep_indent=True)
+        heading = next(rows, "").strip()
+        if not cls._MGMT_HEADER.fullmatch(heading):
+            raise ValueError(f"No interfaces found in output: {heading}")
+        positions = tuple(
+            heading.index(label)
+            for label in ("Port", "VRF", "Status", "IP Address", "Speed", "MTU")
+        )
+        result: ShowInterfaceBriefResult = {}
+        for raw in rows:
+            row = cls._management_row(raw, rows, positions)
+            name, vrf, status, ip, speed, mtu = aligned_cells(row, positions)
+            if not re.fullmatch(r"mgmt\d+", name) or not status:
+                raise ValueError(f"Invalid management row: {row}")
+            interface = canonical_interface_name(name, os=OS.CISCO_NXOS)
+            entry = ManagementEntry(status=status)
+            numbers = counts(("speed", "mtu"), [speed, mtu], row)
+            if "speed" in numbers:
+                entry["speed"] = numbers["speed"]
+            if "mtu" in numbers:
+                entry["mtu"] = numbers["mtu"]
+            if not placeholder(vrf):
+                entry["vrf"] = vrf
+            if not placeholder(ip):
+                entry["ip_address"] = ip
+            insert(result, interface, entry, row)
+        if not result:
+            raise ValueError("No interfaces found in output")
+        return result
+
     @classmethod
     def _parse_loopback(cls, line: str) -> tuple[str, LoopbackEntry] | None:
         """Parse a Loopback interface line."""
@@ -429,8 +485,9 @@ class ShowInterfaceBriefParser(
             if current_section:
                 cls._process_data_line(stripped, current_section, result)
 
+        if not result and current_section == "management":
+            return cls._management_only(output)
         if not result:
-            msg = "No interfaces found in output"
-            raise ValueError(msg)
+            raise ValueError("No interfaces found in output")
 
         return result

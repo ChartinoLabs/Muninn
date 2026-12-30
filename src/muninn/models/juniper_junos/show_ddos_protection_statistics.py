@@ -18,20 +18,20 @@ class ShowDdosProtectionStatisticsModel(MuninnModel):
     flow detection configuration, and violation/flow counters.
     """
 
-    policing_on_routing_engine: bool
-    policing_on_fpc: bool
-    flow_detection: bool
-    logging: bool
-    policer_violation_report_rate: int
-    flow_report_rate: int
-    default_flow_detection_mode: str
-    default_flow_level_detection_mode: str
-    default_flow_level_control_mode: str
-    currently_violated_packet_types: int
-    packet_types_have_seen_violations: int
-    total_violation_counts: int
-    currently_tracked_flows: int
-    total_detected_flows: int
+    policing_on_routing_engine: bool | None = None
+    policing_on_fpc: bool | None = None
+    flow_detection: bool | None = None
+    logging: bool | None = None
+    policer_violation_report_rate: int | None = None
+    flow_report_rate: int | None = None
+    default_flow_detection_mode: str | None = None
+    default_flow_level_detection_mode: str | None = None
+    default_flow_level_control_mode: str | None = None
+    currently_violated_packet_types: int | None = None
+    packet_types_have_seen_violations: int | None = None
+    total_violation_counts: int | None = None
+    currently_tracked_flows: int | None = None
+    total_detected_flows: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

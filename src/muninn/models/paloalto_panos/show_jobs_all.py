@@ -16,9 +16,11 @@ class ShowJobsAllEntryModel(MuninnModel):
     """Schema for a single job entry."""
 
     enqueued: str
+    dequeued: str | None = None
+    position_in_q: int | None = None
     job_type: str
     status: str
-    result: str
+    result: str | None = None
     completed: str | None = None
 
 

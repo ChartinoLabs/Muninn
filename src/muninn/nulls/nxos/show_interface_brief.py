@@ -32,21 +32,21 @@ class PortChannelEntryWithNulls(TypedDict):
     vlan: str | None
 
 
-class ManagementEntryWithNulls(TypedDict):
-    """Schema for a management interface entry."""
-
-    status: str
-    speed: int
-    mtu: int
-    vrf: str | None
-    ip_address: str | None
-
-
 class LoopbackEntryWithNulls(TypedDict):
     """Schema for a Loopback interface entry."""
 
     status: str
     description: str | None
+
+
+class ManagementEntryWithNulls(TypedDict):
+    """Schema for a management interface entry."""
+
+    status: str
+    speed: int | None
+    mtu: int | None
+    vrf: str | None
+    ip_address: str | None
 
 
 class VlanEntryWithNulls(TypedDict):

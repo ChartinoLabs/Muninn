@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers._fields import populated
+from muninn.parsers.juniper_junos._output import lines_for
 from muninn.registry import register
 from muninn.tags import ParserTag
 
@@ -14,7 +16,7 @@ if TYPE_CHECKING:
     )
 
 
-class ShowDdosProtectionStatisticsResult(TypedDict):
+class ShowDdosProtectionStatisticsResult(TypedDict, total=False):
     """Schema for 'show ddos-protection statistics' parsed output.
 
     Captures global DDoS protection statistics including policing settings,
@@ -65,7 +67,7 @@ _BOOL_TRUE = frozenset({"yes"})
 _BOOL_FALSE = frozenset({"no"})
 
 
-def _coerce(raw: str, typ: type) -> bool | int | str:
+def _coerce(raw: str, typ: type, line: str) -> bool | int | str:
     """Convert a raw string value to the target type."""
     if typ is bool:
         lower = raw.lower()
@@ -73,10 +75,13 @@ def _coerce(raw: str, typ: type) -> bool | int | str:
             return True
         if lower in _BOOL_FALSE:
             return False
-        msg = f"Cannot convert {raw!r} to bool"
+        msg = f"Invalid boolean: {line}"
         raise ValueError(msg)
     if typ is int:
-        return int(raw)
+        try:
+            return int(raw)
+        except ValueError as exc:
+            raise ValueError(f"Invalid statistic: {line}") from exc
     return raw
 
 
@@ -110,16 +115,32 @@ class ShowDdosProtectionStatisticsParser(
         """
         result: dict[str, bool | int | str] = {}
 
-        for line in output.splitlines():
+        seen: set[str] = set()
+        unexpected: list[str] = []
+        for line in lines_for(output, "show ddos-protection statistics"):
+            if line.strip() == "DDOS protection global statistics:":
+                continue
             for pattern, key, typ in _FIELD_PATTERNS:
-                if match := pattern.match(line):
-                    result[key] = _coerce(match.group("value"), typ)
+                if match := pattern.fullmatch(line):
+                    if key in seen:
+                        unexpected.append(line)
+                    seen.add(key)
+                    if typ is str or populated(match["value"]):
+                        result[key] = _coerce(match["value"], typ, line)
                     break
+            else:
+                unexpected.append(line)
 
-        expected_keys = {key for _, key, _ in _FIELD_DEFS}
-        missing = expected_keys - result.keys()
+        # The full layout historically ignores unmatched lines and keeps
+        # the last occurrence of each label, including literal mode names.
+        if len(result) == len(_FIELD_DEFS):
+            return cast(ShowDdosProtectionStatisticsResult, result)
+        if unexpected:
+            raise ValueError(f"Invalid or repeated statistic: {unexpected[0]}")
+        missing = {key for _, key, typ in _FIELD_DEFS if typ is not str} - seen
         if missing:
-            msg = f"Missing required fields: {', '.join(sorted(missing))}"
-            raise ValueError(msg)
-
-        return cast(ShowDdosProtectionStatisticsResult, result)
+            raise ValueError(f"Missing required fields: {', '.join(sorted(missing))}")
+        return cast(
+            ShowDdosProtectionStatisticsResult,
+            {k: v for k, v in result.items() if not isinstance(v, str) or populated(v)},
+        )

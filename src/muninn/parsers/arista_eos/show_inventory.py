@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers._fields import cli_lines, populated
 from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import ModuleNumber, SchemaDoc
@@ -15,46 +16,60 @@ if TYPE_CHECKING:
 
 PowerSupplyNumber = Annotated[str, SchemaDoc("Power supply number.")]
 PortType = Annotated[str, SchemaDoc("Port type, such as `Management` or `Switched`.")]
+Mount = Annotated[str, SchemaDoc("Storage mount path.")]
 PortNumber = Annotated[str, SchemaDoc("Port number.")]
 
 
 class SystemInfo(TypedDict):
     """Schema for the system information block."""
 
+    model: NotRequired[str]
     description: str
     hardware_version: str
     serial_number: str
     manufacturing_date: NotRequired[str]
+    epoch: NotRequired[str]
 
 
 class PowerSupplyEntry(TypedDict):
     """Schema for a single power supply entry."""
 
-    model: str
+    model: NotRequired[str]
     serial_number: NotRequired[str]
 
 
 class FanModuleEntry(TypedDict):
     """Schema for a single fan module entry."""
 
-    num_fans: int
-    model: str
+    num_fans: NotRequired[int]
+    model: NotRequired[str]
     serial_number: NotRequired[str]
 
 
 class PortSummaryEntry(TypedDict):
     """Schema for a port type summary entry."""
 
-    count: int
+    count: NotRequired[int]
 
 
 class TransceiverEntry(TypedDict):
     """Schema for a single transceiver entry."""
 
-    manufacturer: str
-    model: str
+    status: NotRequired[str]
+    manufacturer: NotRequired[str]
+    model: NotRequired[str]
     serial_number: NotRequired[str]
     revision: NotRequired[str]
+
+
+class StorageDevice(TypedDict, total=False):
+    """Storage mounted on the system."""
+
+    type: str
+    model: str
+    serial_number: str
+    revision: str
+    size_gb: int
 
 
 class InventoryTotals(TypedDict):
@@ -69,6 +84,7 @@ class InventoryTotals(TypedDict):
     fan_modules: NotRequired[int]
     ports: NotRequired[int]
     transceiver_slots: NotRequired[int]
+    storage_devices: NotRequired[int]
 
 
 class ShowInventoryResult(TypedDict):
@@ -79,6 +95,7 @@ class ShowInventoryResult(TypedDict):
     power_supplies: NotRequired[dict[PowerSupplyNumber, PowerSupplyEntry]]
     fan_modules: NotRequired[dict[ModuleNumber, FanModuleEntry]]
     ports: NotRequired[dict[PortType, PortSummaryEntry]]
+    storage_devices: NotRequired[dict[Mount, StorageDevice]]
     transceivers: NotRequired[dict[PortNumber, TransceiverEntry]]
 
 
@@ -98,6 +115,128 @@ def _clean_optional(value: str) -> str | None:
     if not stripped or stripped in _NA_SENTINELS:
         return None
     return stripped
+
+
+# Separate Model and Description blocks precede fixed-width hardware tables.
+_TABLES = {
+    "power supply slot": (
+        "power_supplies",
+        "power_supply_slots",
+        "Slot Model Serial Number",
+        ("model", "serial_number"),
+    ),
+    "fan module": (
+        "fan_modules",
+        "fan_modules",
+        "Module Number of Fans Model Serial Number",
+        ("num_fans", "model", "serial_number"),
+    ),
+    "port": ("ports", "ports", "Type Count", ("count",)),
+    "switched transceiver slot": (
+        "transceivers",
+        "transceiver_slots",
+        "Port Manufacturer Model Serial Number Rev",
+        ("manufacturer", "model", "serial_number", "revision"),
+    ),
+    "storage device": (
+        "storage_devices",
+        "storage_devices",
+        "Mount Type Model Serial Number Rev Size (GB)",
+        ("type", "model", "serial_number", "revision", "size_gb"),
+    ),
+}
+
+
+def _columns(lines: list[str], label: str, count: int) -> list[int]:
+    if (
+        len(lines) < 2
+        or " ".join(lines[0].split()) != label
+        or not SEPARATOR_DASH_SPACE_RE.fullmatch(lines[1])
+    ):
+        raise ValueError(f"Expected {label} and separator: {lines[:2]}")
+    starts = [m.start() for m in re.finditer("-+", lines[1])]
+    if len(starts) != count:
+        raise ValueError(f"Invalid {label} separator: {lines[1]}")
+    del lines[:2]
+    return starts
+
+
+def _cells(row: str, starts: list[int]) -> list[str]:
+    if row[: starts[0]].strip() or any(row[i - 1 : i].strip() for i in starts[1:]):
+        raise ValueError(f"Misaligned inventory row: {row}")
+    return [
+        row[a:b].strip() for a, b in zip(starts, [*starts[1:], len(row)], strict=True)
+    ]
+
+
+def _labeled_system(lines: list[str]) -> SystemInfo:
+    values: dict[str, str] = {}
+    for label in ("Model", "Description"):
+        _columns(lines, label, 1)
+        if not lines:
+            raise ValueError(f"Missing {label}")
+        values[label.lower()] = lines.pop(0).strip()
+    fields = ("hardware_version", "serial_number", "manufacturing_date", "epoch")
+    starts = _columns(lines, "HW Version Serial Number Mfg Date Epoch", len(fields))
+    if not lines:
+        raise ValueError("Missing system hardware")
+    row = lines.pop(0)
+    for key, value in zip(fields, _cells(row, starts), strict=True):
+        if populated(value):
+            values[key] = value
+    if not SystemInfo.__required_keys__ <= values.keys():
+        raise ValueError(f"Invalid system hardware: {row}")
+    return cast(SystemInfo, values)
+
+
+def _component(
+    row: str, fields: tuple[str, ...], cells: list[str]
+) -> dict[str, object]:
+    entry: dict[str, object] = {}
+    for key, value in zip(fields, cells, strict=True):
+        if not populated(value):
+            continue
+        if key in {"num_fans", "count", "size_gb"}:
+            if not value.isdecimal():
+                raise ValueError(f"Invalid inventory count: {row}")
+            entry[key] = int(value)
+        else:
+            entry[key] = value
+    if entry.keys() == {"manufacturer"}:
+        return {"status": entry["manufacturer"]}
+    if not entry and not any(cells):
+        raise ValueError(f"Empty inventory row: {row}")
+    return entry
+
+
+def _labeled_inventory(lines: list[str]) -> ShowInventoryResult:
+    result: dict[str, object] = {"system": _labeled_system(lines)}
+    totals: dict[str, int] = {}
+    while lines:
+        heading = lines.pop(0).strip()
+        match = re.fullmatch(r"System has (\d+) (.+?)s?", heading)
+        if not match or match[2] not in _TABLES:
+            raise ValueError(f"Invalid inventory section: {heading}")
+        key, total, label, fields = _TABLES[match[2]]
+        if key in result:
+            raise ValueError(f"Repeated inventory section: {heading}")
+        totals[total] = int(match[1])
+        starts = _columns(lines, label, len(fields) + 1)
+        entries = {}
+        while lines and not lines[0].strip().startswith("System has "):
+            row = lines.pop(0)
+            name, *cells = _cells(row, starts)
+            if (
+                not name
+                or name in entries
+                or (key not in {"ports", "storage_devices"} and not name.isdecimal())
+            ):
+                raise ValueError(f"Invalid or repeated inventory identifier: {row}")
+            entries[name] = _component(row, fields, cells)
+        result[key] = entries
+    if totals:
+        result["totals"] = totals
+    return cast(ShowInventoryResult, result)
 
 
 @register(OS.ARISTA_EOS, "show inventory")
@@ -372,6 +511,19 @@ class ShowInventoryParser(
         Raises:
             ValueError: If the system information block cannot be parsed.
         """
+        lines = cli_lines(output, "show inventory")
+        if (
+            len(lines) > 2
+            and lines[0].strip() == "System information"
+            and lines[1].strip() == "Model"
+            and re.fullmatch("-+", lines[2].strip())
+        ):
+            return _labeled_inventory(lines[1:])
+
+        return cls._parse_compact(output)
+
+    @classmethod
+    def _parse_compact(cls, output: str) -> ShowInventoryResult:
         lines = output.splitlines()
         idx = 0
 
