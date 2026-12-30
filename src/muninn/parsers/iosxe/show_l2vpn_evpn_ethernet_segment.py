@@ -85,12 +85,13 @@ class ShowL2vpnEvpnEthernetSegmentParser(
         """Read the Ethernet segment table."""
         rows = lines(output, aligned=True)
         header = next(rows, "")
-        if " ".join(header.split()) != "ESI Port Redundancy Mode DF Time SH Label":
+        # Older releases spell the heading "Redundency Mode".
+        if not re.fullmatch(
+            r"ESI\s+Port\s+Redund[ae]ncy Mode\s+DF Time\s+SH Label", header.strip()
+        ):
             raise ValueError("Missing Ethernet segment header")
         segments: dict[str, EthernetSegment] = {}
-        starts = [
-            header.index(key) for key in ("ESI", "Port", "Redundancy", "DF", "SH")
-        ]
+        starts = [header.index(key) for key in ("ESI", "Port", "Redund", "DF", "SH")]
         for line in table_rows(rows, starts[2]):
             esi, entry = _segment(line, starts)
             add(segments, esi, entry, line)
