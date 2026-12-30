@@ -135,6 +135,7 @@ class VpnPolicyModel(MuninnModel):
         | None
     ) = None
     default_action: str | None = None
+    default_action_sla_class: str | None = None
 
 
 class PolicyModel(MuninnModel):

@@ -57,6 +57,32 @@ def test_frr_without_rows(runtime: Muninn) -> None:
 
 
 @pytest.mark.parametrize(
+    ("line", "roles"),
+    [
+        ("Area border router", {"area_border_router"}),
+        ("Autonomous system boundary router", {"as_boundary_router"}),
+    ],
+)
+def test_single_router_role(runtime: Muninn, line: str, roles: set[str]) -> None:
+    """A router with one role reports only that role."""
+    text = _capture("show_ipv6_protocols/003_router_roles").replace(
+        "Area border and autonomous system boundary router", line
+    )
+    result = runtime.parse("iosxe", "show ipv6 protocols", text)
+    ospf = result["protocols"]["ospf 10"]
+    assert {"area_border_router", "as_boundary_router"} & ospf.keys() == roles
+
+
+def test_prefix_pool_lifetimes(runtime: Muninn) -> None:
+    """The lifetime line needs a prefix pool to belong to."""
+    text = _capture("show_ipv6_dhcp_pool/003_prefix_pool")
+    with pytest.raises(ParseError):
+        runtime.parse(
+            "iosxe", "show ipv6 dhcp pool", text.replace("  Prefix pool: PD-R5\n", "")
+        )
+
+
+@pytest.mark.parametrize(
     ("command", "output"),
     [
         ("show ipv6 pim interface", "No interfaces found."),

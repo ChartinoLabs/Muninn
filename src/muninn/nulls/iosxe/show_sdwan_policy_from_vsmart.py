@@ -131,6 +131,7 @@ class VpnPolicyWithNulls(TypedDict):
         | None
     )
     default_action: str | None
+    default_action_sla_class: str | None
 
 
 class PolicyWithNulls(TypedDict):

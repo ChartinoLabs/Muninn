@@ -1,0 +1,113 @@
+{
+    "protocols": {
+        "connected": {
+            "protocol": "connected"
+        },
+        "application": {
+            "protocol": "application"
+        },
+        "ND": {
+            "protocol": "ND"
+        },
+        "isis CORE": {
+            "protocol": "isis",
+            "instance": "CORE",
+            "interfaces": [
+                "Loopback0",
+                "GigabitEthernet2",
+                "GigabitEthernet3"
+            ],
+            "redistribution": {}
+        },
+        "rip R5": {
+            "protocol": "rip",
+            "instance": "R5",
+            "interfaces": [
+                "GigabitEthernet3"
+            ],
+            "redistribution": {}
+        },
+        "ospf 10": {
+            "protocol": "ospf",
+            "instance": "10",
+            "router_id": "10.0.0.31",
+            "area_border_router": true,
+            "as_boundary_router": true,
+            "number_of_areas": {
+                "normal": 1,
+                "stub": 0,
+                "nssa": 1
+            },
+            "redistribution": {
+                "connected": {
+                    "protocol": "connected",
+                    "metric": 20,
+                    "route_map": "RM-OSPF3"
+                }
+            },
+            "area_interfaces": {
+                "0": [
+                    "Loopback0",
+                    "GigabitEthernet2"
+                ],
+                "1": [
+                    "Loopback2"
+                ]
+            }
+        },
+        "eigrp 100": {
+            "protocol": "eigrp",
+            "instance": "100",
+            "virtual_router": "R5",
+            "autonomous_system": "100",
+            "metric_weights": {
+                "K1": 1,
+                "K2": 0,
+                "K3": 1,
+                "K4": 0,
+                "K5": 0,
+                "K6": 0
+            },
+            "metric_rib_scale": 128,
+            "metric_version": "64bit",
+            "soft_sia": "disabled",
+            "nsf_aware_route_hold_timer": 240,
+            "nsf": "disabled",
+            "nsf_signal_timer_seconds": 20,
+            "nsf_converge_timer_seconds": 120,
+            "router_id": "10.0.0.31",
+            "interfaces": [
+                "GigabitEthernet2",
+                "GigabitEthernet3",
+                "Loopback0",
+                "Loopback2"
+            ],
+            "redistribution": {},
+            "topologies": {
+                "0": {
+                    "name": "base",
+                    "active_timer_minutes": 3,
+                    "internal_distance": 90,
+                    "external_distance": 170,
+                    "maximum_path": 16,
+                    "maximum_hopcount": 100,
+                    "maximum_metric_variance": 1,
+                    "total_prefix_count": 6,
+                    "total_redist_count": 0
+                }
+            }
+        },
+        "bgp 65000": {
+            "protocol": "bgp",
+            "instance": "65000",
+            "igp_synchronization": "disabled",
+            "redistribution": {},
+            "neighbors": [
+                "2001:DB8:33::2"
+            ]
+        },
+        "static": {
+            "protocol": "static"
+        }
+    }
+}

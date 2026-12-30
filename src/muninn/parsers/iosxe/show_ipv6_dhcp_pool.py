@@ -34,9 +34,18 @@ class AllocationPrefix(TypedDict):
     conflicts: NotRequired[int]
 
 
+class PrefixPool(TypedDict):
+    """Prefix delegation pool and its lifetimes."""
+
+    name: str
+    preferred_lifetime: NotRequired[int | str]
+    valid_lifetime: NotRequired[int | str]
+
+
 class Pool(TypedDict):
     """DHCPv6 pool configuration and client count."""
 
+    prefix_pool: NotRequired[PrefixPool]
     address_allocation_prefixes: NotRequired[dict[Prefix, AllocationPrefix]]
     dns_servers: NotRequired[list[str]]
     domain_names: NotRequired[list[str]]
@@ -65,9 +74,29 @@ def _prefix(match: re.Match[str]) -> AllocationPrefix:
     return prefix
 
 
+def _prefix_pool(pool: Pool, line: str) -> bool:
+    """Read the pool name and its lifetimes, printed after the address prefixes."""
+    if match := re.fullmatch(r"Prefix pool:\s*(\S+)", line):
+        check_new(pool, "prefix_pool", line)
+        pool["prefix_pool"] = PrefixPool(name=match[1])
+        return True
+    match = re.fullmatch(
+        rf"preferred lifetime ({VALUE}), valid lifetime ({VALUE})", line
+    )
+    if not match or "prefix_pool" not in pool:
+        return False
+    prefix_pool = pool["prefix_pool"]
+    check_new(prefix_pool, "preferred_lifetime", line)
+    prefix_pool["preferred_lifetime"] = lifetime(match[1])
+    prefix_pool["valid_lifetime"] = lifetime(match[2])
+    return True
+
+
 def _pool(lines: list[str]) -> Pool:
     pool = Pool()
     for line in lines:
+        if _prefix_pool(pool, line):
+            continue
         if match := _ALLOCATION.fullmatch(line):
             prefixes = pool.setdefault("address_allocation_prefixes", {})
             check_new(prefixes, match[1], line)

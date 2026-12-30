@@ -1,0 +1,35 @@
+from-vsmart sla-class SLA-R5-DATA
+ loss    5
+ latency 300
+ jitter  100
+from-vsmart sla-class SLA-R5-VOICE
+ loss    1
+ latency 150
+ jitter  30
+from-vsmart data-policy DP-R5
+ direction from-service
+ vpn-list VPN-R5
+  sequence 10
+   match
+    source-ip      172.16.1.0/24
+    destination-ip 172.16.2.0/24
+    app-list       APP-R5
+   action accept
+    count DP-R5-SEQ10
+  default-action accept
+from-vsmart app-route-policy ARP-R5
+ vpn-list VPN-R5
+  sequence 10
+   match
+    source-ip 172.16.1.0/24
+    app-list  APP-R5
+   action
+    sla-class       SLA-R5-VOICE
+    sla-class strict
+    sla-class preferred-color default
+  default-action sla-class SLA-R5-DATA
+from-vsmart lists vpn-list VPN-R5
+ vpn 1
+from-vsmart lists app-list APP-R5
+ app http
+ app ssh

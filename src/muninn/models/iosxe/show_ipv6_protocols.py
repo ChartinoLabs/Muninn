@@ -49,6 +49,7 @@ class ProtocolEntryModel(MuninnModel):
     protocol: str
     instance: str | None = None
     router_id: str | None = None
+    area_border_router: bool | None = None
     as_boundary_router: bool | None = None
     number_of_areas: AreaCountsModel | None = None
     area_interfaces: (
@@ -86,6 +87,9 @@ class ProtocolEntryModel(MuninnModel):
     metric_version: str | None = None
     soft_sia: str | None = None
     nsf_aware_route_hold_timer: int | None = None
+    nsf: str | None = None
+    nsf_signal_timer_seconds: int | None = None
+    nsf_converge_timer_seconds: int | None = None
     topologies: (
         dict[Annotated[str, SchemaDoc(text="EIGRP topology ID.")], TopologyModel] | None
     ) = None

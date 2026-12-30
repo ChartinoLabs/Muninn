@@ -1,0 +1,76 @@
+{
+    "sla_classes": {
+        "SLA-R5-DATA": {
+            "loss": 5,
+            "latency": 300,
+            "jitter": 100
+        },
+        "SLA-R5-VOICE": {
+            "loss": 1,
+            "latency": 150,
+            "jitter": 30
+        }
+    },
+    "data_policies": {
+        "DP-R5": {
+            "direction": "from-service",
+            "vpn_lists": {
+                "VPN-R5": {
+                    "sequences": {
+                        "10": {
+                            "match": {
+                                "source_ip": "172.16.1.0/24",
+                                "destination_ip": "172.16.2.0/24",
+                                "app_list": "APP-R5"
+                            },
+                            "action": {
+                                "count": "DP-R5-SEQ10",
+                                "disposition": "accept"
+                            }
+                        }
+                    },
+                    "default_action": "accept"
+                }
+            }
+        }
+    },
+    "app_route_policies": {
+        "ARP-R5": {
+            "vpn_lists": {
+                "VPN-R5": {
+                    "sequences": {
+                        "10": {
+                            "match": {
+                                "source_ip": "172.16.1.0/24",
+                                "app_list": "APP-R5"
+                            },
+                            "action": {
+                                "sla_class": "SLA-R5-VOICE",
+                                "sla_class_strict": true,
+                                "sla_class_preferred_color": [
+                                    "default"
+                                ]
+                            }
+                        }
+                    },
+                    "default_action_sla_class": "SLA-R5-DATA"
+                }
+            }
+        }
+    },
+    "lists": {
+        "vpn_lists": {
+            "VPN-R5": [
+                1
+            ]
+        },
+        "app_lists": {
+            "APP-R5": {
+                "app": [
+                    "http",
+                    "ssh"
+                ]
+            }
+        }
+    }
+}

@@ -54,6 +54,7 @@ class ProtocolEntry(TypedDict):
     protocol: str
     instance: NotRequired[str]
     router_id: NotRequired[str]
+    area_border_router: NotRequired[bool]
     as_boundary_router: NotRequired[bool]
     number_of_areas: NotRequired[AreaCounts]
     area_interfaces: NotRequired[dict[AreaId, list[str]]]
@@ -69,6 +70,9 @@ class ProtocolEntry(TypedDict):
     metric_version: NotRequired[str]
     soft_sia: NotRequired[str]
     nsf_aware_route_hold_timer: NotRequired[int]
+    nsf: NotRequired[str]
+    nsf_signal_timer_seconds: NotRequired[int]
+    nsf_converge_timer_seconds: NotRequired[int]
     topologies: NotRequired[dict[TopologyId, Topology]]
 
 
@@ -82,6 +86,14 @@ _HEADER = re.compile(r'IPv6 Routing Protocol is "([^"]+)"')
 _EIGRP = re.compile(
     r"EIGRP-IPv6 (?:VR\((\S+)\) Address-Family )?Protocol for AS\((\S+)\)"
 )
+_ROUTER_ROLES = {
+    "Area border router": ("area_border_router",),
+    "Autonomous system boundary router": ("as_boundary_router",),
+    "Area border and autonomous system boundary router": (
+        "area_border_router",
+        "as_boundary_router",
+    ),
+}
 _SETTINGS = (
     re.compile(rf"(?:Router ID|Router-ID:) (?P<router_id>{IPV4_ADDRESS})"),
     re.compile(rf"Metric rib-scale (?P<metric_rib_scale>{NUMBER})"),
@@ -90,6 +102,9 @@ _SETTINGS = (
     re.compile(
         rf"NSF-aware route hold timer is (?P<nsf_aware_route_hold_timer>{NUMBER})"
     ),
+    re.compile(r"EIGRP NSF (?P<nsf>\S+)"),
+    re.compile(rf"NSF signal timer is (?P<nsf_signal_timer_seconds>{NUMBER})s"),
+    re.compile(rf"NSF converge timer is (?P<nsf_converge_timer_seconds>{NUMBER})s"),
     re.compile(r"IGP synchronization is (?P<igp_synchronization>.+)"),
 )
 _TOPOLOGY = (
@@ -144,8 +159,9 @@ def _section(line: str, rows: list[str], fields: dict[str, object]) -> None:
 
 
 def _setting(line: str, fields: dict[str, object]) -> None:
-    if line == "Autonomous system boundary router":
-        add(fields, "as_boundary_router", True, line)
+    if roles := _ROUTER_ROLES.get(line):
+        for role in roles:
+            add(fields, role, True, line)
     elif match := re.fullmatch(
         rf"Number of areas: ({NUMBER}) normal, ({NUMBER}) stub, ({NUMBER}) nssa", line
     ):
@@ -170,7 +186,13 @@ def _setting(line: str, fields: dict[str, object]) -> None:
 def _read_fields(
     line: str, fields: dict[str, object], patterns: tuple[re.Pattern[str], ...]
 ) -> None:
-    text = ("metric_version", "soft_sia", "igp_synchronization", "router_id")
+    text = (
+        "metric_version",
+        "soft_sia",
+        "nsf",
+        "igp_synchronization",
+        "router_id",
+    )
     for key, value in settings(line, patterns, text=text).items():
         add(fields, key, value, line)
 
