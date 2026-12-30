@@ -17,6 +17,7 @@ _FIXTURES = Path(__file__).parent / "nxos"
             "show monitor session 1",
             "Note: No SPAN configuration is present in the system for session 1",
         ),
+        ("show monitor session all", "Note: There are no sessions configured"),
         ("show vpc orphan-ports", "ERROR: Peer-link not present"),
     ],
 )
@@ -24,6 +25,22 @@ def test_nothing_reported(runtime: Muninn, command: str, output: str) -> None:
     """Replies without entries are empty rather than unreadable."""
     with pytest.raises(EmptyOutputError):
         runtime.parse("nxos", command, output)
+
+
+def test_all_monitor_sessions(runtime: Muninn) -> None:
+    """Each session block is read separately."""
+    expected = {}
+    text = ""
+    for number, case in (("1", "002_error_state"), ("2", "001_source")):
+        folder = _FIXTURES / f"show_monitor_session_{number}" / case
+        block = (folder / "input.txt").read_text()
+        expected |= runtime.parse("nxos", f"show monitor session {number}", block)[
+            "sessions"
+        ]
+        text += block[block.rindex("session " + number + "\n") :] + "\n"
+    result = runtime.parse("nxos", "show monitor session all", text)
+    assert list(expected) == ["1", "2"]
+    assert result["sessions"] == expected
 
 
 def test_monitor_session_lists(runtime: Muninn) -> None:

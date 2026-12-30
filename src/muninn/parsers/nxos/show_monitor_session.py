@@ -207,6 +207,7 @@ def _session(block: list[str]) -> MonitorSession:
     return cast(MonitorSession, data)
 
 
+@register(OS.CISCO_NXOS, "show monitor session all")
 @register(
     OS.CISCO_NXOS,
     r"show monitor session (?P<session_number>\d+)",
@@ -227,7 +228,7 @@ class ShowMonitorSessionParser(
         sessions: dict[str, MonitorSession] = {}
         number = ""
         block: list[str] = []
-        for line in lines(output, r"show monitor session \d+"):
+        for line in lines(output, r"show monitor session (?:\d+|all)"):
             if match := re.fullmatch(r"session (\d+)", line):
                 if number:
                     insert(sessions, number, _session(block), number)
