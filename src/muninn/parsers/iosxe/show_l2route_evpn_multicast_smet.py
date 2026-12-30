@@ -88,7 +88,7 @@ class ShowL2routeEvpnMulticastSmetParser(
     def parse(cls, output: str) -> ShowL2routeEvpnMulticastSmetResult:
         """Read selective multicast Ethernet tag routes."""
         result = ShowL2routeEvpnMulticastSmetResult(evis={})
-        rows = table(output, "EVI ETAG Origin Group Filter Source(s)")
+        rows = table(output, "EVI ETAG Origin Group Filter Source(s)", cls.command)
         for line, starts in wrapped_rows(rows, 3, 4):
             evi, tag, group, origin, source, entry = _row(line, starts)
             origins = (

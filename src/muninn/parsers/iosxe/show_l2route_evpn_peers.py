@@ -72,7 +72,7 @@ class ShowL2routeEvpnPeersParser(
     def parse(cls, output: str) -> ShowL2routeEvpnPeersResult:
         """Read the route table."""
         result = ShowL2routeEvpnPeersResult(evis={})
-        for line, starts in table(output, _HEADER):
+        for line, starts in table(output, _HEADER, cls.command):
             evi, tag, name, peer, entry = _peer(line, starts)
             peers = (
                 result["evis"]

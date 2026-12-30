@@ -54,7 +54,7 @@ class ShowL2vpnEvpnAllActiveMhVlanBriefParser(
     def parse(cls, output: str) -> ShowL2vpnEvpnAllActiveMhVlanBriefResult:
         """Keep multiword states together after the MAC counters."""
         vlans: dict[str, Vlan] = {}
-        for line, starts in table(output, _HEADER):
+        for line, starts in table(output, _HEADER, cls.command):
             match = match_columns(_ROW, line, starts)
             vlan, vni, local, remote, state = match.groups()
             entry = Vlan()

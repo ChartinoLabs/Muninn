@@ -44,6 +44,6 @@ class ShowL2fibBridgeDomainTableUnicastParser(
         output = command_body(
             output, r"sh(?:ow)? l2fib bridge-domain \d+ table unicast"
         )
-        for row, _ in table(output, "MAC Address Adjacency"):
+        for row, _ in table(output, "MAC Address Adjacency", cls.command):
             add_unicast(result["mac_addresses"], row.strip())
         return result

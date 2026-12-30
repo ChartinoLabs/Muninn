@@ -90,7 +90,7 @@ class ShowL2routeEvpnEsParser(
     def parse(cls, output: str) -> ShowL2routeEvpnEsResult:
         """Read the route table."""
         result = ShowL2routeEvpnEsResult(ethernet_segments={})
-        for line, _ in table(output, _HEADER):
+        for line, _ in table(output, _HEADER, cls.command):
             esi, router, producer, entry = _segment(line)
             producers = (
                 result["ethernet_segments"].setdefault(esi, {}).setdefault(router, {})

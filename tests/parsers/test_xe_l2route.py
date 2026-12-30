@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from muninn import Muninn
-from muninn.exceptions import ParseError, ParserNotFoundError
+from muninn.exceptions import EmptyOutputError, ParseError, ParserNotFoundError
 
 
 def _capture(command: str) -> str:
@@ -209,3 +209,24 @@ def test_malformed_nve(runtime: Muninn, command: str, old: str, new: str) -> Non
     """Reject invalid names, continuations, and data outside the reason block."""
     with pytest.raises(ParseError, match="broken row"):
         runtime.parse("iosxe", command, _capture(command).replace(old, new))
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "show l2route evpn mac",
+        "show l2route evpn mac ip",
+        "show l2route evpn default-gateway",
+        "show l2route evpn imet",
+        "show l2route evpn peers",
+        "show l2route evpn es",
+        "show l2route evpn multicast route",
+        "show l2route evpn multicast smet",
+    ],
+)
+def test_headings_only(runtime: Muninn, command: str) -> None:
+    """A table without rows is empty rather than unreadable."""
+    rows = _capture(command).splitlines()
+    divider = next(i for i, row in enumerate(rows) if row.strip().startswith("---"))
+    with pytest.raises(EmptyOutputError):
+        runtime.parse("iosxe", command, "\n".join(rows[: divider + 1]))

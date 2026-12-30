@@ -5,6 +5,8 @@ from collections.abc import Iterator
 from ipaddress import ip_address
 from typing import Annotated, TypeVar
 
+from muninn.exceptions import EmptyOutputError
+from muninn.os import OS
 from muninn.parsers.iosxe._evpn import (
     Fields,
     cells,
@@ -87,8 +89,8 @@ def hop_and_number(value: str) -> tuple[str, str]:
     return value, ""
 
 
-def table(output: str, header: str) -> Iterator[tuple[str, list[int]]]:
-    """Require a matching heading, separator, and at least one data row."""
+def table(output: str, header: str, command: str) -> Iterator[tuple[str, list[int]]]:
+    """Require a matching heading and separator, then yield the data rows."""
     rows = (line.expandtabs() for line in lines(_ECHO.sub("", output), aligned=True))
     heading = next(rows, "")
     if " ".join(heading.split()) != header:
@@ -99,13 +101,15 @@ def table(output: str, header: str) -> Iterator[tuple[str, list[int]]]:
         raise ValueError(f"Invalid L2 route divider: {divider}")
     first = next(rows, "")
     if not first:
-        raise ValueError("No L2 routes found")
+        raise EmptyOutputError(OS.CISCO_IOSXE.value.name, command)
     yield first, starts
     for row in rows:
         yield row, starts
 
 
-def mac_rows(output: str, *, with_ip: bool) -> Iterator[tuple[list[str], list[str]]]:
+def mac_rows(
+    output: str, command: str, *, with_ip: bool
+) -> Iterator[tuple[list[str], list[str]]]:
     """Collect each MAC row with its aligned and backslash-wrapped next hops."""
     suffix = "Host IP Next Hop(s)" if with_ip else "Next Hop(s) Seq Number"
     header = f"EVI ETag Prod Mac Address {suffix}"
@@ -113,7 +117,7 @@ def mac_rows(output: str, *, with_ip: bool) -> Iterator[tuple[list[str], list[st
     hops: list[str] = []
     wrapped = ""
     # Only a new route starts with a numeric EVI. Hop continuations are indented.
-    for line, _ in table(output, header):
+    for line, _ in table(output, header, command):
         if line[0].isspace() and not line.lstrip()[0].isdecimal():
             if not fields or (not wrapped and not present(line.strip())):
                 raise ValueError(f"Invalid next hop continuation: {line}")

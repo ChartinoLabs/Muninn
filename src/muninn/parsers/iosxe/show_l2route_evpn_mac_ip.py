@@ -145,7 +145,7 @@ class ShowL2routeEvpnMacIpParser(
     def parse(cls, output: str) -> ShowL2routeEvpnMacIpResult:
         """Read the route table."""
         result = ShowL2routeEvpnMacIpResult(evis={})
-        for keys, hops in mac_rows(output, with_ip=True):
+        for keys, hops in mac_rows(output, cls.command, with_ip=True):
             evi, tag, producer, mac, host = keys
             entry = MacIpRoute()
             if hops:
