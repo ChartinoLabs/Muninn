@@ -9,15 +9,14 @@ from muninn.schema import SchemaDoc
 
 
 class GatewayEntryWithNulls(TypedDict):
-    """Validity and source of a default gateway advertisement."""
+    """Validity and VLAN of a default gateway advertisement."""
 
     valid: str | None
     vlan: int | None
-    source: str | None
 
 
 class ShowL2vpnEvpnDefaultGatewayResultWithNulls(TypedDict):
-    """Gateway advertisements by EVI, IP address, and MAC address."""
+    """Gateway advertisements by EVI, IP address, MAC address, and source."""
 
     evis: dict[
         Annotated[str, SchemaDoc(text="EVPN instance number.")],
@@ -25,7 +24,15 @@ class ShowL2vpnEvpnDefaultGatewayResultWithNulls(TypedDict):
             Annotated[str, SchemaDoc(text="Default gateway IP address.")],
             dict[
                 Annotated[str, SchemaDoc(text="Default gateway MAC address.")],
-                GatewayEntryWithNulls,
+                dict[
+                    Annotated[
+                        str,
+                        SchemaDoc(
+                            text="Local interface or remote address advertising the gateway."
+                        ),
+                    ],
+                    GatewayEntryWithNulls,
+                ],
             ],
         ],
     ]

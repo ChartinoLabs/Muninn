@@ -20,9 +20,11 @@ class NativeVlanTaggingModel(MuninnModel):
 class ShowVlanDot1qTagNativeModel(MuninnModel):
     """Parsed 'show vlan dot1q tag native' output."""
 
-    interfaces: dict[
-        Annotated[str, SchemaDoc(text="Interface name.")], NativeVlanTaggingModel
-    ]
+    native_vlan_tagging: str | None = None
+    interfaces: (
+        dict[Annotated[str, SchemaDoc(text="Interface name.")], NativeVlanTaggingModel]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

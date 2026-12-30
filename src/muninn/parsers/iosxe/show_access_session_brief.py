@@ -4,6 +4,7 @@ import re
 from bisect import bisect_right
 from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
+from muninn.exceptions import EmptyOutputError
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.iosxe._security import (
@@ -86,6 +87,9 @@ class ShowAccessSessionBriefParser(
     def parse(cls, output: str) -> ShowAccessSessionBriefResult:
         """Read the CLI output."""
         lines = Lines(output, cls.command)
+        if lines.take("No sessions currently exist"):
+            lines.finish()
+            raise EmptyOutputError(OS.CISCO_IOSXE.value.name, cls.command)
         lines.expect(r"Interface\s+MAC Address\s+AuthC\s+AuthZ\s+Fg\s+Uptime")
         lines.expect("-+")
         result = ShowAccessSessionBriefResult(sessions={})

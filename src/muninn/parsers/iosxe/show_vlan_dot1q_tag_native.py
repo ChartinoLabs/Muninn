@@ -22,6 +22,7 @@ _HEADINGS = (
     "Port Operational Native VLAN",
     "Mode Tagging State",
 )
+_GLOBAL = re.compile(r"dot1q native vlan tagging is (\S+)", re.I)
 _ROW = re.compile(rf"({INTERFACE_NAME})(?:\s+(\S+))?(?:\s+(\S+))?")
 
 
@@ -35,7 +36,8 @@ class NativeVlanTagging(TypedDict):
 class ShowVlanDot1qTagNativeResult(TypedDict):
     """Parsed 'show vlan dot1q tag native' output."""
 
-    interfaces: dict[InterfaceName, NativeVlanTagging]
+    native_vlan_tagging: NotRequired[str]
+    interfaces: NotRequired[dict[InterfaceName, NativeVlanTagging]]
 
 
 @register(OS.CISCO_IOSXE, "show vlan dot1q tag native")
@@ -50,7 +52,9 @@ class ShowVlanDot1qTagNativeParser(
 
     @classmethod
     def parse(cls, output: str) -> ShowVlanDot1qTagNativeResult:
-        """Read per-port native VLAN tagging states."""
+        """Read the global setting or the per-port native VLAN tagging states."""
+        if match := _GLOBAL.fullmatch(output.strip()):
+            return {"native_vlan_tagging": match[1]}
         interfaces: dict[str, NativeVlanTagging] = {}
         for match in table_rows(output, _HEADINGS, _ROW):
             name = interface_key(match, interfaces)

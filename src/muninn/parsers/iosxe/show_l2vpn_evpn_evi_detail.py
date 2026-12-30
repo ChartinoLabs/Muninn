@@ -42,6 +42,9 @@ class RouteCounts(TypedDict):
     mac_ip: NotRequired[int]
     imet: NotRequired[int]
     ead: NotRequired[int]
+    smet: NotRequired[int]
+    join_sync: NotRequired[int]
+    leave_sync: NotRequired[int]
 
 
 class PortDetail(TypedDict):
@@ -87,6 +90,7 @@ class Domain(Irb):
     l3_vni: NotRequired[int]
     vtep_ip: NotRequired[str]
     secondary_vtep_ip: NotRequired[str]
+    originating_router: NotRequired[str]
     mcast_ip: NotRequired[str]
     vrfs: NotRequired[dict[VrfName, Irb]]
     pseudoports: NotRequired[dict[InterfaceName, Pseudoport]]
@@ -104,11 +108,13 @@ class Instance(TypedDict):
     state: NotRequired[str]
     replication_type: NotRequired[str]
     encapsulation: NotRequired[str]
+    multihoming_aliasing: NotRequired[str]
     ip_local_learn: NotRequired[str]
     advertise_default_gateway: NotRequired[str]
     re_originate_rt5: NotRequired[str]
     advertise_multicast: NotRequired[str]
     ar_flood_suppress: NotRequired[str]
+    advertise_mac_only: NotRequired[str]
     vlans: NotRequired[dict[VlanId, Domain]]
     bridge_domains: NotRequired[dict[DomainId, Domain]]
 
@@ -127,11 +133,13 @@ _INSTANCE: Fields = {
     "State": ("state", str),
     "Replication Type": ("replication_type", str),
     "Encapsulation": ("encapsulation", str),
+    "Multihoming Aliasing": ("multihoming_aliasing", str),
     "IP Local Learn": ("ip_local_learn", str),
     "Adv. Def. Gateway": ("advertise_default_gateway", str),
     "Re-originate RT5": ("re_originate_rt5", str),
     "Adv. Multicast": ("advertise_multicast", str),
     "AR Flood Suppress": ("ar_flood_suppress", str),
+    "Adv. MAC Only": ("advertise_mac_only", str),
 }
 _DOMAIN: Fields = {
     "Protected": ("protected", str),
@@ -150,6 +158,7 @@ _DOMAIN: Fields = {
     "L3 VNI": ("l3_vni", int),
     "VTEP IP": ("vtep_ip", str),
     "Sec. VTEP IP": ("secondary_vtep_ip", str),
+    "Originating Router": ("originating_router", str),
     "MCAST IP": ("mcast_ip", str),
 }
 _IRB: Fields = {
@@ -165,7 +174,15 @@ _PORT = re.compile(
 
 def _routes(line: str) -> RouteCounts:
     counts: dict[str, int] = {}
-    names = {"MAC": "mac", "MAC/IP": "mac_ip", "IMET": "imet", "EAD": "ead"}
+    names = {
+        "MAC": "mac",
+        "MAC/IP": "mac_ip",
+        "IMET": "imet",
+        "EAD": "ead",
+        "SMET": "smet",
+        "JOIN-SYNC": "join_sync",
+        "LEAVE-SYNC": "leave_sync",
+    }
     for part in line.removeprefix("Routes:").strip().split(", "):
         match = re.fullmatch(r"(\S+) (\S+)", part)
         if not match or match[2] not in names:

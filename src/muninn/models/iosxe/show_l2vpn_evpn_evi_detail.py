@@ -24,6 +24,9 @@ class RouteCountsModel(MuninnModel):
     mac_ip: int | None = None
     imet: int | None = None
     ead: int | None = None
+    smet: int | None = None
+    join_sync: int | None = None
+    leave_sync: int | None = None
 
 
 class PortDetailModel(MuninnModel):
@@ -73,6 +76,7 @@ class DomainModel(MuninnModel):
     l3_vni: int | None = None
     vtep_ip: str | None = None
     secondary_vtep_ip: str | None = None
+    originating_router: str | None = None
     mcast_ip: str | None = None
     vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], IrbModel] | None = None
     pseudoports: (
@@ -95,11 +99,13 @@ class InstanceModel(MuninnModel):
     state: str | None = None
     replication_type: str | None = None
     encapsulation: str | None = None
+    multihoming_aliasing: str | None = None
     ip_local_learn: str | None = None
     advertise_default_gateway: str | None = None
     re_originate_rt5: str | None = None
     advertise_multicast: str | None = None
     ar_flood_suppress: str | None = None
+    advertise_mac_only: str | None = None
     vlans: dict[Annotated[str, SchemaDoc(text="VLAN ID.")], DomainModel] | None = None
     bridge_domains: (
         dict[Annotated[str, SchemaDoc(text="Bridge domain ID.")], DomainModel] | None
