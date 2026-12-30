@@ -10,6 +10,19 @@ from muninn.parsers.ios.ping import PingParser
 from muninn.schema import SchemaDoc
 
 
+class ReplyModel(MuninnModel):
+    """One broadcast reply in arrival order."""
+
+    address: str
+    rtt_ms: int | None = None
+
+
+class RequestModel(MuninnModel):
+    """Replies to a single echo request, including repeated responders."""
+
+    replies: list[ReplyModel]
+
+
 class PingPacketDataModel(MuninnModel):
     """Per-packet ping result."""
 
@@ -19,12 +32,26 @@ class PingPacketDataModel(MuninnModel):
 class PingModel(MuninnModel):
     """Schema for 'ping' parsed output.
 
-    RTT fields are only present when at least one reply was received.
+    Directed broadcasts report individual replies without a success summary.
     """
 
-    packets_sent: int
-    packets_received: int
-    success_rate_percent: int
+    echo_count: int | None = None
+    packet_size_bytes: int | None = None
+    protocol: str | None = None
+    destination: str | None = None
+    timeout_seconds: int | None = None
+    requests: (
+        dict[
+            Annotated[
+                str, SchemaDoc(text="Request number printed in a broadcast reply.")
+            ],
+            RequestModel,
+        ]
+        | None
+    ) = None
+    packets_sent: int | None = None
+    packets_received: int | None = None
+    success_rate_percent: int | None = None
     packet_data: (
         dict[
             Annotated[

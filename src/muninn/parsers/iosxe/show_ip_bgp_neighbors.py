@@ -3,6 +3,7 @@
 import logging
 import re
 from collections import deque
+from itertools import pairwise
 from typing import (
     TYPE_CHECKING,
     Annotated,
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
 class MessageStats(TypedDict, total=False):
     """Schema for BGP message statistics."""
 
+    state: str
     inq_depth: int
     outq_depth: int
     opens_sent: int
@@ -425,7 +427,7 @@ def _read_fields(
     return False
 
 
-_MESSAGE_HEADER = re.compile(r"Message statistics(?: for (\S+) (\S+))?:")
+_MESSAGE_HEADER = re.compile(r"Message statistics(?: for (\S+) (\S+)|, state (.+))?:")
 _MESSAGE_LABELS = {
     "Opens": "opens",
     "Notifications": "notifications",
@@ -515,15 +517,18 @@ def _read_messages(
     stats.update(_read_counters(lines, _MESSAGE_LABELS, heading))
     if header[1] and header[1] != address:
         raise ValueError(f"Unexpected message statistics address: {header[0]}")
-    if not stats:
+    messages = cast(MessageStats, stats)
+    if header[3] and not _missing(header[3]):
+        messages["state"] = header[3]
+    if not messages:
         return
     if role := header[2]:
         sessions = entry.setdefault("message_stats_by_session", {})
-        _insert(sessions, role, cast(MessageStats, stats), header[0])
+        _insert(sessions, role, messages, header[0])
     elif "message_stats" in entry:
         raise ValueError(f"Duplicate message statistics: {header[0]}")
     else:
-        entry["message_stats"] = cast(MessageStats, stats)
+        entry["message_stats"] = messages
 
 
 def _read_denials(lines: deque[str], heading: str) -> dict[str, PolicyDenials]:
@@ -932,13 +937,19 @@ def _read_session(line: str, fields: dict[str, object]) -> bool:
     return True
 
 
-def _read_session_settings(line: str, fields: dict[str, object]) -> bool:
-    if m := re.fullmatch(
-        r"(\S+) active, is (not )?multisession capable \((.+)\)", line
-    ):
+_MULTISESSION = re.compile(r"(\S+) active, is (not )?multisession capable")
+
+
+def _read_session_settings(
+    line: str, fields: dict[str, object], *, short_session: bool
+) -> bool:
+    if m := re.fullmatch(_MULTISESSION.pattern + r"(?: \((.+)\))?", line):
+        if not m[3] and not short_session:
+            return False
         _counter(fields, "active_sessions", m[1], line)
         _insert(fields, "multisession_capable", not m[2], line)
-        fields["multisession_state"] = m[3]
+        if m[3]:
+            fields["multisession_state"] = m[3]
     elif m := re.fullmatch(
         r"Stateful switchover support enabled: (\S+)(?: for session (.+))?", line
     ):
@@ -1116,17 +1127,24 @@ def _parse_neighbor_block(block: list[str]) -> tuple[str, NeighborEntry]:
     previous = ""
     tcp: dict[str, object] = {}
     fields = cast(dict[str, object], entry)
+    # The released parser ignored a bare count outside Neighbor sessions.
+    short_session = any(
+        heading.strip() == "Neighbor sessions:" and _MULTISESSION.fullmatch(row.strip())
+        for heading, row in pairwise(lines)
+    )
     while lines:
         raw = _template_line(lines.popleft(), lines)
         line = raw.strip()
         if not (
             _read_sections(address, raw, lines, entry)
             or _read_session(line, fields)
-            or _read_session_settings(line, fields)
+            or _read_session_settings(line, fields, short_session=short_session)
             or _read_bfd(line, fields)
             or _read_transport(line, fields)
             or _read_tcp_line(line, lines, tcp)
         ):
+            if short_session:
+                raise ValueError(f"Unrecognized BGP neighbor row: {line}")
             _unrecognized(line, previous)
         # A printed Total ends the table even if more session details follow.
         last = block[len(block) - len(lines) - 1].strip()

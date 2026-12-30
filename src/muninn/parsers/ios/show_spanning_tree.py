@@ -5,6 +5,9 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, c
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import NUMBER, is_unset
+from muninn.parsers.iosxe._command_output import command_body
+from muninn.patterns import SEPARATOR_DASH_SPACE_RE
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
 from muninn.tags import ParserTag
@@ -44,10 +47,10 @@ class InterfaceEntry(TypedDict):
     name: str
     role: str
     status: str
-    cost: int
-    priority: int
-    port_number: int
-    type: str
+    cost: NotRequired[int]
+    priority: NotRequired[int]
+    port_number: NotRequired[int]
+    type: NotRequired[str]
 
 
 class RootIdEntry(TypedDict):
@@ -113,6 +116,13 @@ _INTF_RE = re.compile(
     r"^(\S+)\s+(Root|Desg|Altn|Mstr|Back)\s+"
     r"(FWD|BLK|LRN|LIS|BKN\*?)\s*"  # a broken port has no space: BKN*100
     r"(\d+)\s+(\d+)\.(\d+)\s+(.+?)\s*$"
+)
+_INSTANCE_ROW = re.compile(
+    r"^(G\d+:VLAN\d+)\s+(\S+)\s+"
+    rf"(\S+?)\s*({NUMBER})\s+({NUMBER})\.({NUMBER})(?:\s+(.+?))?\s*$"
+)
+_INSTANCE_HEADER = re.compile(
+    r"(?:Vlan|Mst Instance)\s+Role\s+Sts\s+Cost\s+Prio\.Nbr\s+Type"
 )
 _SEPARATOR_RE = re.compile(r"^-{4,}")
 _HEADER_RE = re.compile(r"^Interface\s+Role\s+Sts\s+Cost")
@@ -216,6 +226,49 @@ def _parse_bridge_id(lines: list[str], is_root: bool | None) -> BridgeIdEntry | 
     return cast(BridgeIdEntry, bridge) if bridge else None
 
 
+def parse_instance_table(output: str) -> dict[str, InterfaceEntry]:
+    """Keep the released VLAN and MST table tolerant of extra detail."""
+    instances = parse_interfaces(output.splitlines(), by_instance=True)
+    if instances:
+        return instances
+    body = command_body(output, r"show spanning-tree interface \S+")
+    for line in body.splitlines():
+        row = line.strip()
+        if (
+            not row
+            or _INSTANCE_HEADER.fullmatch(row)
+            or SEPARATOR_DASH_SPACE_RE.fullmatch(row)
+        ):
+            continue
+        if not (match := _INSTANCE_ROW.fullmatch(row)):
+            raise ValueError(f"Invalid spanning-tree instance row: {line}")
+        name = match[1]
+        if name in instances:
+            raise ValueError(f"Duplicate spanning-tree instance: {line}")
+        instances[name] = _interface_entry(name, match)
+    return instances
+
+
+def _interface_entry(name: str, match: re.Match[str]) -> InterfaceEntry:
+    role, status = match[2], match[3]
+    entry = InterfaceEntry(
+        name=name,
+        role=_ROLE_MAP.get(role.lower(), role),
+        status="broken"
+        if status in {"BKN", "BKN*"}
+        else _STATUS_MAP.get(status.lower(), status),
+    )
+    if match[4].isdecimal():
+        entry["cost"] = int(match[4])
+    if match[5].isdecimal():
+        entry["priority"] = int(match[5])
+    if match[6].isdecimal():
+        entry["port_number"] = int(match[6])
+    if match[7] and (match.re is _INTF_RE or not is_unset(match[7])):
+        entry["type"] = match[7]
+    return entry
+
+
 def parse_interfaces(
     lines: list[str], *, by_instance: bool = False
 ) -> dict[str, InterfaceEntry]:
@@ -234,25 +287,7 @@ def parse_interfaces(
             name = raw_name
         else:
             name = canonical_interface_name(raw_name, os=OS.CISCO_IOS)
-        role_abbr = m.group(2).lower()
-        status_abbr = m.group(3).rstrip("*").lower()
-
-        role = _ROLE_MAP.get(role_abbr, role_abbr)
-        # Handle BKN* (broken) status specially
-        if m.group(3).startswith("BKN"):
-            status = "broken"
-        else:
-            status = _STATUS_MAP.get(status_abbr, status_abbr)
-
-        interfaces[name] = {
-            "name": name,
-            "role": role,
-            "status": status,
-            "cost": int(m.group(4)),
-            "priority": int(m.group(5)),
-            "port_number": int(m.group(6)),
-            "type": m.group(7),
-        }
+        interfaces[name] = _interface_entry(name, m)
 
     return interfaces
 
@@ -366,7 +401,7 @@ class ShowSpanningTreeInterfaceParser(
     @classmethod
     def parse(cls, output: str) -> ShowSpanningTreeInterfaceResult:
         """Keep the printed instance name, including its VLAN or MST prefix."""
-        instances = parse_interfaces(output.splitlines(), by_instance=True)
+        instances = parse_instance_table(output)
         if not instances:
             msg = "No spanning tree instances found"
             raise ValueError(msg)

@@ -1,11 +1,10 @@
 """Parse the IOS-XE interface view of MST and PVST."""
 
-import re
 from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.ios.show_spanning_tree import InterfaceEntry, parse_interfaces
+from muninn.parsers.ios.show_spanning_tree import InterfaceEntry, parse_instance_table
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -39,13 +38,7 @@ class ShowSpanningTreeInterfaceParser(
     @classmethod
     def parse(cls, output: str) -> ShowSpanningTreeInterfaceResult:
         """Use the same role and state normalization as show spanning-tree."""
-        instances = parse_interfaces(
-            [
-                line
-                for line in output.splitlines()
-                if re.match(r"^(MST|VLAN)\d+\s", line)
-            ]
-        )
+        instances = parse_instance_table(output)
         if not instances:
             msg = "No spanning-tree interface rows"
             raise ValueError(msg)

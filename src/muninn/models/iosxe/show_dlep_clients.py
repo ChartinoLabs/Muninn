@@ -16,6 +16,16 @@ class DlepClientEntryModel(MuninnModel):
     client_ip: Annotated[
         str, SchemaDoc(text="Client IP address and port separated by a colon.")
     ]
+    tcp_socket_fd: int | None = None
+    peer_id: str | None = None
+    virtual_template: int | None = None
+    description: str | None = None
+    heartbeat_ms: int | None = None
+    dead_interval_ms: int | None = None
+    terminate_ack_ms: int | None = None
+    client_up_time_ms: int | None = None
+    activity_timeout_seconds: int | None = None
+    neighbor_down_ack_seconds: int | None = None
     fields: (
         dict[Annotated[str, SchemaDoc(text="Client field or link metric label.")], str]
         | None
@@ -26,6 +36,7 @@ class DlepClientBlockModel(MuninnModel):
     """DLEP clients for one interface."""
 
     interface: str
+    socket: int | None = None
     server_ip: Annotated[
         str | None, SchemaDoc(text="Server IP address and port separated by a colon.")
     ] = None

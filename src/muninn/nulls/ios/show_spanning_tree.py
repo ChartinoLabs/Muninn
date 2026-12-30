@@ -41,10 +41,10 @@ class InterfaceEntryWithNulls(TypedDict):
     name: str
     role: str
     status: str
-    cost: int
-    priority: int
-    port_number: int
-    type: str
+    cost: int | None
+    priority: int | None
+    port_number: int | None
+    type: str | None
 
 
 class InstanceEntryWithNulls(TypedDict):

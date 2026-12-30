@@ -40,6 +40,7 @@ class NeighborCapabilitiesModel(MuninnModel):
 class MessageStatsModel(MuninnModel):
     """Schema for BGP message statistics."""
 
+    state: str | None = None
     inq_depth: int | None = None
     outq_depth: int | None = None
     opens_sent: int | None = None

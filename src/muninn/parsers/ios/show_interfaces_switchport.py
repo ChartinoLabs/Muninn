@@ -14,6 +14,8 @@ from typing import (
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import is_unset
+from muninn.parsers.iosxe._command_output import command_body
 from muninn.patterns import INTERFACE_ARGUMENT
 from muninn.registry import register
 from muninn.schema import InterfaceName, SchemaDoc
@@ -222,7 +224,7 @@ def _apply_vlan_fields(
 ) -> None:
     """Parse and apply VLAN id+name fields (access, trunk native, voice)."""
     raw_access = fields.get("_access_vlan", "")
-    if raw_access and not _is_placeholder(raw_access):
+    if raw_access.lower() != "unassigned" and not is_unset(raw_access):
         access_id, access_name = _parse_vlan_field(raw_access)
         entry["access_vlan"] = access_id
         if access_name:
@@ -287,29 +289,12 @@ def _build_entry(fields: dict[str, str]) -> SwitchportEntry:
     return cast(SwitchportEntry, entry)
 
 
-def _process_kv_line(
-    label: str,
-    value: str,
-    fields: dict[str, str],
-) -> str | None:
-    """Process a single key-value line and store in fields dict.
-
-    Returns:
-        The fields key the value was stored under, or None if unrecognized.
-    """
+def _field_key(label: str) -> str | None:
+    """Keep the raw private VLAN label until the nested fields are built."""
     normalized = _normalize_label(label)
-
-    # Admin private-vlan sub-fields take precedence: their labels share the
-    # "administrative private-vlan" prefix and must be routed to their own
-    # bucket rather than treated as ordinary fields.
     if normalized.startswith(_ADMIN_PV_PREFIX) and normalized in _ADMIN_PV_MAP:
-        fields[normalized] = value
         return normalized
-
-    dict_key = _FIELD_LABEL_MAP.get(normalized)
-    if dict_key is not None:
-        fields[dict_key] = value
-    return dict_key
+    return _FIELD_LABEL_MAP.get(normalized)
 
 
 def _append_continuation(key: str, text: str, fields: dict[str, str]) -> None:
@@ -330,6 +315,8 @@ def _process_line(
     line: str,
     fields: dict[str, str],
     last_key: str | None,
+    *,
+    strict: bool,
 ) -> str | None:
     """Process one line within an interface block.
 
@@ -339,20 +326,31 @@ def _process_line(
     # Special-case: "Capture Mode Disabled" (no colon).
     m_cap = _CAPTURE_MODE_RE.match(line)
     if m_cap:
+        if strict and "capture_mode" in fields:
+            raise ValueError(f"Duplicate switchport field: {line}")
         fields["capture_mode"] = m_cap.group(1)
         return None
 
     # Standard "Label: value" line
     m_kv = _KV_RE.match(line)
     if m_kv:
-        return _process_kv_line(m_kv.group(1), m_kv.group(2), fields)
+        key = _field_key(m_kv[1])
+        if strict and (key is None or key in fields):
+            raise ValueError(f"Unknown or duplicate switchport field: {line}")
+        if key is not None:
+            fields[key] = m_kv[2]
+        return key
 
     # Indented continuation of the previous field's wrapped value
     m_cont = _CONTINUATION_RE.match(line)
     if m_cont and last_key is not None:
+        if strict and not ("vlan" in last_key and re.fullmatch(r"[\d,-]+", m_cont[1])):
+            raise ValueError(f"Invalid switchport continuation: {line}")
         _append_continuation(last_key, m_cont.group(1), fields)
         return last_key
 
+    if strict and line.strip():
+        raise ValueError(f"Invalid switchport row: {line}")
     return None
 
 
@@ -401,12 +399,29 @@ class ShowInterfacesSwitchportParser(
         return _parse_switchports(output)
 
 
+def _has_unassigned_vlan(output: str) -> bool:
+    """Earlier layouts use the final access VLAN label and tolerate extra rows."""
+    for block in re.split(r"(?m)^Name:\s+\S+[ \t]*\r?$", output)[1:]:
+        values = re.findall(r"(?im)^Access Mode VLAN[ \t]*:(.*)$", block)
+        if values and values[-1].strip().lower() in {
+            "unassigned",
+            "--",
+            "not set",
+            "unknown",
+        }:
+            return True
+    return False
+
+
 def _parse_switchports(output: str) -> ShowInterfacesSwitchportResult:
     interfaces: dict[str, SwitchportEntry] = {}
     current_name: str | None = None
     current_fields: dict[str, str] = {}
     last_key: str | None = None
+    unassigned = _has_unassigned_vlan(output)
 
+    if unassigned:
+        output = command_body(output, r"show interfaces?(?: \S+)? switchport")
     for line in output.splitlines():
         # Interface name header — flush previous block first
         m_name = _NAME_RE.match(line)
@@ -414,6 +429,8 @@ def _parse_switchports(output: str) -> ShowInterfacesSwitchportResult:
             if current_name is not None:
                 interfaces[current_name] = _build_entry(current_fields)
             current_name = canonical_interface_name(m_name.group(1), os=OS.CISCO_IOS)
+            if unassigned and current_name in interfaces:
+                raise ValueError(f"Duplicate switchport: {line}")
             current_fields = {}
             last_key = None
             continue
@@ -421,7 +438,7 @@ def _parse_switchports(output: str) -> ShowInterfacesSwitchportResult:
         if current_name is None:
             continue
 
-        last_key = _process_line(line, current_fields, last_key)
+        last_key = _process_line(line, current_fields, last_key, strict=unassigned)
 
     # Flush trailing interface block
     if current_name is not None:

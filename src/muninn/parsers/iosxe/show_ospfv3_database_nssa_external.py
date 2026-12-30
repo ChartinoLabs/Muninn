@@ -1,14 +1,14 @@
 """Parse IOS-XE show ospfv3 database nssa-external output."""
 
 import re
-from typing import TYPE_CHECKING, ClassVar, TypedDict
+from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._ospfv3 import blocks, insert, parse_processes
+from muninn.parsers.iosxe._ospfv3 import VRF_FAMILY, blocks, insert, parse_processes
 from muninn.parsers.iosxe._ospfv3_external import LsaTable, parse_lsas
 from muninn.registry import register
-from muninn.schema import AddressFamily, AreaId, OspfProcessId
+from muninn.schema import AddressFamily, AreaId, OspfProcessId, VrfName
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -31,10 +31,17 @@ class FamilyEntry(TypedDict):
     areas: dict[AreaId, AreaEntry]
 
 
-class ProcessEntry(TypedDict):
-    """Address families in one OSPFv3 process."""
+class VrfEntry(TypedDict):
+    """Address families in a named VRF."""
 
     address_families: dict[AddressFamily, FamilyEntry]
+
+
+class ProcessEntry(TypedDict):
+    """Unscoped address families and named VRFs in one OSPFv3 process."""
+
+    address_families: NotRequired[dict[AddressFamily, FamilyEntry]]
+    vrfs: NotRequired[dict[VrfName, VrfEntry]]
 
 
 class ShowOspfv3DatabaseNssaExternalResult(TypedDict):
@@ -71,5 +78,5 @@ class ShowOspfv3DatabaseNssaExternalParser(
     def parse(cls, output: str) -> ShowOspfv3DatabaseNssaExternalResult:
         """Read the reported ospfv3 database nssa-external data."""
         return ShowOspfv3DatabaseNssaExternalResult(
-            processes=parse_processes(output, _parse_family)
+            processes=parse_processes(output, _parse_family, VRF_FAMILY)
         )
