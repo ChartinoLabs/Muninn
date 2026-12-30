@@ -88,6 +88,7 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "iosxe/show_crypto_ikev2_session/005_inside_vrf/expected.json",
         "iosxe/show_crypto_isakmp_sa_detail/001_ipv4/expected.json",
         "iosxe/show_crypto_isakmp_sa_detail/002_two_sas_one_peer/expected.json",
+        "iosxe/show_crypto_isakmp_sa_detail/003_deleted_sa/expected.json",
         # FortiOS traffic events have a display order and can repeat a log ID.
         "fortinet_fortios/execute_log_display/001_traffic/expected.json",
         # Paths can share an outgoing interface, and connected paths lack a gateway.

@@ -36,6 +36,7 @@ class Association(TypedDict):
     capabilities: NotRequired[str]
     engine_id: NotRequired[str]
     conn_id: NotRequired[int]
+    deleted: NotRequired[bool]
 
 
 class Family(TypedDict):
@@ -83,7 +84,7 @@ _COLUMNS = (
     r"C-id\s+Local\s+Remote\s+I-VRF\s+Status"
     r"\s+Encr\s+Hash\s+Auth\s+DH\s+Lifetime\s+Cap\."
 )
-_UNSET = UNSET | {"????"}
+_UNSET = UNSET | {"???", "????"}
 _LEGEND = (
     r"Codes: C - IKE configuration mode, D - Dead Peer Detection",
     r"K - Keepalives, N - NAT-traversal",
@@ -193,6 +194,8 @@ def _association(
         entry["dh_group"] = int(values["dh_group"])
     if engine := lines.take(r"Engine-id:Conn-id\s*=\s*(.+)"):
         _engine(entry, engine)
+    if lines.take(r"\(deleted\)"):
+        entry["deleted"] = True
     return entry
 
 
@@ -219,6 +222,9 @@ def _add_peers(
     peers: dict[str, dict[str, EstablishedPeer]], entries: dict[str, Association]
 ) -> None:
     for entry in entries.values():
+        # A deleted SA stays listed for about a minute, without its I-VRF.
+        if entry.get("deleted"):
+            continue
         # The output has no state column. An SA without these settings has not
         # finished negotiating.
         if not {"encryption", "auth", "dh_group"} <= entry.keys():

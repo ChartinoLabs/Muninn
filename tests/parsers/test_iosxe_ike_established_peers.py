@@ -51,6 +51,15 @@ def test_isakmp_unfinished(runtime: Muninn) -> None:
     assert "established_peers" not in result
 
 
+def test_isakmp_only_deleted(runtime: Muninn) -> None:
+    """A deleted SA is reported but is not an established peer."""
+    text = _capture("show_crypto_isakmp_sa_detail/003_deleted_sa")
+    live = text[text.index("1004  ") : text.index("1002  ")]
+    result = runtime.parse("iosxe", _ISAKMP, text.replace(live, ""))
+    assert result["ipv4_sa"]["connections"]["1002"]["deleted"] is True
+    assert "established_peers" not in result
+
+
 def _ikev2_rekey(status: str = "READY", group: str = "21") -> str:
     """Add a second IKE SA and child SA to the first session."""
     text = _capture("show_crypto_ikev2_session/004_ipv6_pqc")
