@@ -1060,6 +1060,11 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">mn</span> <span class="o">=</span> <span class="n">muninn</span><span class="o">.</span><span class="n">Muninn</span><span class="p">()</span>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">mn</span><span class="o">.</span><span class="n">load_local_parsers</span><span class="p">(</span><span class="n">paths</span><span class="o">=</span><span class="p">[</span><span class="s2">"/path/to/my-parsers"</span><span class="p">])</span>
 </code></pre></div>
+<p>Each directory has its own import namespace. Two projects can use the same
+package or module name without sharing parsers. Muninn no longer adds the
+directory to Python's global import path. If a parser used
+<code>from helpers import parse_row</code> to load a neighboring <code>helpers.py</code>, change it
+to <code>from .helpers import parse_row</code>.</p>
 <h2 id="writing-a-local-parser">Writing a Local Parser<a class="headerlink" href="#writing-a-local-parser" title="Permanent link">&para;</a></h2>
 <p>Local parsers follow the same structure as built-in parsers. Create a Python file in your local parser directory:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>my-parsers/
