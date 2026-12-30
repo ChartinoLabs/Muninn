@@ -49,6 +49,7 @@ class Packets(TypedDict, total=False):
     conflicting_addresses: int
     received_with_zero_priority: int
     sent_with_zero_priority: int
+    mcast_packet_in_ucast_mode: int
 
 
 class ShowVrrpStatisticsResult(TypedDict):

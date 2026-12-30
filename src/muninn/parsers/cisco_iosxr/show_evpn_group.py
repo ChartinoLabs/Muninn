@@ -69,7 +69,9 @@ class ShowEvpnGroupParser(BaseParser[Result, "ResultWithNulls"]):
                 group["state"] = state[1]
             if lines.take("Core Interfaces:"):
                 group["core_interfaces"] = _interfaces(lines)
-            if lines.take("Access Interfaces:"):
+            if lines.take("Access Interfaces:") and not lines.take(
+                r"No access interfaces\."
+            ):
                 group["access_interfaces"] = _interfaces(lines)
             result["groups"][header[1]] = group
         if lines.line or not result["groups"]:

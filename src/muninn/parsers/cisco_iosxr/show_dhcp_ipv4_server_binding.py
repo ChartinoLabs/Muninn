@@ -32,9 +32,6 @@ class Bindings(TypedDict):
     vrfs: dict[VrfName, dict[ClientMac, dict[ClientAddress, Binding]]]
 
 
-_HEADER = "MAC Address IP Address State Remaining Interface VRF Sublabel".split()
-
-
 @register(
     OS.CISCO_IOSXR,
     r"show dhcp ipv4 server binding(?: interface (?P<interface>\S+))?",
@@ -49,11 +46,8 @@ class ShowDhcpIpv4ServerBindingParser(BaseParser[Bindings, "BindingsWithNulls"])
     def parse(cls, output: str) -> Bindings:
         """Read IOS-XR dhcp ipv4 server binding output."""
         vrfs: dict[str, dict[str, dict[str, Binding]]] = {}
-        header = False
         for line in output.splitlines():
-            if line.split() == _HEADER:
-                header = True
-            elif MAC_ADDRESS_RE.match(line.strip()):
+            if MAC_ADDRESS_RE.match(line.strip()):
                 mac, ip, state, lease, interface, vrf, label = line.split()
                 leases = vrfs.setdefault(vrf, {}).setdefault(mac, {})
                 if (
@@ -69,6 +63,6 @@ class ShowDhcpIpv4ServerBindingParser(BaseParser[Bindings, "BindingsWithNulls"])
                 )
                 if label.lower() not in {"none", "n/a", "-"}:
                     leases[ip]["sublabel"] = label
-        if not header and not vrfs:
+        if not vrfs:
             raise ValueError("No DHCP bindings")
         return {"vrfs": vrfs}

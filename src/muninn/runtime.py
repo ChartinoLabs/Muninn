@@ -673,6 +673,8 @@ _NOTHING_TO_REPORT = {
         r"|(?:Legend:\n(?:[ \t]+\w+[ \t]+- [^\n]+\n)+\s*)?"
         r"Ethernet Segment Id\s+Interface\s+Nexthops(?:\s+-+){3}"
         r"|VPN-ID\s+Encap\s+Ethernet Segment Id\s+EtherTag\s+Label(?:\s+-+){5}"
+        r"|Lease\s+MAC Address\s+IP Address\s+State\s+Remaining\s+Interface\s+VRF\s+"
+        r"Sublabel(?:\s+-+){7}"
         r"|(?:IPv[46] Groups:\s+P indicates configured to preempt\.\s+\|\s+"
         r"Interface\s+Grp\s+Pri\s+P\s+State\s+Active addr\s+Standby addr\s+"
         r"Group addr\s*)+"
