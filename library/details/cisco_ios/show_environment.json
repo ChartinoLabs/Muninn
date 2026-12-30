@@ -6,7 +6,7 @@
     "fields": {
       "critical_alarms": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       },
       "major_alarms": {
@@ -38,7 +38,7 @@
                 },
                 "reading": {
                   "type": "int",
-                  "required": true,
+                  "required": false,
                   "description": null
                 },
                 "unit": {
@@ -103,7 +103,141 @@
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power rail label, such as 12AV.",
+          "value": {
+            "name": "PowerSupply",
+            "fields": {
+              "voltage_volts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "fans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fan number.",
+          "value": {
+            "name": "Fan",
+            "fields": {
+              "operation": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "speed_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "alert_settings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Sensor name.",
+          "value": {
+            "name": "TemperatureAlert",
+            "fields": {
+              "temperature_warning": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "high_threshold_celsius": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "low_threshold_celsius": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "board_temperature": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "temperatures": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Sensor name.",
+          "value": {
+            "type": "ref",
+            "name": "SensorEntry"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry sequence number.",
+          "value": {
+            "name": "MonitorEvent",
+            "fields": {
+              "event": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "alarm_contacts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "External alarm contact number.",
+          "value": "str"
+        },
+        "required": false,
         "description": null
       }
     }
@@ -464,6 +598,124 @@
               "unit": "mV"
             }
           }
+        }
+      }
+    },
+    {
+      "name": "Supply voltages, fan operations, temperature warnings, events, and alarm contacts",
+      "input": " Power Supply Status:\n   12AV  Supply: +0.000 V Failed\n   1.5V  Supply: +1.490 V Normal\n   12BV  Supply: +12.010 V Normal\n   2.5V  Supply: +2.500 V Normal\n   1.05V Supply: +1.080 V Normal\n   1.2V  Supply: +1.190 V Normal\n   1.8V  Supply: +1.810 V Normal\n   0.75V Supply: +0.750 V Normal\n   1V    Supply: +1.000 V Normal\n   3.3V  Supply: +3.280 V Normal\n   5V    Supply: +4.920 V Normal\n Fan Status:\n Fan 1 Operation: Normal, is running at 53   percent speed \n\n Fan 2 Operation: Failed\n\n Fan 3 Operation: Normal, is running at 54   percent speed \n\n\n Alert settings:\n   Board temperature, temperature warning: Enabled\n   Threshold: 90 (high) -40 (low) DegC\n   Inlet temperature, temperature warning: Enabled\n   Threshold: 80 (high) -40 (low) DegC\n Board Temperature: Normal\n   Board temperature,  temperature = 45 (C), Normal\n   Inlet temperature,  temperature = 0 (C), Normal\n\n Environmental monitor experienced the following events:\n   SeqNum           Event              State             Time\n       1  :  Environmental monitor : \"started \" at 23:59:22 UTC Mon Aug 24 2015.\n       2  :  Environmental monitor : \"enabled \" at 23:59:22 UTC Mon Aug 24 2015.\n    4148  :  12AV Power supply      : \"failed  \" at 12:50:22 MEXICO Thu Mar 4 2021.\n    1824  :  Fan                   : \"2 fail  \" at 04:01:40 CDT Mon Aug 23 2021.\n\n\n External Alarms :\n\nALARM CONTACT 1 is asserted\nALARM CONTACT 2 is asserted\nALARM CONTACT 3 is not asserted\nALARM CONTACT 4 is asserted",
+      "expected": {
+        "power_supplies": {
+          "12AV": {
+            "voltage_volts": 0.0,
+            "status": "Failed"
+          },
+          "1.5V": {
+            "voltage_volts": 1.49,
+            "status": "Normal"
+          },
+          "12BV": {
+            "voltage_volts": 12.01,
+            "status": "Normal"
+          },
+          "2.5V": {
+            "voltage_volts": 2.5,
+            "status": "Normal"
+          },
+          "1.05V": {
+            "voltage_volts": 1.08,
+            "status": "Normal"
+          },
+          "1.2V": {
+            "voltage_volts": 1.19,
+            "status": "Normal"
+          },
+          "1.8V": {
+            "voltage_volts": 1.81,
+            "status": "Normal"
+          },
+          "0.75V": {
+            "voltage_volts": 0.75,
+            "status": "Normal"
+          },
+          "1V": {
+            "voltage_volts": 1.0,
+            "status": "Normal"
+          },
+          "3.3V": {
+            "voltage_volts": 3.28,
+            "status": "Normal"
+          },
+          "5V": {
+            "voltage_volts": 4.92,
+            "status": "Normal"
+          }
+        },
+        "fans": {
+          "1": {
+            "operation": "Normal",
+            "speed_percent": 53
+          },
+          "2": {
+            "operation": "Failed"
+          },
+          "3": {
+            "operation": "Normal",
+            "speed_percent": 54
+          }
+        },
+        "alert_settings": {
+          "Board temperature": {
+            "temperature_warning": "Enabled",
+            "high_threshold_celsius": 90,
+            "low_threshold_celsius": -40
+          },
+          "Inlet temperature": {
+            "temperature_warning": "Enabled",
+            "high_threshold_celsius": 80,
+            "low_threshold_celsius": -40
+          }
+        },
+        "board_temperature": "Normal",
+        "temperatures": {
+          "Board temperature": {
+            "reading": 45,
+            "unit": "C",
+            "state": "Normal"
+          },
+          "Inlet temperature": {
+            "reading": 0,
+            "unit": "C",
+            "state": "Normal"
+          }
+        },
+        "events": {
+          "1": {
+            "event": "Environmental monitor",
+            "state": "started",
+            "time": "23:59:22 UTC Mon Aug 24 2015"
+          },
+          "2": {
+            "event": "Environmental monitor",
+            "state": "enabled",
+            "time": "23:59:22 UTC Mon Aug 24 2015"
+          },
+          "4148": {
+            "event": "12AV Power supply",
+            "state": "failed",
+            "time": "12:50:22 MEXICO Thu Mar 4 2021"
+          },
+          "1824": {
+            "event": "Fan",
+            "state": "2 fail",
+            "time": "04:01:40 CDT Mon Aug 23 2021"
+          }
+        },
+        "alarm_contacts": {
+          "1": "asserted",
+          "2": "asserted",
+          "3": "not asserted",
+          "4": "asserted"
         }
       }
     }

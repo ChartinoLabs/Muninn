@@ -8,13 +8,13 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Inventory component name.",
+          "key_description": "Inventory component name, or serial number when NAME is empty.",
           "value": {
             "name": "InventoryItem",
             "fields": {
               "name": {
                 "type": "str",
-                "required": true,
+                "required": false,
                 "description": null
               },
               "description": {
@@ -52,7 +52,7 @@
         "type": {
           "type": "dict",
           "key": "str",
-          "key_description": "Inventory component name.",
+          "key_description": "Inventory component name, or serial number when NAME is empty.",
           "value": {
             "type": "dict",
             "key": "str",
@@ -504,6 +504,19 @@
             "pid": "NM-1FE-TX=",
             "vid": "1.0",
             "serial_number": "7720321"
+          }
+        }
+      }
+    },
+    {
+      "name": "Chassis with an empty name and product ID",
+      "input": "NAME: \"\", DESCR: \"7206VXR chassis, Hw Serial#: 34942674, Hw Revision: B\"\nPID:                   , VID: 2.11, SN: 34942674\n",
+      "expected": {
+        "inventory": {
+          "34942674": {
+            "description": "7206VXR chassis, Hw Serial#: 34942674, Hw Revision: B",
+            "vid": "2.11",
+            "serial_number": "34942674"
           }
         }
       }

@@ -46,6 +46,11 @@
                 "type": "str",
                 "required": false,
                 "description": null
+              },
+              "reserved_scale_marker": {
+                "type": "str",
+                "required": false,
+                "description": null
               }
             }
           }
@@ -263,6 +268,113 @@
           "(*) values can be modified by sdm cli",
           "The proposed values will take effect post reload."
         ]
+      }
+    },
+    {
+      "name": "Current and proposed reserved scales with resource totals",
+      "input": "Showing SDM Template Info\n\nThis is the Custom template.\n\nFeature-Name                                        Reserved-Scale\nUnicast MAC addresses*                              131072 (current) - 262144 (proposed)\n  Resource-Programmed: EM\nFIB Host Route*                                     131072 (current) - 262144 (proposed)\n  Resource-Programmed: EM\nOG/SGACL Hosts/Cells*                               32768  (current) - 32768  (proposed)\n  Resource-Programmed: EM\nMax MPLS Label*                                     0      (current) - 0      (proposed)\n  Resource-Programmed: EM\nL3 Multicast entries*                               32768  (current) - 32768  (proposed) (**)\nL2 Multicast entries*                               16384  (current) - 16384  (proposed) (**)\nNumber of VLANs                                     4094 (**)\nOverflow Unicast MAC addresses                      512 (**)\nOverflow L2 Multicast entries                       512 (**)\nOverflow L3 Multicast entries                       512 (**)\nIpv4/Ipv6 shared unicast routes                     262144 (**)\nOverflow shared unicast routes                      2000000 (**)\nSTP Instances                                       4094 (**)\nTunnels                                             1024 (**)\nVRF                                                 3840 (**)\nMax MPLS VPN Routes Per-Vrf label mode              2000000 (**)\nMax MPLS VPN Routes Per-Prefix label mode           65536 (**)\nMax L3 adjacency                                    131072 (**)\nMax L3 Interface                                    8192 (**)\nMax MPLS TE TUNNEL                                  4096 (**)\n\n(**) - SDM library is referred to only obtain scale\n\nResource scale information \nEM                                                  622592",
+      "expected": {
+        "template": "Custom",
+        "features": {
+          "Unicast MAC addresses": {
+            "current": 131072,
+            "proposed": 262144,
+            "marker": "*",
+            "resource_programmed": "EM"
+          },
+          "FIB Host Route": {
+            "current": 131072,
+            "proposed": 262144,
+            "marker": "*",
+            "resource_programmed": "EM"
+          },
+          "OG/SGACL Hosts/Cells": {
+            "current": 32768,
+            "proposed": 32768,
+            "marker": "*",
+            "resource_programmed": "EM"
+          },
+          "Max MPLS Label": {
+            "current": 0,
+            "proposed": 0,
+            "marker": "*",
+            "resource_programmed": "EM"
+          },
+          "L3 Multicast entries": {
+            "current": 32768,
+            "proposed": 32768,
+            "marker": "*",
+            "reserved_scale_marker": "**"
+          },
+          "L2 Multicast entries": {
+            "current": 16384,
+            "proposed": 16384,
+            "marker": "*",
+            "reserved_scale_marker": "**"
+          },
+          "Number of VLANs": {
+            "reserved_scale": 4094,
+            "marker": "**"
+          },
+          "Overflow Unicast MAC addresses": {
+            "reserved_scale": 512,
+            "marker": "**"
+          },
+          "Overflow L2 Multicast entries": {
+            "reserved_scale": 512,
+            "marker": "**"
+          },
+          "Overflow L3 Multicast entries": {
+            "reserved_scale": 512,
+            "marker": "**"
+          },
+          "Ipv4/Ipv6 shared unicast routes": {
+            "reserved_scale": 262144,
+            "marker": "**"
+          },
+          "Overflow shared unicast routes": {
+            "reserved_scale": 2000000,
+            "marker": "**"
+          },
+          "STP Instances": {
+            "reserved_scale": 4094,
+            "marker": "**"
+          },
+          "Tunnels": {
+            "reserved_scale": 1024,
+            "marker": "**"
+          },
+          "VRF": {
+            "reserved_scale": 3840,
+            "marker": "**"
+          },
+          "Max MPLS VPN Routes Per-Vrf label mode": {
+            "reserved_scale": 2000000,
+            "marker": "**"
+          },
+          "Max MPLS VPN Routes Per-Prefix label mode": {
+            "reserved_scale": 65536,
+            "marker": "**"
+          },
+          "Max L3 adjacency": {
+            "reserved_scale": 131072,
+            "marker": "**"
+          },
+          "Max L3 Interface": {
+            "reserved_scale": 8192,
+            "marker": "**"
+          },
+          "Max MPLS TE TUNNEL": {
+            "reserved_scale": 4096,
+            "marker": "**"
+          }
+        },
+        "notes": [
+          "(**) - SDM library is referred to only obtain scale"
+        ],
+        "resources": {
+          "EM": 622592
+        }
       }
     }
   ]

@@ -4,6 +4,11 @@
   "schema": {
     "name": "ShowMonitorCaptureBufferDetailedResult",
     "fields": {
+      "capture_point": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
       "frames": {
         "type": {
           "type": "dict",
@@ -175,6 +180,11 @@
                       "type": "str",
                       "required": true,
                       "description": null
+                    },
+                    "trailer": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
                     }
                   }
                 },
@@ -326,6 +336,11 @@
                       "required": true,
                       "description": null
                     },
+                    "payload_bytes": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
                     "checksum": {
                       "type": "str",
                       "required": true,
@@ -445,6 +460,472 @@
                       },
                       "required": false,
                       "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "dhcp": {
+                "type": {
+                  "name": "Dhcp",
+                  "fields": {
+                    "message": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "message_type": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "hardware_type": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "hardware_address_length": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "hops": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "transaction_id": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "seconds_elapsed": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "bootp_flags": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "bits": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Decoded bit field label.",
+                        "value": {
+                          "type": "ref",
+                          "name": "Bits"
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "client_ip_address": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "your_client_ip_address": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "next_server_ip_address": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "relay_agent_ip_address": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "client_mac_address": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "client_hardware_address_padding": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "magic_cookie": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "options": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "DHCP option number.",
+                        "value": {
+                          "name": "DhcpOption",
+                          "fields": {
+                            "name": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "length": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "value": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "seconds": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "option_end": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    },
+                    "padding": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "netflow": {
+                "type": {
+                  "name": "NetFlow",
+                  "fields": {
+                    "version": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "count": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "sys_uptime_seconds": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "timestamp": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "current_secs": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "flow_sequence": {
+                      "type": "int",
+                      "required": true,
+                      "description": null
+                    },
+                    "source_id": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "flow_sets": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "FlowSet number in the packet.",
+                        "value": {
+                          "name": "FlowSet",
+                          "fields": {
+                            "id": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "flow_set_id": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "flow_set_length": {
+                              "type": "int",
+                              "required": true,
+                              "description": null
+                            },
+                            "template": {
+                              "type": {
+                                "name": "FlowTemplate",
+                                "fields": {
+                                  "template_id": {
+                                    "type": "str",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "field_count": {
+                                    "type": "int",
+                                    "required": true,
+                                    "description": null
+                                  },
+                                  "fields": {
+                                    "type": {
+                                      "type": "dict",
+                                      "key": "str",
+                                      "key_description": "Field number within the template.",
+                                      "value": {
+                                        "name": "TemplateField",
+                                        "fields": {
+                                          "name": {
+                                            "type": "str",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "type": {
+                                            "type": "int",
+                                            "required": true,
+                                            "description": null
+                                          },
+                                          "length": {
+                                            "type": "int",
+                                            "required": true,
+                                            "description": null
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "required": true,
+                                    "description": null
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "flow_count": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "template_frame": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "flows": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Flow number within the data FlowSet.",
+                                "value": {
+                                  "name": "Flow",
+                                  "fields": {
+                                    "src_addr": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "dst_addr": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "dst_port": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "tcp_flags": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "bits": {
+                                      "type": {
+                                        "type": "dict",
+                                        "key": "str",
+                                        "key_description": "Decoded bit field label.",
+                                        "value": {
+                                          "type": "ref",
+                                          "name": "Bits"
+                                        }
+                                      },
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "octets": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "packets": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "ip_version": {
+                                      "type": "int",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "ip_tos": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    },
+                                    "protocol": {
+                                      "type": "str",
+                                      "required": true,
+                                      "description": null
+                                    }
+                                  }
+                                }
+                              },
+                              "required": false,
+                              "description": null
+                            },
+                            "padding": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": true,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "lldp": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "LLDP TLV type number.",
+                  "value": {
+                    "name": "LldpTlv",
+                    "fields": {
+                      "heading": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "bits": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Decoded bit field label.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Bits"
+                          }
+                        },
+                        "required": true,
+                        "description": null
+                      },
+                      "length": {
+                        "type": "int",
+                        "required": true,
+                        "description": null
+                      },
+                      "fields": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "LLDP field label within the TLV.",
+                          "value": {
+                            "type": "union",
+                            "options": [
+                              "str",
+                              "int"
+                            ]
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "capabilities": {
+                        "type": {
+                          "name": "Capabilities",
+                          "fields": {
+                            "value": {
+                              "type": "str",
+                              "required": true,
+                              "description": null
+                            },
+                            "bits": {
+                              "type": {
+                                "type": "dict",
+                                "key": "str",
+                                "key_description": "Decoded bit field label.",
+                                "value": {
+                                  "type": "ref",
+                                  "name": "Bits"
+                                }
+                              },
+                              "required": true,
+                              "description": null
+                            }
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "enabled_capabilities": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Capabilities"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "auto_negotiation_support_status": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Capabilities"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "pmd_auto_negotiation_advertised_capability": {
+                        "type": {
+                          "type": "ref",
+                          "name": "Capabilities"
+                        },
+                        "required": false,
+                        "description": null
+                      },
+                      "inverse_bitorder": {
+                        "type": {
+                          "type": "dict",
+                          "key": "str",
+                          "key_description": "Decoded bit field label.",
+                          "value": {
+                            "type": "ref",
+                            "name": "Bits"
+                          }
+                        },
+                        "required": false,
+                        "description": null
+                      }
                     }
                   }
                 },

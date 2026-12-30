@@ -169,6 +169,14 @@
                 "required": false,
                 "description": null
               },
+              "asic_temperature": {
+                "type": {
+                  "type": "ref",
+                  "name": "TemperatureEntry"
+                },
+                "required": false,
+                "description": null
+              },
               "outlet_temperature": {
                 "type": {
                   "type": "ref",
@@ -195,7 +203,17 @@
                     "fields": {
                       "status": {
                         "type": "str",
-                        "required": true,
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "voltage_volts": {
+                        "type": "int",
+                        "required": false,
                         "description": null
                       },
                       "pid": {
@@ -240,7 +258,88 @@
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "contacts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "External alarm contact number.",
+          "value": {
+            "name": "AlarmContact",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "severity": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trigger": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "supervisor": {
+        "type": {
+          "name": "SupervisorTemperatureEntry",
+          "fields": {
+            "temperature_value": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "temperature_state": {
+              "type": "str",
+              "required": false,
+              "description": null
+            },
+            "yellow_threshold": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "red_threshold": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "critical_threshold": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply slot letter.",
+          "value": {
+            "type": "ref",
+            "name": "PowerSupplyEntry"
+          }
+        },
+        "required": false,
         "description": null
       }
     }

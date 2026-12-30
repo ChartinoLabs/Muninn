@@ -62,6 +62,16 @@
                 "required": false,
                 "description": null
               },
+              "stack_total_input_power": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "power_supply_auto_off": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
               "switch": {
                 "type": {
                   "name": "SwitchPowerDetail",
@@ -113,6 +123,16 @@
                         "key_description": "StackPower port number.",
                         "value": "str"
                       },
+                      "required": false,
+                      "description": null
+                    },
+                    "auto_off": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "capacity": {
+                      "type": "int",
                       "required": false,
                       "description": null
                     }
@@ -218,6 +238,110 @@
                 "2": "0000.0000.0000"
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "name": "Named power stacks with input power and automatic shutoff details",
+      "input": "Power Stack                      Stack   Stack    Total   Rsvd    Alloc   Sw_Avail Num  Num\n    Name                             Mode    Topolgy  Pwr(W)  Pwr(W)  Pwr(W)   Pwr(W)  SW   PS\n    --------------------             ------  -------  ------  ------  ------  ------  ----- -----\n    Powerstack-Ring-1                SP-PS   Stndaln  1100    0       235     865       1    1   \n    Powerstack-Ring-1-1              SP-PS   Stndaln  1100    0       575     525       1    1   \n    Powerstack-Ring-1-2              SP-PS   Stndaln  1100    0       365     735       1    1   \n\nPower stack name: Powerstack-Ring-1\n    Stack mode: Power sharing\n    Stack topology: Standalone\n    Stack total input power: 4400\n    Power Supply auto-off: Enable\n    Switch 3:\n        Power budget: 955\n        Power allocated: 235\n        Low port priority value: 22\n        High port priority value: 13\n        Switch priority value: 4\n        Port 1 status: Shut\n        Port 2 status: Shut\n        Neighbor on port 1: 0000.0000.0000\n        Neighbor on port 2: 0000.0000.0000\n        Auto off: FEP B auto offlined, capacity: 350 \n\nPower stack name: Powerstack-Ring-1-1\n    Stack mode: Power sharing\n    Stack topology: Standalone\n    Stack total input power: 4400\n    Power Supply auto-off: Enable\n    Switch 1:\n        Power budget: 1100\n        Power allocated: 575\n        Low port priority value: 22\n        High port priority value: 13\n        Switch priority value: 4\n        Port 1 status: Shut\n        Port 2 status: Shut\n        Neighbor on port 1: 0000.0000.0000\n        Neighbor on port 2: 0000.0000.0000\n        Auto off: FEP B auto offlined, capacity: 1100 \n\nPower stack name: Powerstack-Ring-1-2\n    Stack mode: Power sharing\n    Stack topology: Standalone\n    Stack total input power: 4400\n    Power Supply auto-off: Enable\n    Switch 2:\n        Power budget: 1100\n        Power allocated: 365\n        Low port priority value: 22\n        High port priority value: 13\n        Switch priority value: 4\n        Port 1 status: Shut\n        Port 2 status: Shut\n        Neighbor on port 1: 0000.0000.0000\n        Neighbor on port 2: 0000.0000.0000\n        Auto off: FEP B auto offlined, capacity: 1100 ",
+      "expected": {
+        "power_stacks": {
+          "Powerstack-Ring-1": {
+            "summary_mode": "SP-PS",
+            "summary_topology": "Stndaln",
+            "total_power": 1100,
+            "reserved_power": 0,
+            "allocated_power": 235,
+            "switch_available_power": 865,
+            "num_switches": 1,
+            "num_power_supplies": 1,
+            "switch": {
+              "switch_number": 3,
+              "power_budget": 955,
+              "power_allocated": 235,
+              "low_port_priority_value": 22,
+              "high_port_priority_value": 13,
+              "switch_priority_value": 4,
+              "port_status": {
+                "1": "Shut",
+                "2": "Shut"
+              },
+              "neighbor_on_port": {
+                "1": "0000.0000.0000",
+                "2": "0000.0000.0000"
+              },
+              "auto_off": "FEP B auto offlined",
+              "capacity": 350
+            },
+            "stack_mode": "Power sharing",
+            "stack_topology": "Standalone",
+            "stack_total_input_power": 4400,
+            "power_supply_auto_off": "Enable"
+          },
+          "Powerstack-Ring-1-1": {
+            "summary_mode": "SP-PS",
+            "summary_topology": "Stndaln",
+            "total_power": 1100,
+            "reserved_power": 0,
+            "allocated_power": 575,
+            "switch_available_power": 525,
+            "num_switches": 1,
+            "num_power_supplies": 1,
+            "switch": {
+              "switch_number": 1,
+              "power_budget": 1100,
+              "power_allocated": 575,
+              "low_port_priority_value": 22,
+              "high_port_priority_value": 13,
+              "switch_priority_value": 4,
+              "port_status": {
+                "1": "Shut",
+                "2": "Shut"
+              },
+              "neighbor_on_port": {
+                "1": "0000.0000.0000",
+                "2": "0000.0000.0000"
+              },
+              "auto_off": "FEP B auto offlined",
+              "capacity": 1100
+            },
+            "stack_mode": "Power sharing",
+            "stack_topology": "Standalone",
+            "stack_total_input_power": 4400,
+            "power_supply_auto_off": "Enable"
+          },
+          "Powerstack-Ring-1-2": {
+            "summary_mode": "SP-PS",
+            "summary_topology": "Stndaln",
+            "total_power": 1100,
+            "reserved_power": 0,
+            "allocated_power": 365,
+            "switch_available_power": 735,
+            "num_switches": 1,
+            "num_power_supplies": 1,
+            "switch": {
+              "switch_number": 2,
+              "power_budget": 1100,
+              "power_allocated": 365,
+              "low_port_priority_value": 22,
+              "high_port_priority_value": 13,
+              "switch_priority_value": 4,
+              "port_status": {
+                "1": "Shut",
+                "2": "Shut"
+              },
+              "neighbor_on_port": {
+                "1": "0000.0000.0000",
+                "2": "0000.0000.0000"
+              },
+              "auto_off": "FEP B auto offlined",
+              "capacity": 1100
+            },
+            "stack_mode": "Power sharing",
+            "stack_topology": "Standalone",
+            "stack_total_input_power": 4400,
+            "power_supply_auto_off": "Enable"
           }
         }
       }

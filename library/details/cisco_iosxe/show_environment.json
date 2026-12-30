@@ -6,7 +6,7 @@
     "fields": {
       "critical_alarms": {
         "type": "int",
-        "required": true,
+        "required": false,
         "description": null
       },
       "major_alarms": {
@@ -38,7 +38,7 @@
                 },
                 "reading": {
                   "type": "int",
-                  "required": true,
+                  "required": false,
                   "description": null
                 },
                 "unit": {
@@ -103,7 +103,141 @@
             }
           }
         },
-        "required": true,
+        "required": false,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power rail label, such as 12AV.",
+          "value": {
+            "name": "PowerSupply",
+            "fields": {
+              "voltage_volts": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "fans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Fan number.",
+          "value": {
+            "name": "Fan",
+            "fields": {
+              "operation": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "speed_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "alert_settings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Sensor name.",
+          "value": {
+            "name": "TemperatureAlert",
+            "fields": {
+              "temperature_warning": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "high_threshold_celsius": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "low_threshold_celsius": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "board_temperature": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "temperatures": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Sensor name.",
+          "value": {
+            "type": "ref",
+            "name": "SensorEntry"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "events": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Entry sequence number.",
+          "value": {
+            "name": "MonitorEvent",
+            "fields": {
+              "event": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "time": {
+                "type": "str",
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "alarm_contacts": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "External alarm contact number.",
+          "value": "str"
+        },
+        "required": false,
         "description": null
       }
     }
