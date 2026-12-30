@@ -29,6 +29,7 @@ class VlanSettingsModel(MuninnModel):
     igmpv1_v2_report_suppression: str | None = None
     igmpv3_report_suppression: str | None = None
     link_local_groups_suppression: str | None = None
+    igmp_source_ip_proxy: str | None = None
     lookup_mode: str | None = None
     querier: str | None = None
     querier_address: str | None = None

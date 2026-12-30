@@ -1,10 +1,12 @@
 """Parser for 'show license usage' command on NX-OS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict, cast
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers._fields import labeled_fields
+from muninn.parsers.nxos._cli import insert, lines
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -18,8 +20,12 @@ LicensedFeature = Annotated[str, SchemaDoc("Licensed feature name.")]
 class LicenseEntry(TypedDict):
     """Schema for a single license entry."""
 
-    installed: bool
-    status: str
+    installed: NotRequired[bool]
+    description: NotRequired[str]
+    version: NotRequired[str]
+    enforcement_type: NotRequired[str]
+    license_type: NotRequired[str]
+    status: NotRequired[str]
     license_count: NotRequired[int]
     expiry_date: NotRequired[str]
     comments: NotRequired[str]
@@ -28,6 +34,7 @@ class LicenseEntry(TypedDict):
 class ShowLicenseUsageResult(TypedDict):
     """Schema for 'show license usage' parsed output."""
 
+    license_authorization_status: NotRequired[str]
     licenses: dict[LicensedFeature, LicenseEntry]
 
 
@@ -85,6 +92,51 @@ def _clean_comments(text: str) -> str | None:
     return text
 
 
+_LABELS = {
+    "Description": "description",
+    "Count": "license_count",
+    "Version": "version",
+    "Status": "status",
+    "Enforcement Type": "enforcement_type",
+    "License Type": "license_type",
+}
+
+
+def _license_details(rows: list[str]) -> LicenseEntry:
+    values = labeled_fields(rows, _LABELS.keys())
+    if not values:
+        raise ValueError(f"Missing license details in {rows}")
+    entry: dict[str, object] = {_LABELS[k]: v for k, v in values.items()}
+    if count := values.get("Count"):
+        if not count.isdecimal():
+            raise ValueError(f"Invalid Count: {count}")
+        entry["license_count"] = int(count)
+    return cast(LicenseEntry, entry)
+
+
+def _parse_blocks(rows: list[str]) -> ShowLicenseUsageResult:
+    """Read the authorization status followed by one block per license."""
+    result = ShowLicenseUsageResult(licenses={})
+    feature = None
+    details: list[str] = []
+    for line in rows:
+        if heading := re.fullmatch(r"\(([^()]+)\):", line):
+            if feature is None:
+                authorization = labeled_fields(details, {"Status"})
+                if "Status" in authorization:
+                    result["license_authorization_status"] = authorization["Status"]
+            else:
+                insert(result["licenses"], feature, _license_details(details), feature)
+            feature = heading[1]
+            details = []
+        else:
+            details.append(line)
+    if feature is None:
+        raise ValueError(f"No license entries in {rows}")
+    insert(result["licenses"], feature, _license_details(details), feature)
+    return result
+
+
 @register(OS.CISCO_NXOS, "show license usage")
 class ShowLicenseUsageParser(
     BaseParser["ShowLicenseUsageResult", "ShowLicenseUsageResultWithNulls"]
@@ -116,6 +168,10 @@ class ShowLicenseUsageParser(
         Raises:
             ValueError: If the output cannot be parsed.
         """
+        rows = list(lines(output, "show license usage"))
+        if rows and rows[0] == "License Authorization:":
+            return _parse_blocks(rows[1:])
+
         licenses: dict[str, LicenseEntry] = {}
 
         for line in output.splitlines():

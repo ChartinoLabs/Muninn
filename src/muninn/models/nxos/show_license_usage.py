@@ -13,8 +13,12 @@ from muninn.schema import SchemaDoc
 class LicenseEntryModel(MuninnModel):
     """Schema for a single license entry."""
 
-    installed: bool
-    status: str
+    installed: bool | None = None
+    description: str | None = None
+    version: str | None = None
+    enforcement_type: str | None = None
+    license_type: str | None = None
+    status: str | None = None
     license_count: int | None = None
     expiry_date: str | None = None
     comments: str | None = None
@@ -23,6 +27,7 @@ class LicenseEntryModel(MuninnModel):
 class ShowLicenseUsageModel(MuninnModel):
     """Schema for 'show license usage' parsed output."""
 
+    license_authorization_status: str | None = None
     licenses: dict[
         Annotated[str, SchemaDoc(text="Licensed feature name.")], LicenseEntryModel
     ]

@@ -27,6 +27,7 @@ class VlanSettingsWithNulls(TypedDict):
     igmpv1_v2_report_suppression: str | None
     igmpv3_report_suppression: str | None
     link_local_groups_suppression: str | None
+    igmp_source_ip_proxy: str | None
     lookup_mode: str | None
     querier: str | None
     querier_address: str | None

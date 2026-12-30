@@ -11,10 +11,12 @@ from muninn.schema import SchemaDoc
 class SystemInfoWithNulls(TypedDict):
     """Schema for the system information block."""
 
+    model: str | None
     description: str
     hardware_version: str
     serial_number: str
     manufacturing_date: str | None
+    epoch: str | None
 
 
 class InventoryTotalsWithNulls(TypedDict):
@@ -29,34 +31,46 @@ class InventoryTotalsWithNulls(TypedDict):
     fan_modules: int | None
     ports: int | None
     transceiver_slots: int | None
+    storage_devices: int | None
 
 
 class PowerSupplyEntryWithNulls(TypedDict):
     """Schema for a single power supply entry."""
 
-    model: str
+    model: str | None
     serial_number: str | None
 
 
 class FanModuleEntryWithNulls(TypedDict):
     """Schema for a single fan module entry."""
 
-    num_fans: int
-    model: str
+    num_fans: int | None
+    model: str | None
     serial_number: str | None
 
 
 class PortSummaryEntryWithNulls(TypedDict):
     """Schema for a port type summary entry."""
 
-    count: int
+    count: int | None
+
+
+class StorageDeviceWithNulls(TypedDict):
+    """Storage mounted on the system."""
+
+    type: str | None
+    model: str | None
+    serial_number: str | None
+    revision: str | None
+    size_gb: int | None
 
 
 class TransceiverEntryWithNulls(TypedDict):
     """Schema for a single transceiver entry."""
 
-    manufacturer: str
-    model: str
+    status: str | None
+    manufacturer: str | None
+    model: str | None
     serial_number: str | None
     revision: str | None
 
@@ -83,6 +97,13 @@ class ShowInventoryResultWithNulls(TypedDict):
                 str, SchemaDoc(text="Port type, such as `Management` or `Switched`.")
             ],
             PortSummaryEntryWithNulls,
+        ]
+        | None
+    )
+    storage_devices: (
+        dict[
+            Annotated[str, SchemaDoc(text="Storage mount path.")],
+            StorageDeviceWithNulls,
         ]
         | None
     )

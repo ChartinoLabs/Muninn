@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers._fields import cli_lines, populated
+from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -20,9 +22,11 @@ class ShowJobsAllEntry(TypedDict):
     """Schema for a single job entry."""
 
     enqueued: str
+    dequeued: NotRequired[str]
+    position_in_q: NotRequired[int]
     job_type: str
     status: str
-    result: str
+    result: NotRequired[str]
     completed: NotRequired[str]
 
 
@@ -51,6 +55,45 @@ class ShowJobsAllParser(BaseParser[ShowJobsAllResult, "ShowJobsAllResultWithNull
         r"(?:\s+(?P<completed>\S+))?"
     )
 
+    _QUEUE_HEADER = re.compile(
+        r"Enqueued\s+Dequeued\s+ID\s+PositionInQ\s+Type\s+Status\s+Result\s+Completed"
+    )
+    _QUEUE_JOB = re.compile(
+        r"(?P<enqueued>\d{4}/\d{2}/\d{2}\s+\d{2}:\d{2}:\d{2})"
+        r"(?:\s+(?P<dequeued>\d{2}:\d{2}:\d{2}|--?|N/A))?"
+        r"\s+(?P<id>\d+)(?:\s+(?P<position>\d+|--?|N/A))?"
+        r"\s+(?P<type>\S+)\s+(?P<status>\S+)"
+        r"(?:\s+(?P<result>(?!\d{2}:\d{2}:\d{2})\S+))?"
+        r"(?:\s+(?P<completed>\d{2}:\d{2}:\d{2}|--?|N/A))?"
+    )
+
+    @classmethod
+    def _queued_jobs(cls, lines: list[str]) -> ShowJobsAllResult:
+        result: ShowJobsAllResult = {}
+        for line in lines:
+            if SEPARATOR_DASH_RE.fullmatch(line):
+                continue
+            match = cls._QUEUE_JOB.fullmatch(line)
+            if not match or match["id"] in result:
+                raise ValueError(f"Invalid or repeated job: {line}")
+            entry = ShowJobsAllEntry(
+                enqueued=match["enqueued"],
+                job_type=match["type"],
+                status=match["status"],
+            )
+            if populated(match["dequeued"]):
+                entry["dequeued"] = match["dequeued"]
+            if populated(match["position"]):
+                entry["position_in_q"] = int(match["position"])
+            if populated(match["result"]):
+                entry["result"] = match["result"]
+            if populated(match["completed"]):
+                entry["completed"] = match["completed"]
+            result[match["id"]] = entry
+        if not result:
+            raise ValueError("No job entries found in output")
+        return result
+
     @classmethod
     def parse(cls, output: str) -> ShowJobsAllResult:
         """Parse 'show jobs all' output on PAN-OS.
@@ -64,6 +107,9 @@ class ShowJobsAllParser(BaseParser[ShowJobsAllResult, "ShowJobsAllResultWithNull
         Raises:
             ValueError: If no job entries are found in the output.
         """
+        lines = [line.strip() for line in cli_lines(output, "show jobs all")]
+        if lines and cls._QUEUE_HEADER.fullmatch(lines[0]):
+            return cls._queued_jobs(lines[1:])
         result: ShowJobsAllResult = {}
 
         for line in output.splitlines():

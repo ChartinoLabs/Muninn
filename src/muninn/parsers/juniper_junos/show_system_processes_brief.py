@@ -5,7 +5,11 @@ from typing import TYPE_CHECKING, ClassVar, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.juniper_junos._output import lines_for
+from muninn.parsers.linux import top
+from muninn.patterns import SEPARATOR_DASH_RE
 from muninn.registry import register
+from muninn.schema import NodeLocation
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -51,13 +55,29 @@ class SwapStats(TypedDict):
     free_mb: int
 
 
-class ShowSystemProcessesBriefResult(TypedDict):
+class NodeSummary(TypedDict):
+    """Linux top summary for one Junos Evolved node."""
+
+    time: str
+    uptime: str
+    users: int
+    load_avg_1min: float
+    load_avg_5min: float
+    load_avg_15min: float
+    processes: top.TasksSummary
+    cpu: top.CpuSummary
+    memory_mib: top.MemorySummary
+    swap_mib: top.SwapSummary
+
+
+class ShowSystemProcessesBriefResult(TypedDict, total=False):
     """Schema for 'show system processes brief' parsed output.
 
     Captures system-level resource utilization: last PID, load averages,
     uptime, process state counts, CPU percentages, memory, and swap.
     """
 
+    nodes: dict[NodeLocation, NodeSummary]
     last_pid: int
     load_avg_1min: float
     load_avg_5min: float
@@ -68,6 +88,47 @@ class ShowSystemProcessesBriefResult(TypedDict):
     cpu: CpuUsage
     memory: MemoryStats
     swap: SwapStats
+
+
+def _node_summary(rows: list[str]) -> NodeSummary:
+    """Require exactly the five top summary lines, with no process table."""
+    summary = top.parse_summary(rows)
+    return NodeSummary(
+        time=summary["current_time"],
+        uptime=summary["uptime"],
+        users=summary["users"],
+        load_avg_1min=summary["load_avg_1"],
+        load_avg_5min=summary["load_avg_5"],
+        load_avg_15min=summary["load_avg_15"],
+        processes=summary["tasks"],
+        cpu=summary["cpu"],
+        memory_mib=summary["memory"],
+        swap_mib=summary["swap"],
+    )
+
+
+def _parse_nodes(lines: list[str]) -> ShowSystemProcessesBriefResult:
+    nodes: dict[str, NodeSummary] = {}
+    rows: list[str] = []
+    node = None
+    for line in lines:
+        if SEPARATOR_DASH_RE.fullmatch(line):
+            continue
+        if heading := re.fullmatch(r"node:\s+(\S+)", line):
+            if node is not None:
+                nodes[node] = _node_summary(rows)
+            node = heading[1]
+            if node in nodes:
+                raise ValueError(f"Repeated node: {line}")
+            rows = []
+        elif node is None:
+            raise ValueError(f"Expected node heading: {line}")
+        else:
+            rows.append(line)
+    if node is None:
+        raise ValueError("Missing node heading")
+    nodes[node] = _node_summary(rows)
+    return {"nodes": nodes}
 
 
 def _parse_size_mb(value: str) -> int:
@@ -147,6 +208,9 @@ class ShowSystemProcessesBriefParser(
             ValueError: If required sections cannot be parsed.
         """
         header_match = cls._HEADER_PATTERN.search(output)
+        if not header_match and "node:" in output:
+            lines = lines_for(output, "show system processes brief")
+            return _parse_nodes([line.strip() for line in lines])
         if not header_match:
             msg = "Could not parse header line (last pid / load averages)"
             raise ValueError(msg)

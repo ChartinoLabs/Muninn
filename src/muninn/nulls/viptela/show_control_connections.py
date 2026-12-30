@@ -25,16 +25,49 @@ class ControlConnectionWithNulls(TypedDict):
     uptime: str
 
 
-class ShowControlConnectionsResultWithNulls(TypedDict):
-    """Control connections by WAN instance, then peer type, then peer system IP."""
+class EdgeConnectionWithNulls(TypedDict):
+    """A vEdge connection identified by its local transport color."""
 
-    connections: dict[
-        Annotated[str, SchemaDoc(text="WAN instance index.")],
+    protocol: str | None
+    site_id: int | None
+    domain_id: int | None
+    private_ip: str | None
+    private_port: int | None
+    public_ip: str | None
+    public_port: int | None
+    organization: str | None
+    proxy: bool | None
+    state: str | None
+    uptime: str | None
+    controller_group_id: int | None
+
+
+class ShowControlConnectionsResultWithNulls(TypedDict):
+    """Indexed connections or vEdge peers by type, system IP and local color."""
+
+    connections: (
+        dict[
+            Annotated[str, SchemaDoc(text="WAN instance index.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Peer type.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Peer system IP address.")],
+                    ControlConnectionWithNulls,
+                ],
+            ],
+        ]
+        | None
+    )
+    peers: (
         dict[
             Annotated[str, SchemaDoc(text="Peer type.")],
             dict[
                 Annotated[str, SchemaDoc(text="Peer system IP address.")],
-                ControlConnectionWithNulls,
+                dict[
+                    Annotated[str, SchemaDoc(text="Local transport color.")],
+                    EdgeConnectionWithNulls,
+                ],
             ],
-        ],
-    ]
+        ]
+        | None
+    )

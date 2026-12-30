@@ -11,8 +11,12 @@ from muninn.schema import SchemaDoc
 class LicenseEntryWithNulls(TypedDict):
     """Schema for a single license entry."""
 
-    installed: bool
-    status: str
+    installed: bool | None
+    description: str | None
+    version: str | None
+    enforcement_type: str | None
+    license_type: str | None
+    status: str | None
     license_count: int | None
     expiry_date: str | None
     comments: str | None
@@ -21,6 +25,7 @@ class LicenseEntryWithNulls(TypedDict):
 class ShowLicenseUsageResultWithNulls(TypedDict):
     """Schema for 'show license usage' parsed output."""
 
+    license_authorization_status: str | None
     licenses: dict[
         Annotated[str, SchemaDoc(text="Licensed feature name.")], LicenseEntryWithNulls
     ]

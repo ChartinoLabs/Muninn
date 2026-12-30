@@ -20,6 +20,9 @@ class MatchFieldsWithNulls(TypedDict):
     destination_port: str | None
     ether_type: str | None
     vlan: str | None
+    tcp_flags: list[str] | None
+    icmp_type: str | None
+    cos: int | None
     established: bool | None
     log: bool | None
     precedence: str | None

@@ -364,6 +364,17 @@ class _ParseState:
         return result
 
 
+def parse_summary(rows: list[str]) -> TopResult:
+    """Read a standalone top summary, as printed per node on Junos Evolved."""
+    state = _ParseState()
+    patterns = (_HEADER_RE, _TASKS_RE, _CPU_RE, _MEM_RE, _SWAP_RE)
+    for index, line in enumerate(rows):
+        if index >= len(patterns) or not patterns[index].fullmatch(line):
+            raise ValueError(f"Invalid top summary row: {line}")
+        state.handle_line(line)
+    return state.to_result()
+
+
 @register(OS.LINUX, "top")
 class TopParser(BaseParser[TopResult, "TopResultWithNulls"]):
     """Parser for 'top' command on Linux.

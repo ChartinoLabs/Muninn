@@ -28,6 +28,9 @@ class MatchFields(TypedDict, total=False):
     destination_port: str
     ether_type: str
     vlan: str
+    tcp_flags: list[str]
+    icmp_type: str
+    cos: int
     established: bool
     log: bool
     precedence: str
@@ -57,12 +60,19 @@ class ShowAccessListsResult(TypedDict):
     access_lists: dict[AddressFamily, dict[AccessListName, AccessList]]
 
 
-_ADDRESS = rf"(?:any|{IPV4_ADDRESS}(?:/\d+)?|[\da-fA-F]*:[\da-fA-F:]+/\d+)"
+_ADDRESS = (
+    rf"(?:any|addrgroup \S+|{IPV4_ADDRESS}(?:/\d+)?|[\da-fA-F]*:[\da-fA-F:]+/\d+)"
+)
+_PORT = r"(?:(?:eq|neq) \S+|range \S+ \S+)"
+_FLAG = r"(?:ack|psh|rst|fin|syn|urg)"
 _IP_RULE = re.compile(
     rf"(?P<protocol>\S+)\s+(?P<source>{_ADDRESS})"
     rf"(?:\s+(?P<source_wildcard>{IPV4_ADDRESS}))?"
-    rf"(?:\s+(?P<source_port>eq \S+))?\s+(?P<destination>{_ADDRESS})"
-    r"(?:\s+(?P<destination_port>eq \S+))?"
+    rf"(?:\s+(?P<source_port>{_PORT}))?\s+(?P<destination>{_ADDRESS})"
+    rf"(?:\s+(?P<destination_port>{_PORT}))?"
+    rf"(?:\s+(?P<tcp_flags>{_FLAG}(?:\s+{_FLAG})*))?"
+    # Prefer the common qualifiers below before consuming an ICMP type.
+    r"(?:\s+(?P<icmp_type>\S+))??"
     r"(?:\s+(?P<established>established))?(?:\s+(?P<log>log))?"
     r"(?:\s+precedence (?P<precedence>\S+))?(?:\s+ttl (?P<ttl>\d+))?"
 )
@@ -71,6 +81,7 @@ _MAC_RULE = re.compile(
     rf"\s+(?P<destination>any|{MAC_ADDRESS})"
     rf"(?:\s+(?P<destination_wildcard>{MAC_ADDRESS}))?"
     r"(?:\s+(?:vlan (?P<vlan>\d+)|(?P<ether_type>\S+)))?"
+    r"(?:\s+cos (?P<cos>\d+))?"
 )
 
 
@@ -90,14 +101,25 @@ def _entry(row: str, family: str) -> tuple[str, AccessListEntry]:
     pattern = _MAC_RULE if family == "MAC" else _IP_RULE
     if not (rule := pattern.fullmatch(body)):
         raise ValueError(f"Invalid ACL rule: {row}")
+    entry["parsed"] = _match_fields(rule, row)
+    return seq, entry
+
+
+def _match_fields(rule: re.Match[str], row: str) -> MatchFields:
     fields = {k: v for k, v in rule.groupdict().items() if v is not None}
     for key in ("log", "established"):
         if key in fields:
             fields[key] = True
-    if "ttl" in fields:
-        fields["ttl"] = int(fields["ttl"])
-    entry["parsed"] = cast(MatchFields, fields)
-    return seq, entry
+    for key in ("ttl", "cos"):
+        if key in fields:
+            fields[key] = int(fields[key])
+    if "tcp_flags" in fields:
+        if fields["protocol"] != "tcp":
+            raise ValueError(f"Unexpected TCP flags: {row}")
+        fields["tcp_flags"] = fields["tcp_flags"].split()
+    if "icmp_type" in fields and fields["protocol"] != "icmp":
+        raise ValueError(f"Unexpected ICMP type: {row}")
+    return cast(MatchFields, fields)
 
 
 @register(

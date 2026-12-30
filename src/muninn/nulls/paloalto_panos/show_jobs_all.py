@@ -12,9 +12,11 @@ class ShowJobsAllEntryWithNulls(TypedDict):
     """Schema for a single job entry."""
 
     enqueued: str
+    dequeued: str | None
+    position_in_q: int | None
     job_type: str
     status: str
-    result: str
+    result: str | None
     completed: str | None
 
 

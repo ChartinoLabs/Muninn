@@ -27,19 +27,52 @@ class ControlConnectionModel(MuninnModel):
     uptime: str
 
 
-class ShowControlConnectionsModel(MuninnModel):
-    """Control connections by WAN instance, then peer type, then peer system IP."""
+class EdgeConnectionModel(MuninnModel):
+    """A vEdge connection identified by its local transport color."""
 
-    connections: dict[
-        Annotated[str, SchemaDoc(text="WAN instance index.")],
+    protocol: str | None = None
+    site_id: int | None = None
+    domain_id: int | None = None
+    private_ip: str | None = None
+    private_port: int | None = None
+    public_ip: str | None = None
+    public_port: int | None = None
+    organization: str | None = None
+    proxy: bool | None = None
+    state: str | None = None
+    uptime: str | None = None
+    controller_group_id: int | None = None
+
+
+class ShowControlConnectionsModel(MuninnModel):
+    """Indexed connections or vEdge peers by type, system IP and local color."""
+
+    connections: (
+        dict[
+            Annotated[str, SchemaDoc(text="WAN instance index.")],
+            dict[
+                Annotated[str, SchemaDoc(text="Peer type.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Peer system IP address.")],
+                    ControlConnectionModel,
+                ],
+            ],
+        ]
+        | None
+    ) = None
+    peers: (
         dict[
             Annotated[str, SchemaDoc(text="Peer type.")],
             dict[
                 Annotated[str, SchemaDoc(text="Peer system IP address.")],
-                ControlConnectionModel,
+                dict[
+                    Annotated[str, SchemaDoc(text="Local transport color.")],
+                    EdgeConnectionModel,
+                ],
             ],
-        ],
-    ]
+        ]
+        | None
+    ) = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
