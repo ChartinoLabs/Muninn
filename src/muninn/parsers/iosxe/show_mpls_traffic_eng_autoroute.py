@@ -14,7 +14,6 @@ from ._mpls import (
     IGP_AREA,
     NUMBER,
     PLACEHOLDER,
-    IgpProcess,
     IgpProtocol,
     MplsLines,
     has_value,
@@ -26,7 +25,12 @@ if TYPE_CHECKING:
     )
 
 
-DestinationAddress = Annotated[str, SchemaDoc("Autoroute destination address.")]
+DestinationAddress = Annotated[
+    str, SchemaDoc("Autoroute destination address or IS-IS system ID.")
+]
+Process = Annotated[
+    str, SchemaDoc("IGP process, or `null` when an IS-IS destination prints none.")
+]
 
 
 class Tunnel(TypedDict):
@@ -52,12 +56,16 @@ class ShowMplsTrafficEngAutorouteResult(TypedDict):
     destinations: NotRequired[
         dict[
             DestinationAddress,
-            dict[IgpProtocol, dict[IgpProcess, dict[AreaId, Destination]]],
+            dict[IgpProtocol, dict[Process, dict[AreaId, Destination]]],
         ]
     ]
 
 
 _DESTINATION = rf"destination ({IPV4_ADDRESS}), area {IGP_AREA}, has (\d+) tunnels"
+_ISIS_DESTINATION = (
+    r"destination ([\da-fA-F]{4}(?:\.[\da-fA-F]{4}){2}\.[\da-fA-F]{2}), "
+    r"area (isis)\s+(level-\d), has (\d+) tunnels"
+)
 _TUNNEL = (
     rf"({INTERFACE_NAME})\s*\(load balancing metric {NUMBER}, "
     rf"nexthop ({IPV4_ADDRESS}|{PLACEHOLDER})\)"
@@ -100,12 +108,15 @@ class ShowMplsTrafficEngAutorouteParser(
         if status[2]:
             result["reason"] = status[2]
         while lines.line:
-            row = lines.take(_DESTINATION)
-            protocols = result.setdefault("destinations", {}).setdefault(row[1], {})
-            areas = protocols.setdefault(row[2], {}).setdefault(row[3], {})
-            if row[4] in areas:
+            if row := lines.accept(_ISIS_DESTINATION):
+                address, protocol, area, count = row.groups()
+                process = "null"
+            else:
+                row = lines.take(_DESTINATION)
+                address, protocol, process, area, count = row.groups()
+            protocols = result.setdefault("destinations", {}).setdefault(address, {})
+            areas = protocols.setdefault(protocol, {}).setdefault(process, {})
+            if area in areas:
                 raise ValueError(f"Duplicate autoroute destination: {row[0]}")
-            areas[row[4]] = Destination(
-                tunnel_count=int(row[5]), tunnels=_tunnels(lines)
-            )
+            areas[area] = Destination(tunnel_count=int(count), tunnels=_tunnels(lines))
         return result

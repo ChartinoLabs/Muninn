@@ -84,6 +84,15 @@ _COLUMNS = (
     r"\s+Encr\s+Hash\s+Auth\s+DH\s+Lifetime\s+Cap\."
 )
 _UNSET = UNSET | {"????"}
+_LEGEND = (
+    r"Codes: C - IKE configuration mode, D - Dead Peer Detection",
+    r"K - Keepalives, N - NAT-traversal",
+    r"T - cTCP encapsulation, X - IKE Extended Authentication",
+    r"psk - Preshared key, rsig - RSA signature",
+    r"renc - RSA encryption",
+)
+# Newer releases pad the I-VRF column to this width in rows, not in the heading.
+_WIDE_VRF = 33
 _ADDRESS = rf"(?:{IPV4_ADDRESS}|[a-fA-F\d.]*:[a-fA-F\d.:]+)"
 _PREFIX = rf"(?P<id>\d+)\s+(?P<local>{_ADDRESS})\s+(?P<remote>{_ADDRESS})"
 _ROW = _PREFIX + r"\s+.+"
@@ -130,6 +139,8 @@ def _columns(row: re.Match[str]) -> tuple[str, dict[str, str]]:
     if len(words) == 8 or in_vrf_column:
         vrf = words.pop(0)[0]
         status_start += len(vrf)
+    if words and words[0].start() >= vrf_start + _WIDE_VRF:
+        status_start = vrf_start + _WIDE_VRF
     if not words or len(words) > len(_FIELDS):
         raise ValueError(f"Malformed ISAKMP columns: {row[0]}")
     if len(words) == len(_FIELDS):
@@ -255,6 +266,8 @@ class ShowCryptoIsakmpSaDetailParser(
     def parse(cls, output: str) -> ShowCryptoIsakmpSaDetailResult:
         """Preserve empty family sections alongside populated ones."""
         lines = Lines(command_body(output, cls.command))
+        for legend in _LEGEND:
+            lines.take(legend)
         result = ShowCryptoIsakmpSaDetailResult()
         if lines.take("IPv4 Crypto ISAKMP SA"):
             result["ipv4_sa"] = _family(lines)

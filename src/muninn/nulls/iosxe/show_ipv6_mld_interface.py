@@ -23,6 +23,7 @@ class InterfaceWithNulls(TypedDict):
     internet_address: str | None
     mld: str | None
     version: int | None
+    query_robustness: int | None
     query_interval_seconds: int | None
     querier_timeout_seconds: int | None
     max_query_response_time_seconds: int | None

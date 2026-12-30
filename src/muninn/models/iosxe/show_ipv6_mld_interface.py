@@ -25,6 +25,7 @@ class InterfaceModel(MuninnModel):
     internet_address: str | None = None
     mld: str | None = None
     version: int | None = None
+    query_robustness: int | None = None
     query_interval_seconds: int | None = None
     querier_timeout_seconds: int | None = None
     max_query_response_time_seconds: int | None = None

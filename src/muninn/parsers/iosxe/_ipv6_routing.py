@@ -45,6 +45,8 @@ def interfaces(rows: list[str]) -> tuple[list[str], list[str]]:
     """Return the listed interfaces and the subset marked passive."""
     names: list[str] = []
     passive: list[str] = []
+    if rows == ["None"]:
+        return names, passive
     for line in rows:
         match = re.fullmatch(rf"({INTERFACE_NAME})( \(passive\))?", line)
         if not match or (name := interface(match[1])) in names:

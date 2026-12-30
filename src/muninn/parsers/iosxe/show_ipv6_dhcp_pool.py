@@ -38,6 +38,7 @@ class Pool(TypedDict):
     """DHCPv6 pool configuration and client count."""
 
     address_allocation_prefixes: NotRequired[dict[Prefix, AllocationPrefix]]
+    dns_servers: NotRequired[list[str]]
     domain_names: NotRequired[list[str]]
     active_clients: NotRequired[int]
 
@@ -71,6 +72,10 @@ def _pool(lines: list[str]) -> Pool:
             prefixes = pool.setdefault("address_allocation_prefixes", {})
             check_new(prefixes, match[1], line)
             prefixes[match[1]] = _prefix(match)
+        elif match := re.fullmatch(rf"DNS server:\s*({IPV6})", line):
+            servers = pool.setdefault("dns_servers", [])
+            check_new(servers, match[1], line)
+            servers.append(match[1])
         elif match := re.fullmatch(r"Domain name:\s*(\S*|(?i:not set))", line):
             if not missing(match[1]):
                 domains = pool.setdefault("domain_names", [])

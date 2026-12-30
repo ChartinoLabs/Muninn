@@ -35,13 +35,18 @@ class ShowMplsTrafficEngFastRerouteDatabaseResultWithNulls(TypedDict):
     tunnel_head_ends: dict[
         Annotated[str, SchemaDoc(text="Interface name.")], TunnelProtectionWithNulls
     ]
-    prefixes: dict[
-        Annotated[str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")],
+    prefixes: (
         dict[
-            Annotated[str, SchemaDoc(text="Interface name.")],
-            dict[
-                Annotated[str, SchemaDoc(text="Incoming MPLS label.")],
-                ProtectionWithNulls,
+            Annotated[
+                str, SchemaDoc(text="IPv4 or IPv6 prefix, such as `10.0.0.0/8`.")
             ],
-        ],
-    ]
+            dict[
+                Annotated[str, SchemaDoc(text="Interface name.")],
+                dict[
+                    Annotated[str, SchemaDoc(text="Incoming MPLS label.")],
+                    ProtectionWithNulls,
+                ],
+            ],
+        ]
+        | None
+    )

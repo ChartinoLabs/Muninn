@@ -20,7 +20,7 @@ class RedistributionWithNulls(TypedDict):
 
 
 class RipProcessWithNulls(TypedDict):
-    """RIP settings, counters, interfaces and redistribution in one VRF."""
+    """RIP settings, counters, interfaces and redistribution in one process or VRF."""
 
     port: int | None
     multicast_group: str | None
@@ -54,6 +54,13 @@ class RipProcessWithNulls(TypedDict):
 
 
 class ShowIpv6RipResultWithNulls(TypedDict):
-    """IPv6 RIP status by VRF."""
+    """IPv6 RIP status by process name or VRF, depending on the printed heading."""
 
-    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], RipProcessWithNulls]
+    processes: (
+        dict[
+            Annotated[str, SchemaDoc(text="IPv6 RIP process name.")],
+            RipProcessWithNulls,
+        ]
+        | None
+    )
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], RipProcessWithNulls] | None

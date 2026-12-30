@@ -22,7 +22,7 @@ class RedistributionModel(MuninnModel):
 
 
 class RipProcessModel(MuninnModel):
-    """RIP settings, counters, interfaces and redistribution in one VRF."""
+    """RIP settings, counters, interfaces and redistribution in one process or VRF."""
 
     port: int | None = None
     multicast_group: str | None = None
@@ -56,9 +56,15 @@ class RipProcessModel(MuninnModel):
 
 
 class ShowIpv6RipModel(MuninnModel):
-    """IPv6 RIP status by VRF."""
+    """IPv6 RIP status by process name or VRF, depending on the printed heading."""
 
-    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], RipProcessModel]
+    processes: (
+        dict[Annotated[str, SchemaDoc(text="IPv6 RIP process name.")], RipProcessModel]
+        | None
+    ) = None
+    vrfs: dict[Annotated[str, SchemaDoc(text="VRF name.")], RipProcessModel] | None = (
+        None
+    )
 
     @classmethod
     def parse(cls, output: str) -> Self:
