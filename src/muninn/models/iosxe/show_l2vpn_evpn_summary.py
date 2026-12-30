@@ -82,6 +82,7 @@ class ShowL2vpnEvpnSummaryModel(MuninnModel):
     label_allocation_mode: str | None = None
     global_replication_type: str | None = None
     arp_nd_flooding_suppression: str | None = None
+    dhcp_relay_flooding_suppression: str | None = None
     connectivity_to_core: str | None = None
     bgp_core_status: str | None = None
     core_link_status: str | None = None
@@ -103,6 +104,7 @@ class ShowL2vpnEvpnSummaryModel(MuninnModel):
     multihoming_l2_access_bringup_rate: BringupRateModel | None = None
     ip_local_learning_tracking: str | None = None
     global_ip_local_learn: str | None = None
+    global_subnet_slicing: str | None = None
     ip_local_learning_limits_per_mac: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],

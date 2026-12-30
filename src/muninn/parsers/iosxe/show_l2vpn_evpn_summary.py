@@ -82,6 +82,7 @@ class ShowL2vpnEvpnSummaryResult(TypedDict):
     label_allocation_mode: NotRequired[str]
     global_replication_type: NotRequired[str]
     arp_nd_flooding_suppression: NotRequired[str]
+    dhcp_relay_flooding_suppression: NotRequired[str]
     connectivity_to_core: NotRequired[str]
     bgp_core_status: NotRequired[str]
     core_link_status: NotRequired[str]
@@ -103,6 +104,7 @@ class ShowL2vpnEvpnSummaryResult(TypedDict):
     multihoming_l2_access_bringup_rate: NotRequired[BringupRate]
     ip_local_learning_tracking: NotRequired[str]
     global_ip_local_learn: NotRequired[str]
+    global_subnet_slicing: NotRequired[str]
     ip_local_learning_limits_per_mac: NotRequired[dict[AddressFamily, int]]
     ip_local_learning_timers: NotRequired[LearningTimers]
     auto_route_target: NotRequired[str]
@@ -153,6 +155,7 @@ _FIELDS: Fields = {
     "Label Allocation Mode": ("label_allocation_mode", str),
     "Global Replication Type": ("global_replication_type", str),
     "ARP/ND Flooding Suppression": ("arp_nd_flooding_suppression", str),
+    "DHCP Relay Flooding Suppression": ("dhcp_relay_flooding_suppression", str),
     "Connectivity to Core": ("connectivity_to_core", str),
     "BGP core status": ("bgp_core_status", str),
     "Core link status": ("core_link_status", str),
@@ -178,6 +181,7 @@ _FIELDS: Fields = {
     ),
     "IP local learning tracking": ("ip_local_learning_tracking", str),
     "Global IP Local Learn": ("global_ip_local_learn", str),
+    "Global Subnet Slicing": ("global_subnet_slicing", str),
     "Auto route-target": ("auto_route_target", str),
     "Advertise Multicast": ("advertise_multicast", str),
     "Global Anycast Gateway MAC": ("global_anycast_gateway_mac", str),

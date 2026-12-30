@@ -80,6 +80,7 @@ class ShowL2vpnEvpnSummaryResultWithNulls(TypedDict):
     label_allocation_mode: str | None
     global_replication_type: str | None
     arp_nd_flooding_suppression: str | None
+    dhcp_relay_flooding_suppression: str | None
     connectivity_to_core: str | None
     bgp_core_status: str | None
     core_link_status: str | None
@@ -101,6 +102,7 @@ class ShowL2vpnEvpnSummaryResultWithNulls(TypedDict):
     multihoming_l2_access_bringup_rate: BringupRateWithNulls | None
     ip_local_learning_tracking: str | None
     global_ip_local_learn: str | None
+    global_subnet_slicing: str | None
     ip_local_learning_limits_per_mac: (
         dict[
             Annotated[str, SchemaDoc(text="Address family, such as `IPv4 Unicast`.")],

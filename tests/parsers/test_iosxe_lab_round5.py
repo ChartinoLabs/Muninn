@@ -159,11 +159,20 @@ def test_isakmp_turned_off(runtime: Muninn, command: str) -> None:
         runtime.parse("iosxe", "show version", "ISAKMP is turned off")
 
 
-def test_evpn_nve_status(runtime: Muninn) -> None:
-    """Routers print the NVE status next to the core status."""
-    text = _capture("show_l2vpn_evpn_summary/003_multihoming").replace(
-        "  MAC Duplication", "  NVE status: UP\n  MAC Duplication", 1
-    )
+@pytest.mark.parametrize(
+    ("label", "key"),
+    [
+        ("NVE status", "nve_status"),
+        ("Global Subnet Slicing", "global_subnet_slicing"),
+        ("DHCP Relay Flooding Suppression", "dhcp_relay_flooding_suppression"),
+    ],
+)
+def test_evpn_summary_settings(runtime: Muninn, label: str, key: str) -> None:
+    """Some platforms and releases print more global settings."""
+    text = _capture("show_l2vpn_evpn_summary/003_multihoming")
     result = runtime.parse("iosxe", "show l2vpn evpn summary", text)
-    assert result["nve_status"] == "UP"
-    assert result["bgp_core_status"] == "UP"
+    text = text.replace(
+        "  MAC Duplication", f"  {label}: Enabled\n  MAC Duplication", 1
+    )
+    expected = result | {key: "Enabled"}
+    assert runtime.parse("iosxe", "show l2vpn evpn summary", text) == expected
