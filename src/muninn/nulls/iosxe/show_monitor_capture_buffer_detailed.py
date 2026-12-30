@@ -31,6 +31,7 @@ class EthernetWithNulls(TypedDict):
     source: MacEndpointWithNulls
     destination: MacEndpointWithNulls
     type: str
+    trailer: str | None
 
 
 class CiscoMetadataWithNulls(TypedDict):
@@ -71,6 +72,7 @@ class UdpWithNulls(TypedDict):
     source_port: int
     destination_port: int
     length: int
+    payload_bytes: int | None
     checksum: str
     checksum_status: str | None
     stream_index: str | None
@@ -106,6 +108,148 @@ class RadiusWithNulls(TypedDict):
     length: int
     authenticator: str
     attribute_value_pairs: list[AttributeWithNulls] | None
+
+
+class DhcpOptionWithNulls(TypedDict):
+    """Option heading, length, and decoded contents."""
+
+    name: str
+    length: int | None
+    value: str | None
+    seconds: int | None
+    option_end: int | None
+
+
+class DhcpWithNulls(TypedDict):
+    """DHCP message and BOOTP fields."""
+
+    message: str
+    message_type: str
+    hardware_type: str
+    hardware_address_length: int
+    hops: int
+    transaction_id: str
+    seconds_elapsed: int
+    bootp_flags: str
+    bits: dict[
+        Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsWithNulls
+    ]
+    client_ip_address: str
+    your_client_ip_address: str
+    next_server_ip_address: str
+    relay_agent_ip_address: str
+    client_mac_address: str
+    client_hardware_address_padding: str
+    magic_cookie: str
+    options: dict[
+        Annotated[str, SchemaDoc(text="DHCP option number.")], DhcpOptionWithNulls
+    ]
+    padding: str | None
+
+
+class TemplateFieldWithNulls(TypedDict):
+    """One field of a NetFlow template."""
+
+    name: str
+    type: int
+    length: int
+
+
+class FlowTemplateWithNulls(TypedDict):
+    """Template definition and its numbered fields."""
+
+    template_id: str
+    field_count: int
+    fields: dict[
+        Annotated[str, SchemaDoc(text="Field number within the template.")],
+        TemplateFieldWithNulls,
+    ]
+
+
+class FlowWithNulls(TypedDict):
+    """One flow decoded using the displayed template."""
+
+    src_addr: str
+    dst_addr: str
+    dst_port: int
+    tcp_flags: str
+    bits: dict[
+        Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsWithNulls
+    ]
+    octets: int
+    packets: int
+    ip_version: int
+    ip_tos: str
+    protocol: str
+
+
+class FlowSetWithNulls(TypedDict):
+    """Template or data FlowSet."""
+
+    id: str
+    flow_set_id: str
+    flow_set_length: int
+    template: FlowTemplateWithNulls | None
+    flow_count: int | None
+    template_frame: str | None
+    flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Flow number within the data FlowSet.")],
+            FlowWithNulls,
+        ]
+        | None
+    )
+    padding: str | None
+
+
+class NetFlowWithNulls(TypedDict):
+    """Cisco NetFlow/IPFIX header and FlowSets."""
+
+    version: int
+    count: int
+    sys_uptime_seconds: str
+    timestamp: str
+    current_secs: int
+    flow_sequence: int
+    source_id: str
+    flow_sets: dict[
+        Annotated[str, SchemaDoc(text="FlowSet number in the packet.")],
+        FlowSetWithNulls,
+    ]
+
+
+class CapabilitiesWithNulls(TypedDict):
+    """Hexadecimal capability mask and decoded flags."""
+
+    value: str
+    bits: dict[
+        Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsWithNulls
+    ]
+
+
+class LldpTlvWithNulls(TypedDict):
+    """An LLDP TLV, including the displayed bit patterns and decoded values."""
+
+    heading: str
+    bits: dict[
+        Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsWithNulls
+    ]
+    length: int
+    fields: (
+        dict[
+            Annotated[str, SchemaDoc(text="LLDP field label within the TLV.")],
+            int | str,
+        ]
+        | None
+    )
+    capabilities: CapabilitiesWithNulls | None
+    enabled_capabilities: CapabilitiesWithNulls | None
+    auto_negotiation_support_status: CapabilitiesWithNulls | None
+    pmd_auto_negotiation_advertised_capability: CapabilitiesWithNulls | None
+    inverse_bitorder: (
+        dict[Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsWithNulls]
+        | None
+    )
 
 
 class IcmpWithNulls(TypedDict):
@@ -166,6 +310,12 @@ class FrameWithNulls(TypedDict):
     ipv4: Ipv4WithNulls | None
     udp: UdpWithNulls | None
     radius: RadiusWithNulls | None
+    dhcp: DhcpWithNulls | None
+    netflow: NetFlowWithNulls | None
+    lldp: (
+        dict[Annotated[str, SchemaDoc(text="LLDP TLV type number.")], LldpTlvWithNulls]
+        | None
+    )
     icmp: IcmpWithNulls | None
     data: PayloadWithNulls | None
 
@@ -173,6 +323,7 @@ class FrameWithNulls(TypedDict):
 class ShowMonitorCaptureBufferDetailedResultWithNulls(TypedDict):
     """Decoded frames by packet number."""
 
+    capture_point: str | None
     frames: dict[
         Annotated[str, SchemaDoc(text="Packet number in the capture.")], FrameWithNulls
     ]

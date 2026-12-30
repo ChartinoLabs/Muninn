@@ -14,10 +14,10 @@ class LineEntryWithNulls(TypedDict):
     tty: int
     type: str
     active: bool
-    uses: int
-    noise: int
-    hardware_overruns: int
-    software_overruns: int
+    uses: int | None
+    noise: int | None
+    hardware_overruns: int | None
+    software_overruns: int | None
     line: Annotated[
         int | None,
         SchemaDoc(text="Line number from the separate Line column on IOS-XE."),

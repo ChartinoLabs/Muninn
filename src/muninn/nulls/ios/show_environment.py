@@ -21,18 +21,79 @@ class SensorEntryWithNulls(TypedDict):
     """Schema for a single sensor reading."""
 
     state: str | None
-    reading: int
+    reading: int | None
     unit: str
     thresholds: ThresholdEntryWithNulls | None
+
+
+class PowerSupplyWithNulls(TypedDict):
+    """Voltage and state of one monitored rail."""
+
+    voltage_volts: float | None
+    status: str
+
+
+class FanWithNulls(TypedDict):
+    """Operation and reported fan speed."""
+
+    operation: str
+    speed_percent: int | None
+
+
+class TemperatureAlertWithNulls(TypedDict):
+    """Warning configuration for one temperature sensor."""
+
+    temperature_warning: str
+    high_threshold_celsius: int | None
+    low_threshold_celsius: int | None
+
+
+class MonitorEventWithNulls(TypedDict):
+    """An entry in the environmental monitor event log."""
+
+    event: str
+    state: str
+    time: str
 
 
 class ShowEnvironmentResultWithNulls(TypedDict):
     """Schema for 'show environment' parsed output."""
 
-    critical_alarms: int
+    critical_alarms: int | None
     major_alarms: int | None
     minor_alarms: int | None
-    sensors: dict[
-        Annotated[str, SchemaDoc(text="Slot identifier, such as `0` or `R0`.")],
-        dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryWithNulls],
-    ]
+    sensors: (
+        dict[
+            Annotated[str, SchemaDoc(text="Slot identifier, such as `0` or `R0`.")],
+            dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryWithNulls],
+        ]
+        | None
+    )
+    power_supplies: (
+        dict[
+            Annotated[str, SchemaDoc(text="Power rail label, such as 12AV.")],
+            PowerSupplyWithNulls,
+        ]
+        | None
+    )
+    fans: dict[Annotated[str, SchemaDoc(text="Fan number.")], FanWithNulls] | None
+    alert_settings: (
+        dict[Annotated[str, SchemaDoc(text="Sensor name.")], TemperatureAlertWithNulls]
+        | None
+    )
+    board_temperature: str | None
+    temperatures: (
+        dict[Annotated[str, SchemaDoc(text="Sensor name.")], SensorEntryWithNulls]
+        | None
+    )
+    events: (
+        dict[
+            Annotated[str, SchemaDoc(text="Entry sequence number.")],
+            MonitorEventWithNulls,
+        ]
+        | None
+    )
+    alarm_contacts: (
+        dict[Annotated[str, SchemaDoc(text="External alarm contact number.")], str]
+        | None
+    )

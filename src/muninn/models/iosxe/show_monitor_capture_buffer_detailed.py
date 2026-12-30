@@ -33,6 +33,7 @@ class EthernetModel(MuninnModel):
     source: MacEndpointModel
     destination: MacEndpointModel
     type: str
+    trailer: str | None = None
 
 
 class CiscoMetadataModel(MuninnModel):
@@ -71,6 +72,7 @@ class UdpModel(MuninnModel):
     source_port: int
     destination_port: int
     length: int
+    payload_bytes: int | None = None
     checksum: str
     checksum_status: str | None = None
     stream_index: str | None = None
@@ -106,6 +108,139 @@ class RadiusModel(MuninnModel):
     length: int
     authenticator: str
     attribute_value_pairs: list[AttributeModel] | None = None
+
+
+class DhcpOptionModel(MuninnModel):
+    """Option heading, length, and decoded contents."""
+
+    name: str
+    length: int | None = None
+    value: str | None = None
+    seconds: int | None = None
+    option_end: int | None = None
+
+
+class DhcpModel(MuninnModel):
+    """DHCP message and BOOTP fields."""
+
+    message: str
+    message_type: str
+    hardware_type: str
+    hardware_address_length: int
+    hops: int
+    transaction_id: str
+    seconds_elapsed: int
+    bootp_flags: str
+    bits: dict[Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsModel]
+    client_ip_address: str
+    your_client_ip_address: str
+    next_server_ip_address: str
+    relay_agent_ip_address: str
+    client_mac_address: str
+    client_hardware_address_padding: str
+    magic_cookie: str
+    options: dict[
+        Annotated[str, SchemaDoc(text="DHCP option number.")], DhcpOptionModel
+    ]
+    padding: str | None = None
+
+
+class TemplateFieldModel(MuninnModel):
+    """One field of a NetFlow template."""
+
+    name: str
+    type: int
+    length: int
+
+
+class FlowTemplateModel(MuninnModel):
+    """Template definition and its numbered fields."""
+
+    template_id: str
+    field_count: int
+    fields: dict[
+        Annotated[str, SchemaDoc(text="Field number within the template.")],
+        TemplateFieldModel,
+    ]
+
+
+class FlowModel(MuninnModel):
+    """One flow decoded using the displayed template."""
+
+    src_addr: str
+    dst_addr: str
+    dst_port: int
+    tcp_flags: str
+    bits: dict[Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsModel]
+    octets: int
+    packets: int
+    ip_version: int
+    ip_tos: str
+    protocol: str
+
+
+class FlowSetModel(MuninnModel):
+    """Template or data FlowSet."""
+
+    id: str
+    flow_set_id: str
+    flow_set_length: int
+    template: FlowTemplateModel | None = None
+    flow_count: int | None = None
+    template_frame: str | None = None
+    flows: (
+        dict[
+            Annotated[str, SchemaDoc(text="Flow number within the data FlowSet.")],
+            FlowModel,
+        ]
+        | None
+    ) = None
+    padding: str | None = None
+
+
+class NetFlowModel(MuninnModel):
+    """Cisco NetFlow/IPFIX header and FlowSets."""
+
+    version: int
+    count: int
+    sys_uptime_seconds: str
+    timestamp: str
+    current_secs: int
+    flow_sequence: int
+    source_id: str
+    flow_sets: dict[
+        Annotated[str, SchemaDoc(text="FlowSet number in the packet.")], FlowSetModel
+    ]
+
+
+class CapabilitiesModel(MuninnModel):
+    """Hexadecimal capability mask and decoded flags."""
+
+    value: str
+    bits: dict[Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsModel]
+
+
+class LldpTlvModel(MuninnModel):
+    """An LLDP TLV, including the displayed bit patterns and decoded values."""
+
+    heading: str
+    bits: dict[Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsModel]
+    length: int
+    fields: (
+        dict[
+            Annotated[str, SchemaDoc(text="LLDP field label within the TLV.")],
+            int | str,
+        ]
+        | None
+    ) = None
+    capabilities: CapabilitiesModel | None = None
+    enabled_capabilities: CapabilitiesModel | None = None
+    auto_negotiation_support_status: CapabilitiesModel | None = None
+    pmd_auto_negotiation_advertised_capability: CapabilitiesModel | None = None
+    inverse_bitorder: (
+        dict[Annotated[str, SchemaDoc(text="Decoded bit field label.")], BitsModel]
+        | None
+    ) = None
 
 
 class IcmpModel(MuninnModel):
@@ -166,6 +301,12 @@ class FrameModel(MuninnModel):
     ipv4: Ipv4Model | None = None
     udp: UdpModel | None = None
     radius: RadiusModel | None = None
+    dhcp: DhcpModel | None = None
+    netflow: NetFlowModel | None = None
+    lldp: (
+        dict[Annotated[str, SchemaDoc(text="LLDP TLV type number.")], LldpTlvModel]
+        | None
+    ) = None
     icmp: IcmpModel | None = None
     data: PayloadModel | None = None
 
@@ -173,6 +314,7 @@ class FrameModel(MuninnModel):
 class ShowMonitorCaptureBufferDetailedModel(MuninnModel):
     """Decoded frames by packet number."""
 
+    capture_point: str | None = None
     frames: dict[
         Annotated[str, SchemaDoc(text="Packet number in the capture.")], FrameModel
     ]

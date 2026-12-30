@@ -8,30 +8,42 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
+class UtilizationWithNulls(TypedDict):
+    """CPU utilization percentages over the three intervals."""
+
+    cpu_util_five_sec: int | None
+    cpu_util_one_min: int | None
+    cpu_util_five_min: int | None
+
+
 class ProcessEntryWithNulls(TypedDict):
     """Schema for a single process entry."""
 
     pid: int
-    runtime_ms: int
-    invoked: int
+    runtime_ms: int | None
+    invoked: int | None
     usecs: Annotated[
-        int, SchemaDoc(text="Average CPU time per invocation in microseconds.")
+        int | None, SchemaDoc(text="Average CPU time per invocation in microseconds.")
     ]
-    cpu_five_sec: float
-    cpu_one_min: float
-    cpu_five_min: float
-    tty: int
+    cpu_five_sec: float | None
+    cpu_one_min: float | None
+    cpu_five_min: float | None
+    tty: int | None
     process: str | None
 
 
 class ShowProcessesCpuSortedResultWithNulls(TypedDict):
     """Schema for 'show processes cpu sorted' parsed output."""
 
+    cpu_util_five_sec: int | None
+    cpu_util_one_min: int | None
+    cpu_util_five_min: int | None
     ospf_tasks: list[str] | None
-    cpu_util_five_sec: int
-    cpu_util_five_sec_interrupt: int
-    cpu_util_one_min: int
-    cpu_util_five_min: int
+    cpu_util_five_sec_interrupt: int | None
+    cores: (
+        dict[Annotated[str, SchemaDoc(text="CPU core number.")], UtilizationWithNulls]
+        | None
+    )
     load_five_sec: int | None
     load_five_sec_interrupt: int | None
     load_one_min: int | None

@@ -6,7 +6,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 from muninn.os import OS
 from muninn.parser import BaseParser
 from muninn.parsers.cisco_asa._cli import cli_lines as asa_lines
-from muninn.parsers.iosxe._fields import is_placeholder
+from muninn.parsers.iosxe._fields import add, is_placeholder
+from muninn.parsers.iosxe._security import Lines
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -14,7 +15,9 @@ from muninn.tags import ParserTag
 if TYPE_CHECKING:
     from muninn.nulls.ios.show_inventory import ShowInventoryResultWithNulls
 
-ComponentName = Annotated[str, SchemaDoc("Inventory component name.")]
+ComponentName = Annotated[
+    str, SchemaDoc("Inventory component name, or serial number when NAME is empty.")
+]
 SerialNumber = Annotated[
     str, SchemaDoc("Serial number of another component with the same name.")
 ]
@@ -23,7 +26,7 @@ SerialNumber = Annotated[
 class InventoryItem(TypedDict):
     """Schema for a single inventory item."""
 
-    name: str
+    name: NotRequired[str]
     description: NotRequired[str]
     pid: NotRequired[str]
     vid: NotRequired[str]
@@ -38,6 +41,13 @@ class ShowInventoryResult(TypedDict):
     additional_inventory: NotRequired[
         dict[ComponentName, dict[SerialNumber, InventoryItem]]
     ]
+
+
+def _join_wrapped_fields(output: str) -> str:
+    """Join terminal wraps inside a quoted inventory field."""
+    return re.sub(
+        r'((?:NAME|Name|DESCR): *"[^"\r\n]*)\r?\n(?=[^"\r\n]*")', r"\1", output
+    )
 
 
 class _InventoryParser:
@@ -85,16 +95,16 @@ class _InventoryParser:
 
     @classmethod
     def _build_item(
-        cls, name: str, descr: str, pid_match: re.Match[str]
+        cls, name: str | None, descr: str, pid_match: re.Match[str]
     ) -> InventoryItem:
         """Build an InventoryItem from a PID/VID/SN regex match."""
         pid = cls._normalize_value(pid_match.group("pid"))
         vid = cls._normalize_value(pid_match.group("vid"))
         sn = cls._normalize_value(pid_match.group("sn"))
 
-        item: InventoryItem = {
-            "name": name,
-        }
+        item = InventoryItem()
+        if name is not None:
+            item["name"] = name
         if descr:
             item["description"] = descr
         if pid:
@@ -104,6 +114,26 @@ class _InventoryParser:
         if sn:
             item["serial_number"] = sn
         return item
+
+    @classmethod
+    def _unnamed_inventory(cls, output: str) -> ShowInventoryResult:
+        """A chassis without a NAME still prints its serial number."""
+        if cls._TRIM_PADDING or not re.search(r'NAME:\s*""', output):
+            raise ValueError("No inventory items found in output")
+        rows = Lines(_join_wrapped_fields(output), r"show inventory(?: raw)?")
+        inventory: dict[str, InventoryItem] = {}
+        while rows.rows:
+            header = rows.expect(r'NAME:\s*""\s*,\s*DESCR:\s*"([^"]*)"')
+            pid = rows.expect(cls._PID_VID_SN_PATTERN.pattern)
+            item = cls._build_item(None, header[1].strip(), pid)
+            for key in ("description", "pid", "vid"):
+                if is_placeholder(item.get(key, "")):
+                    item.pop(key, None)
+            serial = item.get("serial_number")
+            if not serial or is_placeholder(serial):
+                raise ValueError(f"Missing inventory identifier: {pid[0]}")
+            add(inventory, serial, item, pid[0])
+        return ShowInventoryResult(inventory=inventory)
 
     @classmethod
     def parse(cls, output: str) -> ShowInventoryResult:
@@ -154,8 +184,7 @@ class _InventoryParser:
                 current_descr = None
 
         if not inventory:
-            msg = "No inventory items found in output"
-            raise ValueError(msg)
+            return cls._unnamed_inventory(output)
 
         result = ShowInventoryResult(inventory=inventory)
         if additional:
@@ -203,10 +232,7 @@ class ShowInventorySelectionParser(
 
     @classmethod
     def _items(cls, output: str) -> list[InventoryItem]:
-        # Join terminal wraps inside the quoted component name or description.
-        output = re.sub(
-            r'((?:NAME|Name|DESCR): *"[^"\r\n]*)\r?\n(?=[^"\r\n]*")', r"\1", output
-        )
+        output = _join_wrapped_fields(output)
         lines = asa_lines(output)
         if lines and re.fullmatch(r"show_inventory_all -?\d+", lines[0]):
             lines.pop(0)

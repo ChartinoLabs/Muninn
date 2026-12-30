@@ -19,6 +19,7 @@ class ScaleModel(MuninnModel):
     stats: int | None = None
     resource_programmed: str | None = None
     marker: str | None = None
+    reserved_scale_marker: str | None = None
 
 
 class ShowSdmPreferModel(MuninnModel):

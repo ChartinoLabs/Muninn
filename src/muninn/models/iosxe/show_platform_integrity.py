@@ -51,6 +51,8 @@ class ShowPlatformIntegrityModel(MuninnModel):
         ]
         | None
     ) = None
+    signature_version: int | None = None
+    signature: str | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

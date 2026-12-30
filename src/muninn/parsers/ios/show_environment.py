@@ -5,8 +5,12 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import MISSING, NUMBER, is_unset
+from muninn.parsers.iosxe._fields import add
+from muninn.parsers.iosxe._security import Lines
+from muninn.parsers.iosxe.show_environment_alarm_contact import ContactNumber
 from muninn.registry import register
-from muninn.schema import SchemaDoc, SensorName
+from muninn.schema import SchemaDoc, SensorName, SequenceNumber
 from muninn.tags import ParserTag
 
 if TYPE_CHECKING:
@@ -28,18 +32,59 @@ class SensorEntry(TypedDict):
     """Schema for a single sensor reading."""
 
     state: NotRequired[str]
-    reading: int
+    reading: NotRequired[int]
     unit: str
     thresholds: NotRequired[ThresholdEntry]
+
+
+SupplyName = Annotated[str, SchemaDoc("Power rail label, such as 12AV.")]
+FanNumber = Annotated[str, SchemaDoc("Fan number.")]
+
+
+class PowerSupply(TypedDict):
+    """Voltage and state of one monitored rail."""
+
+    voltage_volts: NotRequired[float]
+    status: str
+
+
+class Fan(TypedDict):
+    """Operation and reported fan speed."""
+
+    operation: str
+    speed_percent: NotRequired[int]
+
+
+class TemperatureAlert(TypedDict):
+    """Warning configuration for one temperature sensor."""
+
+    temperature_warning: str
+    high_threshold_celsius: NotRequired[int]
+    low_threshold_celsius: NotRequired[int]
+
+
+class MonitorEvent(TypedDict):
+    """An entry in the environmental monitor event log."""
+
+    event: str
+    state: str
+    time: str
 
 
 class ShowEnvironmentResult(TypedDict):
     """Schema for 'show environment' parsed output."""
 
-    critical_alarms: int
+    critical_alarms: NotRequired[int]
     major_alarms: NotRequired[int]
     minor_alarms: NotRequired[int]
-    sensors: dict[SlotId, dict[SensorName, SensorEntry]]
+    sensors: NotRequired[dict[SlotId, dict[SensorName, SensorEntry]]]
+    power_supplies: NotRequired[dict[SupplyName, PowerSupply]]
+    fans: NotRequired[dict[FanNumber, Fan]]
+    alert_settings: NotRequired[dict[SensorName, TemperatureAlert]]
+    board_temperature: NotRequired[str]
+    temperatures: NotRequired[dict[SensorName, SensorEntry]]
+    events: NotRequired[dict[SequenceNumber, MonitorEvent]]
+    alarm_contacts: NotRequired[dict[ContactNumber, str]]
 
 
 _ALARM_PATTERN = re.compile(r"Number of (\w+) alarms:\s+(\d+)", re.IGNORECASE)
@@ -87,6 +132,85 @@ def _parse_reading(text: str) -> tuple[int, str]:
         msg = f"Cannot parse reading: {text!r}"
         raise ValueError(msg)
     return int(m.group(1)), m.group(2).strip()
+
+
+def _alerts(lines: Lines) -> dict[str, TemperatureAlert]:
+    alerts: dict[str, TemperatureAlert] = {}
+    while row := lines.take(r"(.+ temperature), temperature warning: (.+)"):
+        alert = TemperatureAlert(temperature_warning=row[2])
+        if limit := lines.take(
+            rf"Threshold: (-?\d+|{MISSING}) \(high\) (-?\d+|{MISSING}) \(low\) DegC"
+        ):
+            if not is_unset(limit[1]):
+                alert["high_threshold_celsius"] = int(limit[1])
+            if not is_unset(limit[2]):
+                alert["low_threshold_celsius"] = int(limit[2])
+        add(alerts, row[1], alert, row[0])
+    return alerts
+
+
+def _events(lines: Lines) -> dict[str, MonitorEvent]:
+    events: dict[str, MonitorEvent] = {}
+    lines.expect(r"SeqNum\s+Event\s+State\s+Time")
+    while row := lines.take(r'(\d+)\s*:\s*(.+?)\s*:\s*"([^"]+)" at (.+)\.'):
+        event = MonitorEvent(event=row[2], state=row[3].strip(), time=row[4])
+        add(events, row[1], event, row[0])
+    return events
+
+
+def _fans(lines: Lines) -> dict[str, Fan]:
+    fans: dict[str, Fan] = {}
+    while row := lines.take(
+        rf"Fan (\d+) Operation: ([^,]+)(?:, is running at ({NUMBER})\s+percent speed)?"
+    ):
+        fan = Fan(operation=row[2])
+        if row[3] and not is_unset(row[3]):
+            fan["speed_percent"] = int(row[3])
+        add(fans, row[1], fan, row[0])
+    return fans
+
+
+def _temperatures(lines: Lines, result: ShowEnvironmentResult) -> None:
+    while row := lines.take(
+        rf"(.+ temperature),\s+temperature = (-?\d+|{MISSING}) \((C)\), (.+)"
+    ):
+        sensor = SensorEntry(unit=row[3], state=row[4])
+        if not is_unset(row[2]):
+            sensor["reading"] = int(row[2])
+        add(result.setdefault("temperatures", {}), row[1], sensor, row[0])
+
+
+def _monitor(output: str) -> ShowEnvironmentResult:
+    """Read an ASR report without a slot or sensor table."""
+    lines = Lines(output, "show environment")
+    lines.expect("Power Supply Status:")
+    supplies: dict[str, PowerSupply] = {}
+    while row := lines.take(
+        rf"(\S+)\s+Supply: (?:([+-]?\d+\.\d+) V|{MISSING}(?: V)?) (.+)"
+    ):
+        supply = PowerSupply(status=row[3])
+        if row[2]:
+            supply["voltage_volts"] = float(row[2])
+        add(supplies, row[1], supply, row[0])
+    if not supplies:
+        raise ValueError(f"Expected power supply reading, got: {lines.next_line}")
+    result = ShowEnvironmentResult(power_supplies=supplies)
+    if lines.take("Fan Status:"):
+        result["fans"] = _fans(lines)
+    if lines.take("Alert settings:"):
+        result["alert_settings"] = _alerts(lines)
+    if board := lines.take(r"Board Temperature: (.+)"):
+        result["board_temperature"] = board[1]
+    _temperatures(lines, result)
+    if lines.take("Environmental monitor experienced the following events:"):
+        result["events"] = _events(lines)
+    if lines.take(r"External Alarms\s*:"):
+        contacts: dict[str, str] = {}
+        while row := lines.take(r"ALARM CONTACT (\d+) is (.+)"):
+            add(contacts, row[1], row[2], row[0])
+        result["alarm_contacts"] = contacts
+    lines.finish()
+    return result
 
 
 @register(OS.CISCO_IOS, "show environment")
@@ -274,6 +398,8 @@ class ShowEnvironmentParser(
         """Parse 'show environment' output."""
         lines = output.splitlines()
 
+        if "Power Supply Status:" in output and "current state" not in output.lower():
+            return _monitor(output)
         header_idx, has_thresholds = cls._find_header(lines)
         alarms = cls._parse_alarms(lines[:header_idx])
 

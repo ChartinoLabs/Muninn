@@ -10,30 +10,42 @@ from muninn.parsers.ios.show_processes_cpu_sorted import ShowProcessesCpuSortedP
 from muninn.schema import SchemaDoc
 
 
+class UtilizationModel(MuninnModel):
+    """CPU utilization percentages over the three intervals."""
+
+    cpu_util_five_sec: int | None = None
+    cpu_util_one_min: int | None = None
+    cpu_util_five_min: int | None = None
+
+
 class ProcessEntryModel(MuninnModel):
     """Schema for a single process entry."""
 
     pid: int
-    runtime_ms: int
-    invoked: int
+    runtime_ms: int | None = None
+    invoked: int | None = None
     usecs: Annotated[
-        int, SchemaDoc(text="Average CPU time per invocation in microseconds.")
-    ]
-    cpu_five_sec: float
-    cpu_one_min: float
-    cpu_five_min: float
-    tty: int
+        int | None, SchemaDoc(text="Average CPU time per invocation in microseconds.")
+    ] = None
+    cpu_five_sec: float | None = None
+    cpu_one_min: float | None = None
+    cpu_five_min: float | None = None
+    tty: int | None = None
     process: str | None = None
 
 
 class ShowProcessesCpuSortedModel(MuninnModel):
     """Schema for 'show processes cpu sorted' parsed output."""
 
+    cpu_util_five_sec: int | None = None
+    cpu_util_one_min: int | None = None
+    cpu_util_five_min: int | None = None
     ospf_tasks: list[str] | None = None
-    cpu_util_five_sec: int
-    cpu_util_five_sec_interrupt: int
-    cpu_util_one_min: int
-    cpu_util_five_min: int
+    cpu_util_five_sec_interrupt: int | None = None
+    cores: (
+        dict[Annotated[str, SchemaDoc(text="CPU core number.")], UtilizationModel]
+        | None
+    ) = None
     load_five_sec: int | None = None
     load_five_sec_interrupt: int | None = None
     load_one_min: int | None = None

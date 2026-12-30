@@ -25,6 +25,8 @@ class SwitchPowerDetailModel(MuninnModel):
     neighbor_on_port: (
         dict[Annotated[str, SchemaDoc(text="StackPower port number.")], str] | None
     ) = None
+    auto_off: str | None = None
+    capacity: int | None = None
 
 
 class PowerStackDetailEntryModel(MuninnModel):
@@ -40,6 +42,8 @@ class PowerStackDetailEntryModel(MuninnModel):
     num_power_supplies: int
     stack_mode: str | None = None
     stack_topology: str | None = None
+    stack_total_input_power: int | None = None
+    power_supply_auto_off: str | None = None
     switch: SwitchPowerDetailModel
 
 

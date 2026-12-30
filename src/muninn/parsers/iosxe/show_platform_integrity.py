@@ -4,7 +4,7 @@ from typing import TYPE_CHECKING, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
-from muninn.parsers.iosxe._columns import MISSING, is_unset
+from muninn.parsers.iosxe._columns import MISSING, NUMBER, is_unset
 from muninn.parsers.iosxe._security import Lines
 from muninn.parsers.iosxe.show_platform_integrity_sign import (
     BootInfo,
@@ -30,6 +30,8 @@ class ShowPlatformIntegrityResult(TypedDict):
     os_version: str
     os_hashes: NotRequired[dict[ImageFile, str]]
     pcr_registers: NotRequired[dict[RegisterName, str]]
+    signature_version: NotRequired[int]
+    signature: NotRequired[str]
 
 
 def _boot(lines: Lines) -> BootInfo:
@@ -73,7 +75,7 @@ def _hashes(lines: Lines, name: str, value: str) -> dict[str, str]:
 class ShowPlatformIntegrityParser(
     BaseParser[ShowPlatformIntegrityResult, "ShowPlatformIntegrityResultWithNulls"]
 ):
-    """Parse unsigned platform integrity reports."""
+    """Parse platform integrity reports."""
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset(
         {ParserTag.PLATFORM, ParserTag.SYSTEM}
@@ -92,5 +94,13 @@ class ShowPlatformIntegrityParser(
             result["os_hashes"] = _hashes(lines, r"(?!PCR\d+:)\S+", r"[a-fA-F0-9]{32,}")
         if registers := _hashes(lines, r"PCR\d+", r"[a-fA-F0-9]+"):
             result["pcr_registers"] = registers
+        if version := lines.take(rf"Signature version:\s+({NUMBER})"):
+            if not is_unset(version[1]):
+                result["signature_version"] = int(version[1])
+            lines.expect("Signature:")
+            parts = [lines.expect(r"[a-fA-F0-9]+")[0]]
+            while part := lines.take(r"[a-fA-F0-9]+"):
+                parts.append(part[0])
+            result["signature"] = "".join(parts)
         lines.finish()
         return result

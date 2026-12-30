@@ -5,6 +5,8 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
+from muninn.parsers.iosxe._columns import MISSING, NUMBER, is_unset, output_lines
+from muninn.parsers.iosxe._fields import add, sparse_row
 from muninn.registry import register
 from muninn.schema import SchemaDoc
 from muninn.tags import ParserTag
@@ -16,8 +18,8 @@ if TYPE_CHECKING:
 # IOS emits ``Tty Typ ...`` while IOS-XE inserts an extra ``Line`` column
 # between ``Tty`` and ``Typ``. A single regex accepts both forms.
 _HEADER_RE = re.compile(
-    r"^\s*Tty(?:\s+Line)?\s+Typ\s+Tx/Rx\s+A\s+Modem\s+Roty\s+AccO\s+AccI\s+"
-    r"Uses\s+Noise\s+Overruns\s+Int\s*$"
+    r"^\s*Tty(?P<line>\s+Line)?\s+Typ\s+Tx/Rx\s+A\s+Modem\s+Roty\s+AccO\s+AccI\s+"
+    r"Uses\s+Noise\s+Overruns(?P<int>\s+Int)?\s*$"
 )
 
 # IOS-XE appends a trailing block listing lines that are not represented in
@@ -28,6 +30,7 @@ _INACTIVE_HEADER_RE = re.compile(
     r"\s+support\s*:\s*$"
 )
 
+
 # Row layout (columns are space-padded and some fields can be ``-``):
 #   [*] <tty> [<line>] <typ> [<tx/rx>] <a> <modem> <roty> <acco> <acci>
 #       <uses> <noise> <hw>/<sw> <int>
@@ -37,22 +40,32 @@ _INACTIVE_HEADER_RE = re.compile(
 # The Tx/Rx column may be blank (no token at all) when the line type does
 # not have a configured speed (CTY, VTY, etc.). When present, it appears as
 # ``<tx>/<rx>``.
-_ROW_RE = re.compile(
-    r"^(?P<active>\*)?\s*"
-    r"(?P<tty>\d+)\s+"
-    r"(?:(?P<line>\d+)\s+)?"
-    r"(?P<typ>[A-Z]+)\s+"
-    r"(?:(?P<tx_rx>\d+/\d+)\s+)?"
-    r"(?P<autobaud>\S+)\s+"
-    r"(?P<modem>\S+)\s+"
-    r"(?P<roty>\S+)\s+"
-    r"(?P<acco>\S+)\s+"
-    r"(?P<acci>\S+)\s+"
-    r"(?P<uses>\d+)\s+"
-    r"(?P<noise>\d+)\s+"
-    r"(?P<hw_overruns>\d+)/(?P<sw_overruns>\d+)\s+"
-    r"(?P<interface>\S+)\s*$"
-)
+def _row_pattern(*, compact: bool) -> re.Pattern[str]:
+    counter = NUMBER if compact else r"\d+"
+    kind = r"\S+" if compact else "[A-Z]+"
+    speed = rf"\d+/\d+|{MISSING}" if compact else r"\d+/\d+"
+    interface = "" if compact else r"\s+(?P<interface>\S+)"
+    overruns = rf"(?P<hw_overruns>{counter})/(?P<sw_overruns>{counter})"
+    if compact:
+        overruns = rf"(?:{overruns}|{MISSING})"
+    return re.compile(
+        r"^(?P<active>\*)?\s*"
+        r"(?P<tty>\d+)\s+"
+        r"(?:(?P<line>\d+)\s+)?"
+        rf"(?P<typ>{kind})\s+"
+        rf"(?:(?P<tx_rx>{speed})\s+)?"
+        r"(?P<autobaud>\S+)\s+"
+        r"(?P<modem>\S+)\s+"
+        r"(?P<roty>\S+)\s+"
+        r"(?P<acco>\S+)\s+"
+        r"(?P<acci>\S+)\s+"
+        rf"(?P<uses>{counter})\s+(?P<noise>{counter})\s+"
+        rf"{overruns}{interface}\s*$"
+    )
+
+
+_ROW_RE = _row_pattern(compact=False)
+_COMPACT_ROW = _row_pattern(compact=True)
 
 _RANGE_RE = re.compile(r"^\s*(?P<start>\d+)(?:\s*-\s*(?P<end>\d+))?\s*$")
 
@@ -74,10 +87,10 @@ class LineEntry(TypedDict):
     tty: int
     type: str
     active: bool
-    uses: int
-    noise: int
-    hardware_overruns: int
-    software_overruns: int
+    uses: NotRequired[int]
+    noise: NotRequired[int]
+    hardware_overruns: NotRequired[int]
+    software_overruns: NotRequired[int]
     # IOS-XE only: a separate Line index column in addition to Tty.
     line: NotRequired[
         Annotated[
@@ -110,18 +123,28 @@ class ShowLineResult(TypedDict):
     inactive_line_ranges: NotRequired[dict[RangeStart, InactiveLineRange]]
 
 
-def _build_entry(match: re.Match[str]) -> tuple[str, LineEntry]:
+def _counters(match: re.Match[str], entry: LineEntry) -> None:
+    if match["uses"].isdecimal():
+        entry["uses"] = int(match["uses"])
+    if match["noise"].isdecimal():
+        entry["noise"] = int(match["noise"])
+    if match["hw_overruns"] and match["hw_overruns"].isdecimal():
+        entry["hardware_overruns"] = int(match["hw_overruns"])
+    if match["sw_overruns"] and match["sw_overruns"].isdecimal():
+        entry["software_overruns"] = int(match["sw_overruns"])
+
+
+def _build_entry(
+    match: re.Match[str], *, compact: bool = False
+) -> tuple[str, LineEntry]:
     """Assemble a (tty, entry) tuple from a row match."""
     tty = match.group("tty")
     entry: LineEntry = {
         "tty": int(tty),
         "type": match.group("typ"),
         "active": match.group("active") == "*",
-        "uses": int(match.group("uses")),
-        "noise": int(match.group("noise")),
-        "hardware_overruns": int(match.group("hw_overruns")),
-        "software_overruns": int(match.group("sw_overruns")),
     }
+    _counters(match, entry)
 
     # IOS-XE-only ``Line`` column; absent on IOS output.
     line_value = match.group("line")
@@ -129,7 +152,7 @@ def _build_entry(match: re.Match[str]) -> tuple[str, LineEntry]:
         entry["line"] = int(line_value)
 
     tx_rx = match.group("tx_rx")
-    if tx_rx is not None:
+    if tx_rx and not is_unset(tx_rx):
         tx_speed, rx_speed = tx_rx.split("/", 1)
         entry["tx_speed"] = int(tx_speed)
         entry["rx_speed"] = int(rx_speed)
@@ -144,12 +167,39 @@ def _build_entry(match: re.Match[str]) -> tuple[str, LineEntry]:
         entry["access_class_out"] = acco
     if (acci := _omit_placeholder(match.group("acci"))) is not None:
         entry["access_class_in"] = acci
-    if (interface := _omit_placeholder(match.group("interface"))) is not None:
+    if not compact and (interface := _omit_placeholder(match["interface"])):
         # IOS and IOS-XE share the same interface naming rules in
         # ``canonical_interface_name``, so a single OS arg suffices.
         entry["interface"] = canonical_interface_name(interface, os=OS.CISCO_IOS)
 
     return tty, entry
+
+
+def _terminal_lines(output: str) -> dict[str, LineEntry]:
+    """Parse the terminal server table only when no released row matched."""
+    rows = output_lines(output, "line")
+    header = _HEADER_RE.fullmatch(rows[0]) if rows else None
+    if not header or header["int"] or header["line"]:
+        return {}
+    lines: dict[str, LineEntry] = {}
+    for row in rows[1:]:
+        # Gaps around the centered Tx/Rx field and right-aligned counters.
+        padded = sparse_row(row, (9, 22, 24, 30, 36, 41, 46, 53, 62))
+        match = _COMPACT_ROW.fullmatch(padded)
+        if not match or match["line"]:
+            raise ValueError(f"Invalid terminal line: {row}")
+        tty, entry = _build_entry(match, compact=True)
+        for key in (
+            "autobaud",
+            "modem",
+            "rotary",
+            "access_class_out",
+            "access_class_in",
+        ):
+            if is_unset(entry.get(key, "")):
+                entry.pop(key, None)
+        add(lines, tty, entry, row)
+    return lines
 
 
 def _parse_inactive_ranges(
@@ -188,7 +238,7 @@ class ShowLineParser(BaseParser[ShowLineResult, "ShowLineResultWithNulls"]):
     The ``*`` prefix in the leftmost column indicates an active session on
     that line and is exposed as ``active`` on the entry.
 
-    On IOS-XE the table includes an additional ``Line`` column between
+    On IOS-XE the table may include an additional ``Line`` column between
     ``Tty`` and ``Typ`` (exposed as the optional ``line`` field), and the
     output may be followed by a ``Line(s) not in async mode -or- with no
     hardware support`` block enumerating line numbers that are not
@@ -227,7 +277,7 @@ class ShowLineParser(BaseParser[ShowLineResult, "ShowLineResultWithNulls"]):
             if not stripped:
                 continue
 
-            if _HEADER_RE.match(raw_line):
+            if (header := _HEADER_RE.match(raw_line)) and header["int"]:
                 in_inactive_section = False
                 continue
 
@@ -247,6 +297,8 @@ class ShowLineParser(BaseParser[ShowLineResult, "ShowLineResultWithNulls"]):
             tty, entry = _build_entry(match)
             lines[tty] = entry
 
+        if not lines:
+            lines = _terminal_lines(output)
         if not lines:
             msg = "No line entries found in 'show line' output"
             raise ValueError(msg)

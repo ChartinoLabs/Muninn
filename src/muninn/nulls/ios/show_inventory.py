@@ -11,7 +11,7 @@ from muninn.schema import SchemaDoc
 class InventoryItemWithNulls(TypedDict):
     """Schema for a single inventory item."""
 
-    name: str
+    name: str | None
     description: str | None
     pid: str | None
     vid: str | None
@@ -23,12 +23,22 @@ class ShowInventoryResultWithNulls(TypedDict):
     """Schema for 'show inventory' parsed output."""
 
     inventory: dict[
-        Annotated[str, SchemaDoc(text="Inventory component name.")],
+        Annotated[
+            str,
+            SchemaDoc(
+                text="Inventory component name, or serial number when NAME is empty."
+            ),
+        ],
         InventoryItemWithNulls,
     ]
     additional_inventory: (
         dict[
-            Annotated[str, SchemaDoc(text="Inventory component name.")],
+            Annotated[
+                str,
+                SchemaDoc(
+                    text="Inventory component name, or serial number when NAME is empty."
+                ),
+            ],
             dict[
                 Annotated[
                     str,
