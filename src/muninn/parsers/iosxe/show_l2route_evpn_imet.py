@@ -89,7 +89,7 @@ class ShowL2routeEvpnImetParser(
     def parse(cls, output: str) -> ShowL2routeEvpnImetResult:
         """Read the route table."""
         result = ShowL2routeEvpnImetResult(evis={})
-        for line, starts in table(output, _HEADER):
+        for line, starts in table(output, _HEADER, cls.command):
             evi, tag, producer, router, entry = _route(line, starts)
             routers = producer_routes(result["evis"], evi, tag, producer)
             add(routers, router, entry, line)

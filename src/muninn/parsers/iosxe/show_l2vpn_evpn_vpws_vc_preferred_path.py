@@ -47,7 +47,7 @@ class ShowL2vpnEvpnVpwsVcPreferredPathParser(
     def parse(cls, output: str) -> ShowL2vpnEvpnVpwsVcPreferredPathResult:
         """Read VPWS preferred paths."""
         result = ShowL2vpnEvpnVpwsVcPreferredPathResult(virtual_circuits={})
-        rows = table(output, "Tunnel EVPN ID Source Target Name Status")
+        rows = table(output, "Tunnel EVPN ID Source Target Name Status", cls.command)
         for line, starts in wrapped_rows(rows, 1, 5):
             try:
                 port, evi, source, target, name, status = cells(line, starts)

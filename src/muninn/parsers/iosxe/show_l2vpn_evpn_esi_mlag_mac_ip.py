@@ -66,7 +66,7 @@ class ShowL2vpnEvpnEsiMlagMacIpParser(
             m.start()
             for m in re.finditer(r"\b(?:VLAN|MAC|IP|Interface|Neighbor)\b", header)
         ][:5]
-        rows = table(output, "VLAN MAC IP Interface Neighbor IP")
+        rows = table(output, "VLAN MAC IP Interface Neighbor IP", cls.command)
         for row, _ in wrapped_rows(((line, starts) for line, _ in rows), 3, 4):
             match = _ROW.fullmatch(row.strip())
             if not match:

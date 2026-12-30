@@ -98,7 +98,7 @@ class ShowL2vpnEvpnMulticastParser(
         local = header == "EVI VLAN Interface Version Filter (Source, Group)"
         if not local and header != "EVI VLAN Originator Version Filter (Source, Group)":
             raise ValueError(f"Invalid multicast header: {header}")
-        for line, starts in wrapped_rows(table(output, header), 3):
+        for line, starts in wrapped_rows(table(output, header, cls.command), 3):
             evi, vlan, origin, group, source, entry = _membership(
                 line, starts, local=local
             )

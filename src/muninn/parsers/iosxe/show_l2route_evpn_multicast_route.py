@@ -105,7 +105,9 @@ class ShowL2routeEvpnMulticastRouteParser(
     def parse(cls, output: str) -> ShowL2routeEvpnMulticastRouteResult:
         """Read multicast forwarding routes."""
         result = ShowL2routeEvpnMulticastRouteResult(evis={})
-        rows = table(_header(output, result), "EVI ETAG Group Source Next-hop(s)")
+        rows = table(
+            _header(output, result), "EVI ETAG Group Source Next-hop(s)", cls.command
+        )
         for line, _ in wrapped_rows(rows, 3, 4):
             evi, tag, group, source, entry = _route(line)
             sources = (

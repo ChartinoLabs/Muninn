@@ -41,7 +41,7 @@ class ShowL2vpnEvpnMultihomingVlanParser(
     def parse(cls, output: str) -> ShowL2vpnEvpnMultihomingVlanResult:
         """Read multihoming switchports."""
         result = ShowL2vpnEvpnMultihomingVlanResult(vlans={})
-        for row, _ in table(output, "VLAN ESI Switchport"):
+        for row, _ in table(output, "VLAN ESI Switchport", cls.command):
             match = re.fullmatch(
                 rf"(\d+)\s+({ESI})(?:\s+({INTERFACE_NAME}|{PLACEHOLDER}))?", row.strip()
             )
