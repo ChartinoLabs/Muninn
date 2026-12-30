@@ -64,6 +64,9 @@ class MonitorSession(TypedDict, total=False):
     source_ip: str
     source_interfaces: Sources
     source_vlans: Sources
+    source_vsans: Sources
+    source_fwd_drops: str
+    pfc_on_interfaces: list[str]
     source_exception: str
     src_intf_all: str
     filter_vlans: list[str]
@@ -81,7 +84,12 @@ class ShowMonitorSessionResult(TypedDict):
 _SECTIONS = {
     "source intf": "source_interfaces",
     "source VLANs": "source_vlans",
+    "source VSANs": "source_vsans",
     "simple filter": "simple_filter",
+}
+_UNSET = {
+    "acl_name": "acl-name not specified",
+    "filter_vlans": "filter not specified",
 }
 _FEATURE_HEADER = "Feature Enabled Value Modules Supported Modules Not-Supported"
 _LEGEND = {
@@ -145,6 +153,7 @@ def _setting(data: dict[str, object], section: str, line: str) -> str:
     if field in Sources.__annotations__ and section in {
         "source_interfaces",
         "source_vlans",
+        "source_vsans",
     }:
         _sources(
             cast(dict[str, object], data[section]),
@@ -159,12 +168,14 @@ def _setting(data: dict[str, object], section: str, line: str) -> str:
             cast(dict[str, object], data[section]), SimpleFilter, field, value, line
         )
         return section
-    if field in {"filter_vlans", "destination_ports"}:
-        _sources(data, field, value, line, ports=field == "destination_ports")
+    if _UNSET.get(field) == value:
+        return ""
+    if field in {"filter_vlans", "destination_ports", "pfc_on_interfaces"}:
+        _sources(data, field, value, line, ports=field != "filter_vlans")
     elif field == "origin_ip" and (match := re.fullmatch(r"(\S+) \((.+)\)", value)):
         add_field(data, MonitorSession, field, match[1], line)
         add_field(data, MonitorSession, "origin_ip_scope", match[2], line)
-    elif field != "acl_name" or value != "acl-name not specified":
+    else:
         add_field(data, MonitorSession, field, value, line)
     return ""
 

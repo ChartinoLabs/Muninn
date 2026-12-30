@@ -13,6 +13,7 @@ class TrafficWithNulls(TypedDict):
 
     sent: int | None
     received: int | None
+    early: int | None
 
 
 class StatisticsWithNulls(TypedDict):

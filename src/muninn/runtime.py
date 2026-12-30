@@ -381,6 +381,8 @@ _NOTHING_TO_REPORT = {
     OS.CISCO_ACI: re.compile(r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?", re.I),
     OS.CISCO_NXOS: re.compile(
         r"(?:%\s*)?(?:[\w -]+ )?not (?:active|running)\.?"
+        r"|Note: No SPAN configuration is present in the system for session \d+"
+        r"|ERROR: Peer-link not present"
         r"|(?:Units for Config:[^\n]*\n\s*Allowed, Dropped & Total:[^\n]*\n\s*)?"
         r"(?:(?:Module:\s*\S+\s+)?R-L Class\s+Config\s+Allowed\s+Dropped\s+Total"
         r"(?:\s+[-+]+)?\s*)+"

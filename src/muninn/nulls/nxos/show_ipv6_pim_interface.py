@@ -13,6 +13,7 @@ class TrafficWithNulls(TypedDict):
 
     sent: int | None
     received: int | None
+    early: int | None
 
 
 class StatisticsWithNulls(TypedDict):
@@ -66,12 +67,17 @@ class PimInterfaceWithNulls(TypedDict):
     next_hello_sent_in: str | None
     neighbor_holdtime_seconds: int | None
     configured_dr_priority: int | None
+    configured_dr_delay_seconds: int | None
     border_interface: str | None
+    border_router_interface: str | None
     gen_id: str | None
     hello_md5_ah_authentication: str | None
     neighbor_policy: str | None
     join_prune_inbound_policy: str | None
     join_prune_outbound_policy: str | None
+    join_prune_interval_minutes: int | None
+    join_prune_next_sending_minutes: int | None
+    vpc_svi: str | None
     passive_interface: str | None
     auto_enabled: str | None
     bfd_enabled: str | None

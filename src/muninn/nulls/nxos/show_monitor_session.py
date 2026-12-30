@@ -53,6 +53,9 @@ class MonitorSessionWithNulls(TypedDict):
     source_ip: str | None
     source_interfaces: SourcesWithNulls | None
     source_vlans: SourcesWithNulls | None
+    source_vsans: SourcesWithNulls | None
+    source_fwd_drops: str | None
+    pfc_on_interfaces: list[str] | None
     source_exception: str | None
     src_intf_all: str | None
     filter_vlans: list[str] | None
