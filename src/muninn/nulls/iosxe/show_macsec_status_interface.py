@@ -26,7 +26,7 @@ class ReceiveSAWithNulls(TypedDict):
     """Schema for MACsec Receive SA details."""
 
     next_pn: int | None
-    an: int | None
+    an: list[int] | None
     delay_protect_an: int | None
     delay_protect_lpn: int | None
 

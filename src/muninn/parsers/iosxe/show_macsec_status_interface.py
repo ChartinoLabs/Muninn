@@ -34,7 +34,7 @@ class ReceiveSA(TypedDict):
     """Schema for MACsec Receive SA details."""
 
     next_pn: NotRequired[int]
-    an: NotRequired[int]
+    an: NotRequired[list[int]]
     delay_protect_an: NotRequired[int]
     delay_protect_lpn: NotRequired[int]
 
@@ -206,7 +206,7 @@ class _ReceiveState:
         self.sci: str | None = None
         self.receiving: bool | None = None
         self.next_pn: int | None = None
-        self.an: int | None = None
+        self.an: list[int] = []
         self.delay_an: int | None = None
         self.delay_lpn: int | None = None
 
@@ -222,7 +222,7 @@ class _ReceiveState:
         if "next pn" in key_lower:
             self.next_pn = int(value)
         elif key_lower == "an":
-            self.an = int(value)
+            self.an = [int(number) for number in value.split()]
         elif "delay protect" in key_lower:
             self.delay_an, self.delay_lpn = _parse_delay_protect_rx(value)
 
@@ -231,7 +231,7 @@ class _ReceiveState:
         sa: ReceiveSA = {}
         if self.next_pn is not None:
             sa["next_pn"] = self.next_pn
-        if self.an is not None:
+        if self.an:
             sa["an"] = self.an
         if self.delay_an is not None:
             sa["delay_protect_an"] = self.delay_an
