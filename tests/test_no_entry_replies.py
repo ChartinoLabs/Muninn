@@ -742,6 +742,7 @@ def test_other_names(runtime: Muninn, command: str, old: str, new: str) -> None:
         runtime.parse("ios-xr", command, reply.replace(old, new))
 
 
+@pytest.mark.usefixtures("steady_timing")
 @pytest.mark.parametrize("os", ["ios", "ios-xe"])
 def test_repeated_headings_are_checked_quickly(runtime: Muninn, os: str) -> None:
     """Many EIGRP headings before an unfamiliar line don't slow the check down."""
@@ -754,6 +755,7 @@ def test_repeated_headings_are_checked_quickly(runtime: Muninn, os: str) -> None
     assert time.perf_counter() - start < 1
 
 
+@pytest.mark.usefixtures("steady_timing")
 def test_long_legend_is_checked_quickly(runtime: Muninn) -> None:
     """Indented lines after the legend don't slow the check down."""
     reply = "Legend: Attrb --> S\n" + (" " * 60 + "x\n") * 20 + "unfamiliar line"

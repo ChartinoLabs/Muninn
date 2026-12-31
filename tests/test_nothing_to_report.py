@@ -445,6 +445,7 @@ def test_other_systems_are_unaffected(runtime: Muninn) -> None:
         runtime.parse("ios-xe", "show version", "No IS-IS instances found\n")
 
 
+@pytest.mark.usefixtures("steady_timing")
 def test_long_whitespace_is_matched_quickly(runtime: Muninn) -> None:
     """Blank space around the output doesn't slow the check down."""
     output = TIMESTAMP + " \n" * 5000 + "garbage\n"
