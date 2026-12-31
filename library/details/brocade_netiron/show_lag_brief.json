@@ -1,0 +1,260 @@
+{
+  "os": "brocade_netiron",
+  "command": "show lag brief",
+  "schema": {
+    "name": "ShowLagBriefResult",
+    "fields": {
+      "total_lags": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "total_lags_100_40g": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "deployed_lags": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "deployed_lags_100_40g": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "trunks_created": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "trunks_available": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "trunks_created_100_40g": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "trunks_available_100_40g": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_system_priority": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_system_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "lacp_long_timeout": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_default_long_timeout": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_short_timeout": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lacp_default_short_timeout": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "lags": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Link aggregation group name.",
+          "value": {
+            "name": "Lag",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "deploy": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "trunk": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "primary": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ports": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LACP settings, multiword group names, and wrapped ranges",
+      "input": "Total number of LAGs\t: 12, 100/40g : 0\nTotal number of deployed LAGs\t: 12, 100/40g : 0\nTotal number of trunks created\t: 12 (116 available), 100/40g : 0 (8 available)\nLACP System Priority / ID\t:1 / 0024.38a5.5f00\nLACP Long timeout\t:90, default: 90\nLACP Short timeout\t:3, default: 3\n\nLAG                Type      Deploy Trunk Primary        Port List\nAkamai Uplink     dynamic      Y     11     1/13        e 1/13 e 2/13\nCLMAMOFW-FLTNHT   dynamic      Y     7      4/2         e 3/2 e 4/2\nLAG5              dynamic      Y     5      3/3         e 3/3 to 3/4\nLAG6              dynamic      Y     6      4/3         e 4/3 to 4/4\nMLX-1a            dynamic      Y     4      2/2         e 2/2\nMLX-CLMAMOXE      dynamic      Y     3      2/1         e 2/1\nSwitch1e.clmamofw dynamic      Y     10     1/5         e 1/5 e 2/21\nfw1-inside        dynamic      Y     12     1/24        e 1/24 e 2/24\nfw1-outside       dynamic      Y     13     1/10        e 1/10 e 2/10\nspeedtest         dynamic      Y     9      2/23        e 1/11 e 2/23\nswitch1c-MLX-FW   dynamic      Y     2      1/1         e 1/1\nvideouplink       static       Y     8      2/15        e 1/15 to 1/18 e 2/15 t\n                                                        o 2/18\n",
+      "expected": {
+        "lags": {
+          "Akamai Uplink": {
+            "type": "dynamic",
+            "trunk": 11,
+            "deploy": true,
+            "primary": "1/13",
+            "ports": [
+              "Ethernet1/13",
+              "Ethernet2/13"
+            ]
+          },
+          "CLMAMOFW-FLTNHT": {
+            "type": "dynamic",
+            "trunk": 7,
+            "deploy": true,
+            "primary": "4/2",
+            "ports": [
+              "Ethernet3/2",
+              "Ethernet4/2"
+            ]
+          },
+          "LAG5": {
+            "type": "dynamic",
+            "trunk": 5,
+            "deploy": true,
+            "primary": "3/3",
+            "ports": [
+              "Ethernet3/3 to 3/4"
+            ]
+          },
+          "LAG6": {
+            "type": "dynamic",
+            "trunk": 6,
+            "deploy": true,
+            "primary": "4/3",
+            "ports": [
+              "Ethernet4/3 to 4/4"
+            ]
+          },
+          "MLX-1a": {
+            "type": "dynamic",
+            "trunk": 4,
+            "deploy": true,
+            "primary": "2/2",
+            "ports": [
+              "Ethernet2/2"
+            ]
+          },
+          "MLX-CLMAMOXE": {
+            "type": "dynamic",
+            "trunk": 3,
+            "deploy": true,
+            "primary": "2/1",
+            "ports": [
+              "Ethernet2/1"
+            ]
+          },
+          "Switch1e.clmamofw": {
+            "type": "dynamic",
+            "trunk": 10,
+            "deploy": true,
+            "primary": "1/5",
+            "ports": [
+              "Ethernet1/5",
+              "Ethernet2/21"
+            ]
+          },
+          "fw1-inside": {
+            "type": "dynamic",
+            "trunk": 12,
+            "deploy": true,
+            "primary": "1/24",
+            "ports": [
+              "Ethernet1/24",
+              "Ethernet2/24"
+            ]
+          },
+          "fw1-outside": {
+            "type": "dynamic",
+            "trunk": 13,
+            "deploy": true,
+            "primary": "1/10",
+            "ports": [
+              "Ethernet1/10",
+              "Ethernet2/10"
+            ]
+          },
+          "speedtest": {
+            "type": "dynamic",
+            "trunk": 9,
+            "deploy": true,
+            "primary": "2/23",
+            "ports": [
+              "Ethernet1/11",
+              "Ethernet2/23"
+            ]
+          },
+          "switch1c-MLX-FW": {
+            "type": "dynamic",
+            "trunk": 2,
+            "deploy": true,
+            "primary": "1/1",
+            "ports": [
+              "Ethernet1/1"
+            ]
+          },
+          "videouplink": {
+            "type": "static",
+            "trunk": 8,
+            "deploy": true,
+            "primary": "2/15",
+            "ports": [
+              "Ethernet1/15 to 1/18",
+              "Ethernet2/15 to 2/18"
+            ]
+          }
+        },
+        "total_lags": 12,
+        "total_lags_100_40g": 0,
+        "deployed_lags": 12,
+        "deployed_lags_100_40g": 0,
+        "trunks_created": 12,
+        "trunks_available": 116,
+        "trunks_created_100_40g": 0,
+        "trunks_available_100_40g": 8,
+        "lacp_system_priority": 1,
+        "lacp_system_id": "0024.38a5.5f00",
+        "lacp_long_timeout": 90,
+        "lacp_default_long_timeout": 90,
+        "lacp_short_timeout": 3,
+        "lacp_default_short_timeout": 3
+      }
+    }
+  ]
+}

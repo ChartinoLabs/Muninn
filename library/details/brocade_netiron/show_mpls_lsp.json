@@ -1,0 +1,99 @@
+{
+  "os": "brocade_netiron",
+  "command": "show mpls lsp",
+  "schema": {
+    "name": "ShowMplsLspResult",
+    "fields": {
+      "lsps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Label-switched path name.",
+          "value": {
+            "name": "Lsp",
+            "fields": {
+              "to": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "admin_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "oper_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tunnel_interface": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "up_down_times": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "retry_number": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "active_path": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Up and down LSPs with optional tunnel interfaces",
+      "input": "Note: LSPs marked with * are taking a Secondary Path\n                                                                  Admin Oper  Tunnel   Up/Dn Retry Active\nName                                              To              State State Intf     Times No.   Path\nmlx8.1_to_ces.2                                   10.4.1.1  UP    UP    tnl0     1     0     --   \nmlx8.1_to_ces.1                                   10.16.2.2   UP    UP    tnl56    1     0     --   \nmlx8.1_to_mlx8.2                                  10.36.3.3   UP    UP    tnl63    1     0     --   \nmlx8.1_to_mlx8.3                                  10.64.4.4   DOWN  DOWN  --       0     0     --",
+      "expected": {
+        "lsps": {
+          "mlx8.1_to_ces.2": {
+            "to": "10.4.1.1",
+            "admin_state": "UP",
+            "oper_state": "UP",
+            "up_down_times": 1,
+            "retry_number": 0,
+            "tunnel_interface": "tnl0"
+          },
+          "mlx8.1_to_ces.1": {
+            "to": "10.16.2.2",
+            "admin_state": "UP",
+            "oper_state": "UP",
+            "up_down_times": 1,
+            "retry_number": 0,
+            "tunnel_interface": "tnl56"
+          },
+          "mlx8.1_to_mlx8.2": {
+            "to": "10.36.3.3",
+            "admin_state": "UP",
+            "oper_state": "UP",
+            "up_down_times": 1,
+            "retry_number": 0,
+            "tunnel_interface": "tnl63"
+          },
+          "mlx8.1_to_mlx8.3": {
+            "to": "10.64.4.4",
+            "admin_state": "DOWN",
+            "oper_state": "DOWN",
+            "up_down_times": 0,
+            "retry_number": 0
+          }
+        }
+      }
+    }
+  ]
+}

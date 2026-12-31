@@ -1,0 +1,273 @@
+{
+  "os": "brocade_netiron",
+  "command": "show ip route",
+  "schema": {
+    "name": "ShowIpRouteResult",
+    "fields": {
+      "total_routes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "name": "Route",
+            "fields": {
+              "index": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "gateways": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Gateway address or direct route designation.",
+                  "value": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "Path",
+                      "fields": {
+                        "distance": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "metric": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "uptime": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "source_vrf": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Direct route with a wrapped column and equal-cost OSPF paths",
+      "input": "Total number of IP routes: 13\nType Codes - B:BGP D:Connected I:ISIS O:OSPF R:RIP S:Static; Cost - Dist/Metric\nBGP  Codes - i:iBGP e:eBGP\nISIS Codes - L1:Level-1 L2:Level-2\nOSPF Codes - i:Inter Area 1:External Type 1 2:External Type 2 s:Sham Link\nSTATIC Codes - d:DHCPv6\n        Destination        Gateway         Port           Cost          Type Uptime src-vrf\n1       10.200.0.12/30     10.254.248.10   eth 2/2        110/28        O    40d0h  -\n2       10.200.0.16/30     10.254.248.10   eth 2/2        110/194       O    6d12h  -\n3       10.200.0.28/30     10.254.248.10   eth 2/2        110/138       O    40d0h  -\n4       10.200.0.32/30     10.254.248.10   eth 2/2        110/36        O    40d0h  -\n5       10.200.0.56/30     10.254.248.10   eth 2/2        110/36        O    12d4h  -\n6       10.200.0.60/30     10.254.248.10   eth 2/2        110/38        O    40d0h  -\n7       10.200.0.65/32     10.254.248.10   eth 2/2        110/63        O    40d0h  -\n8       10.200.0.73/32     10.254.248.10   eth 2/2        110/73        O    40d0h  -\n9       10.200.0.80/30     10.254.248.10   eth 2/2        110/76        O    1d1h   -\n10      10.200.0.85/32     10.254.248.10   eth 2/2        110/27        O    40d0h  -\n11     192.168.195.200/32   DIRECT          loopback 1     0/0           D    248d   \n-\n12      10.4.1.1/32         10.254.251.2    eth 5/1       110/52        O    15h47m -\n        10.4.1.1/32         10.254.251.108  eth 7/1       110/52        O    15h47m -\n13      10.16.2.2/32         10.254.251.2    eth 5/1       110/42        O    15h47m -\n        10.16.2.2/32         10.254.251.108  eth 7/1       110/42        O    15h47m -",
+      "expected": {
+        "total_routes": 13,
+        "routes": {
+          "10.200.0.12/30": {
+            "index": 1,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 28,
+                  "type": "O",
+                  "uptime": "40d0h"
+                }
+              }
+            }
+          },
+          "10.200.0.16/30": {
+            "index": 2,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 194,
+                  "type": "O",
+                  "uptime": "6d12h"
+                }
+              }
+            }
+          },
+          "10.200.0.28/30": {
+            "index": 3,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 138,
+                  "type": "O",
+                  "uptime": "40d0h"
+                }
+              }
+            }
+          },
+          "10.200.0.32/30": {
+            "index": 4,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 36,
+                  "type": "O",
+                  "uptime": "40d0h"
+                }
+              }
+            }
+          },
+          "10.200.0.56/30": {
+            "index": 5,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 36,
+                  "type": "O",
+                  "uptime": "12d4h"
+                }
+              }
+            }
+          },
+          "10.200.0.60/30": {
+            "index": 6,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 38,
+                  "type": "O",
+                  "uptime": "40d0h"
+                }
+              }
+            }
+          },
+          "10.200.0.65/32": {
+            "index": 7,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 63,
+                  "type": "O",
+                  "uptime": "40d0h"
+                }
+              }
+            }
+          },
+          "10.200.0.73/32": {
+            "index": 8,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 73,
+                  "type": "O",
+                  "uptime": "40d0h"
+                }
+              }
+            }
+          },
+          "10.200.0.80/30": {
+            "index": 9,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 76,
+                  "type": "O",
+                  "uptime": "1d1h"
+                }
+              }
+            }
+          },
+          "10.200.0.85/32": {
+            "index": 10,
+            "gateways": {
+              "10.254.248.10": {
+                "Ethernet2/2": {
+                  "distance": 110,
+                  "metric": 27,
+                  "type": "O",
+                  "uptime": "40d0h"
+                }
+              }
+            }
+          },
+          "192.168.195.200/32": {
+            "index": 11,
+            "gateways": {
+              "DIRECT": {
+                "Loopback1": {
+                  "distance": 0,
+                  "metric": 0,
+                  "type": "D",
+                  "uptime": "248d"
+                }
+              }
+            }
+          },
+          "10.4.1.1/32": {
+            "index": 12,
+            "gateways": {
+              "10.254.251.2": {
+                "Ethernet5/1": {
+                  "distance": 110,
+                  "metric": 52,
+                  "type": "O",
+                  "uptime": "15h47m"
+                }
+              },
+              "10.254.251.108": {
+                "Ethernet7/1": {
+                  "distance": 110,
+                  "metric": 52,
+                  "type": "O",
+                  "uptime": "15h47m"
+                }
+              }
+            }
+          },
+          "10.16.2.2/32": {
+            "index": 13,
+            "gateways": {
+              "10.254.251.2": {
+                "Ethernet5/1": {
+                  "distance": 110,
+                  "metric": 42,
+                  "type": "O",
+                  "uptime": "15h47m"
+                }
+              },
+              "10.254.251.108": {
+                "Ethernet7/1": {
+                  "distance": 110,
+                  "metric": 42,
+                  "type": "O",
+                  "uptime": "15h47m"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

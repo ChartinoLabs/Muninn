@@ -1,0 +1,115 @@
+{
+  "os": "brocade_netiron",
+  "command": "show ip interface",
+  "schema": {
+    "name": "ShowIpInterfaceResult",
+    "fields": {
+      "vrfs": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VRF name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "IpInterface",
+              "fields": {
+                "ip_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ok": {
+                  "type": "bool",
+                  "required": false,
+                  "description": null
+                },
+                "method": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "protocol": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flag": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "IP assignment and optional flags across two VRFs",
+      "input": "Interface    IP-Address     OK?  Method Status     Protocol VRF         FLAG\neth 1/1      10.254.32.221  YES  NVRAM  admin/down down     default-vrf\neth 5/1      10.254.32.3    YES  NVRAM  up         up       default-vrf\neth 7/1      10.254.32.109  YES  manual up         up       default-vrf\nve 150       10.15.15.2     YES  NVRAM  up         up       default-vrf VS\nmgmt 1       172.16.15.4   YES  NVRAM  up         up       oob\nloopback 1   10.69.9.9  YES  NVRAM  up         up       default-vrf",
+      "expected": {
+        "vrfs": {
+          "default-vrf": {
+            "Ethernet1/1": {
+              "ip_address": "10.254.32.221",
+              "method": "NVRAM",
+              "status": "admin/down",
+              "protocol": "down",
+              "ok": true
+            },
+            "Ethernet5/1": {
+              "ip_address": "10.254.32.3",
+              "method": "NVRAM",
+              "status": "up",
+              "protocol": "up",
+              "ok": true
+            },
+            "Ethernet7/1": {
+              "ip_address": "10.254.32.109",
+              "method": "manual",
+              "status": "up",
+              "protocol": "up",
+              "ok": true
+            },
+            "Ve150": {
+              "ip_address": "10.15.15.2",
+              "method": "NVRAM",
+              "status": "up",
+              "protocol": "up",
+              "flag": "VS",
+              "ok": true
+            },
+            "Loopback1": {
+              "ip_address": "10.69.9.9",
+              "method": "NVRAM",
+              "status": "up",
+              "protocol": "up",
+              "ok": true
+            }
+          },
+          "oob": {
+            "mgmt1": {
+              "ip_address": "172.16.15.4",
+              "method": "NVRAM",
+              "status": "up",
+              "protocol": "up",
+              "ok": true
+            }
+          }
+        }
+      }
+    }
+  ]
+}

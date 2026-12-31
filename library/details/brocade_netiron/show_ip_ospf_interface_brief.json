@@ -1,0 +1,99 @@
+{
+  "os": "brocade_netiron",
+  "command": "show ip ospf interface brief",
+  "schema": {
+    "name": "ShowIpOspfInterfaceBriefResult",
+    "fields": {
+      "total_interfaces": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "areas": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "OSPF area ID, as a number or dotted decimal.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Interface name.",
+            "value": {
+              "name": "OspfInterface",
+              "fields": {
+                "ip_address_mask": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "cost": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "neighbors_full": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "neighbors_count": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Down, point-to-point, and DR interfaces",
+      "input": "Number of Interfaces is 4\n\nInterface       Area            IP Addr/Mask       Cost  State    Nbrs(F/C)\neth 1/1         0               10.254.32.221/30  410   down     0/0\neth 5/1         0               10.254.32.3/31    21    ptpt     1/1\neth 7/1         0               10.254.32.109/31  20    ptpt     1/1\nloopback 1      0               10.76.33.22/32  1     DR       0/0",
+      "expected": {
+        "total_interfaces": 4,
+        "areas": {
+          "0": {
+            "Ethernet1/1": {
+              "ip_address_mask": "10.254.32.221/30",
+              "cost": 410,
+              "state": "down",
+              "neighbors_full": 0,
+              "neighbors_count": 0
+            },
+            "Ethernet5/1": {
+              "ip_address_mask": "10.254.32.3/31",
+              "cost": 21,
+              "state": "ptpt",
+              "neighbors_full": 1,
+              "neighbors_count": 1
+            },
+            "Ethernet7/1": {
+              "ip_address_mask": "10.254.32.109/31",
+              "cost": 20,
+              "state": "ptpt",
+              "neighbors_full": 1,
+              "neighbors_count": 1
+            },
+            "Loopback1": {
+              "ip_address_mask": "10.76.33.22/32",
+              "cost": 1,
+              "state": "DR",
+              "neighbors_full": 0,
+              "neighbors_count": 0
+            }
+          }
+        }
+      }
+    }
+  ]
+}

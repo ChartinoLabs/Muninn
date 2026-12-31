@@ -1,0 +1,161 @@
+{
+  "os": "brocade_netiron",
+  "command": "show mpls vll-local detail",
+  "schema": {
+    "name": "ShowMplsVllLocalDetailResult",
+    "fields": {
+      "vlls": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual leased line name.",
+          "value": {
+            "name": "LocalVll",
+            "fields": {
+              "vll_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "ifl_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "endpoints": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Local VLL endpoint number.",
+                  "value": {
+                    "name": "Endpoint",
+                    "fields": {
+                      "tagging": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "interface": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "vlan": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "inner_vlan": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "cos": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "extended_counters": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Two tagged endpoints with distinct COS values",
+      "input": "VLL MY-NORMAL-VLL-LOCAL VLL-ID 3 IFL-ID --\n State: UP\n End-point 1: tagged vlan 2501 e 2/10\n COS: 6\n End-point 2: tagged vlan 2501 e 2/9\n COS: 5\nExtended Counters: Enabled",
+      "expected": {
+        "vlls": {
+          "MY-NORMAL-VLL-LOCAL": {
+            "vll_id": 3,
+            "state": "UP",
+            "endpoints": {
+              "1": {
+                "tagging": "tagged",
+                "interface": "Ethernet2/10",
+                "vlan": 2501,
+                "cos": 6
+              },
+              "2": {
+                "tagging": "tagged",
+                "interface": "Ethernet2/9",
+                "vlan": 2501,
+                "cos": 5
+              }
+            },
+            "extended_counters": "Enabled"
+          }
+        }
+      }
+    },
+    {
+      "name": "QinQ and single-tagged endpoints with an IFL ID",
+      "input": "Vll MY-QINQ-VLL-LOCAL VLL-ID 4 IFL-ID 4096\n State: UP\n End-point 1: tagged vlan 100 inner-vlan 45 e 2/1\n COS: --\n End-point 2: tagged vlan 100 e 2/3\n COS: --\nExtended Counters: Enabled",
+      "expected": {
+        "vlls": {
+          "MY-QINQ-VLL-LOCAL": {
+            "vll_id": 4,
+            "state": "UP",
+            "endpoints": {
+              "1": {
+                "tagging": "tagged",
+                "interface": "Ethernet2/1",
+                "vlan": 100,
+                "inner_vlan": 45
+              },
+              "2": {
+                "tagging": "tagged",
+                "interface": "Ethernet2/3",
+                "vlan": 100
+              }
+            },
+            "ifl_id": 4096,
+            "extended_counters": "Enabled"
+          }
+        }
+      }
+    },
+    {
+      "name": "Two untagged ports",
+      "input": "VLL MY-UNTAGGED-BOTH-VLL-LOCAL VLL-ID 1 IFL-ID --\n State: UP\n End-point 1: untagged e 2/2\n COS: --\n End-point 2: untagged e 2/13\n COS: --\nExtended Counters: Enabled",
+      "expected": {
+        "vlls": {
+          "MY-UNTAGGED-BOTH-VLL-LOCAL": {
+            "vll_id": 1,
+            "state": "UP",
+            "endpoints": {
+              "1": {
+                "tagging": "untagged",
+                "interface": "Ethernet2/2"
+              },
+              "2": {
+                "tagging": "untagged",
+                "interface": "Ethernet2/13"
+              }
+            },
+            "extended_counters": "Enabled"
+          }
+        }
+      }
+    }
+  ]
+}

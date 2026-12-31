@@ -1,0 +1,418 @@
+{
+  "os": "brocade_netiron",
+  "command": "show metro",
+  "schema": {
+    "name": "ShowMetroResult",
+    "fields": {
+      "rings": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Metro ring ID.",
+          "value": {
+            "name": "Ring",
+            "fields": {
+              "vlan_type": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "role": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "master_vlan": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "topology_group": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "hello_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "prefwing_time_ms": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "interfaces": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Interface name.",
+                  "value": {
+                    "name": "RingInterface",
+                    "fields": {
+                      "role": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              },
+              "rhps_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rhps_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tc_received": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tc_sent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state_changes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Named and unnamed rings with regular and tunnel interfaces",
+      "input": "\nMetro Ring 10 - VLAN Type REGULAR\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n10         enabled    member     10         10         100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 1/1    primary         forwarding      regular        \nethernet 2/1    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n10              0               126        0          30\n\nMetro Ring 14 - VLAN Type REGULAR\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n14         enabled    member     14         14         100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 1/1    primary         forwarding      regular        \nethernet 2/2    secondary       forwarding      regular        \n                                                                  \nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n0               0               0          0          0\n\nMetro Ring 215 - VLAN Type REGULAR - CLMAMOFW-Backbone\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n215        enabled    master     215        215        100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 4/3    primary         forwarding      regular        \nethernet 3/3    secondary       blocking        regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n18288470        18195932        0          259        148\n\nMetro Ring 13 - VLAN Type REGULAR - CLMAXA-FW-Telecom\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n13         enabled    member     513        13         100        300\n\nRing interfaces Interface role  Interface state interface type    \nethernet 3/3    primary         forwarding      regular        \nethernet 4/3    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n4               0               16         0          33\n\nMetro Ring 171 - VLAN Type REGULAR - CLMA-KSCY-STLS-10G-C\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n171        enabled    member     170        170        100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 3/3    primary         forwarding      regular        \nethernet 4/3    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n4               0               22         0          33\n\nMetro Ring 175 - VLAN Type REGULAR - CLMAMO10G-to-FW\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n175        enabled    member     175        175        100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 3/3    primary         forwarding      regular        \nethernet 4/3    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n4               0               20         0          33\n\nMetro Ring 176 - VLAN Type REGULAR - FW-to-CLMAMO10G\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n176        enabled    member     175        175        100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 1/1    primary         forwarding      regular        \nethernet 2/2    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n0               0               3          0          0\n\nMetro Ring 60 - VLAN Type REGULAR                                 \n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n60         enabled    member     60         60         100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 3/3    primary         forwarding      tunnel         \nethernet 4/3    secondary       forwarding      tunnel         \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n0               0               9          0          33\n\nMetro Ring 61 - VLAN Type REGULAR\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n61         enabled    member     60         60         100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 4/3    primary         forwarding      tunnel         \nethernet 4/2    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n0               0               42         0          12\n\nMetro Ring 63 - VLAN Type REGULAR\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n63         enabled    member     62         62         100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 4/3    primary         forwarding      regular        \nethernet 4/2    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n0               0               122        0          12\n\nMetro Ring 58 - VLAN Type REGULAR\n==============\nRing       State      Ring       Master     Topo       Hello      Prefwing\nid                    role       vlan       group      time(ms)   time(ms)\n58         enabled    member     60         60         100        300\n\nRing interfaces Interface role  Interface state interface type \nethernet 4/3    primary         forwarding      regular           \nethernet 3/3    secondary       forwarding      regular        \n\nRHPs sent       RHPs rcvd       TC rcvd    TC sent    State changes\n7               0               0          0          33\n",
+      "expected": {
+        "rings": {
+          "10": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 10,
+            "topology_group": 10,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet1/1": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet2/1": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 10,
+            "rhps_received": 0,
+            "tc_received": 126,
+            "tc_sent": 0,
+            "state_changes": 30
+          },
+          "14": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 14,
+            "topology_group": 14,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet1/1": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet2/2": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 0,
+            "tc_received": 0,
+            "tc_sent": 0,
+            "state_changes": 0
+          },
+          "215": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "master",
+            "master_vlan": 215,
+            "topology_group": 215,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet4/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet3/3": {
+                "role": "secondary",
+                "state": "blocking",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 18288470,
+            "rhps_received": 18195932,
+            "tc_received": 0,
+            "tc_sent": 259,
+            "state_changes": 148,
+            "name": "CLMAMOFW-Backbone"
+          },
+          "13": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 513,
+            "topology_group": 13,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet3/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet4/3": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 4,
+            "rhps_received": 0,
+            "tc_received": 16,
+            "tc_sent": 0,
+            "state_changes": 33,
+            "name": "CLMAXA-FW-Telecom"
+          },
+          "171": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 170,
+            "topology_group": 170,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet3/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet4/3": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 4,
+            "rhps_received": 0,
+            "tc_received": 22,
+            "tc_sent": 0,
+            "state_changes": 33,
+            "name": "CLMA-KSCY-STLS-10G-C"
+          },
+          "175": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 175,
+            "topology_group": 175,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet3/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet4/3": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 4,
+            "rhps_received": 0,
+            "tc_received": 20,
+            "tc_sent": 0,
+            "state_changes": 33,
+            "name": "CLMAMO10G-to-FW"
+          },
+          "176": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 175,
+            "topology_group": 175,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet1/1": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet2/2": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 0,
+            "tc_received": 3,
+            "tc_sent": 0,
+            "state_changes": 0,
+            "name": "FW-to-CLMAMO10G"
+          },
+          "60": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 60,
+            "topology_group": 60,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet3/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "tunnel"
+              },
+              "Ethernet4/3": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "tunnel"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 0,
+            "tc_received": 9,
+            "tc_sent": 0,
+            "state_changes": 33
+          },
+          "61": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 60,
+            "topology_group": 60,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet4/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "tunnel"
+              },
+              "Ethernet4/2": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 0,
+            "tc_received": 42,
+            "tc_sent": 0,
+            "state_changes": 12
+          },
+          "63": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 62,
+            "topology_group": 62,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet4/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet4/2": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 0,
+            "rhps_received": 0,
+            "tc_received": 122,
+            "tc_sent": 0,
+            "state_changes": 12
+          },
+          "58": {
+            "vlan_type": "REGULAR",
+            "state": "enabled",
+            "role": "member",
+            "master_vlan": 60,
+            "topology_group": 60,
+            "hello_time_ms": 100,
+            "prefwing_time_ms": 300,
+            "interfaces": {
+              "Ethernet4/3": {
+                "role": "primary",
+                "state": "forwarding",
+                "type": "regular"
+              },
+              "Ethernet3/3": {
+                "role": "secondary",
+                "state": "forwarding",
+                "type": "regular"
+              }
+            },
+            "rhps_sent": 7,
+            "rhps_received": 0,
+            "tc_received": 0,
+            "tc_sent": 0,
+            "state_changes": 33
+          }
+        }
+      }
+    }
+  ]
+}

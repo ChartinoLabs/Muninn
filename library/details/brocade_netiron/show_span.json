@@ -1,0 +1,242 @@
+{
+  "os": "brocade_netiron",
+  "command": "show span",
+  "schema": {
+    "name": "ShowSpanResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Spanning tree instance number.",
+            "value": {
+              "name": "Instance",
+              "fields": {
+                "bridge": {
+                  "type": {
+                    "name": "Bridge",
+                    "fields": {
+                      "identifier": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_age_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hello_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "forward_delay_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hold_time_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "last_topology_change_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "topology_changes": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "root": {
+                  "type": {
+                    "name": "Root",
+                    "fields": {
+                      "identifier": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "path_cost": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "designated_bridge": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "root_port": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "max_age_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "hello_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "forward_delay_seconds": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                },
+                "ports": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Interface name.",
+                    "value": {
+                      "name": "SpanPort",
+                      "fields": {
+                        "priority": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "path_cost": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "state": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "designated_cost": {
+                          "type": "int",
+                          "required": false,
+                          "description": null
+                        },
+                        "designated_root": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "designated_bridge": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": true,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Bridge timers and forwarding ports for VLAN 2",
+      "input": "\nVLAN 2 - STP instance 0\n--------------------------------------------------------------------\nSTP Bridge Parameters:\n\nBridge           Bridge Bridge Bridge Hold  LastTopology Topology\nIdentifier       MaxAge Hello  FwdDly Time  Change       Change\nhex              sec    sec    sec    sec   sec          cnt\n8000002438a51c00 20     2      15     1     2456092      8       \n\nRootBridge       RootPath  DesignatedBridge Root  Max Hel Fwd\nIdentifier       Cost      Identifier       Port  Age lo  Dly\nhex                        hex                    sec sec sec\n8000002438a51c00 0         8000002438a51c00 Root  20  2   15  \n\nSTP Port Parameters:\n\nPort  Prio Path      State      Designat- Designated       Designated\nNum   rity Cost                 ed Cost   Root             Bridge\n1/1   128  4         FORWARDING 0         8000002438a51c00 8000002438a51c00 \n1/6   128  4         FORWARDING 0         8000002438a51c00 8000002438a51c00 \n1/17  128  4         FORWARDING 0         8000002438a51c00 8000002438a51c00 \n2/1   128  4         FORWARDING 0         8000002438a51c00 8000002438a51c00 \n2/6   128  4         FORWARDING 0         8000002438a51c00 8000002438a51c00 \n2/17  128  4         FORWARDING 0         8000002438a51c00 8000002438a51c00 ",
+      "expected": {
+        "vlans": {
+          "2": {
+            "0": {
+              "bridge": {
+                "identifier": "8000002438a51c00",
+                "max_age_seconds": 20,
+                "hello_seconds": 2,
+                "forward_delay_seconds": 15,
+                "hold_time_seconds": 1,
+                "last_topology_change_seconds": 2456092,
+                "topology_changes": 8
+              },
+              "root": {
+                "identifier": "8000002438a51c00",
+                "path_cost": 0,
+                "designated_bridge": "8000002438a51c00",
+                "root_port": "Root",
+                "max_age_seconds": 20,
+                "hello_seconds": 2,
+                "forward_delay_seconds": 15
+              },
+              "ports": {
+                "1/1": {
+                  "priority": 128,
+                  "path_cost": 4,
+                  "state": "FORWARDING",
+                  "designated_cost": 0,
+                  "designated_root": "8000002438a51c00",
+                  "designated_bridge": "8000002438a51c00"
+                },
+                "1/6": {
+                  "priority": 128,
+                  "path_cost": 4,
+                  "state": "FORWARDING",
+                  "designated_cost": 0,
+                  "designated_root": "8000002438a51c00",
+                  "designated_bridge": "8000002438a51c00"
+                },
+                "1/17": {
+                  "priority": 128,
+                  "path_cost": 4,
+                  "state": "FORWARDING",
+                  "designated_cost": 0,
+                  "designated_root": "8000002438a51c00",
+                  "designated_bridge": "8000002438a51c00"
+                },
+                "2/1": {
+                  "priority": 128,
+                  "path_cost": 4,
+                  "state": "FORWARDING",
+                  "designated_cost": 0,
+                  "designated_root": "8000002438a51c00",
+                  "designated_bridge": "8000002438a51c00"
+                },
+                "2/6": {
+                  "priority": 128,
+                  "path_cost": 4,
+                  "state": "FORWARDING",
+                  "designated_cost": 0,
+                  "designated_root": "8000002438a51c00",
+                  "designated_bridge": "8000002438a51c00"
+                },
+                "2/17": {
+                  "priority": 128,
+                  "path_cost": 4,
+                  "state": "FORWARDING",
+                  "designated_cost": 0,
+                  "designated_root": "8000002438a51c00",
+                  "designated_bridge": "8000002438a51c00"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "os": "brocade_netiron",
+  "command": "show ip route summary",
+  "schema": {
+    "name": "ShowIpRouteSummaryResult",
+    "fields": {
+      "total_routes": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "protocols": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Routing protocol or route source.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "prefixes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Prefix length including the slash.",
+          "value": "int"
+        },
+        "required": true,
+        "description": null
+      },
+      "nexthop_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Route counts by protocol and prefix length",
+      "input": "IP Routing Table - 449 entries\n  3 connected, 0 static, 0 RIP, 446 OSPF, 0 BGP, 0 ISIS\n  Number of prefixes:\n  /24: 1 /26: 2 /27: 3 /28: 5 /29: 1 /30: 34 /31: 242 /32: 161\nNexthop Table Entry - 5 entries",
+      "expected": {
+        "total_routes": 449,
+        "protocols": {
+          "connected": 3,
+          "static": 0,
+          "RIP": 0,
+          "OSPF": 446,
+          "BGP": 0,
+          "ISIS": 0
+        },
+        "prefixes": {
+          "/24": 1,
+          "/26": 2,
+          "/27": 3,
+          "/28": 5,
+          "/29": 1,
+          "/30": 34,
+          "/31": 242,
+          "/32": 161
+        },
+        "nexthop_entries": 5
+      }
+    }
+  ]
+}

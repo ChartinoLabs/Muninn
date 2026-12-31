@@ -1,0 +1,216 @@
+{
+  "os": "brocade_netiron",
+  "command": "show interfaces brief",
+  "schema": {
+    "name": "ShowInterfacesBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "InterfaceBrief",
+            "fields": {
+              "link": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "duplex": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "speed": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "trunk": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tag": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Repeated headings with adjacent name and type columns",
+      "input": "\nPort   Link     Port-State   Dupl Speed Trunk Tag Priori MAC            Name           Type              \n1/1    Up       Forward      Full 1G    None  Yes level0 0024.38a5.1c00 ATM1-G0-1      default-port      \n1/2    Disabled None         None None  None  No  level0 0024.38a5.1c01                default-port      \n1/3    Disabled None         None None  None  No  level0 0024.38a5.1c02                default-port      \n1/4    Up       Forward      Full 1G    5     Yes level0 0024.38a5.1c00 switch1a.clmamodefault-port      \n1/5    Up       LACP-BLOCKED Full 1G    1     Yes level0 0024.38a5.1c00 CLMA-JFCY LAG #default-port      \n1/16   Down     None         None None  None  No  level0 0024.38a5.1c00 InstallerDHCP  default-port\n      \nPort   Link     Port-State   Dupl Speed Trunk Tag Priori MAC            Name           Type              \nve2    Up       N/A          N/A  N/A   None  N/A N/A    0024.38a5.1c00 Main Ethernet Vdefault-port      \nve10   Up       N/A          N/A  N/A   None  N/A N/A    0024.38a5.1c00 Admin VLAN 10  default-port      \nve144  Up       N/A          N/A  N/A   None  N/A N/A    0024.38a5.1c00 VOIPstate-Exterdefault-port      \nve145  Up       N/A          N/A  N/A   None  N/A N/A    0024.38a5.1c00 VOIPstate-Interdefault-port    \n\nPort   Link     Port-State   Dupl Speed Trunk Tag Priori MAC            Name           Type              \nlb1    Up       N/A          N/A  N/A   None  N/A N/A    N/A            MPLS Loopback  default-port      \nlb6    Up       N/A          N/A  N/A   None  N/A N/A    N/A                           default-port      ",
+      "expected": {
+        "interfaces": {
+          "1/1": {
+            "link": "Up",
+            "tag": true,
+            "port_state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "priority": "level0",
+            "mac_address": "0024.38a5.1c00",
+            "name": "ATM1-G0-1",
+            "type": "default-port"
+          },
+          "1/2": {
+            "link": "Disabled",
+            "tag": false,
+            "priority": "level0",
+            "mac_address": "0024.38a5.1c01",
+            "type": "default-port"
+          },
+          "1/3": {
+            "link": "Disabled",
+            "tag": false,
+            "priority": "level0",
+            "mac_address": "0024.38a5.1c02",
+            "type": "default-port"
+          },
+          "1/4": {
+            "link": "Up",
+            "tag": true,
+            "port_state": "Forward",
+            "duplex": "Full",
+            "speed": "1G",
+            "trunk": 5,
+            "priority": "level0",
+            "mac_address": "0024.38a5.1c00",
+            "name": "switch1a.clmamo",
+            "type": "default-port"
+          },
+          "1/5": {
+            "link": "Up",
+            "tag": true,
+            "port_state": "LACP-BLOCKED",
+            "duplex": "Full",
+            "speed": "1G",
+            "trunk": 1,
+            "priority": "level0",
+            "mac_address": "0024.38a5.1c00",
+            "name": "CLMA-JFCY LAG #",
+            "type": "default-port"
+          },
+          "1/16": {
+            "link": "Down",
+            "tag": false,
+            "priority": "level0",
+            "mac_address": "0024.38a5.1c00",
+            "name": "InstallerDHCP",
+            "type": "default-port"
+          },
+          "Ve2": {
+            "link": "Up",
+            "mac_address": "0024.38a5.1c00",
+            "name": "Main Ethernet V",
+            "type": "default-port"
+          },
+          "Ve10": {
+            "link": "Up",
+            "mac_address": "0024.38a5.1c00",
+            "name": "Admin VLAN 10",
+            "type": "default-port"
+          },
+          "Ve144": {
+            "link": "Up",
+            "mac_address": "0024.38a5.1c00",
+            "name": "VOIPstate-Exter",
+            "type": "default-port"
+          },
+          "Ve145": {
+            "link": "Up",
+            "mac_address": "0024.38a5.1c00",
+            "name": "VOIPstate-Inter",
+            "type": "default-port"
+          },
+          "Loopback1": {
+            "link": "Up",
+            "name": "MPLS Loopback",
+            "type": "default-port"
+          },
+          "Loopback6": {
+            "link": "Up",
+            "type": "default-port"
+          }
+        }
+      }
+    },
+    {
+      "name": "Compact physical, management, loopback, and tunnel rows",
+      "input": "Port   Link     Port-State   Speed Tag MAC            Name\n1/1    Disabled None         None  No  cc4e.24ff.5242 description1\n1/2    Up       Forward      1G    No  cc4e.24ff.6242 description2\n1/3    Up       Forward      1G    Yes cc4e.24ff.7242 description3\nmgmt1  Up       Forward      100M  Yes cc4e.24ff.8242\nlb1    Up       N/A          N/A   N/A N/A\ntn30   Down     N/A          N/A   N/A N/A",
+      "expected": {
+        "interfaces": {
+          "1/1": {
+            "link": "Disabled",
+            "tag": false,
+            "mac_address": "cc4e.24ff.5242",
+            "name": "description1"
+          },
+          "1/2": {
+            "link": "Up",
+            "tag": false,
+            "port_state": "Forward",
+            "speed": "1G",
+            "mac_address": "cc4e.24ff.6242",
+            "name": "description2"
+          },
+          "1/3": {
+            "link": "Up",
+            "tag": true,
+            "port_state": "Forward",
+            "speed": "1G",
+            "mac_address": "cc4e.24ff.7242",
+            "name": "description3"
+          },
+          "mgmt1": {
+            "link": "Up",
+            "tag": true,
+            "port_state": "Forward",
+            "speed": "100M",
+            "mac_address": "cc4e.24ff.8242"
+          },
+          "Loopback1": {
+            "link": "Up"
+          },
+          "tn30": {
+            "link": "Down"
+          }
+        }
+      }
+    }
+  ]
+}

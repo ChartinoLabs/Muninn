@@ -1,0 +1,304 @@
+{
+  "os": "brocade_netiron",
+  "command": "show mpls vll detail",
+  "schema": {
+    "name": "ShowMplsVllDetailResult",
+    "fields": {
+      "vlls": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Virtual leased line name.",
+          "value": {
+            "name": "Vll",
+            "fields": {
+              "vc_id": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "vll_index": {
+                "type": "int",
+                "required": true,
+                "description": null
+              },
+              "endpoint": {
+                "type": {
+                  "name": "Endpoint",
+                  "fields": {
+                    "tagging": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "interface": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "vlan": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "inner_vlan": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "cos": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              },
+              "endpoint_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mct_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ifl_id": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "local_vc_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "local_vc_mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "extended_counters": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "counter": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "peers": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Neighbor's IP address.",
+                  "value": {
+                    "name": "Peer",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_vc_type": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_vc_mtu": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_label": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_label": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "local_group_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "remote_group_id": {
+                        "type": "int",
+                        "required": false,
+                        "description": null
+                      },
+                      "tunnel_lsp": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "tunnel_interface": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "mct_status_tlv": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      },
+                      "lsps_assigned": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Tagged circuit with labels and counter state",
+      "input": "VLL MY-FIRST-VLL, VC-ID 2456, VLL-INDEX 2\n\n  End-point        : tagged  vlan 3043  e 2/5\n  End-Point state  : Up\n  MCT state        : None\n  IFL-ID           : --\n  Local VC type    : tag\n  Local VC MTU     : 9190\n  COS              : --\n  Extended Counters: Enabled\n  Counter          : disabled\n\n  Vll-Peer         : 192.168.1.1\n      State          : UP\n      Remote VC type : tag               Remote VC MTU  : 9190\n      Local label    : 852217            Remote label   : 852417\n      Local group-id : 0                 Remote group-id: 0\n      Tunnel LSP     : mlx8.1_to_ces.2 (tnl15)\n      MCT Status TLV : --\n      LSPs assigned  : No LSPs assigned",
+      "expected": {
+        "vlls": {
+          "MY-FIRST-VLL": {
+            "vc_id": 2456,
+            "vll_index": 2,
+            "endpoint": {
+              "tagging": "tagged",
+              "interface": "Ethernet2/5",
+              "vlan": 3043
+            },
+            "endpoint_state": "Up",
+            "local_vc_type": "tag",
+            "local_vc_mtu": 9190,
+            "extended_counters": "Enabled",
+            "counter": "disabled",
+            "peers": {
+              "192.168.1.1": {
+                "state": "UP",
+                "remote_vc_type": "tag",
+                "remote_vc_mtu": 9190,
+                "local_label": 852217,
+                "remote_label": 852417,
+                "local_group_id": 0,
+                "remote_group_id": 0,
+                "tunnel_lsp": "mlx8.1_to_ces.2",
+                "tunnel_interface": "tnl15",
+                "lsps_assigned": "No LSPs assigned"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Down endpoint with a peer state reason",
+      "input": "VLL MY-DOWN-VLL, VC-ID 2344, VLL-INDEX 45\n\n  End-point        : tagged  vlan 3033  e 4/7\n  End-Point state  : Down\n  MCT state        : None\n  IFL-ID           : --\n  Local VC type    : tag\n  Local VC MTU     : 9190\n  COS              : --\n  Extended Counters: Enabled\n\n  Vll-Peer         : 192.168.1.1\n    State          : DOWN - endpoint is not UP\n    Remote VC type : --                Remote VC MTU  : --\n    Local label    : --                Remote label   : --\n    Local group-id : 0                 Remote group-id: --\n    Tunnel LSP     : my_tunnel_lsp.1 (tnl32)\n    MCT Status TLV : --\n    LSPs assigned  : No LSPs assigned",
+      "expected": {
+        "vlls": {
+          "MY-DOWN-VLL": {
+            "vc_id": 2344,
+            "vll_index": 45,
+            "endpoint": {
+              "tagging": "tagged",
+              "interface": "Ethernet4/7",
+              "vlan": 3033
+            },
+            "endpoint_state": "Down",
+            "local_vc_type": "tag",
+            "local_vc_mtu": 9190,
+            "extended_counters": "Enabled",
+            "peers": {
+              "192.168.1.1": {
+                "state": "DOWN - endpoint is not UP",
+                "local_group_id": 0,
+                "tunnel_lsp": "my_tunnel_lsp.1",
+                "tunnel_interface": "tnl32",
+                "lsps_assigned": "No LSPs assigned"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Inner and outer tags with absent remote parameters",
+      "input": "VLL MY-QINQ-VLL, VC-ID 4567, VLL-INDEX 72\n\n  End-point        : tagged vlan 100 inner-vlan 45 e 2/1\n  End-Point state  : Up\n  MCT state        : None\n  IFL-ID           : --\n  Local VC type    : tag\n  Local VC MTU     : 9190\n  COS              : --\n  Extended Counters: Enabled\n\n  Vll-Peer         : 192.168.2.2\n    State          : UP\n    Remote VC type : --                Remote VC MTU  : --\n    Local label    : --                Remote label   : --\n    Local group-id : 0                 Remote group-id: --\n    Tunnel LSP     : my_qinq_tunnel_lsp (tnl3)\n    MCT Status TLV : --\n    LSPs assigned  : No LSPs assigned",
+      "expected": {
+        "vlls": {
+          "MY-QINQ-VLL": {
+            "vc_id": 4567,
+            "vll_index": 72,
+            "endpoint": {
+              "tagging": "tagged",
+              "interface": "Ethernet2/1",
+              "vlan": 100,
+              "inner_vlan": 45
+            },
+            "endpoint_state": "Up",
+            "local_vc_type": "tag",
+            "local_vc_mtu": 9190,
+            "extended_counters": "Enabled",
+            "peers": {
+              "192.168.2.2": {
+                "state": "UP",
+                "local_group_id": 0,
+                "tunnel_lsp": "my_qinq_tunnel_lsp",
+                "tunnel_interface": "tnl3",
+                "lsps_assigned": "No LSPs assigned"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Untagged endpoint with remote labels",
+      "input": "VLL MY-UNTAGGED-VLL, VC-ID 3566, VLL-INDEX 37\n\n  End-point        : untagged  e 2/8\n  End-Point state  : Up\n  MCT state        : None\n  IFL-ID           : --\n  Local VC type    : tag\n  Local VC MTU     : 9190\n  COS              : --\n  Extended Counters: Enabled\n\n  Vll-Peer         : 192.168.1.2\n    State          : UP\n    Remote VC type : tag               Remote VC MTU  : 9190\n    Local label    : 851974            Remote label   : 852059\n    Local group-id : 0                 Remote group-id: 0\n    Tunnel LSP     : my_untagged-lsp (tnl32)\n    MCT Status TLV : --\n    LSPs assigned  : No LSPs assigned",
+      "expected": {
+        "vlls": {
+          "MY-UNTAGGED-VLL": {
+            "vc_id": 3566,
+            "vll_index": 37,
+            "endpoint": {
+              "tagging": "untagged",
+              "interface": "Ethernet2/8"
+            },
+            "endpoint_state": "Up",
+            "local_vc_type": "tag",
+            "local_vc_mtu": 9190,
+            "extended_counters": "Enabled",
+            "peers": {
+              "192.168.1.2": {
+                "state": "UP",
+                "remote_vc_type": "tag",
+                "remote_vc_mtu": 9190,
+                "local_label": 851974,
+                "remote_label": 852059,
+                "local_group_id": 0,
+                "remote_group_id": 0,
+                "tunnel_lsp": "my_untagged-lsp",
+                "tunnel_interface": "tnl32",
+                "lsps_assigned": "No LSPs assigned"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

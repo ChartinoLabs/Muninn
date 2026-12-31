@@ -1,0 +1,107 @@
+{
+  "os": "brocade_netiron",
+  "command": "show ip ospf neighbor",
+  "schema": {
+    "name": "ShowIpOspfNeighborResult",
+    "fields": {
+      "total_neighbors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "full_neighbors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's OSPF router ID.",
+            "value": {
+              "name": "Neighbor",
+              "fields": {
+                "address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "state": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "neighbor_address": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "state_changes": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "options": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "retransmitted_lsas": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Neighbor totals and full adjacencies",
+      "input": "Number of Neighbors is 2, in FULL state 2\n\nPort   Address         Pri State      Neigh Address   Neigh ID        Ev Opt Cnt\n7/1    10.254.32.23   1   FULL/OTHER 10.254.32.22   10.9.3.4  4  82  0\n5/1    10.254.32.21   1   FULL/OTHER 10.254.32.20   10.49.2.1  4  82  0",
+      "expected": {
+        "neighbors": {
+          "7/1": {
+            "10.9.3.4": {
+              "address": "10.254.32.23",
+              "neighbor_address": "10.254.32.22",
+              "priority": 1,
+              "state": "FULL/OTHER",
+              "state_changes": 4,
+              "options": 82,
+              "retransmitted_lsas": 0
+            }
+          },
+          "5/1": {
+            "10.49.2.1": {
+              "address": "10.254.32.21",
+              "neighbor_address": "10.254.32.20",
+              "priority": 1,
+              "state": "FULL/OTHER",
+              "state_changes": 4,
+              "options": 82,
+              "retransmitted_lsas": 0
+            }
+          }
+        },
+        "total_neighbors": 2,
+        "full_neighbors": 2
+      }
+    }
+  ]
+}

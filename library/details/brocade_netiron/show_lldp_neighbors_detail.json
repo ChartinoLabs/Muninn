@@ -1,0 +1,321 @@
+{
+  "os": "brocade_netiron",
+  "command": "show lldp neighbors detail",
+  "schema": {
+    "name": "ShowLldpNeighborsDetailResult",
+    "fields": {
+      "total_neighbors": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor identifier on the local port.",
+            "value": {
+              "name": "Neighbor",
+              "fields": {
+                "ttl_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "chassis_id_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "chassis_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_id_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_id": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "time_to_live_seconds": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "system_name": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "port_description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "system_description": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "system_capabilities": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "enabled_capabilities": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "mac_phy": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "advertised_capabilities": {
+                  "type": {
+                    "type": "list",
+                    "items": "str"
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "operational_mau_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "link_aggregation": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "aggregated_port_ifindex": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "maximum_frame_size_octets": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "port_vlan_id": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "management_addresses": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Management address subtype.",
+                    "value": {
+                      "type": "list",
+                      "items": "str"
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                },
+                "power_via_mdi": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Full and minimal LLDP advertisements with wrapped fields",
+      "input": "Total number of LLDP neighbors on all ports: 38\nLocal port: 1/1\n  Neighbor: 0012.f2f0.2377, TTL 101 seconds\n    + Chassis ID (MAC address): 0012.f2f0.2360\n    + Port ID (MAC address): 0012.f2f0.2377\n    + Time to live: 120 seconds\n    + System name         : \"switch1d.clmamofw\"\n    + Port description    : \"GigabitEthernet24\"\n    + System capabilities : bridge\n      Enabled capabilities: bridge\n    + 802.3 MAC/PHY          : auto-negotiation enabled\n      Advertised capabilities: 10BaseT-HD, 10BaseT-FD, 100BaseTX-HD,\n                               100BaseTX-FD, fdxSPause, fdxBPause,\n                               1000BaseT-HD, 1000BaseT-FD\n      Operational MAU type   : 1000BaseT-FD\n    + Link aggregation: aggregated (aggregated port ifIndex: 0)\n    + Maximum frame size: 10240 octets\n    + Port VLAN ID: 1\n    + Management address (IPv4): 10.255.1.49\n\nLocal port: 1/5\n  Neighbor: 001b.ed6b.6304, TTL 97 seconds\n    + Chassis ID (MAC address): 001b.ed6b.6300\n    + Port ID (MAC address): 001b.ed6b.6304                       \n    + Time to live: 120 seconds\n    + System name         : \"switch1e.clmamofw\"\n    + Port description    : \"GigabitEthernet5\"\n    + System capabilities : bridge\n      Enabled capabilities: bridge\n    + 802.3 MAC/PHY          : auto-negotiation enabled\n      Advertised capabilities: 10BaseT-HD, 10BaseT-FD, 100BaseTX-HD,\n                               100BaseTX-FD, fdxSPause, fdxBPause,\n                               1000BaseT-HD, 1000BaseT-FD\n      Operational MAU type   : 1000BaseT-FD\n    + Link aggregation: aggregated (aggregated port ifIndex: 5)\n    + Maximum frame size: 10240 octets\n    + Port VLAN ID: none\n    + Management address (IPv4): 10.255.5.32\n\nLocal port: 1/6\n  Neighbor: e8e7.32cd.b14e, TTL 114 seconds\n    + Chassis ID (MAC address): e8e7.32cd.b9e8\n    + Port ID (locally assigned): \"3045\"\n    + Time to live: 120 seconds\n\nLocal port: 1/10\n  Neighbor: 001b.edae.fe09, TTL 106 seconds                       \n    + Chassis ID (MAC address): 001b.edae.fe00\n    + Port ID (MAC address): 001b.edae.fe09\n    + Time to live: 120 seconds\n    + System name         : \"fw1.clmamofw\"\n    + Port description    : \"GigabitEthernet1/10\"\n    + System capabilities : bridge, router\n      Enabled capabilities: bridge, router\n    + 802.3 MAC/PHY          : auto-negotiation enabled\n      Advertised capabilities: 10BaseT-HD, 10BaseT-FD, 100BaseTX-HD,\n                               100BaseTX-FD, 1000BaseT-HD, 1000BaseT-FD\n      Operational MAU type   : 1000BaseT-FD\n    + Link aggregation: aggregated (aggregated port ifIndex: 10)\n    + Maximum frame size: 9216 octets\n    + Port VLAN ID: none\n    + Management address (IPv4): 216.106.21.252\n\nLocal port: 1/13\n  Neighbor: 0026.f13c.85a9, TTL 102 seconds\n    + Chassis ID (MAC address): 0026.f13c.8580\n    + Port ID (locally assigned): \"23\"\n    + Time to live: 120 seconds\n    + Port description    : \"23\"\n    + System name         : \"FEBE1.SOCKET-COU\"                    \n    + System description  : \"ProCurve J9145A 2910al-24G Switch, revision W.14.\\\n                             72, ROM W.14.06 (/ws/swbuildm/W_titan4_v14_a_qaof\\\n                             f/code/build/sbm(W_titan4_v14_a_qaoff))\"\n    + System capabilities : bridge, router\n      Enabled capabilities: bridge\n    + Management address (IPv4): 192.168.11.1\n    + 802.3 MAC/PHY          : auto-negotiation enabled\n      Advertised capabilities: 10BaseT-HD, 10BaseT-FD, 100BaseTX-HD,\n                               100BaseTX-FD, 1000BaseT-FD\n      Operational MAU type   : 1000BaseT-FD\n    + 802.3 Power via MDI: PSE port, power not supported\n",
+      "expected": {
+        "total_neighbors": 38,
+        "neighbors": {
+          "1/1": {
+            "0012.f2f0.2377": {
+              "ttl_seconds": 101,
+              "management_addresses": {
+                "IPv4": [
+                  "10.255.1.49"
+                ]
+              },
+              "chassis_id_type": "MAC address",
+              "chassis_id": "0012.f2f0.2360",
+              "port_id_type": "MAC address",
+              "port_id": "0012.f2f0.2377",
+              "time_to_live_seconds": 120,
+              "system_name": "switch1d.clmamofw",
+              "port_description": "GigabitEthernet24",
+              "system_capabilities": [
+                "bridge"
+              ],
+              "enabled_capabilities": [
+                "bridge"
+              ],
+              "mac_phy": "auto-negotiation enabled",
+              "advertised_capabilities": [
+                "10BaseT-HD",
+                "10BaseT-FD",
+                "100BaseTX-HD",
+                "100BaseTX-FD",
+                "fdxSPause",
+                "fdxBPause",
+                "1000BaseT-HD",
+                "1000BaseT-FD"
+              ],
+              "operational_mau_type": "1000BaseT-FD",
+              "link_aggregation": "aggregated",
+              "aggregated_port_ifindex": 0,
+              "maximum_frame_size_octets": 10240,
+              "port_vlan_id": 1
+            }
+          },
+          "1/5": {
+            "001b.ed6b.6304": {
+              "ttl_seconds": 97,
+              "management_addresses": {
+                "IPv4": [
+                  "10.255.5.32"
+                ]
+              },
+              "chassis_id_type": "MAC address",
+              "chassis_id": "001b.ed6b.6300",
+              "port_id_type": "MAC address",
+              "port_id": "001b.ed6b.6304",
+              "time_to_live_seconds": 120,
+              "system_name": "switch1e.clmamofw",
+              "port_description": "GigabitEthernet5",
+              "system_capabilities": [
+                "bridge"
+              ],
+              "enabled_capabilities": [
+                "bridge"
+              ],
+              "mac_phy": "auto-negotiation enabled",
+              "advertised_capabilities": [
+                "10BaseT-HD",
+                "10BaseT-FD",
+                "100BaseTX-HD",
+                "100BaseTX-FD",
+                "fdxSPause",
+                "fdxBPause",
+                "1000BaseT-HD",
+                "1000BaseT-FD"
+              ],
+              "operational_mau_type": "1000BaseT-FD",
+              "link_aggregation": "aggregated",
+              "aggregated_port_ifindex": 5,
+              "maximum_frame_size_octets": 10240
+            }
+          },
+          "1/6": {
+            "e8e7.32cd.b14e": {
+              "ttl_seconds": 114,
+              "chassis_id_type": "MAC address",
+              "chassis_id": "e8e7.32cd.b9e8",
+              "port_id_type": "locally assigned",
+              "port_id": "3045",
+              "time_to_live_seconds": 120
+            }
+          },
+          "1/10": {
+            "001b.edae.fe09": {
+              "ttl_seconds": 106,
+              "management_addresses": {
+                "IPv4": [
+                  "216.106.21.252"
+                ]
+              },
+              "chassis_id_type": "MAC address",
+              "chassis_id": "001b.edae.fe00",
+              "port_id_type": "MAC address",
+              "port_id": "001b.edae.fe09",
+              "time_to_live_seconds": 120,
+              "system_name": "fw1.clmamofw",
+              "port_description": "GigabitEthernet1/10",
+              "system_capabilities": [
+                "bridge",
+                "router"
+              ],
+              "enabled_capabilities": [
+                "bridge",
+                "router"
+              ],
+              "mac_phy": "auto-negotiation enabled",
+              "advertised_capabilities": [
+                "10BaseT-HD",
+                "10BaseT-FD",
+                "100BaseTX-HD",
+                "100BaseTX-FD",
+                "1000BaseT-HD",
+                "1000BaseT-FD"
+              ],
+              "operational_mau_type": "1000BaseT-FD",
+              "link_aggregation": "aggregated",
+              "aggregated_port_ifindex": 10,
+              "maximum_frame_size_octets": 9216
+            }
+          },
+          "1/13": {
+            "0026.f13c.85a9": {
+              "ttl_seconds": 102,
+              "management_addresses": {
+                "IPv4": [
+                  "192.168.11.1"
+                ]
+              },
+              "chassis_id_type": "MAC address",
+              "chassis_id": "0026.f13c.8580",
+              "port_id_type": "locally assigned",
+              "port_id": "23",
+              "time_to_live_seconds": 120,
+              "port_description": "23",
+              "system_name": "FEBE1.SOCKET-COU",
+              "system_description": "ProCurve J9145A 2910al-24G Switch, revision W.14.72, ROM W.14.06 (/ws/swbuildm/W_titan4_v14_a_qaoff/code/build/sbm(W_titan4_v14_a_qaoff))",
+              "system_capabilities": [
+                "bridge",
+                "router"
+              ],
+              "enabled_capabilities": [
+                "bridge"
+              ],
+              "mac_phy": "auto-negotiation enabled",
+              "advertised_capabilities": [
+                "10BaseT-HD",
+                "10BaseT-FD",
+                "100BaseTX-HD",
+                "100BaseTX-FD",
+                "1000BaseT-FD"
+              ],
+              "operational_mau_type": "1000BaseT-FD",
+              "power_via_mdi": "PSE port, power not supported"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

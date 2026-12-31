@@ -1,0 +1,59 @@
+{
+  "os": "brocade_netiron",
+  "command": "show monitor actual",
+  "schema": {
+    "name": "ShowMonitorActualResult",
+    "fields": {
+      "monitored_ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Monitor",
+            "fields": {
+              "input": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "output": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Input and output mirror destinations",
+      "input": "Monitored Port 1/10\n  Input traffic mirrored to:  1/13\n  Output traffic mirrored to:  1/13\nMonitored Port 1/11\n  Input traffic mirrored to:  1/13\n  Output traffic mirrored to:  1/13\nMonitored Port 2/10\n  Input traffic mirrored to:  1/13\n  Output traffic mirrored to:  1/13\nMonitored Port 2/11\n  Input traffic mirrored to:  1/13\n  Output traffic mirrored to:  1/13\n",
+      "expected": {
+        "monitored_ports": {
+          "1/10": {
+            "input": "1/13",
+            "output": "1/13"
+          },
+          "1/11": {
+            "input": "1/13",
+            "output": "1/13"
+          },
+          "2/10": {
+            "input": "1/13",
+            "output": "1/13"
+          },
+          "2/11": {
+            "input": "1/13",
+            "output": "1/13"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,690 @@
+{
+  "os": "brocade_netiron",
+  "command": "show optic",
+  "schema": {
+    "name": "ShowOpticResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Optic",
+            "fields": {
+              "temperature_c": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "tx_power_dbm": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "tx_power_uw": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "rx_power_dbm": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "rx_power_uw": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "tx_bias_current_ma": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "temperature_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tx_power_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rx_power_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "tx_bias_current_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Power in dBm with warnings and missing receive power",
+      "input": "1/1   30.9179 C  -040.0000 dBm -040.0000 dBm    0.000 mA\n       Normal      Low-Alarm      Low-Alarm     Low-Warn\n1/2   34.4335 C  -006.3638 dBm -006.7141 dBm   14.750 mA\n       Normal       Normal           Normal      Normal\n1/3   38.9765 C  -006.9271 dBm -007.6980 dBm   20.800 mA\n       Normal       Normal           Normal      Normal\n1/4   38.9492 C  -006.2324 dBm -007.1760 dBm   27.468 mA\n       Normal       Normal           Normal      Normal\n1/5   50.5156 C  -005.8720 dBm -008.0106 dBm   41.600 mA\n       Normal       Normal           Normal      Normal\n1/6   43.5234 C  -006.5619 dBm -004.4696 dBm   23.000 mA\n       Normal       Normal        High-Warn      Normal\n1/7   41.7734 C  -005.5877 dBm -006.7551 dBm   20.650 mA\n       Normal       Normal           Normal      Normal\n1/8   36.5312 C  -007.0509 dBm -007.1534 dBm   16.550 mA\n       Normal       Normal           Normal      Normal\n1/9   44.9218 C  -006.0959 dBm -008.3564 dBm   28.600 mA\n       Normal       Normal           Normal      Normal\n1/10   48.4179 C  -005.8888 dBm       NONE       37.400 mA\n       Normal       Normal        Low-Alarm      Normal\n1/11   35.8320 C  -005.7154 dBm       NONE       14.850 mA\n       Normal       Normal        Low-Alarm      Normal\n1/12   34.7812 C  -005.7626 dBm -006.8486 dBm   15.850 mA\n       Normal       Normal           Normal      Normal\n1/13   32.3359 C  -006.5876 dBm -006.2598 dBm   11.600 mA\n       Normal       Normal           Normal      Normal\n1/14   36.5312 C  -005.4729 dBm       NONE       21.650 mA\n       Normal       Normal        Low-Alarm      Normal\n1/15   36.8789 C  -006.7448 dBm -006.6655 dBm   18.150 mA\n       Normal       Normal           Normal      Normal\n1/16   33.3828 C  -005.9465 dBm -006.7019 dBm   12.800 mA\n       Normal       Normal           Normal      Normal\n1/17   34.7812 C  -006.4550 dBm -007.0399 dBm   13.600 mA\n       Normal       Normal           Normal      Normal\n1/18   31.6367 C  -005.6240 dBm -006.0067 dBm    9.500 mA\n       Normal       Normal           Normal      Normal\n1/19   38.6289 C  -006.2837 dBm -005.0962 dBm   20.650 mA\n       Normal       Normal           Normal      Normal\n1/20   36.1796 C  -006.7489 dBm -006.3638 dBm   14.250 mA\n       Normal       Normal           Normal      Normal\n1/21   34.0820 C  -006.2727 dBm -005.9209 dBm   13.600 mA\n       Normal       Normal           Normal      Normal\n1/22   38.6289 C  -006.5325 dBm -004.8056 dBm   21.700 mA\n       Normal       Normal        High-Warn      Normal\n1/23   35.1328 C  -006.5188 dBm -006.8381 dBm   15.450 mA\n       Normal       Normal           Normal      Normal\n1/24   50.1640 C  -006.1636 dBm       NONE       45.000 mA\n       Normal       Normal        Low-Alarm      Normal",
+      "expected": {
+        "interfaces": {
+          "1/1": {
+            "temperature_c": 30.9179,
+            "tx_power_dbm": -40.0,
+            "rx_power_dbm": -40.0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Warn"
+          },
+          "1/2": {
+            "temperature_c": 34.4335,
+            "tx_power_dbm": -6.3638,
+            "rx_power_dbm": -6.7141,
+            "tx_bias_current_ma": 14.75,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/3": {
+            "temperature_c": 38.9765,
+            "tx_power_dbm": -6.9271,
+            "rx_power_dbm": -7.698,
+            "tx_bias_current_ma": 20.8,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/4": {
+            "temperature_c": 38.9492,
+            "tx_power_dbm": -6.2324,
+            "rx_power_dbm": -7.176,
+            "tx_bias_current_ma": 27.468,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/5": {
+            "temperature_c": 50.5156,
+            "tx_power_dbm": -5.872,
+            "rx_power_dbm": -8.0106,
+            "tx_bias_current_ma": 41.6,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/6": {
+            "temperature_c": 43.5234,
+            "tx_power_dbm": -6.5619,
+            "rx_power_dbm": -4.4696,
+            "tx_bias_current_ma": 23.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "High-Warn",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/7": {
+            "temperature_c": 41.7734,
+            "tx_power_dbm": -5.5877,
+            "rx_power_dbm": -6.7551,
+            "tx_bias_current_ma": 20.65,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/8": {
+            "temperature_c": 36.5312,
+            "tx_power_dbm": -7.0509,
+            "rx_power_dbm": -7.1534,
+            "tx_bias_current_ma": 16.55,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/9": {
+            "temperature_c": 44.9218,
+            "tx_power_dbm": -6.0959,
+            "rx_power_dbm": -8.3564,
+            "tx_bias_current_ma": 28.6,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/10": {
+            "temperature_c": 48.4179,
+            "tx_power_dbm": -5.8888,
+            "tx_bias_current_ma": 37.4,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/11": {
+            "temperature_c": 35.832,
+            "tx_power_dbm": -5.7154,
+            "tx_bias_current_ma": 14.85,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/12": {
+            "temperature_c": 34.7812,
+            "tx_power_dbm": -5.7626,
+            "rx_power_dbm": -6.8486,
+            "tx_bias_current_ma": 15.85,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/13": {
+            "temperature_c": 32.3359,
+            "tx_power_dbm": -6.5876,
+            "rx_power_dbm": -6.2598,
+            "tx_bias_current_ma": 11.6,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/14": {
+            "temperature_c": 36.5312,
+            "tx_power_dbm": -5.4729,
+            "tx_bias_current_ma": 21.65,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/15": {
+            "temperature_c": 36.8789,
+            "tx_power_dbm": -6.7448,
+            "rx_power_dbm": -6.6655,
+            "tx_bias_current_ma": 18.15,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/16": {
+            "temperature_c": 33.3828,
+            "tx_power_dbm": -5.9465,
+            "rx_power_dbm": -6.7019,
+            "tx_bias_current_ma": 12.8,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/17": {
+            "temperature_c": 34.7812,
+            "tx_power_dbm": -6.455,
+            "rx_power_dbm": -7.0399,
+            "tx_bias_current_ma": 13.6,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/18": {
+            "temperature_c": 31.6367,
+            "tx_power_dbm": -5.624,
+            "rx_power_dbm": -6.0067,
+            "tx_bias_current_ma": 9.5,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/19": {
+            "temperature_c": 38.6289,
+            "tx_power_dbm": -6.2837,
+            "rx_power_dbm": -5.0962,
+            "tx_bias_current_ma": 20.65,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/20": {
+            "temperature_c": 36.1796,
+            "tx_power_dbm": -6.7489,
+            "rx_power_dbm": -6.3638,
+            "tx_bias_current_ma": 14.25,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/21": {
+            "temperature_c": 34.082,
+            "tx_power_dbm": -6.2727,
+            "rx_power_dbm": -5.9209,
+            "tx_bias_current_ma": 13.6,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/22": {
+            "temperature_c": 38.6289,
+            "tx_power_dbm": -6.5325,
+            "rx_power_dbm": -4.8056,
+            "tx_bias_current_ma": 21.7,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "High-Warn",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/23": {
+            "temperature_c": 35.1328,
+            "tx_power_dbm": -6.5188,
+            "rx_power_dbm": -6.8381,
+            "tx_bias_current_ma": 15.45,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "1/24": {
+            "temperature_c": 50.164,
+            "tx_power_dbm": -6.1636,
+            "tx_bias_current_ma": 45.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Normal"
+          }
+        }
+      }
+    },
+    {
+      "name": "Unavailable ports and missing power with alarm states",
+      "input": "3/1   26.2343 C  -006.0906 dBm -005.1215 dBm   17.708 mA\n       Normal       Normal           Normal      Normal\n3/2   26.9648 C  -005.6719 dBm -008.2681 dBm   15.450 mA\n       Normal       Normal           Normal      Normal\n3/3   38.0703 C  -006.1278 dBm -006.5757 dBm   14.736 mA\n       Normal       Normal           Normal      Normal\n3/4      N/A           N/A           N/A           N/A\n3/5   37.4921 C  -006.2160 dBm -006.9186 dBm   15.440 mA\n       Normal       Normal           Normal      Normal\n3/6      N/A           N/A           N/A           N/A\n3/7   23.3632 C        NONE          NONE        0.196 mA\n       Normal      Low-Alarm      Low-Alarm      Normal\n3/8      N/A           N/A           N/A           N/A\n3/9      N/A           N/A           N/A           N/A\n3/10      N/A           N/A           N/A           N/A\n3/11      N/A           N/A           N/A           N/A\n3/12      N/A           N/A           N/A           N/A\n3/13      N/A           N/A           N/A           N/A\n3/14      N/A           N/A           N/A           N/A\n3/15      N/A           N/A           N/A           N/A\n3/16      N/A           N/A           N/A           N/A\n3/17      N/A           N/A           N/A           N/A\n3/18      N/A           N/A           N/A           N/A\n3/19      N/A           N/A           N/A           N/A\n3/20      N/A           N/A           N/A           N/A\n3/21      N/A           N/A           N/A           N/A\n3/22      N/A           N/A           N/A           N/A\n3/23      N/A           N/A           N/A           N/A\n3/24      N/A           N/A           N/A           N/A",
+      "expected": {
+        "interfaces": {
+          "3/1": {
+            "temperature_c": 26.2343,
+            "tx_power_dbm": -6.0906,
+            "rx_power_dbm": -5.1215,
+            "tx_bias_current_ma": 17.708,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "3/2": {
+            "temperature_c": 26.9648,
+            "tx_power_dbm": -5.6719,
+            "rx_power_dbm": -8.2681,
+            "tx_bias_current_ma": 15.45,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "3/3": {
+            "temperature_c": 38.0703,
+            "tx_power_dbm": -6.1278,
+            "rx_power_dbm": -6.5757,
+            "tx_bias_current_ma": 14.736,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "3/4": {},
+          "3/5": {
+            "temperature_c": 37.4921,
+            "tx_power_dbm": -6.216,
+            "rx_power_dbm": -6.9186,
+            "tx_bias_current_ma": 15.44,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "3/6": {},
+          "3/7": {
+            "temperature_c": 23.3632,
+            "tx_bias_current_ma": 0.196,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Normal"
+          },
+          "3/8": {},
+          "3/9": {},
+          "3/10": {},
+          "3/11": {},
+          "3/12": {},
+          "3/13": {},
+          "3/14": {},
+          "3/15": {},
+          "3/16": {},
+          "3/17": {},
+          "3/18": {},
+          "3/19": {},
+          "3/20": {},
+          "3/21": {},
+          "3/22": {},
+          "3/23": {},
+          "3/24": {}
+        }
+      }
+    },
+    {
+      "name": "Power in both dBm and microwatts",
+      "input": "5/1   37.4375 C   -000.9479 dBm/ 803 uW  -002.0795 dBm/ 619 uW   40.380 mA\n       Normal           Normal                 Normal             Normal\n5/2   37.0937 C   -000.7499 dBm/ 841 uW  -005.0905 dBm/ 309 uW   38.634 mA\n       Normal           Normal                 Normal             Normal\n5/3   39.5039 C   -001.1702 dBm/ 763 uW  -004.0022 dBm/ 397 uW   37.562 mA\n       Normal           Normal                 Normal             Normal\n5/4   39.5234 C   -000.9199 dBm/ 809 uW  -002.3455 dBm/ 582 uW   40.650 mA\n       Normal           Normal                 Normal             Normal\n5/5   38.8203 C   -000.6625 dBm/ 858 uW  -002.9946 dBm/ 501 uW   43.470 mA\n       Normal           Normal                 Normal             Normal\n5/6   39.3007 C   -001.0946 dBm/ 777 uW  -007.4448 dBm/ 180 uW   33.396 mA\n       Normal           Normal                 Normal             Normal\n5/7   38.6875 C    001.9075 dBm/1551 uW  -004.0439 dBm/ 394 uW   38.490 mA\n       Normal           Normal                 Normal             Normal\n5/8   38.4218 C    002.4802 dBm/1770 uW  -004.6508 dBm/ 342 uW   42.450 mA\n       Normal           Normal                 Normal             Normal\n5/9   29.8593 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/10  30.1250 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/11  28.8789 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/12  29.9570 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/13  27.7968 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/14  28.8359 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/15  27.6953 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/16  28.7968 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/17  28.1562 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/18  28.7812 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/19  27.7851 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/20  28.0742 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/21  27.4648 C   -040.0000 dBm/   0 uW  -040.0000 dBm/   0 uW    0.000 mA\n       Normal           Low-Alarm              Low-Alarm          Low-Alarm\n5/22  35.2187 C   -002.0844 dBm/ 618 uW  -005.8737 dBm/ 258 uW   36.888 mA\n       Normal           Normal                 Normal             Normal\n5/23  34.9257 C   -004.5593 dBm/ 350 uW  -004.2689 dBm/ 374 uW   37.770 mA\n       Normal           Normal                 Normal             Normal\n5/24  35.8242 C   -001.0303 dBm/ 788 uW  -011.3018 dBm/  74 uW   33.090 mA\n       Normal           Normal                 Normal             Normal",
+      "expected": {
+        "interfaces": {
+          "5/1": {
+            "temperature_c": 37.4375,
+            "tx_power_dbm": -0.9479,
+            "tx_power_uw": 803,
+            "rx_power_dbm": -2.0795,
+            "rx_power_uw": 619,
+            "tx_bias_current_ma": 40.38,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/2": {
+            "temperature_c": 37.0937,
+            "tx_power_dbm": -0.7499,
+            "tx_power_uw": 841,
+            "rx_power_dbm": -5.0905,
+            "rx_power_uw": 309,
+            "tx_bias_current_ma": 38.634,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/3": {
+            "temperature_c": 39.5039,
+            "tx_power_dbm": -1.1702,
+            "tx_power_uw": 763,
+            "rx_power_dbm": -4.0022,
+            "rx_power_uw": 397,
+            "tx_bias_current_ma": 37.562,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/4": {
+            "temperature_c": 39.5234,
+            "tx_power_dbm": -0.9199,
+            "tx_power_uw": 809,
+            "rx_power_dbm": -2.3455,
+            "rx_power_uw": 582,
+            "tx_bias_current_ma": 40.65,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/5": {
+            "temperature_c": 38.8203,
+            "tx_power_dbm": -0.6625,
+            "tx_power_uw": 858,
+            "rx_power_dbm": -2.9946,
+            "rx_power_uw": 501,
+            "tx_bias_current_ma": 43.47,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/6": {
+            "temperature_c": 39.3007,
+            "tx_power_dbm": -1.0946,
+            "tx_power_uw": 777,
+            "rx_power_dbm": -7.4448,
+            "rx_power_uw": 180,
+            "tx_bias_current_ma": 33.396,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/7": {
+            "temperature_c": 38.6875,
+            "tx_power_dbm": 1.9075,
+            "tx_power_uw": 1551,
+            "rx_power_dbm": -4.0439,
+            "rx_power_uw": 394,
+            "tx_bias_current_ma": 38.49,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/8": {
+            "temperature_c": 38.4218,
+            "tx_power_dbm": 2.4802,
+            "tx_power_uw": 1770,
+            "rx_power_dbm": -4.6508,
+            "rx_power_uw": 342,
+            "tx_bias_current_ma": 42.45,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/9": {
+            "temperature_c": 29.8593,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/10": {
+            "temperature_c": 30.125,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/11": {
+            "temperature_c": 28.8789,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/12": {
+            "temperature_c": 29.957,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/13": {
+            "temperature_c": 27.7968,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/14": {
+            "temperature_c": 28.8359,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/15": {
+            "temperature_c": 27.6953,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/16": {
+            "temperature_c": 28.7968,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/17": {
+            "temperature_c": 28.1562,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/18": {
+            "temperature_c": 28.7812,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/19": {
+            "temperature_c": 27.7851,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/20": {
+            "temperature_c": 28.0742,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/21": {
+            "temperature_c": 27.4648,
+            "tx_power_dbm": -40.0,
+            "tx_power_uw": 0,
+            "rx_power_dbm": -40.0,
+            "rx_power_uw": 0,
+            "tx_bias_current_ma": 0.0,
+            "temperature_status": "Normal",
+            "tx_power_status": "Low-Alarm",
+            "rx_power_status": "Low-Alarm",
+            "tx_bias_current_status": "Low-Alarm"
+          },
+          "5/22": {
+            "temperature_c": 35.2187,
+            "tx_power_dbm": -2.0844,
+            "tx_power_uw": 618,
+            "rx_power_dbm": -5.8737,
+            "rx_power_uw": 258,
+            "tx_bias_current_ma": 36.888,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/23": {
+            "temperature_c": 34.9257,
+            "tx_power_dbm": -4.5593,
+            "tx_power_uw": 350,
+            "rx_power_dbm": -4.2689,
+            "rx_power_uw": 374,
+            "tx_bias_current_ma": 37.77,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          },
+          "5/24": {
+            "temperature_c": 35.8242,
+            "tx_power_dbm": -1.0303,
+            "tx_power_uw": 788,
+            "rx_power_dbm": -11.3018,
+            "rx_power_uw": 74,
+            "tx_bias_current_ma": 33.09,
+            "temperature_status": "Normal",
+            "tx_power_status": "Normal",
+            "rx_power_status": "Normal",
+            "tx_bias_current_status": "Normal"
+          }
+        }
+      }
+    }
+  ]
+}
