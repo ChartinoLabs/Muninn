@@ -6,6 +6,7 @@ from muninn.os import (
     OS,
     ArubaAOSCX,
     CiscoACI,
+    CiscoAireOS,
     CiscoASA,
     CiscoIOSXE,
     CiscoISE,
@@ -60,6 +61,15 @@ class TestOperatingSystem:
             assert resolve_os(alias) is OS.EXTREME_EXOS
         for name in ("5", "1:5", "1:51:1", "mgmt", "Uplink-A>", "VLAN0255"):
             assert canonical_interface_name(name, os=OS.EXTREME_EXOS) == name
+
+    def test_cisco_aireos(self) -> None:
+        """Resolve WLC aliases and preserve user-defined interface names."""
+        assert CiscoAireOS.name == "cisco_aireos"
+        assert resolve_os(CiscoAireOS) is OS.CISCO_AIREOS
+        for alias in ("cisco_aireos", "AireOS", "cisco_wlc", "cisco_wlc_ssh", "WLC"):
+            assert resolve_os(alias) is OS.CISCO_AIREOS
+        for name in ("management", "virtual", "vlan10", "Gi1"):
+            assert canonical_interface_name(name, os=OS.CISCO_AIREOS) == name
 
     def test_fortinet_fortios(self) -> None:
         """All FortiOS aliases resolve to the same platform."""
@@ -191,6 +201,7 @@ class TestDisplayName:
             (OS.CISCO_VIPTELA, "Cisco SD-WAN (Viptela OS)"),
             (OS.CISCO_ASA, "Cisco ASA"),
             (OS.CISCO_ACI, "Cisco ACI"),
+            (OS.CISCO_AIREOS, "Cisco AireOS"),
             (OS.CISCO_IOSXE, "Cisco IOS-XE"),
             (OS.CISCO_IOSXR, "Cisco IOS-XR"),
             (OS.CISCO_IOS, "Cisco IOS"),

@@ -44,6 +44,14 @@ class CiscoACI(OperatingSystem):
     aliases = ("aci", "cisco_aci", "aci-nxos", "aci_nxos")
 
 
+class CiscoAireOS(OperatingSystem):
+    """Cisco AireOS wireless LAN controllers."""
+
+    name = "cisco_aireos"
+    display_name = "Cisco AireOS"
+    aliases = ("cisco_aireos", "aireos", "cisco_wlc", "cisco_wlc_ssh", "wlc")
+
+
 class CiscoISE(OperatingSystem):
     """Cisco Identity Services Engine admin CLI."""
 
@@ -214,6 +222,7 @@ class OS(Enum):
 
     CISCO_NXOS = CiscoNXOS
     CISCO_ACI = CiscoACI
+    CISCO_AIREOS = CiscoAireOS
     CISCO_ISE = CiscoISE
     CISCO_VIPTELA = CiscoViptela
     CISCO_IOSXE = CiscoIOSXE
