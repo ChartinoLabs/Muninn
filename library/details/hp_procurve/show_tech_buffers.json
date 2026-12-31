@@ -1,0 +1,548 @@
+{
+  "os": "hp_procurve",
+  "command": "show tech buffers",
+  "schema": {
+    "name": "ShowTechBuffersResult",
+    "fields": {
+      "management_modules": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Module number.",
+          "value": {
+            "name": "ManagementModule",
+            "fields": {
+              "role": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "crash_log": {
+                "type": {
+                  "name": "CrashLog",
+                  "fields": {
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "product": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "name": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "date": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "build": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "version": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "directory": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "cpu": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "crash_record_index": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "boot_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "will_boot_type": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "records": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Index in the crash log.",
+                        "value": {
+                          "name": "CrashRecord",
+                          "fields": {
+                            "pointer": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "address": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "crash_id": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "crash_info": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "event": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "timestamp": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "message": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "slots": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Numeric slot in CRASHData.",
+          "value": {
+            "name": "Slot",
+            "fields": {
+              "slot": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "crash_log": {
+                "type": {
+                  "type": "ref",
+                  "name": "CrashLog"
+                },
+                "required": true,
+                "description": null
+              },
+              "message_counters": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "Printed message counter name.",
+                  "value": "int"
+                },
+                "required": true,
+                "description": null
+              },
+              "buffer_pool": {
+                "type": {
+                  "name": "BufferPool",
+                  "fields": {
+                    "name": {
+                      "type": "str",
+                      "required": true,
+                      "description": null
+                    },
+                    "total": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "allocated": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "min_free": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "missed": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "corrupt": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "structure_check": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "current_system_time": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "owners": {
+                      "type": {
+                        "type": "dict",
+                        "key": "str",
+                        "key_description": "Owner ID in the allocation table.",
+                        "value": {
+                          "name": "Allocation",
+                          "fields": {
+                            "owner_name": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            },
+                            "owned": {
+                              "type": "int",
+                              "required": false,
+                              "description": null
+                            },
+                            "oldest": {
+                              "type": "str",
+                              "required": false,
+                              "description": null
+                            }
+                          }
+                        }
+                      },
+                      "required": false,
+                      "description": null
+                    },
+                    "note": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                },
+                "required": true,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Management module crash logs and message buffer allocations for two slots",
+      "input": "\n\n\n\n\n\n\n\n\n\nCRASHLogfileshow\n\n\nActive Management Module 2 Crash Log\n\n...Crash Log File Header..........................\nProduct:   HP J9091A\nName:      HP Switch E8212zl\nDate:      Apr 20 2012 12:34:21\nBuild:     13\nVersion:   K.15.06.0017\nDirectory: /ws/swbuildm/ec_rel_eureka_qaoff/code/b\nCPU:       PPC85XX\n  crash rec index = 1\n   boot type    = Warm Boot\n   willBootType = UNKNOWN BOOT\n..................................................\n    CrashRecordPointer (ff419a8)  for Crash Record Index 1\n----- Crash Record:   1 at 0xff419a8 -----\ncrash id = 0x7f0c3993\ncrash info = 0xbaabface\nMgmt Module 2 went down in Active Mode\ntimestamp:  03/08/16 00:04:11\nCrash msg:  Operator warm reload.\n-----\n\n\nStandby Management Module 1 Crash Log\n\nCrash Log Uninitialized\n\n\nCRASHData\n\nSlot 1\n\nCRASHLogfileshow\n\nslot a:\n-------\n\n...Crash Log File Header..........................\nProduct:   Procurve CA\nName:      Procurve Switch card id:68\nDate:      Apr 20 2012 12:18:16\nBuild:     288\nVersion:   K.15.06.0017\nDirectory: /ws/swbuildm/ec_rel_eureka_qaoff/code/b\nCPU:       arm11\n  crash rec index = 0\n   boot type    = POWER ON\n   willBootType = UNKNOWN BOOT\n..................................................\n  No Saved Crash Information\n\n\nCRASHData\n\nslot a:\n-------\n\nMSGCOUNTERSshow\n\nslot a:\n-------\n txSeq        =      64295     rxSeq       =      42342 \n rxAcks       =    1209122     txAcks      =    2151500 \n retx         =          0     rxOutOfSeq  =          0 \n rtx_pktcnt   =          0     rxSeqQcnt   =          0 \n Max pktcnt   =         31     Max Qcnt    =          0 \n Bad CRCs     =          0     dupSeq      =          3 \n\n\nMSGpoolStatsShow\n\nslot a:\n-------\n             total   free  allocated  min-free  missed  corrupt\n             -----  -----  ---------  --------  ------  -------\n  MSG_BUF     4400   4168      232       4010        0       0\n\n\nChecking buffer pool structures... PASSED\n\nAllocation statistics for MSG buffer pool:\nCurrent system time: 01/16/90 15:16:02\n   OwnerName    OwnerID    #Owned        Oldest\n  -----------   --------   ------   -----------------\n       (null)   1b215600       3    01/01/90 00:00:00\n     muiCore1   1b1ed400       2    01/01/90 00:00:04\n      mSess11   1b1eda40       1    01/01/90 00:00:03\n    mSesInp11   1b1ea880       1    01/01/90 00:00:04\n   mChassAgnt   1b1f1500       8    01/01/90 00:00:04\n   mInstUpCtl   1b215740       2    01/16/90 15:14:59\n     mAsicUpd   1b1e78c0       1    01/16/90 15:16:01\n   mAdMUpCtrl   1b1e7e00       3    01/01/90 00:00:05\n    mHttpCtUp   1b1dfc00       1    01/16/90 15:16:01\n   mIpAdMUpCt   1b1e4c80       3    01/01/90 00:00:05\n   mPmSlvCtrl   1b1db500       3    01/01/90 00:00:05\n   mPoeMgrCtl   1b1f7e80       2    01/01/90 00:00:06\n   tagentConsole   1b1f7900       1    01/16/90 15:16:01\n     muiAgent   1b1f7640       1    01/16/90 15:16:01\n    INTERRUPT          0     199    01/16/90 15:15:13\n  Note: (null) indicates buffer allocated at init time (not used since).\n\n\nSlot 2\n\nCRASHLogfileshow\n\nslot b:\n-------\n\n...Crash Log File Header..........................\nProduct:   Procurve CA\nName:      Procurve Switch card id:124\nDate:      Apr 20 2012 12:18:16\nBuild:     288\nVersion:   K.15.06.0017\nDirectory: /ws/swbuildm/ec_rel_eureka_qaoff/code/b\nCPU:       arm11\n  crash rec index = 0\n   boot type    = POWER ON\n   willBootType = UNKNOWN BOOT\n..................................................\n  No Saved Crash Information\n\n\nCRASHData\n\nslot b:\n-------\n\nMSGCOUNTERSshow\n\nslot b:\n-------\n txSeq        =      12101     rxSeq       =      44667 \n rxAcks       =    1237277     txAcks      =    2131969 \n retx         =          0     rxOutOfSeq  =          0 \n rtx_pktcnt   =          0     rxSeqQcnt   =          0 \n Max pktcnt   =         31     Max Qcnt    =          0 \n Bad CRCs     =          0     dupSeq      =          1 \n\n\nMSGpoolStatsShow\n\nslot b:\n-------\n             total   free  allocated  min-free  missed  corrupt\n             -----  -----  ---------  --------  ------  -------\n  MSG_BUF     4400   4168      232       4062        0       0\n\n\nChecking buffer pool structures... PASSED\n\nAllocation statistics for MSG buffer pool:\nCurrent system time: 01/16/90 15:16:00\n   OwnerName    OwnerID    #Owned        Oldest\n  -----------   --------   ------   -----------------\n       (null)   1b215600       3    01/01/90 00:00:00\n     muiCore2   1b1f1bc0       2    01/01/90 00:00:04\n      mSess21   1b1ed000       1    01/01/90 00:00:04\n    mSesInp21   1b215740       1    01/01/90 00:00:04\n   mChassAgnt   1b1f1500       8    01/01/90 00:00:07\n     mAsicUpd   1b1e8d40       1    01/16/90 15:15:59\n   mAdMUpCtrl   1b1e5280       3    01/01/90 00:00:08\n    mHttpCtUp   1b1dc080       1    01/16/90 15:15:59\n   mIpAdMUpCt   1b1e1100       3    01/01/90 00:00:08\n   mPmSlvCtrl   1b1dc980       3    01/01/90 00:00:08\n   mInstUpCtl   1b1eaf40       2    01/16/90 15:14:59\n   mPoeMgrCtl   1b1f7f00       2    01/01/90 00:00:09\n   tagentConsole   1b1f7980       1    01/16/90 15:15:59\n     muiAgent   1b1f76c0       1    01/16/90 15:15:59\n    INTERRUPT          0     199    01/16/90 15:15:06\n  Note: (null) indicates buffer allocated at init time (not used since).\n\n",
+      "expected": {
+        "management_modules": {
+          "2": {
+            "role": "Active",
+            "crash_log": {
+              "product": "HP J9091A",
+              "name": "HP Switch E8212zl",
+              "date": "Apr 20 2012 12:34:21",
+              "build": "13",
+              "version": "K.15.06.0017",
+              "directory": "/ws/swbuildm/ec_rel_eureka_qaoff/code/b",
+              "cpu": "PPC85XX",
+              "crash_record_index": 1,
+              "boot_type": "Warm Boot",
+              "will_boot_type": "UNKNOWN BOOT",
+              "records": {
+                "1": {
+                  "crash_id": "0x7f0c3993",
+                  "crash_info": "0xbaabface",
+                  "event": "Mgmt Module 2 went down in Active Mode",
+                  "timestamp": "03/08/16 00:04:11",
+                  "message": "Operator warm reload.",
+                  "address": "0xff419a8",
+                  "pointer": "ff419a8"
+                }
+              }
+            }
+          },
+          "1": {
+            "role": "Standby",
+            "crash_log": {
+              "status": "Crash Log Uninitialized"
+            }
+          }
+        },
+        "slots": {
+          "1": {
+            "slot": "a",
+            "crash_log": {
+              "product": "Procurve CA",
+              "name": "Procurve Switch card id:68",
+              "date": "Apr 20 2012 12:18:16",
+              "build": "288",
+              "version": "K.15.06.0017",
+              "directory": "/ws/swbuildm/ec_rel_eureka_qaoff/code/b",
+              "cpu": "arm11",
+              "crash_record_index": 0,
+              "boot_type": "POWER ON",
+              "will_boot_type": "UNKNOWN BOOT",
+              "status": "No Saved Crash Information"
+            },
+            "message_counters": {
+              "txSeq": 64295,
+              "rxSeq": 42342,
+              "rxAcks": 1209122,
+              "txAcks": 2151500,
+              "retx": 0,
+              "rxOutOfSeq": 0,
+              "rtx_pktcnt": 0,
+              "rxSeqQcnt": 0,
+              "Max pktcnt": 31,
+              "Max Qcnt": 0,
+              "Bad CRCs": 0,
+              "dupSeq": 3
+            },
+            "buffer_pool": {
+              "total": 4400,
+              "free": 4168,
+              "allocated": 232,
+              "min_free": 4010,
+              "missed": 0,
+              "corrupt": 0,
+              "name": "MSG_BUF",
+              "structure_check": "PASSED",
+              "current_system_time": "01/16/90 15:16:02",
+              "note": "(null) indicates buffer allocated at init time (not used since).",
+              "owners": {
+                "1b215600": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:00",
+                  "owner_name": "(null)"
+                },
+                "1b1ed400": {
+                  "owned": 2,
+                  "oldest": "01/01/90 00:00:04",
+                  "owner_name": "muiCore1"
+                },
+                "1b1eda40": {
+                  "owned": 1,
+                  "oldest": "01/01/90 00:00:03",
+                  "owner_name": "mSess11"
+                },
+                "1b1ea880": {
+                  "owned": 1,
+                  "oldest": "01/01/90 00:00:04",
+                  "owner_name": "mSesInp11"
+                },
+                "1b1f1500": {
+                  "owned": 8,
+                  "oldest": "01/01/90 00:00:04",
+                  "owner_name": "mChassAgnt"
+                },
+                "1b215740": {
+                  "owned": 2,
+                  "oldest": "01/16/90 15:14:59",
+                  "owner_name": "mInstUpCtl"
+                },
+                "1b1e78c0": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:16:01",
+                  "owner_name": "mAsicUpd"
+                },
+                "1b1e7e00": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:05",
+                  "owner_name": "mAdMUpCtrl"
+                },
+                "1b1dfc00": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:16:01",
+                  "owner_name": "mHttpCtUp"
+                },
+                "1b1e4c80": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:05",
+                  "owner_name": "mIpAdMUpCt"
+                },
+                "1b1db500": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:05",
+                  "owner_name": "mPmSlvCtrl"
+                },
+                "1b1f7e80": {
+                  "owned": 2,
+                  "oldest": "01/01/90 00:00:06",
+                  "owner_name": "mPoeMgrCtl"
+                },
+                "1b1f7900": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:16:01",
+                  "owner_name": "tagentConsole"
+                },
+                "1b1f7640": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:16:01",
+                  "owner_name": "muiAgent"
+                },
+                "0": {
+                  "owned": 199,
+                  "oldest": "01/16/90 15:15:13",
+                  "owner_name": "INTERRUPT"
+                }
+              }
+            }
+          },
+          "2": {
+            "slot": "b",
+            "crash_log": {
+              "product": "Procurve CA",
+              "name": "Procurve Switch card id:124",
+              "date": "Apr 20 2012 12:18:16",
+              "build": "288",
+              "version": "K.15.06.0017",
+              "directory": "/ws/swbuildm/ec_rel_eureka_qaoff/code/b",
+              "cpu": "arm11",
+              "crash_record_index": 0,
+              "boot_type": "POWER ON",
+              "will_boot_type": "UNKNOWN BOOT",
+              "status": "No Saved Crash Information"
+            },
+            "message_counters": {
+              "txSeq": 12101,
+              "rxSeq": 44667,
+              "rxAcks": 1237277,
+              "txAcks": 2131969,
+              "retx": 0,
+              "rxOutOfSeq": 0,
+              "rtx_pktcnt": 0,
+              "rxSeqQcnt": 0,
+              "Max pktcnt": 31,
+              "Max Qcnt": 0,
+              "Bad CRCs": 0,
+              "dupSeq": 1
+            },
+            "buffer_pool": {
+              "total": 4400,
+              "free": 4168,
+              "allocated": 232,
+              "min_free": 4062,
+              "missed": 0,
+              "corrupt": 0,
+              "name": "MSG_BUF",
+              "structure_check": "PASSED",
+              "current_system_time": "01/16/90 15:16:00",
+              "note": "(null) indicates buffer allocated at init time (not used since).",
+              "owners": {
+                "1b215600": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:00",
+                  "owner_name": "(null)"
+                },
+                "1b1f1bc0": {
+                  "owned": 2,
+                  "oldest": "01/01/90 00:00:04",
+                  "owner_name": "muiCore2"
+                },
+                "1b1ed000": {
+                  "owned": 1,
+                  "oldest": "01/01/90 00:00:04",
+                  "owner_name": "mSess21"
+                },
+                "1b215740": {
+                  "owned": 1,
+                  "oldest": "01/01/90 00:00:04",
+                  "owner_name": "mSesInp21"
+                },
+                "1b1f1500": {
+                  "owned": 8,
+                  "oldest": "01/01/90 00:00:07",
+                  "owner_name": "mChassAgnt"
+                },
+                "1b1e8d40": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:15:59",
+                  "owner_name": "mAsicUpd"
+                },
+                "1b1e5280": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:08",
+                  "owner_name": "mAdMUpCtrl"
+                },
+                "1b1dc080": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:15:59",
+                  "owner_name": "mHttpCtUp"
+                },
+                "1b1e1100": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:08",
+                  "owner_name": "mIpAdMUpCt"
+                },
+                "1b1dc980": {
+                  "owned": 3,
+                  "oldest": "01/01/90 00:00:08",
+                  "owner_name": "mPmSlvCtrl"
+                },
+                "1b1eaf40": {
+                  "owned": 2,
+                  "oldest": "01/16/90 15:14:59",
+                  "owner_name": "mInstUpCtl"
+                },
+                "1b1f7f00": {
+                  "owned": 2,
+                  "oldest": "01/01/90 00:00:09",
+                  "owner_name": "mPoeMgrCtl"
+                },
+                "1b1f7980": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:15:59",
+                  "owner_name": "tagentConsole"
+                },
+                "1b1f76c0": {
+                  "owned": 1,
+                  "oldest": "01/16/90 15:15:59",
+                  "owner_name": "muiAgent"
+                },
+                "0": {
+                  "owned": 199,
+                  "oldest": "01/16/90 15:15:06",
+                  "owner_name": "INTERRUPT"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

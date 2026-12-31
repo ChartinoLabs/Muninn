@@ -1,0 +1,202 @@
+{
+  "os": "hp_procurve",
+  "command": "show lldp info local-device",
+  "schema": {
+    "name": "ShowLldpInfoLocalDeviceResult",
+    "fields": {
+      "chassis_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "chassis_id": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_description": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_capabilities_supported": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "system_capabilities_enabled": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "management_address_type": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "management_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "LocalPort",
+            "fields": {
+              "port_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port_id": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "port_description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LLDP port IDs on two stack members",
+      "input": "\n LLDP Local Device Information\n\n  Chassis Type : mac-address\n  Chassis Id   : a1b2c3-d4e5f6\n  System Name  : switch-vsf-01\n  System Description : Aruba JL254A 2930F-48G-4SFP+ Switch, revision WC.16....\n  System Capabilities Supported: bridge, router\n  System Capabilities Enabled: bridge\n\n  Management Address  :\n     Type: ipv4\n     Address: 192.168.1.1\n\n LLDP Port Information\n\n  Port     PortType PortId   PortDesc\n  -------- -------- -------- --------\n  1/1      local    1        1/1\n  1/2      local    2        1/2\n  1/3      local    3        1/3\n  2/1      local    54       2/1\n  2/2      local    55       2/2\n",
+      "expected": {
+        "chassis_type": "mac-address",
+        "chassis_id": "a1b2c3-d4e5f6",
+        "system_name": "switch-vsf-01",
+        "system_description": "Aruba JL254A 2930F-48G-4SFP+ Switch, revision WC.16....",
+        "system_capabilities_supported": [
+          "bridge",
+          "router"
+        ],
+        "system_capabilities_enabled": [
+          "bridge"
+        ],
+        "management_address_type": "ipv4",
+        "management_address": "192.168.1.1",
+        "interfaces": {
+          "1/1": {
+            "port_id": "1",
+            "port_type": "local",
+            "port_description": "1/1"
+          },
+          "1/2": {
+            "port_id": "2",
+            "port_type": "local",
+            "port_description": "1/2"
+          },
+          "1/3": {
+            "port_id": "3",
+            "port_type": "local",
+            "port_description": "1/3"
+          },
+          "2/1": {
+            "port_id": "54",
+            "port_type": "local",
+            "port_description": "2/1"
+          },
+          "2/2": {
+            "port_id": "55",
+            "port_type": "local",
+            "port_description": "2/2"
+          }
+        }
+      }
+    },
+    {
+      "name": "Standalone ports with a space-separated chassis ID",
+      "input": " LLDP Local Device Information\n\n  Chassis Type : mac-address\n  Chassis Id   : 54 80 28 aa bb cd\n  System Name  : SWITCH-2\n  System Description : HP J9774A 2530-8G-PoEP Switch, revision YA.16.10.002...\n  System Capabilities Supported: bridge\n  System Capabilities Enabled: bridge\n\n  Management Address  :\n     Type: ipv4\n     Address: 192.0.2.2\n\n LLDP Port Information\n\n  Port     PortType PortId   PortDesc\n  -------- -------- -------- --------\n  1        local    1        1\n  2        local    2        2\n  3        local    3        3\n  4        local    4        4\n  5        local    5        5\n  6        local    6        6\n  7        local    7        7\n  8        local    8        8\n  9        local    9        9\n  10       local    10       10\n",
+      "expected": {
+        "chassis_type": "mac-address",
+        "chassis_id": "54 80 28 aa bb cd",
+        "system_name": "SWITCH-2",
+        "system_description": "HP J9774A 2530-8G-PoEP Switch, revision YA.16.10.002...",
+        "system_capabilities_supported": [
+          "bridge"
+        ],
+        "system_capabilities_enabled": [
+          "bridge"
+        ],
+        "management_address_type": "ipv4",
+        "management_address": "192.0.2.2",
+        "interfaces": {
+          "1": {
+            "port_id": "1",
+            "port_type": "local",
+            "port_description": "1"
+          },
+          "2": {
+            "port_id": "2",
+            "port_type": "local",
+            "port_description": "2"
+          },
+          "3": {
+            "port_id": "3",
+            "port_type": "local",
+            "port_description": "3"
+          },
+          "4": {
+            "port_id": "4",
+            "port_type": "local",
+            "port_description": "4"
+          },
+          "5": {
+            "port_id": "5",
+            "port_type": "local",
+            "port_description": "5"
+          },
+          "6": {
+            "port_id": "6",
+            "port_type": "local",
+            "port_description": "6"
+          },
+          "7": {
+            "port_id": "7",
+            "port_type": "local",
+            "port_description": "7"
+          },
+          "8": {
+            "port_id": "8",
+            "port_type": "local",
+            "port_description": "8"
+          },
+          "9": {
+            "port_id": "9",
+            "port_type": "local",
+            "port_description": "9"
+          },
+          "10": {
+            "port_id": "10",
+            "port_type": "local",
+            "port_description": "10"
+          }
+        }
+      }
+    }
+  ]
+}

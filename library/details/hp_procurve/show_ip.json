@@ -1,0 +1,151 @@
+{
+  "os": "hp_procurve",
+  "command": "show ip",
+  "schema": {
+    "name": "ShowIpResult",
+    "fields": {
+      "ip_routing": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_gateway": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "default_ttl": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "arp_age": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "domain_suffix": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "dns_server": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN name.",
+          "value": {
+            "name": "VlanIp",
+            "fields": {
+              "ip_config": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "subnet_mask": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "proxy_arp_std": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "proxy_arp_local": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "DHCP address with proxy ARP flags",
+      "input": "\n Internet (IP) Service\n\n  IP Routing : Disabled\n\n  Default TTL     : 64\n  Arp Age        : 20\n  Domain Suffix   :\n  DNS server      :\n\n  VLAN                 | IP Config  IP Address      Subnet Mask     Proxy ARP\n  -------------------- + ---------- --------------- --------------- ---------\n  DEFAULT_VLAN         | DHCP/Bootp 10.10.10.1      255.255.255.0   Yes Yes\n  vlan text            | Disabled \n  VLAN2100             | Disabled",
+      "expected": {
+        "ip_routing": "Disabled",
+        "default_ttl": 64,
+        "arp_age": 20,
+        "vlans": {
+          "DEFAULT_VLAN": {
+            "ip_config": "DHCP/Bootp",
+            "ip_address": "10.10.10.1",
+            "subnet_mask": "255.255.255.0",
+            "proxy_arp_std": true,
+            "proxy_arp_local": true
+          },
+          "vlan text": {
+            "ip_config": "Disabled"
+          },
+          "VLAN2100": {
+            "ip_config": "Disabled"
+          }
+        }
+      }
+    },
+    {
+      "name": "Standard and local proxy ARP with a default gateway",
+      "input": " Internet (IP) Service\n\n  IP Routing : Disabled\n\n  Default Gateway : 10.11.11.254   \n  Default TTL     : 64   \n  Arp Age         : 20  \n  Domain Suffix   :                               \n  DNS server      :                                         \n\n                       |                                            Proxy ARP \n  VLAN                 | IP Config  IP Address      Subnet Mask     Std  Local\n  -------------------- + ---------- --------------- --------------- ----------\n  DEFAULT_VLAN         | Disabled \n  ISP                  | Disabled \n  ISP 1                | Disabled \n  MGMTVLAN             | Manual     10.11.11.200    255.255.255.0    No    No",
+      "expected": {
+        "ip_routing": "Disabled",
+        "default_gateway": "10.11.11.254",
+        "default_ttl": 64,
+        "arp_age": 20,
+        "vlans": {
+          "DEFAULT_VLAN": {
+            "ip_config": "Disabled"
+          },
+          "ISP": {
+            "ip_config": "Disabled"
+          },
+          "ISP 1": {
+            "ip_config": "Disabled"
+          },
+          "MGMTVLAN": {
+            "ip_config": "Manual",
+            "ip_address": "10.11.11.200",
+            "subnet_mask": "255.255.255.0",
+            "proxy_arp_std": false,
+            "proxy_arp_local": false
+          }
+        }
+      }
+    },
+    {
+      "name": "VLAN address table without proxy ARP columns",
+      "input": " Internet (IP) Service\n\n\n  Default Gateway : 10.11.11.254   \n  Default TTL     : 64   \n  Arp Age         : 20  \n  Domain Suffix   :                               \n  DNS server      :                                         \n\n  VLAN                 | IP Config  IP Address      Subnet Mask    \n  -------------------- + ---------- --------------- ---------------\n  DEFAULT_VLAN         | Disabled \n  MGMTVLAN             | Manual     10.11.11.200    255.255.255.0  ",
+      "expected": {
+        "default_gateway": "10.11.11.254",
+        "default_ttl": 64,
+        "arp_age": 20,
+        "vlans": {
+          "DEFAULT_VLAN": {
+            "ip_config": "Disabled"
+          },
+          "MGMTVLAN": {
+            "ip_config": "Manual",
+            "ip_address": "10.11.11.200",
+            "subnet_mask": "255.255.255.0"
+          }
+        }
+      }
+    }
+  ]
+}

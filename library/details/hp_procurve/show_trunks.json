@@ -1,0 +1,71 @@
+{
+  "os": "hp_procurve",
+  "command": "show trunks",
+  "schema": {
+    "name": "ShowTrunksResult",
+    "fields": {
+      "load_balancing_method": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "TrunkPort",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "group_type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Load balancing and named ports in the same trunk",
+      "input": "\n Load Balancing Method:  L3-based (default)\n\n  Port   | Name                             Type       | Group Type    \n  ------ + -------------------------------- ---------- + ----- --------\n  49     | Uplink 65432p-swi001             1000LX     | Trk2  LACP    \n  50     | Uplink 65432p-swi001             1000LX     | Trk2  LACP    \n \n",
+      "expected": {
+        "interfaces": {
+          "49": {
+            "group": "Trk2",
+            "name": "Uplink 65432p-swi001",
+            "type": "1000LX",
+            "group_type": "LACP"
+          },
+          "50": {
+            "group": "Trk2",
+            "name": "Uplink 65432p-swi001",
+            "type": "1000LX",
+            "group_type": "LACP"
+          }
+        },
+        "load_balancing_method": "L3-based (default)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,177 @@
+{
+  "os": "hp_procurve",
+  "command": "show vlans",
+  "schema": {
+    "name": "ShowVlansResult",
+    "fields": {
+      "maximum_vlans": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "primary_vlan": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "management_vlan": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "name": "Vlan",
+            "fields": {
+              "name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": true,
+                "description": null
+              },
+              "voice": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "jumbo": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Short VLAN names with voice and jumbo flags",
+      "input": " Status and Counters - VLAN Information\n\n  Maximum VLANs to support : 8                    \n  Primary VLAN : DEFAULT_VLAN\n  Management VLAN :             \n\n  802.1Q VLAN ID Name         Status       Voice Jumbo\n  -------------- ------------ ------------ ----- -----\n  1              DEFAULT_VLAN Port-based   No    No   \n  66             sixty-six    Port-based   No    No   \n  100            DEVOPS       Port-based   No    No   \n  996            MANAGEMENT   Port-based   No    No   \n",
+      "expected": {
+        "maximum_vlans": 8,
+        "primary_vlan": "DEFAULT_VLAN",
+        "vlans": {
+          "1": {
+            "status": "Port-based",
+            "name": "DEFAULT_VLAN",
+            "voice": false,
+            "jumbo": false
+          },
+          "66": {
+            "status": "Port-based",
+            "name": "sixty-six",
+            "voice": false,
+            "jumbo": false
+          },
+          "100": {
+            "status": "Port-based",
+            "name": "DEVOPS",
+            "voice": false,
+            "jumbo": false
+          },
+          "996": {
+            "status": "Port-based",
+            "name": "MANAGEMENT",
+            "voice": false,
+            "jumbo": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Column groups with multiword VLAN names",
+      "input": " Status and Counters - VLAN Information\n\n  Maximum VLANs to support : 256                  \n  Primary VLAN : DEFAULT_VLAN\n  Management VLAN :             \n\n  VLAN ID Name                             | Status     Voice Jumbo\n  ------- -------------------------------- + ---------- ----- -----\n  1       DEFAULT_VLAN                     | Port-based No    No   \n  10      Router Vlan                      | Port-based No    No   \n  50      Voice                            | Port-based Yes   No   \n",
+      "expected": {
+        "maximum_vlans": 256,
+        "primary_vlan": "DEFAULT_VLAN",
+        "vlans": {
+          "1": {
+            "status": "Port-based",
+            "name": "DEFAULT_VLAN",
+            "voice": false,
+            "jumbo": false
+          },
+          "10": {
+            "status": "Port-based",
+            "name": "Router Vlan",
+            "voice": false,
+            "jumbo": false
+          },
+          "50": {
+            "status": "Port-based",
+            "name": "Voice",
+            "voice": true,
+            "jumbo": false
+          }
+        }
+      }
+    },
+    {
+      "name": "Short VLAN names without jumbo flags",
+      "input": " Status and Counters - VLAN Information\n\n  Maximum VLANs to support : 8                    \n  Primary VLAN : DEFAULT_VLAN\n  Management VLAN :             \n\n  802.1Q VLAN ID Name         Status       Voice\n  -------------- ------------ ------------ -----\n  1              DEFAULT_VLAN Port-based   No   \n  100            VoiceVlan    Port-based   Yes  \n",
+      "expected": {
+        "maximum_vlans": 8,
+        "primary_vlan": "DEFAULT_VLAN",
+        "vlans": {
+          "1": {
+            "status": "Port-based",
+            "name": "DEFAULT_VLAN",
+            "voice": false
+          },
+          "100": {
+            "status": "Port-based",
+            "name": "VoiceVlan",
+            "voice": true
+          }
+        }
+      }
+    },
+    {
+      "name": "Wide VLAN names without jumbo flags",
+      "input": " Status and Counters - VLAN Information\n\n  Maximum VLANs to support : 256\n  Primary VLAN : DEFAULT_VLAN\n  Management VLAN :\n\n  VLAN ID Name                             Status       Voice\n  ------- -------------------------------- ------------ -----\n  1       DEFAULT_VLAN                     Port-based   No\n  10      server                           Port-based   No\n  21      client                           Port-based   No\n  24      guest                            Port-based   No\n  2000    dmz                              Port-based   No\n  ",
+      "expected": {
+        "maximum_vlans": 256,
+        "primary_vlan": "DEFAULT_VLAN",
+        "vlans": {
+          "1": {
+            "status": "Port-based",
+            "name": "DEFAULT_VLAN",
+            "voice": false
+          },
+          "10": {
+            "status": "Port-based",
+            "name": "server",
+            "voice": false
+          },
+          "21": {
+            "status": "Port-based",
+            "name": "client",
+            "voice": false
+          },
+          "24": {
+            "status": "Port-based",
+            "name": "guest",
+            "voice": false
+          },
+          "2000": {
+            "status": "Port-based",
+            "name": "dmz",
+            "voice": false
+          }
+        }
+      }
+    }
+  ]
+}

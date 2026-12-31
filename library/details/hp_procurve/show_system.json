@@ -1,0 +1,299 @@
+{
+  "os": "hp_procurve",
+  "command": "show system",
+  "schema": {
+    "name": "ShowSystemResult",
+    "fields": {
+      "system_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_contact": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "system_location": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mac_age_time_seconds": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "time_zone": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "daylight_time_rule": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "software_revision": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "base_mac_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "allow_v1_modules": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "allow_v2_modules": {
+        "type": "bool",
+        "required": false,
+        "description": null
+      },
+      "rom_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "serial_number": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "cpu_utilization_percent": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "memory_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "memory_free": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "ip_mgmt_packets_rx": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "ip_mgmt_packets_tx": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packet_buffers_total": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packet_buffers_free": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packet_buffers_lowest": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "packet_buffers_missed": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "members": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "Member",
+            "fields": {
+              "rom_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cpu_utilization_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "memory_total": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_free": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Standalone system with packet buffers and V1 modules",
+      "input": "\n Status and Counters - General System Information\n\n  System Name        : HP_Procurve-01                           \n  System Contact     : John Smith\n  System Location    : Downtown DC2\n\n  MAC Age Time (sec) : 300    \n\n  Time Zone          : -480 \n  Daylight Time Rule : Continental-US-and-Canada \n\n\n  Software revision  : K.15.06.0017         Base MAC Addr      : 7446a0-41a56f\n  ROM Version        : K.15.29              Serial Number      : AB12CDE3FG  \n  Allow V1 Modules   : Yes\n\n  Up Time            : 15 days              Memory   - Total   : 128,380,928 \n  CPU Util (%)       : 22                              Free    : 61,999,280  \n\n  IP Mgmt  - Pkts Rx : 39,808,402           Packet   - Total   : 6750        \n             Pkts Tx : 4,524,902            Buffers    Free    : 5086        \n                                                       Lowest  : 3416        \n                                                       Missed  : 0           \n\n",
+      "expected": {
+        "system_name": "HP_Procurve-01",
+        "system_contact": "John Smith",
+        "system_location": "Downtown DC2",
+        "mac_age_time_seconds": 300,
+        "time_zone": -480,
+        "daylight_time_rule": "Continental-US-and-Canada",
+        "software_revision": "K.15.06.0017",
+        "base_mac_address": "7446a0-41a56f",
+        "rom_version": "K.15.29",
+        "serial_number": "AB12CDE3FG",
+        "allow_v1_modules": true,
+        "uptime": "15 days",
+        "memory_total": 128380928,
+        "cpu_utilization_percent": 22,
+        "memory_free": 61999280,
+        "ip_mgmt_packets_rx": 39808402,
+        "packet_buffers_total": 6750,
+        "ip_mgmt_packets_tx": 4524902,
+        "packet_buffers_free": 5086,
+        "packet_buffers_lowest": 3416,
+        "packet_buffers_missed": 0
+      }
+    },
+    {
+      "name": "System resources for two VSF members",
+      "input": "\n Status and Counters - General System Information\n\n  System Name        : lab-sw-01\n  System Contact     : IT Support\n  System Location    : Server Room 1\n  MAC Age Time (sec) : 300\n\n  Time Zone          : 2\n  Daylight Time Rule : Western-Europe\n\n  Software revision  : WC.16.11.0027\n  Base MAC Addr      : a1b2c3-d4e5f6\n\n VSF-Member :1\n\n  ROM Version        : WC.16.01.0010\n  Up Time            : 84 days\n  CPU Util (%)       : 0\n  MAC Addr           : a1b2c3-d4e5f0\n  Serial Number      : AB12CDE3FH\n  Memory   - Total   : 333,451,776\n             Free    : 210,899,116\n\n\n\n VSF-Member :2\n\n  ROM Version        : WC.16.01.0010\n  Up Time            : 84 days\n  CPU Util (%)       : 0\n  MAC Addr           : a1b2c3-f7e8d9\n  Serial Number      : AB34CDE5GJ\n  Memory   - Total   : 333,451,776\n             Free    : 227,954,500\n",
+      "expected": {
+        "system_name": "lab-sw-01",
+        "system_contact": "IT Support",
+        "system_location": "Server Room 1",
+        "mac_age_time_seconds": 300,
+        "time_zone": 2,
+        "daylight_time_rule": "Western-Europe",
+        "software_revision": "WC.16.11.0027",
+        "base_mac_address": "a1b2c3-d4e5f6",
+        "members": {
+          "1": {
+            "rom_version": "WC.16.01.0010",
+            "uptime": "84 days",
+            "cpu_utilization_percent": 0,
+            "mac_address": "a1b2c3-d4e5f0",
+            "serial_number": "AB12CDE3FH",
+            "memory_total": 333451776,
+            "memory_free": 210899116
+          },
+          "2": {
+            "rom_version": "WC.16.01.0010",
+            "uptime": "84 days",
+            "cpu_utilization_percent": 0,
+            "mac_address": "a1b2c3-f7e8d9",
+            "serial_number": "AB34CDE5GJ",
+            "memory_total": 333451776,
+            "memory_free": 227954500
+          }
+        }
+      }
+    },
+    {
+      "name": "VSF members and a wrapped contact address",
+      "input": " Status and Counters - General System Information\n\n  System Name        : SWITCH-2\n  System Contact     : Network Operations Center (network-operations@example.c\n                       om)\n  System Location    : Building-3 Datacenter-Aisle-12\n  MAC Age Time (sec) : 300\n  Time Zone          : 0\n  Daylight Time Rule : None\n\n  Software revision  : WC.16.10.0014\n  Base MAC Addr      : 548028-aabbd0\n\n VSF-Member :1\n\n  ROM Version        : WC.16.01.0008\n  Up Time            : 458 days\n  CPU Util (%)       : 5\n  MAC Addr           : 548028-aabbd1\n  Serial Number      : SN0000003A\n  Memory   - Total   : 338,285,056\n             Free    : 216,978,364\n\n\n\n VSF-Member :2\n\n  ROM Version        : WC.16.01.0008\n  Up Time            : 458 days\n  CPU Util (%)       : 25\n  MAC Addr           : 548028-aabbd2\n  Serial Number      : SN0000004A\n  Memory   - Total   : 338,285,056\n             Free    : 233,762,648\n\n\n\n VSF-Member :3\n\n  ROM Version        : WC.16.01.0008\n  Up Time            : 458 days\n  CPU Util (%)       : 0\n  MAC Addr           : 548028-aabbd3\n  Serial Number      : SN0000005A\n  Memory   - Total   : 338,285,056\n             Free    : 247,712,468\n",
+      "expected": {
+        "system_name": "SWITCH-2",
+        "system_contact": "Network Operations Center (network-operations@example.com)",
+        "system_location": "Building-3 Datacenter-Aisle-12",
+        "mac_age_time_seconds": 300,
+        "time_zone": 0,
+        "software_revision": "WC.16.10.0014",
+        "base_mac_address": "548028-aabbd0",
+        "members": {
+          "1": {
+            "rom_version": "WC.16.01.0008",
+            "uptime": "458 days",
+            "cpu_utilization_percent": 5,
+            "mac_address": "548028-aabbd1",
+            "serial_number": "SN0000003A",
+            "memory_total": 338285056,
+            "memory_free": 216978364
+          },
+          "2": {
+            "rom_version": "WC.16.01.0008",
+            "uptime": "458 days",
+            "cpu_utilization_percent": 25,
+            "mac_address": "548028-aabbd2",
+            "serial_number": "SN0000004A",
+            "memory_total": 338285056,
+            "memory_free": 233762648
+          },
+          "3": {
+            "rom_version": "WC.16.01.0008",
+            "uptime": "458 days",
+            "cpu_utilization_percent": 0,
+            "mac_address": "548028-aabbd3",
+            "serial_number": "SN0000005A",
+            "memory_total": 338285056,
+            "memory_free": 247712468
+          }
+        }
+      }
+    },
+    {
+      "name": "V2 modules and a contact spanning three lines",
+      "input": "\n Status and Counters - General System Information\n\n  System Name        : SW-ACCESS-01                                    \n  System Contact     : Network Infrastructure Team (network-infrastructure@exa\n                       mple.com) location Site-A Building-1 Floor-2 SW-ACCESS-\n                       01\n  System Location    : Site-A Building-1 Rack-12 SW-ACCESS-01\n\n  Allow V2 Modules   : Yes\n\n  MAC Age Time (sec) : 300    \n\n  Time Zone          : 0    \n  Daylight Time Rule : None                      \n\n  Software revision  : KB.16.10.0020        Base MAC Addr      : a1b2c3-d4e5f6    \n  ROM Version        : KB.16.01.0006        Serial Number      : AB12CDE3FK  \n\n  Up Time            : 93 days              Memory   - Total   : 685,096,960 \n  CPU Util (%)       : 7                               Free    : 491,392,752 \n\n  IP Mgmt  - Pkts Rx : 187,856,430          Packet   - Total   : 6750        \n             Pkts Tx : 183,956,306          Buffers    Free    : 4252        \n                                                       Lowest  : 4105        \n                                                       Missed  : 0           \n",
+      "expected": {
+        "system_name": "SW-ACCESS-01",
+        "system_contact": "Network Infrastructure Team (network-infrastructure@example.com) location Site-A Building-1 Floor-2 SW-ACCESS-01",
+        "system_location": "Site-A Building-1 Rack-12 SW-ACCESS-01",
+        "allow_v2_modules": true,
+        "mac_age_time_seconds": 300,
+        "time_zone": 0,
+        "software_revision": "KB.16.10.0020",
+        "base_mac_address": "a1b2c3-d4e5f6",
+        "rom_version": "KB.16.01.0006",
+        "serial_number": "AB12CDE3FK",
+        "uptime": "93 days",
+        "memory_total": 685096960,
+        "cpu_utilization_percent": 7,
+        "memory_free": 491392752,
+        "ip_mgmt_packets_rx": 187856430,
+        "packet_buffers_total": 6750,
+        "ip_mgmt_packets_tx": 183956306,
+        "packet_buffers_free": 4252,
+        "packet_buffers_lowest": 4105,
+        "packet_buffers_missed": 0
+      }
+    }
+  ]
+}

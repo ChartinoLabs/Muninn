@@ -1,0 +1,94 @@
+{
+  "os": "hp_procurve",
+  "command": "show mac-address",
+  "schema": {
+    "name": "ShowMacAddressResult",
+    "fields": {
+      "vlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "VLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address learned on the port.",
+            "value": {
+              "name": "MacEntry",
+              "fields": {
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "MAC address learned on the port.",
+          "value": {
+            "type": "ref",
+            "name": "MacEntry"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Same MAC address learned in two VLANs",
+      "input": "\n Status and Counters - Port Address Table\n\n  MAC Address       Port                            VLAN\n  ----------------- ------------------------------- ----\n  500000-260000     Trk1                            17\n  500000-a80009     Trk1                            10\n  500000-260000     Trk1                            50\n  500000-b70008     25                              50\n",
+      "expected": {
+        "vlans": {
+          "17": {
+            "500000-260000": {
+              "port": "Trk1"
+            }
+          },
+          "10": {
+            "500000-a80009": {
+              "port": "Trk1"
+            }
+          },
+          "50": {
+            "500000-260000": {
+              "port": "Trk1"
+            },
+            "500000-b70008": {
+              "port": "25"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Port address table without a VLAN column",
+      "input": "\n Status and Counters - Port Address Table\n\n  MAC Address   Port\n  ------------- -----\n  00000d-600000 10\n  000424-731040 10\n  0010f3-841dea 10\n  5c0e8b-97d9db 3",
+      "expected": {
+        "entries": {
+          "00000d-600000": {
+            "port": "10"
+          },
+          "000424-731040": {
+            "port": "10"
+          },
+          "0010f3-841dea": {
+            "port": "10"
+          },
+          "5c0e8b-97d9db": {
+            "port": "3"
+          }
+        }
+      }
+    }
+  ]
+}

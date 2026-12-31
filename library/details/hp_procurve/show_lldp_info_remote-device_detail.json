@@ -1,0 +1,439 @@
+{
+  "os": "hp_procurve",
+  "command": "show lldp info remote-device detail",
+  "schema": {
+    "name": "ShowLldpInfoRemoteDeviceDetailResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Advertised chassis ID.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "chassis_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "system_name": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "system_description": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_description": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "pvid": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "system_capabilities_supported": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "system_capabilities_enabled": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "management_address_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "management_address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "med": {
+                    "type": {
+                      "name": "Med",
+                      "fields": {
+                        "endpoint_class": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "poe_device_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "power_requested_w": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "power_source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "power_priority": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "poe_plus": {
+                    "type": {
+                      "name": "PoePlus",
+                      "fields": {
+                        "poe_device_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "power_source": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "power_priority": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "pd_requested_power_watts": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "pse_allocated_power_watts": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "LLDP neighbors with MED and PoE Plus details",
+      "input": "\n LLDP Remote Device Information Detail\n\n  Local Port   : 1\n  ChassisType  : mac-address         \n  ChassisId    : 3821c7-c1cd00            \n  PortType     : local                                                     \n  PortId       : 1                                                         \n  SysName      : 65432p-swi006-abcd-srvroom-4asd \n  System Descr : Aruba JL357A 2540-48G-PoE+-4SFP+ Switch, revision YC.16.0...\n  PortDescr    : 1                                                           \n  Pvid         : 0                        \n\n  System Capabilities Supported  : bridge, router\n  System Capabilities Enabled    : bridge\n\n  Remote Management Address\n     Type    : ipv4\n     Address : 192.168.130.100\n\n  Poe Plus Information Detail \n\n    Poe Device Type         : Type2 PSE\n    Power Source            : Unknown\n    Power Priority          : Unknown\n    PD Requested Power Value   : 0.0 Watts\n    PSE Allocated Power Value      : 0.0 Watts\n\n------------------------------------------------------------------------------\n  Local Port   : 3\n  ChassisType  : mac-address         \n  ChassisId    : 3ce1a1-2218f0            \n  PortType     : mac-address                                               \n  PortId       : 3c e1 a1 22 18 f0                                         \n  SysName      :                                 \n  System Descr :                                                             \n  PortDescr    :                                                             \n  Pvid         :                          \n\n  System Capabilities Supported  : \n  System Capabilities Enabled    : \n\n  Remote Management Address\n\n  MED Information Detail \n    EndpointClass          :Class1\n\n------------------------------------------------------------------------------\n  Local Port   : 7\n  ChassisType  : mac-address         \n  ChassisId    : bcf310-1f8b40            \n  PortType     : interface-name                                            \n  PortId       : mgt0                                                      \n  SysName      : AH-cust-AP21                    \n  System Descr :                                                             \n  PortDescr    :                                                             \n  Pvid         :                          \n\n  System Capabilities Supported  : bridge, wlan-access-point\n  System Capabilities Enabled    : bridge, wlan-access-point\n\n  Remote Management Address\n     Type    : ipv4\n     Address : 192.168.100.55\n\n  MED Information Detail \n    EndpointClass          :Class1\n    Poe Device Type        :PD\n    Power Requested        :17.5 W\n    Power Source           :From PSE\n    Power Priority         :Critical\n\n  Poe Plus Information Detail \n\n    Poe Device Type         : Type2 PD\n    Power Source            : Unknown\n    Power Priority          : Critical\n    PD Requested Power Value   : 17.5 Watts\n    PSE Allocated Power Value      : 17.5 Watts\n\n------------------------------------------------------------------------------\n  Local Port   : 25\n  ChassisType  : mac-address         \n  ChassisId    : d8cb8a-6d303c            \n  PortType     : mac-address                                               \n  PortId       : d8 cb 8a 6d 30 3c                                         \n  SysName      :                                 \n  System Descr :                                                             \n  PortDescr    :                                                             \n  Pvid         :                          \n\n  System Capabilities Supported  : \n  System Capabilities Enabled    : \n\n  Remote Management Address\n\n  MED Information Detail \n    EndpointClass          :Class1\n\n------------------------------------------------------------------------------\n  Local Port   : 29\n  ChassisType  : mac-address         \n  ChassisId    : 484d7e-e66c42            \n  PortType     : mac-address                                               \n  PortId       : 48 4d 7e e6 6c 42                                         \n  SysName      :                                 \n  System Descr :                                                             \n  PortDescr    :                                                             \n  Pvid         :                          \n\n  System Capabilities Supported  : \n  System Capabilities Enabled    : \n\n  Remote Management Address\n\n  MED Information Detail \n    EndpointClass          :Class1\n\n------------------------------------------------------------------------------\n  Local Port   : 36\n  ChassisType  : mac-address         \n  ChassisId    : 603197-7aa548            \n  PortType     : local                                                     \n  PortId       : 1                                                         \n  SysName      : NAP203                          \n  System Descr : ZLD 6.00(###.8)B1 (cannon)                                  \n  PortDescr    : UPLINK                                                      \n  Pvid         :                          \n\n  System Capabilities Supported  : bridge, wlan-access-point, router\n  System Capabilities Enabled    : bridge, wlan-access-point, router\n\n  Remote Management Address\n     Type    : ipv4\n     Address : 192.168.100.50\n\n  Poe Plus Information Detail \n\n    Poe Device Type         : Type2 PD\n    Power Source            : Unknown\n    Power Priority          : High\n    PD Requested Power Value   : 16.0 Watts\n    PSE Allocated Power Value      : 16.0 Watts\n\n------------------------------------------------------------------------------\n  Local Port   : 37\n  ChassisType  : mac-address         \n  ChassisId    : b00cd1-359a98            \n  PortType     : mac-address                                               \n  PortId       : b0 0c d1 35 9a 98                                         \n  SysName      :                                 \n  System Descr :                                                             \n  PortDescr    :                                                             \n  Pvid         :                          \n\n  System Capabilities Supported  : \n  System Capabilities Enabled    : \n\n  Remote Management Address\n\n  MED Information Detail \n    EndpointClass          :Class1\n\n------------------------------------------------------------------------------\n  Local Port   : 42\n  ChassisType  : mac-address         \n  ChassisId    : d8cb8a-894644            \n  PortType     : mac-address                                               \n  PortId       : d8 cb 8a 89 46 44                                         \n  SysName      :                                 \n  System Descr :                                                             \n  PortDescr    :                                                             \n  Pvid         :                          \n\n  System Capabilities Supported  : \n  System Capabilities Enabled    : \n\n  Remote Management Address\n\n  MED Information Detail \n    EndpointClass          :Class1\n\n\n",
+      "expected": {
+        "neighbors": {
+          "1": {
+            "3821c7-c1cd00": {
+              "1": {
+                "chassis_type": "mac-address",
+                "port_type": "local",
+                "port_id": "1",
+                "system_name": "65432p-swi006-abcd-srvroom-4asd",
+                "system_description": "Aruba JL357A 2540-48G-PoE+-4SFP+ Switch, revision YC.16.0...",
+                "port_description": "1",
+                "pvid": 0,
+                "system_capabilities_supported": [
+                  "bridge",
+                  "router"
+                ],
+                "system_capabilities_enabled": [
+                  "bridge"
+                ],
+                "management_address_type": "ipv4",
+                "management_address": "192.168.130.100",
+                "poe_plus": {
+                  "poe_device_type": "Type2 PSE",
+                  "pd_requested_power_watts": 0.0,
+                  "pse_allocated_power_watts": 0.0
+                }
+              }
+            }
+          },
+          "3": {
+            "3ce1a1-2218f0": {
+              "3c e1 a1 22 18 f0": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "3c e1 a1 22 18 f0",
+                "med": {
+                  "endpoint_class": "Class1"
+                }
+              }
+            }
+          },
+          "7": {
+            "bcf310-1f8b40": {
+              "mgt0": {
+                "chassis_type": "mac-address",
+                "port_type": "interface-name",
+                "port_id": "mgt0",
+                "system_name": "AH-cust-AP21",
+                "system_capabilities_supported": [
+                  "bridge",
+                  "wlan-access-point"
+                ],
+                "system_capabilities_enabled": [
+                  "bridge",
+                  "wlan-access-point"
+                ],
+                "management_address_type": "ipv4",
+                "management_address": "192.168.100.55",
+                "med": {
+                  "endpoint_class": "Class1",
+                  "poe_device_type": "PD",
+                  "power_requested_w": 17.5,
+                  "power_source": "From PSE",
+                  "power_priority": "Critical"
+                },
+                "poe_plus": {
+                  "poe_device_type": "Type2 PD",
+                  "power_priority": "Critical",
+                  "pd_requested_power_watts": 17.5,
+                  "pse_allocated_power_watts": 17.5
+                }
+              }
+            }
+          },
+          "25": {
+            "d8cb8a-6d303c": {
+              "d8 cb 8a 6d 30 3c": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "d8 cb 8a 6d 30 3c",
+                "med": {
+                  "endpoint_class": "Class1"
+                }
+              }
+            }
+          },
+          "29": {
+            "484d7e-e66c42": {
+              "48 4d 7e e6 6c 42": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "48 4d 7e e6 6c 42",
+                "med": {
+                  "endpoint_class": "Class1"
+                }
+              }
+            }
+          },
+          "36": {
+            "603197-7aa548": {
+              "1": {
+                "chassis_type": "mac-address",
+                "port_type": "local",
+                "port_id": "1",
+                "system_name": "NAP203",
+                "system_description": "ZLD 6.00(###.8)B1 (cannon)",
+                "port_description": "UPLINK",
+                "system_capabilities_supported": [
+                  "bridge",
+                  "wlan-access-point",
+                  "router"
+                ],
+                "system_capabilities_enabled": [
+                  "bridge",
+                  "wlan-access-point",
+                  "router"
+                ],
+                "management_address_type": "ipv4",
+                "management_address": "192.168.100.50",
+                "poe_plus": {
+                  "poe_device_type": "Type2 PD",
+                  "power_priority": "High",
+                  "pd_requested_power_watts": 16.0,
+                  "pse_allocated_power_watts": 16.0
+                }
+              }
+            }
+          },
+          "37": {
+            "b00cd1-359a98": {
+              "b0 0c d1 35 9a 98": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "b0 0c d1 35 9a 98",
+                "med": {
+                  "endpoint_class": "Class1"
+                }
+              }
+            }
+          },
+          "42": {
+            "d8cb8a-894644": {
+              "d8 cb 8a 89 46 44": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "d8 cb 8a 89 46 44",
+                "med": {
+                  "endpoint_class": "Class1"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Modular ports with varied chassis IDs and partial advertisements",
+      "input": " LLDP Remote Device Information Detail\n\n  Local Port   : A2\n  ChassisType  : mac-address\n  ChassisId    : c025a5-aabb01\n  PortType     : mac-address\n  PortId       : c0 25 a5 aa bb 01\n  SysName      :\n  System Descr :\n  PortDescr    :\n  Pvid         :\n\n  System Capabilities Supported  :\n  System Capabilities Enabled    :\n\n  Remote Management Address\n\n  MED Information Detail\n    EndpointClass          :Class1\n\n------------------------------------------------------------------------------\n  Local Port   : A8\n  ChassisType  : mac-address\n  ChassisId    : 20a6cd-aabb02\n  PortType     : mac-address\n  PortId       : 20 a6 cd aa bb 02\n  SysName      : Generic-AP-1\n  System Descr : ArubaOS (MODEL: 315), Version Aruba AP\n  PortDescr    : bond0\n  Pvid         : 1\n\n  System Capabilities Supported  : bridge, wlan-access-point\n  System Capabilities Enabled    : wlan-access-point\n\n  Remote Management Address\n     Type    : ipv4\n     Address : 192.0.2.41\n\n  Poe Plus Information Detail\n\n    Poe Device Type         : Type2 PD\n    Power Source            : Only PSE\n    Power Priority          : Unknown\n    PD Requested Power Value   : 20.8 Watts\n    PSE Allocated Power Value  : 20.8 Watts\n\n------------------------------------------------------------------------------\n  Local Port   : A9\n  ChassisType  : mac-address\n  ChassisId    : bcd7a5-aabb03\n  PortType     : interface-name\n  PortId       : 1/1/12\n  SysName      : SWITCH-1\n  System Descr : Aruba JL817A  RL.10.13.1060\n  PortDescr    : Switch-Generic-A9\n  Pvid         : 60\n\n  System Capabilities Supported  : bridge, router\n  System Capabilities Enabled    : bridge, router\n\n  Remote Management Address\n     Type    : ipv4\n     Address : 192.0.2.12\n\n  Poe Plus Information Detail\n\n    Poe Device Type         : Type2 PSE\n    Power Source            : Unknown\n    Power Priority          : Unknown\n    PD Requested Power Value   : 0.0 Watts\n    PSE Allocated Power Value  : 0.0 Watts\n\n------------------------------------------------------------------------------\n  Local Port   : A17\n  ChassisType  : local\n  ChassisId    : AC_AP_GenericLoc...\n  PortType     : local\n  PortId       : emac0\n  SysName      : Generic-AP-12\n  System Descr : Cisco 1200 Series AP 12.01T1\n  PortDescr    :\n  Pvid         :\n\n  System Capabilities Supported  :\n  System Capabilities Enabled    :\n\n  Remote Management Address\n     Type    : ipv4\n     Address : 192.0.2.11\n\n------------------------------------------------------------------------------\n  Local Port   : D13\n  ChassisType  : mac-address\n  ChassisId    : f061c0-aabb04\n  PortType     : mac-address\n  PortId       : f0 61 c0 aa bb 04\n  SysName      : AP 07-01-04\n  System Descr : ArubaOS (MODEL: 535), Version Aruba AP\n  PortDescr    : eth0\n  Pvid         : 1\n\n  System Capabilities Supported  : bridge, wlan-access-point\n  System Capabilities Enabled    : wlan-access-point\n\n  Remote Management Address\n     Type    : ipv4\n     Address : 192.0.2.222\n\n  Poe Plus Information Detail\n\n    Poe Device Type         : Type2 PD\n    Power Source            : Only PSE\n    Power Priority          : Unknown\n    PD Requested Power Value   : 23.3 Watts\n    PSE Allocated Power Value  : 23.3 Watts\n\n------------------------------------------------------------------------------\n",
+      "expected": {
+        "neighbors": {
+          "A2": {
+            "c025a5-aabb01": {
+              "c0 25 a5 aa bb 01": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "c0 25 a5 aa bb 01",
+                "med": {
+                  "endpoint_class": "Class1"
+                }
+              }
+            }
+          },
+          "A8": {
+            "20a6cd-aabb02": {
+              "20 a6 cd aa bb 02": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "20 a6 cd aa bb 02",
+                "system_name": "Generic-AP-1",
+                "system_description": "ArubaOS (MODEL: 315), Version Aruba AP",
+                "port_description": "bond0",
+                "pvid": 1,
+                "system_capabilities_supported": [
+                  "bridge",
+                  "wlan-access-point"
+                ],
+                "system_capabilities_enabled": [
+                  "wlan-access-point"
+                ],
+                "management_address_type": "ipv4",
+                "management_address": "192.0.2.41",
+                "poe_plus": {
+                  "poe_device_type": "Type2 PD",
+                  "power_source": "Only PSE",
+                  "pd_requested_power_watts": 20.8,
+                  "pse_allocated_power_watts": 20.8
+                }
+              }
+            }
+          },
+          "A9": {
+            "bcd7a5-aabb03": {
+              "1/1/12": {
+                "chassis_type": "mac-address",
+                "port_type": "interface-name",
+                "port_id": "1/1/12",
+                "system_name": "SWITCH-1",
+                "system_description": "Aruba JL817A  RL.10.13.1060",
+                "port_description": "Switch-Generic-A9",
+                "pvid": 60,
+                "system_capabilities_supported": [
+                  "bridge",
+                  "router"
+                ],
+                "system_capabilities_enabled": [
+                  "bridge",
+                  "router"
+                ],
+                "management_address_type": "ipv4",
+                "management_address": "192.0.2.12",
+                "poe_plus": {
+                  "poe_device_type": "Type2 PSE",
+                  "pd_requested_power_watts": 0.0,
+                  "pse_allocated_power_watts": 0.0
+                }
+              }
+            }
+          },
+          "A17": {
+            "AC_AP_GenericLoc...": {
+              "emac0": {
+                "chassis_type": "local",
+                "port_type": "local",
+                "port_id": "emac0",
+                "system_name": "Generic-AP-12",
+                "system_description": "Cisco 1200 Series AP 12.01T1",
+                "management_address_type": "ipv4",
+                "management_address": "192.0.2.11"
+              }
+            }
+          },
+          "D13": {
+            "f061c0-aabb04": {
+              "f0 61 c0 aa bb 04": {
+                "chassis_type": "mac-address",
+                "port_type": "mac-address",
+                "port_id": "f0 61 c0 aa bb 04",
+                "system_name": "AP 07-01-04",
+                "system_description": "ArubaOS (MODEL: 535), Version Aruba AP",
+                "port_description": "eth0",
+                "pvid": 1,
+                "system_capabilities_supported": [
+                  "bridge",
+                  "wlan-access-point"
+                ],
+                "system_capabilities_enabled": [
+                  "wlan-access-point"
+                ],
+                "management_address_type": "ipv4",
+                "management_address": "192.0.2.222",
+                "poe_plus": {
+                  "poe_device_type": "Type2 PD",
+                  "power_source": "Only PSE",
+                  "pd_requested_power_watts": 23.3,
+                  "pse_allocated_power_watts": 23.3
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

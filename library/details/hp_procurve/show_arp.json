@@ -1,0 +1,79 @@
+{
+  "os": "hp_procurve",
+  "command": "show arp",
+  "schema": {
+    "name": "ShowArpResult",
+    "fields": {
+      "entries": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Neighbor's IP address.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "MAC address of the ARP binding.",
+            "value": {
+              "name": "ArpEntry",
+              "fields": {
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "port": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ARP entries on physical ports and a trunk",
+      "input": "\n IP ARP table\n\n  IP Address      MAC Address       Type    Port\n  --------------- ----------------- ------- ----\n  10.11.12.11     0015b2-a45078     dynamic 2\n  10.11.12.12     0c15b2-a45d78     dynamic 3\n  10.11.12.13     001eb2-a45f78     dynamic Trk1   \n",
+      "expected": {
+        "entries": {
+          "10.11.12.11": {
+            "0015b2-a45078": {
+              "type": "dynamic",
+              "port": "2"
+            }
+          },
+          "10.11.12.12": {
+            "0c15b2-a45d78": {
+              "type": "dynamic",
+              "port": "3"
+            }
+          },
+          "10.11.12.13": {
+            "001eb2-a45f78": {
+              "type": "dynamic",
+              "port": "Trk1"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "ARP entry without a port",
+      "input": "\n IP ARP table\n\n  IP Address      MAC Address       Type    Port\n  --------------- ----------------- ------- ----\n  10.11.12.11     0015b2-a45078     dynamic\n",
+      "expected": {
+        "entries": {
+          "10.11.12.11": {
+            "0015b2-a45078": {
+              "type": "dynamic"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

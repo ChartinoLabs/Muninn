@@ -1,0 +1,70 @@
+{
+  "os": "hp_procurve",
+  "command": "show version",
+  "schema": {
+    "name": "ShowVersionResult",
+    "fields": {
+      "image_stamp": {
+        "type": {
+          "name": "ImageStamp",
+          "fields": {
+            "path": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "timestamp": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "version": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "number": {
+              "type": "str",
+              "required": false,
+              "description": "Unlabeled number following the version."
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "boot_image": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "boot_rom_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "active_boot_rom": {
+        "type": "str",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "ArubaOS-Switch image stamp with primary boot image and ROM",
+      "input": "\nImage stamp:    /ws/swbuildm/rel_venice_qaoff/code/build/lvm(swbuildm_rel_venice_qaoff_rel_venice)\n                Mar 26 2018 23:16:08\n                WC.16.05.0007\n                570\nBoot Image:     Primary\n\nBoot ROM Version:    WC.16.01.0005\nActive Boot ROM:     Primary\n",
+      "expected": {
+        "boot_image": "Primary",
+        "boot_rom_version": "WC.16.01.0005",
+        "active_boot_rom": "Primary",
+        "image_stamp": {
+          "path": "/ws/swbuildm/rel_venice_qaoff/code/build/lvm(swbuildm_rel_venice_qaoff_rel_venice)",
+          "timestamp": "Mar 26 2018 23:16:08",
+          "version": "WC.16.05.0007",
+          "number": "570"
+        }
+      }
+    }
+  ]
+}

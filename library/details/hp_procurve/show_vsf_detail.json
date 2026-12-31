@@ -1,0 +1,306 @@
+{
+  "os": "hp_procurve",
+  "command": "show vsf detail",
+  "schema": {
+    "name": "ShowVsfDetailResult",
+    "fields": {
+      "domain_id": {
+        "type": "str",
+        "required": true,
+        "description": null
+      },
+      "mac_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "topology": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "status": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "uptime": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mad": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "port_speed": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "software_version": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "contact": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "location": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "members": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Switch number.",
+          "value": {
+            "name": "Member",
+            "fields": {
+              "mac_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "rom_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "uptime": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cpu_utilization_percent": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_total_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "memory_free_bytes": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "links": {
+                "type": {
+                  "type": "dict",
+                  "key": "str",
+                  "key_description": "VSF link number on the member.",
+                  "value": {
+                    "name": "Link",
+                    "fields": {
+                      "state": {
+                        "type": "str",
+                        "required": true,
+                        "description": null
+                      },
+                      "peer_member": {
+                        "type": "str",
+                        "required": false,
+                        "description": null
+                      }
+                    }
+                  }
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "VSF chain with inactive links",
+      "input": "VSF Domain ID    : 1\n MAC Address      : 94f128-aabbcc\n VSF Topology     : Chain\n VSF Status       : Active\n Uptime           : 134d 1h 55m\n VSF MAD          : None\n VSF Port Speed   : 10G\n Software Version : WC.16.11.0021\n\nName             : SWITCH-1\nContact          : Network Team (email@address.com)\nLocation         : Datacenter Generic\n\n\nMember ID        : 1\nMAC Address      : 94f128-aabbcd\nType             : JL256A\nModel            : Aruba JL256A 2930F-48G-PoE+-4SFP+ Switch\nPriority         : 255\nStatus           : Commander\nROM Version      : WC.16.01.0010\nSerial Number    : SN0000001A\nUptime           : 134d 1h 55m\nCPU Utilization  : 10%\nMemory - Total   : 333,513,216 bytes\nFree             : 212,192,464 bytes\nVSF Links -\n#1 : Active, Peer member 2\n#2 : Inactive\n\n\n\nMember ID        : 2\nMAC Address      : 94f128-aabbce\nType             : JL256A\nModel            : Aruba JL256A 2930F-48G-PoE+-4SFP+ Switch\nPriority         : 128\nStatus           : Standby\nROM Version      : WC.16.01.0010\nSerial Number    : SN0000002A\nUptime           : 134d 1h 55m\nCPU Utilization  : 4%\nMemory - Total   : 333,513,216 bytes\nFree             : 227,871,324 bytes\nVSF Links -\n#1 : Active, Peer member 1\n#2 : Inactive\n",
+      "expected": {
+        "domain_id": "1",
+        "mac_address": "94f128-aabbcc",
+        "topology": "Chain",
+        "status": "Active",
+        "uptime": "134d 1h 55m",
+        "port_speed": "10G",
+        "software_version": "WC.16.11.0021",
+        "name": "SWITCH-1",
+        "contact": "Network Team (email@address.com)",
+        "location": "Datacenter Generic",
+        "members": {
+          "1": {
+            "mac_address": "94f128-aabbcd",
+            "type": "JL256A",
+            "model": "Aruba JL256A 2930F-48G-PoE+-4SFP+ Switch",
+            "priority": 255,
+            "status": "Commander",
+            "rom_version": "WC.16.01.0010",
+            "serial_number": "SN0000001A",
+            "uptime": "134d 1h 55m",
+            "cpu_utilization_percent": 10,
+            "memory_total_bytes": 333513216,
+            "memory_free_bytes": 212192464,
+            "links": {
+              "1": {
+                "state": "Active",
+                "peer_member": "2"
+              },
+              "2": {
+                "state": "Inactive"
+              }
+            }
+          },
+          "2": {
+            "mac_address": "94f128-aabbce",
+            "type": "JL256A",
+            "model": "Aruba JL256A 2930F-48G-PoE+-4SFP+ Switch",
+            "priority": 128,
+            "status": "Standby",
+            "rom_version": "WC.16.01.0010",
+            "serial_number": "SN0000002A",
+            "uptime": "134d 1h 55m",
+            "cpu_utilization_percent": 4,
+            "memory_total_bytes": 333513216,
+            "memory_free_bytes": 227871324,
+            "links": {
+              "1": {
+                "state": "Active",
+                "peer_member": "1"
+              },
+              "2": {
+                "state": "Inactive"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Three-member VSF ring with blank contact and location",
+      "input": "VSF Domain ID    : 5\n MAC Address      : 548028-aabbd0\n VSF Topology     : Ring\n VSF Status       : Active\n Uptime           : 454d 7h 42m\n VSF MAD          : None\n VSF Port Speed   : 1G\n Software Version : WC.16.10.0014\n\nName             : SWITCH-2\nContact          :\nLocation         :\n\n\nMember ID        : 1\nMAC Address      : 548028-aabbd1\nType             : JL255A\nModel            : Aruba JL255A 2930F-24G-PoE+-4SFP+ Switch\nPriority         : 255\nStatus           : Commander\nROM Version      : WC.16.01.0008\nSerial Number    : SN0000003A\nUptime           : 454d 7h 42m\nCPU Utilization  : 0%\nMemory - Total   : 338,285,056 bytes\nFree             : 216,976,472 bytes\nVSF Links -\n#1 : Active, Peer member 3\n#2 : Active, Peer member 2\n\n\n\nMember ID        : 2\nMAC Address      : 548028-aabbd2\nType             : JL255A\nModel            : Aruba JL255A 2930F-24G-PoE+-4SFP+ Switch\nPriority         : 128\nStatus           : Standby\nROM Version      : WC.16.01.0008\nSerial Number    : SN0000004A\nUptime           : 454d 7h 42m\nCPU Utilization  : 0%\nMemory - Total   : 338,285,056 bytes\nFree             : 233,891,828 bytes\nVSF Links -\n#1 : Active, Peer member 3\n#2 : Active, Peer member 1\n\n\n\nMember ID        : 3\nMAC Address      : 548028-aabbd3\nType             : JL255A\nModel            : Aruba JL255A 2930F-24G-PoE+-4SFP+ Switch\nPriority         : 128\nStatus           : Member\nROM Version      : WC.16.01.0008\nSerial Number    : SN0000005A\nUptime           : 454d 7h 42m\nCPU Utilization  : 0%\nMemory - Total   : 338,285,056 bytes\nFree             : 247,712,468 bytes\nVSF Links -\n#1 : Active, Peer member 1\n#2 : Active, Peer member 2\n",
+      "expected": {
+        "domain_id": "5",
+        "mac_address": "548028-aabbd0",
+        "topology": "Ring",
+        "status": "Active",
+        "uptime": "454d 7h 42m",
+        "port_speed": "1G",
+        "software_version": "WC.16.10.0014",
+        "name": "SWITCH-2",
+        "members": {
+          "1": {
+            "mac_address": "548028-aabbd1",
+            "type": "JL255A",
+            "model": "Aruba JL255A 2930F-24G-PoE+-4SFP+ Switch",
+            "priority": 255,
+            "status": "Commander",
+            "rom_version": "WC.16.01.0008",
+            "serial_number": "SN0000003A",
+            "uptime": "454d 7h 42m",
+            "cpu_utilization_percent": 0,
+            "memory_total_bytes": 338285056,
+            "memory_free_bytes": 216976472,
+            "links": {
+              "1": {
+                "state": "Active",
+                "peer_member": "3"
+              },
+              "2": {
+                "state": "Active",
+                "peer_member": "2"
+              }
+            }
+          },
+          "2": {
+            "mac_address": "548028-aabbd2",
+            "type": "JL255A",
+            "model": "Aruba JL255A 2930F-24G-PoE+-4SFP+ Switch",
+            "priority": 128,
+            "status": "Standby",
+            "rom_version": "WC.16.01.0008",
+            "serial_number": "SN0000004A",
+            "uptime": "454d 7h 42m",
+            "cpu_utilization_percent": 0,
+            "memory_total_bytes": 338285056,
+            "memory_free_bytes": 233891828,
+            "links": {
+              "1": {
+                "state": "Active",
+                "peer_member": "3"
+              },
+              "2": {
+                "state": "Active",
+                "peer_member": "1"
+              }
+            }
+          },
+          "3": {
+            "mac_address": "548028-aabbd3",
+            "type": "JL255A",
+            "model": "Aruba JL255A 2930F-24G-PoE+-4SFP+ Switch",
+            "priority": 128,
+            "status": "Member",
+            "rom_version": "WC.16.01.0008",
+            "serial_number": "SN0000005A",
+            "uptime": "454d 7h 42m",
+            "cpu_utilization_percent": 0,
+            "memory_total_bytes": 338285056,
+            "memory_free_bytes": 247712468,
+            "links": {
+              "1": {
+                "state": "Active",
+                "peer_member": "1"
+              },
+              "2": {
+                "state": "Active",
+                "peer_member": "2"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

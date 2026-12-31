@@ -1,0 +1,117 @@
+{
+  "os": "hp_procurve",
+  "command": "show cdp neighbors detail",
+  "schema": {
+    "name": "ShowCdpNeighborsDetailResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's device ID, usually its hostname.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "Neighbor",
+                "fields": {
+                  "device_port": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "address_type": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "address": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "platform": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "capability": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "version": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple neighbor identities per port and an unsupported address format",
+      "input": " CDP neighbors information\n\n  Port : 1   \n  Device ID : AP01-Site\n  Address Type : IP          \n  Address      : 10.11.11.16                                                 \n  Platform     : 5.9.1.5-001RAP-6521-60020-WR                               \n  Capability   : Router                                                     \n  Device Port  : ge1                                                        \n  Version      : 5.9.1.5-001RAP-6521-60020-WR                               \n\n------------------------------------------------------------------------------\n\n  Port : 1   \n  Device ID : 5c 0e 8b 11 11 11                                             \n  Address Type : IP          \n  Address      : 10.11.11.16                                                 \n  Platform     : AP-6521-60020-WR, Version 5.9.1.5-001R                     \n  Capability   : Router                                                     \n  Device Port  : ge1                                                        \n  Version      : AP-6521-60020-WR, Version 5.9.1.5-001R                     \n\n------------------------------------------------------------------------------\n\n  Port : 2   \n  Device ID : 5c 0e 8b 12 22 22                                             \n  Address Type : IP          \n  Address      : Unsupported format                                          \n  Platform     : AP-6521-60020-WR, Version 5.9.1.5-001R                     \n  Capability   : Router                                                     \n  Device Port  : ge1                                                        \n  Version      : AP-6521-60020-WR, Version 5.9.1.5-001R                     \n\n------------------------------------------------------------------------------\n\n  Port : 2   \n  Device ID : AP02-Site\n  Address Type : IP          \n  Address      : 10.11.11.17                                                 \n  Platform     : 5.9.1.5-001RAP-6521-60020-WR                               \n  Capability   : Router                                                     \n  Device Port  : ge1                                                        \n  Version      : 5.9.1.5-001RAP-6521-60020-WR                               ",
+      "expected": {
+        "neighbors": {
+          "1": {
+            "AP01-Site": {
+              "ge1": {
+                "address_type": "IP",
+                "address": "10.11.11.16",
+                "platform": "5.9.1.5-001RAP-6521-60020-WR",
+                "capability": "Router",
+                "device_port": "ge1",
+                "version": "5.9.1.5-001RAP-6521-60020-WR"
+              }
+            },
+            "5c 0e 8b 11 11 11": {
+              "ge1": {
+                "address_type": "IP",
+                "address": "10.11.11.16",
+                "platform": "AP-6521-60020-WR, Version 5.9.1.5-001R",
+                "capability": "Router",
+                "device_port": "ge1",
+                "version": "AP-6521-60020-WR, Version 5.9.1.5-001R"
+              }
+            }
+          },
+          "2": {
+            "5c 0e 8b 12 22 22": {
+              "ge1": {
+                "address_type": "IP",
+                "address": "Unsupported format",
+                "platform": "AP-6521-60020-WR, Version 5.9.1.5-001R",
+                "capability": "Router",
+                "device_port": "ge1",
+                "version": "AP-6521-60020-WR, Version 5.9.1.5-001R"
+              }
+            },
+            "AP02-Site": {
+              "ge1": {
+                "address_type": "IP",
+                "address": "10.11.11.17",
+                "platform": "5.9.1.5-001RAP-6521-60020-WR",
+                "capability": "Router",
+                "device_port": "ge1",
+                "version": "5.9.1.5-001RAP-6521-60020-WR"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

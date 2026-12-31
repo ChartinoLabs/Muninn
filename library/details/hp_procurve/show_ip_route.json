@@ -1,0 +1,99 @@
+{
+  "os": "hp_procurve",
+  "command": "show ip route",
+  "schema": {
+    "name": "ShowIpRouteResult",
+    "fields": {
+      "routes": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "IPv4 or IPv6 prefix, such as `10.0.0.0/8`.",
+          "value": {
+            "type": "list",
+            "items": {
+              "name": "Route",
+              "fields": {
+                "gateway": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "vlan": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "type": {
+                  "type": "str",
+                  "required": true,
+                  "description": null
+                },
+                "sub_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "metric": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                },
+                "distance": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static and connected routes with optional gateways and VLANs",
+      "input": "\n                                                                                                                                                                                                                                                       IP Route Entries\n\n  Destination        Gateway         VLAN Type      Sub-Type   Metric     Dist.\n  ------------------ --------------- ---- --------- ---------- ---------- -----\n  0.0.0.0/0          10.11.11.254    1111 static               250        1\n  10.11.11.0/24      mgmt            1111 connected            1          0\n  127.0.0.0/8        reject               static               0          0\n  127.0.0.1/32                            connected            1          0    \n",
+      "expected": {
+        "routes": {
+          "0.0.0.0/0": [
+            {
+              "type": "static",
+              "gateway": "10.11.11.254",
+              "vlan": 1111,
+              "metric": 250,
+              "distance": 1
+            }
+          ],
+          "10.11.11.0/24": [
+            {
+              "type": "connected",
+              "gateway": "mgmt",
+              "vlan": 1111,
+              "metric": 1,
+              "distance": 0
+            }
+          ],
+          "127.0.0.0/8": [
+            {
+              "type": "static",
+              "gateway": "reject",
+              "metric": 0,
+              "distance": 0
+            }
+          ],
+          "127.0.0.1/32": [
+            {
+              "type": "connected",
+              "metric": 1,
+              "distance": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
