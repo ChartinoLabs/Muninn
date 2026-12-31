@@ -8,21 +8,62 @@ from typing import Annotated, TypedDict
 from muninn.schema import SchemaDoc
 
 
-class VtemplateEntryWithNulls(TypedDict):
-    """Schema for a single virtual template entry."""
+class VirtualTemplateWithNulls(TypedDict):
+    """Active clones of one virtual template."""
 
-    type: str
-    in_use: int
-    protect: bool | None
+    active_interfaces: int
+    active_subinterfaces: int
+    subinterface_capable: bool
+    interface_type: str
+
+
+class UsageWithNulls(TypedDict):
+    """Virtual access interface and subinterface counts."""
+
+    interfaces: int
+    subinterfaces: int
+
+
+class CurrentUsageWithNulls(TypedDict):
+    """Current counts of one interface type."""
+
+    in_use: UsageWithNulls | None
+    free: UsageWithNulls | None
+
+
+class UsageSummaryWithNulls(TypedDict):
+    """The 'Usage Summary' table."""
+
+    current: dict[
+        Annotated[
+            str, SchemaDoc(text="Virtual access interface type, such as `Serial`.")
+        ],
+        CurrentUsageWithNulls,
+    ]
+    total: UsageWithNulls | None
+    cumulative_created: UsageWithNulls | None
+    cumulative_freed: UsageWithNulls | None
 
 
 class ShowVtemplateResultWithNulls(TypedDict):
-    """Schema for 'show vtemplate' parsed output.
+    """Schema for 'show vtemplate' parsed output."""
 
-    Keyed by virtual template number (as string).
-    """
-
+    subinterface_creation_enabled: bool
     templates: dict[
-        Annotated[str, SchemaDoc(text="Virtual template number.")],
-        VtemplateEntryWithNulls,
+        Annotated[str, SchemaDoc(text="Interface name.")], VirtualTemplateWithNulls
     ]
+    usage_summary: UsageSummaryWithNulls
+    base_virtual_access_interfaces: int | None
+    total_create_or_clone_requests: int | None
+    cancelled_create_or_clone_requests: int | None
+    cumulative_create_request_waiting_for_sso_resources: int | None
+    current_request_queue_size: int | None
+    current_free_pending: int | None
+    current_recycle_pending: int | None
+    current_ordered_recycle_pending: int | None
+    maximum_request_duration_msec: int | None
+    average_request_duration_msec: int | None
+    last_request_duration_msec: int | None
+    maximum_processing_duration_msec: int | None
+    average_processing_duration_msec: int | None
+    last_processing_duration_msec: int | None
