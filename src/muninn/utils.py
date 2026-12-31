@@ -82,6 +82,7 @@ _NETUTILS_PASSTHROUGH_OSES = frozenset(
     {
         OS.FORTINET_FORTIOS,
         OS.ARUBA_AOSCX,
+        OS.CHECKPOINT_GAIA,
         OS.EXTREME_EXOS,
         OS.HP_PROCURVE,
         OS.JUNIPER_JUNOS,

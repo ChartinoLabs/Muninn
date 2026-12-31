@@ -89,6 +89,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Arista EOS | `arista_eos`, `eos`, `arista` |
 | Fortinet FortiOS | `fortinet_fortios`, `fortios`, `fortinet`, `fortigate` |
 | Aruba AOS-CX | `aruba_aoscx`, `aoscx`, `aos-cx`, `aos_cx` |
+| Check Point Gaia | `checkpoint_gaia`, `gaia`, `checkpoint` |
 | Extreme EXOS | `extreme_exos`, `exos` |
 | HP Comware | `hp_comware`, `comware`, `hpe_comware` |
 | HP ProCurve | `hp_procurve`, `procurve`, `aruba_procurve` |

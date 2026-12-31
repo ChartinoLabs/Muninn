@@ -5,6 +5,7 @@ import pytest
 from muninn.os import (
     OS,
     ArubaAOSCX,
+    CheckPointGaia,
     CiscoACI,
     CiscoAireOS,
     CiscoASA,
@@ -39,6 +40,15 @@ class TestOperatingSystem:
             assert resolve_os(alias) is OS.ARUBA_AOSCX
         for name in ("1/1/1", "lag1", "vlan10", "loopback0", "mgmt", "vxlan1"):
             assert canonical_interface_name(name, os=OS.ARUBA_AOSCX) == name
+
+    def test_checkpoint_gaia(self) -> None:
+        """Resolve Gaia aliases and preserve native interface names."""
+        assert CheckPointGaia.name == "checkpoint_gaia"
+        assert resolve_os(CheckPointGaia) is OS.CHECKPOINT_GAIA
+        for alias in ("checkpoint_gaia", "Gaia", "CheckPoint"):
+            assert resolve_os(alias) is OS.CHECKPOINT_GAIA
+        for name in ("Mgmt", "eth1-01.100", "bond1", "eth1:1", "lo"):
+            assert canonical_interface_name(name, os=OS.CHECKPOINT_GAIA) == name
 
     def test_cisco_nxos_has_name(self) -> None:
         """CiscoNXOS has a canonical name."""
@@ -256,6 +266,7 @@ class TestDisplayName:
             (OS.ARISTA_EOS, "Arista EOS"),
             (OS.FORTINET_FORTIOS, "Fortinet FortiOS"),
             (OS.ARUBA_AOSCX, "Aruba AOS-CX"),
+            (OS.CHECKPOINT_GAIA, "Check Point Gaia"),
             (OS.EXTREME_EXOS, "Extreme EXOS"),
             (OS.HP_COMWARE, "HP Comware"),
             (OS.HP_PROCURVE, "HP ProCurve"),
