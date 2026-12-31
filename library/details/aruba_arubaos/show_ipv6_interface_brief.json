@@ -1,0 +1,82 @@
+{
+  "os": "aruba_arubaos",
+  "command": "show ipv6 interface brief",
+  "schema": {
+    "name": "ShowIpv6InterfaceBriefResult",
+    "fields": {
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Ipv6InterfaceBriefEntry",
+            "fields": {
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "protocol": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ipv6_addresses": {
+                "type": {
+                  "type": "list",
+                  "items": "str"
+                },
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Link-local and global IPv6 prefixes and unassigned VLANs",
+      "input": "Interface                   [Status/Protocol]\nvlan 1                      [  up/up  ]\n    fe80::1a:3e00:6ed1:1585/64\n    2001::1/64\nvlan 390                     [  up/up  ]\n    unassigned\nvlan 991                     [  up/up  ]\n    fe80::1a:3e00:6ed1:1585/64\n    2a01:9e73:433f:109::6/64\nvlan 992                    [  up/up  ]\n    unassigned\nloopback                    [  up/up  ]\n    fe80::1a:3e00:6ed1:1585/64\n",
+      "expected": {
+        "interfaces": {
+          "vlan 1": {
+            "status": "up",
+            "protocol": "up",
+            "ipv6_addresses": [
+              "fe80::1a:3e00:6ed1:1585/64",
+              "2001::1/64"
+            ]
+          },
+          "vlan 390": {
+            "status": "up",
+            "protocol": "up"
+          },
+          "vlan 991": {
+            "status": "up",
+            "protocol": "up",
+            "ipv6_addresses": [
+              "fe80::1a:3e00:6ed1:1585/64",
+              "2a01:9e73:433f:109::6/64"
+            ]
+          },
+          "vlan 992": {
+            "status": "up",
+            "protocol": "up"
+          },
+          "loopback": {
+            "status": "up",
+            "protocol": "up",
+            "ipv6_addresses": [
+              "fe80::1a:3e00:6ed1:1585/64"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

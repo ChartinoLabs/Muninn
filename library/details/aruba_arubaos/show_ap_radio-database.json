@@ -1,0 +1,185 @@
+{
+  "os": "aruba_arubaos",
+  "command": "show ap radio-database",
+  "schema": {
+    "name": "ShowApRadioDatabaseResult",
+    "fields": {
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Access point IP address.",
+            "value": {
+              "name": "RadioAccessPoint",
+              "fields": {
+                "group": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "ap_type": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "flags": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "switch_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "standby_ip": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "radios": {
+                  "type": {
+                    "type": "dict",
+                    "key": "str",
+                    "key_description": "Radio number in the column heading.",
+                    "value": {
+                      "name": "Radio",
+                      "fields": {
+                        "mode": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "band_ghz": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        },
+                        "channel": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "ht_type": {
+                          "type": "str",
+                          "required": false,
+                          "description": null
+                        },
+                        "eirp": {
+                          "type": "float",
+                          "required": false,
+                          "description": null
+                        }
+                      }
+                    }
+                  },
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "AP radio assignments with missing radios",
+      "input": "AP Radio Database\n-----------------\nName             Group         AP Type  IP Address     Status              Flags  Switch IP        Standby IP       Radio 0 Band/Chan/HT-Type/EIRP  Radio 1 Band/Chan/HT-Type/EIRP  Radio 2 Band/Chan/HT-Type/EIRP\n----             -----         -------  ----------     ------              -----  ---------        ----------       ------------------------------  ------------------------------  ------------------------------\nap-building-1    building  635      192.168.1.1  Up 35d:23h:44m:14s  2Sf    192.168.2.2  192.168.2.3  AP:5GHz/132+/HE/20.0            AP:2.4GHz/6/HE/9.0              AP:6GHz/197S/HE/17.0\nap-building-2    building  515      192.168.1.2  Up 35d:23h:44m:12s  2Sf    192.168.2.2  192.168.2.3  AP:5GHz/100+/HE/19.0            AP:2.4GHz/11/HE/9.0             N/A\nap-building-3  building  505H      192.168.1.3  Up 35d:23h:44m:19s  2Sf    192.168.2.2  192.168.2.3  N/A             AP:2.4GHz/6/HE/9.0              N/A\n\nFlags: 1 = 802.1x authenticated AP use EAP-PEAP;   1+ = 802.1x use EST;    1- = 802.1x use factory cert\n       2 = Using IKE version 2;                    4 = WiFi Uplink\n       B = Built-in AP;                            C = Cellular RAP;       D = Dirty or no config\n       E = Regulatory Domain Mismatch;             F = AP failed 802.1x authentication\n       G = No such group;        I = Inactive;     J = USB cert at AP;     L = Unlicensed\n       M = Mesh node\n       N = Duplicate name;       P = PPPoe AP;     R = Remote AP;          R- = Remote AP requires Auth\n       S = Standby-mode AP;      T = Thermal ShutDown;    U = Unprovisioned;    X = Maintenance Mode\n       Y = Mesh Recovery\n       b = bypass of AP1x timeout;    c = CERT-based RAP;    e = Custom EST cert;    f = No Spectrum FFT support\n       i = Indoor;                    o = Outdoor;           l = LAG 802.3ad;        m = Protocol Mismatch\n       p = In deep-sleep status;      r = Power Restricted;  s = LACP striping;      t = Temperature Restricted\n       u = Custom-Cert RAP;           z = Datazone AP\n\n\"Spectrum\" followed by \"^\" indicates Local Spectrum Override in effect.\n\n",
+      "expected": {
+        "aps": {
+          "ap-building-1": {
+            "192.168.1.1": {
+              "group": "building",
+              "ap_type": "635",
+              "status": "Up 35d:23h:44m:14s",
+              "flags": "2Sf",
+              "switch_ip": "192.168.2.2",
+              "standby_ip": "192.168.2.3",
+              "radios": {
+                "0": {
+                  "band_ghz": 5.0,
+                  "eirp": 20.0,
+                  "mode": "AP",
+                  "channel": "132+",
+                  "ht_type": "HE"
+                },
+                "1": {
+                  "band_ghz": 2.4,
+                  "eirp": 9.0,
+                  "mode": "AP",
+                  "channel": "6",
+                  "ht_type": "HE"
+                },
+                "2": {
+                  "band_ghz": 6.0,
+                  "eirp": 17.0,
+                  "mode": "AP",
+                  "channel": "197S",
+                  "ht_type": "HE"
+                }
+              }
+            }
+          },
+          "ap-building-2": {
+            "192.168.1.2": {
+              "group": "building",
+              "ap_type": "515",
+              "status": "Up 35d:23h:44m:12s",
+              "flags": "2Sf",
+              "switch_ip": "192.168.2.2",
+              "standby_ip": "192.168.2.3",
+              "radios": {
+                "0": {
+                  "band_ghz": 5.0,
+                  "eirp": 19.0,
+                  "mode": "AP",
+                  "channel": "100+",
+                  "ht_type": "HE"
+                },
+                "1": {
+                  "band_ghz": 2.4,
+                  "eirp": 9.0,
+                  "mode": "AP",
+                  "channel": "11",
+                  "ht_type": "HE"
+                }
+              }
+            }
+          },
+          "ap-building-3": {
+            "192.168.1.3": {
+              "group": "building",
+              "ap_type": "505H",
+              "status": "Up 35d:23h:44m:19s",
+              "flags": "2Sf",
+              "switch_ip": "192.168.2.2",
+              "standby_ip": "192.168.2.3",
+              "radios": {
+                "1": {
+                  "band_ghz": 2.4,
+                  "eirp": 9.0,
+                  "mode": "AP",
+                  "channel": "6",
+                  "ht_type": "HE"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

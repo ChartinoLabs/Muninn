@@ -1,0 +1,386 @@
+{
+  "os": "aruba_arubaos",
+  "command": "show ap bss-table details",
+  "schema": {
+    "name": "ShowApBssTableDetailsResult",
+    "fields": {
+      "bss": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "BSS MAC address.",
+          "value": {
+            "name": "BssEntry",
+            "fields": {
+              "ess": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "phy": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "band_ghz": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "ht_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "bandwidth_mhz": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "channel": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "eirp": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "max_eirp": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "current_clients": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ap_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "in_t_seconds": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "mtu": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "acl_state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "acl": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "forward_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "flags": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "cluster": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "aac_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "active_clients": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "standby_clients": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "datazone": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "BSS details with band, HT mode, and bandwidth",
+      "input": "fm (forward mode): T-Tunnel, S-Split, D-Decrypt Tunnel, B-Bridge (s-standard, p-persistent, b-backup, a-always), n-anyspot\n\ncluster (cluster role): U-UAC, A-AAC, sU-Standby UAC, sA-Standby AAC\n\nAruba AP BSS Table\n------------------\nbss                ess                     port  ip             band/ht-mode/bandwidth  ch/EIRP/max-EIRP  type  cur-cl  ap name                in-t(s)  tot-t        mtu   acl-state  acl  fm  flags  cluster  active-clients  standby-clients  datazone\n---                ---                     ----  --             ----------------------  ----------------  ----  ------  -------                -------  -----        ---   ---------  ---  --  -----  -------  --------------  ---------------  --------\naa:bb:cc:dd:ee:ff  test1               N/A   192.168.1.2   5GHz/HE/40MHz           136-/19.0/27.1    ap    0       test1-ap           0        11h:0m:35s   1500  -          2    T   KrT    A        0               0                no\naa:bb:cc:dd:ee:fa  test1                  N/A   192.168.1.2   2.4GHz/HE/20MHz         6/9.0/26.9        ap    0       test1-ap           0        11h:1m:17s   1500  -          119  T   KT     A        0               0                no\naa:bb:cc:dd:ee:fb  test1                  N/A   192.168.1.2   6GHz/HE/160MHz           197S/16.0/24.3    ap    0       test1-ap          0        11h:0m:56s   1500  -          119  T   KT     A        0               0                no\naa:bb:cc:dd:ee:fc  multi word ssid                 N/A   192.168.1.3    2.4GHz/HE/20MHz           6/9.0/26.9    ap    0       test2-ap             0        11h:0m:57s   1500  -          2    T   KrT    A        0               0                no\naa:bb:cc:dd:ee:fd  test 2                  N/A   192.168.1.3  5GHz/HE/40MHz           120-/19.0/28.7    ap    0       test2-ap  0        11h:1m:28s   1500  -          119  T   KT     A        0               0                no\n\nChannel followed by \"*\" indicates channel selected due to unsupported configured channel.\n\"Spectrum\" followed by \"^\" indicates Local Spectrum Override in effect.\n\nfm (forward mode): T-Tunnel, S-Split, D-Decrypt Tunnel, B-Bridge (s-standard, p-persistent, b-backup, a-always), n-anyspot\n\ncluster (cluster role): U-UAC, A-AAC, sU-Standby UAC, sA-Standby AAC\n",
+      "expected": {
+        "bss": {
+          "aa:bb:cc:dd:ee:ff": {
+            "ess": "test1",
+            "ap_name": "test1-ap",
+            "total_time": "11h:0m:35s",
+            "acl": "2",
+            "forward_mode": "T",
+            "flags": "KrT",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.1.2",
+            "datazone": false,
+            "type": "ap",
+            "band_ghz": 5.0,
+            "ht_mode": "HE",
+            "bandwidth_mhz": 40,
+            "channel": "136-",
+            "eirp": 19.0,
+            "max_eirp": 27.1
+          },
+          "aa:bb:cc:dd:ee:fa": {
+            "ess": "test1",
+            "ap_name": "test1-ap",
+            "total_time": "11h:1m:17s",
+            "acl": "119",
+            "forward_mode": "T",
+            "flags": "KT",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.1.2",
+            "datazone": false,
+            "type": "ap",
+            "band_ghz": 2.4,
+            "ht_mode": "HE",
+            "bandwidth_mhz": 20,
+            "channel": "6",
+            "eirp": 9.0,
+            "max_eirp": 26.9
+          },
+          "aa:bb:cc:dd:ee:fb": {
+            "ess": "test1",
+            "ap_name": "test1-ap",
+            "total_time": "11h:0m:56s",
+            "acl": "119",
+            "forward_mode": "T",
+            "flags": "KT",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.1.2",
+            "datazone": false,
+            "type": "ap",
+            "band_ghz": 6.0,
+            "ht_mode": "HE",
+            "bandwidth_mhz": 160,
+            "channel": "197S",
+            "eirp": 16.0,
+            "max_eirp": 24.3
+          },
+          "aa:bb:cc:dd:ee:fc": {
+            "ess": "multi word ssid",
+            "ap_name": "test2-ap",
+            "total_time": "11h:0m:57s",
+            "acl": "2",
+            "forward_mode": "T",
+            "flags": "KrT",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.1.3",
+            "datazone": false,
+            "type": "ap",
+            "band_ghz": 2.4,
+            "ht_mode": "HE",
+            "bandwidth_mhz": 20,
+            "channel": "6",
+            "eirp": 9.0,
+            "max_eirp": 26.9
+          },
+          "aa:bb:cc:dd:ee:fd": {
+            "ess": "test 2",
+            "ap_name": "test2-ap",
+            "total_time": "11h:1m:28s",
+            "acl": "119",
+            "forward_mode": "T",
+            "flags": "KT",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.1.3",
+            "datazone": false,
+            "type": "ap",
+            "band_ghz": 5.0,
+            "ht_mode": "HE",
+            "bandwidth_mhz": 40,
+            "channel": "120-",
+            "eirp": 19.0,
+            "max_eirp": 28.7
+          }
+        }
+      }
+    },
+    {
+      "name": "BSS details with PHY, cluster roles, and blank fields",
+      "input": "fm (forward mode): T-Tunnel, S-Split, D-Decrypt Tunnel, B-Bridge (s-standard, p-persistent, b-backup, a-always), n-anyspot\n\ncluster (cluster role): U-UAC, A-AAC, sU-Standby UAC, sA-Standby AAC\n\nAruba AP BSS Table\n------------------\nbss                ess             port  ip              phy    type  ch/EIRP/max-EIRP  cur-cl  ap name        in-t(s)  tot-t            mtu   acl-state  acl  fm  flags  cluster                     active-clients  standby-clients  datazone\n---                ---             ----  --              ---    ----  ----------------  ------  -------        -------  -----            ---   ---------  ---  --  -----  -------                     --------------  ---------------  --------\naa:bb:cc:dd:ee:ff  test1         N/A   192.168.0.1   g-HE   ap    1/14.0/24.7       2       test1-ap        9d:11h:29m:4s    1500  -          2    T   T      U  (AAC=192.168.0.21)        1               0                no\naa:bb:cc:dd:ee:fa  test1         N/A   192.168.0.1     g-HT   ap    1/12.0/21.1       0       test1-ap  0        204d:0h:47m:6s   1500  -          2    T          A                           0               0                no\naa:bb:cc:dd:ee:fb  multi word ssid  N/A   192.168.0.2    a-VHT  ap    100/17.0/30.0     29      test2-ap  0        3h:43m:36s       1500  -          2    T   T      U sU  (AAC=192.168.0.30)     7               7                no\naa:bb:cc:dd:ee:fc  test3         N/A   192.168.0.3   g-HE   ap    1/14.0/24.7       0       test1-ap3  0        16d:1h:14m:48s   1500  -          2    T   T      A                           0               0                no\naa:bb:cc:dd:ee:fd  test3         N/A   192.168.0.3   g-HE   ap    11/14.0/24.7      0       test1-ap3  0        26d:2h:7m:52s    1500  -          2    T   T      A                           0               0                no\n\n",
+      "expected": {
+        "bss": {
+          "aa:bb:cc:dd:ee:ff": {
+            "ess": "test1",
+            "ap_name": "test1-ap",
+            "total_time": "9d:11h:29m:4s",
+            "acl": "2",
+            "forward_mode": "T",
+            "flags": "T",
+            "cluster": "U",
+            "current_clients": 2,
+            "mtu": 1500,
+            "active_clients": 1,
+            "standby_clients": 0,
+            "ip_address": "192.168.0.1",
+            "datazone": false,
+            "type": "ap",
+            "phy": "g-HE",
+            "channel": "1",
+            "eirp": 14.0,
+            "max_eirp": 24.7,
+            "aac_ip": "192.168.0.21"
+          },
+          "aa:bb:cc:dd:ee:fa": {
+            "ess": "test1",
+            "ap_name": "test1-ap",
+            "total_time": "204d:0h:47m:6s",
+            "acl": "2",
+            "forward_mode": "T",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.0.1",
+            "datazone": false,
+            "type": "ap",
+            "phy": "g-HT",
+            "channel": "1",
+            "eirp": 12.0,
+            "max_eirp": 21.1
+          },
+          "aa:bb:cc:dd:ee:fb": {
+            "ess": "multi word ssid",
+            "ap_name": "test2-ap",
+            "total_time": "3h:43m:36s",
+            "acl": "2",
+            "forward_mode": "T",
+            "flags": "T",
+            "cluster": "U sU",
+            "current_clients": 29,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 7,
+            "standby_clients": 7,
+            "ip_address": "192.168.0.2",
+            "datazone": false,
+            "type": "ap",
+            "phy": "a-VHT",
+            "channel": "100",
+            "eirp": 17.0,
+            "max_eirp": 30.0,
+            "aac_ip": "192.168.0.30"
+          },
+          "aa:bb:cc:dd:ee:fc": {
+            "ess": "test3",
+            "ap_name": "test1-ap3",
+            "total_time": "16d:1h:14m:48s",
+            "acl": "2",
+            "forward_mode": "T",
+            "flags": "T",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.0.3",
+            "datazone": false,
+            "type": "ap",
+            "phy": "g-HE",
+            "channel": "1",
+            "eirp": 14.0,
+            "max_eirp": 24.7
+          },
+          "aa:bb:cc:dd:ee:fd": {
+            "ess": "test3",
+            "ap_name": "test1-ap3",
+            "total_time": "26d:2h:7m:52s",
+            "acl": "2",
+            "forward_mode": "T",
+            "flags": "T",
+            "cluster": "A",
+            "current_clients": 0,
+            "in_t_seconds": 0,
+            "mtu": 1500,
+            "active_clients": 0,
+            "standby_clients": 0,
+            "ip_address": "192.168.0.3",
+            "datazone": false,
+            "type": "ap",
+            "phy": "g-HE",
+            "channel": "11",
+            "eirp": 14.0,
+            "max_eirp": 24.7
+          }
+        }
+      }
+    }
+  ]
+}
