@@ -57,6 +57,8 @@ class ShowCispSummaryParser(
         lines = Lines(output, "show cisp summary")
         if any(cls._NOT_ENABLED_PATTERN.fullmatch(line) for line in lines.rows):
             return ShowCispSummaryResult(cisp={"enabled": False})
+        if list(lines.rows) == ["CISP is not running on any interface"]:
+            return ShowCispSummaryResult(cisp={"enabled": True, "running": False})
 
         lines.expect(r"CISP is running on the following interface\(s\):")
         lines.expect("-+")

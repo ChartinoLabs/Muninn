@@ -44,7 +44,7 @@ logger = logging.getLogger(__name__)
 _CATALYST_HEADERS = {
     "show controllers ethernet-controller": r"Transmit\s+\S+\s+Receive"
     r"(?:\s+LAST UPDATE \d+ msecs AGO)?",
-    "show switch": r"(?:Switch/Stack Mac Address : [^\n]*\n\s*)?"
+    "show switch": r"(?:(?:Switch|Chassis)/Stack Mac Address : [^\n]*\n\s*)?"
     r"(?:Mac persistency wait time: [^\n]*\n\s*)?(?:H/W\s+Current\s+)?"
     r"Switch#\s+Role\s+Mac Address\s+Priority\s+Version\s+State",
     "show module": r"(?:Chassis Type: \S+\s+)?"
@@ -366,6 +366,13 @@ _NO_EIGRP_NEIGHBORS = (
 _NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
 
 _NOTHING_TO_REPORT = {
+    OS.ARISTA_EOS: re.compile(
+        r"% There seem to be no power supplies connected\."
+        r"|Flags\s+-+(?:[ \t]+-+)*[ \t]*\n(?:[ \t]+\S - [^\n]*\n)+"
+        r"(?:[ \t]*E - Inactive\.[^\n]*\n)?\s*"
+        r"Number of channels in use:\s*0\s+Number of aggregators:\s*0\s+"
+        r"Port-Channel\s+Protocol\s+Ports(?:\s+-+){3}"
+    ),
     OS.HUAWEI_VRP: re.compile(
         r"(?:<[^<>\n]+>\s*)?(?:display eth-trunk\s+)?"
         r"Info: No valid trunk in the system\.(?:\s*<[^<>\n]+>)?",
@@ -412,7 +419,8 @@ _NOTHING_TO_REPORT = {
         re.IGNORECASE,
     ),
     OS.CISCO_IOS: re.compile(
-        r"no spanning tree info available for \S+"
+        r"Interface\s+IP-Address\s+VRF\s+Protocol"
+        r"|no spanning tree info available for \S+"
         r"|(?:(?:\S+[#>]\s*)?show alignment\s+)?No alignment data recorded\s+"
         r"No spurious memory references have been recorded\.?(?:\s+\S+[#>])?"
         r"|(?:(?:\S+[#>] ?)?show cts credentials\s+)?"
@@ -457,6 +465,11 @@ _NOTHING_TO_REPORT = {
     ),
     OS.CISCO_IOSXE: re.compile(
         r"There are no active sessions|No transceiver present"
+        r"|%IPv4 CEF not running"
+        r"|% Flow Monitor: '[^'\n]+' has no cache\."
+        r"|\([\d.]+,[\d.]+\) entry not found"
+        r"|(?:\S*#\s*show isis hostname\s+)?"
+        r"Level\s+System ID\s+Dynamic Hostname\s+\(\S+\)"
         r"|(?:(?:[\w.-]+[#>]\s*)?show platform software fed switch \S+ fnf "
         r"flow-table mon-id \d+ asic \d+ start-index \d+ num-flows \d+\s+)?"
         r"(?:Internal Flow Monitors for AVC - Monitor ID: \d+, ASIC: \d+\s+"
@@ -669,6 +682,9 @@ _NOTHING_TO_REPORT = {
         r"|No routes in the RIP database to show"
         r"|Routes held in RIP's topology database:"
         r"|No data to retrieve|This command is only supported on LC"
+        r"|(?:\S*#\s*show cdp\s+)?% CDP is not enabled"
+        r"|(?:show controllers \S+\s+\w{3} \w{3} +\d+ [\d:.]+ \S+\s+)?"
+        r"Command not supported on this interface"
         r"|(?:(?:\S*#\s*)?sh(?:ow)? controllers optics \S+ "
         r"(?:appsel (?:advertised|detailed)|prbs-info)\s+"
         r"(?:\w{3} \w{3} +\d+ [\d:.]+ \S+\s+)?)?"
@@ -798,6 +814,12 @@ _REJECTED = re.compile(
     r"|bad command name \S+ \(line \d+ column \d+\))\r?" + _AFTER_REPLY,
     re.I,
 )
+# The CLI accepted these commands but could not carry them out.
+_FAILED = re.compile(
+    r"%Error: Invalid file: \S+"
+    r"|Error: show meraki migration - No memory left"
+    r"|Cannot proceed, database is currently being modified"
+)
 _FEATURE_OFF = re.compile(
     _BEFORE_REPLY + r"(?P<reply>(?:% ?)?(?P<feature>[\w-]+)(?: [\w-]+)?(?: is)?"
     r" (?:not (?:active|running|enabled)|turned off)\.?)" + _AFTER_REPLY,
@@ -866,6 +888,13 @@ def _feature_off_reply(command: str, text: str) -> str | None:
     return None
 
 
+def _rejection(text: str) -> str | None:
+    """Say why the command returned no output, if it was rejected or failed."""
+    if rejected := _REJECTED.fullmatch(text):
+        return f"the device rejected the command: {rejected['reply']!r}"
+    return f"the command failed: {text!r}" if _FAILED.fullmatch(text) else None
+
+
 def output_error(os: OS, command: str, output: str) -> MuninnError | None:
     """Return the exception that fits output without data, None if it may have some.
 
@@ -878,8 +907,7 @@ def output_error(os: OS, command: str, output: str) -> MuninnError | None:
     # These replies are short; the patterns never run on long ones.
     if len(text) > _MAX_EMPTY_REPLY:
         return None
-    if rejected := _REJECTED.fullmatch(text):
-        msg = f"the device rejected the command: {rejected['reply']!r}"
+    if msg := _rejection(text):
         return CommandRejectedError(os_name, command, msg)
     # The status command returns this same line as structured status data.
     if (

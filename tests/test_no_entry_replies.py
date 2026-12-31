@@ -7,15 +7,117 @@ whose release was not recorded, and the tracker headings and multicast, MPLS, EV
 and HSRP delay replies, from an SD-WAN edge on 17.15.4c. IGMP snooping groups and
 table maps: Catalyst 9000v 17.18.2, and snooping groups with sources, VLAN MTU and
 license usage from the SD-WAN edge.
+The first ten replies are captures from Genie and ntc-templates.
 """
 
 import time
 
 import pytest
 
-from muninn import EmptyOutputError, FeatureNotEnabledError, Muninn, ParseError
+from muninn import (
+    CommandRejectedError,
+    EmptyOutputError,
+    FeatureNotEnabledError,
+    Muninn,
+    ParseError,
+)
 
 REPLIES = [
+    (
+        "eos",
+        "show environment power",
+        EmptyOutputError,
+        "% There seem to be no power supplies connected.\n",
+    ),
+    (
+        "eos",
+        "show port-channel summary",
+        EmptyOutputError,
+        "Flags                                                              \n"
+        "--------------------------- --------------------------------"
+        " -------------------------\n"
+        "   a - LACP Active             p - LACP Passive             "
+        " * - static fallback      \n"
+        "   F - Fallback enabled        f - Fallback configured      "
+        " ^ - individual fallback  \n"
+        "   U - In Use                  D - Down                     "
+        "                          \n"
+        "   + - In-Sync                 - - Out-of-Sync              "
+        " i - incompatible with agg\n"
+        "   P - bundled in Po           s - suspended                "
+        " G - Aggregable           \n"
+        "   I - Individual              S - ShortTimeout             "
+        " w - wait for agg         \n"
+        "   C - Transmit disabled       M - Exceeds maximum weight   "
+        "                          \n"
+        "  E - Inactive. The number of configured port channels excee"
+        "ds the config limit\n"
+        "\n"
+        "Number of channels in use: 0\n"
+        "Number of aggregators: 0\n"
+        "\n"
+        "   Port-Channel       Protocol    Ports\n"
+        "------------------ -------------- -----\n",
+    ),
+    (
+        "ios",
+        "show ip vrf interfaces",
+        EmptyOutputError,
+        "Interface              IP-Address      VRF                  "
+        "            Protocol\n",
+    ),
+    (
+        "iosxe",
+        "show flow monitor MONITOR_IN cache",
+        EmptyOutputError,
+        "% Flow Monitor: 'MONITOR_IN' has no cache.\n",
+    ),
+    (
+        "iosxe",
+        "show ip cef",
+        FeatureNotEnabledError,
+        "%IPv4 CEF not running\n",
+    ),
+    (
+        "iosxe",
+        "show ip mfib vrf red",
+        EmptyOutputError,
+        "(172.168.1.3,232.64.64.1) entry not found\n",
+    ),
+    (
+        "iosxe",
+        "show isis hostname",
+        EmptyOutputError,
+        "\n"
+        "#show isis hostname        \n"
+        "Level  System ID      Dynamic Hostname  (default)\n"
+        "    \n",
+    ),
+    (
+        "iosxe",
+        "show switch",
+        EmptyOutputError,
+        "Chassis/Stack Mac Address : 0000.0000.0000 - Foreign Mac Address\n"
+        "Mac persistency wait time: Indefinite\n"
+        "                                             H/W   Current\n"
+        "Switch#   Role    Mac Address     Priority Version  State \n"
+        "------------------------------------------------------------"
+        "-------------------------\n",
+    ),
+    (
+        "iosxr",
+        "show cdp",
+        FeatureNotEnabledError,
+        "RP/0/RSP0/CPU0:P-9001-1#show cdp\n\n% CDP is not enabled \n",
+    ),
+    (
+        "iosxr",
+        "show controllers FourHundredGigE0/0/0/33",
+        EmptyOutputError,
+        "show controllers FourHundredGigE0/0/0/33\n"
+        "Tue Mar 17 01:13:07.697 UTC\n"
+        "Command not supported on this interface\n",
+    ),
     (
         "iosxe",
         "show logging onboard rp standby clilog detail",
@@ -563,7 +665,8 @@ REPLIES = [
             "    # Ent --> Number of NHRP entries with same NBMA peer\n"
             "    NHS Status: E --> Expecting Replies, R --> Responding, W --> Waiting\n"
             "    UpDn Time --> Up or Down Time for a Tunnel\n"
-            "==========================================================================\n"
+            "============================================================"
+            "==============\n"
             "\n"
         ),
     ),
@@ -572,6 +675,26 @@ REPLIES = [
         "show ip pim rp mapping",
         EmptyOutputError,
         ("PIM Group-to-RP Mappings\n\n"),
+    ),
+]
+
+
+# Replies that say the CLI could not carry out a valid command.
+FAILURES = [
+    (
+        "iosxe",
+        "acm merge bootflash:empty_file.cfg validate",
+        "%Error: Invalid file: flash:empty_file.cfg\n",
+    ),
+    (
+        "iosxe",
+        "show meraki migration",
+        "Error: show meraki migration - No memory left\n",
+    ),
+    (
+        "junos",
+        "show system configuration database usage",
+        "Cannot proceed, database is currently being modified\n",
     ),
 ]
 
@@ -638,3 +761,10 @@ def test_long_legend_is_checked_quickly(runtime: Muninn) -> None:
     with pytest.raises(ParseError):
         runtime.parse("ios-xe", "show dmvpn", reply)
     assert time.perf_counter() - start < 1
+
+
+@pytest.mark.parametrize(("os", "command", "reply"), FAILURES)
+def test_failed_commands(runtime: Muninn, os: str, command: str, reply: str) -> None:
+    """A command that failed is not reported as having no entries."""
+    with pytest.raises(CommandRejectedError):
+        runtime.parse(os, command, reply)
