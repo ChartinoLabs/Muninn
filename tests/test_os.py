@@ -20,6 +20,7 @@ from muninn.os import (
     HuaweiVRP,
     MikroTikRouterOS,
     OperatingSystem,
+    RuckusFastIron,
     resolve_os,
 )
 from muninn.utils import canonical_interface_name
@@ -189,6 +190,33 @@ class TestOperatingSystem:
         for name in ("Lo0", "Gi0/1", "ether3 UniFi1"):
             assert canonical_interface_name(name, os=OS.MIKROTIK_ROUTEROS) == name
 
+    def test_ruckus_fastiron(self) -> None:
+        """The Ruckus and Brocade aliases share one platform."""
+        assert RuckusFastIron.name == "ruckus_fastiron"
+        assert resolve_os(RuckusFastIron) is OS.RUCKUS_FASTIRON
+        for alias in ("ruckus_fastiron", "Brocade_FastIron", "FastIron"):
+            assert resolve_os(alias) is OS.RUCKUS_FASTIRON
+
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("GigabitEthernet1", "1"),
+            ("10GigabitEthernet 1/2/2", "1/2/2"),
+            ("40GigabitEthernet1/2/1", "1/2/1"),
+            ("ethernet 11", "11"),
+            ("GigEthernetmgmt1", "mgmt1"),
+            ("Lag lg10", "lg10"),
+            ("1/1", "1/1"),
+            ("1/1/1", "1/1/1"),
+            ("mgmt1", "mgmt1"),
+            ("ve10", "ve10"),
+            ("lg1", "lg1"),
+        ],
+    )
+    def test_fastiron_interfaces(self, name: str, expected: str) -> None:
+        """Use FastIron port identifiers across summary and detail output."""
+        assert canonical_interface_name(name, os=OS.RUCKUS_FASTIRON) == expected
+
     def test_cisco_iosxe_has_name(self) -> None:
         """CiscoIOSXE has a canonical name."""
         assert CiscoIOSXE.name == "cisco_iosxe"
@@ -227,6 +255,7 @@ class TestDisplayName:
             (OS.PALOALTO_PANOS, "Palo Alto PAN-OS"),
             (OS.MIKROTIK_ROUTEROS, "MikroTik RouterOS"),
             (OS.NOKIA_SROS, "Nokia SR OS"),
+            (OS.RUCKUS_FASTIRON, "Ruckus FastIron"),
             (OS.LINUX, "Linux"),
         ],
     )
