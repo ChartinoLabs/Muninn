@@ -104,6 +104,7 @@ def test_empty_catalyst_table(command: str, reply: str) -> None:
         Muninn().parse("ios-xe", command, reply)
 
 
+@pytest.mark.usefixtures("steady_timing")
 @pytest.mark.parametrize(
     ("command", "reply"),
     [
@@ -122,6 +123,7 @@ def test_long_lines_parse_quickly(command: str, reply: str) -> None:
     assert time.perf_counter() - start < 1
 
 
+@pytest.mark.usefixtures("steady_timing")
 def test_environment_long_spaces() -> None:
     """Skip a blank line and a malformed supply with an oversized column gap."""
     spaces = " " * 20_000

@@ -7,6 +7,7 @@ import pytest
 from muninn import Muninn
 
 
+@pytest.mark.usefixtures("steady_timing")
 @pytest.mark.parametrize(
     ("os", "command", "reply"),
     [
