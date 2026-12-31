@@ -366,6 +366,14 @@ _NO_EIGRP_NEIGHBORS = (
 _NO_ROUTE = r"(?:Routing Table: \S+\s+)?% (?:Network|Subnet) not in table"
 
 _NOTHING_TO_REPORT = {
+    OS.ONEACCESS_ONEOS: re.compile(
+        r"(?:[^\s#>]*[#>]\s*show (?:isdn active|transceiver equipment)\s+)?"
+        r"(?:(?:-+\s*)?ISDN ACTIVE CALLS\s+-+\s+"
+        r"App\.\s+Call\s+Calling\s+Called\s+Call\s+Port\s+BChan\s+Call-ref\s+call-id\s+"
+        r"Type\s+Number\s+Number\s+Duration\s+-+\s+no isdn active calls\.\.\.\s+-+"
+        r"|No SFP module present|SFP \d+/\d+:\s+No Inventory data available)"
+        r"(?:\s+[^\s#>]*[#>])?"
+    ),
     OS.ARISTA_EOS: re.compile(
         r"% There seem to be no power supplies connected\."
         r"|Flags\s+-+(?:[ \t]+-+)*[ \t]*\n(?:[ \t]+\S - [^\n]*\n)+"

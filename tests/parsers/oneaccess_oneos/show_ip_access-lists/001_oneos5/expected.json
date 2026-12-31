@@ -1,0 +1,200 @@
+{
+    "access_lists": {
+        "GRE-Tunnel21": {
+            "type": "extended",
+            "rules": [
+                {
+                    "action": "permit",
+                    "protocol": "gre",
+                    "source": "host 10.94.55.207",
+                    "destination": "host 94.105.25.2",
+                    "log": true,
+                    "matches": 0
+                }
+            ]
+        },
+        "GRE-Tunnel11": {
+            "type": "extended",
+            "rules": [
+                {
+                    "action": "permit",
+                    "protocol": "gre",
+                    "source": "host 10.94.55.207",
+                    "destination": "host 94.105.25.9",
+                    "log": true,
+                    "matches": 0
+                }
+            ]
+        },
+        "GUEST_WIFI_IN": {
+            "type": "extended",
+            "rules": [
+                {
+                    "action": "deny",
+                    "source": "any",
+                    "destination": "10.0.0.0",
+                    "destination_wildcard": "0.255.255.255",
+                    "matches": 0
+                },
+                {
+                    "action": "deny",
+                    "source": "any",
+                    "destination": "172.16.0.0",
+                    "destination_wildcard": "0.15.255.255",
+                    "matches": 0
+                },
+                {
+                    "action": "deny",
+                    "source": "any",
+                    "destination": "192.168.0.0",
+                    "destination_wildcard": "0.0.255.255",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "source": "any",
+                    "destination": "any",
+                    "matches": 5164438
+                }
+            ]
+        },
+        "52": {
+            "type": "standard",
+            "rules": [
+                {
+                    "action": "permit",
+                    "source": "91.208.220.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "matches": 4519825
+                }
+            ]
+        },
+        "MANAGEMENT_IN": {
+            "type": "extended",
+            "rules": [
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "91.208.220.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "ssh",
+                    "matches": 2896
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "91.208.220.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "telnet",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "94.104.18.0",
+                    "source_wildcard": "0.0.1.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "ssh",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "94.104.18.0",
+                    "source_wildcard": "0.0.1.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "telnet",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "192.4.21.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "ssh",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "192.4.21.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "telnet",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "192.4.91.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "ssh",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "192.4.91.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "telnet",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "host 10.0.96.16",
+                    "destination": "10.110.0.0",
+                    "destination_wildcard": "0.0.255.255",
+                    "operator": "eq",
+                    "destination_port": "telnet",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "192.0.2.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "ssh",
+                    "matches": 0
+                },
+                {
+                    "action": "permit",
+                    "protocol": "tcp",
+                    "source": "192.0.2.0",
+                    "source_wildcard": "0.0.0.255",
+                    "destination": "any",
+                    "operator": "eq",
+                    "destination_port": "telnet",
+                    "matches": 0
+                },
+                {
+                    "action": "deny",
+                    "source": "any",
+                    "destination": "any",
+                    "matches": 0
+                }
+            ]
+        }
+    },
+    "interfaces": {
+        "Bvi 20": {
+            "inbound": "GUEST_WIFI_IN"
+        }
+    }
+}
