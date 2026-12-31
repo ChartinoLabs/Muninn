@@ -90,6 +90,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | Aruba AOS-CX | `aruba_aoscx`, `aoscx`, `aos-cx`, `aos_cx` |
 | Extreme EXOS | `extreme_exos`, `exos` |
 | HP Comware | `hp_comware`, `comware`, `hpe_comware` |
+| HP ProCurve | `hp_procurve`, `procurve`, `aruba_procurve` |
 | Huawei VRP | `huawei_vrp`, `huawei`, `vrp` |
 | Juniper Junos | `juniper_junos`, `junos`, `juniper` |
 | Palo Alto PAN-OS | `paloalto_panos`, `panos`, `paloalto`, `pan-os` |
