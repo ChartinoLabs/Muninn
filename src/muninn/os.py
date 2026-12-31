@@ -128,6 +128,14 @@ class CheckPointGaia(OperatingSystem):
     aliases = ("checkpoint_gaia", "gaia", "checkpoint")
 
 
+class ArubaOS(OperatingSystem):
+    """Aruba ArubaOS wireless controllers."""
+
+    name = "aruba_arubaos"
+    display_name = "Aruba ArubaOS"
+    aliases = ("aruba_arubaos", "aruba_os", "arubaos")
+
+
 class ExtremeEXOS(OperatingSystem):
     """Extreme EXOS switches."""
 
@@ -264,6 +272,7 @@ class OS(Enum):
     FORTINET_FORTIOS = FortinetFortiOS
     ARUBA_AOSCX = ArubaAOSCX
     CHECKPOINT_GAIA = CheckPointGaia
+    ARUBA_ARUBAOS = ArubaOS
     EXTREME_EXOS = ExtremeEXOS
     HP_COMWARE = HPComware
     HP_PROCURVE = HPProCurve
