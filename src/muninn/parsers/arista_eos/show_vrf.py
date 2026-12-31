@@ -14,8 +14,10 @@ from muninn.utils import canonical_interface_name
 if TYPE_CHECKING:
     from muninn.nulls.arista_eos.show_vrf import ShowVrfResultWithNulls
 
-# Minimum number of columns expected in the header separator.
-_MIN_COLUMNS = 5
+# The RD column is missing in the layout that prints one row per protocol.
+_MIN_COLUMNS = 4
+
+_MAXIMUM_RE = re.compile(r"Maximum number of vrfs allowed: (\d+)", re.I)
 
 # Recognized IPv4/IPv6 state prefixes in the State column.
 _STATE_PREFIXES = frozenset({"v4", "v6"})
@@ -31,14 +33,18 @@ class VrfEntry(TypedDict):
     interfaces: list[str]
 
 
-ShowVrfResult = dict[VrfName, VrfEntry]
+class ShowVrfResult(TypedDict):
+    """Schema for 'show vrf' parsed output."""
+
+    maximum_number_of_vrfs_allowed: NotRequired[int]
+    vrfs: dict[VrfName, VrfEntry]
 
 
 class _ColumnLayout(NamedTuple):
     """Precomputed column boundary pairs for fixed-width extraction."""
 
     vrf: tuple[int, int]
-    rd: tuple[int, int]
+    rd: tuple[int, int] | None
     protocols: tuple[int, int]
     state: tuple[int, int]
     iface_start: int
@@ -48,10 +54,10 @@ def _column_layout_from(columns: list[tuple[int, int]]) -> _ColumnLayout:
     """Build a ColumnLayout from raw separator boundaries."""
     return _ColumnLayout(
         vrf=columns[0],
-        rd=columns[1],
-        protocols=columns[2],
-        state=columns[3],
-        iface_start=columns[4][0],
+        rd=columns[1] if len(columns) > _MIN_COLUMNS else None,
+        protocols=columns[-3],
+        state=columns[-2],
+        iface_start=columns[-1][0],
     )
 
 
@@ -120,6 +126,9 @@ def _build_entry(
 
     entry["protocols"] = [p.strip() for p in protocols_str.split(",") if p.strip()]
 
+    if state_tokens and ":" not in state_tokens[0]:
+        # The layout without an RD column has one protocol and state per row.
+        state_tokens = [f"v{protocols_str[-1:]}:{state_tokens[0]}", *state_tokens[1:]]
     state = _parse_state_tokens(state_tokens)
     if "ipv4_state" in state:
         entry["ipv4_state"] = state["ipv4_state"]
@@ -149,8 +158,8 @@ def _extract_line_columns(
 class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):
     """Parser for 'show vrf' command on Arista EOS.
 
-    Returns a dict-of-dicts keyed by VRF name. Each entry contains
-    the route distinguisher, protocols, routing state, and interfaces.
+    Each VRF entry contains the route distinguisher, protocols, routing
+    state, and interfaces.
     """
 
     tags: ClassVar[frozenset[ParserTag]] = frozenset({ParserTag.VRF})
@@ -163,7 +172,7 @@ class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):
             output: Raw CLI output from the command.
 
         Returns:
-            Dict keyed by VRF name with routing details.
+            VRFs keyed by name, with the maximum number allowed when printed.
 
         Raises:
             ValueError: If the output cannot be parsed.
@@ -172,7 +181,11 @@ class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):
         sep_idx, columns = cls._find_header(lines)
         layout = _column_layout_from(columns)
 
-        return cls._parse_data_lines(lines[sep_idx + 1 :], layout)
+        result = ShowVrfResult(vrfs=cls._parse_data_lines(lines[sep_idx + 1 :], layout))
+        for line in lines[:sep_idx]:
+            if maximum := _MAXIMUM_RE.fullmatch(line.strip()):
+                result["maximum_number_of_vrfs_allowed"] = int(maximum[1])
+        return result
 
     @classmethod
     def _find_header(cls, lines: list[str]) -> tuple[int, list[tuple[int, int]]]:
@@ -180,7 +193,8 @@ class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):
         for i, line in enumerate(lines):
             if line.strip() and SEPARATOR_DASH_SPACE_RE.fullmatch(line):
                 columns = _find_column_boundaries(line)
-                if len(columns) >= _MIN_COLUMNS:
+                heading = lines[i - 1].split() if i else []
+                if len(columns) >= _MIN_COLUMNS and heading[:1] in (["VRF"], ["Vrf"]):
                     return i, columns
 
         msg = "No header separator found in 'show vrf' output"
@@ -191,9 +205,9 @@ class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):
         cls,
         lines: list[str],
         layout: _ColumnLayout,
-    ) -> ShowVrfResult:
-        """Iterate over data lines and build the result dict."""
-        result: ShowVrfResult = {}
+    ) -> dict[str, VrfEntry]:
+        """Iterate over data lines and collect the VRFs."""
+        result: dict[str, VrfEntry] = {}
         acc = _VrfAccumulator()
 
         for line in lines:
@@ -202,7 +216,7 @@ class ShowVrfParser(BaseParser[ShowVrfResult, "ShowVrfResultWithNulls"]):
             vrf_val, state_val, iface_val = _extract_line_columns(line, layout)
             if vrf_val:
                 acc.flush(result)
-                rd = _extract_column(line, *layout.rd)
+                rd = _extract_column(line, *layout.rd) if layout.rd else ""
                 protocols = _extract_column(line, *layout.protocols)
                 acc.start(vrf_val, rd, protocols, state_val, iface_val)
             else:
@@ -246,10 +260,16 @@ class _VrfAccumulator:
         if iface_val:
             self.iface_parts.append(iface_val)
 
-    def flush(self, result: ShowVrfResult) -> None:
-        """Write the accumulated VRF entry into *result*, then reset."""
+    def flush(self, result: dict[str, VrfEntry]) -> None:
+        """Add the accumulated row to its VRF in *result*, then reset."""
         if self.vrf is not None:
-            result[self.vrf] = _build_entry(
+            entry = _build_entry(
                 self.rd, self.protocols, self.state_tokens, self.iface_parts
             )
+            if earlier := result.get(self.vrf):
+                if set(earlier["protocols"]) & set(entry["protocols"]):
+                    raise ValueError(f"Duplicate VRF row: {self.vrf}")
+                entry["protocols"] = earlier["protocols"] + entry["protocols"]
+                entry["interfaces"] = earlier["interfaces"] + entry["interfaces"]
+            result[self.vrf] = {**(earlier or {}), **entry}
             self.vrf = None
