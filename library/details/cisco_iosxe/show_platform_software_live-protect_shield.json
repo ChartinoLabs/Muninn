@@ -1,0 +1,71 @@
+{
+  "os": "cisco_iosxe",
+  "command": "show platform software live-protect shield",
+  "schema": {
+    "name": "ShowPlatformSoftwareLiveProtectShieldResult",
+    "fields": {
+      "shields": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Live Protect shield ID.",
+          "value": {
+            "name": "Shield",
+            "fields": {
+              "mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "enforcing_hits": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "monitoring_hits": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_hits": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Enforcement and monitoring modes with separate hit counts and totals",
+      "input": "LP Shield ID          Mode                  Enforcing Hits        Monitoring Hits       Total Hits            \n------------------------------------------------------------------------------------------------------------\ncve-2026-30001-v01    Enforcement           25                    3                     28                    \ncve-2026-30001-v02    Monitoring            0                     4                     4                     \ncve-2026-30001-v03    Enforcement           7                     0                     7                     \n",
+      "expected": {
+        "shields": {
+          "cve-2026-30001-v01": {
+            "mode": "Enforcement",
+            "enforcing_hits": 25,
+            "monitoring_hits": 3,
+            "total_hits": 28
+          },
+          "cve-2026-30001-v02": {
+            "mode": "Monitoring",
+            "enforcing_hits": 0,
+            "monitoring_hits": 4,
+            "total_hits": 4
+          },
+          "cve-2026-30001-v03": {
+            "mode": "Enforcement",
+            "enforcing_hits": 7,
+            "monitoring_hits": 0,
+            "total_hits": 7
+          }
+        }
+      }
+    }
+  ]
+}
