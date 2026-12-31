@@ -262,6 +262,11 @@ def _line_status(lines: Lines) -> Line:
 
 @register(
     OS.CISCO_IOSXE,
+    r"show controllers vdsl (?P<interface>\d+(?:/\d+)*)",
+    doc_template="show controllers vdsl <interface>",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show controller VDSL (?P<interface>\d+(?:/\d+)*)",
     doc_template="show controller VDSL <interface>",
 )
