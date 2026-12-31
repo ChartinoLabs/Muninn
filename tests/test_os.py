@@ -19,6 +19,7 @@ from muninn.os import (
     HuaweiSmartAX,
     HuaweiVRP,
     MikroTikRouterOS,
+    OneAccessOneOS,
     OperatingSystem,
     RuckusFastIron,
     resolve_os,
@@ -135,6 +136,15 @@ class TestOperatingSystem:
             assert resolve_os(alias) is OS.HUAWEI_SMARTAX
         for name in ("0/ 1/0", "0 /1 /0", "0/1/0"):
             assert canonical_interface_name(name, os=OS.HUAWEI_SMARTAX) == "0/1/0"
+
+    def test_oneaccess_oneos(self) -> None:
+        """Resolve OneOS aliases and keep native interface spellings."""
+        assert OneAccessOneOS.name == "oneaccess_oneos"
+        assert resolve_os(OneAccessOneOS) is OS.ONEACCESS_ONEOS
+        for alias in ("oneaccess_oneos", "OneOS"):
+            assert resolve_os(alias) is OS.ONEACCESS_ONEOS
+        for name in ("Bvi 1", "Virtual-Ethernet 1", "dot11radio 0/0.1"):
+            assert canonical_interface_name(name, os=OS.ONEACCESS_ONEOS) == name
 
     def test_huawei_vrp(self) -> None:
         """All VRP aliases resolve to the Huawei platform."""
@@ -256,6 +266,7 @@ class TestDisplayName:
             (OS.MIKROTIK_ROUTEROS, "MikroTik RouterOS"),
             (OS.NOKIA_SROS, "Nokia SR OS"),
             (OS.RUCKUS_FASTIRON, "Ruckus FastIron"),
+            (OS.ONEACCESS_ONEOS, "OneAccess OneOS"),
             (OS.LINUX, "Linux"),
         ],
     )

@@ -1,0 +1,37 @@
+{
+    "route_maps": {
+        "BGP-MAP-OUT": {
+            "10": {
+                "match_as_path": "102",
+                "set_origin": "igp",
+                "set_metric": 50,
+                "action": "permit"
+            }
+        },
+        "BGP_SECONDARY_OUT": {
+            "10": {
+                "set_as_path_prepend": [
+                    "65000",
+                    "65000",
+                    "65000"
+                ],
+                "set_origin": "igp",
+                "set_local_preference": 50,
+                "set_metric": 100,
+                "action": "permit"
+            }
+        },
+        "CONNECTED-BGP": {
+            "5": {
+                "match_ip_prefix_list": "DENY-BGP",
+                "action": "deny"
+            },
+            "10": {
+                "set_origin": "igp",
+                "set_local_preference": 100,
+                "set_metric": 50,
+                "action": "permit"
+            }
+        }
+    }
+}

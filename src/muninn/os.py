@@ -200,6 +200,14 @@ class RuckusFastIron(OperatingSystem):
     aliases = ("ruckus_fastiron", "brocade_fastiron", "fastiron")
 
 
+class OneAccessOneOS(OperatingSystem):
+    """OneAccess OneOS routers."""
+
+    name = "oneaccess_oneos"
+    display_name = "OneAccess OneOS"
+    aliases = ("oneaccess_oneos", "oneos")
+
+
 class CiscoASA(OperatingSystem):
     """Cisco Adaptive Security Appliance."""
 
@@ -259,6 +267,7 @@ class OS(Enum):
     MIKROTIK_ROUTEROS = MikroTikRouterOS
     NOKIA_SROS = NokiaSROS
     RUCKUS_FASTIRON = RuckusFastIron
+    ONEACCESS_ONEOS = OneAccessOneOS
     LINUX = Linux
 
 

@@ -84,6 +84,11 @@ _LIST_OF_DICTS_EXEMPT_EXPECTED_FILES: frozenset[str] = frozenset(
         "hp_procurve/show_ip_route/001_paths/expected.json",
         # A routing instance repeats ARP bindings with different row numbers.
         "ruckus_fastiron/show_arp/003_instance/expected.json",
+        # OneOS 5 prints ordered filter rules without sequence numbers.
+        "oneaccess_oneos/show_ip_access-lists/001_oneos5/expected.json",
+        "oneaccess_oneos/show_ip_as-path-access-list/001_oneos5/expected.json",
+        # ISDN virtual LED columns are positional and have no port labels.
+        "oneaccess_oneos/show_isdn_led-status/002_plug212/expected.json",
         # Settings shared by an IKE peer's SAs. Their only identifiers change on rekey.
         "iosxe/show_crypto_ikev2_session/001_paired_selectors/expected.json",
         "iosxe/show_crypto_ikev2_session/002_separate_selectors/expected.json",

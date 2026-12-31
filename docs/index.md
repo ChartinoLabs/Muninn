@@ -99,6 +99,7 @@ result: ShowIpOspfNeighborResult = ShowIpOspfNeighborParser.parse(raw_output)
 | MikroTik RouterOS | `mikrotik_routeros`, `mikrotik`, `routeros` |
 | Nokia SR OS | `nokia_sros`, `sros`, `nokia`, `sr-os` |
 | Ruckus FastIron | `ruckus_fastiron`, `brocade_fastiron`, `fastiron` |
+| OneAccess OneOS | `oneaccess_oneos`, `oneos` |
 | Linux | `linux` |
 
 MikroTik RouterOS commands can be written as `ip address print`, `/ip address print` or `/ip/address/print`.
