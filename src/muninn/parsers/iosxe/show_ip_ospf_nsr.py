@@ -28,6 +28,32 @@ _PROCESS_RE = re.compile(
 )
 _NSR_STATUS_RE = re.compile(r"^\s+NSR (?P<status>.+?)\s*$")
 
+_SYNC_PATTERNS: tuple[tuple[re.Pattern[str], str, type[int] | type[str]], ...] = (
+    (
+        re.compile(r"^\s+Checkpoint message sequence number:\s+(\d+)\s*$"),
+        "checkpoint_message_sequence_number",
+        int,
+    ),
+    (
+        re.compile(r"^\s+Standby synchronization state:\s+(.+?)\s*$"),
+        "standby_synchronization_state",
+        str,
+    ),
+    (
+        re.compile(r"^\s+Bulk sync operations:\s+(\d+)\s*$"),
+        "bulk_sync_operations",
+        int,
+    ),
+    (
+        re.compile(r"^\s+Next sync check time:\s+(.+?)\s*$"),
+        "next_sync_check_time",
+        str,
+    ),
+)
+_LSA_RE = re.compile(
+    r"^\s+LSA Count:\s+(?P<count>\d+), Checksum Sum (?P<checksum>0x[0-9A-Fa-f]+)\s*$"
+)
+
 _HEADER_PATTERNS: list[tuple[re.Pattern[str], str, str]] = [
     (_RP_ROLE_RE, "rp_role", "role"),
     (_MODE_RE, "operating_mode", "mode"),
@@ -45,6 +71,12 @@ class ProcessEntry(TypedDict):
 
     router_id: str
     nsr_status: NotRequired[str]
+    checkpoint_message_sequence_number: NotRequired[int]
+    standby_synchronization_state: NotRequired[str]
+    bulk_sync_operations: NotRequired[int]
+    next_sync_check_time: NotRequired[str]
+    lsa_count: NotRequired[int]
+    lsa_checksum_sum: NotRequired[str]
 
 
 class ShowIpOspfNsrResult(TypedDict):
@@ -71,6 +103,17 @@ def _try_header_line(line: str, result: dict[str, object]) -> bool:
     return False
 
 
+def _add_sync_detail(line: str, process: ProcessEntry) -> None:
+    """Add one of the lines a duplex router prints about standby synchronization."""
+    for pattern, key, convert in _SYNC_PATTERNS:
+        if m := pattern.match(line):
+            cast(dict[str, object], process)[key] = convert(m[1])
+            return
+    if m := _LSA_RE.match(line):
+        process["lsa_count"] = int(m["count"])
+        process["lsa_checksum_sum"] = m["checksum"]
+
+
 def _try_process_line(
     line: str,
     processes: dict[str, ProcessEntry],
@@ -86,9 +129,12 @@ def _try_process_line(
         processes[pid] = ProcessEntry(router_id=m.group("router_id"))
         return pid
 
-    m = _NSR_STATUS_RE.match(line)
-    if m and current_pid is not None:
+    if current_pid is None:
+        return None
+    if m := _NSR_STATUS_RE.match(line):
         processes[current_pid]["nsr_status"] = m.group("status")
+    else:
+        _add_sync_detail(line, processes[current_pid])
 
     return current_pid
 
@@ -101,7 +147,7 @@ class ShowIpOspfNsrParser(
 
     Parses OSPF NSR (Non-Stop Routing) status including RP role,
     redundancy state, checkpoint/ISSU status, and per-process NSR
-    configuration.
+    configuration and standby synchronization.
 
     Example output::
 
