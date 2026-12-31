@@ -11,7 +11,7 @@ Muninn is a library that transforms unstructured network device CLI output into 
 
 ## Why Muninn?
 
-- **Standalone** - No framework dependencies. Install and use it in any Python project.
+- **Standalone** - No framework dependencies. Install and use it in any Python project, at [about a sixth of Genie's size](https://chartinolabs.github.io/Muninn/getting-started/installation/#install-footprint).
 - **Simple API** - `Muninn().parse(os, command, output)` and you're done.
 - **Well-tested** - Every parser has test cases with platform and software version metadata.
 - **Type-aware** - Import individual parsers to get `TypedDict` return types that describe the parsed data structure, enabling IDE autocompletion and better AI-assisted coding.
