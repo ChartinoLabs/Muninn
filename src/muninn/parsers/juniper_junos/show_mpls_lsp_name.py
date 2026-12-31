@@ -256,6 +256,11 @@ def _direction(totals: SessionTotals, rows: list[str]) -> LspDirection:
 
 @register(
     OS.JUNIPER_JUNOS,
+    r"show mpls lsp name (?P<lsp_name>[^\s|]+) detail",
+    doc_template="show mpls lsp name <lsp-name> detail",
+)
+@register(
+    OS.JUNIPER_JUNOS,
     r"show mpls lsp name (?P<lsp_name>[^\s|]+) extensive",
     doc_template="show mpls lsp name <lsp-name> extensive",
 )
@@ -269,7 +274,7 @@ class ShowMplsLspNameParser(
     @classmethod
     def parse(cls, output: str) -> ShowMplsLspNameResult:
         """Parse named paths with wrapped routes and optional message details."""
-        lines = junos_lines(output, r"show mpls lsp name \S+ extensive")
+        lines = junos_lines(output, r"show mpls lsp name \S+ (?:detail|extensive)")
         directions: dict[str, LspDirection] = {}
         for direction, totals, rows in sections(lines, "LSP"):
             insert(directions, direction, _direction(totals, rows), direction)

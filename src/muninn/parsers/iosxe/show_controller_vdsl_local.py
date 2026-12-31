@@ -43,6 +43,11 @@ _LABELS = {
 
 @register(
     OS.CISCO_IOSXE,
+    r"show controllers vdsl (?P<interface>\d+(?:/\d+)*) local",
+    doc_template="show controllers vdsl <interface> local",
+)
+@register(
+    OS.CISCO_IOSXE,
     r"show controller VDSL (?P<interface>\d+(?:/\d+)*) local",
     doc_template="show controller VDSL <interface> local",
 )
