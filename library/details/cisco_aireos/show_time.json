@@ -1,0 +1,106 @@
+{
+  "os": "cisco_aireos",
+  "command": "show time",
+  "schema": {
+    "name": "ShowTimeResult",
+    "fields": {
+      "time": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "timezone_delta": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "timezone_location": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "ntp_servers": {
+        "type": {
+          "name": "Ntp",
+          "fields": {
+            "ntp_version": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "ntp_polling_interval": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "servers": {
+              "type": {
+                "type": "dict",
+                "key": "str",
+                "key_description": "Server index.",
+                "value": {
+                  "name": "Server",
+                  "fields": {
+                    "ntp_key_index": {
+                      "type": "int",
+                      "required": false,
+                      "description": null
+                    },
+                    "ntp_server": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    },
+                    "ntp_msg_auth_status": {
+                      "type": "str",
+                      "required": false,
+                      "description": null
+                    }
+                  }
+                }
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Timezone and NTP servers with multiword status values",
+      "input": "\nTime............................................. Tue Dec 22 11:02:42 2020\n\nTimezone delta................................... 0:0\nTimezone location................................ (GMT -5:00) Eastern Time (US and Canada)\n\nNTP Servers\n    NTP Version..................................     3\n    NTP Polling Interval.........................     72000\n\n     Index     NTP Key Index                  NTP Server                Status          NTP Msg Auth Status\n    -------  ---------------------------------------------------------------------\n       1              0                                  1.1.1.1     In Sync              AUTH DISABLED\n       2              0                                    128.138.141.172     Not Tried            AUTH DISABLED\n",
+      "expected": {
+        "time": "Tue Dec 22 11:02:42 2020",
+        "timezone_delta": "0:0",
+        "timezone_location": "(GMT -5:00) Eastern Time (US and Canada)",
+        "ntp_servers": {
+          "ntp_version": 3,
+          "ntp_polling_interval": 72000,
+          "servers": {
+            "1": {
+              "ntp_key_index": 0,
+              "ntp_server": "1.1.1.1",
+              "status": "In Sync",
+              "ntp_msg_auth_status": "AUTH DISABLED"
+            },
+            "2": {
+              "ntp_key_index": 0,
+              "ntp_server": "128.138.141.172",
+              "status": "Not Tried",
+              "ntp_msg_auth_status": "AUTH DISABLED"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

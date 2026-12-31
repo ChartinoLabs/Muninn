@@ -1,0 +1,168 @@
+{
+  "os": "cisco_aireos",
+  "command": "show tacacs summary",
+  "schema": {
+    "name": "ShowTacacsSummaryResult",
+    "fields": {
+      "fallback_test": {
+        "type": {
+          "name": "FallbackTest",
+          "fields": {
+            "interval_seconds": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "authentication_servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Server index.",
+          "value": {
+            "name": "Server",
+            "fields": {
+              "server_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "state": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "timeout": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "mgmt_timeout": {
+                "type": "int",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "accounting_servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Server index.",
+          "value": {
+            "type": "ref",
+            "name": "Server"
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "authorization_servers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Server index.",
+          "value": {
+            "type": "ref",
+            "name": "Server"
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Separate authentication, authorization, and accounting servers",
+      "input": "\nFallback Test:\n    Interval (in seconds)........................ 0\nAuthentication Servers\n\nIdx      Server Address        Port    State   Tout   MgmtTout\n---  ----------------------   ------  -------  -----  --------\n1    10.255.255.24                  49      Enabled  5      5         \n2    10.255.255.25                  49      Enabled  5      5         \n3    10.255.255.124                 49      Enabled  5      5         \n\nAuthorization Servers\n\nIdx      Server Address        Port    State   Tout   MgmtTout\n---  ----------------------   ------  -------  -----  --------\n1    10.255.255.26              49      Enabled  5      5         \n2    10.255.255.27              49      Enabled  5      5         \n3    10.255.255.126             49      Enabled  5      5         \n\nAccounting Servers\n\nIdx      Server Address        Port    State   Tout   MgmtTout\n---  ----------------------   ------  -------  -----  --------\n1    10.255.255.28              49      Enabled  5      5       \n2    10.255.255.29              49      Enabled  5      5       \n3    10.255.255.128             49      Enabled  5      5       \n",
+      "expected": {
+        "fallback_test": {
+          "interval_seconds": 0
+        },
+        "authentication_servers": {
+          "1": {
+            "server_address": "10.255.255.24",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          },
+          "2": {
+            "server_address": "10.255.255.25",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          },
+          "3": {
+            "server_address": "10.255.255.124",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          }
+        },
+        "authorization_servers": {
+          "1": {
+            "server_address": "10.255.255.26",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          },
+          "2": {
+            "server_address": "10.255.255.27",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          },
+          "3": {
+            "server_address": "10.255.255.126",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          }
+        },
+        "accounting_servers": {
+          "1": {
+            "server_address": "10.255.255.28",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          },
+          "2": {
+            "server_address": "10.255.255.29",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          },
+          "3": {
+            "server_address": "10.255.255.128",
+            "port": 49,
+            "state": "Enabled",
+            "timeout": 5,
+            "mgmt_timeout": 5
+          }
+        }
+      }
+    }
+  ]
+}

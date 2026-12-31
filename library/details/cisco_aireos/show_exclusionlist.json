@@ -1,0 +1,59 @@
+{
+  "os": "cisco_aireos",
+  "command": "show exclusionlist",
+  "schema": {
+    "name": "ShowExclusionlistResult",
+    "fields": {
+      "manually_disabled_clients": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Client MAC address.",
+          "value": {
+            "name": "DisabledClient",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "dynamically_excluded_clients": {
+        "type": {
+          "type": "list",
+          "items": "str"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Manual exclusions with no dynamically excluded clients",
+      "input": "Manually Disabled Clients\n-------------------------\nMAC Address               Description\n-----------------------   --------------------------------\naa:bb:cc:dd:ee:ff         bad-guy\n00:22:43:cc:ac:2d         request #6aa493\n34:f6:aa:7e:70:3e         ticket #612333\n40:b0:34:99:95:d9         Unkown Device\n\n\nNo dynamically excluded clients.",
+      "expected": {
+        "manually_disabled_clients": {
+          "aa:bb:cc:dd:ee:ff": {
+            "description": "bad-guy"
+          },
+          "00:22:43:cc:ac:2d": {
+            "description": "request #6aa493"
+          },
+          "34:f6:aa:7e:70:3e": {
+            "description": "ticket #612333"
+          },
+          "40:b0:34:99:95:d9": {
+            "description": "Unkown Device"
+          }
+        },
+        "dynamically_excluded_clients": []
+      }
+    }
+  ]
+}

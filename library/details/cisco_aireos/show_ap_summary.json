@@ -1,0 +1,160 @@
+{
+  "os": "cisco_aireos",
+  "command": "show ap summary",
+  "schema": {
+    "name": "ShowApSummaryResult",
+    "fields": {
+      "number_of_aps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "global_ap_user_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_ap_dot1x_user_name": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "global_ap_dot1x_eap_method": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "name": "AccessPoint",
+            "fields": {
+              "slots": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ap_model": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ethernet_mac": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "port": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "country": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "priority": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "clients": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "dse_location": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "AP locations, client counts, and DSE coordinates",
+      "input": "\nNumber of APs.................................... 2\n \nGlobal AP User Name.............................. admin\nGlobal AP Dot1x User Name........................ Not Configured\nGlobal AP Dot1x EAP Method....................... EAP-FAST\n \nAP Name                         Slots  AP Model              Ethernet MAC       Location              Country     IP Address       Clients  DSE Location \n------------------------------  -----  --------------------  -----------------  --------------------  ----------  ---------------  -------  --------------\n2800-Default                    3      AIR-AP2802I-E-K9       c0:ff:ee:c0:ff:ee  default location      IT          172.25.81.216    0        [0 ,0 ,0 ]\n2700-Server                     2      AIR-CAP2702E-E-K9      ca:fe:ca:fe:ca:fe  Server room           IT          172.25.81.221    0        [0 ,0 ,0 ]\n",
+      "expected": {
+        "number_of_aps": 2,
+        "global_ap_user_name": "admin",
+        "global_ap_dot1x_eap_method": "EAP-FAST",
+        "aps": {
+          "2800-Default": {
+            "slots": 3,
+            "ap_model": "AIR-AP2802I-E-K9",
+            "ethernet_mac": "c0:ff:ee:c0:ff:ee",
+            "location": "default location",
+            "country": "IT",
+            "ip_address": "172.25.81.216",
+            "clients": 0,
+            "dse_location": "[0 ,0 ,0 ]"
+          },
+          "2700-Server": {
+            "slots": 2,
+            "ap_model": "AIR-CAP2702E-E-K9",
+            "ethernet_mac": "ca:fe:ca:fe:ca:fe",
+            "location": "Server room",
+            "country": "IT",
+            "ip_address": "172.25.81.221",
+            "clients": 0,
+            "dse_location": "[0 ,0 ,0 ]"
+          }
+        }
+      }
+    },
+    {
+      "name": "APs on LAG ports with country and priority",
+      "input": "Number of APs.................................... 2\n\nGlobal AP User Name.............................. lastresort\nGlobal AP Dot1x User Name........................ Not Configured\n\nAP Name             Slots  AP Model              Ethernet MAC       Location          Port  Country  Priority\n------------------  -----  --------------------  -----------------  ----------------  ----  -------  ------\nCISCO-WAP05          2     AIR-CAP2602I-A-K9     c0:ff:ee:c0:ff:11  default location  LAG      US       1\nCISCO-WAP11          2     AIR-CAP2602I-A-K9     c0:ff:ee:c0:ff:22  default location  LAG      US       1\n",
+      "expected": {
+        "number_of_aps": 2,
+        "global_ap_user_name": "lastresort",
+        "aps": {
+          "CISCO-WAP05": {
+            "slots": 2,
+            "ap_model": "AIR-CAP2602I-A-K9",
+            "ethernet_mac": "c0:ff:ee:c0:ff:11",
+            "location": "default location",
+            "port": "LAG",
+            "country": "US",
+            "priority": 1
+          },
+          "CISCO-WAP11": {
+            "slots": 2,
+            "ap_model": "AIR-CAP2602I-A-K9",
+            "ethernet_mac": "c0:ff:ee:c0:ff:22",
+            "location": "default location",
+            "port": "LAG",
+            "country": "US",
+            "priority": 1
+          }
+        }
+      }
+    }
+  ]
+}

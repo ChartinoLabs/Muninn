@@ -1,0 +1,75 @@
+{
+  "os": "cisco_aireos",
+  "command": "show boot",
+  "schema": {
+    "name": "ShowBootResult",
+    "fields": {
+      "primary_boot_image": {
+        "type": {
+          "name": "BootImage",
+          "fields": {
+            "version": {
+              "type": "str",
+              "required": true,
+              "description": null
+            },
+            "markers": {
+              "type": {
+                "type": "list",
+                "items": "str"
+              },
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "backup_boot_image": {
+        "type": {
+          "type": "ref",
+          "name": "BootImage"
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Primary image marked default and active",
+      "input": "Primary Boot Image............................... 8.10.183.0 (default) (active)\nBackup Boot Image................................ 8.8.125.0\n",
+      "expected": {
+        "primary_boot_image": {
+          "version": "8.10.183.0",
+          "markers": [
+            "default",
+            "active"
+          ]
+        },
+        "backup_boot_image": {
+          "version": "8.8.125.0"
+        }
+      }
+    },
+    {
+      "name": "Command echo with the backup image active",
+      "input": "show boot\nPrimary Boot Image............................... 8.10.151.0 (default)\nBackup Boot Image................................ 8.2.170.0 (active)",
+      "expected": {
+        "primary_boot_image": {
+          "version": "8.10.151.0",
+          "markers": [
+            "default"
+          ]
+        },
+        "backup_boot_image": {
+          "version": "8.2.170.0",
+          "markers": [
+            "active"
+          ]
+        }
+      }
+    }
+  ]
+}

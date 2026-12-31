@@ -1,0 +1,113 @@
+{
+  "os": "cisco_aireos",
+  "command": "show mobility summary",
+  "schema": {
+    "name": "ShowMobilitySummaryResult",
+    "fields": {
+      "mobility_protocol_port": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "default_mobility_domain": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "multicast_mode": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mobility_domain_id_for_802_11r": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "mobility_keepalive_interval": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mobility_keepalive_count": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mobility_group_members_configured": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "mobility_control_message_dscp_value": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "controllers": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Controller MAC address.",
+          "value": {
+            "name": "Controller",
+            "fields": {
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "group_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "multicast_ip": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Mobility group with a controller reporting both paths down",
+      "input": "\nMobility Protocol Port........................... 16666\nDefault Mobility Domain.......................... data\nMulticast Mode .................................. Disabled\nMobility Domain ID for 802.11r................... 0xb187\nMobility Keepalive Interval...................... 10\nMobility Keepalive Count......................... 3\nMobility Group Members Configured................ 2\nMobility Control Message DSCP Value.............. 0\n\nControllers configured in the Mobility Group\n MAC Address        IP Address                                       Group Name                        Multicast IP                                     Status\n 08:00:27:0a:04:25  192.168.1.12                                     data                              0.0.0.0                                          Control and Data Path Down\n 08:00:27:1d:a4:d4  192.168.1.11                                     data                              0.0.0.0                                          Up\n",
+      "expected": {
+        "mobility_protocol_port": 16666,
+        "default_mobility_domain": "data",
+        "multicast_mode": "Disabled",
+        "mobility_domain_id_for_802_11r": "0xb187",
+        "mobility_keepalive_interval": 10,
+        "mobility_keepalive_count": 3,
+        "mobility_group_members_configured": 2,
+        "mobility_control_message_dscp_value": 0,
+        "controllers": {
+          "08:00:27:0a:04:25": {
+            "ip_address": "192.168.1.12",
+            "group_name": "data",
+            "multicast_ip": "0.0.0.0",
+            "status": "Control and Data Path Down"
+          },
+          "08:00:27:1d:a4:d4": {
+            "ip_address": "192.168.1.11",
+            "group_name": "data",
+            "multicast_ip": "0.0.0.0",
+            "status": "Up"
+          }
+        }
+      }
+    }
+  ]
+}

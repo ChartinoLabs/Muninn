@@ -1,0 +1,160 @@
+{
+  "os": "cisco_aireos",
+  "command": "show stats port summary",
+  "schema": {
+    "name": "ShowStatsPortSummaryResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Controller port number or name.",
+          "value": {
+            "name": "PortCounters",
+            "fields": {
+              "packets_in": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_out": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_in_bcast": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_in_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "packets_out_errors": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "collisions": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total": {
+        "type": {
+          "name": "Counters",
+          "fields": {
+            "packets_in": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packets_out": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packets_in_bcast": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packets_in_errors": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "packets_out_errors": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "collisions": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Per-port packet and error counters with printed totals",
+      "input": "   Link                     Pkts In  Pkts In  Pkts Out           \nPr Status Pkts In  Pkts Out Bcast    Errors   Errors   Collisions\n-- ------ -------  -------  -------  -------  -------  ----------\n1  Up     2364509905 2472568024 66473417        0        0        0\n2  Down          0        0        0        0        0        0\n3  Down          0        0        0        0        0        0\n4  Up     335582045 124686415  3515026        0        0        0\n5  Down          0        0        0        0        0        0\n   Total  2700091950 2597254439 69988443        0        0        0\n",
+      "expected": {
+        "ports": {
+          "1": {
+            "packets_in": 2364509905,
+            "packets_out": 2472568024,
+            "packets_in_bcast": 66473417,
+            "packets_in_errors": 0,
+            "packets_out_errors": 0,
+            "collisions": 0,
+            "link_status": "Up"
+          },
+          "2": {
+            "packets_in": 0,
+            "packets_out": 0,
+            "packets_in_bcast": 0,
+            "packets_in_errors": 0,
+            "packets_out_errors": 0,
+            "collisions": 0,
+            "link_status": "Down"
+          },
+          "3": {
+            "packets_in": 0,
+            "packets_out": 0,
+            "packets_in_bcast": 0,
+            "packets_in_errors": 0,
+            "packets_out_errors": 0,
+            "collisions": 0,
+            "link_status": "Down"
+          },
+          "4": {
+            "packets_in": 335582045,
+            "packets_out": 124686415,
+            "packets_in_bcast": 3515026,
+            "packets_in_errors": 0,
+            "packets_out_errors": 0,
+            "collisions": 0,
+            "link_status": "Up"
+          },
+          "5": {
+            "packets_in": 0,
+            "packets_out": 0,
+            "packets_in_bcast": 0,
+            "packets_in_errors": 0,
+            "packets_out_errors": 0,
+            "collisions": 0,
+            "link_status": "Down"
+          }
+        },
+        "total": {
+          "packets_in": 2700091950,
+          "packets_out": 2597254439,
+          "packets_in_bcast": 69988443,
+          "packets_in_errors": 0,
+          "packets_out_errors": 0,
+          "collisions": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "os": "cisco_aireos",
+  "command": "show port summary",
+  "schema": {
+    "name": "ShowPortSummaryResult",
+    "fields": {
+      "ports": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Controller port number or name.",
+          "value": {
+            "name": "PortStatus",
+            "fields": {
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "stp_stat": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "admin_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "physical_mode": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "physical_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "link_trap": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "poe": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Physical and service ports with multiword speed and PoE status",
+      "input": "\n           STP   Admin   Physical   Physical   Link   Link\nPr  Type   Stat   Mode     Mode      Status   Status  Trap     POE    \n-- ------- ---- ------- ---------- ---------- ------ ------- ---------\n1  Normal  Forw Enable  Auto       1000 Full  Up     Enable  N/A     \n2  Normal  Disa Disable Auto       Auto       Down   Enable  N/A     \n3  Normal  Disa Disable Auto       Auto       Down   Enable  Disable \n4  Normal  Forw Enable  Auto       1000 Full  Up     Enable  Enable  (Power Off) \n5  Normal  Disa Enable  Auto       Auto       Down   Enable  N/A     \nRP Normal  Forw Enable  Auto       Auto       Up     Enable  N/A     \nSP Normal  Disa Enable  Auto       Auto       Down   Enable  N/A     \n",
+      "expected": {
+        "ports": {
+          "1": {
+            "type": "Normal",
+            "stp_stat": "Forw",
+            "admin_mode": "Enable",
+            "physical_mode": "Auto",
+            "physical_status": "1000 Full",
+            "link_status": "Up",
+            "link_trap": "Enable"
+          },
+          "2": {
+            "type": "Normal",
+            "stp_stat": "Disa",
+            "admin_mode": "Disable",
+            "physical_mode": "Auto",
+            "physical_status": "Auto",
+            "link_status": "Down",
+            "link_trap": "Enable"
+          },
+          "3": {
+            "type": "Normal",
+            "stp_stat": "Disa",
+            "admin_mode": "Disable",
+            "physical_mode": "Auto",
+            "physical_status": "Auto",
+            "link_status": "Down",
+            "link_trap": "Enable",
+            "poe": "Disable"
+          },
+          "4": {
+            "type": "Normal",
+            "stp_stat": "Forw",
+            "admin_mode": "Enable",
+            "physical_mode": "Auto",
+            "physical_status": "1000 Full",
+            "link_status": "Up",
+            "link_trap": "Enable",
+            "poe": "Enable  (Power Off)"
+          },
+          "5": {
+            "type": "Normal",
+            "stp_stat": "Disa",
+            "admin_mode": "Enable",
+            "physical_mode": "Auto",
+            "physical_status": "Auto",
+            "link_status": "Down",
+            "link_trap": "Enable"
+          },
+          "RP": {
+            "type": "Normal",
+            "stp_stat": "Forw",
+            "admin_mode": "Enable",
+            "physical_mode": "Auto",
+            "physical_status": "Auto",
+            "link_status": "Up",
+            "link_trap": "Enable"
+          },
+          "SP": {
+            "type": "Normal",
+            "stp_stat": "Disa",
+            "admin_mode": "Enable",
+            "physical_mode": "Auto",
+            "physical_status": "Auto",
+            "link_status": "Down",
+            "link_trap": "Enable"
+          }
+        }
+      }
+    }
+  ]
+}

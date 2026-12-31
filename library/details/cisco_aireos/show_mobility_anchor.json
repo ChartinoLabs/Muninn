@@ -1,0 +1,93 @@
+{
+  "os": "cisco_aireos",
+  "command": "show mobility anchor",
+  "schema": {
+    "name": "ShowMobilityAnchorResult",
+    "fields": {
+      "wlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "WLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Mobility anchor IP address.",
+            "value": {
+              "name": "Anchor",
+              "fields": {
+                "status": {
+                  "type": "str",
+                  "required": false,
+                  "description": null
+                },
+                "priority": {
+                  "type": "int",
+                  "required": false,
+                  "description": null
+                }
+              }
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "glans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "GLAN ID.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Mobility anchor IP address.",
+            "value": {
+              "type": "ref",
+              "name": "Anchor"
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Multiple anchors per WLAN and a down guest LAN anchor",
+      "input": "\nMobility Anchor Export List\n\n\n Priority number, 1=Highest priority and 3=Lowest priority(default). \n\n WLAN ID     IP Address            Status                            Priority\n -------     ---------------       ------                            --------\n 12          10.0.0.211            Up                                  3                                    \n 12          10.0.0.212            Up                                  2                                    \n 13          10.0.0.212            Up                                  2                                    \n 13          10.0.0.213            Up                                  1                                    \n\n GLAN ID     IP Address            Status\n -------     ---------------       ------\n 99          192.168.180.1         Down\n",
+      "expected": {
+        "wlans": {
+          "12": {
+            "10.0.0.211": {
+              "status": "Up",
+              "priority": 3
+            },
+            "10.0.0.212": {
+              "status": "Up",
+              "priority": 2
+            }
+          },
+          "13": {
+            "10.0.0.212": {
+              "status": "Up",
+              "priority": 2
+            },
+            "10.0.0.213": {
+              "status": "Up",
+              "priority": 1
+            }
+          }
+        },
+        "glans": {
+          "99": {
+            "192.168.180.1": {
+              "status": "Down"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

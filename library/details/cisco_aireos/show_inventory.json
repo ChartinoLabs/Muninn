@@ -1,0 +1,101 @@
+{
+  "os": "cisco_aireos",
+  "command": "show inventory",
+  "schema": {
+    "name": "ShowInventoryResult",
+    "fields": {
+      "burned_in_mac_address": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "maximum_number_of_aps_supported": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "power_supplies": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Power supply number.",
+          "value": "str"
+        },
+        "required": false,
+        "description": null
+      },
+      "inventory": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Inventory item name.",
+          "value": {
+            "name": "Item",
+            "fields": {
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "vid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "serial_number": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "3504 chassis and AP capacity",
+      "input": "\nBurned-in MAC Address............................ 70:1F:53:12:34:56\nMaximum number of APs supported.................. 150\nNAME: \"Chassis\"    , DESCR: \"Cisco 3500 Series Wireless LAN Controller\"\nPID: AIR-CT3504-K9,  VID: V01,  SN: ABC1234D567\n",
+      "expected": {
+        "burned_in_mac_address": "70:1F:53:12:34:56",
+        "maximum_number_of_aps_supported": 150,
+        "inventory": {
+          "Chassis": {
+            "description": "Cisco 3500 Series Wireless LAN Controller",
+            "pid": "AIR-CT3504-K9",
+            "vid": "V01",
+            "serial_number": "ABC1234D567"
+          }
+        }
+      }
+    },
+    {
+      "name": "5508 chassis with one absent power supply",
+      "input": "Burned-in MAC Address............................ 18:B7:38:F4:CE:40\nPower Supply 1................................... Present, OK\nPower Supply 2................................... Absent\nMaximum number of APs supported.................. 500\nNAME: \"Chassis\"    , DESCR: \"Cisco 5500 Series Wireless LAN Controller\"\nPID: AIR-CT5508-K9,  VID: V03,  SN: FCW1234L25Y\n",
+      "expected": {
+        "burned_in_mac_address": "18:B7:38:F4:CE:40",
+        "maximum_number_of_aps_supported": 500,
+        "power_supplies": {
+          "1": "Present, OK",
+          "2": "Absent"
+        },
+        "inventory": {
+          "Chassis": {
+            "description": "Cisco 5500 Series Wireless LAN Controller",
+            "pid": "AIR-CT5508-K9",
+            "vid": "V03",
+            "serial_number": "FCW1234L25Y"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "os": "cisco_aireos",
+  "command": "show interface summary",
+  "schema": {
+    "name": "ShowInterfaceSummaryResult",
+    "fields": {
+      "number_of_interfaces": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "interfaces": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface name.",
+          "value": {
+            "name": "Interface",
+            "fields": {
+              "port": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "vlan_id": {
+                "type": {
+                  "type": "union",
+                  "options": [
+                    "int",
+                    "str"
+                  ]
+                },
+                "required": false,
+                "description": null
+              },
+              "ip_address": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "type": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ap_manager": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              },
+              "guest": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Static interfaces with untagged and unavailable VLAN IDs",
+      "input": "\n\n Number of Interfaces.......................... 3\n\nInterface Name                   Port Vlan Id  IP Address      Type    Ap Mgr Guest\n-------------------------------- ---- -------- --------------- ------- ------ -----\nmanagement                       1    untagged 192.168.1.11    Static  Yes    N/A  \nservice-port                     N/A  N/A      11.1.1.1        Static  No     N/A  \nvirtual                          N/A  N/A      1.1.1.1         Static  No     N/A  \n",
+      "expected": {
+        "number_of_interfaces": 3,
+        "interfaces": {
+          "management": {
+            "port": 1,
+            "vlan_id": "untagged",
+            "ip_address": "192.168.1.11",
+            "type": "Static",
+            "ap_manager": true
+          },
+          "service-port": {
+            "ip_address": "11.1.1.1",
+            "type": "Static",
+            "ap_manager": false
+          },
+          "virtual": {
+            "ip_address": "1.1.1.1",
+            "type": "Static",
+            "ap_manager": false
+          }
+        }
+      }
+    }
+  ]
+}

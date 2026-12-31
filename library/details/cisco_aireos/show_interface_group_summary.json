@@ -1,0 +1,71 @@
+{
+  "os": "cisco_aireos",
+  "command": "show interface group summary",
+  "schema": {
+    "name": "ShowInterfaceGroupSummaryResult",
+    "fields": {
+      "interface_groups": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Interface group name.",
+          "value": {
+            "name": "Group",
+            "fields": {
+              "total_interfaces": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_wlans": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "total_ap_groups": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "quarantine": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Interface group membership and quarantine flags",
+      "input": "Interface Group Name             Total Interfaces  Total Wlans  Total AP Groups  Quarantine\n-------------------------------- ----------------  -----------  ---------------  ----------\nintgrp_guest                             1              1              2              No\nintgrp_prod                              1              1              6              No\nintgrp_byod                              1              2              11             No\n",
+      "expected": {
+        "interface_groups": {
+          "intgrp_guest": {
+            "total_interfaces": 1,
+            "total_wlans": 1,
+            "total_ap_groups": 2,
+            "quarantine": false
+          },
+          "intgrp_prod": {
+            "total_interfaces": 1,
+            "total_wlans": 1,
+            "total_ap_groups": 6,
+            "quarantine": false
+          },
+          "intgrp_byod": {
+            "total_interfaces": 1,
+            "total_wlans": 2,
+            "total_ap_groups": 11,
+            "quarantine": false
+          }
+        }
+      }
+    }
+  ]
+}

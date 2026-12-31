@@ -1,0 +1,109 @@
+{
+  "os": "cisco_aireos",
+  "command": "show wlan summary",
+  "schema": {
+    "name": "ShowWlanSummaryResult",
+    "fields": {
+      "number_of_wlans": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "wlans": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "WLAN ID.",
+          "value": {
+            "name": "Wlan",
+            "fields": {
+              "profile_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "ssid": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "interface_name": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "pmipv6_mobility": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "WLAN profiles and SSIDs with a PMIPv6 mobility column",
+      "input": "\nNumber of WLANs.................................. 3\n\nWLAN ID  WLAN Profile Name / SSID                                                 Status    Interface Name        PMIPv6 Mobility\n-------  -----------------------------------------------------------------------  --------  --------------------  ---------------\n17       Test_lab / Test_lab                                                      Enabled   office_wireless       none        \n18       Public_lab / Public_lab                                                  Enabled   publicwifi            none        \n19       C_Fabric_test / C_Fabric_test                                            Disabled  management            none        \n",
+      "expected": {
+        "number_of_wlans": 3,
+        "wlans": {
+          "17": {
+            "profile_name": "Test_lab",
+            "ssid": "Test_lab",
+            "status": "Enabled",
+            "interface_name": "office_wireless"
+          },
+          "18": {
+            "profile_name": "Public_lab",
+            "ssid": "Public_lab",
+            "status": "Enabled",
+            "interface_name": "publicwifi"
+          },
+          "19": {
+            "profile_name": "C_Fabric_test",
+            "ssid": "C_Fabric_test",
+            "status": "Disabled",
+            "interface_name": "management"
+          }
+        }
+      }
+    },
+    {
+      "name": "WLAN profiles and SSIDs without a mobility column",
+      "input": "\nNumber of WLANs.................................. 3\n\nWLAN ID  WLAN Profile Name / SSID               Status    Interface Name\n-------  -------------------------------------  --------  --------------------\n4        OfficeFloor / OfficeFloor              Enabled   officefloor_int\n5        OfficeLobby / OfficeLobby              Enabled   officelobby_int\n6        LoadingBay / LoadingBay                Enabled   loadingbay_int\n",
+      "expected": {
+        "number_of_wlans": 3,
+        "wlans": {
+          "4": {
+            "profile_name": "OfficeFloor",
+            "ssid": "OfficeFloor",
+            "status": "Enabled",
+            "interface_name": "officefloor_int"
+          },
+          "5": {
+            "profile_name": "OfficeLobby",
+            "ssid": "OfficeLobby",
+            "status": "Enabled",
+            "interface_name": "officelobby_int"
+          },
+          "6": {
+            "profile_name": "LoadingBay",
+            "ssid": "LoadingBay",
+            "status": "Enabled",
+            "interface_name": "loadingbay_int"
+          }
+        }
+      }
+    }
+  ]
+}

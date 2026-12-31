@@ -1,0 +1,116 @@
+{
+  "os": "cisco_aireos",
+  "command": "show rf-profile summary",
+  "schema": {
+    "name": "ShowRfProfileSummaryResult",
+    "fields": {
+      "number_of_rf_profiles": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "out_of_box_state": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "out_of_box_persistence": {
+        "type": "str",
+        "required": false,
+        "description": null
+      },
+      "rf_profiles": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "RF profile name.",
+          "value": {
+            "name": "Profile",
+            "fields": {
+              "band_ghz": {
+                "type": "float",
+                "required": false,
+                "description": null
+              },
+              "description": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "dot11n_client_only": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "applied": {
+                "type": "bool",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "RF profile bands and application flags",
+      "input": "\nNumber of RF Profiles............................ 9\n\nOut Of Box State................................. Disabled\n\nOut Of Box Persistence........................... Disabled\n\nRF Profile Name                    Band     Description                          11n-client-only     Applied  \n---------------------------------  -------  -----------------------------------  ------------------  ----------\nHigh-Client-Density-802.11a        5 GHz    <none>                               disable             No        \nHigh-Client-Density-802.11bg       2.4 GHz  <none>                               disable             No        \nLow-Client-Density-802.11a         5 GHz    <none>                               disable             No        \nLow-Client-Density-802.11bg        2.4 GHz  <none>                               disable             No        \nTypical-Client-Density-802.11a     5 GHz    <none>                               disable             No        \nTypical-Client-Density-802.11bg    2.4 GHz  <none>                               disable             No        \nVSW_OFFICE                         5 GHz    <none>                               disable             Yes       \nVSW_OUTDOOR                        5 GHz    <none>                               disable             Yes       \nVSW_WAREHOUSE                      5 GHz    <none>                               disable             Yes       \n",
+      "expected": {
+        "number_of_rf_profiles": 9,
+        "out_of_box_state": "Disabled",
+        "out_of_box_persistence": "Disabled",
+        "rf_profiles": {
+          "High-Client-Density-802.11a": {
+            "band_ghz": 5.0,
+            "dot11n_client_only": "disable",
+            "applied": false
+          },
+          "High-Client-Density-802.11bg": {
+            "band_ghz": 2.4,
+            "dot11n_client_only": "disable",
+            "applied": false
+          },
+          "Low-Client-Density-802.11a": {
+            "band_ghz": 5.0,
+            "dot11n_client_only": "disable",
+            "applied": false
+          },
+          "Low-Client-Density-802.11bg": {
+            "band_ghz": 2.4,
+            "dot11n_client_only": "disable",
+            "applied": false
+          },
+          "Typical-Client-Density-802.11a": {
+            "band_ghz": 5.0,
+            "dot11n_client_only": "disable",
+            "applied": false
+          },
+          "Typical-Client-Density-802.11bg": {
+            "band_ghz": 2.4,
+            "dot11n_client_only": "disable",
+            "applied": false
+          },
+          "VSW_OFFICE": {
+            "band_ghz": 5.0,
+            "dot11n_client_only": "disable",
+            "applied": true
+          },
+          "VSW_OUTDOOR": {
+            "band_ghz": 5.0,
+            "dot11n_client_only": "disable",
+            "applied": true
+          },
+          "VSW_WAREHOUSE": {
+            "band_ghz": 5.0,
+            "dot11n_client_only": "disable",
+            "applied": true
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "os": "cisco_aireos",
+  "command": "show cdp neighbors detail",
+  "schema": {
+    "name": "ShowCdpNeighborsDetailResult",
+    "fields": {
+      "neighbors": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Local interface the neighbor is seen on.",
+          "value": {
+            "type": "dict",
+            "key": "str",
+            "key_description": "Neighbor's device ID, usually its hostname.",
+            "value": {
+              "type": "dict",
+              "key": "str",
+              "key_description": "Neighbor's port the link connects to.",
+              "value": {
+                "name": "CdpNeighborDetailEntry",
+                "fields": {
+                  "device_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "entry_addresses": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "entry_address_scopes": {
+                    "type": {
+                      "type": "dict",
+                      "key": "str",
+                      "key_description": "Neighbor's IP address.",
+                      "value": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  },
+                  "peer_source_mac": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "platform": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "capabilities": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "port_id": {
+                    "type": "str",
+                    "required": true,
+                    "description": null
+                  },
+                  "hold_time": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "version": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "advertisement_version": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "native_vlan": {
+                    "type": "int",
+                    "required": false,
+                    "description": null
+                  },
+                  "duplex": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "vtp_management_domain": {
+                    "type": "str",
+                    "required": false,
+                    "description": null
+                  },
+                  "management_addresses": {
+                    "type": {
+                      "type": "list",
+                      "items": "str"
+                    },
+                    "required": false,
+                    "description": null
+                  }
+                }
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      },
+      "total_entries": {
+        "type": "int",
+        "required": false,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Three CDP neighbors with NX-OS and IOS version strings",
+      "input": "\n-------------------------\nDevice ID: AAA.pizza.com(FXS1828Q2JH)\nEntry address(es):\n  IP address: 1.2.3.4\nPlatform: N77-C7706,  Capabilities: Router Switch IGMP\nInterface: GigabitEthernet0/0/2,  Port ID (outgoing port): Ethernet1/15\nHoldtime : 127 sec\n\nVersion :\nCisco Nexus Operating System (NX-OS) Software, Version 6.2(10)\n\nAdvertisement version: 2\nDuplex: Full\n\n-------------------------\nDevice ID: BBB.beer.com\nEntry address(es):\n  IP address: 172.5.6.7\nPlatform: cisco WS-C3750G-12S,  Capabilities: Router Switch IGMP\nInterface: GigabitEthernet0/0/7,  Port ID (outgoing port): GigabitEthernet1/0/11\nHoldtime : 162 sec\n\n\nVersion :\nCisco IOS Software, C3750 Software (C3750-IPSERVICESK9-M), Version 12.2(55)SE11, RELEASE SOFTWARE (fc3) Technical Support: http://www.cisco.com/techsupport Copyright (c) 1986-2016 by Cisco Systems, Inc. Compiled Wed 17-Aug-16 13:28 by prod_rel_team\n\nAdvertisement version: 2\nDuplex: Full\n\n-------------------------\nDevice ID: CCC.cake.com\nEntry address(es):\n  IP address: 172.9.10.11\nPlatform: cisco WS-C3750G-12S,  Capabilities: Router Switch IGMP\nInterface: GigabitEthernet0/0/8,  Port ID (outgoing port): GigabitEthernet1/0/1\nHoldtime : 162 sec\n\nVersion :\nCisco IOS Software, C3750 Software (C3750-IPSERVICESK9-M), Version 12.2(55)SE11, RELEASE SOFTWARE (fc3) Technical Support: http://www.cisco.com/techsupport Copyright (c) 1986-2016 by Cisco Systems, Inc. Compiled Wed 17-Aug-16 13:28 by prod_rel_team\n\nAdvertisement version: 2\nDuplex: Full\n\n",
+      "expected": {
+        "neighbors": {
+          "GigabitEthernet0/0/2": {
+            "AAA.pizza.com(FXS1828Q2JH)": {
+              "Ethernet1/15": {
+                "device_id": "AAA.pizza.com(FXS1828Q2JH)",
+                "port_id": "Ethernet1/15",
+                "entry_addresses": [
+                  "1.2.3.4"
+                ],
+                "platform": "N77-C7706",
+                "capabilities": "Router Switch IGMP",
+                "hold_time": 127,
+                "version": "Cisco Nexus Operating System (NX-OS) Software, Version 6.2(10)",
+                "advertisement_version": 2,
+                "duplex": "Full"
+              }
+            }
+          },
+          "GigabitEthernet0/0/7": {
+            "BBB.beer.com": {
+              "GigabitEthernet1/0/11": {
+                "device_id": "BBB.beer.com",
+                "port_id": "GigabitEthernet1/0/11",
+                "entry_addresses": [
+                  "172.5.6.7"
+                ],
+                "platform": "cisco WS-C3750G-12S",
+                "capabilities": "Router Switch IGMP",
+                "hold_time": 162,
+                "version": "Cisco IOS Software, C3750 Software (C3750-IPSERVICESK9-M), Version 12.2(55)SE11, RELEASE SOFTWARE (fc3) Technical Support: http://www.cisco.com/techsupport Copyright (c) 1986-2016 by Cisco Systems, Inc. Compiled Wed 17-Aug-16 13:28 by prod_rel_team",
+                "advertisement_version": 2,
+                "duplex": "Full"
+              }
+            }
+          },
+          "GigabitEthernet0/0/8": {
+            "CCC.cake.com": {
+              "GigabitEthernet1/0/1": {
+                "device_id": "CCC.cake.com",
+                "port_id": "GigabitEthernet1/0/1",
+                "entry_addresses": [
+                  "172.9.10.11"
+                ],
+                "platform": "cisco WS-C3750G-12S",
+                "capabilities": "Router Switch IGMP",
+                "hold_time": 162,
+                "version": "Cisco IOS Software, C3750 Software (C3750-IPSERVICESK9-M), Version 12.2(55)SE11, RELEASE SOFTWARE (fc3) Technical Support: http://www.cisco.com/techsupport Copyright (c) 1986-2016 by Cisco Systems, Inc. Compiled Wed 17-Aug-16 13:28 by prod_rel_team",
+                "advertisement_version": 2,
+                "duplex": "Full"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

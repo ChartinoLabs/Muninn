@@ -1,0 +1,129 @@
+{
+  "os": "cisco_aireos",
+  "command": "show ap image all",
+  "schema": {
+    "name": "ShowApImageAllResult",
+    "fields": {
+      "total_number_of_aps": {
+        "type": "int",
+        "required": false,
+        "description": null
+      },
+      "number_of_aps": {
+        "type": {
+          "name": "ImageCounts",
+          "fields": {
+            "initiated": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "downloading": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "predownloading": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "completed_predownloading": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "not_supported": {
+              "type": "int",
+              "required": false,
+              "description": null
+            },
+            "failed_to_predownload": {
+              "type": "int",
+              "required": false,
+              "description": null
+            }
+          }
+        },
+        "required": false,
+        "description": null
+      },
+      "aps": {
+        "type": {
+          "type": "dict",
+          "key": "str",
+          "key_description": "Access point name.",
+          "value": {
+            "name": "Image",
+            "fields": {
+              "primary_image": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "backup_image": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "predownload_status": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "predownload_version": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "next_retry_time": {
+                "type": "str",
+                "required": false,
+                "description": null
+              },
+              "retry_count": {
+                "type": "int",
+                "required": false,
+                "description": null
+              },
+              "flexconnect_predownload": {
+                "type": "str",
+                "required": false,
+                "description": null
+              }
+            }
+          }
+        },
+        "required": true,
+        "description": null
+      }
+    }
+  },
+  "examples": [
+    {
+      "name": "Primary and backup AP images with idle predownload counters",
+      "input": "\nTotal number of APs.............................. 2\nNumber of APs\n\tInitiated....................................... 0\n\tDownloading..................................... 0\n\tPredownloading.................................. 0\n\tCompleted predownloading........................ 0\n\tNot Supported................................... 0\n\tFailed to Predownload........................... 0\n\n                                                 Predownload     Predownload                                  Flexconnect\nAP Name            Primary Image  Backup Image   Status          Version        Next Retry Time  Retry Count  Predownload\n------------------ -------------- -------------- --------------- -------------- ---------------- ------------ --------------\nESP1-05-NAP01      8.5.161.0      0.0.0.0        None            None           NA               NA                       \nESP1-05-NAP02      8.5.161.0      0.0.0.0        None            None           NA               NA                       \n\n",
+      "expected": {
+        "total_number_of_aps": 2,
+        "number_of_aps": {
+          "initiated": 0,
+          "downloading": 0,
+          "predownloading": 0,
+          "completed_predownloading": 0,
+          "not_supported": 0,
+          "failed_to_predownload": 0
+        },
+        "aps": {
+          "ESP1-05-NAP01": {
+            "primary_image": "8.5.161.0",
+            "backup_image": "0.0.0.0"
+          },
+          "ESP1-05-NAP02": {
+            "primary_image": "8.5.161.0",
+            "backup_image": "0.0.0.0"
+          }
+        }
+      }
+    }
+  ]
+}
