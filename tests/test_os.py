@@ -11,6 +11,7 @@ from muninn.os import (
     CiscoISE,
     CiscoNXOS,
     CiscoViptela,
+    ExtremeEXOS,
     FortinetFortiOS,
     HPComware,
     HuaweiVRP,
@@ -49,6 +50,15 @@ class TestOperatingSystem:
         assert CiscoACI.name == "cisco_aci"
         assert "aci" in CiscoACI.aliases
         assert not set(CiscoACI.aliases) & set(CiscoNXOS.aliases)
+
+    def test_extreme_exos(self) -> None:
+        """Preserve EXOS port numbers, lanes, and display names."""
+        assert ExtremeEXOS.name == "extreme_exos"
+        assert resolve_os(ExtremeEXOS) is OS.EXTREME_EXOS
+        for alias in ("extreme_exos", "EXOS"):
+            assert resolve_os(alias) is OS.EXTREME_EXOS
+        for name in ("5", "1:5", "1:51:1", "mgmt", "Uplink-A>", "VLAN0255"):
+            assert canonical_interface_name(name, os=OS.EXTREME_EXOS) == name
 
     def test_fortinet_fortios(self) -> None:
         """All FortiOS aliases resolve to the same platform."""
@@ -174,6 +184,7 @@ class TestDisplayName:
             (OS.ARISTA_EOS, "Arista EOS"),
             (OS.FORTINET_FORTIOS, "Fortinet FortiOS"),
             (OS.ARUBA_AOSCX, "Aruba AOS-CX"),
+            (OS.EXTREME_EXOS, "Extreme EXOS"),
             (OS.HP_COMWARE, "HP Comware"),
             (OS.HUAWEI_VRP, "Huawei VRP"),
             (OS.JUNIPER_JUNOS, "Juniper Junos"),

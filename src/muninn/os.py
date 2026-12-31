@@ -112,6 +112,14 @@ class ArubaAOSCX(OperatingSystem):
     aliases = ("aruba_aoscx", "aoscx", "aos-cx", "aos_cx")
 
 
+class ExtremeEXOS(OperatingSystem):
+    """Extreme EXOS switches."""
+
+    name = "extreme_exos"
+    display_name = "Extreme EXOS"
+    aliases = ("extreme_exos", "exos")
+
+
 class HPComware(OperatingSystem):
     """HP Comware."""
 
@@ -206,6 +214,7 @@ class OS(Enum):
     ARISTA_EOS = AristaEOS
     FORTINET_FORTIOS = FortinetFortiOS
     ARUBA_AOSCX = ArubaAOSCX
+    EXTREME_EXOS = ExtremeEXOS
     HP_COMWARE = HPComware
     HUAWEI_VRP = HuaweiVRP
     JUNIPER_JUNOS = JuniperJunos

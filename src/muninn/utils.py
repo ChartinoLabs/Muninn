@@ -82,6 +82,7 @@ _NETUTILS_PASSTHROUGH_OSES = frozenset(
     {
         OS.FORTINET_FORTIOS,
         OS.ARUBA_AOSCX,
+        OS.EXTREME_EXOS,
         OS.JUNIPER_JUNOS,
         OS.MIKROTIK_ROUTEROS,
         OS.NOKIA_SROS,
