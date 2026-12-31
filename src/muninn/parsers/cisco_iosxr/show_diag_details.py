@@ -42,9 +42,11 @@ class Info(TypedDict, total=False):
     pca_number: str
     pca_revision: str
     clei_code: str
-    eci_number: str
+    eci_number: list[str]
     deviation_numbers: dict[Number, str]
     manufacturing_test_data: str
+    field_diagnostics_data: str
+    environment_monitor_data: str
     calibration_data: str
     chassis_mac_address: str
     mac_address_block_size: int
@@ -60,7 +62,7 @@ class Info(TypedDict, total=False):
     vendor_id: str
     mainboard_serial_number: str
     capabilities: str
-    envmon_information: str
+    envmon_information: list[str]
     rma_test_history: str
     rma_number: str
     rma_history: str
@@ -136,6 +138,8 @@ _INFO_FIELDS = {
     "CLEI Code": "clei_code",
     "ECI Number": "eci_number",
     "Manufacturing Test Data": "manufacturing_test_data",
+    "Field Diagnostics Data": "field_diagnostics_data",
+    "Environment Monitor Data": "environment_monitor_data",
     "Calibration Data": "calibration_data",
     "Chassis MAC Address": "chassis_mac_address",
     "Hardware Revision": "hardware_revision",
@@ -249,6 +253,16 @@ def _block(lines: Lines) -> Block:
     return block
 
 
+def _envmon_record(value: str, lines: Lines) -> str:
+    while extra := lines.take(r"\d+(?:\s+\d+)+"):
+        value += " " + extra[0]
+    if lines.indent and (tail := lines.take(r"[0-9]{1,3}")):
+        if int(tail[0]) > 255:
+            raise ValueError(tail[0])
+        value += " " + tail[0]
+    return value
+
+
 def _info_value(info: Info, row: re.Match[str], lines: Lines) -> None:
     label, value = row.groups()
     if m := re.fullmatch(r"(Deviation Number|Device values) #\s*(\d+)", label):
@@ -266,11 +280,15 @@ def _info_value(info: Info, row: re.Match[str], lines: Lines) -> None:
         if not value or placeholder(value):
             return
         key = _INFO_FIELDS[label]
-        check_new(info, key, row[0])
-        if label == "ENVMON Information":
-            while extra := lines.take(r"\d+(?:\s+\d+)+"):
-                value += " " + extra[0]
-        cast(dict[str, object], info)[key] = value
+        if key == "envmon_information":
+            info.setdefault("envmon_information", []).append(
+                _envmon_record(value, lines)
+            )
+        elif key == "eci_number":
+            info.setdefault("eci_number", []).append(value)
+        else:
+            check_new(info, key, row[0])
+            cast(dict[str, object], info)[key] = value
     elif not fields(
         info,
         row[0],

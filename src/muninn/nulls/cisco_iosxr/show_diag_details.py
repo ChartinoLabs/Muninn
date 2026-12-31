@@ -24,12 +24,14 @@ class InfoWithNulls(TypedDict):
     pca_number: str | None
     pca_revision: str | None
     clei_code: str | None
-    eci_number: str | None
+    eci_number: list[str] | None
     deviation_numbers: (
         dict[Annotated[str, SchemaDoc(text="Index printed after the field name.")], str]
         | None
     )
     manufacturing_test_data: str | None
+    field_diagnostics_data: str | None
+    environment_monitor_data: str | None
     calibration_data: str | None
     chassis_mac_address: str | None
     mac_address_block_size: int | None
@@ -48,7 +50,7 @@ class InfoWithNulls(TypedDict):
     vendor_id: str | None
     mainboard_serial_number: str | None
     capabilities: str | None
-    envmon_information: str | None
+    envmon_information: list[str] | None
     rma_test_history: str | None
     rma_number: str | None
     rma_history: str | None
