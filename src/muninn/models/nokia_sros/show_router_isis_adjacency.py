@@ -18,7 +18,7 @@ class IsisAdjacencyEntryModel(MuninnModel):
     state: str
     hold_time: int
     interface: str
-    mt_id: int
+    mt_id: list[int]
 
 
 class ShowRouterIsisAdjacencyModel(MuninnModel):
@@ -42,6 +42,7 @@ class ShowRouterIsisAdjacencyModel(MuninnModel):
             IsisAdjacencyEntryModel,
         ],
     ]
+    total_adjacencies: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:

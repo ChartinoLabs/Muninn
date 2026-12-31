@@ -1,7 +1,7 @@
 """Parser for 'show router isis adjacency' command on Nokia SR OS."""
 
 import re
-from typing import TYPE_CHECKING, Annotated, ClassVar, TypedDict
+from typing import TYPE_CHECKING, Annotated, ClassVar, NotRequired, TypedDict
 
 from muninn.os import OS
 from muninn.parser import BaseParser
@@ -27,7 +27,7 @@ class IsisAdjacencyEntry(TypedDict):
     state: str
     hold_time: int
     interface: str
-    mt_id: int
+    mt_id: list[int]
 
 
 class ShowRouterIsisAdjacencyResult(TypedDict):
@@ -42,6 +42,7 @@ class ShowRouterIsisAdjacencyResult(TypedDict):
     router_context: str
     isis_instance: int
     adjacencies: dict[SystemId, dict[AdjacencyType, IsisAdjacencyEntry]]
+    total_adjacencies: NotRequired[int]
 
 
 @register(OS.NOKIA_SROS, "show router isis adjacency")
@@ -78,7 +79,7 @@ class ShowRouterIsisAdjacencyParser(
     _HEADER = re.compile(r"^\s*System\s+ID\s+Usage\s+State", re.I)
 
     # Footer line showing adjacency count
-    _FOOTER = re.compile(r"^\s*Adjacencies\s*:\s*\d+", re.I)
+    _FOOTER = re.compile(r"^\s*Adjacencies\s*:\s*(\d+)", re.I)
 
     # Adjacency data row
     _ADJACENCY_ROW = re.compile(
@@ -87,7 +88,7 @@ class ShowRouterIsisAdjacencyParser(
         r"(?P<state>\S+)\s+"
         r"(?P<hold_time>\d+)\s+"
         r"(?P<interface>\S+)\s+"
-        r"(?P<mt_id>\d+)\s*$"
+        r"(?P<mt_id>\d+(?:,\d+)*)\s*$"
     )
 
     @classmethod
@@ -99,8 +100,6 @@ class ShowRouterIsisAdjacencyParser(
         if cls._SEPARATOR.match(stripped):
             return True
         if cls._HEADER.match(stripped):
-            return True
-        if cls._FOOTER.match(stripped):
             return True
         return False
 
@@ -121,6 +120,7 @@ class ShowRouterIsisAdjacencyParser(
         """
         router_context: str | None = None
         isis_instance: int | None = None
+        total: int | None = None
         adjacencies: dict[str, dict[str, IsisAdjacencyEntry]] = {}
 
         for line in output.splitlines():
@@ -130,6 +130,10 @@ class ShowRouterIsisAdjacencyParser(
             if title_match:
                 router_context = title_match.group("router_context")
                 isis_instance = int(title_match.group("isis_instance"))
+                continue
+
+            if footer := cls._FOOTER.match(stripped):
+                total = int(footer[1])
                 continue
 
             if cls._is_skip_line(line):
@@ -145,7 +149,7 @@ class ShowRouterIsisAdjacencyParser(
                 "state": row_match.group("state"),
                 "hold_time": int(row_match.group("hold_time")),
                 "interface": row_match.group("interface"),
-                "mt_id": int(row_match.group("mt_id")),
+                "mt_id": [int(topology) for topology in row_match["mt_id"].split(",")],
             }
             adjacencies.setdefault(system_id, {})[usage] = entry
 
@@ -157,8 +161,11 @@ class ShowRouterIsisAdjacencyParser(
             msg = "No IS-IS adjacency entries found in output"
             raise ValueError(msg)
 
-        return {
+        result: ShowRouterIsisAdjacencyResult = {
             "router_context": router_context,
             "isis_instance": isis_instance,
             "adjacencies": adjacencies,
         }
+        if total is not None:
+            result["total_adjacencies"] = total
+        return result
