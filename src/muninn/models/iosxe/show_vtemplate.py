@@ -10,23 +10,65 @@ from muninn.parsers.iosxe.show_vtemplate import ShowVtemplateParser
 from muninn.schema import SchemaDoc
 
 
-class VtemplateEntryModel(MuninnModel):
-    """Schema for a single virtual template entry."""
+class VirtualTemplateModel(MuninnModel):
+    """Active clones of one virtual template."""
 
-    type: str
-    in_use: int
-    protect: bool | None = None
+    active_interfaces: int
+    active_subinterfaces: int
+    subinterface_capable: bool
+    interface_type: str
+
+
+class UsageModel(MuninnModel):
+    """Virtual access interface and subinterface counts."""
+
+    interfaces: int
+    subinterfaces: int
+
+
+class CurrentUsageModel(MuninnModel):
+    """Current counts of one interface type."""
+
+    in_use: UsageModel | None = None
+    free: UsageModel | None = None
+
+
+class UsageSummaryModel(MuninnModel):
+    """The 'Usage Summary' table."""
+
+    current: dict[
+        Annotated[
+            str, SchemaDoc(text="Virtual access interface type, such as `Serial`.")
+        ],
+        CurrentUsageModel,
+    ]
+    total: UsageModel | None = None
+    cumulative_created: UsageModel | None = None
+    cumulative_freed: UsageModel | None = None
 
 
 class ShowVtemplateModel(MuninnModel):
-    """Schema for 'show vtemplate' parsed output.
+    """Schema for 'show vtemplate' parsed output."""
 
-    Keyed by virtual template number (as string).
-    """
-
+    subinterface_creation_enabled: bool
     templates: dict[
-        Annotated[str, SchemaDoc(text="Virtual template number.")], VtemplateEntryModel
+        Annotated[str, SchemaDoc(text="Interface name.")], VirtualTemplateModel
     ]
+    usage_summary: UsageSummaryModel
+    base_virtual_access_interfaces: int | None = None
+    total_create_or_clone_requests: int | None = None
+    cancelled_create_or_clone_requests: int | None = None
+    cumulative_create_request_waiting_for_sso_resources: int | None = None
+    current_request_queue_size: int | None = None
+    current_free_pending: int | None = None
+    current_recycle_pending: int | None = None
+    current_ordered_recycle_pending: int | None = None
+    maximum_request_duration_msec: int | None = None
+    average_request_duration_msec: int | None = None
+    last_request_duration_msec: int | None = None
+    maximum_processing_duration_msec: int | None = None
+    average_processing_duration_msec: int | None = None
+    last_processing_duration_msec: int | None = None
 
     @classmethod
     def parse(cls, output: str) -> Self:
